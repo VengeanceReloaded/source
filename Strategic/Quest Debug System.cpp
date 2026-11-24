@@ -4057,7 +4057,7 @@ void GetDebugLocationString( UINT16 usProfileID, STR16 pzText )
 	SOLDIERTYPE *pSoldier;
 
 		//Get a soldier pointer
-	pSoldier = FindSoldierByProfileID( (UINT8)usProfileID, FALSE );
+	pSoldier = FindSoldierByProfileID( (ProfileID)usProfileID, FALSE );
 
 	//if their is a soldier, the soldier is alive and the soldier is off the map
 	if( pSoldier != NULL && pSoldier->bActive && pSoldier->flags.uiStatusFlags & SOLDIER_OFF_MAP )

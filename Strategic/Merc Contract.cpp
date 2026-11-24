@@ -511,7 +511,7 @@ BOOLEAN WillMercRenew( SOLDIERTYPE	*pSoldier, BOOLEAN fSayQuote )
 			continue;
 
 		// is this buddy on the team?
-		if( IsMercOnTeam( (UINT8) bMercID, FALSE, FALSE ) )
+		if( IsMercOnTeam( (ProfileID) bMercID, FALSE, FALSE ) )
 		{
 			fBuddyAround = TRUE;
 
@@ -547,7 +547,7 @@ BOOLEAN WillMercRenew( SOLDIERTYPE	*pSoldier, BOOLEAN fSayQuote )
 		if( bMercID < 0 )
 			continue;
 
-		if( IsMercOnTeam( (UINT8) bMercID, TRUE, TRUE ) )
+		if( IsMercOnTeam( (ProfileID) bMercID, TRUE, TRUE ) )
 		{
 			if ( gMercProfiles[ pSoldier->ubProfile ].bHatedCount[ i ] == 0 )
 			{
@@ -591,7 +591,7 @@ BOOLEAN WillMercRenew( SOLDIERTYPE	*pSoldier, BOOLEAN fSayQuote )
 
 		if ( bMercID >= 0 )
 		{
-			if ( IsMercOnTeam( (UINT8) bMercID, TRUE, TRUE ) )
+			if ( IsMercOnTeam( (ProfileID) bMercID, TRUE, TRUE ) )
 			{
 				if ( gMercProfiles[ pSoldier->ubProfile ].bLearnToHateCount == 0 )
 				{

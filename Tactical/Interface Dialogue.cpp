@@ -5294,7 +5294,7 @@ void DelayedSayingOfMercQuote( UINT32 uiParam )
 	if( usQuoteNum < DQ__NORMAL_DELAYED_QUOTE )
 	{
 		//Get the soldier that should say the quote
-		pSoldier = FindSoldierByProfileID( (UINT8)usProfileID, FALSE );
+		pSoldier = FindSoldierByProfileID( (ProfileID)usProfileID, FALSE );
 		if( pSoldier == NULL )
 			return;
 
@@ -5331,7 +5331,7 @@ void DelayedSayingOfMercQuote( UINT32 uiParam )
 			case DQ__MORRIS_NOTE_DISPLAY_NOTE_2:
 			{
 				//Get the soldier that should say the quote
-				pSoldier = FindSoldierByProfileID( (UINT8)usProfileID, FALSE );
+				pSoldier = FindSoldierByProfileID( (ProfileID)usProfileID, FALSE );
 				if( pSoldier == NULL )
 					return;
 
@@ -5345,7 +5345,7 @@ void DelayedSayingOfMercQuote( UINT32 uiParam )
 
 			case DQ__NEW_MERC_SAY_NOTE_QUOTES:
 				//Get the soldier that should say the quote
-				pSoldier = FindSoldierByProfileID( (UINT8)usProfileID, FALSE );
+				pSoldier = FindSoldierByProfileID( (ProfileID)usProfileID, FALSE );
 				if( pSoldier == NULL )
 					return;
 

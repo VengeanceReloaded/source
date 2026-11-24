@@ -22,7 +22,7 @@
 class DDBox : public WidgetBase
 {
 public:
-	DDBox( UINT8 aID );
+	DDBox( ProfileID aID );
 
 	/*
 	* Create a Dropdown with upper left coordinates
@@ -110,7 +110,7 @@ private:
 	UINT32	musCreationTime;
 	UINT32  musEndTime;
 
-	UINT8	musID;
+	ProfileID	musID;
 
 	UINT32	musFaceImage;
 

@@ -44,7 +44,7 @@
 
 
 #define NUM_RECORDS_PER_PAGE PAGE_SIZE
-#define SIZE_OF_HISTORY_FILE_RECORD ( sizeof( UINT8 ) + sizeof( UINT8 ) + sizeof( UINT32 ) + sizeof( UINT16 ) + sizeof( UINT16 ) + sizeof( UINT8 ) + sizeof( UINT8 ) )
+#define SIZE_OF_HISTORY_FILE_RECORD ( sizeof( UINT8 ) + sizeof( ProfileID ) + sizeof( UINT32 ) + sizeof( UINT16 ) + sizeof( UINT16 ) + sizeof( UINT8 ) + sizeof( UINT8 ) )	// VR: the second code can be a profile number, was sizeof( UINT8 )
 
 // button positions
 #define	FIRST_PAGE_X									iScreenWidthOffset + 505
@@ -724,7 +724,7 @@ void OpenAndReadHistoryFile( void )
 	{
 		// read in other data
 	FileRead( hFileHandle, &ubCode, sizeof(UINT8), (UINT32 *)&iBytesRead );
-		FileRead( hFileHandle, &ubSecondCode, sizeof(UINT8), (UINT32 *)&iBytesRead );
+		FileRead( hFileHandle, &ubSecondCode, sizeof( ProfileID ), (UINT32 *)&iBytesRead );
 		FileRead( hFileHandle, &uiDate, sizeof(UINT32), (UINT32 *)&iBytesRead );
 	FileRead( hFileHandle, &sSectorX, sizeof(INT16), (UINT32 *)&iBytesRead );
 	FileRead( hFileHandle, &sSectorY, sizeof(INT16), (UINT32 *)&iBytesRead );
@@ -776,7 +776,7 @@ BOOLEAN OpenAndWriteHistoryFile( void )
 
 		// now write date and amount, and code
 	FileWrite( hFileHandle, &(pHistoryList->ubCode ),	sizeof ( UINT8 ), NULL );
-	FileWrite( hFileHandle, &(pHistoryList->ubSecondCode ),	sizeof ( UINT8 ), NULL );
+	FileWrite( hFileHandle, &(pHistoryList->ubSecondCode ),	sizeof( ProfileID ), NULL );
 		FileWrite( hFileHandle, &(pHistoryList->uiDate ),	sizeof ( UINT32 ), NULL );
 	FileWrite( hFileHandle, &(pHistoryList->sSectorX ),	sizeof ( INT16 ), NULL );
 		FileWrite( hFileHandle, &(pHistoryList->sSectorY ),	sizeof ( INT16 ), NULL );
@@ -1375,7 +1375,7 @@ BOOLEAN LoadInHistoryRecords( UINT32 uiPage )
 
 		// read in other data
 	FileRead( hFileHandle, &ubCode, sizeof(UINT8), (UINT32 *)&iBytesRead );
-		FileRead( hFileHandle, &ubSecondCode, sizeof(UINT8), (UINT32 *)&iBytesRead );
+		FileRead( hFileHandle, &ubSecondCode, sizeof( ProfileID ), (UINT32 *)&iBytesRead );
 		FileRead( hFileHandle, &uiDate, sizeof(UINT32), (UINT32 *)&iBytesRead );
 	FileRead( hFileHandle, &sSectorX, sizeof(INT16), (UINT32 *)&iBytesRead );
 	FileRead( hFileHandle, &sSectorY, sizeof(INT16), (UINT32 *)&iBytesRead );
@@ -1484,7 +1484,7 @@ BOOLEAN WriteOutHistoryRecords( UINT32 uiPage )
 		#endif
 
 		FileWrite( hFileHandle, &(pList->ubCode ),	sizeof ( UINT8 ), NULL );
-	FileWrite( hFileHandle, &(pList->ubSecondCode ),	sizeof ( UINT8 ), NULL );
+	FileWrite( hFileHandle, &(pList->ubSecondCode ),	sizeof( ProfileID ), NULL );
 		FileWrite( hFileHandle, &(pList->uiDate ),	sizeof ( UINT32 ), NULL );
 	FileWrite( hFileHandle, &(pList->sSectorX ),	sizeof ( INT16 ), NULL );
 		FileWrite( hFileHandle, &(pList->sSectorY ),	sizeof ( INT16 ), NULL );
@@ -1666,7 +1666,7 @@ BOOLEAN AppendHistoryToEndOfFile( HistoryUnitPtr pHistory )
 
 		// now write date and amount, and code
 	FileWrite( hFileHandle, &(pHistoryList->ubCode ),	sizeof ( UINT8 ), NULL );
-	FileWrite( hFileHandle, &(pHistoryList->ubSecondCode ),	sizeof ( UINT8 ), NULL );
+	FileWrite( hFileHandle, &(pHistoryList->ubSecondCode ),	sizeof( ProfileID ), NULL );
 		FileWrite( hFileHandle, &(pHistoryList->uiDate ),	sizeof ( UINT32 ), NULL );
 	FileWrite( hFileHandle, &(pHistoryList->sSectorX ),	sizeof ( INT16 ), NULL );
 		FileWrite( hFileHandle, &(pHistoryList->sSectorY ),	sizeof ( INT16 ), NULL );

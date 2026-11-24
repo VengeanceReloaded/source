@@ -25,11 +25,18 @@ enum VRSaveGameVersion : UINT8
 {
 	VR_SAVE_PLAIN_113 = 0,	// written by 1.13 without V:R code
 	VR_SAVE_FACTS_700,		// 1: NUM_FACTS raised from 500 to 700 (Strategic/Quests.h)
+	VR_SAVE_PROFILEID_16BIT,	// 2: profile numbers are two bytes (Vengeance/VRProfileID.h); changes most saved structures
 
 	VR_SAVE_VERSION_COUNT
 };
 
 #define VR_SAVE_GAME_VERSION	((UINT8)(VR_SAVE_VERSION_COUNT - 1))
+
+// Oldest save this executable still loads. Two-byte profile numbers changed the layout of
+// some thirty saved structures, and converting them was not worth it: no V:R game had been
+// released on this code base yet. So plain 1.13 saves and V:R saves older than this are
+// refused. Raise this only when a change again cannot be converted.
+#define VR_SAVE_OLDEST_LOADABLE	VR_SAVE_PROFILEID_16BIT
 
 // How many quest facts a plain 1.13 save holds.
 #define VR_NUM_FACTS_PLAIN_113	500
@@ -38,7 +45,8 @@ enum VRSaveGameVersion : UINT8
 // whenever no load is in progress.
 extern UINT8 gubVRLoadingSaveGameVersion;
 
-// FALSE if the save was written by a newer V:R than this executable.
+// FALSE if the save was written by a newer V:R than this executable, or is older than
+// VR_SAVE_OLDEST_LOADABLE (which includes every save written by plain 1.13).
 BOOLEAN VRCanLoadSaveGameVersion( UINT8 ubVRSaveGameVersion );
 
 // Number of quest facts stored in the save game that is being loaded.

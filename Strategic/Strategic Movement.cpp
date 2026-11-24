@@ -4369,7 +4369,7 @@ BOOLEAN LoadPlayerGroupList( HWFILE hFile, GROUP **pGroup )
 		}
 
 		//Set up the current node
-		pTemp->ubProfileID = (UINT8)uiProfileID;
+		pTemp->ubProfileID = (ProfileID)uiProfileID;
 		sTempID = GetSoldierIDFromMercID( pTemp->ubProfileID );
 
 		//Should never happen
@@ -4426,7 +4426,7 @@ BOOLEAN LoadPlayerGroupListBuffer(CHAR8** ppBuffer, GROUP** ppGroup)
 			return false;
 
 		//Set up the current node
-		pTemp->ubProfileID = (UINT8)uiProfileID;
+		pTemp->ubProfileID = (ProfileID)uiProfileID;
 		sTempID = GetSoldierIDFromMercID(pTemp->ubProfileID);
 
 		//Should never happen

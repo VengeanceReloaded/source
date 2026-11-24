@@ -4,24 +4,23 @@
 // ProfileID: the type of a merc profile number.
 //
 // 1.13 keeps profile numbers in single bytes, which caps the game at 255 profiles.
-// V:R needs more. The widening is done in two stages:
+// In V:R every variable, field, parameter and return value that carries a profile
+// number is declared as ProfileID, and ProfileID is two bytes.
 //
-//   1. Every variable, field, parameter and return value that carries a profile
-//      number is declared as ProfileID instead of UINT8. While ProfileID is still
-//      one byte this changes nothing in the built game or in its save files.
-//   2. ProfileID becomes two bytes. That changes save layouts and file formats
-//      and is done separately, with a V:R save version.
+// What stays one byte, on purpose:
+//   - 1.13's file formats. Map files keep the profile of a placed soldier in one
+//     byte (SOLDIERCREATE_STRUCT::ubProfile113) and .npc script records keep the
+//     NPC to trigger in one byte (NPCQuoteInfo::ubTriggerNPC). Existing files load
+//     unchanged; placing or triggering a profile above 255 needs those formats
+//     extended first.
+//   - Copies into 1.13's old save-format structures.
+//   - NO_PROFILE stays 200, a reserved number in the middle of the range.
 //
-// Stage 1 is driven by the compiler: building with VR_PROFILEID_ANALYSIS makes
-// ProfileID two bytes and turns the "possible loss of data" warning back on, so
-// every place where a profile number still flows into a byte is reported. See
-// Vengeance/tools/profileid_analysis.cmd. That build is for the report only; its
-// executable must not be used.
+// Finding declarations that still need the type, for example after merging from
+// 1.13, is done with the compiler: Vengeance/tools/profileid_analysis.cmd turns
+// the "possible loss of data" warning back on and profileid_fix.py retypes what
+// it reports.
 
-#ifdef VR_PROFILEID_ANALYSIS
 typedef unsigned short	ProfileID;
-#else
-typedef unsigned char	ProfileID;
-#endif
 
 #endif

@@ -93,7 +93,7 @@ enum{
 
 
 // sizeof one record
-#define RECORD_SIZE ( sizeof( UINT32 ) + sizeof( INT32 ) + sizeof( INT32 ) + sizeof( UINT8 ) + sizeof( UINT8 ) )
+#define RECORD_SIZE ( sizeof( UINT32 ) + sizeof( INT32 ) + sizeof( INT32 ) + sizeof( UINT8 ) + sizeof( ProfileID ) )	// VR: the second code can be a profile number, was sizeof( UINT8 )
 
 
 
@@ -1103,7 +1103,7 @@ void OpenAndReadFinancesFile( void )
 	{
 		// read in other data
 		FileRead( hFileHandle, &ubCode, sizeof(UINT8), (UINT32 *)&iBytesRead );
-		FileRead( hFileHandle, &ubSecondCode, sizeof(UINT8), (UINT32 *)&iBytesRead );
+		FileRead( hFileHandle, &ubSecondCode, sizeof( ProfileID ), (UINT32 *)&iBytesRead );
 		FileRead( hFileHandle, &uiDate, sizeof(UINT32), (UINT32 *)&iBytesRead );
 		FileRead( hFileHandle, &iAmount, sizeof(INT32), (UINT32 *)&iBytesRead );
 		FileRead( hFileHandle, &iBalanceToDate, sizeof(INT32), (UINT32 *)&iBytesRead );
@@ -1668,7 +1668,7 @@ BOOLEAN AppendFinanceToEndOfFile( FinanceUnitPtr pFinance )
 	// write finance to disk
 	// now write date and amount, and code
 	FileWrite( hFileHandle, &(pFinanceList->ubCode),	sizeof ( UINT8 ), NULL );
-	FileWrite( hFileHandle, &(pFinanceList->ubSecondCode),	sizeof ( UINT8 ), NULL );
+	FileWrite( hFileHandle, &(pFinanceList->ubSecondCode),	sizeof( ProfileID ), NULL );
 	FileWrite( hFileHandle, &(pFinanceList->uiDate),	sizeof ( UINT32 ), NULL );
 	FileWrite( hFileHandle, &(pFinanceList->iAmount),	sizeof ( INT32 ), NULL );
 	FileWrite( hFileHandle, &(pFinanceList->iBalanceToDate),	sizeof ( INT32 ), NULL );
@@ -1867,7 +1867,7 @@ BOOLEAN LoadInRecords( UINT32 uiPage )
 
 		// read in data
 		FileRead( hFileHandle, &ubCode, sizeof(UINT8), (UINT32 *)&iBytesRead );
-		FileRead( hFileHandle, &ubSecondCode, sizeof(UINT8), (UINT32 *)&iBytesRead );
+		FileRead( hFileHandle, &ubSecondCode, sizeof( ProfileID ), (UINT32 *)&iBytesRead );
 		FileRead( hFileHandle, &uiDate, sizeof(UINT32), (UINT32 *)&iBytesRead );
 		FileRead( hFileHandle, &iAmount, sizeof(INT32), (UINT32 *)&iBytesRead );
 		FileRead( hFileHandle, &iBalanceToDate, sizeof(INT32), (UINT32 *)&iBytesRead );
@@ -1999,7 +1999,7 @@ INT32 GetPreviousDaysBalance( void )
 	iByteCount += RECORD_SIZE;
 
 		FileRead( hFileHandle, &ubCode, sizeof(UINT8), (UINT32 *)&iBytesRead );
-		FileRead( hFileHandle, &ubSecondCode, sizeof(UINT8), (UINT32 *)&iBytesRead );
+		FileRead( hFileHandle, &ubSecondCode, sizeof( ProfileID ), (UINT32 *)&iBytesRead );
 		FileRead( hFileHandle, &uiDate, sizeof(UINT32), (UINT32 *)&iBytesRead );
 		FileRead( hFileHandle, &iAmount, sizeof(INT32), (UINT32 *)&iBytesRead );
 		FileRead( hFileHandle, &iBalanceToDate, sizeof(INT32), (UINT32 *)&iBytesRead );
@@ -2096,7 +2096,7 @@ INT32 GetTodaysBalance( void )
 	iByteCount += RECORD_SIZE;
 
 		FileRead( hFileHandle, &ubCode, sizeof(UINT8), (UINT32 *)&iBytesRead );
-		FileRead( hFileHandle, &ubSecondCode, sizeof(UINT8), (UINT32 *)&iBytesRead );
+		FileRead( hFileHandle, &ubSecondCode, sizeof( ProfileID ), (UINT32 *)&iBytesRead );
 		FileRead( hFileHandle, &uiDate, sizeof(UINT32), (UINT32 *)&iBytesRead );
 		FileRead( hFileHandle, &iAmount, sizeof(INT32), (UINT32 *)&iBytesRead );
 		FileRead( hFileHandle, &iBalanceToDate, sizeof(INT32), (UINT32 *)&iBytesRead );
@@ -2185,7 +2185,7 @@ INT32 GetPreviousDaysIncome( void )
 		FileGetPos( hFileHandle );
 
 		FileRead( hFileHandle, &ubCode, sizeof(UINT8), (UINT32 *)&iBytesRead );
-		FileRead( hFileHandle, &ubSecondCode, sizeof(UINT8), (UINT32 *)&iBytesRead );
+		FileRead( hFileHandle, &ubSecondCode, sizeof( ProfileID ), (UINT32 *)&iBytesRead );
 		FileRead( hFileHandle, &uiDate, sizeof(UINT32), (UINT32 *)&iBytesRead );
 		FileRead( hFileHandle, &iAmount, sizeof(INT32), (UINT32 *)&iBytesRead );
 		FileRead( hFileHandle, &iBalanceToDate, sizeof(INT32), (UINT32 *)&iBytesRead );
@@ -2285,7 +2285,7 @@ INT32 GetTodaysDaysIncome( void )
 	iByteCount += RECORD_SIZE;
 
 		FileRead( hFileHandle, &ubCode, sizeof(UINT8), (UINT32 *)&iBytesRead );
-		FileRead( hFileHandle, &ubSecondCode, sizeof(UINT8), (UINT32 *)&iBytesRead );
+		FileRead( hFileHandle, &ubSecondCode, sizeof( ProfileID ), (UINT32 *)&iBytesRead );
 		FileRead( hFileHandle, &uiDate, sizeof(UINT32), (UINT32 *)&iBytesRead );
 		FileRead( hFileHandle, &iAmount, sizeof(INT32), (UINT32 *)&iBytesRead );
 		FileRead( hFileHandle, &iBalanceToDate, sizeof(INT32), (UINT32 *)&iBytesRead );
@@ -2420,7 +2420,7 @@ INT32 GetTodaysOtherDeposits( void )
 		iByteCount += RECORD_SIZE;
 
 		FileRead( hFileHandle, &ubCode, sizeof(UINT8), (UINT32 *)&iBytesRead );
-		FileRead( hFileHandle, &ubSecondCode, sizeof(UINT8), (UINT32 *)&iBytesRead );
+		FileRead( hFileHandle, &ubSecondCode, sizeof( ProfileID ), (UINT32 *)&iBytesRead );
 		FileRead( hFileHandle, &uiDate, sizeof(UINT32), (UINT32 *)&iBytesRead );
 		FileRead( hFileHandle, &iAmount, sizeof(INT32), (UINT32 *)&iBytesRead );
 		FileRead( hFileHandle, &iBalanceToDate, sizeof(INT32), (UINT32 *)&iBytesRead );
@@ -2520,7 +2520,7 @@ INT32 GetYesterdaysOtherDeposits( void )
 	iByteCount += RECORD_SIZE;
 
 		FileRead( hFileHandle, &ubCode, sizeof(UINT8), (UINT32 *)&iBytesRead );
-		FileRead( hFileHandle, &ubSecondCode, sizeof(UINT8), (UINT32 *)&iBytesRead );
+		FileRead( hFileHandle, &ubSecondCode, sizeof( ProfileID ), (UINT32 *)&iBytesRead );
 		FileRead( hFileHandle, &uiDate, sizeof(UINT32), (UINT32 *)&iBytesRead );
 		FileRead( hFileHandle, &iAmount, sizeof(INT32), (UINT32 *)&iBytesRead );
 		FileRead( hFileHandle, &iBalanceToDate, sizeof(INT32), (UINT32 *)&iBytesRead );

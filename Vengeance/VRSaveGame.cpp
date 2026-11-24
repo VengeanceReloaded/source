@@ -14,7 +14,7 @@ UINT8 gubVRLoadingSaveGameVersion = VR_SAVE_GAME_VERSION;
 
 BOOLEAN VRCanLoadSaveGameVersion( UINT8 ubVRSaveGameVersion )
 {
-	return( ubVRSaveGameVersion <= VR_SAVE_GAME_VERSION );
+	return( ubVRSaveGameVersion >= VR_SAVE_OLDEST_LOADABLE && ubVRSaveGameVersion <= VR_SAVE_GAME_VERSION );
 }
 
 UINT32 VRNumFactsInLoadingSaveGame( void )

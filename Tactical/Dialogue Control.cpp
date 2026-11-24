@@ -314,7 +314,7 @@ void InitalizeStaticExternalNPCFaces( void )
 #ifdef JA2UB
 	for( INT32 iCounter = 0; iCounter < NUMBER_OF_EXTERNAL_NPC_FACES; ++iCounter )
 	{
-		uiExternalStaticNPCFacesUB[ iCounter ] = ( UINT32 )InitFace( ( UINT8 )( uiExternalFaceProfileIdsUB[ iCounter ] ), NOBODY, FACE_FORCE_SMALL );
+		uiExternalStaticNPCFacesUB[ iCounter ] = ( UINT32 )InitFace( (ProfileID)( uiExternalFaceProfileIdsUB[ iCounter ] ), NOBODY, FACE_FORCE_SMALL );
 	}
 #endif
 
@@ -860,7 +860,7 @@ void HandleDialogue( )
 		}
 
 		gTacticalStatus.ubLastQuoteSaid = (UINT8)QItem.usQuoteNum;
-		gTacticalStatus.ubLastQuoteProfileNUm = (UINT8)QItem.ubCharacterNum;
+		gTacticalStatus.ubLastQuoteProfileNUm = (ProfileID)QItem.ubCharacterNum;
 				
 		// Flugente: only set up face if we can access correctly
 		if ( QItem.iFaceIndex >= 0 )
@@ -1321,7 +1321,7 @@ void HandleDialogue( )
 			if( QItem.uiSpecialEventData & MULTIPURPOSE_SPECIAL_EVENT_SNITCH_DIALOGUE )
 			{
 				gTacticalStatus.ubLastQuoteSaid = (UINT8)QItem.usQuoteNum;
-				gTacticalStatus.ubLastQuoteProfileNUm = (UINT8)QItem.ubCharacterNum;
+				gTacticalStatus.ubLastQuoteProfileNUm = (ProfileID)QItem.ubCharacterNum;
 				
 				// Flugente: only set up face if we can access correctly
 				if ( QItem.iFaceIndex >= 0 )

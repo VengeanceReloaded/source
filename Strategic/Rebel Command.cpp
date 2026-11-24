@@ -451,7 +451,9 @@ UINT32 SerialiseMissionFirstEvent(BOOLEAN sentGenericRebelAgent, ProfileID mercP
 	if (!sentGenericRebelAgent)
 		ret |= 0x01000000;
 
-	ret |= (mercProfileId << 16);
+	// VR: this event parameter has room for 8 bits of profile number only, so an agent must have a profile below 256
+	Assert( mercProfileId <= 255 );
+	ret |= ((mercProfileId & 0xFF) << 16);
 	ret |= (static_cast<UINT8>(mission) << 8);
 	ret |= missionDuration;
 

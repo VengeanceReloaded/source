@@ -399,7 +399,7 @@ void RenderInsuranceContract()
 		{
 			if( ( sMercID != -1 ) && MercIsInsurable( ID ) )
 			{
-				DisplayOrderGrid( ubCount, (UINT8)sMercID );
+				DisplayOrderGrid( ubCount, (ProfileID)sMercID );
 				ubCount++;
 			}
 		}

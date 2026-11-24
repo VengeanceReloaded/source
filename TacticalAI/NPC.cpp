@@ -3901,7 +3901,7 @@ void UpdateDarrelScriptToGoTo( SOLDIERTYPE * pSoldier )
 	EnsureQuoteFileLoaded( DARREL );
 	gpNPCQuoteInfoArray[ DARREL ][ 10 ].usGoToGridNo = sAdjustedGridNo;
 	gpNPCQuoteInfoArray[ DARREL ][ 11 ].sRequiredGridNo = sAdjustedGridNo;//dnl ch46 031009
-	gpNPCQuoteInfoArray[ DARREL ][ 11 ].ubTriggerNPC = pSoldier->ubProfile;
+	gpNPCQuoteInfoArray[ DARREL ][ 11 ].ubTriggerNPC = (UINT8)pSoldier->ubProfile;	// VR: one byte in script records, see NPCQuoteInfo
 }
 
 BOOLEAN RecordHasDialogue( ProfileID ubNPC, UINT8 ubRecord )

@@ -100,7 +100,7 @@ public:
 	// actions
 	UINT8		ubStartQuest;
 	UINT8		ubEndQuest;
-	ProfileID		ubTriggerNPC;
+	UINT8		ubTriggerNPC;		// VR: one byte in .npc files, so a script cannot trigger a profile above 255 until that format is extended
 	UINT8		ubTriggerNPCRec;
 	UINT8		ubFiller;
 	UINT16		usSetFactTrue;

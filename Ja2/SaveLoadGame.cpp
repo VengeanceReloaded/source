@@ -1201,6 +1201,13 @@ BOOLEAN SOLDIERCREATE_STRUCT::Save(HWFILE hFile, bool fSavingMap, FLOAT dMajorMa
 {
 	PTR pData = this;
 	UINT32 uiBytesToWrite = SIZEOF_SOLDIERCREATE_STRUCT_POD;
+	// VR: map files keep 1.13's layout, with the profile number in one byte
+	if(fSavingMap)
+	{
+		Assert( ubProfile <= 255 );
+		ubProfile113 = (UINT8)ubProfile;
+		uiBytesToWrite = SIZEOF_SOLDIERCREATE_STRUCT_POD_113;
+	}
 	OLD_SOLDIERCREATE_STRUCT_101 OldSoldierCreateStruct;
 	if(dMajorMapVersion == VANILLA_MAJOR_MAP_VERSION && ubMinorMapVersion == VANILLA_MINOR_MAP_VERSION)
 	{
@@ -1231,7 +1238,11 @@ BOOLEAN SOLDIERCREATE_STRUCT::Load(INT8 **hBuffer, FLOAT dMajorMapVersion, UINT8
 			*this = OldSoldierCreateStruct;
 		}
 		else
-			LOADDATA(this, *hBuffer, SIZEOF_SOLDIERCREATE_STRUCT_POD);
+		{
+			// VR: map files hold 1.13's layout, with the profile number in one byte
+			LOADDATA(this, *hBuffer, SIZEOF_SOLDIERCREATE_STRUCT_POD_113);
+			this->ubProfile = this->ubProfile113;
+		}
 		this->Inv.Load(hBuffer, dMajorMapVersion, ubMinorMapVersion);
 	}
 	else 
@@ -2724,7 +2735,7 @@ BOOLEAN SOLDIERTYPE::Load(HWFILE hFile)
 		numBytesRead = ReadFieldByField(hFile, &this->bDoBurst, sizeof(bDoBurst), sizeof(INT8), numBytesRead);
 		numBytesRead = ReadFieldByField(hFile, &this->usUIMovementMode, sizeof(usUIMovementMode), sizeof(INT16), numBytesRead);
 		numBytesRead = ReadFieldByField(hFile, &this->bUIInterfaceLevel, sizeof(bUIInterfaceLevel), sizeof(INT8), numBytesRead);
-		numBytesRead = ReadFieldByField(hFile, &this->ubProfile, sizeof(ubProfile), sizeof(UINT8), numBytesRead);
+		numBytesRead = ReadFieldByField(hFile, &this->ubProfile, sizeof(ubProfile), sizeof(ProfileID), numBytesRead);
 		numBytesRead = ReadFieldByField(hFile, &this->ubQuoteRecord, sizeof(ubQuoteRecord), sizeof(UINT8), numBytesRead);
 		numBytesRead = ReadFieldByField(hFile, &this->ubQuoteActionID, sizeof(ubQuoteActionID), sizeof(UINT8), numBytesRead);
 		numBytesRead = ReadFieldByField(hFile, &this->ubBattleSoundID, sizeof(ubBattleSoundID), sizeof(UINT8), numBytesRead);
@@ -3642,7 +3653,7 @@ BOOLEAN SOLDIERTYPE::Load(CHAR8** ppBuffer)
 		numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &this->bDoBurst, sizeof(bDoBurst), sizeof(INT8), numBytesRead);
 		numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &this->usUIMovementMode, sizeof(usUIMovementMode), sizeof(INT16), numBytesRead);
 		numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &this->bUIInterfaceLevel, sizeof(bUIInterfaceLevel), sizeof(INT8), numBytesRead);
-		numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &this->ubProfile, sizeof(ubProfile), sizeof(UINT8), numBytesRead);
+		numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &this->ubProfile, sizeof(ubProfile), sizeof(ProfileID), numBytesRead);
 		numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &this->ubQuoteRecord, sizeof(ubQuoteRecord), sizeof(UINT8), numBytesRead);
 		numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &this->ubQuoteActionID, sizeof(ubQuoteActionID), sizeof(UINT8), numBytesRead);
 		numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &this->ubBattleSoundID, sizeof(ubBattleSoundID), sizeof(UINT8), numBytesRead);
@@ -4479,6 +4490,8 @@ BOOLEAN StackedObjectData::Load( INT8** hBuffer, float dMajorMapVersion, UINT8 u
 		{
 			// Deal with Increased Team Sizes data
 			LOADDATA(&(this->data), *hBuffer, sizeof(ObjectData) );
+			// VR: in a map file the second byte of the imprint is 1.13's marker byte, not part of a profile number
+			this->data.ubImprintID &= 0xFF;
 		}
 		else if (dMajorMapVersion >= 7 && ubMinorMapVersion >= MINOR_MAP_VERSION)
 		{
@@ -6355,10 +6368,10 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 	guiCurrentSaveGameVersion = SaveGameHeader.uiSavedGameVersion;
 	guiBrokenSaveGameVersion = SaveGameHeader.uiSavedGameVersion;
 
-	// VR: a save from a newer V:R cannot be read; an older one is converted while loading
+	// VR: plain 1.13 saves and saves from another V:R generation are refused, see Vengeance/VRSaveGame.h
 	if ( !VRCanLoadSaveGameVersion( SaveGameHeader.ubVRSaveGameVersion ) )
 	{
-		DebugMsg(TOPIC_JA2, DBG_LEVEL_3, String("Save game was written by a newer Vengeance: Reloaded (save version %d)", SaveGameHeader.ubVRSaveGameVersion));
+		DebugMsg(TOPIC_JA2, DBG_LEVEL_3, String("Save game has V:R save version %d, which this executable cannot load", SaveGameHeader.ubVRSaveGameVersion));
 		MemFree(gpLoadBufferStart);
 		return(FALSE);
 	}
@@ -8997,7 +9010,7 @@ BOOLEAN LoadEmailFromSavedGame(CHAR8** ppBuffer)
 		INT32	numBytesRead = 0, temp;
 		numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &SavedEmail.usOffset, sizeof(SavedEmail.usOffset), sizeof(UINT16), numBytesRead);
 		numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &SavedEmail.usLength, sizeof(SavedEmail.usLength), sizeof(UINT16), numBytesRead);
-		numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &SavedEmail.ubSender, sizeof(SavedEmail.ubSender), sizeof(UINT8), numBytesRead);
+		numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &SavedEmail.ubSender, sizeof(SavedEmail.ubSender), sizeof(ProfileID), numBytesRead);
 		numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &SavedEmail.iDate, sizeof(SavedEmail.iDate), sizeof(UINT32), numBytesRead);
 		numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &SavedEmail.iId, sizeof(SavedEmail.iId), sizeof(INT32), numBytesRead);
 		numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &SavedEmail.iFirstData, sizeof(SavedEmail.iFirstData), sizeof(INT32), numBytesRead);
@@ -9231,14 +9244,14 @@ BOOLEAN LoadTacticalStatusFromSavedGame(CHAR8** ppBuffer)
 	numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gTacticalStatus.usItemsSeenOnAttackGridNo, sizeof(gTacticalStatus.usItemsSeenOnAttackGridNo), sizeof(UINT32), numBytesRead);
 	numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gTacticalStatus.fLockItemLocators, sizeof(gTacticalStatus.fLockItemLocators), sizeof(BOOLEAN), numBytesRead);
 	numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gTacticalStatus.ubLastQuoteSaid, sizeof(gTacticalStatus.ubLastQuoteSaid), sizeof(UINT8), numBytesRead);
-	numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gTacticalStatus.ubLastQuoteProfileNUm, sizeof(gTacticalStatus.ubLastQuoteProfileNUm), sizeof(UINT8), numBytesRead);
+	numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gTacticalStatus.ubLastQuoteProfileNUm, sizeof(gTacticalStatus.ubLastQuoteProfileNUm), sizeof(ProfileID), numBytesRead);
 	numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gTacticalStatus.fCantGetThrough, sizeof(gTacticalStatus.fCantGetThrough), sizeof(BOOLEAN), numBytesRead);
 	numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gTacticalStatus.sCantGetThroughGridNo, sizeof(gTacticalStatus.sCantGetThroughGridNo), sizeof(INT32), numBytesRead);
 	numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gTacticalStatus.sCantGetThroughSoldierGridNo, sizeof(gTacticalStatus.sCantGetThroughSoldierGridNo), sizeof(INT32), numBytesRead);
 	numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gTacticalStatus.ubCantGetThroughID, sizeof(gTacticalStatus.ubCantGetThroughID), sizeof(UINT16), numBytesRead);
 	numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gTacticalStatus.fDidGameJustStart, sizeof(gTacticalStatus.fDidGameJustStart), sizeof(BOOLEAN), numBytesRead);
 	numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gTacticalStatus.fStatChangeCheatOn, sizeof(gTacticalStatus.fStatChangeCheatOn), sizeof(BOOLEAN), numBytesRead);
-	numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gTacticalStatus.ubLastRequesterTargetID, sizeof(gTacticalStatus.ubLastRequesterTargetID), sizeof(UINT8), numBytesRead);
+	numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gTacticalStatus.ubLastRequesterTargetID, sizeof(gTacticalStatus.ubLastRequesterTargetID), sizeof(ProfileID), numBytesRead);
 	numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gTacticalStatus.fGoodToAllowCrows, sizeof(gTacticalStatus.fGoodToAllowCrows), sizeof(BOOLEAN), numBytesRead);
 	numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gTacticalStatus.ubNumCrowsPossible, sizeof(gTacticalStatus.ubNumCrowsPossible), sizeof(UINT8), numBytesRead);
 	numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gTacticalStatus.uiTimeCounterForGiveItemSrc, sizeof(gTacticalStatus.uiTimeCounterForGiveItemSrc), sizeof(UINT32), numBytesRead);

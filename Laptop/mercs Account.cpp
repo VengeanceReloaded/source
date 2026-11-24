@@ -200,7 +200,7 @@ INT32 GetNumberOfHiredMercs()
 		usMercID = GetMercIDFromMERCArray( i );
 
 		// Is the merc hired?
-		if( IsMercOnTeam( (UINT8)usMercID, FALSE, FALSE )	|| gMercProfiles[ usMercID ].iMercMercContractLength != 0 )
+		if( IsMercOnTeam( (ProfileID)usMercID, FALSE, FALSE )	|| gMercProfiles[ usMercID ].iMercMercContractLength != 0 )
 		{
 		
 			#ifdef JA2UB
@@ -518,7 +518,7 @@ void DisplayHiredMercs()
 		usMercID = GetMercIDFromMERCArray( i );
 
 		//is the merc on the team, or is owed money
-		if( IsMercOnTeam( (UINT8)usMercID, FALSE, FALSE )	|| gMercProfiles[ usMercID ].iMercMercContractLength != 0 )
+		if( IsMercOnTeam( (ProfileID)usMercID, FALSE, FALSE )	|| gMercProfiles[ usMercID ].iMercMercContractLength != 0 )
 		{
 			// count the number of mercs we really hired, but only display those that should be on this page
 			++merccounter;
@@ -805,7 +805,7 @@ UINT32	CalculateHowMuchPlayerOwesSpeck()
 		//	continue;
 
 		usMercID = GetMercIDFromMERCArray( i );
-		//if( IsMercOnTeam( (UINT8)usMercID ) )
+		//if( IsMercOnTeam( (ProfileID)usMercID ) )
 		{
 			//Calc salary for the # of days the merc has worked since last paid
 			#ifdef JA2UB

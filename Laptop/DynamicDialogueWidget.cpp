@@ -32,7 +32,7 @@ extern void Display2Line2ShadowHorizontal( UINT16 usStartX, UINT16 usStartY, UIN
 #define		IMPDIALOGUECHOOSEBOX_BAR_Y_OFFSET		20
 #define		IMPDIALOGUECHOOSEBOX_BAR_MAXLENGTH		500
 
-DDBox::DDBox( UINT8 aID )
+DDBox::DDBox( ProfileID aID )
 : WidgetBase( )
 {
 	// default settings
@@ -255,7 +255,7 @@ InitMyBoxes( )
 }
 
 DDBox*
-GetDDBox( UINT8 aID )
+GetDDBox( ProfileID aID )
 {
 	// now find this box in the list
 	for ( UINT8 i = 0; i < MYBOX_NUMBER; ++i )

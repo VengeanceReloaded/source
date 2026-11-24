@@ -282,7 +282,7 @@ public:
 	BOOLEAN						fStatic;	
 	
 	//Profile information used for special NPCs and player mercs.
-	ProfileID							ubProfile;
+	UINT8							ubProfile113;	// VR: the profile number as 1.13's map files store it. Use ubProfile (below); this one is only filled while a map is read or written
 	BOOLEAN						fPlayerMerc;
 	BOOLEAN						fPlayerPlan;
 	BOOLEAN						fCopyProfileItemsOver;
@@ -350,6 +350,9 @@ public:
 	BOOLEAN						fUseGivenVehicle;				
 	INT8						bUseGivenVehicleID;				
 	BOOLEAN						fHasKeys;
+
+	// VR: the profile number. It sits after everything 1.13 has, so that the layout before it stays the one map files use
+	ProfileID					ubProfile;
 
 	//
 	// New and OO stuff goes after here.	Above this point any changes will goof up reading from files.
@@ -447,6 +450,10 @@ public:
 
 #define SIZEOF_OLD_SOLDIERCREATE_STRUCT_101_POD offsetof( OLD_SOLDIERCREATE_STRUCT_101, endOfPOD )
 #define SIZEOF_SOLDIERCREATE_STRUCT_POD offsetof( SOLDIERCREATE_STRUCT, endOfPOD )
+// VR: size of the part that 1.13's map files hold (everything before SOLDIERCREATE_STRUCT::ubProfile)
+#define SIZEOF_SOLDIERCREATE_STRUCT_POD_113 263
+static_assert( offsetof( SOLDIERCREATE_STRUCT, fHasKeys ) + sizeof( BOOLEAN ) == SIZEOF_SOLDIERCREATE_STRUCT_POD_113, "the part of SOLDIERCREATE_STRUCT that map files hold changed" );
+static_assert( offsetof( SOLDIERCREATE_STRUCT, ubProfile113 ) == 1, "SOLDIERCREATE_STRUCT no longer starts like 1.13's" );
 #define _OLD_SIZEOF_SOLDIERCREATE_STRUCT_POD offsetof( _OLD_SOLDIERCREATE_STRUCT, endOfPOD )
 
 
