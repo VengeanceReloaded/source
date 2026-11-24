@@ -85,7 +85,7 @@ void RandomGrowthModifiers();
 void RandomStartSalary();
 
 //Jenilee
-extern void RandomizeMerc(UINT8 profile_id, MERCPROFILESTRUCT* merc, BOOL random_gear_kits);
+extern void RandomizeMerc(ProfileID profile_id, MERCPROFILESTRUCT* merc, BOOL random_gear_kits);
 extern void InitRandomMercs();
 extern void ExitRandomMercs();
 
@@ -1406,7 +1406,7 @@ void StartSomeMercsOnAssignment(void)
 	// some randomly picked A.I.M. mercs will start off "on assignment" at the beginning of each new game
 	for( UINT32 uiCnt = 0; uiCnt < NUM_PROFILES; ++uiCnt) // AIM_AND_MERC_MERCS
 	{
-		if ( IsProfileIdAnAimOrMERCMerc( (UINT8)uiCnt ) )
+		if ( IsProfileIdAnAimOrMERCMerc( (ProfileID)uiCnt ) )
 		{
 		pProfile = &(gMercProfiles[ uiCnt ]);
 #ifdef JA2UB		

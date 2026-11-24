@@ -1029,7 +1029,7 @@ void RevealAllDroppedEnemyItems()
 
 }
 */
-void HandlePlayingQuoteWhenHiringNpc( UINT8 ubProfile )
+void HandlePlayingQuoteWhenHiringNpc( ProfileID ubProfile )
 {
 
 	if ( ubProfile == MANUEL_UB ) //MANUEL:

@@ -1995,7 +1995,7 @@ void LoadNPCInformationFromProfileStruct()
 		// load quote info if it exists
 		if ( gMercProfiles[ cnt ].ubMiscFlags & PROFILE_MISC_FLAG_TEMP_NPC_QUOTE_DATA_EXISTS )
 		{
-			LoadTempNpcQuoteInfoForNPCFromTempFile( (UINT8)cnt );
+			LoadTempNpcQuoteInfoForNPCFromTempFile( (ProfileID)cnt );
 		}
 
 		// load insertion info
@@ -2049,7 +2049,7 @@ void LoadNPCInformationFromProfileStruct()
 
 			//if the NPC has been recruited, continue
 			if( gMercProfiles[ cnt ].ubMiscFlags & PROFILE_MISC_FLAG_TEMP_NPC_QUOTE_DATA_EXISTS )
-				LoadTempNpcQuoteInfoForNPCFromTempFile( (UINT8)cnt );
+				LoadTempNpcQuoteInfoForNPCFromTempFile( (ProfileID)cnt );
 
 			//if the NPC has been recruited, continue
 			if( gMercProfiles[ cnt ].ubMiscFlags & PROFILE_MISC_FLAG_RECRUITED )

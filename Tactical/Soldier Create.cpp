@@ -328,6 +328,35 @@ UINT16 SOLDIERCREATE_STRUCT::GetChecksum()
 }
 
 
+// VR: see the declaration
+void SOLDIERCREATE_STRUCT::VRMapProfileToFile()
+{
+	if ( ubProfile <= 255 )
+	{
+		ubProfile113 = (UINT8)ubProfile;
+	}
+	else
+	{
+		ubProfile113 = (UINT8)NO_PROFILE;
+		pExistingSoldier = (SOLDIERTYPE*)(UINT_PTR)( VR_MAP_PROFILE_MARKER | ubProfile );
+	}
+}
+
+void SOLDIERCREATE_STRUCT::VRMapProfileFromFile()
+{
+	UINT32 uiSlot = (UINT32)(UINT_PTR)pExistingSoldier;
+
+	if ( ( uiSlot & 0xFFFF0000u ) == VR_MAP_PROFILE_MARKER && ( uiSlot & 0xFFFF ) < NUM_PROFILES )
+	{
+		ubProfile = (ProfileID)( uiSlot & 0xFFFF );
+		pExistingSoldier = NULL;
+	}
+	else
+	{
+		ubProfile = ubProfile113;
+	}
+}
+
 SOLDIERCREATE_STRUCT::SOLDIERCREATE_STRUCT() {
 	initialize();
 }

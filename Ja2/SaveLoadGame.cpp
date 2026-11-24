@@ -1202,11 +1202,11 @@ BOOLEAN SOLDIERCREATE_STRUCT::Save(HWFILE hFile, bool fSavingMap, FLOAT dMajorMa
 {
 	PTR pData = this;
 	UINT32 uiBytesToWrite = SIZEOF_SOLDIERCREATE_STRUCT_POD;
-	// VR: map files keep 1.13's layout, with the profile number in one byte
+	// VR: map files keep 1.13's layout, see VRMapProfileToFile in Soldier Create.h
+	SOLDIERTYPE *pKeepExistingSoldier = pExistingSoldier;
 	if(fSavingMap)
 	{
-		Assert( ubProfile <= 255 );
-		ubProfile113 = (UINT8)ubProfile;
+		VRMapProfileToFile();
 		uiBytesToWrite = SIZEOF_SOLDIERCREATE_STRUCT_POD_113;
 	}
 	OLD_SOLDIERCREATE_STRUCT_101 OldSoldierCreateStruct;
@@ -1218,6 +1218,7 @@ BOOLEAN SOLDIERCREATE_STRUCT::Save(HWFILE hFile, bool fSavingMap, FLOAT dMajorMa
 	}
 	UINT32 uiBytesWritten = 0;
 	FileWrite(hFile, pData, uiBytesToWrite, &uiBytesWritten);
+	pExistingSoldier = pKeepExistingSoldier;	// VR: VRMapProfileToFile may have used this slot
 	if(uiBytesToWrite == uiBytesWritten)
 	{
 		if(dMajorMapVersion == VANILLA_MAJOR_MAP_VERSION && ubMinorMapVersion == VANILLA_MINOR_MAP_VERSION)
@@ -1240,9 +1241,9 @@ BOOLEAN SOLDIERCREATE_STRUCT::Load(INT8 **hBuffer, FLOAT dMajorMapVersion, UINT8
 		}
 		else
 		{
-			// VR: map files hold 1.13's layout, with the profile number in one byte
+			// VR: map files hold 1.13's layout, see VRMapProfileFromFile in Soldier Create.h
 			LOADDATA(this, *hBuffer, SIZEOF_SOLDIERCREATE_STRUCT_POD_113);
-			this->ubProfile = this->ubProfile113;
+			this->VRMapProfileFromFile();
 		}
 		this->Inv.Load(hBuffer, dMajorMapVersion, ubMinorMapVersion);
 	}

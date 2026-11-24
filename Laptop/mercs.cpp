@@ -993,7 +993,7 @@ void DailyUpdateOfMercSite( UINT16 usDate)
 	//loop through all of the hired mercs from M.E.R.C.
 	for(i=0; i<NUMBER_OF_MERCS; ++i )
 	{
-		ubMercID = GetMercIDFromMERCArray( (UINT8) i );
+		ubMercID = GetMercIDFromMERCArray( (ProfileID) i );
 		if( IsMercOnTeam( ubMercID, FALSE, FALSE ) )
 		{
 			// WANNE: If we have drunken merc, then skip otherwise is will exist 2 times!
@@ -2203,7 +2203,7 @@ BOOLEAN	GetSpeckConditionalOpening( BOOLEAN fJustEnteredScreen )
 		//loop through all the mercs and see if any are dead and the quote is not said
 		for( ubCnt=0; ubCnt<NUMBER_OF_MERCS; ubCnt++ )
 		{
-			ubMercID = GetMercIDFromMERCArray( (UINT8) ubCnt );
+			ubMercID = GetMercIDFromMERCArray( (ProfileID) ubCnt );
 			//if the merc is dead
 			if( IsMercDead( ubMercID ) )
 			{
@@ -2312,7 +2312,7 @@ BOOLEAN	GetSpeckConditionalOpening( BOOLEAN fJustEnteredScreen )
 BOOLEAN IsAnyMercMercsHired( )
 {
 	ProfileID	ubMercID;
-	UINT8	i;
+	ProfileID	i;
 
 	//loop through all of the hired mercs from M.E.R.C.
 	for(i=0; i<NUMBER_OF_MERCS; ++i)
@@ -2335,7 +2335,7 @@ BOOLEAN IsAnyMercMercsDead()
 	//loop through all of the hired mercs from M.E.R.C.
 	for(i=0; i<NUMBER_OF_MERCS; i++)
 	{
-		ubMercID = GetMercIDFromMERCArray( (UINT8) i );
+		ubMercID = GetMercIDFromMERCArray( (ProfileID) i );
 		if( gMercProfiles[ ubMercID ].bMercStatus == MERC_IS_DEAD )
 			return( TRUE );
 	}
@@ -2353,7 +2353,7 @@ UINT8 NumberOfMercMercsDead()
 	//loop through all of the hired mercs from M.E.R.C.
 	for(i=0; i<NUMBER_OF_MERCS; i++)
 	{
-		ubMercID = GetMercIDFromMERCArray( (UINT8) i );
+		ubMercID = GetMercIDFromMERCArray( (ProfileID) i );
 		if( gMercProfiles[ ubMercID ].bMercStatus == MERC_IS_DEAD )
 			ubNumDead++;
 	}
@@ -2366,7 +2366,7 @@ UINT8 NumberOfMercMercsDead()
 UINT8	CountNumberOfMercMercsHired()
 {
 	ProfileID	ubMercID;
-	UINT8	i;
+	ProfileID	i;
 	UINT8	ubCount=0;
 
 	//loop through all of the hired mercs from M.E.R.C.
@@ -2392,7 +2392,7 @@ UINT8	CountNumberOfMercMercsWhoAreDead()
 	//loop through all of the hired mercs from M.E.R.C.
 	for(i=0; i<NUMBER_OF_MERCS; i++)
 	{
-		ubMercID = GetMercIDFromMERCArray( (UINT8) i );
+		ubMercID = GetMercIDFromMERCArray( (ProfileID) i );
 
 		if( gMercProfiles[ ubMercID ].bMercStatus == MERC_IS_DEAD )
 		{
@@ -3231,7 +3231,7 @@ void NewMercsAvailableAtMercSiteCallBack()
 //used for older saves
 void CalcAproximateAmountPaidToSpeck()
 {
-	UINT8	i, ubMercID;
+	UINT8	ubMercID; ProfileID i;
 
 	//loop through all the mercs and tally up the amount speck should have been paid
 	for(i=0; i<NUMBER_OF_MERCS; i++)
@@ -3247,7 +3247,7 @@ void CalcAproximateAmountPaidToSpeck()
 // CJC Dec 1 2002: calculate whether any MERC characters have been used at all
 UINT32 CalcMercDaysServed()
 {
-	UINT8	i, ubMercID;
+	UINT8	ubMercID; ProfileID i;
 	UINT32 uiDaysServed = 0;
 
 	for(i=0; i<NUMBER_OF_MERCS; i++)

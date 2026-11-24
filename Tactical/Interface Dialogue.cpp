@@ -178,7 +178,7 @@ void DelayedMercQuote( UINT16 usProfileID, UINT32 uiQuoteNum, UINT32 uiTimeTillQ
 void DelayedSayingOfMercQuote( UINT32 uiParam );
 void HandleSpecificQuoteWhenLeavingNpcTalkMenu();
 void HaveQualifiedMercSayQuoteAboutNpcWhenLeavingTalkScreen( ProfileID ubNpcProfileID, UINT32 uiQuoteNum );
-void CheckForValidQuotesWhenLeavingDealer( UINT8 ubProfile );
+void CheckForValidQuotesWhenLeavingDealer( ProfileID ubProfile );
 BOOLEAN IsMineEntranceInSectorI13AtThisGridNo( UINT32 sGridNo );
 void HaveBiggensDetonatingExplosivesByTheMine();
 void ReplaceMineEntranceGraphicWithCollapsedEntrance();
@@ -1822,7 +1822,7 @@ void HandleNPCDoAction( ProfileID ubTargetNPC, UINT16 usActionCode, UINT8 ubQuot
 	if (usActionCode > NPC_ACTION_TURN_TO_FACE_NEAREST_MERC && usActionCode < NPC_ACTION_LAST_TURN_TO_FACE_PROFILE)
 	{
 		pSoldier = FindSoldierByProfileID( ubTargetNPC, FALSE );
-		pSoldier2 = FindSoldierByProfileID( (UINT8) (usActionCode - NPC_ACTION_TURN_TO_FACE_NEAREST_MERC), FALSE );
+		pSoldier2 = FindSoldierByProfileID( (ProfileID) (usActionCode - NPC_ACTION_TURN_TO_FACE_NEAREST_MERC), FALSE );
 		if (pSoldier && pSoldier2)
 		{
 			// see if we are facing this person
@@ -5417,7 +5417,7 @@ void HaveQualifiedMercSayQuoteAboutNpcWhenLeavingTalkScreen( ProfileID ubNpcProf
 	SetFactFalse( FACT_MERC_SAY_QUOTE_WHEN_TALK_MENU_CLOSES );
 }
 
-void CheckForValidQuotesWhenLeavingDealer( UINT8 ubProfile )
+void CheckForValidQuotesWhenLeavingDealer( ProfileID ubProfile )
 {
 	//if the user is going to the dealer
 	if( gTalkPanel.bCurSelect != -1 && ubTalkMenuApproachIDs[ gTalkPanel.bCurSelect ] == APPROACH_BUYSELL )

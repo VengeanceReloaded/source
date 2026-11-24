@@ -1813,7 +1813,7 @@ void SetupTextInputForMercProfile()
 		str[0] = '\0';
 	else
 		CalcStringForValue( str, gpSelected->pDetailedPlacement->ubProfile, NUM_PROFILES );
-	AddTextInputField( iScreenWidthOffset + 200, 2 * iScreenHeightOffset + 430, 30, 20, MSYS_PRIORITY_NORMAL, str, 3, INPUTTYPE_NUMERICSTRICT );
+	AddTextInputField( iScreenWidthOffset + 200, 2 * iScreenHeightOffset + 430, 30, 20, MSYS_PRIORITY_NORMAL, str, 4, INPUTTYPE_NUMERICSTRICT );	// VR: four digits, was three
 
 }
 
@@ -1930,7 +1930,7 @@ void ExtractAndUpdateMercProfile()
 	}
 	else if( sPrev != sNum )
 	{
-		gpSelected->pDetailedPlacement->ubProfile = (UINT8)sNum;
+		gpSelected->pDetailedPlacement->ubProfile = (ProfileID)sNum;	// VR: was (UINT8)
 		gpSelected->pDetailedPlacement->fCopyProfileItemsOver = TRUE;
 		gpSelected->pBasicPlacement->fPriorityExistance = TRUE;
 		ClickEditorButton( MERCS_PRIORITYEXISTANCE_CHECKBOX );

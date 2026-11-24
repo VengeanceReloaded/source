@@ -3,6 +3,7 @@ rem Compile the game with the "possible loss of data" warning switched back on (
 rem so the compiler lists every place where a profile number still flows into a narrower type.
 rem The result is a report, not a usable executable. See Vengeance/VRProfileID.h.
 rem
+rem Builds the game and the map editor, because the editor compiles code the game does not.
 rem usage: profileid_analysis.cmd <log folder>
 rem then:  python profileid_report.py <log folder>\build.log
 setlocal
@@ -17,7 +18,7 @@ rem 'ninja' on PATH can be a Python shim that CMake cannot execute; use the one 
 set "NINJA=C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe"
 
 cd /d "%SRC%" || exit /b 1
-cmake --preset msvc-relwithdebinfo -B "%SRC%\build\vr-profileid-analysis" "-DApplications=JA2" -DJA2_TESTS=OFF "-DCMAKE_MAKE_PROGRAM=%NINJA%" "-DCMAKE_RUNTIME_OUTPUT_DIRECTORY=%SRC%/build/vr-profileid-analysis/bin" > "%LOGDIR%\configure.log" 2>&1
+cmake --preset msvc-relwithdebinfo -B "%SRC%\build\vr-profileid-analysis" "-DApplications=JA2;JA2MAPEDITOR" -DJA2_TESTS=OFF "-DCMAKE_MAKE_PROGRAM=%NINJA%" "-DCMAKE_RUNTIME_OUTPUT_DIRECTORY=%SRC%/build/vr-profileid-analysis/bin" > "%LOGDIR%\configure.log" 2>&1
 if errorlevel 1 (echo configure failed & exit /b 2)
 
 rem _CL_ is appended to every compiler command line, so it overrides the project's /wd4244 and /WX.

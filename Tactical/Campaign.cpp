@@ -1994,7 +1994,7 @@ void MERCMercWentUpALevelSendEmail( ProfileID ubMercMercIdValue )
 	int iMsgLength = 0;
 	
 	UINT8 pMerc = 0;
-	UINT8 iMerc = 0;
+	ProfileID iMerc = 0;
 	ProfileID oMerc = 0;
 	
 	// Read from EmailMercAvailable.xml

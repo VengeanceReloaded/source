@@ -5205,7 +5205,7 @@ static int l_SetProfileFaceData(lua_State* L)
 {
 	if (lua_gettop(L) >= 6)
 	{
-		UINT8 ubCharNum = lua_tointeger(L, 1);
+		ProfileID ubCharNum = lua_tointeger(L, 1);
 		UINT8 ubFaceIndex = lua_tointeger(L, 2);
 		UINT16 usEyesX = lua_tointeger(L, 3);
 		UINT16 usEyesY = lua_tointeger(L, 4);
@@ -6217,13 +6217,13 @@ static int l_WorldLevelDataMAPELEMENT_REVEALED(lua_State* L)
 static int l_SetUpHelicopterForPlayer(lua_State* L)
 {
 
-	UINT8 vehicle = 163;	// Default: Helicopter
+	ProfileID vehicle = 163;	// Default: Helicopter
 
 	if (lua_gettop(L) >= 4)
 	{
 		UINT16 SextorX = lua_tointeger(L, 1);
 		UINT16 SextorY = lua_tointeger(L, 2);
-		UINT8 SkyDrive = lua_tointeger(L, 3);
+		ProfileID SkyDrive = lua_tointeger(L, 3);
 		vehicle = lua_tointeger(L, 4);
 
 		SetUpHelicopterForPlayer(SextorX, SextorY, SkyDrive, vehicle);
@@ -9776,7 +9776,7 @@ static int l_iBalance(lua_State* L)
 static int l_bNPCData(lua_State* L)
 {
 	UINT32 set = 0;
-	UINT8 Profile = 0;
+	ProfileID Profile = 0;
 	UINT8 n = lua_gettop(L);
 	int i = 0;
 
@@ -9795,7 +9795,7 @@ static int l_bNPCData(lua_State* L)
 static int l_bNPCData2(lua_State* L)
 {
 	UINT32 set = 0;
-	UINT8 Profile = 0;
+	ProfileID Profile = 0;
 	UINT8 n = lua_gettop(L);
 	int i = 0;
 

@@ -604,7 +604,7 @@ void SettleMercAccounts()
 	//loop through all the MERC mercs the player has on the team
 	for(i=0; i<NUMBER_OF_MERCS; i++)
 	{
-		ubMercID = GetMercIDFromMERCArray( (UINT8) i );
+		ubMercID = GetMercIDFromMERCArray( (ProfileID) i );
 
 		//if the merc is on the team, or does the player owe money for a fired merc
 		if( IsMercOnTeam( ubMercID, FALSE, FALSE ) || ( gMercProfiles[ ubMercID ].iMercMercContractLength != 0 ) )
@@ -694,7 +694,7 @@ void SettleMercAccounts()
 		//try to make a partial payment by looping through all the mercs and settling them 1 at a time
 		for(i=0; i<NUMBER_OF_MERCS; i++)
 		{
-			ubMercID = GetMercIDFromMERCArray( (UINT8) i );
+			ubMercID = GetMercIDFromMERCArray( (ProfileID) i );
 
 			//if the merc is on the team
 			if( IsMercOnTeam( ubMercID ) )
@@ -749,7 +749,7 @@ void SettleMercAccounts()
 	//reset all the mercs time
 	for(i=0; i<NUMBER_OF_MERCS; i++)
 	{
-		ubMercID = GetMercIDFromMERCArray( (UINT8) i );
+		ubMercID = GetMercIDFromMERCArray( (ProfileID) i );
 
 		if( IsMercOnTeam( ubMercID ) )
 		{

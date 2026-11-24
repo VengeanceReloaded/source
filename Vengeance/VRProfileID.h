@@ -5,21 +5,27 @@
 //
 // 1.13 keeps profile numbers in single bytes, which caps the game at 255 profiles.
 // In V:R every variable, field, parameter and return value that carries a profile
-// number is declared as ProfileID, and ProfileID is two bytes.
+// number is declared as ProfileID, and ProfileID is two bytes. NUM_PROFILES is 1000.
+//
+// 1.13's file formats keep their layout, so existing files load unchanged, and each
+// has a place for the second byte:
+//   - Map files: a placed soldier's profile up to 255 is stored as 1.13 stores it.
+//     A higher one goes into four bytes of the placement that are unused in a map
+//     (SOLDIERCREATE_STRUCT::VRMapProfileToFile in Tactical/Soldier Create.h).
+//   - .npc script records: the NPC to trigger has its high byte in the record's
+//     spare byte (NPCQuoteInfo::TriggerNPC in TacticalAI/NPC.h).
+// A map or script that uses a profile above 255 needs a V:R executable to read it.
 //
 // What stays one byte, on purpose:
-//   - 1.13's file formats. Map files keep the profile of a placed soldier in one
-//     byte (SOLDIERCREATE_STRUCT::ubProfile113) and .npc script records keep the
-//     NPC to trigger in one byte (NPCQuoteInfo::ubTriggerNPC). Existing files load
-//     unchanged; placing or triggering a profile above 255 needs those formats
-//     extended first.
-//   - Copies into 1.13's old save-format structures.
-//   - NO_PROFILE stays 200, a reserved number in the middle of the range.
+//   - Copies into 1.13's old save-format structures and the original Prof.dat layout.
+//
+// Numbers with a special meaning: NO_PROFILE is 200. In buddy and hated lists and in
+// NPC script triggers, 255 also means "none", as it does in 1.13's data.
 //
 // Finding declarations that still need the type, for example after merging from
 // 1.13, is done with the compiler: Vengeance/tools/profileid_analysis.cmd turns
 // the "possible loss of data" warning back on and profileid_fix.py retypes what
-// it reports.
+// it reports; profileid_fix.py --sources finds what the compiler cannot trace.
 
 typedef unsigned short	ProfileID;
 

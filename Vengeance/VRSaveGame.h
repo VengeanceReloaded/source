@@ -29,6 +29,8 @@ enum VRSaveGameVersion : UINT8
 	VR_SAVE_1000_PROFILES,		// 3: NUM_PROFILES raised from 255 to 1000, which resizes every per-profile table in the save;
 								//    opinion tables are saved without their empty rows (Vengeance/VRProfileOpinions.h)
 	VR_SAVE_WIDE_BUDDY_LISTS,	// 4: buddy and hated lists of a profile hold ProfileID, not bytes (Vengeance/VRProfileLists.h)
+	VR_SAVE_PROFILES_EVERYWHERE,	// 5: rebel command mission events give the agent's profile 11 bits (Strategic/Rebel Command.cpp);
+								//    more saved values that carry a profile number became ProfileID
 
 	VR_SAVE_VERSION_COUNT
 };
@@ -40,7 +42,7 @@ enum VRSaveGameVersion : UINT8
 // table. Converting all of that was not worth it: no V:R game had been released on this
 // code base yet. So plain 1.13 saves and V:R saves older than this are refused. Raise
 // this only when a change again cannot be converted.
-#define VR_SAVE_OLDEST_LOADABLE	VR_SAVE_WIDE_BUDDY_LISTS
+#define VR_SAVE_OLDEST_LOADABLE	VR_SAVE_PROFILES_EVERYWHERE
 
 // How many quest facts a plain 1.13 save holds.
 #define VR_NUM_FACTS_PLAIN_113	500

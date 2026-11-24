@@ -100,9 +100,12 @@ public:
 	// actions
 	UINT8		ubStartQuest;
 	UINT8		ubEndQuest;
-	UINT8		ubTriggerNPC;		// VR: one byte in .npc files, so a script cannot trigger a profile above 255 until that format is extended
+	// VR: the NPC to trigger is a two-byte profile number. Its low byte is where 1.13 has ubTriggerNPC and its high byte
+	// is where 1.13 has an unused byte, ubFiller (zero in every script file of 1.13 and V:R). The layout is unchanged.
+	// Use TriggerNPC() and SetTriggerNPC().
+	UINT8		ubTriggerNPCLow;
 	UINT8		ubTriggerNPCRec;
-	UINT8		ubFiller;
+	UINT8		ubTriggerNPCHigh;
 	UINT16		usSetFactTrue;
 	UINT16		usGiftItem;			// item NPC gives to merc after saying quote
 	UINT16		usUnused;
@@ -115,6 +118,9 @@ public:
 
 public:
 	NPCQuoteInfo& operator=(const _old_NPCQuoteInfo& src);
+	// VR: 255 (IRRELEVANT) still means "none", and 0 and 1 keep their special meanings
+	ProfileID TriggerNPC() const;
+	void SetTriggerNPC( ProfileID usProfile )	{ ubTriggerNPCLow = (UINT8)(usProfile & 0xFF); ubTriggerNPCHigh = (UINT8)(usProfile >> 8); }
 };
 
 typedef enum

@@ -319,9 +319,9 @@ void InitalizeStaticExternalNPCFaces( void )
 #endif
 
 	// ... put Skyrider's face at index 0
-	uiExternalStaticNPCFaces.push_back(( UINT32 )InitFace( ( UINT8 )( SKYRIDER ), NOBODY, FACE_FORCE_SMALL ));
+	uiExternalStaticNPCFaces.push_back(( UINT32 )InitFace( (ProfileID)( SKYRIDER ), NOBODY, FACE_FORCE_SMALL ));
 	// anv: and put Waldo too
-	uiExternalStaticNPCFaces.push_back(( UINT32 )InitFace( ( UINT8 )( WALDO ), NOBODY, FACE_FORCE_SMALL ));
+	uiExternalStaticNPCFaces.push_back(( UINT32 )InitFace( (ProfileID)( WALDO ), NOBODY, FACE_FORCE_SMALL ));
 
 	fExternFacesLoaded = TRUE;
 }
@@ -628,7 +628,7 @@ void HandleDialogue( )
 				// Decrement refrence count...
 				giNPCReferenceCount--;
 
-				TriggerNPCRecord( (UINT8)gpCurrentTalkingFace->uiUserData1, (UINT8)gpCurrentTalkingFace->uiUserData2 );
+				TriggerNPCRecord( (ProfileID)gpCurrentTalkingFace->uiUserData1, (UINT8)gpCurrentTalkingFace->uiUserData2 );
 				//Reset flag!
 				gpCurrentTalkingFace->uiFlags &= (~FACE_PCTRIGGER_NPC );
 			}
@@ -911,7 +911,7 @@ void HandleDialogue( )
 	else if ( QItem.uiSpecialEventFlag & DIALOGUE_SPECIAL_EVENT_REMOVE_EPC )
 	{
 		gMercProfiles[ (UINT8) QItem.uiSpecialEventData ].ubMiscFlags &= ~PROFILE_MISC_FLAG_FORCENPCQUOTE;
-		UnRecruitEPC( (UINT8) QItem.uiSpecialEventData );
+		UnRecruitEPC( (ProfileID) QItem.uiSpecialEventData );
 		ReBuildCharactersList();
 	}
 	else if ( QItem.uiSpecialEventFlag & DIALOGUE_SPECIAL_EVENT_CONTRACT_WANTS_TO_RENEW )
@@ -1210,28 +1210,28 @@ void HandleDialogue( )
 		{
 			if ( QItem.bUIHandlerID == DIALOGUE_NPC_UI )
 			{
-				HandleNPCItemGiven( (UINT8)QItem.uiSpecialEventData, (OBJECTTYPE*)QItem.uiSpecialEventData2, (INT8)QItem.uiSpecialEventData3 );
+				HandleNPCItemGiven( (ProfileID)QItem.uiSpecialEventData, (OBJECTTYPE*)QItem.uiSpecialEventData2, (INT8)QItem.uiSpecialEventData3 );
 			}
 		}
 		else if ( QItem.uiSpecialEventFlag & DIALOGUE_SPECIAL_EVENT_TRIGGER_NPC )
 		{
 			if ( QItem.bUIHandlerID == DIALOGUE_NPC_UI )
 			{
-				HandleNPCTriggerNPC( (UINT8)QItem.uiSpecialEventData, (UINT8)QItem.uiSpecialEventData2, (BOOLEAN)QItem.uiSpecialEventData3, (UINT8)QItem.uiSpecialEventData4 );
+				HandleNPCTriggerNPC( (ProfileID)QItem.uiSpecialEventData, (UINT8)QItem.uiSpecialEventData2, (BOOLEAN)QItem.uiSpecialEventData3, (UINT8)QItem.uiSpecialEventData4 );
 			}
 		}
 		else if ( QItem.uiSpecialEventFlag & DIALOGUE_SPECIAL_EVENT_GOTO_GRIDNO )
 		{
 			if ( QItem.bUIHandlerID == DIALOGUE_NPC_UI )
 			{
-				HandleNPCGotoGridNo( (UINT8)QItem.uiSpecialEventData, (UINT16)QItem.uiSpecialEventData2, (UINT8)QItem.uiSpecialEventData3 );//dnl!!!
+				HandleNPCGotoGridNo( (ProfileID)QItem.uiSpecialEventData, (UINT16)QItem.uiSpecialEventData2, (UINT8)QItem.uiSpecialEventData3 );//dnl!!!
 			}
 		}
 		else if ( QItem.uiSpecialEventFlag & DIALOGUE_SPECIAL_EVENT_DO_ACTION )
 		{
 			if ( QItem.bUIHandlerID == DIALOGUE_NPC_UI )
 			{
-				HandleNPCDoAction( (UINT8)QItem.uiSpecialEventData, (UINT16)QItem.uiSpecialEventData2, (UINT8)QItem.uiSpecialEventData3 );
+				HandleNPCDoAction( (ProfileID)QItem.uiSpecialEventData, (UINT16)QItem.uiSpecialEventData2, (UINT8)QItem.uiSpecialEventData3 );
 			}
 		}
 		else if ( QItem.uiSpecialEventFlag & DIALOGUE_SPECIAL_EVENT_CLOSE_PANEL )
@@ -1274,7 +1274,7 @@ void HandleDialogue( )
 		else if( QItem.uiSpecialEventFlag & DIALOGUE_SPECIAL_EVENT_CONTINUE_TRAINING_MILITIA )
 		{
 			// grab soldier ptr from profile ID
-			pSoldier = FindSoldierByProfileID( ( UINT8 )( QItem.uiSpecialEventData ), FALSE );
+			pSoldier = FindSoldierByProfileID( (ProfileID)( QItem.uiSpecialEventData ), FALSE );
 
 			// if soldier valid...
 			if( pSoldier != NULL )
@@ -1359,7 +1359,7 @@ void HandleDialogue( )
 			else if ( QItem.uiSpecialEventData & MULTIPURPOSE_SPECIAL_EVENT_GETUP_AFTER_HELI_CRASH )
 			{
 				// grab soldier ptr from profile ID
-				pSoldier = FindSoldierByProfileID( (UINT8)QItem.uiSpecialEventData2, FALSE );
+				pSoldier = FindSoldierByProfileID( (ProfileID)QItem.uiSpecialEventData2, FALSE );
 
 				// FindSoldier was returning a lot of nullptrs which would crash the game very quickly after Jerry gets up. This check is here to circumvent that.
 				if (pSoldier != nullptr)
@@ -2164,7 +2164,7 @@ BOOLEAN ExecuteCharacterDialogue( ProfileID ubCharacterNum, UINT16 usQuoteNum, I
 	return( TRUE );
 }
 
-BOOLEAN ExecuteSnitchCharacterDialogue( ProfileID ubCharacterNum, UINT16 usQuoteNum, INT32 iFaceIndex, UINT8 bUIHandlerID, UINT8 ubSnitchEventType, UINT8 ubSnitchTargetID, UINT8 ubSecondarySnitchTargetID )
+BOOLEAN ExecuteSnitchCharacterDialogue( ProfileID ubCharacterNum, UINT16 usQuoteNum, INT32 iFaceIndex, UINT8 bUIHandlerID, UINT8 ubSnitchEventType, ProfileID ubSnitchTargetID, ProfileID ubSecondarySnitchTargetID )
 {
 	UINT32 uiSound1ID;
 	UINT32 uiSound2ID;

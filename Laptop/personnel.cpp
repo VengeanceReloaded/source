@@ -3393,7 +3393,7 @@ INT32 GetIdOfDepartedMercWithHighestStat( INT32 iStat )
 			// health
 
 				//if the soldier is a pow, dont use the health cause it aint known
-			pSoldier = FindSoldierByProfileID( (UINT8)cnt, FALSE );
+			pSoldier = FindSoldierByProfileID( (ProfileID)cnt, FALSE );
 			if( pSoldier && pSoldier->bAssignment == ASSIGNMENT_POW )
 			{
 				continue;
@@ -3565,7 +3565,7 @@ INT32 GetIdOfDepartedMercWithLowestStat( INT32 iStat )
 			case 0:
 			// health
 
-			pSoldier = FindSoldierByProfileID( (UINT8)cnt, FALSE );
+			pSoldier = FindSoldierByProfileID( (ProfileID)cnt, FALSE );
 			if( pSoldier && pSoldier->bAssignment == ASSIGNMENT_POW )
 			{
 				continue;

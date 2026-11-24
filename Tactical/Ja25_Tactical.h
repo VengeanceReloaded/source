@@ -71,7 +71,7 @@ extern void HandleHowPlayerGotThroughFan();
 
 //void RevealAllDroppedEnemyItems();
 
-void HandlePlayingQuoteWhenHiringNpc( UINT8 ubProfile );
+void HandlePlayingQuoteWhenHiringNpc( ProfileID ubProfile );
 
 
 BOOLEAN LoadJa25TacticalInfoFromSavedGame(CHAR8** ppBuffer);

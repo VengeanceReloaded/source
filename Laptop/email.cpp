@@ -331,7 +331,7 @@ void HandleAnySpecialEmailMessageEvents(INT32 iMessageId );
 BOOLEAN HandleMailSpecialMessages( UINT16 usMessageId, INT32 *iResults,	EmailPtr pMail );
 #ifdef JA2UB
 BOOLEAN HandleNewUBMailSpecialMessages( UINT16 usMessageId, INT32 *iResults, EmailPtr pMail );
-void AddBobbyREmailJA2(INT32 iMessageOffset, INT32 iMessageLength, UINT8 ubSender, INT32 iDate, INT32 iCurrentIMPPosition, INT16 iCurrentShipmentDestinationID, UINT8 EmailType );
+void AddBobbyREmailJA2(INT32 iMessageOffset, INT32 iMessageLength, ProfileID ubSender, INT32 iDate, INT32 iCurrentIMPPosition, INT16 iCurrentShipmentDestinationID, UINT8 EmailType );
 #endif
 void HandleIMPCharProfileResultsMessage(	void );
 void HandleEmailViewerButtonStates( void );
@@ -658,7 +658,7 @@ void RenderEmail( void )
 
 //--
 
-void AddEmailWithSpecialData(INT32 iMessageOffset, INT32 iMessageLength, UINT8 ubSender, INT32 iDate, INT32 iFirstData, UINT32 uiSecondData, UINT8 EmailType, UINT32 EmailAIM, UINT16 EnumEmailXML)
+void AddEmailWithSpecialData(INT32 iMessageOffset, INT32 iMessageLength, ProfileID ubSender, INT32 iDate, INT32 iFirstData, UINT32 uiSecondData, UINT8 EmailType, UINT32 EmailAIM, UINT16 EnumEmailXML)
 {
 	if ( EnumEmailXML != XML_NOEMAIL && gEmails.size() > 0 )
 	{
@@ -822,7 +822,7 @@ void AddEmailFromXML(INT32 iMessageOffset, INT32 iDate, INT32 iCurrentIMPPositio
 
 
 #ifdef JA2UB
-void AddBobbyREmailJA2(INT32 iMessageOffset, INT32 iMessageLength, UINT8 ubSender, INT32 iDate, INT32 iCurrentIMPPosition, INT16 iCurrentShipmentDestinationID, UINT8 EmailType )
+void AddBobbyREmailJA2(INT32 iMessageOffset, INT32 iMessageLength, ProfileID ubSender, INT32 iDate, INT32 iCurrentIMPPosition, INT16 iCurrentShipmentDestinationID, UINT8 EmailType )
 {
 	CHAR16 pSubject[MAIL_STRING_SIZE];
 	UINT8 subjectLine = 0;
@@ -846,7 +846,7 @@ void AddBobbyREmailJA2(INT32 iMessageOffset, INT32 iMessageLength, UINT8 ubSende
 
 //--- End XML Read Mail ---
 
-void AddEmailWFMercAvailable(INT32 iMessageOffset, INT32 iMessageLength, UINT8 ubSender, INT32 iDate, INT32 iCurrentIMPPosition, UINT8 EmailType)
+void AddEmailWFMercAvailable(INT32 iMessageOffset, INT32 iMessageLength, ProfileID ubSender, INT32 iDate, INT32 iCurrentIMPPosition, UINT8 EmailType)
 {
 	CHAR16 pSubject[320];
 
@@ -874,7 +874,7 @@ void AddEmailWFMercAvailable(INT32 iMessageOffset, INT32 iMessageLength, UINT8 u
 	return;
 }
 
-void AddEmail(INT32 iMessageOffset, INT32 iMessageLength, UINT8 ubSender, INT32 iDate, INT32 iCurrentIMPPosition, INT16 iCurrentShipmentDestinationID, UINT8 EmailType, UINT16 EnumEmailXML)
+void AddEmail(INT32 iMessageOffset, INT32 iMessageLength, ProfileID ubSender, INT32 iDate, INT32 iCurrentIMPPosition, INT16 iCurrentShipmentDestinationID, UINT8 EmailType, UINT16 EnumEmailXML)
 {
     CHAR16 pSubject[MAIL_STRING_SIZE];
     UINT8 subjectLine = 0;
@@ -926,7 +926,7 @@ void AddEmail(INT32 iMessageOffset, INT32 iMessageLength, UINT8 ubSender, INT32 
     return;
 }
 
-void AddPreReadEmail(INT32 iMessageOffset, INT32 iMessageLength, UINT8 ubSender, INT32 iDate, UINT8 EmailType)
+void AddPreReadEmail(INT32 iMessageOffset, INT32 iMessageLength, ProfileID ubSender, INT32 iDate, UINT8 EmailType)
 {
     CHAR16 pSubject[MAIL_STRING_SIZE];
 

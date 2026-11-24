@@ -2519,7 +2519,7 @@ void BtnQuestDebugGiveItemToNPCButtonCallback(GUI_BUTTON *btn,INT32 reason)
 		if( gfUseLocalNPCs )
 			pSoldier = FindSoldierByProfileID( gubCurrentNpcInSector[ gNpcListBox.sCurSelectedItem ], FALSE );
 		else
-			pSoldier = FindSoldierByProfileID( (UINT8) gNpcListBox.sCurSelectedItem, FALSE );
+			pSoldier = FindSoldierByProfileID( (ProfileID) gNpcListBox.sCurSelectedItem, FALSE );
 
 		if( !pSoldier )
 		{
@@ -2680,7 +2680,7 @@ void BtnQuestDebugNPCRefreshButtonButtonCallback(GUI_BUTTON *btn,INT32 reason)
 			{
 				// NB ubMercID is really profile ID
 				ubMercID = (UINT8)gNpcListBox.sCurSelectedItem;
-				fRetVal = ReloadQuoteFile( (UINT8)gNpcListBox.sCurSelectedItem );
+				fRetVal = ReloadQuoteFile( (ProfileID)gNpcListBox.sCurSelectedItem );
 				gMercProfiles[ ubMercID ].ubLastDateSpokenTo = 0;
 			}
 		}
@@ -3099,7 +3099,7 @@ void CreateDestroyDisplayNPCInventoryPopup( UINT8 ubAction )
 			if( gfUseLocalNPCs )
 				pSoldier = FindSoldierByProfileID( gubCurrentNpcInSector[ gNpcListBox.sCurSelectedItem ], FALSE );
 			else
-				pSoldier = FindSoldierByProfileID( (UINT8)gNpcListBox.sCurSelectedItem, FALSE );
+				pSoldier = FindSoldierByProfileID( (ProfileID)gNpcListBox.sCurSelectedItem, FALSE );
 
 			if( !pSoldier )
 			{
@@ -3157,7 +3157,7 @@ void CreateDestroyDisplayNPCInventoryPopup( UINT8 ubAction )
 			if( gfUseLocalNPCs )
 				pSoldier = FindSoldierByProfileID( gubCurrentNpcInSector[ gNpcListBox.sCurSelectedItem ], FALSE );
 			else
-				pSoldier = FindSoldierByProfileID( (UINT8)gNpcListBox.sCurSelectedItem, FALSE );
+				pSoldier = FindSoldierByProfileID( (ProfileID)gNpcListBox.sCurSelectedItem, FALSE );
 
 			if( pSoldier )
 			{

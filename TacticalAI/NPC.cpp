@@ -275,6 +275,15 @@ NPCQuoteInfo * LoadQuoteFile( ProfileID ubNPC )
 }
 
 //dnl ch46 021009
+// VR: the NPC to trigger, from its two bytes. A high byte that makes no valid profile is ignored.
+ProfileID NPCQuoteInfo::TriggerNPC() const
+{
+	ProfileID usProfile = (ProfileID)(ubTriggerNPCLow | (ubTriggerNPCHigh << 8));
+	if ( usProfile >= NUM_PROFILES )
+		usProfile = ubTriggerNPCLow;
+	return( usProfile );
+}
+
 NPCQuoteInfo& NPCQuoteInfo::operator=(const _old_NPCQuoteInfo& src)
 {
 	if((void*)this != (void*)&src)
@@ -302,7 +311,8 @@ NPCQuoteInfo& NPCQuoteInfo::operator=(const _old_NPCQuoteInfo& src)
 		ubNumQuotes = src.ubNumQuotes;
 		ubStartQuest = src.ubStartQuest;
 		ubEndQuest = src.ubEndQuest;
-		ubTriggerNPC = src.ubTriggerNPC;
+		ubTriggerNPCLow = src.ubTriggerNPC;	// VR: see NPCQuoteInfo
+		ubTriggerNPCHigh = src.ubFiller;	// VR: high byte of the NPC to trigger
 		ubTriggerNPCRec = src.ubTriggerNPCRec;
 		usSetFactTrue = src.usSetFactTrue;
 		usGiftItem = src.usGiftItem;
@@ -2496,21 +2506,21 @@ void Converse( ProfileID ubNPC, ProfileID ubMerc, INT8 bApproach, UINT32 uiAppro
 
 				// Trigger other NPC?
 				// ATE: Do all triggers last!
-				if ( pQuotePtr->ubTriggerNPC != IRRELEVANT )
+				if ( pQuotePtr->TriggerNPC() != IRRELEVANT )
 				{
 					// Check for special NPC trigger codes
-					if ( pQuotePtr->ubTriggerNPC == 0 )
+					if ( pQuotePtr->TriggerNPC() == 0 )
 					{
 						TriggerClosestMercWhoCanSeeNPC( ubNPC, pQuotePtr );
 					}
-					else if ( pQuotePtr->ubTriggerNPC == 1 )
+					else if ( pQuotePtr->TriggerNPC() == 1 )
 					{
 						// trigger self
 						TriggerNPCRecord( ubNPC, pQuotePtr->ubTriggerNPCRec );
 					}
 					else
 					{
-						TriggerNPCRecord( pQuotePtr->ubTriggerNPC, pQuotePtr->ubTriggerNPCRec );
+						TriggerNPCRecord( pQuotePtr->TriggerNPC(), pQuotePtr->ubTriggerNPCRec );
 					}
 				}
 
@@ -3288,9 +3298,9 @@ BOOLEAN LoadNPCInfoFromSavedGameFile(CHAR8** ppBuffer, UINT32 uiSaveGameVersion)
 					numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gpNPCQuoteInfoArray[cnt][cnt2].ubNumQuotes, sizeof(gpNPCQuoteInfoArray[cnt]->ubNumQuotes), sizeof(UINT8), numBytesRead);
 					numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gpNPCQuoteInfoArray[cnt][cnt2].ubStartQuest, sizeof(gpNPCQuoteInfoArray[cnt]->ubStartQuest), sizeof(UINT8), numBytesRead);
 					numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gpNPCQuoteInfoArray[cnt][cnt2].ubEndQuest, sizeof(gpNPCQuoteInfoArray[cnt]->ubEndQuest), sizeof(UINT8), numBytesRead);
-					numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gpNPCQuoteInfoArray[cnt][cnt2].ubTriggerNPC, sizeof(gpNPCQuoteInfoArray[cnt]->ubTriggerNPC), sizeof(UINT8), numBytesRead);
+					numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gpNPCQuoteInfoArray[cnt][cnt2].ubTriggerNPCLow, sizeof(gpNPCQuoteInfoArray[cnt]->ubTriggerNPCLow), sizeof(UINT8), numBytesRead);
 					numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gpNPCQuoteInfoArray[cnt][cnt2].ubTriggerNPCRec, sizeof(gpNPCQuoteInfoArray[cnt]->ubTriggerNPCRec), sizeof(UINT8), numBytesRead);
-					numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gpNPCQuoteInfoArray[cnt][cnt2].ubFiller, sizeof(gpNPCQuoteInfoArray[cnt]->ubFiller), sizeof(UINT8), numBytesRead);
+					numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gpNPCQuoteInfoArray[cnt][cnt2].ubTriggerNPCHigh, sizeof(gpNPCQuoteInfoArray[cnt]->ubTriggerNPCHigh), sizeof(UINT8), numBytesRead);
 					numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gpNPCQuoteInfoArray[cnt][cnt2].usSetFactTrue, sizeof(gpNPCQuoteInfoArray[cnt]->usSetFactTrue), sizeof(UINT16), numBytesRead);
 					numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gpNPCQuoteInfoArray[cnt][cnt2].usGiftItem, sizeof(gpNPCQuoteInfoArray[cnt]->usGiftItem), sizeof(UINT16), numBytesRead);
 					numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gpNPCQuoteInfoArray[cnt][cnt2].usUnused, sizeof(gpNPCQuoteInfoArray[cnt]->usUnused), sizeof(UINT16), numBytesRead);
@@ -3317,7 +3327,7 @@ BOOLEAN LoadNPCInfoFromSavedGameFile(CHAR8** ppBuffer, UINT32 uiSaveGameVersion)
 					numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gpNPCQuoteInfoArray[cnt][cnt2].ubNumQuotes, sizeof(gpNPCQuoteInfoArray[cnt]->ubNumQuotes), sizeof(UINT8), numBytesRead);
 					numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gpNPCQuoteInfoArray[cnt][cnt2].ubStartQuest, sizeof(gpNPCQuoteInfoArray[cnt]->ubStartQuest), sizeof(UINT8), numBytesRead);
 					numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gpNPCQuoteInfoArray[cnt][cnt2].ubEndQuest, sizeof(gpNPCQuoteInfoArray[cnt]->ubEndQuest), sizeof(UINT8), numBytesRead);
-					numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gpNPCQuoteInfoArray[cnt][cnt2].ubTriggerNPC, sizeof(gpNPCQuoteInfoArray[cnt]->ubTriggerNPC), sizeof(UINT8), numBytesRead);
+					numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gpNPCQuoteInfoArray[cnt][cnt2].ubTriggerNPCLow, sizeof(gpNPCQuoteInfoArray[cnt]->ubTriggerNPCLow), sizeof(UINT8), numBytesRead);
 					numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gpNPCQuoteInfoArray[cnt][cnt2].ubTriggerNPCRec, sizeof(gpNPCQuoteInfoArray[cnt]->ubTriggerNPCRec), sizeof(UINT8), numBytesRead);
 					numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gpNPCQuoteInfoArray[cnt][cnt2].usSetFactTrue, sizeof(gpNPCQuoteInfoArray[cnt]->usSetFactTrue), sizeof(UINT16), numBytesRead);
 					numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gpNPCQuoteInfoArray[cnt][cnt2].usGiftItem, sizeof(gpNPCQuoteInfoArray[cnt]->usGiftItem), sizeof(UINT16), numBytesRead);
@@ -3587,9 +3597,9 @@ BOOLEAN LoadBackupNPCInfoFromSavedGame(CHAR8** ppBuffer, UINT32 uiSaveGameVersio
 				numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gpBackupNPCQuoteInfoArray[cnt]->ubNumQuotes, sizeof(gpBackupNPCQuoteInfoArray[cnt]->ubNumQuotes), sizeof(UINT8), numBytesRead);
 				numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gpBackupNPCQuoteInfoArray[cnt]->ubStartQuest, sizeof(gpBackupNPCQuoteInfoArray[cnt]->ubStartQuest), sizeof(UINT8), numBytesRead);
 				numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gpBackupNPCQuoteInfoArray[cnt]->ubEndQuest, sizeof(gpBackupNPCQuoteInfoArray[cnt]->ubEndQuest), sizeof(UINT8), numBytesRead);
-				numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gpBackupNPCQuoteInfoArray[cnt]->ubTriggerNPC, sizeof(gpBackupNPCQuoteInfoArray[cnt]->ubTriggerNPC), sizeof(UINT8), numBytesRead);
+				numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gpBackupNPCQuoteInfoArray[cnt]->ubTriggerNPCLow, sizeof(gpBackupNPCQuoteInfoArray[cnt]->ubTriggerNPCLow), sizeof(UINT8), numBytesRead);
 				numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gpBackupNPCQuoteInfoArray[cnt]->ubTriggerNPCRec, sizeof(gpBackupNPCQuoteInfoArray[cnt]->ubTriggerNPCRec), sizeof(UINT8), numBytesRead);
-				numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gpBackupNPCQuoteInfoArray[cnt]->ubFiller, sizeof(gpBackupNPCQuoteInfoArray[cnt]->ubFiller), sizeof(UINT8), numBytesRead);
+				numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gpBackupNPCQuoteInfoArray[cnt]->ubTriggerNPCHigh, sizeof(gpBackupNPCQuoteInfoArray[cnt]->ubTriggerNPCHigh), sizeof(UINT8), numBytesRead);
 				numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gpBackupNPCQuoteInfoArray[cnt]->usSetFactTrue, sizeof(gpBackupNPCQuoteInfoArray[cnt]->usSetFactTrue), sizeof(UINT16), numBytesRead);
 				numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gpBackupNPCQuoteInfoArray[cnt]->usGiftItem, sizeof(gpBackupNPCQuoteInfoArray[cnt]->usGiftItem), sizeof(UINT16), numBytesRead);
 				numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gpBackupNPCQuoteInfoArray[cnt]->usUnused, sizeof(gpBackupNPCQuoteInfoArray[cnt]->usUnused), sizeof(UINT16), numBytesRead);
@@ -3618,7 +3628,7 @@ BOOLEAN LoadBackupNPCInfoFromSavedGame(CHAR8** ppBuffer, UINT32 uiSaveGameVersio
 				numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gpBackupNPCQuoteInfoArray[cnt]->ubNumQuotes, sizeof(gpBackupNPCQuoteInfoArray[cnt]->ubNumQuotes), sizeof(UINT8), numBytesRead);
 				numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gpBackupNPCQuoteInfoArray[cnt]->ubStartQuest, sizeof(gpBackupNPCQuoteInfoArray[cnt]->ubStartQuest), sizeof(UINT8), numBytesRead);
 				numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gpBackupNPCQuoteInfoArray[cnt]->ubEndQuest, sizeof(gpBackupNPCQuoteInfoArray[cnt]->ubEndQuest), sizeof(UINT8), numBytesRead);
-				numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gpBackupNPCQuoteInfoArray[cnt]->ubTriggerNPC, sizeof(gpBackupNPCQuoteInfoArray[cnt]->ubTriggerNPC), sizeof(UINT8), numBytesRead);
+				numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gpBackupNPCQuoteInfoArray[cnt]->ubTriggerNPCLow, sizeof(gpBackupNPCQuoteInfoArray[cnt]->ubTriggerNPCLow), sizeof(UINT8), numBytesRead);
 				numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gpBackupNPCQuoteInfoArray[cnt]->ubTriggerNPCRec, sizeof(gpBackupNPCQuoteInfoArray[cnt]->ubTriggerNPCRec), sizeof(UINT8), numBytesRead);
 				numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gpBackupNPCQuoteInfoArray[cnt]->usSetFactTrue, sizeof(gpBackupNPCQuoteInfoArray[cnt]->usSetFactTrue), sizeof(UINT16), numBytesRead);
 				numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gpBackupNPCQuoteInfoArray[cnt]->usGiftItem, sizeof(gpBackupNPCQuoteInfoArray[cnt]->usGiftItem), sizeof(UINT16), numBytesRead);
@@ -3901,7 +3911,7 @@ void UpdateDarrelScriptToGoTo( SOLDIERTYPE * pSoldier )
 	EnsureQuoteFileLoaded( DARREL );
 	gpNPCQuoteInfoArray[ DARREL ][ 10 ].usGoToGridNo = sAdjustedGridNo;
 	gpNPCQuoteInfoArray[ DARREL ][ 11 ].sRequiredGridNo = sAdjustedGridNo;//dnl ch46 031009
-	gpNPCQuoteInfoArray[ DARREL ][ 11 ].ubTriggerNPC = (UINT8)pSoldier->ubProfile;	// VR: one byte in script records, see NPCQuoteInfo
+	gpNPCQuoteInfoArray[ DARREL ][ 11 ].SetTriggerNPC( pSoldier->ubProfile );	// VR: was an assignment to ubTriggerNPC
 }
 
 BOOLEAN RecordHasDialogue( ProfileID ubNPC, UINT8 ubRecord )

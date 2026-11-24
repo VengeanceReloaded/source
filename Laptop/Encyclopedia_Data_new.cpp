@@ -842,13 +842,13 @@ BOOLEAN CreateData( INT16 newID )
 		CHAR16 questStartedString[160],questCompletedString[160];
 		wcscpy_s( gstEncyclopediaDataEntry.sName, sizeof(gstEncyclopediaDataEntry.sName)/sizeof(CHAR16), QuestDescText[ newID ] );
 		// set description
-		GetQuestStartedString( (UINT8)newID, questStartedString );
+		GetQuestStartedString( (ProfileID)newID, questStartedString );
 		wcscpy_s( gstEncyclopediaDataEntry.sDescr, sizeof(gstEncyclopediaDataEntry.sDescr)/sizeof(CHAR16), questStartedString );
 		if( gubQuest[(UINT8) newID] == QUESTDONE )
 		{
 			wcscat_s( gstEncyclopediaDataEntry.sDescr, sizeof(gstEncyclopediaDataEntry.sDescr)/sizeof(CHAR16), L"                                                                               " );
 			wcscat_s( gstEncyclopediaDataEntry.sDescr, sizeof(gstEncyclopediaDataEntry.sDescr)/sizeof(CHAR16), L"                                                                               " );
-			GetQuestEndedString( (UINT8)newID, questCompletedString );
+			GetQuestEndedString( (ProfileID)newID, questCompletedString );
 			wcscat_s( gstEncyclopediaDataEntry.sDescr, sizeof(gstEncyclopediaDataEntry.sDescr)/sizeof(CHAR16), questCompletedString );
 		}
 		break;

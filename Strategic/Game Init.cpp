@@ -862,8 +862,8 @@ void QuickStartGame( )
 		{
 			usVal = (UINT16)Random( 40 );
 
-			QuickSetupOfMercProfileItems( cnt, (UINT8)usVal );
-			QuickGameMemberHireMerc( (UINT8)usVal );
+			QuickSetupOfMercProfileItems( cnt, (ProfileID)usVal );
+			QuickGameMemberHireMerc( (ProfileID)usVal );
 		}
 		else if ( cnt == 1 )
 		{
@@ -873,8 +873,8 @@ void QuickStartGame( )
 			}
 			while( usVal != ub1 );
 
-			QuickSetupOfMercProfileItems( cnt, (UINT8)usVal );
-			QuickGameMemberHireMerc( (UINT8)usVal );
+			QuickSetupOfMercProfileItems( cnt, (ProfileID)usVal );
+			QuickGameMemberHireMerc( (ProfileID)usVal );
 		}
 		else if ( cnt == 2 )
 		{
@@ -884,8 +884,8 @@ void QuickStartGame( )
 			}
 			while( usVal != ub1 && usVal != ub2 );
 
-			QuickSetupOfMercProfileItems( cnt, (UINT8)usVal );
-			QuickGameMemberHireMerc( (UINT8)usVal );
+			QuickSetupOfMercProfileItems( cnt, (ProfileID)usVal );
+			QuickGameMemberHireMerc( (ProfileID)usVal );
 		}
 
 	}

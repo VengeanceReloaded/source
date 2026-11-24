@@ -560,7 +560,7 @@ void RenderMercsFiles()
 	GetVideoObject(&hPixHandle, guiStatsBox);
 	BltVideoObject(FRAME_BUFFER, hPixHandle, 0,MERC_FILES_STATS_BOX_X, MERC_FILES_STATS_BOX_Y, VO_BLT_SRCTRANSPARENCY,NULL);
 	
-	UINT8 mercID = GetAvailableMercIDFromMERCArray( gubCurMercIndex );
+	ProfileID mercID = GetAvailableMercIDFromMERCArray( gubCurMercIndex );
 
 	//JMich_MMG disabling tooltips and inventory buttons
 	DisableMercWeaponKitSelectionButtons();

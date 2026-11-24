@@ -387,7 +387,7 @@ void MercDailyUpdate()
 	
 	// WANNE: Only send mails from the original 1.13 merc, and not from the wildfire merc,
 	// otherwise we get wrong mails cause of hardcoded Email.edt structure!!!!!	
-	UINT16 numOriginalProfiles = 255;
+	UINT16 numOriginalProfiles = NUM_PROFILES;	// VR: was 255. The Email.edt mails below have their own limits (cnt < 170, cnt < 178)
 	for( UINT16 cnt = 0; cnt < numOriginalProfiles; ++cnt)
 	{
 		pProfile = &(gMercProfiles[ cnt ]);
@@ -402,7 +402,7 @@ void MercDailyUpdate()
 		pProfile->uiPrecedentQuoteSaid = 0;
 
 		// skip anyone currently on the player's team
-		if ( IsMercOnTeam( (UINT8) cnt, FALSE, FALSE ))
+		if ( IsMercOnTeam( (ProfileID) cnt, FALSE, FALSE ))
 		{
 			continue;
 		}
@@ -410,7 +410,7 @@ void MercDailyUpdate()
 		// a positive status means "hired", yet no soldier carries this profile:
 		if( pProfile->bMercStatus > 0 )
 		{
-			ProfileID ubPartner = GetMercSwapPartner( (UINT8)cnt );
+			ProfileID ubPartner = GetMercSwapPartner( (ProfileID)cnt );
 
 			// either the soldier rides on the swap twin's profile -- the twin runs
 			// all bookkeeping for the pair (normal state mid-swap)
@@ -429,7 +429,7 @@ void MercDailyUpdate()
 		}
 
 		// if he's an AIM/M.E.R.C. merc
-		if( IsProfileIdAnAimOrMERCMerc( (UINT8)cnt ) )
+		if( IsProfileIdAnAimOrMERCMerc( (ProfileID)cnt ) )
 		{
 			// if he's not just on his way home
 			if ( pProfile->bMercStatus != MERC_RETURNING_HOME )
@@ -478,7 +478,7 @@ void MercDailyUpdate()
 #endif
 						// Read from EmailMercAvailable.xml
 						UINT8 pMerc = 0;
-						UINT8 iMerc = 0;
+						ProfileID iMerc = 0;
 						UINT8 oMerc = 0;
 						
 					if ( ReadXMLEmail == TRUE )
@@ -536,7 +536,7 @@ void MercDailyUpdate()
 		else	// was already available today
 		{
 			// if it's an AIM or M.E.R.C. merc
-			if( IsProfileIdAnAimOrMERCMerc( (UINT8)cnt ) )
+			if( IsProfileIdAnAimOrMERCMerc( (ProfileID)cnt ) )
 			{
 				// check to see if he goes on another assignment
 				if ( gMercProfiles[cnt].Type == PROFILETYPE_AIM )
@@ -1521,7 +1521,7 @@ void HandleAddingAnyAimAwayEmailsWhenLaptopGoesOnline()
 					pProfile->ubMiscFlags3 &= ~PROFILE_MISC_FLAG3_PLAYER_LEFT_MSG_FOR_MERC_AT_AIM;
 					
 						UINT8 pMerc = 0;
-						UINT8 iMerc = 0;
+						ProfileID iMerc = 0;
 						UINT8 oMerc = 0;
 						
 					if ( ReadXMLEmail == TRUE )

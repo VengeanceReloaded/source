@@ -769,7 +769,7 @@ INVTYPE* LBEFindSuitableLBE(std::map<UINT16, UINT16> storage, UINT16 lbe_type)
 }
 
 //this is the main randomization function that calls almost all the other functions.
-void RandomizeMerc(UINT8 profile_id, MERCPROFILESTRUCT* merc, BOOL random_gear_kits)
+void RandomizeMerc(ProfileID profile_id, MERCPROFILESTRUCT* merc, BOOL random_gear_kits)
 {
 	//reset merc's stats to basic values so we can increase them
 	merc->bExpLevel = 1;

@@ -276,6 +276,13 @@ public:
 	BOOLEAN Load(INT8 **hBuffer, FLOAT dMajorMapVersion, UINT8 ubMinorMapVersion);
 	BOOLEAN Save(HWFILE hFile, bool fSavingMap, FLOAT dMajorMapVersion=MAJOR_MAP_VERSION, UINT8 ubMinorMapVersion=MINOR_MAP_VERSION);//dnl ch42 250909
 
+	// VR: how a profile number is kept in a map file, whose layout is 1.13's.
+	// Up to 255 it goes into the one byte 1.13 has for it, so such maps are exactly what 1.13 writes.
+	// Above 255 that byte says "no profile" and the number goes, with a marker, into the four bytes of
+	// pExistingSoldier: a pointer that is only meaningful while a saved game is loaded and is never read from a map.
+	void VRMapProfileToFile();
+	void VRMapProfileFromFile();
+
 public:
 	//Bulletproofing so static detailed placements aren't used to tactically create soldiers.
 	//Used by editor for validation purposes.
@@ -452,6 +459,9 @@ public:
 #define SIZEOF_SOLDIERCREATE_STRUCT_POD offsetof( SOLDIERCREATE_STRUCT, endOfPOD )
 // VR: size of the part that 1.13's map files hold (everything before SOLDIERCREATE_STRUCT::ubProfile)
 #define SIZEOF_SOLDIERCREATE_STRUCT_POD_113 263
+// VR: marks a profile number above 255 in the pExistingSoldier slot of a map file: 'V','R' in the upper two bytes
+#define VR_MAP_PROFILE_MARKER 0x56520000u
+static_assert( sizeof( SOLDIERTYPE* ) == 4, "the map file slot used for profile numbers above 255 is four bytes" );
 static_assert( offsetof( SOLDIERCREATE_STRUCT, fHasKeys ) + sizeof( BOOLEAN ) == SIZEOF_SOLDIERCREATE_STRUCT_POD_113, "the part of SOLDIERCREATE_STRUCT that map files hold changed" );
 static_assert( offsetof( SOLDIERCREATE_STRUCT, ubProfile113 ) == 1, "SOLDIERCREATE_STRUCT no longer starts like 1.13's" );
 #define _OLD_SIZEOF_SOLDIERCREATE_STRUCT_POD offsetof( _OLD_SOLDIERCREATE_STRUCT, endOfPOD )

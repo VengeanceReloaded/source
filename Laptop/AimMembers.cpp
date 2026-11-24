@@ -5382,7 +5382,7 @@ void DisplayPopUpBoxExplainingMercArrivalLocationAndTime( )
 
 	if(is_client)
 		return;
-	pSoldier = FindSoldierByProfileID( (UINT8)LaptopSaveInfo.sLastHiredMerc.iIdOfMerc, TRUE );
+	pSoldier = FindSoldierByProfileID( (ProfileID)LaptopSaveInfo.sLastHiredMerc.iIdOfMerc, TRUE );
 
 	if( pSoldier == NULL )
 		return;

@@ -322,8 +322,8 @@ void RenderMercCompareCustomers( )
 ////////////////////////// MERC COMPARE CUSTOMERS ////////////////////////////////
 
 ////////////////////////// MERC COMPARE ANALYZE ////////////////////////////////
-UINT8 gMercCompareProfile1 = NO_PROFILE;
-UINT8 gMercCompareProfile2 = NO_PROFILE;
+ProfileID gMercCompareProfile1 = NO_PROFILE;
+ProfileID gMercCompareProfile2 = NO_PROFILE;
 BOOLEAN fMercCompareRedraw = FALSE;
 
 #define MCA_DROPDOWN_X				(LAPTOP_SCREEN_UL_X + 60)

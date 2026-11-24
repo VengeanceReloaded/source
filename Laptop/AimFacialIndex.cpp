@@ -390,7 +390,7 @@ void SelectScreenRegionCallBack(MOUSE_REGION * pRegion, INT32 iReason )
 
 void SelectMercFaceMoveRegionCallBack(MOUSE_REGION * pRegion, INT32 reason )
 {
-	UINT8	ubMercNum;
+	ProfileID	ubMercNum;
 	UINT16 usPosX, usPosY;
 	UINT16 ty1, ty2, tx1, tx2;
 

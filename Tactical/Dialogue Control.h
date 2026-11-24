@@ -408,7 +408,7 @@ BOOLEAN SpecialCharacterDialogueEventWithExtraParam( UINT32 uiSpecialEventFlag, 
 // execute specific character dialogue
 BOOLEAN ExecuteCharacterDialogue( ProfileID ubCharacterNum, UINT16 usQuoteNum, INT32 iFaceIndex, UINT8 bUIHandlerID, BOOLEAN fSoldier );
 
-BOOLEAN ExecuteSnitchCharacterDialogue( ProfileID ubCharacterNum, UINT16 usQuoteNum, INT32 iFaceIndex, UINT8 bUIHandlerID, UINT8 ubSnitchEventType, UINT8 ubSnitchTargetID, UINT8 ubSecondarySnitchTargetID );
+BOOLEAN ExecuteSnitchCharacterDialogue( ProfileID ubCharacterNum, UINT16 usQuoteNum, INT32 iFaceIndex, UINT8 bUIHandlerID, UINT8 ubSnitchEventType, ProfileID ubSnitchTargetID, ProfileID ubSecondarySnitchTargetID );
 
 // Called when a face stops talking...
 void HandleDialogueEnd( FACETYPE *pFace );

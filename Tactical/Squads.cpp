@@ -912,7 +912,7 @@ BOOLEAN SetCurrentSquad( INT32 iCurrentSquad, BOOLEAN fForce )
 		{
 			if (sDeadMercs[iCurrentTacticalSquad][iCounter] != -1)
 			{
-				pDeadSoldier = FindSoldierByProfileID((UINT8)(sDeadMercs[iCurrentTacticalSquad][iCounter]), TRUE);
+				pDeadSoldier = FindSoldierByProfileID((ProfileID)(sDeadMercs[iCurrentTacticalSquad][iCounter]), TRUE);
 
 				if (pDeadSoldier)
 				{
@@ -980,7 +980,7 @@ void RebuildCurrentSquad( void )
 		{
 			if(	sDeadMercs[ iCurrentTacticalSquad ][ iCounter ] != -1 )
 			{
-				pDeadSoldier = FindSoldierByProfileID( ( UINT8 )( sDeadMercs[ iCurrentTacticalSquad ][ iCounter ] ), TRUE );
+				pDeadSoldier = FindSoldierByProfileID( (ProfileID)( sDeadMercs[ iCurrentTacticalSquad ][ iCounter ] ), TRUE );
 
 				if( pDeadSoldier )
 				{
@@ -1440,7 +1440,7 @@ BOOLEAN AddDeadCharacterToSquadDeadGuys( SOLDIERTYPE *pSoldier, INT32 iSquadValu
 		// valid soldier?
 		if( sDeadMercs[ iSquadValue ][ iCounter ] != -1 )
 		{
-			pTempSoldier = FindSoldierByProfileID( ( UINT8 )( sDeadMercs[ iSquadValue ][ iCounter ] ), TRUE );
+			pTempSoldier = FindSoldierByProfileID( (ProfileID)( sDeadMercs[ iSquadValue ][ iCounter ] ), TRUE );
 
 			if( pSoldier == pTempSoldier )
 			{
@@ -1457,7 +1457,7 @@ BOOLEAN AddDeadCharacterToSquadDeadGuys( SOLDIERTYPE *pSoldier, INT32 iSquadValu
 		if( sDeadMercs[ iSquadValue ][ iCounter ] != -1 )
 		{
 			// yep
-			pTempSoldier = FindSoldierByProfileID( ( UINT8 )( sDeadMercs[ iSquadValue ][ iCounter ] ), TRUE );
+			pTempSoldier = FindSoldierByProfileID( (ProfileID)( sDeadMercs[ iSquadValue ][ iCounter ] ), TRUE );
 
 			// valid soldier?
 			if( pTempSoldier == NULL )

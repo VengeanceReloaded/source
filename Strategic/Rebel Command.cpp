@@ -428,7 +428,7 @@ struct MissionFirstEvent
 	BOOLEAN isFirstEvent;
 	BOOLEAN sentGenericRebelAgent;
 	BOOLEAN isMissionSuccess;
-	UINT8 mercProfileId;
+	ProfileID mercProfileId;	// VR: was UINT8
 	UINT8 missionId;
 	UINT8 missionDurationInHours;
 	UINT8 extraBits;
@@ -438,12 +438,16 @@ struct MissionSecondEvent
 {
 	BOOLEAN isSecondEvent;
 	BOOLEAN sentGenericRebelAgent;
-	UINT8 mercProfileId;
+	ProfileID mercProfileId;	// VR: was UINT8
 	UINT8 missionId;
 	UINT16 extraBits;
 };
 
 // serialisation/deserialisation functions for passing information into a strategic event param
+// VR: 1.13 gives the agent's profile 8 bits and the mission 8 bits. V:R gives the profile 11 bits (up to 2047) and the
+// mission 5 bits (up to 31), in the same 16 bits, so every other field stays where it was.
+static_assert( NUM_PROFILES <= 2048, "a rebel command agent's profile must fit in 11 bits" );
+static_assert( RCAM_NUM_MISSIONS <= 32, "a rebel command mission must fit in 5 bits" );
 UINT32 SerialiseMissionFirstEvent(BOOLEAN sentGenericRebelAgent, ProfileID mercProfileId, RebelCommandAgentMissions mission, UINT8 missionDuration, UINT8 extraBits)
 {
 	UINT32 ret = 0x00000000;
@@ -451,10 +455,8 @@ UINT32 SerialiseMissionFirstEvent(BOOLEAN sentGenericRebelAgent, ProfileID mercP
 	if (!sentGenericRebelAgent)
 		ret |= 0x01000000;
 
-	// VR: this event parameter has room for 8 bits of profile number only, so an agent must have a profile below 256
-	Assert( mercProfileId <= 255 );
-	ret |= ((mercProfileId & 0xFF) << 16);
-	ret |= (static_cast<UINT8>(mission) << 8);
+	ret |= ((mercProfileId & 0x7FF) << 13);	// VR: bits 13-23, was bits 16-23
+	ret |= ((static_cast<UINT8>(mission) & 0x1F) << 8);	// VR: bits 8-12, was bits 8-15
 	ret |= missionDuration;
 
 	// extraBits can only be 6 bits
@@ -470,21 +472,21 @@ void DeserialiseMissionFirstEvent(UINT32 param, MissionFirstEvent& evt)
 	evt.isFirstEvent =           ((param >> 31) & 0x00000001) == 0;
 	evt.sentGenericRebelAgent =  ((param >> 24) & 0x00000001) == 0;
 	evt.isMissionSuccess =        (param        & 0x000000FF) > 0;
-	evt.mercProfileId =          ((param >> 16) & 0x000000FF);
-	evt.missionId =              ((param >> 8)  & 0x000000FF);
+	evt.mercProfileId =          ((param >> 13) & 0x000007FF);	// VR
+	evt.missionId =              ((param >> 8)  & 0x0000001F);	// VR
 	evt.missionDurationInHours =  (param        & 0x000000FF);
 	evt.extraBits =              ((param >> 25) & 0x0000003F);
 }
 
-UINT32 SerialiseMissionSecondEvent(BOOLEAN sentGenericRebelAgent, UINT8 mercProfileId, RebelCommandAgentMissions mission, UINT16 extraBits)
+UINT32 SerialiseMissionSecondEvent(BOOLEAN sentGenericRebelAgent, ProfileID mercProfileId, RebelCommandAgentMissions mission, UINT16 extraBits)
 {
 	UINT32 ret = 0x80000000;
 
 	if (!sentGenericRebelAgent)
 		ret |= 0x00010000;
 
-	ret |= (mercProfileId << 8);
-	ret |= static_cast<UINT8>(mission);
+	ret |= ((mercProfileId & 0x7FF) << 5);	// VR: bits 5-15, was bits 8-15
+	ret |= (static_cast<UINT8>(mission) & 0x1F);	// VR: bits 0-4, was bits 0-7
 
 	// extraBits can only be 14 bits
 	extraBits &= 0x3FFF;
@@ -498,8 +500,8 @@ void DeserialiseMissionSecondEvent(UINT32 param, MissionSecondEvent& evt)
 {
 	evt.isSecondEvent =         ((param >> 31) & 0x00000001) == 1;
 	evt.sentGenericRebelAgent = ((param >> 16) & 0x00000001) == 0;
-	evt.mercProfileId =         ((param >> 8)  & 0x000000FF);
-	evt.missionId =              (param        & 0x000000FF);
+	evt.mercProfileId =         ((param >> 5)  & 0x000007FF);	// VR
+	evt.missionId =              (param        & 0x0000001F);	// VR
 	evt.extraBits =             ((param >> 17) & 0x0003FFF);
 }
 

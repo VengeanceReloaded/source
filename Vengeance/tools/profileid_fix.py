@@ -417,7 +417,14 @@ if sources_mode:
             for i in sorted(profile_params[fname]):
                 if i < len(args):
                     a0, a1 = args[i]
-                    consider(k, m.start(), t[a0:a1], f"argument {i + 1} of {fname} at {os.path.relpath(files[k][0], root)}:{line_of(t, m.start())}")
+                    where_arg = f"argument {i + 1} of {fname} at {os.path.relpath(files[k][0], root)}:{line_of(t, m.start())}"
+                    # an explicit byte cast on the way into a ProfileID parameter cuts the number off: widen the cast
+                    cast = re.match(r"(\s*)\(\s*UINT8\s*\)", t[a0:a1])
+                    if cast:
+                        replace_at(k, a0 + len(cast.group(1)), cast.group(0)[len(cast.group(1)):], "(ProfileID)", f"byte cast: {where_arg}")
+                        pos = m.start()      # positions moved; look at this call again
+                        break
+                    consider(k, m.start(), t[a0:a1], where_arg)
         # loops over all profiles
         pos = 0
         while True:

@@ -2649,7 +2649,7 @@ void AddProfilesUsingProfileInsertionData()
 		{ //Don't add, so skip to the next soldier.
 			continue;
 		}
-		pSoldier = FindSoldierByProfileID( (UINT8)i, FALSE );
+		pSoldier = FindSoldierByProfileID( (ProfileID)i, FALSE );
 		if( !pSoldier )
 		{ //Create a new soldier, as this one doesn't exist
 			SOLDIERCREATE_STRUCT		MercCreateStruct;

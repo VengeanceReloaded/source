@@ -179,7 +179,7 @@ BOOLEAN ExecuteStrategicEvent( STRATEGICEVENT *pEvent )
 			}
 			break;
 		case EVENT_AIM_RESET_MERC_ANNOYANCE:
-			ResetMercAnnoyanceAtPlayer( (UINT8) pEvent->uiParam );		
+			ResetMercAnnoyanceAtPlayer( (ProfileID) pEvent->uiParam );		
 			break;
 		// WANNE: This is the EVENT for the old Bobby Ray shipment code. Look for the EVENT "EVENT_POSTAL_SERVICE_SHIPMENT" below
 		/*
@@ -268,7 +268,7 @@ BOOLEAN ExecuteStrategicEvent( STRATEGICEVENT *pEvent )
 			//ValidateGameEvents();
 			break;
 		case EVENT_MERC_COMPLAIN_EQUIPMENT:
-			MercComplainAboutEquipment( (UINT8) pEvent->uiParam );
+			MercComplainAboutEquipment( (ProfileID) pEvent->uiParam );
 			break;
 		case EVENT_HOURLY_UPDATE:
 			HandleHourlyUpdate();
@@ -421,7 +421,7 @@ BOOLEAN ExecuteStrategicEvent( STRATEGICEVENT *pEvent )
 			HourlyMinesUpdate();		// not-so hourly, in this case!
 			break;
 		case EVENT_REMOVE_ASSASSIN:
-			RemoveAssassin( (UINT8) pEvent->uiParam );
+			RemoveAssassin( (ProfileID) pEvent->uiParam );
 			break;
 		case EVENT_BEGIN_CONTRACT_RENEWAL_SEQUENCE:
 			BeginContractRenewalSequence( );
@@ -439,7 +439,7 @@ BOOLEAN ExecuteStrategicEvent( STRATEGICEVENT *pEvent )
 			break;
 
 		case EVENT_MERC_MERC_WENT_UP_LEVEL_EMAIL_DELAY:
-			MERCMercWentUpALevelSendEmail( (UINT8) pEvent->uiParam );
+			MERCMercWentUpALevelSendEmail( (ProfileID) pEvent->uiParam );
 			break;
 
 		case EVENT_MERC_SITE_NEW_MERC_AVAILABLE:
