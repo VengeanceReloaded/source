@@ -5,7 +5,7 @@
 #include "Soldier Control.h"
 #include "mapscreen.h"
 
-#define NUM_PROFILES		255 //170 new profiles by Jazz
+#define NUM_PROFILES		1000	// VR: 255 in 1.13 ("170 new profiles by Jazz"). Profile numbers are ProfileID, two bytes; 200 stays reserved as NO_PROFILE
 #define NUM_PROFILES_v111	170
 //tais: maximum amount of starting gear kits
 #define NUM_MERCSTARTINGGEAR_KITS	5

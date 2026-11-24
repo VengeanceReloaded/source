@@ -151,6 +151,7 @@ CHAR			gzNameOfMapTempFile[128];
 #endif
 
 #include "VRSaveGame.h"	// VR: V:R's own save version
+#include "VRProfileOpinions.h"	// VR: opinion tables are saved without their empty rows
 
 extern		SOLDIERTYPE		*gpSMCurrentMerc;
 extern		INT32					giSortStateForMapScreenList;
@@ -1671,7 +1672,13 @@ BOOLEAN MERCPROFILESTRUCT::Load(HWFILE hFile, bool forceLoadOldVersion, bool for
 				}
 			}
 
-			if ( guiCurrentSaveGameVersion >= DYNAMIC_OPINIONS )
+			// VR: V:R saves hold only the opinion rows that have something in them, see Vengeance/VRProfileOpinions.h
+			if ( gubVRLoadingSaveGameVersion >= VR_SAVE_1000_PROFILES )
+			{
+				if ( !VRLoadProfileOpinions( hFile, this ) )
+					return(FALSE);
+			}
+			else if ( guiCurrentSaveGameVersion >= DYNAMIC_OPINIONS )
 			{
 				if ( guiCurrentSaveGameVersion >= DYNAMIC_DIALOGUE )
 				{
@@ -2143,7 +2150,13 @@ BOOLEAN MERCPROFILESTRUCT::Load(CHAR8 **ppBuffer, bool forceLoadOldVersion, bool
 				LoadDataFromBuffer(&this->ubSnitchExposedCooldown, *ppBuffer, sizeof(ubSnitchExposedCooldown), "MERCPROFILESTRUCT::ubSnitchExposedCooldown");
 			}
 
-			if ( guiCurrentSaveGameVersion >= DYNAMIC_OPINIONS )
+			// VR: V:R saves hold only the opinion rows that have something in them, see Vengeance/VRProfileOpinions.h
+			if ( gubVRLoadingSaveGameVersion >= VR_SAVE_1000_PROFILES )
+			{
+				if ( !VRLoadProfileOpinions( ppBuffer, this ) )
+					return(FALSE);
+			}
+			else if ( guiCurrentSaveGameVersion >= DYNAMIC_OPINIONS )
 			{
 				if ( guiCurrentSaveGameVersion >= DYNAMIC_DIALOGUE )
 				{
@@ -2335,12 +2348,9 @@ BOOLEAN MERCPROFILESTRUCT::Save(HWFILE hFile)
 		return(FALSE);
 	}
 
-	if ( !FileWrite( hFile, &this->usDynamicOpinionFlagmask, sizeof(usDynamicOpinionFlagmask), &uiNumBytesWritten ) )
-	{
-		return(FALSE);
-	}
-
-	if ( !FileWrite( hFile, &this->sDynamicOpinionLongTerm, sizeof(sDynamicOpinionLongTerm), &uiNumBytesWritten ) )
+	// VR: only the opinion rows that hold something are written, see Vengeance/VRProfileOpinions.h.
+	// 1.13 writes usDynamicOpinionFlagmask and sDynamicOpinionLongTerm in full here.
+	if ( !VRSaveProfileOpinions( hFile, this ) )
 	{
 		return(FALSE);
 	}

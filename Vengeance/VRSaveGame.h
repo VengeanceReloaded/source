@@ -26,6 +26,8 @@ enum VRSaveGameVersion : UINT8
 	VR_SAVE_PLAIN_113 = 0,	// written by 1.13 without V:R code
 	VR_SAVE_FACTS_700,		// 1: NUM_FACTS raised from 500 to 700 (Strategic/Quests.h)
 	VR_SAVE_PROFILEID_16BIT,	// 2: profile numbers are two bytes (Vengeance/VRProfileID.h); changes most saved structures
+	VR_SAVE_1000_PROFILES,		// 3: NUM_PROFILES raised from 255 to 1000, which resizes every per-profile table in the save;
+								//    opinion tables are saved without their empty rows (Vengeance/VRProfileOpinions.h)
 
 	VR_SAVE_VERSION_COUNT
 };
@@ -33,10 +35,11 @@ enum VRSaveGameVersion : UINT8
 #define VR_SAVE_GAME_VERSION	((UINT8)(VR_SAVE_VERSION_COUNT - 1))
 
 // Oldest save this executable still loads. Two-byte profile numbers changed the layout of
-// some thirty saved structures, and converting them was not worth it: no V:R game had been
-// released on this code base yet. So plain 1.13 saves and V:R saves older than this are
-// refused. Raise this only when a change again cannot be converted.
-#define VR_SAVE_OLDEST_LOADABLE	VR_SAVE_PROFILEID_16BIT
+// some thirty saved structures, and the higher profile limit resized every per-profile
+// table. Converting all of that was not worth it: no V:R game had been released on this
+// code base yet. So plain 1.13 saves and V:R saves older than this are refused. Raise
+// this only when a change again cannot be converted.
+#define VR_SAVE_OLDEST_LOADABLE	VR_SAVE_1000_PROFILES
 
 // How many quest facts a plain 1.13 save holds.
 #define VR_NUM_FACTS_PLAIN_113	500

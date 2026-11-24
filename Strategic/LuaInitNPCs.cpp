@@ -2001,7 +2001,7 @@ static int l_gMercProfileGearset(lua_State* L)
 {
 	if (lua_gettop(L) >= 8)
 	{
-		UINT8 ID = lua_tointeger(L, 1);
+		ProfileID ID = lua_tointeger(L, 1);
 		UINT8 i1 = lua_tointeger(L, 3);
 		UINT16 inv = lua_tointeger(L, 4);
 		UINT8 number = lua_tointeger(L, 5);
@@ -2196,7 +2196,7 @@ static int l_HasNpcSaidQuoteBefore(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 ubNPC = lua_tointeger(L, 1);
+		ProfileID ubNPC = lua_tointeger(L, 1);
 		UINT8 ubRecord = lua_tointeger(L, 2);
 		bool Bool = HasNpcSaidQuoteBefore(ubNPC, ubRecord);
 		lua_pushboolean(L, Bool);
@@ -3960,7 +3960,7 @@ static int l_DeleteMercInventory(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 ID = lua_tointeger(L, 1);
+		ProfileID ID = lua_tointeger(L, 1);
 		UINT32 inv = lua_tointeger(L, 2);
 
 		gMercProfiles[ID].inv[inv] = 0;
@@ -4385,7 +4385,7 @@ static int l_NumWoundedMercsNearby(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 ID = lua_tointeger(L, 1);
+		ProfileID ID = lua_tointeger(L, 1);
 		UINT32 ID2 = NumWoundedMercsNearby(ID);
 		lua_pushinteger(L, ID2);
 	}
@@ -4629,7 +4629,7 @@ static int l_bAttitude(lua_State* L)
 
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 ID = lua_tointeger(L, 1);
+		ProfileID ID = lua_tointeger(L, 1);
 		UINT32 Attitude = lua_tointeger(L, 2);
 
 		pSoldier = FindSoldierByProfileID(ID, FALSE);
@@ -5351,7 +5351,7 @@ static int l_usStrategicInsertionDataProfileID(lua_State* L)
 
 	if (lua_gettop(L))
 	{
-		UINT8 ID = lua_tointeger(L, 1);
+		ProfileID ID = lua_tointeger(L, 1);
 
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(ID, FALSE);
 		if (pSoldier)
@@ -5372,7 +5372,7 @@ static int l_bNeutral(lua_State* L)
 
 	if (lua_gettop(L))
 	{
-		UINT8 ID = lua_tointeger(L, 1);
+		ProfileID ID = lua_tointeger(L, 1);
 
 		pSoldier = FindSoldierByProfileID(ID, FALSE);
 		if (pSoldier)
@@ -5396,7 +5396,7 @@ static int l_CheckSoldierAlertStatus(lua_State* L)
 
 	if (lua_gettop(L))
 	{
-		UINT8 ID = lua_tointeger(L, 1);
+		ProfileID ID = lua_tointeger(L, 1);
 
 		pSoldier = FindSoldierByProfileID(ID, FALSE);
 		if (pSoldier)
@@ -5446,7 +5446,7 @@ static int l_ActionInProgress(lua_State* L)
 
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 ID = lua_tointeger(L, 1);
+		ProfileID ID = lua_tointeger(L, 1);
 		UINT8 cnt = lua_tointeger(L, 2);
 
 		if (ID < NUM_PROFILES)
@@ -5478,7 +5478,7 @@ static int l_SetSoldierNonNeutral(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 ID = lua_tointeger(L, 1);
+		ProfileID ID = lua_tointeger(L, 1);
 
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(ID, FALSE);
 		if (pSoldier)
@@ -5497,7 +5497,7 @@ static int l_CheckSoldierNoiseVolume(lua_State* L)
 
 	if (lua_gettop(L))
 	{
-		UINT8 ID = lua_tointeger(L, 1);
+		ProfileID ID = lua_tointeger(L, 1);
 
 		pSoldier = FindSoldierByProfileID(ID, FALSE);
 		if (pSoldier)
@@ -5526,7 +5526,7 @@ static int l_TriggerNPCWithIHateYouQuote(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 ID = lua_tointeger(L, 1);
+		ProfileID ID = lua_tointeger(L, 1);
 
 		TriggerNPCWithIHateYouQuote(ID);
 
@@ -5542,7 +5542,7 @@ static int l_SetNewSituation(lua_State* L)
 
 	if (lua_gettop(L))
 	{
-		UINT8 ID = lua_tointeger(L, 1);
+		ProfileID ID = lua_tointeger(L, 1);
 
 		pSoldier = FindSoldierByProfileID(ID, FALSE);
 		if (pSoldier)
@@ -5560,7 +5560,7 @@ static int l_SetNoiseGridno(lua_State* L)
 
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 ID = lua_tointeger(L, 1);
+		ProfileID ID = lua_tointeger(L, 1);
 		UINT32 sGridNo = lua_tointeger(L, 2);
 
 		pSoldier = FindSoldierByProfileID(ID, FALSE);
@@ -5579,7 +5579,7 @@ static int l_SetNoiseVolume(lua_State* L)
 
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 ID = lua_tointeger(L, 1);
+		ProfileID ID = lua_tointeger(L, 1);
 		UINT32 NoiseVolume = lua_tointeger(L, 2);
 
 		pSoldier = FindSoldierByProfileID(ID, FALSE);
@@ -5598,7 +5598,7 @@ static int l_TacticalCharacterDialogue(lua_State* L)
 
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 ID = lua_tointeger(L, 1);
+		ProfileID ID = lua_tointeger(L, 1);
 		UINT32 Quote = lua_tointeger(L, 2);
 
 		pSoldier = FindSoldierByProfileID(ID, FALSE);
@@ -5617,7 +5617,7 @@ static int l_TacticalCharacterDialogueWithSpecialEvent(lua_State* L)
 
 	if (lua_gettop(L) >= 5)
 	{
-		UINT8 ID = lua_tointeger(L, 1);
+		ProfileID ID = lua_tointeger(L, 1);
 		UINT16 usQuoteNum = lua_tointeger(L, 2);
 		UINT32 uiFlag = lua_tointeger(L, 3);
 		UINT32 uiData1 = lua_tointeger(L, 4);
@@ -5639,7 +5639,7 @@ static int l_SetAlertStatus(lua_State* L)
 
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 ID = lua_tointeger(L, 1);
+		ProfileID ID = lua_tointeger(L, 1);
 		UINT32 AlertStatus = lua_tointeger(L, 2);
 
 		pSoldier = FindSoldierByProfileID(ID, FALSE);
@@ -5659,7 +5659,7 @@ static int l_CheckAction(lua_State* L)
 
 	if (lua_gettop(L))
 	{
-		UINT8 ID = lua_tointeger(L, 1);
+		ProfileID ID = lua_tointeger(L, 1);
 
 		pSoldier = FindSoldierByProfileID(ID, FALSE);
 		if (pSoldier)
@@ -5678,7 +5678,7 @@ static int l_SetNextAction(lua_State* L)
 
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 ID = lua_tointeger(L, 1);
+		ProfileID ID = lua_tointeger(L, 1);
 		UINT32 NextAction = lua_tointeger(L, 2);
 
 		pSoldier = FindSoldierByProfileID(ID, FALSE);
@@ -5697,7 +5697,7 @@ static int l_SetKeySoldier(lua_State* L)
 
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 ID = lua_tointeger(L, 1);
+		ProfileID ID = lua_tointeger(L, 1);
 		BOOLEAN Bool = lua_toboolean(L, 2);
 
 		pSoldier = FindSoldierByProfileID(ID, FALSE);
@@ -5807,7 +5807,7 @@ static int l_HandleNPCGotoGridNo(lua_State* L)
 {
 	if (lua_gettop(L) >= 3)
 	{
-		UINT8 ubTargetNPC = lua_tointeger(L, 1);
+		ProfileID ubTargetNPC = lua_tointeger(L, 1);
 		INT32 usGridNo = lua_tointeger(L, 2);
 		UINT8 ubQuoteNum = lua_tointeger(L, 3);
 
@@ -5829,7 +5829,7 @@ static int l_HandleNPCDoAction(lua_State* L)
 {
 	if (lua_gettop(L) >= 3)
 	{
-		UINT8 ID = lua_tointeger(L, 1);
+		ProfileID ID = lua_tointeger(L, 1);
 		UINT16 usActionCode = lua_tointeger(L, 2);
 		UINT8 ubQuoteNum = lua_tointeger(L, 3);
 
@@ -5846,7 +5846,7 @@ static int l_SetNextActionData(lua_State* L)
 
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 ID = lua_tointeger(L, 1);
+		ProfileID ID = lua_tointeger(L, 1);
 		UINT32 NextActionData = lua_tointeger(L, 2);
 
 		pSoldier = FindSoldierByProfileID(ID, FALSE);
@@ -5865,7 +5865,7 @@ static int l_RESETTIMECOUNTER(lua_State* L)
 
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 ID = lua_tointeger(L, 1);
+		ProfileID ID = lua_tointeger(L, 1);
 		UINT32 Counter = lua_tointeger(L, 2);
 
 		pSoldier = FindSoldierByProfileID(ID, FALSE);
@@ -5884,7 +5884,7 @@ static int l_CancelAIAction(lua_State* L)
 
 	if (lua_gettop(L))
 	{
-		UINT8 ID = lua_tointeger(L, 1);
+		ProfileID ID = lua_tointeger(L, 1);
 
 		pSoldier = FindSoldierByProfileID(ID, FALSE);
 		if (pSoldier)
@@ -5904,7 +5904,7 @@ static int l_SoldierTo3DLocationLineOfSightTest(lua_State* L)
 
 	if (lua_gettop(L) >= 4)
 	{
-		UINT8 ID = lua_tointeger(L, 1);
+		ProfileID ID = lua_tointeger(L, 1);
 		UINT32 sGridNo = lua_tointeger(L, 2);
 		INT8 bLevel = lua_tointeger(L, 3);
 		INT8 bCubeLevel = lua_tointeger(L, 4);
@@ -8725,7 +8725,7 @@ static int l_FindSoldierByProfileID(lua_State* L)
 
 	if (lua_gettop(L))
 	{
-		UINT8 ubTargetNPC = lua_tointeger(L, 1);
+		ProfileID ubTargetNPC = lua_tointeger(L, 1);
 
 		for (ubLoop = 0, pSoldier = MercPtrs[0]; ubLoop < ubLoopLimit; ubLoop++, pSoldier++)
 		{
@@ -8750,7 +8750,7 @@ static int l_FindSoldierByProfileIDBool(lua_State* L)
 
 	if (lua_gettop(L))
 	{
-		UINT8 ubTargetNPC = lua_tointeger(L, 1);
+		ProfileID ubTargetNPC = lua_tointeger(L, 1);
 
 		ubLoopLimit = MAX_NUM_SOLDIERS;
 
@@ -9003,7 +9003,7 @@ static int l_CheckNPCSectorBool(lua_State* L)
 {
 	if (lua_gettop(L) >= 4)
 	{
-		UINT8 ubProfileID = lua_tointeger(L, 1);
+		ProfileID ubProfileID = lua_tointeger(L, 1);
 		INT16 sSectorX = lua_tointeger(L, 2);
 		INT16 sSectorY = lua_tointeger(L, 3);
 		INT8 bSectorZ = lua_tointeger(L, 4);
@@ -9054,7 +9054,7 @@ static int l_NPCInRoomRange(lua_State* L)
 {
 	if (lua_gettop(L) >= 3)
 	{
-		UINT8 ubProfileID = lua_tointeger(L, 1);
+		ProfileID ubProfileID = lua_tointeger(L, 1);
 		UINT16 usRoomID1 = lua_tointeger(L, 2);
 		UINT16 usRoomID2 = lua_tointeger(L, 3);
 
@@ -9070,7 +9070,7 @@ static int l_NPCInRoom(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 ubProfileID = lua_tointeger(L, 1);
+		ProfileID ubProfileID = lua_tointeger(L, 1);
 		UINT16 usRoomID = lua_tointeger(L, 2);
 
 		BOOLEAN Bool = NPCInRoom(ubProfileID, usRoomID);
@@ -9086,7 +9086,7 @@ static int l_CheckNPCIsRPC(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 ubProfileID = lua_tointeger(L, 1);
+		ProfileID ubProfileID = lua_tointeger(L, 1);
 
 		BOOLEAN Bool = CheckNPCIsRPC(ubProfileID);
 		lua_pushboolean(L, Bool);
@@ -9101,7 +9101,7 @@ static int l_CheckNPCIsEPC(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 ubProfileID = lua_tointeger(L, 1);
+		ProfileID ubProfileID = lua_tointeger(L, 1);
 
 		BOOLEAN Bool = CheckNPCIsEPC(ubProfileID);
 		lua_pushboolean(L, Bool);
@@ -9129,7 +9129,7 @@ static int l_CheckNPCAt(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 ubNPC = lua_tointeger(L, 1);
+		ProfileID ubNPC = lua_tointeger(L, 1);
 		INT32 sGridNo = lua_tointeger(L, 2);
 
 		BOOLEAN Bool = CheckNPCAt(ubNPC, sGridNo);
@@ -9144,7 +9144,7 @@ static int l_CheckGuyVisible(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 ubNPC = lua_tointeger(L, 1);
+		ProfileID ubNPC = lua_tointeger(L, 1);
 		UINT8 ubGuy = lua_tointeger(L, 2);
 
 		BOOLEAN Bool = CheckGuyVisible(ubNPC, ubGuy);
@@ -9160,7 +9160,7 @@ static int l_CheckNPCWithin(lua_State* L)
 	if (lua_gettop(L) >= 3)
 	{
 		ProfileID ubFirstNPC = lua_tointeger(L, 1);
-		UINT8 ubSecondNPC = lua_tointeger(L, 2);
+		ProfileID ubSecondNPC = lua_tointeger(L, 2);
 		UINT8 ubMaxDistance = lua_tointeger(L, 3);
 
 		BOOLEAN Bool = CheckNPCWithin(ubFirstNPC, ubSecondNPC, ubMaxDistance);

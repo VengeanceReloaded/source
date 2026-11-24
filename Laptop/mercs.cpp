@@ -2541,7 +2541,7 @@ void HandlePlayerHiringMerc( UINT8 ubHiredMercID )
 
 BOOLEAN IsMercMercAvailable( ProfileID ubMercID )
 {
-	UINT8	cnt;
+	ProfileID	cnt;
 
 	//loop through the array of mercs
 	for( cnt=0; cnt<NUM_PROFILES; cnt++ ) //LaptopSaveInfo.gubLastMercIndex; cnt++ )
