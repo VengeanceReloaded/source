@@ -1,0 +1,98 @@
+#ifndef VR_PROFILES_H
+#define VR_PROFILES_H
+
+// Profile numbers of V:R's own characters.
+//
+// The old V:R executable put its characters into slots of the 1.13 cast: TNT sat
+// in Devin's slot, Natsuko in Father Walker's, and so on, and its wholly new
+// characters sat in 202 to 219, which 1.13 keeps for I.M.P. characters. A slot's
+// hard-coded 1.13 behaviour then applied to whoever sat in it.
+//
+// Here every V:R character has a number of its own: the old slot plus 500. The
+// 1.13 slot belongs to the 1.13 character again, and a map maker decides whether
+// to place that character. docs/cast-triage.md lists, per character, what the old
+// slot gave it and what has to be rebuilt for it.
+//
+// Several of these are, by the plot, people 1.13 also has (Bubba, Iggy, Pacos,
+// Gordon, Darrel, Joey; Sparky, Doc and Manuel among 1.13's added mercs). V:R's
+// version is a profile of its own all the same, because its stats, script and
+// role differ. V:R's campaign does not use the 1.13 profile of the same person.
+//
+// New V:R characters take numbers from VR_FIRST_FREE_PROFILE up.
+//
+// V:R's maps were made with the old numbers. They are converted while a map is
+// read: every map older than format 8.0 is taken to use the old numbering, and
+// the map editor of this code base writes 8.0 with the new one. The profile
+// table, the NPC scripts, speech and every other file that names a profile are
+// converted by the data conversion instead.
+
+#include "types.h"
+
+#define VR_PROFILE_SHIFT	500
+
+enum VRProfile
+{
+	// in slots of the 1.13 cast			   old slot, and whose it is in 1.13
+	VR_SANDMAN		= 558,	//  58 Carlos
+	VR_SPARKY		= 559,	//  59 Ira
+	VR_FRAZZLER		= 560,	//  60 Dimitri
+	VR_TNT			= 561,	//  61 Devin
+	VR_COBRA		= 563,	//  63 Hamous
+	VR_EAGLE		= 565,	//  65 unused in 1.13
+	VR_ILYA			= 568,	//  68 Iggy
+	VR_FISH			= 569,	//  69 Vince
+	VR_JOEY			= 571,	//  71 a vehicle slot (1.13's Joey is 90)
+	VR_GORDON		= 572,	//  72 Maddog (1.13's Gordon is 103)
+	VR_BABYFACE		= 573,	//  73 Darrel
+	VR_DOC			= 580,	//  80 Dr. Steven Willis
+	VR_DARREL		= 584,	//  84 Bob (1.13's Darrel is 73)
+	VR_PACOS		= 590,	//  90 Joey (1.13's Pacos is 114)
+	VR_NATSUKO		= 600,	// 100 Father Walker
+	VR_BUBBA		= 601,	// 101 Fatima (1.13's Bubba is 50)
+	VR_BULLET		= 603,	// 103 Gordon
+	VR_MANUEL		= 609,	// 109 Martha
+	VR_DENTIST		= 611,	// 111 T-Rex
+	VR_MENDAX		= 612,	// 112 Druggist
+	VR_AGATHA		= 614,	// 114 Pacos
+	VR_JAIME		= 623,	// 123 Lora
+	VR_CALU			= 631,	// 131 Walter
+	VR_LARISSA		= 632,	// 132 Jenny
+	VR_TYRA			= 634,	// 134 Brewster
+	VR_COCKEYE		= 639,	// 139 Doreen
+	VR_IGGY			= 640,	// 140 Jim (1.13's Iggy is 68)
+	VR_MORRIS		= 641,	// 141 Jack
+	VR_AYALA		= 643,	// 143 Ray
+	VR_HANK			= 647,	// 147 Keith
+	VR_DICK			= 650,	// 150 Daryl
+
+	// wholly new characters, in 1.13's I.M.P. slots (215 is 1.13's Buns)
+	VR_DWIGHT		= 702,	// the conman
+	VR_RAJEEV		= 703,	// his buyer
+	VR_STANLEY		= 704,	// the CIA's man
+	VR_DRAGON		= 705,	// Tracona's man
+	VR_WILDCAT		= 706,
+	VR_GRANDEE		= 707,
+	VR_ARSENAL		= 708,
+	VR_ASH			= 709,
+	VR_EXEC			= 710,
+	VR_EXEC_DRUNK	= 711,
+	VR_COWBOY		= 712,
+	VR_JACK_CYGAN	= 713,
+	VR_SIOUX		= 714,
+	VR_JERRY		= 715,
+	VR_CALAVERA		= 716,
+	VR_DISCO		= 717,
+	VR_ESKIMO		= 718,
+	VR_HUSTLER		= 719,
+
+	VR_FIRST_FREE_PROFILE = 720
+};
+
+// TRUE if this is the number of a V:R character from the list above.
+BOOLEAN VRIsVRProfile( ProfileID profile );
+
+// Profile number of a soldier placement read from a map: maps older than format 8.0
+// name V:R's characters by their old slot.
+ProfileID VRProfileFromOldMap( ProfileID profile, FLOAT dMajorMapVersion );
+
+#endif

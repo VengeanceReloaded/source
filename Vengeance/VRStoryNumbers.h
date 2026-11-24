@@ -1,0 +1,136 @@
+#ifndef VR_STORY_NUMBERS_H
+#define VR_STORY_NUMBERS_H
+
+// Numbers of V:R's own quests, facts, NPC actions and history entries.
+//
+// V:R only adds numbers. It never gives a number of 1.13's a new meaning, and its
+// own numbers sit well above 1.13's so that 1.13 has room to grow:
+//
+//                    1.13 uses      V:R's own              limit
+//   quests           0 to 27        130 to 133, 140 up     254 (one byte in NPC scripts)
+//   facts            0 to 430       510 to 609, 610 up     NUM_FACTS - 1
+//   NPC actions      0 to 701       800 to 816, 820 up     32767
+//   history entries  0 to 80        200 to 202             255 (one byte)
+//
+// "140 up", "610 up" and "820 up" are for the vanilla behaviours V:R's characters
+// used to borrow by sitting in a vanilla character's slot. Each such behaviour is
+// rebuilt under numbers of V:R's own (see docs/cast-triage.md).
+//
+// The names are the old V:R executable's with VR_ in front. Quests moved from 30
+// to 33; history entries moved from 80 to 82, where they had come to collide with
+// 1.13's; two facts moved from 385 and 386 for the same reason. The data
+// conversion renumbers them in the NPC scripts and in History.xml.
+//
+// Only the numbers exist so far. What sets and reads them is ported separately.
+
+#include "Quests.h"
+#include "history.h"
+#include "interface Dialogue.h"
+
+enum VRQuest
+{
+	VR_QUEST_ESCORT_CONMAN      = 130,	// was 30
+	VR_QUEST_RETURN_BUYER_MONEY = 131,	// was 31
+	VR_QUEST_SELL_FAKE_SAMPLE   = 132,	// was 32
+	VR_QUEST_CALM_DOWN_GORDON   = 133,	// was 33
+
+	VR_QUEST_FIRST = VR_QUEST_ESCORT_CONMAN,
+	VR_QUEST_LAST = VR_QUEST_CALM_DOWN_GORDON
+};
+
+enum VRFact
+{
+	VR_FACT_IVAN_SPEAKING_OR_NEARBY            = 510,
+	VR_FACT_BUDDY_SPEAKING                     = 511,
+	VR_FACT_BUDDY_SPEAKING_OR_NEARBY           = 512,
+	VR_FACT_FIRST_BUDDY_SPEAKING_OR_NEARBY     = 513,
+	VR_FACT_SECOND_BUDDY_SPEAKING_OR_NEARBY    = 514,
+	VR_FACT_IGGY_SPEAKING_OR_NEARBY            = 515,
+	VR_FACT_NURSE_ASKED_PLAYER_TO_CALM_GORDON  = 516,
+	VR_FACT_GORDON_DEAD                        = 517,
+	VR_FACT_GORDON_RECRUITED                   = 518,
+	VR_FACT_ENRICO_TELLS_PLAYER_TO_KILL_DOUBLE = 541,	// set by Enrico's script; nothing reads it yet
+	VR_FACT_PLAYER_SPOKE_TO_CONMAN             = 570,
+	VR_FACT_CONMAN_ESCORTED                    = 571,
+	VR_FACT_CONMAN_ESCORTED_TO_BUYER           = 572,
+	VR_FACT_CONMAN_SAMPLE_SOLD_TO_BUYER        = 573,	// the old executable never set it, so the refund story never started
+	VR_FACT_CONMAN_NOTICED                     = 574,
+	VR_FACT_CONMAN_DEAD                        = 575,	// the old executable never set it
+	VR_FACT_BUYER_WANTS_MONEY_BACK             = 576,
+	VR_FACT_CONMAN_GAVE_MONEY_BACK             = 577,
+	VR_FACT_BUYER_GIVEN_MONEY_BACK             = 578,
+	VR_FACT_BUYER_GAVE_FAKE_SAMPLE             = 579,	// the old executable never set it
+	VR_FACT_CIA_WANTS_FAKE_SAMPLE              = 580,
+	VR_FACT_TRACONA_WANTS_FAKE_SAMPLE          = 581,
+	VR_FACT_FAKE_SAMPLE_SOLD_TO_CIA            = 582,	// the old executable never set it; Stanley's script sets 588 by mistake
+	VR_FACT_FAKE_SAMPLE_SOLD_TO_TRACONA        = 583,	// the old executable never set it
+	VR_FACT_CIA_DISCOVERED_SAMPLE_IS_FAKE      = 584,
+	VR_FACT_MENDAX_SPARED                      = 590,
+	VR_FACT_WEEKLY_LEAKS_1_SENT                = 591,
+	VR_FACT_WEEKLY_LEAKS_2_SENT                = 592,
+	VR_FACT_WEEKLY_LEAKS_3_SENT                = 593,
+	VR_FACT_WEEKLY_LEAKS_4_SENT                = 594,
+	VR_FACT_WEEKLY_LEAKS_5_SENT                = 595,
+	VR_FACT_WEEKLY_LEAKS_6_SENT                = 596,
+	VR_FACT_WEEKLY_LEAKS_7_SENT                = 597,
+	VR_FACT_WEEKLY_LEAKS_8_SENT                = 598,
+	VR_FACT_WEEKLY_LEAKS_9_SENT                = 599,
+	VR_FACT_WEEKLY_LEAKS_10_SENT               = 600,
+	VR_FACT_MLRS_UNLOCKED                      = 601,
+	VR_FACT_SCUD_UNLOCKED                      = 602,
+	VR_FACT_SPARKY_WAS_RECRUITED               = 603,
+	VR_FACT_CONMAN_SPOTTED_1_SENT              = 604,
+	VR_FACT_CONMAN_SPOTTED_2_SENT              = 605,
+	VR_FACT_CONMAN_SPOTTED_3_SENT              = 606,
+	VR_FACT_EXEC_CHANGED                       = 607,
+
+	// The old executable used the bare numbers 385 and 386 for these two. 1.13 has
+	// since named both (a global offensive and a bloodcat raid).
+	VR_FACT_MENDAX_RECOGNISED				= 608,	// was 385: he has been told he is found out
+	VR_FACT_MENDAX_AGREED_TO_HELP			= 609,	// was 386: he was spared and takes donations
+
+	VR_FACT_FIRST = VR_FACT_IVAN_SPEAKING_OR_NEARBY,
+	VR_FACT_LAST = VR_FACT_MENDAX_AGREED_TO_HELP,
+	VR_FACT_FIRST_CLONED = 610	// first number for facts of rebuilt vanilla behaviours
+};
+
+enum VRNPCAction
+{
+	VR_NPC_ACTION_HISTORY_ENRICO                             = 800,
+	VR_NPC_ACTION_HISTORY_TRACONA_ACCESS                     = 801,
+	VR_NPC_ACTION_HISTORY_CONMAN                             = 802,
+	VR_NPC_ACTION_PLAY_QUOTE_47                              = 803,
+	VR_NPC_ACTION_PLAY_QUOTE_48                              = 804,
+	VR_NPC_ACTION_TRIGGER_BUYER_BY_CONMAN_PROXIMITY          = 805,
+	VR_NPC_ACTION_NURSE_GIVES_PLAYER_KEY                     = 806,
+	VR_NPC_ACTION_MENDAX_REQUESTOR                           = 807,
+	VR_NPC_ACTION_MENDAX_LEAVES_FOR_GOOD                     = 808,
+	VR_NPC_ACTION_DWIGHT_GIVES_SAMPLE_TO_RAJIV               = 809,
+	VR_NPC_ACTION_RAJIV_GIVES_MONEY_TO_DWIGHT                = 810,
+	VR_NPC_ACTION_RAJIV_GIVES_20000_TO_DWIGHT                = 811,
+	VR_NPC_ACTION_DWIGHT_GIVES_FIRST_HALF_TO_PLAYER          = 812,
+	VR_NPC_ACTION_DWIGHT_GIVES_MOST_OF_SECOND_HALF_TO_PLAYER = 813,
+	VR_NPC_ACTION_DWIGHT_GIVES_BACK_REST_OF_MONEY            = 814,
+	VR_NPC_ACTION_CIA_BUYER_TO_PLAYER                        = 815,
+	VR_NPC_ACTION_TRACONIAN_BUYER_TO_PLAYER                  = 816,
+
+	VR_NPC_ACTION_FIRST_CLONED = 820	// first number for actions of rebuilt vanilla behaviours
+};
+
+enum VRHistory
+{
+	VR_HISTORY_ENRICO			= 200,	// was 80
+	VR_HISTORY_TRACONA_ACCESS	= 201,	// was 81; the text now speaks of artillery support, not of access
+	VR_HISTORY_SCUD_ACCESS		= 202	// was 82
+};
+
+// 1.13 growing into V:R's numbers stops the build here instead of mixing two meanings.
+static_assert( VR_FACT_LAST < NUM_FACTS, "NUM_FACTS is too small for V:R's facts" );
+static_assert( VR_FACT_FIRST_CLONED < NUM_FACTS, "NUM_FACTS leaves no room for the facts of rebuilt behaviours" );
+static_assert( VR_QUEST_LAST < MAX_QUESTS, "MAX_QUESTS is too small for V:R's quests" );
+static_assert( TEXT_NUM_HISTORY <= VR_HISTORY_ENRICO, "1.13's history entries have reached V:R's" );
+static_assert( FACT_CONVO_MANUEL < VR_FACT_FIRST, "1.13's facts have reached V:R's" );
+static_assert( QUEST_HELD_IN_TIXA < VR_QUEST_FIRST, "1.13's quests have reached V:R's" );
+static_assert( NPC_ACTION_UNRECRUIT_EPC < VR_NPC_ACTION_HISTORY_ENRICO, "1.13's NPC actions have reached V:R's" );
+
+#endif
