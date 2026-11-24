@@ -148,7 +148,7 @@ BOOLEAN ReadInHiddenNamesStats(HIDDEN_NAMES_VALUES *pHiddenNames, STR fileName)
 
 	memset(&pData,0,sizeof(pData));
 	pData.curArray = pHiddenNames;
-	pData.maxArraySize = 500;
+	pData.maxArraySize = NUM_PROFILES;	// VR: 500 in 1.13
 
 	XML_SetUserData(parser, &pData);
 
@@ -187,7 +187,7 @@ BOOLEAN WriteHiddenNamesStats(HIDDEN_NAMES_VALUES *pHiddenNames, STR fileName)
 		UINT32 cnt;
 
 		FilePrintf(hFile,"<HIDDENNAMES>\r\n");
-		for(cnt = 0;cnt < 500;cnt++)
+		for(cnt = 0;cnt < NUM_PROFILES;cnt++)	// VR: 500 in 1.13
 		{
 
 			FilePrintf(hFile,"\t<NAME>\r\n");

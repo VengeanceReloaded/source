@@ -16,13 +16,13 @@
 
 extern UINT8 MAX_NUMBER_MERCS;
 
-extern UINT8			AimMercArray[ NUM_PROFILES ];//MAX_NUMBER_MERCS ];
+extern ProfileID			AimMercArray[ NUM_PROFILES ];	// VR: was one byte per merc//MAX_NUMBER_MERCS ];
 
 typedef struct
 {
 	UINT8   ubAimArrayID;
 	UINT8   uiIndex;
-	UINT8   ProfilId;
+	ProfileID   ProfilId;	// VR: was one byte
 	UINT8   AimBio;
 	
 }	AIM_AVAILABLE;
@@ -31,7 +31,7 @@ typedef struct
 {
 	UINT8   ubAimArrayID;
 	UINT8   uiIndex;
-	UINT8   ProfilId;
+	ProfileID   ProfilId;	// VR: was one byte
 	UINT8   AimBio;
 	
 }	AIM_AVAILABLE_TEMP;

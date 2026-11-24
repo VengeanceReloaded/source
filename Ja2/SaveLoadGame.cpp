@@ -449,7 +449,7 @@ typedef struct
 	// Flugente: was mobile restriction, now it's just a filler
 	UINT8		ubFiller1[256];
 
-	BOOLEAN HiddenNames[500]; //legion by Jazz
+	BOOLEAN HiddenNames[NUM_PROFILES];	// VR: 500 in 1.13 //legion by Jazz
 
 	// anv: amount of hours to repair completion
 	UINT8		ubHelicopterHoursToRepair;
@@ -1392,7 +1392,7 @@ BOOLEAN MERCPROFILESTRUCT::Load(HWFILE hFile, bool forceLoadOldVersion, bool for
 		numBytesRead = ReadFieldByField( hFile, &this->uiGruntSound, sizeof(this->uiGruntSound), sizeof(UINT32), numBytesRead);
 		numBytesRead = ReadFieldByField( hFile, &this->uiGrunt2Sound, sizeof(this->uiGrunt2Sound), sizeof(UINT32), numBytesRead);
 		numBytesRead = ReadFieldByField( hFile, &this->uiOkSound, sizeof(this->uiOkSound), sizeof(UINT32), numBytesRead);
-		numBytesRead = ReadFieldByField( hFile, &this->ubFaceIndex, sizeof(this->ubFaceIndex), sizeof(UINT8), numBytesRead);
+		numBytesRead = ReadFieldByField( hFile, &this->ubFaceIndex, sizeof(this->ubFaceIndex), sizeof(UINT16), numBytesRead);	// VR: two bytes
 		numBytesRead = ReadFieldByField( hFile, this->PANTS, sizeof(this->PANTS), sizeof(CHAR8), numBytesRead);
 		numBytesRead = ReadFieldByField( hFile, this->VEST, sizeof(this->VEST), sizeof(CHAR8), numBytesRead);
 		numBytesRead = ReadFieldByField( hFile, this->SKIN, sizeof(this->SKIN), sizeof(CHAR8), numBytesRead);
@@ -1898,7 +1898,7 @@ BOOLEAN MERCPROFILESTRUCT::Load(CHAR8 **ppBuffer, bool forceLoadOldVersion, bool
 		numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &this->uiGruntSound, sizeof(this->uiGruntSound), sizeof(UINT32), numBytesRead);
 		numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &this->uiGrunt2Sound, sizeof(this->uiGrunt2Sound), sizeof(UINT32), numBytesRead);
 		numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &this->uiOkSound, sizeof(this->uiOkSound), sizeof(UINT32), numBytesRead);
-		numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &this->ubFaceIndex, sizeof(this->ubFaceIndex), sizeof(UINT8), numBytesRead);
+		numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &this->ubFaceIndex, sizeof(this->ubFaceIndex), sizeof(UINT16), numBytesRead);	// VR: two bytes
 		numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, this->PANTS, sizeof(this->PANTS), sizeof(CHAR8), numBytesRead);
 		numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, this->VEST, sizeof(this->VEST), sizeof(CHAR8), numBytesRead);
 		numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, this->SKIN, sizeof(this->SKIN), sizeof(CHAR8), numBytesRead);
@@ -10121,7 +10121,7 @@ BOOLEAN SaveGeneralInfo( HWFILE hFile )
 	sGeneralInfo.fFirstTimeInGameHeliCrash			= gfFirstTimeInGameHeliCrash;
 #endif
 		
-	for (int i=0;i<500;++i)
+	for (int i=0;i<NUM_PROFILES;++i)	// VR: 500 in 1.13
 	{
 		sGeneralInfo.HiddenNames[i] = !zHiddenNames[i].Hidden; //legion2
 	}
@@ -10670,7 +10670,7 @@ BOOLEAN LoadGeneralInfo(CHAR8** ppBuffer)
 	gfFirstTimeInGameHeliCrash = sGeneralInfo.fFirstTimeInGameHeliCrash;
 #endif
 
-	for ( int i = 0; i < 500; ++i )
+	for ( int i = 0; i < NUM_PROFILES; ++i )	// VR: 500 in 1.13
 	{
 		zHiddenNames[i].Hidden = !sGeneralInfo.HiddenNames[i];
 	}

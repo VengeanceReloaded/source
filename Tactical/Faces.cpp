@@ -1,4 +1,5 @@
 	#include <stdio.h>
+#include "VRFaces.h"	// VR: face numbers above 255
 	
 	#include "worlddef.h"
 	#include "vsurface.h"
@@ -1486,9 +1487,13 @@ void GetXYForRightIconPlacement_FaceGear(FACETYPE *pFace, UINT16 ubIndex, INT16 
 	*psY = sY;
 }
 
-void DoRightIcon_FaceGear(UINT32 uiRenderBuffer, FACETYPE *pFace, INT16 sFaceX, INT16 sFaceY, INT8 bNumIcons, UINT8 sIconIndex, UINT32 uIDFaceGear, BOOLEAN isIMP, UINT32 uiFaceShade)
+void DoRightIcon_FaceGear(UINT32 uiRenderBuffer, FACETYPE *pFace, INT16 sFaceX, INT16 sFaceY, INT8 bNumIcons, UINT16 sIconIndex, UINT32 uIDFaceGear, BOOLEAN isIMP, UINT32 uiFaceShade)	// VR: the frame number was one byte
 {
 	INT16 sIconX, sIconY;
+
+	// VR: 1.13 reads the frame without checking that the picture has it
+	if ( !VRVideoObjectHasFrame( isIMP ? zNewFaceGearIMP[uIDFaceGear].uiIndex : zNewFaceGear[uIDFaceGear].uiIndex, sIconIndex ) )
+		return;
 
 	// Find X, y for placement	
 	if (isIMP)
@@ -1623,7 +1628,7 @@ void HandleRenderFaceAdjustments( FACETYPE *pFace, BOOLEAN fDisplayBuffer, BOOLE
 	{
 		pSoldier = pFace->ubSoldierID;
 
-		UINT8 faceProfileId = gMercProfiles[pSoldier->ubProfile].ubFaceIndex;
+		UINT16 faceProfileId = VRFaceGearFrame( gMercProfiles[pSoldier->ubProfile].ubFaceIndex );	// VR: was one byte; V:R's gear art keeps its old frame numbers
 		BOOLEAN isIMP = gMercProfiles[pSoldier->ubProfile].Type == PROFILETYPE_IMP;
 
 		if (gGameSettings.fOptions[TOPTION_SHOW_TACTICAL_FACE_GEAR] && pSoldier->stats.bLife > 0 && !(pFace->uiFlags & FACE_BIGFACE))

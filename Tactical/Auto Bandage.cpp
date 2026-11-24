@@ -1025,7 +1025,7 @@ BOOLEAN AddFacesToAutoBandageBox( void )
 		if( iDoctorList[ iCounter ] != -1 )
 		{
 			profile = &gMercProfiles[(Menptr[iDoctorList[iCounter]]).ubProfile];
-			const UINT8 face = profile->ubFaceIndex;
+			const UINT16 face = profile->ubFaceIndex;	// VR: was one byte
 
 			if( face < 100 )
 			{
@@ -1061,7 +1061,7 @@ BOOLEAN AddFacesToAutoBandageBox( void )
 		if( iPatientList[ iCounter ] != -1 )
 		{
 			profile = &gMercProfiles[(Menptr[iPatientList[iCounter]]).ubProfile];
-			const UINT8 face = profile->ubFaceIndex;
+			const UINT16 face = profile->ubFaceIndex;	// VR: was one byte
 
 			if( face < 100 )
 			{

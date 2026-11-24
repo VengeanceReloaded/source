@@ -1058,7 +1058,8 @@ void OpenAndReadFinancesFile( void )
 {
 	// this procedure will open and read in data to the finance list
 	HWFILE hFileHandle;
-	UINT8 ubCode, ubSecondCode;
+	UINT8 ubCode;
+	ProfileID ubSecondCode;	// VR: two bytes in the file
 	UINT32 uiDate;
 	INT32 iAmount;
 	INT32 iBalanceToDate;
@@ -1814,7 +1815,8 @@ BOOLEAN LoadInRecords( UINT32 uiPage )
 	BOOLEAN fOkToContinue=TRUE;
 	INT32 iCount =0;
 	HWFILE hFileHandle;
-	UINT8 ubCode, ubSecondCode;
+	UINT8 ubCode;
+	ProfileID ubSecondCode;	// VR: two bytes in the file
 	INT32 iBalanceToDate;
 	UINT32 uiDate;
 	INT32 iAmount;
@@ -1962,7 +1964,7 @@ INT32 GetPreviousDaysBalance( void )
 	UINT32 iByteCount = 0;
 	INT32 iCounter =1;
 	UINT8 ubCode;
-	UINT8 ubSecondCode;
+	ProfileID ubSecondCode;	// VR: two bytes in the file
 	UINT32 uiDate;
 	INT32 iAmount;
 	INT32 iBalanceToDate = 0;
@@ -2056,7 +2058,7 @@ INT32 GetTodaysBalance( void )
 	UINT32 iByteCount = 0;
 	INT32 iCounter = 1;
 	UINT8 ubCode;
-	UINT8 ubSecondCode;
+	ProfileID ubSecondCode;	// VR: two bytes in the file
 	UINT32 uiDate;
 	INT32 iAmount;
 	INT32 iBalanceToDate = 0;
@@ -2142,7 +2144,7 @@ INT32 GetPreviousDaysIncome( void )
 	UINT32 iByteCount = 0;
 	INT32 iCounter = 1;
 	UINT8 ubCode;
-	UINT8 ubSecondCode;
+	ProfileID ubSecondCode;	// VR: two bytes in the file
 	UINT32 uiDate;
 	INT32 iAmount;
 	INT32 iBalanceToDate;
@@ -2246,7 +2248,7 @@ INT32 GetTodaysDaysIncome( void )
 	UINT32 iByteCount = 0;
 	INT32 iCounter = 1;
 	UINT8 ubCode;
-	UINT8 ubSecondCode;
+	ProfileID ubSecondCode;	// VR: two bytes in the file
 	UINT32 uiDate;
 	INT32 iAmount;
 	INT32 iBalanceToDate;
@@ -2381,7 +2383,7 @@ INT32 GetTodaysOtherDeposits( void )
 	UINT32 iByteCount = 0;
 	INT32 iCounter = 1;
 	UINT8 ubCode;
-	UINT8 ubSecondCode;
+	ProfileID ubSecondCode;	// VR: two bytes in the file
 	UINT32 uiDate;
 	INT32 iAmount;
 	INT32 iBalanceToDate;
@@ -2481,7 +2483,7 @@ INT32 GetYesterdaysOtherDeposits( void )
 	UINT32 iByteCount = 0;
 	INT32 iCounter = 1;
 	UINT8 ubCode;
-	UINT8 ubSecondCode;
+	ProfileID ubSecondCode;	// VR: two bytes in the file
 	UINT32 uiDate;
 	INT32 iAmount;
 	INT32 iBalanceToDate;

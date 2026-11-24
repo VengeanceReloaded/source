@@ -964,7 +964,7 @@ void DrawSelectLight(UINT8 ubMode, UINT8 ubImage)
 
 BOOLEAN SortMercArray(void)
 {
-	qsort( (LPVOID)AimMercArray, (size_t) MAX_NUMBER_MERCS, sizeof(UINT8), QsortCompare);
+	qsort( (LPVOID)AimMercArray, (size_t) MAX_NUMBER_MERCS, sizeof(ProfileID), QsortCompare);	// VR: the entries are two bytes
 
 	return(TRUE);
 }
@@ -974,8 +974,8 @@ BOOLEAN SortMercArray(void)
 
 INT32 QsortCompare( const void *pNum1, const void *pNum2)
 {
-	ProfileID Num1 = *(UINT8*)pNum1;
-	ProfileID Num2 = *(UINT8*)pNum2;
+	ProfileID Num1 = *(ProfileID*)pNum1;	// VR: the entries are two bytes
+	ProfileID Num2 = *(ProfileID*)pNum2;
 
 	switch( gubCurrentSortMode )
 	{

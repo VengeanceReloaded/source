@@ -547,7 +547,7 @@ void InitTacticalPlacementGUI()
 	islocked=0;//hayden
 	VOBJECT_DESC VObjectDesc;
 	INT32 xp, yp;
-	UINT8 ubFaceIndex;
+	UINT16 ubFaceIndex;	// VR: was one byte
 	gfTacticalPlacementGUIActive = TRUE;
 	gfTacticalPlacementGUIDirty = TRUE;
 	gfValidLocationsChanged = TRUE;

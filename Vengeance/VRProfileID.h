@@ -29,4 +29,8 @@
 
 typedef unsigned short	ProfileID;
 
+// The profile limit, for the few headers that need it without seeing NUM_PROFILES
+// (Tactical/soldier profile type.h). VRProfiles.cpp checks that the two agree.
+#define VR_NUM_PROFILES	1000
+
 #endif

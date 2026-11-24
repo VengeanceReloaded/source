@@ -49,7 +49,7 @@ typedef struct
 
 } HIDDEN_NAMES_VALUES;
 
-extern HIDDEN_NAMES_VALUES zHiddenNames[500];
+extern HIDDEN_NAMES_VALUES zHiddenNames[VR_NUM_PROFILES];	// VR: 500 in 1.13; VR_NUM_PROFILES is NUM_PROFILES, which this header does not see
 
 typedef struct
 {

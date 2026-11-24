@@ -233,7 +233,7 @@ enum NPCIDs
 BOOLEAN LoadMercProfiles(void);
 
 // This function will overload the default for the face index ( which is the ubCharNum )
-void SetProfileFaceData( ProfileID ubCharNum, UINT8 ubFaceIndex, UINT16 usEyesX, UINT16 usEyesY, UINT16 usMouthX, UINT16 usMouthY );
+void SetProfileFaceData( ProfileID ubCharNum, UINT16 ubFaceIndex, UINT16 usEyesX, UINT16 usEyesY, UINT16 usMouthX, UINT16 usMouthY );
 SOLDIERTYPE * FindSoldierByProfileID( ProfileID ubProfileID, BOOLEAN fPlayerMercsOnly );
 
 BOOLEAN RecruitRPC( ProfileID ubCharNum );
@@ -278,7 +278,7 @@ typedef struct
 {
 	CHAR16 zName[NAME_LENGTH];
 	CHAR16 zNickname[ NICKNAME_LENGTH ];
-	UINT8		ubFaceIndex;
+	UINT16		ubFaceIndex;	// VR: was one byte; V:R's faces are numbered like its profiles
 	UINT16	usEyesX;
 	UINT16	usEyesY;
 	UINT16	usMouthX;

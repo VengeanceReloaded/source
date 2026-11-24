@@ -84,7 +84,7 @@ int INV_INTERFACE_START_Y;//	= ( SCREEN_HEIGHT - INV_INTERFACE_HEIGHT );
 #define	BUTTON_PANEL_WIDTH			78
 #define	BUTTON_PANEL_HEIGHT			76
 
-HIDDEN_NAMES_VALUES zHiddenNames[500]; //legion2 Jazz
+HIDDEN_NAMES_VALUES zHiddenNames[VR_NUM_PROFILES];	// VR: 500 in 1.13 //legion2 Jazz
 ENEMY_NAMES_VALUES zEnemyName[500];
 ENEMY_RANK_VALUES zEnemyRank[20];				// Flugente: set this to 20, which should be way enough, as there are only 10 exp levels
 CIV_NAMES_VALUES zCivGroupName[NUM_CIV_GROUPS];

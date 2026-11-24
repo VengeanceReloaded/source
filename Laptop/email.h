@@ -597,7 +597,7 @@ void AddMessageToPages(INT32 iMessageId);
 
 typedef struct
 {
-	UINT8 Sender;
+	ProfileID Sender;	// VR: was one byte
 	CHAR16 Subject[EMAIL_SUBJECT_LENGTH];
 	std::vector<std::wstring> Messages;
 } EMAIL_XML;
@@ -605,7 +605,7 @@ extern std::vector<EMAIL_XML> gEmails;
 
 typedef struct
 {
-	UINT8 uiIndex;
+	ProfileID uiIndex;	// VR: was one byte
 	CHAR16	szMessage[MAIL_STRING_SIZE];
 	CHAR16	szSubject[EMAIL_SUBJECT_LENGTH];
 
@@ -613,7 +613,7 @@ typedef struct
 
 typedef struct
 {
-	UINT8 uiIndex;
+	ProfileID uiIndex;	// VR: was one byte
 	CHAR16	szMessage[MAIL_STRING_SIZE];
 	CHAR16	szSubject[EMAIL_SUBJECT_LENGTH];
 
@@ -621,7 +621,7 @@ typedef struct
 
 typedef struct
 {
-	UINT8 uiIndex;
+	ProfileID uiIndex;	// VR: was one byte
 	CHAR16	szMessage[MAIL_STRING_SIZE];
 	CHAR16	szSubject[EMAIL_SUBJECT_LENGTH];
 

@@ -622,7 +622,7 @@ fFirstTimeInMapScreen = TRUE;
 	// Do not hide any person names
 	if ( gGameExternalOptions.fIndividualHiddenPersonNames == FALSE )
 	{
-		for (int i=0;i<500;i++)
+		for (int i=0;i<NUM_PROFILES;i++)	// VR: 500 in 1.13; one hidden name per profile
 		{
 			zHiddenNames[i].Hidden = FALSE;
 		}	
@@ -1127,7 +1127,7 @@ void ReStartingGame()
 	//Legion by Jazz
 	if ( gGameExternalOptions.fIndividualHiddenPersonNames == FALSE )
 	{
-		for (int i=0;i<500;i++)
+		for (int i=0;i<NUM_PROFILES;i++)	// VR: 500 in 1.13; one hidden name per profile
 		{
 			zHiddenNames[i].Hidden = FALSE;
 		}

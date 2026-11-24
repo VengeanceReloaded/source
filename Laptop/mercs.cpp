@@ -170,7 +170,7 @@ UINT32		guiMercBackGround;
 UINT32		guiMercVideoFaceBackground;
 UINT32		guiMercVideoPopupBackground;
 
-UINT8			gubMercArray[ NUM_PROFILES ]; //MAX_NUMBER_OF_MERCS
+ProfileID			gubMercArray[ NUM_PROFILES ];	// VR: was one byte per merc //MAX_NUMBER_OF_MERCS
 ProfileID			gubCurMercIndex;
 
 INT32			iMercPopUpBox = -1;
@@ -1284,13 +1284,13 @@ ProfileID GetAvailableMercIndex(ProfileID gubCurMercIndex)
 	return returnID;
 }
 
-UINT8 GetAvailableMercIDFromMERCArray(ProfileID ubMercID)
+ProfileID GetAvailableMercIDFromMERCArray(ProfileID ubMercID)	// VR: returned one byte
 {
 	return gubMercArray[GetAvailableMercIndex(ubMercID)];
 }
 
 //Gets the actual merc id from the array
-UINT8 GetMercIDFromMERCArray(ProfileID ubMercID)
+ProfileID GetMercIDFromMERCArray(ProfileID ubMercID)	// VR: returned one byte
 {
 	// Is this a drunken merc (e.g Larry) and has an additional drunken profile
 	if( gConditionsForMercAvailability[ ubMercID ].Drunk == TRUE && gConditionsForMercAvailability[ ubMercID ].uiAlternateIndex != 255)
@@ -2438,7 +2438,7 @@ void RemoveSpeckPopupTextBox()
 
 
 
-void HandlePlayerHiringMerc( UINT8 ubHiredMercID )
+void HandlePlayerHiringMerc( ProfileID ubHiredMercID )
 {
 	gusMercVideoSpeckSpeech = MERC_VIDEO_SPECK_SPEECH_NOT_TALKING;
 
@@ -3231,7 +3231,7 @@ void NewMercsAvailableAtMercSiteCallBack()
 //used for older saves
 void CalcAproximateAmountPaidToSpeck()
 {
-	UINT8	ubMercID; ProfileID i;
+	ProfileID	ubMercID; ProfileID i;
 
 	//loop through all the mercs and tally up the amount speck should have been paid
 	for(i=0; i<NUMBER_OF_MERCS; i++)
@@ -3247,7 +3247,7 @@ void CalcAproximateAmountPaidToSpeck()
 // CJC Dec 1 2002: calculate whether any MERC characters have been used at all
 UINT32 CalcMercDaysServed()
 {
-	UINT8	ubMercID; ProfileID i;
+	ProfileID	ubMercID; ProfileID i;
 	UINT32 uiDaysServed = 0;
 
 	for(i=0; i<NUMBER_OF_MERCS; i++)

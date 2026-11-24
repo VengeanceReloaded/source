@@ -101,7 +101,7 @@ emailMercAvailableEndElementHandle(void *userData, const XML_Char *name)
 		else if(strcmp(name, "uiIndex") == 0)
 		{
 			pData->curElement = ELEMENT;
-			pData->curEmailMercAvailable.uiIndex	= (UINT8) atol(pData->szCharData);
+			pData->curEmailMercAvailable.uiIndex	= (ProfileID) atol(pData->szCharData);	// VR: was cut to a byte
 		}
 		else if(strcmp(name, "Subject") == 0 )
 		{

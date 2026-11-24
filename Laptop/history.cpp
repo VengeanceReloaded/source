@@ -688,7 +688,8 @@ void OpenAndReadHistoryFile( void )
 	// this procedure will open and read in data to the History list
 
 	HWFILE hFileHandle;
-	UINT8 ubCode, ubSecondCode;
+	UINT8 ubCode;
+	ProfileID ubSecondCode;	// VR: two bytes in the file
 	UINT32 uiDate;
 	INT16 sSectorX, sSectorY;
 	INT8 bSectorZ = 0;
@@ -1324,7 +1325,8 @@ BOOLEAN LoadInHistoryRecords( UINT32 uiPage )
 	BOOLEAN fOkToContinue=TRUE;
 	INT32 iCount =0;
 	HWFILE hFileHandle;
-	UINT8 ubCode, ubSecondCode;
+	UINT8 ubCode;
+	ProfileID ubSecondCode;	// VR: two bytes in the file
 	INT16 sSectorX, sSectorY;
 	INT8	bSectorZ;
 	UINT32 uiDate;

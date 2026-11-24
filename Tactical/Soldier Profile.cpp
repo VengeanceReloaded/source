@@ -744,7 +744,7 @@ BOOLEAN LoadMercProfiles(void)
 		// ATE: New, face display indipendent of ID num now
 		// Setup face index value
 		// Default is the ubCharNum
-		gMercProfiles[uiLoop].ubFaceIndex = (UINT8)uiLoop;
+		gMercProfiles[uiLoop].ubFaceIndex = (UINT16)uiLoop;	// VR: was cut to a byte
 
 		//ATE: Calculate some inital attractiveness values for buddy's inital equipment...
 		// Look for gun and armour
@@ -1452,7 +1452,7 @@ void StartSomeMercsOnAssignment(void)
 }
 
 
-void SetProfileFaceData( ProfileID ubCharNum, UINT8 ubFaceIndex, UINT16 usEyesX, UINT16 usEyesY, UINT16 usMouthX, UINT16 usMouthY )
+void SetProfileFaceData( ProfileID ubCharNum, UINT16 ubFaceIndex, UINT16 usEyesX, UINT16 usEyesY, UINT16 usMouthX, UINT16 usMouthY )
 {
 	gMercProfiles[ ubCharNum ].ubFaceIndex = ubFaceIndex;
 	gMercProfiles[ ubCharNum ].usEyesX			= usEyesX;
@@ -2712,7 +2712,7 @@ void OverwriteMercProfileWithXMLData( UINT32 uiLoop )
 
 void OverwriteMercOpinionsWithXMLData( UINT32 uiLoop )
 {
-	for ( UINT8 cnt=0; cnt< NUMBER_OF_OPINIONS; ++cnt )
+	for ( UINT16 cnt=0; cnt< NUMBER_OF_OPINIONS; ++cnt )	// VR: no longer fits a byte
 	{
 		gMercProfiles[ uiLoop ].bMercOpinion[cnt] = tempProfiles[ uiLoop ].bMercOpinion[cnt] ;
 	}

@@ -19,6 +19,7 @@ static_assert( VR_NATSUKO == FATHER + VR_PROFILE_SHIFT, "V:R's Natsuko is not at
 static_assert( VR_PACOS == JOEY + VR_PROFILE_SHIFT, "V:R's Pacos is not at Joey's old slot plus the shift" );
 static_assert( VR_DICK == DARYL + VR_PROFILE_SHIFT, "V:R's Dick is not at Daryl's old slot plus the shift" );
 static_assert( VR_FIRST_FREE_PROFILE <= NUM_PROFILES, "NUM_PROFILES is too small for V:R's characters" );
+static_assert( VR_NUM_PROFILES == NUM_PROFILES, "VR_NUM_PROFILES (Vengeance/VRProfileID.h) and NUM_PROFILES disagree" );
 
 BOOLEAN VRIsVRProfile( ProfileID profile )
 {

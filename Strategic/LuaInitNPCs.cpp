@@ -5207,7 +5207,7 @@ static int l_SetProfileFaceData(lua_State* L)
 	if (lua_gettop(L) >= 6)
 	{
 		ProfileID ubCharNum = lua_tointeger(L, 1);
-		UINT8 ubFaceIndex = lua_tointeger(L, 2);
+		UINT16 ubFaceIndex = lua_tointeger(L, 2);	// VR: was one byte
 		UINT16 usEyesX = lua_tointeger(L, 3);
 		UINT16 usEyesY = lua_tointeger(L, 4);
 		UINT16 usMouthX = lua_tointeger(L, 5);
@@ -5224,7 +5224,7 @@ static int l_GetProfileFaceData(lua_State* L)
 	{
 		ProfileID ubCharNum = lua_tointeger(L, 1);
 
-		UINT8 ubFaceIndex = gMercProfiles[ubCharNum].ubFaceIndex;
+		UINT16 ubFaceIndex = gMercProfiles[ubCharNum].ubFaceIndex;	// VR: was one byte
 		UINT16 usEyesX = gMercProfiles[ubCharNum].usEyesX;
 		UINT16 usEyesY = gMercProfiles[ubCharNum].usEyesY;
 		UINT16 usMouthX = gMercProfiles[ubCharNum].usMouthX;
@@ -7278,7 +7278,7 @@ static int l_CheckSoldierubProfile(lua_State* L)
 	{
 		INT8 bGroup;
 		SOLDIERTYPE* pSoldier = NULL;
-		UINT8 UID = lua_tointeger(L, 1);
+		ProfileID UID = lua_tointeger(L, 1);	// VR: was one byte
 
 		pSoldier = FindSoldierByProfileID(UID, FALSE);
 		if (pSoldier)

@@ -161,7 +161,7 @@ mercAvailabilityEndElementHandle(void *userData, const XML_Char *name)
 		else if(strcmp(name, "ProfilId") == 0)
 		{
 			pData->curElement = ELEMENT;
-			pData->curMercAvailability.ProfilId	= (UINT8) atol(pData->szCharData);
+			pData->curMercAvailability.ProfilId	= (ProfileID) atol(pData->szCharData);	// VR: was cut to a byte
 		}
 		else if(strcmp(name, "NewMercsAvailable") == 0)
 		{

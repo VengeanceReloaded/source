@@ -98,7 +98,8 @@
 //
 // Flugente 16/04/2013: Done
 #define NUMBER_OF_OPINIONS_OLD	75		// for old structures, we need to keep this value. Do NOT change, or you'll be in a world of pain. I warned you.
-#define NUMBER_OF_OPINIONS		255	
+#define NUMBER_OF_OPINIONS		NUM_PROFILES	// VR: 255 in 1.13; a profile has an opinion of every profile
+#define NUMBER_OF_OPINIONS_113	255			// VR: for 1.13's old structures, which keep their size
 
 	
 inline bool OKToCheckOpinion(int profileNumber) {
@@ -817,7 +818,7 @@ public:
 	UINT32	uiGruntSound;
 	UINT32	uiGrunt2Sound;
 	UINT32	uiOkSound;
-	UINT8		ubFaceIndex;
+	UINT16		ubFaceIndex;	// VR: was one byte; V:R's faces are numbered like its profiles
 	PaletteRepID		PANTS;
 	PaletteRepID		VEST;
 	PaletteRepID		SKIN;
@@ -1436,7 +1437,7 @@ typedef struct
 	INT8 bTown;
 	INT8 bTownAttachment;
 	UINT16 usOptionalGearCost;
-	INT8 bMercOpinion[NUMBER_OF_OPINIONS];
+	INT8 bMercOpinion[NUMBER_OF_OPINIONS_113];	// VR: this old structure keeps 1.13's size
 	INT8 bApproached;
 	INT8 bMercStatus;								//The status of the merc.  If negative, see flags at the top of this file.  Positive:  The number of days the merc is away for.  0:  Not hired but ready to be.
 	INT8 bHatedTime[5];
