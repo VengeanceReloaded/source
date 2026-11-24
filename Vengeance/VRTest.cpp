@@ -2,6 +2,7 @@
 #include "VRGameOptions.h"
 #include "VRCivSides.h"
 #include "strategicmap.h"
+#include "Soldier Profile.h"
 #include "Overhead.h"
 #include "Soldier Control.h"
 #include "sgp.h"
@@ -34,8 +35,8 @@ extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that 
 #define VR_TEST_FAIL_HOLD_MS		4000	// how long the game stays open after a failed step
 #define VR_TEST_SHOT_HOLD_MS		1500	// how long a shot step waits for the outside script to take the picture
 
-enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_QUIT };
-enum VRTestStateKind { VRSTATE_SCREEN, VRSTATE_MSGBOX, VRSTATE_NOMSGBOX, VRSTATE_FLYING, VRSTATE_LANDED, VRSTATE_SAVEABLE, VRSTATE_COMPRESSING };
+enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_QUIT };
+enum VRTestStateKind { VRSTATE_SCREEN, VRSTATE_MSGBOX, VRSTATE_NOMSGBOX, VRSTATE_FLYING, VRSTATE_LANDED, VRSTATE_SAVEABLE, VRSTATE_COMPRESSING, VRSTATE_COMBAT, VRSTATE_OURTURN };
 enum VRTestMode { VRMODE_UNCHECKED, VRMODE_OFF, VRMODE_RUNNING, VRMODE_FAILED, VRMODE_DONE };
 
 struct VRTestStep
@@ -226,6 +227,8 @@ static BOOLEAN ParseState( const std::vector<std::string>& words, size_t* pIndex
 	if ( Same( word, "landed" ) )		{ pStep->state = VRSTATE_LANDED;	return( TRUE ); }
 	if ( Same( word, "saveable" ) )		{ pStep->state = VRSTATE_SAVEABLE;	return( TRUE ); }
 	if ( Same( word, "compressing" ) )	{ pStep->state = VRSTATE_COMPRESSING;	return( TRUE ); }
+	if ( Same( word, "combat" ) )		{ pStep->state = VRSTATE_COMBAT;	return( TRUE ); }
+	if ( Same( word, "ourturn" ) )		{ pStep->state = VRSTATE_OURTURN;	return( TRUE ); }
 
 	if ( Same( word, "screen" ) && *pIndex < words.size() )
 	{
@@ -289,9 +292,9 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	pStep->text = line;
 	pStep->iLine = iLine;
 
-	if ( Same( words[0], "wait" ) )
+	if ( Same( words[0], "wait" ) || Same( words[0], "try" ) )
 	{
-		pStep->kind = VRSTEP_WAIT;
+		pStep->kind = Same( words[0], "wait" ) ? VRSTEP_WAIT : VRSTEP_TRY;
 		return( ParseState( words, &index, pStep ) && ParseOptions( words, index, pStep, &fHasKey ) && !fHasKey );
 	}
 	if ( Same( words[0], "until" ) )
@@ -329,6 +332,12 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 		pStep->text = ( words.size() > 1 ) ? words[1] : "";
 		pStep->uiMilliseconds = VR_TEST_SHOT_HOLD_MS;
 		return( words.size() == 2 );
+	}
+	if ( Same( words[0], "profiles" ) )
+	{
+		pStep->kind = VRSTEP_PROFILES;
+		pStep->text = ( words.size() > 1 ) ? words[1] : "";
+		return( words.size() <= 2 );
 	}
 	if ( Same( words[0], "civs" ) )
 	{
@@ -425,6 +434,13 @@ static BOOLEAN StateHolds( const VRTestStep& step )
 
 		case VRSTATE_COMPRESSING:
 			return( IsTimeCompressionOn() );
+
+		case VRSTATE_COMBAT:
+			return( guiCurrentScreen == GAME_SCREEN && ( gTacticalStatus.uiFlags & INCOMBAT ) != 0 );
+
+		case VRSTATE_OURTURN:
+			return( guiCurrentScreen == GAME_SCREEN && ( gTacticalStatus.uiFlags & INCOMBAT ) != 0 &&
+					( gTacticalStatus.uiFlags & TURNBASED ) != 0 && gTacticalStatus.ubCurrentTeam == gbPlayerNum );
 	}
 	return( FALSE );
 }
@@ -501,10 +517,94 @@ static void WriteCivReport( const char* pLabel )
 		( gTacticalStatus.uiFlags & INCOMBAT ) ? 1 : 0, line.c_str() );
 }
 
+static const char* TeamName( INT8 bTeam )
+{
+	switch ( bTeam )
+	{
+		case OUR_TEAM:		return( "squad" );
+		case ENEMY_TEAM:	return( "army" );
+		case CREATURE_TEAM:	return( "creature" );
+		case MILITIA_TEAM:	return( "militia" );
+		case CIV_TEAM:		return( "civ" );
+	}
+	return( "other" );
+}
+
+// "civ group131 side10 profile704" for the log
+static std::string Describe( const SOLDIERTYPE* pSoldier )
+{
+	char text[96];
+	sprintf( text, "%s group%d side%d", TeamName( pSoldier->bTeam ), (INT32)pSoldier->ubCivilianGroup, (INT32)pSoldier->bSide );
+	std::string result( text );
+	if ( pSoldier->ubProfile != NO_PROFILE )
+	{
+		sprintf( text, " profile%d", (INT32)pSoldier->ubProfile );
+		result += text;
+	}
+	return( result );
+}
+
+// Every soldier in the sector who has a profile: number, nickname from the profile table, team, group,
+// side, life, the face number of the profile.
+static void WriteProfileReport( const char* pLabel )
+{
+	INT32 iCount = 0;
+
+	Log( "PROFILES %s: sector %c%d", pLabel, (char)( 'A' + gWorldSectorY - 1 ), (INT32)gWorldSectorX );
+	for ( UINT32 uiLoop = 0; uiLoop < guiNumMercSlots; ++uiLoop )
+	{
+		const SOLDIERTYPE* pSoldier = MercSlots[ uiLoop ];
+		if ( !pSoldier || !pSoldier->bActive || !pSoldier->bInSector || pSoldier->ubProfile == NO_PROFILE )
+			continue;
+
+		const MERCPROFILESTRUCT& profile = gMercProfiles[ pSoldier->ubProfile ];
+		Log( "  PROFILE %d \"%ls\" %s neutral=%d life=%d face=%d tile=%d", (INT32)pSoldier->ubProfile, profile.zNickname,
+			Describe( pSoldier ).c_str(), (INT32)pSoldier->aiData.bNeutral, (INT32)pSoldier->stats.bLife, (INT32)profile.ubFaceIndex, (INT32)pSoldier->sGridNo );
+		++iCount;
+	}
+	Log( "PROFILES %s: %d with a profile", pLabel, iCount );
+}
+
+// Logs every hit and every death in which a civilian is the victim or the attacker, so the log shows
+// who fights whom.
+static void WatchFights( void )
+{
+	static std::vector<INT16> lastLife;
+
+	if ( guiCurrentScreen != GAME_SCREEN )
+		return;
+
+	if ( lastLife.size() != TOTAL_SOLDIERS )
+		lastLife.assign( TOTAL_SOLDIERS, -1 );
+
+	for ( UINT32 uiLoop = 0; uiLoop < guiNumMercSlots; ++uiLoop )
+	{
+		const SOLDIERTYPE* pSoldier = MercSlots[ uiLoop ];
+		if ( !pSoldier || !pSoldier->bActive || !pSoldier->bInSector || pSoldier->ubID >= TOTAL_SOLDIERS )
+			continue;
+
+		INT16& sBefore = lastLife[ pSoldier->ubID ];
+		INT16 sNow = pSoldier->stats.bLife;
+
+		if ( sBefore > 0 && sNow < sBefore )
+		{
+			const SOLDIERTYPE* pAttacker = ( pSoldier->ubAttackerID != NOBODY ) ? (const SOLDIERTYPE*)MercPtrs[ pSoldier->ubAttackerID ] : NULL;
+			if ( pSoldier->bTeam == CIV_TEAM || ( pAttacker && pAttacker->bTeam == CIV_TEAM ) )
+			{
+				Log( "  %s %s life %d->%d by %s", ( sNow <= 0 ) ? "DEATH" : "HIT", Describe( pSoldier ).c_str(), (INT32)sBefore, (INT32)sNow,
+					pAttacker ? Describe( pAttacker ).c_str() : "nobody" );
+			}
+		}
+		sBefore = sNow;
+	}
+}
+
 // Logs every change of screen, message box, helicopter run and time compression, so that the log
 // shows what the game did between the steps.
 static void WatchGame( void )
 {
+	WatchFights();
+
 	if ( guiCurrentScreen != gVRTest.uiSeenScreen )
 	{
 		Log( "  screen %s -> %s", ScreenName( gVRTest.uiSeenScreen ).c_str(), ScreenName( guiCurrentScreen ).c_str() );
@@ -643,13 +743,14 @@ void VRTestTick( void )
 		gVRTest.uiLastKeyPress = 0;
 		if ( step.kind == VRSTEP_SHOT )
 			Log( "SHOT %s", step.text.c_str() );
-		else if ( step.kind != VRSTEP_REPORT && step.kind != VRSTEP_CIVS )
+		else if ( step.kind != VRSTEP_REPORT && step.kind != VRSTEP_CIVS && step.kind != VRSTEP_PROFILES )
 			Log( "%s", step.text.c_str() );
 	}
 
 	switch ( step.kind )
 	{
 		case VRSTEP_WAIT:
+		case VRSTEP_TRY:
 		case VRSTEP_UNTIL:
 			if ( StateHolds( step ) )
 			{
@@ -661,6 +762,12 @@ void VRTestTick( void )
 				gVRTest.uiStableFrames = 0;
 				if ( Now() - gVRTest.uiStepStart >= step.uiTimeoutMs )
 				{
+					if ( step.kind == VRSTEP_TRY )
+					{
+						Log( "  (not reached in time; going on)" );
+						fDone = TRUE;
+						break;
+					}
 					Fail( step, "timeout" );
 					return;
 				}
@@ -694,6 +801,11 @@ void VRTestTick( void )
 
 		case VRSTEP_CIVS:
 			WriteCivReport( step.text.c_str() );
+			fDone = TRUE;
+			break;
+
+		case VRSTEP_PROFILES:
+			WriteProfileReport( step.text.c_str() );
 			fDone = TRUE;
 			break;
 

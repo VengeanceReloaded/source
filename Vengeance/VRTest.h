@@ -13,6 +13,7 @@
 // The script holds one step per line; empty lines and lines starting with # are skipped.
 //
 //   wait <state> [timeout <seconds>]             wait until the game is in that state
+//   try <state> [timeout <seconds>]              the same, but running out of time is not a failure
 //   until <state> key <key> [every <ms>] [timeout <seconds>]
 //                                                press the key again and again until then
 //   if <state> key <key>                         press the key only if in that state now
@@ -21,6 +22,8 @@
 //   report <label>                               write the facts about the game to the log
 //   shot <label>                                 write "SHOT <label>" to the log and wait a moment: the outside
 //                                                script that watches the log takes a picture of the window
+//   profiles <label>                             write every soldier in the sector who has a profile to the log:
+//                                                number, nickname, team, group, side, life, face number
 //   civs <label>                                 write the civilian groups in the sector to the log: members
 //                                                alive, how many are hostile, their side
 //   civhostile <group> / civfriendly <group>     turn a civilian group hostile or neutral, as a quest would
@@ -35,9 +38,14 @@
 //                               (holding ESC ends its run at once: until landed key ESC)
 //   saveable                    on the map or tactical screen, and the game allows saving
 //   compressing                 the player has time compression switched on
+//   combat                      turn-based combat is on
+//   ourturn                     turn-based combat is on and it is the player's turn (key d ends it)
 //
 // <key> is a letter, a digit, or ENTER ESC SPACE TAB UP DOWN LEFT RIGHT PLUS MINUS F1..F12,
 // optionally with alt+ ctrl+ or shift+ in front (alt+s).
+//
+// While a script runs, the log also gets a line for every hit and death in which a civilian is the
+// victim or the attacker.
 //
 // A wait that runs out of time ends the test: the log gets a FAIL line and the game closes
 // a few seconds later (the pause lets an outside script take a picture of the window).
