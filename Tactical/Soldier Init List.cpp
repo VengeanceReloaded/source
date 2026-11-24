@@ -49,6 +49,7 @@
 #else
 #include "Meanwhile.h"
 #include "Strategic AI.h"
+#include "VRCivGroups.h"	// VR: civilian group numbers of old maps
 #endif // JA2UB
 
 
@@ -242,6 +243,8 @@ BOOLEAN BASIC_SOLDIERCREATE_STRUCT::Load(INT8** hBuffer, FLOAT dMajorMapVersion)
 	}
 	else
 		LOADDATA(this, *hBuffer, sizeof(BASIC_SOLDIERCREATE_STRUCT));
+	// VR: maps made for the old V:R executable use its old civilian group numbers
+	this->ubCivilianGroup = VRCivGroupFromOldMap( this->ubCivilianGroup, dMajorMapVersion );
 	return(TRUE);
 }
 

@@ -152,6 +152,7 @@ CHAR			gzNameOfMapTempFile[128];
 
 #include "VRSaveGame.h"	// VR: V:R's own save version
 #include "VRProfileOpinions.h"	// VR: opinion tables are saved without their empty rows
+#include "VRCivGroups.h"	// VR: civilian group numbers of old maps
 
 extern		SOLDIERTYPE		*gpSMCurrentMerc;
 extern		INT32					giSortStateForMapScreenList;
@@ -1255,6 +1256,8 @@ BOOLEAN SOLDIERCREATE_STRUCT::Load(INT8 **hBuffer, FLOAT dMajorMapVersion, UINT8
 		OldSavedSoldierInfo101.CopyOldInventoryToNew();
 		*this = OldSavedSoldierInfo101;
 	}
+	// VR: maps made for the old V:R executable use its old civilian group numbers
+	this->ubCivilianGroup = VRCivGroupFromOldMap( this->ubCivilianGroup, dMajorMapVersion );
 	return(TRUE);
 }
 
