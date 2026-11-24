@@ -32,7 +32,7 @@ public:
 	UINT8				ubLocationOfObject;		//An enum value for the location of the item ( either in the arms dealers inventory, one of the offer areas or in the users inventory)
 	INT8				bSlotIdInOtherLocation;
 
-	ProfileID				ubIdOfMercWhoOwnsTheItem;
+	UINT8				ubIdOfMercWhoOwnsTheItem;
 	UINT32				uiItemPrice;			//Only used for the players item that have been evaluated
 
 	INT16				sSpecialItemElement;	// refers to which special item element an item in a dealer's inventory area
