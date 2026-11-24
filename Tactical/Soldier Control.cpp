@@ -134,6 +134,7 @@ extern BOOLEAN gfShiftBombPlant;
 #define		MIN_SUBSEQUENT_SNDS_DELAY									2000
 #include "connect.h"
 #include "VRTraits.h"	// VR: V:R's major traits
+#include "VRProfileLists.h"	// VR: buddy and hated lists
 
 extern void TeleportSelectedSoldier( void );
 extern BOOLEAN AddSoldierToSectorNoCalculateDirectionUseAnimation( UINT16 ubID, UINT16 usAnimState, UINT16 usAnimCode );
@@ -1312,8 +1313,12 @@ MERCPROFILESTRUCT& MERCPROFILESTRUCT::operator=(const OLD_MERCPROFILESTRUCT_101&
 		memcpy( &(this->SKIN), &(src.SKIN), sizeof(PaletteRepID) );	// 30
 		memcpy( &(this->HAIR), &(src.HAIR), sizeof(PaletteRepID) );	// 30
 
-		memcpy( &(this->bBuddy), &(src.bBuddy), 5 * sizeof (UINT8) );
-		memcpy( &(this->bHated), &(src.bHated), 5 * sizeof (UINT8) );
+		// VR: the lists are wider than the old layout's, so copy entry by entry
+		for ( int i = 0; i < 5; ++i )
+		{
+			this->bBuddy[i] = VRListedProfileFromData( src.bBuddy[i] );
+			this->bHated[i] = VRListedProfileFromData( src.bHated[i] );
+		}
 		memcpy( &(this->usRoomRangeStart), &(src.ubRoomRangeStart), 2 * sizeof (UINT8) );
 		memcpy( &(this->bMercTownReputation), &(src.bMercTownReputation), 20 * sizeof (INT8) );
 		memcpy( &(this->usApproachFactor), &(src.usApproachFactor), 4 * sizeof (UINT16) );
@@ -1330,7 +1335,7 @@ MERCPROFILESTRUCT& MERCPROFILESTRUCT::operator=(const OLD_MERCPROFILESTRUCT_101&
 		memcpy( &(this->bHatedTime), &(src.bHatedTime), 5 * sizeof (INT8) );
 		memcpy( &(this->bHatedCount), &(src.bHatedCount), 5 * sizeof (INT8) );
 
-		this->bLearnToLike = src.bLearnToLike;
+		this->bLearnToLike = VRListedProfileFromData( src.bLearnToLike );	// VR
 		this->uiAttnSound = src.uiAttnSound;
 		this->uiCurseSound = src.uiCurseSound;
 		this->uiDieSound = src.uiDieSound;
@@ -1345,7 +1350,7 @@ MERCPROFILESTRUCT& MERCPROFILESTRUCT::operator=(const OLD_MERCPROFILESTRUCT_101&
 		this->fRegresses = src.bEvolution == 2; // formerly, 2 == CharacterEvolution::DEVOLVES
 		this->ubMiscFlags = src.ubMiscFlags;
 		this->bSexist = src.bSexist;
-		this->bLearnToHate = src.bLearnToHate;
+		this->bLearnToHate = VRListedProfileFromData( src.bLearnToHate );	// VR
 
 		// skills
 		this->bStealRate = src.bStealRate;

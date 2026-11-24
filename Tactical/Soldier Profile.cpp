@@ -2166,7 +2166,7 @@ BOOLEAN DoesMercHaveABuddyOnTheTeam( ProfileID ubMercID )
 		}
 
 		//If its not a valid 'buddy'
-		if( bBuddyID == NUM_PROFILES )
+		if( bBuddyID == NO_PROFILE )	// VR: was "== NUM_PROFILES", 1.13's marker for an unused slot
 			continue;
 
 		if( IsMercOnTeam( bBuddyID, FALSE, FALSE ) )
@@ -2627,11 +2627,11 @@ void OverwriteMercProfileWithXMLData( UINT32 uiLoop )
 		}
 		//////////////////////////////////////////////////////////////////////////////////////
 
-		memcpy( &(gMercProfiles[ uiLoop ].bBuddy), &(tempProfiles[ uiLoop ].bBuddy), 5 * sizeof (UINT8));
+		memcpy( &(gMercProfiles[ uiLoop ].bBuddy), &(tempProfiles[ uiLoop ].bBuddy), sizeof (gMercProfiles[ uiLoop ].bBuddy));	// VR: was 5 * sizeof (UINT8)
 		gMercProfiles[ uiLoop ].bLearnToLike = tempProfiles[ uiLoop ].bLearnToLike ;
 		gMercProfiles[ uiLoop ].bLearnToLikeTime = tempProfiles[ uiLoop ].bLearnToLikeTime ;
 
-		memcpy( &(gMercProfiles[ uiLoop ].bHated), &(tempProfiles[ uiLoop ].bHated), 5 * sizeof (UINT8));
+		memcpy( &(gMercProfiles[ uiLoop ].bHated), &(tempProfiles[ uiLoop ].bHated), sizeof (gMercProfiles[ uiLoop ].bHated));	// VR: was 5 * sizeof (UINT8)
 		memcpy( &(gMercProfiles[ uiLoop ].bHatedTime), &(tempProfiles[ uiLoop ].bHatedTime), 5 * sizeof (INT8));
 		gMercProfiles[ uiLoop ].bLearnToHate = tempProfiles[ uiLoop ].bLearnToHate ;
 		gMercProfiles[ uiLoop ].bLearnToHateTime = tempProfiles[ uiLoop ].bLearnToHateTime ;

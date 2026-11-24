@@ -3196,7 +3196,7 @@ BOOLEAN CanMercBeHired()
 				continue;
 		}
 
-		if( bMercID < 0 )
+		if( bMercID == NO_PROFILE )	// VR: was "< 0"
 			continue;
 
 		//if the hated merc is dead
@@ -3225,7 +3225,7 @@ BOOLEAN CanMercBeHired()
 						continue;
 				}
 
-				if( bMercID < 0 )
+				if( bMercID == NO_PROFILE )	// VR: was "< 0"
 					continue;
 
 				if( IsMercOnTeam( bMercID, FALSE, FALSE ) && !IsMercDead( bMercID ) )

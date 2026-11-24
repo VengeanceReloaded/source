@@ -507,7 +507,7 @@ BOOLEAN WillMercRenew( SOLDIERTYPE	*pSoldier, BOOLEAN fSayQuote )
 				continue;
 		}
 
-		if( bMercID < 0 )
+		if( bMercID == NO_PROFILE )	// VR: was "< 0"
 			continue;
 
 		// is this buddy on the team?
@@ -544,7 +544,7 @@ BOOLEAN WillMercRenew( SOLDIERTYPE	*pSoldier, BOOLEAN fSayQuote )
 	{
 		bMercID = gMercProfiles[ pSoldier->ubProfile ].bHated[ i ];
 
-		if( bMercID < 0 )
+		if( bMercID == NO_PROFILE )	// VR: was "< 0"
 			continue;
 
 		if( IsMercOnTeam( (ProfileID) bMercID, TRUE, TRUE ) )
@@ -589,7 +589,7 @@ BOOLEAN WillMercRenew( SOLDIERTYPE	*pSoldier, BOOLEAN fSayQuote )
 		// now check for learn to hate
 		bMercID = gMercProfiles[ pSoldier->ubProfile ].bLearnToHate;
 
-		if ( bMercID >= 0 )
+		if ( bMercID != NO_PROFILE )	// VR: was ">= 0"
 		{
 			if ( IsMercOnTeam( (ProfileID) bMercID, TRUE, TRUE ) )
 			{

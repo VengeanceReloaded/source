@@ -77,7 +77,7 @@ public:
 	void SetStartTime( UINT32 aVal )	{ musCreationTime = aVal; }
 	UINT32 GetStartTime( )				{ return musCreationTime; }
 
-	UINT8 GetID( )						{ return musID; }
+	ProfileID GetID( )						{ return musID; }
 
 	void SetEvent( DynamicOpinionSpeechEvent& aEvent ) { mEvent = aEvent; }
 

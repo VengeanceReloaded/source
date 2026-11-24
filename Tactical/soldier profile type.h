@@ -828,7 +828,7 @@ public:
 	BOOLEAN		fRegresses;
 	UINT8		ubMiscFlags;
 	UINT8		bSexist;
-	UINT8		bLearnToHate;
+	ProfileID		bLearnToHate;	// VR: was one byte; NO_PROFILE marks an unused slot (Vengeance/VRProfileLists.h)
 
 	// skills
 	INT8		bStealRate;
@@ -909,8 +909,8 @@ public:
 	//INT8	bSkillTrait3; // added by SANDRO
 	INT8	bLeadership;
 
-	UINT8	bBuddy[5];
-	UINT8	bHated[5];
+	ProfileID	bBuddy[5];	// VR: was one byte; NO_PROFILE marks an unused slot (Vengeance/VRProfileLists.h)
+	ProfileID	bHated[5];	// VR: was one byte; NO_PROFILE marks an unused slot (Vengeance/VRProfileLists.h)
 	INT8	bExpLevel;		// general experience level
 
 	INT8	bMarksmanship;
@@ -963,7 +963,7 @@ public:
 	INT8 bBaseMorale;
 	UINT16 sMedicalDepositAmount;
 	
-	UINT8 bLearnToLike;
+	ProfileID bLearnToLike;	// VR: was one byte; NO_PROFILE marks an unused slot (Vengeance/VRProfileLists.h)
 	UINT8 ubApproachVal[4];
 	UINT8 ubApproachMod[3][4];
 	INT8 bTown;

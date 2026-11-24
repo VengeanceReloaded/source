@@ -366,13 +366,13 @@ typedef struct
 	INT8		bNewSkillTrait29;
 	INT8		bNewSkillTrait30;
 
-	UINT8		bBuddy[5];
-	UINT8		bLearnToLike;
+	ProfileID		bBuddy[5];
+	ProfileID		bLearnToLike;
 	INT8		bLearnToLikeTime;
 
-	UINT8		bHated[5];
+	ProfileID		bHated[5];
 	INT8		bHatedTime[5];
-	UINT8		bLearnToHate;
+	ProfileID		bLearnToHate;
 	INT8		bLearnToHateTime;
 
 	INT8		bRace;

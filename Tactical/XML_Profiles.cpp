@@ -11,6 +11,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 	#include "sgp.h"
+#include "VRProfileLists.h"	// VR: buddy and hated lists
 	#include "Debug Control.h"
 	#include "expat.h"
 	#include "GameSettings.h"
@@ -338,11 +339,11 @@ profileEndElementHandle(void *userData, const XML_Char *name)
 					tempProfiles[pData->curIndex].bNewSkillTrait30 = pData->curProfile.bNewSkillTrait30;
 
 
-					memcpy( &(tempProfiles[pData->curIndex].bBuddy), &(pData->curProfile.bBuddy), 5 * sizeof (UINT8));
+					memcpy( &(tempProfiles[pData->curIndex].bBuddy), &(pData->curProfile.bBuddy), sizeof (pData->curProfile.bBuddy));	// VR: was 5 * sizeof (UINT8)
 					tempProfiles[pData->curIndex].bLearnToLike = pData->curProfile.bLearnToLike;
 					tempProfiles[pData->curIndex].bLearnToLikeTime = pData->curProfile.bLearnToLikeTime;
 
-					memcpy( &(tempProfiles[pData->curIndex].bHated), &(pData->curProfile.bHated), 5 * sizeof (UINT8));
+					memcpy( &(tempProfiles[pData->curIndex].bHated), &(pData->curProfile.bHated), sizeof (pData->curProfile.bHated));	// VR: was 5 * sizeof (UINT8)
 					memcpy( &(tempProfiles[pData->curIndex].bHatedTime), &(pData->curProfile.bHatedTime), 5 * sizeof (INT8));
 					tempProfiles[pData->curIndex].bLearnToHate = pData->curProfile.bLearnToHate;
 					tempProfiles[pData->curIndex].bLearnToHateTime = pData->curProfile.bLearnToHateTime;
@@ -842,37 +843,37 @@ profileEndElementHandle(void *userData, const XML_Char *name)
 		else if(strcmp(name, "bBuddy1") == 0)
 		{
 			pData->curElement = ELEMENT;
-			pData->curProfile.bBuddy[0] = (UINT32) strtoul(pData->szCharData, NULL, 0);
+			pData->curProfile.bBuddy[0] = VRListedProfileFromData( (INT32) strtoul(pData->szCharData, NULL, 0) );	// VR
 		}
 
 		else if(strcmp(name, "bBuddy2") == 0)
 		{
 			pData->curElement = ELEMENT;
-			pData->curProfile.bBuddy[1] = (UINT32) strtoul(pData->szCharData, NULL, 0);
+			pData->curProfile.bBuddy[1] = VRListedProfileFromData( (INT32) strtoul(pData->szCharData, NULL, 0) );	// VR
 		}
 		
 		else if(strcmp(name, "bBuddy3") == 0)
 		{
 			pData->curElement = ELEMENT;
-			pData->curProfile.bBuddy[2] = (UINT32) strtoul(pData->szCharData, NULL, 0);
+			pData->curProfile.bBuddy[2] = VRListedProfileFromData( (INT32) strtoul(pData->szCharData, NULL, 0) );	// VR
 		}
 		
 		else if(strcmp(name, "bBuddy4") == 0)
 		{
 			pData->curElement = ELEMENT;
-			pData->curProfile.bBuddy[3] = (UINT32) strtoul(pData->szCharData, NULL, 0);
+			pData->curProfile.bBuddy[3] = VRListedProfileFromData( (INT32) strtoul(pData->szCharData, NULL, 0) );	// VR
 		}
 		
 		else if(strcmp(name, "bBuddy5") == 0)
 		{
 			pData->curElement = ELEMENT;
-			pData->curProfile.bBuddy[4] = (UINT32) strtoul(pData->szCharData, NULL, 0);
+			pData->curProfile.bBuddy[4] = VRListedProfileFromData( (INT32) strtoul(pData->szCharData, NULL, 0) );	// VR
 		}
 		
 		else if(strcmp(name, "bLearnToLike") == 0)
 		{
 			pData->curElement = ELEMENT;
-			pData->curProfile.bLearnToLike = (UINT32) strtoul(pData->szCharData, NULL, 0);
+			pData->curProfile.bLearnToLike = VRListedProfileFromData( (INT32) strtoul(pData->szCharData, NULL, 0) );	// VR
 		}
 		
 		else if(strcmp(name, "bLearnToLikeTime") == 0)
@@ -884,7 +885,7 @@ profileEndElementHandle(void *userData, const XML_Char *name)
 		else if(strcmp(name, "bHated1") == 0)
 		{
 			pData->curElement = ELEMENT;
-			pData->curProfile.bHated[0] = (UINT32) strtoul(pData->szCharData, NULL, 0);
+			pData->curProfile.bHated[0] = VRListedProfileFromData( (INT32) strtoul(pData->szCharData, NULL, 0) );	// VR
 		}
 
 		else if(strcmp(name, "bHatedTime1") == 0)
@@ -896,7 +897,7 @@ profileEndElementHandle(void *userData, const XML_Char *name)
 		else if(strcmp(name, "bHated2") == 0)
 		{
 			pData->curElement = ELEMENT;
-			pData->curProfile.bHated[1] = (UINT32) strtoul(pData->szCharData, NULL, 0);
+			pData->curProfile.bHated[1] = VRListedProfileFromData( (INT32) strtoul(pData->szCharData, NULL, 0) );	// VR
 		}
 
 		else if(strcmp(name, "bHatedTime2") == 0)
@@ -908,7 +909,7 @@ profileEndElementHandle(void *userData, const XML_Char *name)
 		else if(strcmp(name, "bHated3") == 0)
 		{
 			pData->curElement = ELEMENT;
-			pData->curProfile.bHated[2] = (UINT32) strtoul(pData->szCharData, NULL, 0);
+			pData->curProfile.bHated[2] = VRListedProfileFromData( (INT32) strtoul(pData->szCharData, NULL, 0) );	// VR
 		}
 
 		else if(strcmp(name, "bHatedTime3") == 0)
@@ -920,7 +921,7 @@ profileEndElementHandle(void *userData, const XML_Char *name)
 		else if(strcmp(name, "bHated4") == 0)
 		{
 			pData->curElement = ELEMENT;
-			pData->curProfile.bHated[3] = (UINT32) strtoul(pData->szCharData, NULL, 0);
+			pData->curProfile.bHated[3] = VRListedProfileFromData( (INT32) strtoul(pData->szCharData, NULL, 0) );	// VR
 		}
 
 		else if(strcmp(name, "bHatedTime4") == 0)
@@ -932,7 +933,7 @@ profileEndElementHandle(void *userData, const XML_Char *name)
 		else if(strcmp(name, "bHated5") == 0)
 		{
 			pData->curElement = ELEMENT;
-			pData->curProfile.bHated[4] = (UINT32) strtoul(pData->szCharData, NULL, 0);
+			pData->curProfile.bHated[4] = VRListedProfileFromData( (INT32) strtoul(pData->szCharData, NULL, 0) );	// VR
 		}
 
 		else if(strcmp(name, "bHatedTime5") == 0)
@@ -944,7 +945,7 @@ profileEndElementHandle(void *userData, const XML_Char *name)
 		else if(strcmp(name, "bLearnToHate") == 0)
 		{
 			pData->curElement = ELEMENT;
-			pData->curProfile.bLearnToHate = (UINT32) strtoul(pData->szCharData, NULL, 0);
+			pData->curProfile.bLearnToHate = VRListedProfileFromData( (INT32) strtoul(pData->szCharData, NULL, 0) );	// VR
 		}
 
 		else if(strcmp(name, "bLearnToHateTime") == 0)
@@ -1706,27 +1707,27 @@ BOOLEAN WriteMercProfiles()
 			}
 			////////////////////////////////////////////////////////////////////////////////////////////
 
-			FilePrintf(hFile,"\t\t<bBuddy1>%d</bBuddy1>\r\n", gMercProfiles[ cnt ].bBuddy[0]);
-			FilePrintf(hFile,"\t\t<bBuddy2>%d</bBuddy2>\r\n", gMercProfiles[ cnt ].bBuddy[1]);
-			FilePrintf(hFile,"\t\t<bBuddy3>%d</bBuddy3>\r\n", gMercProfiles[ cnt ].bBuddy[2]);
-			FilePrintf(hFile,"\t\t<bBuddy4>%d</bBuddy4>\r\n", gMercProfiles[ cnt ].bBuddy[3]);
-			FilePrintf(hFile,"\t\t<bBuddy5>%d</bBuddy5>\r\n", gMercProfiles[ cnt ].bBuddy[4]);
+			FilePrintf(hFile,"\t\t<bBuddy1>%d</bBuddy1>\r\n", VRListedProfileToData( gMercProfiles[ cnt ].bBuddy[0] ));
+			FilePrintf(hFile,"\t\t<bBuddy2>%d</bBuddy2>\r\n", VRListedProfileToData( gMercProfiles[ cnt ].bBuddy[1] ));
+			FilePrintf(hFile,"\t\t<bBuddy3>%d</bBuddy3>\r\n", VRListedProfileToData( gMercProfiles[ cnt ].bBuddy[2] ));
+			FilePrintf(hFile,"\t\t<bBuddy4>%d</bBuddy4>\r\n", VRListedProfileToData( gMercProfiles[ cnt ].bBuddy[3] ));
+			FilePrintf(hFile,"\t\t<bBuddy5>%d</bBuddy5>\r\n", VRListedProfileToData( gMercProfiles[ cnt ].bBuddy[4] ));
 
-			FilePrintf(hFile,"\t\t<bLearnToLike>%d</bLearnToLike>\r\n", gMercProfiles[ cnt ].bLearnToLike);
+			FilePrintf(hFile,"\t\t<bLearnToLike>%d</bLearnToLike>\r\n", VRListedProfileToData( gMercProfiles[ cnt ].bLearnToLike ));
 			FilePrintf(hFile,"\t\t<bLearnToLikeTime>%d</bLearnToLikeTime>\r\n", gMercProfiles[ cnt ].bLearnToLikeTime);
 
-			FilePrintf(hFile,"\t\t<bHated1>%d</bHated1>\r\n", gMercProfiles[ cnt ].bHated[0]);
+			FilePrintf(hFile,"\t\t<bHated1>%d</bHated1>\r\n", VRListedProfileToData( gMercProfiles[ cnt ].bHated[0] ));
 			FilePrintf(hFile,"\t\t<bHatedTime1>%d</bHatedTime1>\r\n", gMercProfiles[ cnt ].bHatedTime[0]);
-			FilePrintf(hFile,"\t\t<bHated2>%d</bHated2>\r\n", gMercProfiles[ cnt ].bHated[1]);
+			FilePrintf(hFile,"\t\t<bHated2>%d</bHated2>\r\n", VRListedProfileToData( gMercProfiles[ cnt ].bHated[1] ));
 			FilePrintf(hFile,"\t\t<bHatedTime2>%d</bHatedTime2>\r\n", gMercProfiles[ cnt ].bHatedTime[1]);
-			FilePrintf(hFile,"\t\t<bHated3>%d</bHated3>\r\n", gMercProfiles[ cnt ].bHated[2]);
+			FilePrintf(hFile,"\t\t<bHated3>%d</bHated3>\r\n", VRListedProfileToData( gMercProfiles[ cnt ].bHated[2] ));
 			FilePrintf(hFile,"\t\t<bHatedTime3>%d</bHatedTime3>\r\n", gMercProfiles[ cnt ].bHatedTime[2]);
-			FilePrintf(hFile,"\t\t<bHated4>%d</bHated4>\r\n", gMercProfiles[ cnt ].bHated[3]);
+			FilePrintf(hFile,"\t\t<bHated4>%d</bHated4>\r\n", VRListedProfileToData( gMercProfiles[ cnt ].bHated[3] ));
 			FilePrintf(hFile,"\t\t<bHatedTime4>%d</bHatedTime4>\r\n", gMercProfiles[ cnt ].bHatedTime[3]);
-			FilePrintf(hFile,"\t\t<bHated5>%d</bHated5>\r\n", gMercProfiles[ cnt ].bHated[4]);
+			FilePrintf(hFile,"\t\t<bHated5>%d</bHated5>\r\n", VRListedProfileToData( gMercProfiles[ cnt ].bHated[4] ));
 			FilePrintf(hFile,"\t\t<bHatedTime5>%d</bHatedTime5>\r\n", gMercProfiles[ cnt ].bHatedTime[4]);
 
-			FilePrintf(hFile,"\t\t<bLearnToHate>%d</bLearnToHate>\r\n", gMercProfiles[ cnt ].bLearnToHate);
+			FilePrintf(hFile,"\t\t<bLearnToHate>%d</bLearnToHate>\r\n", VRListedProfileToData( gMercProfiles[ cnt ].bLearnToHate ));
 			FilePrintf(hFile,"\t\t<bLearnToHateTime>%d</bLearnToHateTime>\r\n", gMercProfiles[ cnt ].bLearnToHateTime);
 
 			FilePrintf(hFile,"\t\t<bRace>%d</bRace>\r\n",											gMercProfiles[ cnt ].bRace);
