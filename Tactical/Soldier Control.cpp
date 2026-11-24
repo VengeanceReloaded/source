@@ -133,6 +133,7 @@ extern BOOLEAN gfShiftBombPlant;
 
 #define		MIN_SUBSEQUENT_SNDS_DELAY									2000
 #include "connect.h"
+#include "VRTraits.h"	// VR: V:R's major traits
 
 extern void TeleportSelectedSoldier( void );
 extern BOOLEAN AddSoldierToSectorNoCalculateDirectionUseAnimation( UINT16 ubID, UINT16 usAnimState, UINT16 usAnimCode );
@@ -25129,6 +25130,10 @@ BOOLEAN TwoStagedTrait( UINT8 uiSkillTraitNumber )
 			if ( uiSkillTraitNumber == COVERT_NT )
 				return TRUE;
 
+			// VR: so are V:R's major traits
+			if ( VRIsMajorTrait( uiSkillTraitNumber ) )
+				return TRUE;
+
 			// other traits below NUM_ORIGINAL_MAJOR_TRAITS are all major
 			if ( uiSkillTraitNumber <= NUM_ORIGINAL_MAJOR_TRAITS )
 				return TRUE;
@@ -25154,6 +25159,10 @@ BOOLEAN MajorTrait( UINT8 uiSkillTraitNumber )
 	{
 		// covert ops is a major trait that is in a different location
 		if ( uiSkillTraitNumber == COVERT_NT )
+			return TRUE;
+
+		// VR: so are V:R's major traits
+		if ( VRIsMajorTrait( uiSkillTraitNumber ) )
 			return TRUE;
 
 		// other traits below NUM_ORIGINAL_MAJOR_TRAITS are all major

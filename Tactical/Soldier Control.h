@@ -1315,7 +1315,7 @@ public:
 	INT16			usUIMovementMode;
 	INT8				bUIInterfaceLevel;
 
-	UINT8			ubProfile;
+	UINT8		ubProfile;	// VR: was UINT8
 	UINT8			ubQuoteRecord;
 	UINT8			ubQuoteActionID;
 	UINT8			ubBattleSoundID;

@@ -1,0 +1,5 @@
+# Vengeance: Reloaded code that sits on top of 1.13. See README.md in this folder.
+set(VengeanceSrc
+"${CMAKE_CURRENT_SOURCE_DIR}/VRSaveGame.cpp"
+"${CMAKE_CURRENT_SOURCE_DIR}/VRTraits.cpp"
+PARENT_SCOPE)

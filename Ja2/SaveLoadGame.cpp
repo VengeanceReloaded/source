@@ -150,6 +150,8 @@ CHAR			gzNameOfMapTempFile[128];
 #include "TimeLogging.h"
 #endif
 
+#include "VRSaveGame.h"	// VR: V:R's own save version
+
 extern		SOLDIERTYPE		*gpSMCurrentMerc;
 extern		INT32					giSortStateForMapScreenList;
 extern		INT16					sDeadMercs[ NUMBER_OF_SQUADS ][ NUMBER_OF_SOLDIERS_PER_SQUAD ];
@@ -5096,6 +5098,7 @@ BOOLEAN SaveGame( int ubSaveGameID, STR16 pGameDesc )
 	//
 
 	SaveGameHeader.uiSavedGameVersion = SAVE_GAME_VERSION;
+	SaveGameHeader.ubVRSaveGameVersion = VR_SAVE_GAME_VERSION;	// VR: V:R's own save version
 	wcscpy( SaveGameHeader.sSavedGameDesc, pGameDesc );
 	strcpy( SaveGameHeader.zGameVersionNumber, czVersionString );
 
@@ -6351,6 +6354,15 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 	guiJA2EncryptionSet = CalcJA2EncryptionSet( &SaveGameHeader );
 	guiCurrentSaveGameVersion = SaveGameHeader.uiSavedGameVersion;
 	guiBrokenSaveGameVersion = SaveGameHeader.uiSavedGameVersion;
+
+	// VR: a save from a newer V:R cannot be read; an older one is converted while loading
+	if ( !VRCanLoadSaveGameVersion( SaveGameHeader.ubVRSaveGameVersion ) )
+	{
+		DebugMsg(TOPIC_JA2, DBG_LEVEL_3, String("Save game was written by a newer Vengeance: Reloaded (save version %d)", SaveGameHeader.ubVRSaveGameVersion));
+		MemFree(gpLoadBufferStart);
+		return(FALSE);
+	}
+	gubVRLoadingSaveGameVersion = SaveGameHeader.ubVRSaveGameVersion;
 
 	// WANNE: Store the info
 	lastLoadedSaveGameDay = SaveGameHeader.uiDay;
@@ -7920,6 +7932,8 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 		//the current sector has been updated, we need to temporarily change the game version we are loading!
 		UINT32 tempVersion = guiCurrentSaveGameVersion;
 		guiCurrentSaveGameVersion = SAVE_GAME_VERSION;
+		UINT8 ubTempVRVersion = gubVRLoadingSaveGameVersion;	// VR: the same for V:R's save version
+		gubVRLoadingSaveGameVersion = VR_SAVE_GAME_VERSION;
 
 		// Load the current sectors Information From the temporary files
 		if( !LoadCurrentSectorsInformationFromTempItemsFile() )
@@ -7929,6 +7943,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 			return( TRUE );
 		}
 		guiCurrentSaveGameVersion = tempVersion;
+		gubVRLoadingSaveGameVersion = ubTempVRVersion;	// VR
 	}
 
 	ReportLoadProgress( L"Final Checks...", 1 );
@@ -8202,6 +8217,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 
 	//now change the savegame format so that temp files are saved and loaded correctly
 	guiCurrentSaveGameVersion = SAVE_GAME_VERSION;
+	gubVRLoadingSaveGameVersion = VR_SAVE_GAME_VERSION;	// VR: the same for V:R's save version
 
 	// player team character fixes
 	SOLDIERTYPE	*pTeamSoldier;

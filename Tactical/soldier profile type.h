@@ -166,11 +166,16 @@ typedef enum
 	SNITCH_NT, //22		// a minor trait 
 	SURVIVAL_NT, //23	// a minor trait
 
+	// VR: V:R's traits go after 1.13's. When 1.13 adds a trait, move these up and add a V:R save version
+	// that renumbers them in old saves (Vengeance/VRSaveGame.h); V:R's data has to be renumbered as well.
+	DRIVER_NT, //24		// a minor trait
+	PILOT_NT, //25		// a major trait
+
 	NUM_SKILLTRAITS_NT
 } SkillTraitNew;
 
-#define NUM_MAJOR_TRAITS 10
-#define NUM_MINOR_TRAITS 13
+#define NUM_MAJOR_TRAITS 11	// VR: 10 in 1.13, plus PILOT_NT
+#define NUM_MINOR_TRAITS 14	// VR: 13 in 1.13, plus DRIVER_NT
 
 #define NUM_ORIGINAL_MAJOR_TRAITS 9
 

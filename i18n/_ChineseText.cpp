@@ -3253,6 +3253,8 @@ STR16 gzMercSkillTextNew[] =
 	L"无线电操作员",	// 21
 	L"告发",	// 22
 	L"向导", //L"Survival"
+	L"司机",	// 24 VR: V:R minor trait
+	L"飞行员",	// 25 VR: V:R major trait
 
 	// second names for major skills
 	L"机枪手",		// 24
@@ -3279,6 +3281,8 @@ STR16 gzMercSkillTextNew[] =
 	L"Placeholder",		// for radio operator (minor trait)
 	L"Placeholder",		// for snitch (minor trait)
 	L"向导",			// for survival (minor trait)
+	L"Placeholder",		// VR: for driver (minor trait)
+	L"王牌飞行员",		// VR: second name for pilot
 	L"更多...",			// 47
 	L"情报",			//L"Intel", for INTEL
 	L"伪装",		//L"Disguise", for DISGUISE

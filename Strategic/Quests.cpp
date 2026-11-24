@@ -42,6 +42,7 @@
 #include "LuaInitNPCs.h"
 
 #include "Luaglobal.h"
+#include "VRSaveGame.h"	// VR: fact count of older saves
 
 // anv: Waldo The Mechanic - for fact checking with helicopter
 #include "Vehicles.h"
@@ -1655,7 +1656,9 @@ BOOLEAN LoadQuestInfoFromSavedGameFile(CHAR8** ppBuffer, UINT8 MaxQuest)
 		return false;
 
 	//Save all the states for the facts
-	if ( !LoadDataFromBuffer(gubFact, *ppBuffer, NUM_FACTS, "QuestInfo NUM_FACTS") )
+	// VR: a save from before V:R raised NUM_FACTS holds fewer facts; the rest start out false
+	memset( gubFact, 0, sizeof( gubFact ) );
+	if ( !LoadDataFromBuffer(gubFact, *ppBuffer, VRNumFactsInLoadingSaveGame(), "QuestInfo NUM_FACTS") )
 		return false;
 
 	return(TRUE);

@@ -3255,6 +3255,8 @@ STR16 gzMercSkillTextNew[] =
 	L"Radiooperator",	// 21
 	L"Kapuś",	// 22
 	L"Survival",
+	L"Kierowca",	// 24 VR: V:R minor trait
+	L"Pilot",	// 25 VR: V:R major trait
 
 	// second names for major skills
 	L"Strzelec RKMu",	// 24
@@ -3281,6 +3283,8 @@ STR16 gzMercSkillTextNew[] =
 	L"Placeholder",		// for radio operator (minor trait)
 	L"Placeholder",		// for snitch(minor trait)
 	L"Placeholder",		// for survival (minor trait)
+	L"Placeholder",		// VR: for driver (minor trait)
+	L"As przestworzy",		// VR: second name for pilot
 	L"Więcej...",		// 47
 	L"Intel",			// for INTEL	// TODO.Translate
 	L"Disguise",		// for DISGUISE

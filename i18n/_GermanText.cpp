@@ -3294,6 +3294,8 @@ STR16 gzMercSkillTextNew[] =
 	L"Funker",	// 21
 	L"Snitch",	// 22	// TODO.Translate
 	L"Survival",
+	L"Driver",	// 24 VR: V:R minor trait // TODO.Translate
+	L"Flyboy",	// 25 VR: V:R major trait // TODO.Translate
 
 	// second names for major skills
 	L"MG-Veteran",		// 24
@@ -3320,6 +3322,8 @@ STR16 gzMercSkillTextNew[] =
 	L"Placeholder",		// for radio operator (minor trait)
 	L"Placeholder",		// for snitch(minor trait)
 	L"Placeholder",		// for survival (minor trait)
+	L"Placeholder",		// VR: for driver (minor trait)
+	L"Ace Pilot",		// VR: second name for pilot // TODO.Translate
 	L"Mehr...",			// 47
 	L"Intel",			// for INTEL	// TODO.Translate
 	L"Disguise",		// for DISGUISE

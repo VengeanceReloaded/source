@@ -33,6 +33,7 @@
 	#include	"sysutil.h"
 	#include	"message.h"
 	#include "random.h"
+	#include "VRSaveGame.h"	// VR: number of facts 1.13's text list covers
 
 //#ifdef JA2BETAVERSION
 
@@ -1661,7 +1662,8 @@ void DisplayFactList()
 		DrawTextToScreen( sTemp, QUEST_DBS_SECOND_COL_NUMBER_X, usPosY, QUEST_DBS_NUMBER_COL_WIDTH, QUEST_DBS_FONT_DYNAMIC_TEXT, QUEST_DBS_COLOR_DYNAMIC_TEXT, FONT_MCOLOR_BLACK, FALSE, LEFT_JUSTIFIED	);
 
 		//Display Quest title text
-		if( FactDescText[ usLoop1 ][0] == '\0' )
+		// VR: the fact text list only covers 1.13's facts
+		if( usLoop1 >= VR_NUM_FACTS_PLAIN_113 || FactDescText[ usLoop1 ][0] == '\0' )
 		{
 			swprintf( sTemp, L"No Fact %03d Yet", usLoop1 );
 			DisplayWrappedString( QUEST_DBS_SECOND_COL_TITLE_X, usPosY, QUEST_DBS_SECOND_TITLE_COL_WIDTH, 2, QUEST_DBS_FONT_DYNAMIC_TEXT, QUEST_DBS_COLOR_STATIC_TEXT, sTemp, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED	);
