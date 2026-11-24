@@ -5,9 +5,10 @@
 //
 // The old V:R executable numbered its own groups 31 to 37. 1.13 has since given
 // 31 to 34 to groups of its own (factory, administrative staff, loyal civilians,
-// black market), so V:R's groups now sit four numbers higher, in slots 1.13 leaves
-// unnamed. If 1.13 ever names one of those slots, the lines below stop compiling:
-// move V:R's groups up again and add a step to VRCivGroupFromOldMap.
+// black market) and may add more. V:R's groups therefore sit 100 higher, at 131 to
+// 137, which leaves 1.13 the numbers up to 130. Every slot exists already (1.13
+// has 255 of them, with one saved flag each), so a higher number costs nothing.
+// If 1.13 ever names one of V:R's slots, the lines below stop compiling.
 //
 // Only the numbers exist so far. What the groups do (who turns hostile when, their
 // civilian quotes) is ported separately.
@@ -22,19 +23,19 @@
 
 enum
 {
-	VR_CIA_OPERATIVES_GROUP		= UNNAMED_CIV_GROUP_35,	// was 31
-	VR_TRACONA_OPERATIVES_GROUP	= UNNAMED_CIV_GROUP_36,	// was 32
-	VR_COCKEYE_THUGS_GROUP		= UNNAMED_CIV_GROUP_37,	// was 33
-	VR_CIA_STANLEY_GROUP		= UNNAMED_CIV_GROUP_38,	// was 34
-	VR_TRACONA_DRAGON_GROUP		= UNNAMED_CIV_GROUP_39,	// was 35
-	// 40 was V:R's unnamed 36
-	VR_KINGPIN_FORT_GROUP		= UNNAMED_CIV_GROUP_41,	// was 37
+	VR_CIA_OPERATIVES_GROUP		= UNNAMED_CIV_GROUP_131,	// was 31
+	VR_TRACONA_OPERATIVES_GROUP	= UNNAMED_CIV_GROUP_132,	// was 32
+	VR_COCKEYE_THUGS_GROUP		= UNNAMED_CIV_GROUP_133,	// was 33
+	VR_CIA_STANLEY_GROUP		= UNNAMED_CIV_GROUP_134,	// was 34
+	VR_TRACONA_DRAGON_GROUP		= UNNAMED_CIV_GROUP_135,	// was 35
+	// 136 was V:R's unnamed 36
+	VR_KINGPIN_FORT_GROUP		= UNNAMED_CIV_GROUP_137,	// was 37
 };
 
 // First and last of the old V:R numbers, and how far they moved.
 #define VR_OLD_CIV_GROUP_FIRST	31
 #define VR_OLD_CIV_GROUP_LAST	37
-#define VR_CIV_GROUP_SHIFT		4
+#define VR_CIV_GROUP_SHIFT		100
 
 // The civilian group of a placement read from a map of the given format version.
 UINT8 VRCivGroupFromOldMap( UINT8 ubCivilianGroup, FLOAT dMajorMapVersion );
