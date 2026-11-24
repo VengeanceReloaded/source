@@ -1,4 +1,5 @@
 	#include	"types.h"
+#include "VRGameOptions.h"	// VR: summary lines of V:R's options
 	#include	"GameSettings.h"
 	#include	"FileMan.h"
 	#include	"string.h"
@@ -4383,6 +4384,8 @@ void DisplayGameSettings( )
 
 	if (!is_networked)
 		ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, gzLateLocalizedString[58], CurrentPlayerProgressPercentage(), HighestPlayerProgressPercentage() );
+
+	VRDisplayGameSettings();	// VR: V:R's own options
 
 //#ifdef _DEBUG
 //	// WDS - Add debug output here

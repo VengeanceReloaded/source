@@ -153,6 +153,7 @@ CHAR			gzNameOfMapTempFile[128];
 #include "VRSaveGame.h"	// VR: V:R's own save version
 #include "VRProfileOpinions.h"	// VR: opinion tables are saved without their empty rows
 #include "VRCivGroups.h"	// VR: civilian group numbers of old maps
+#include "VRGameOptions.h"	// VR: V:R's own game options are saved with the game
 
 extern		SOLDIERTYPE		*gpSMCurrentMerc;
 extern		INT32					giSortStateForMapScreenList;
@@ -6067,6 +6068,13 @@ BOOLEAN SaveGame( int ubSaveGameID, STR16 pGameDesc )
 		ScreenMsg( FONT_MCOLOR_WHITE, MSG_ERROR, L"ERROR writing rebel command data" );
 		goto FAILED_TO_SAVE;
 	}
+
+	// VR: V:R's own game options, after everything 1.13 saves
+	if ( !VRSaveGameOptions( hFile ) )
+	{
+		ScreenMsg( FONT_MCOLOR_WHITE, MSG_ERROR, L"ERROR writing V:R game options" );
+		goto FAILED_TO_SAVE;
+	}
 #if LOADSAVEGAME_LOGTIME
 	TimingLog("File read done", 10);
 #endif
@@ -7830,6 +7838,14 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 	if ( gfBufferLoadFailed )
 	{
 		DebugMsg(TOPIC_JA2, DBG_LEVEL_3, String("RebelCommand::Load failed"));
+		MemFree(gpLoadBufferStart);
+		return(FALSE);
+	}
+
+	// VR: V:R's own game options
+	if ( !VRLoadGameOptions( &fileBuffer ) || gfBufferLoadFailed )
+	{
+		DebugMsg(TOPIC_JA2, DBG_LEVEL_3, String("Loading V:R game options failed"));
 		MemFree(gpLoadBufferStart);
 		return(FALSE);
 	}

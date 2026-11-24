@@ -1,4 +1,5 @@
 ﻿#include "laptop.h"
+#include "VRGameOptions.h"	// VR: Die Hard blocks one email
 #include "email.h"
 #include "BufferMan.h"
 #include "Utilities.h"
@@ -876,6 +877,10 @@ void AddEmailWFMercAvailable(INT32 iMessageOffset, INT32 iMessageLength, Profile
 
 void AddEmail(INT32 iMessageOffset, INT32 iMessageLength, ProfileID ubSender, INT32 iDate, INT32 iCurrentIMPPosition, INT16 iCurrentShipmentDestinationID, UINT8 EmailType, UINT16 EnumEmailXML)
 {
+	// VR: Die Hard mode gets no introduction to M.E.R.C.
+	if ( VRBlocksEmail( iMessageOffset ) )
+		return;
+
     CHAR16 pSubject[MAIL_STRING_SIZE];
     UINT8 subjectLine = 0;
 

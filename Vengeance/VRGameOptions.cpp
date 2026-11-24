@@ -1,0 +1,56 @@
+#include "VRGameOptions.h"
+#include "VRText.h"
+#include "BufferMan.h"
+#include "GameSettings.h"
+#include "email.h"
+#include "message.h"
+#include "Font Control.h"
+#include <string.h>
+
+VR_GAME_OPTIONS gVRGameOptions;
+
+static_assert( sizeof( VR_GAME_OPTIONS ) == 32, "the saved block of V:R game options changed size; that needs a V:R save version" );
+
+void VRResetGameOptions( void )
+{
+	memset( &gVRGameOptions, 0, sizeof( gVRGameOptions ) );
+}
+
+BOOLEAN VRSaveGameOptions( HWFILE hFile )
+{
+	UINT32 uiNumBytesWritten = 0;
+
+	if ( !FileWrite( hFile, &gVRGameOptions, sizeof( gVRGameOptions ), &uiNumBytesWritten ) )
+		return( FALSE );
+
+	return( uiNumBytesWritten == sizeof( gVRGameOptions ) );
+}
+
+BOOLEAN VRLoadGameOptions( CHAR8** ppBuffer )
+{
+	return( LoadDataFromBuffer( &gVRGameOptions, *ppBuffer, sizeof( gVRGameOptions ), "V:R game options" ) );
+}
+
+INT32 VRStartingCash( INT32 iStartingCashOfDifficulty )
+{
+	if ( gVRGameOptions.fDieHardMode )
+		return( gGameExternalOptions.iIMPProfileCost );
+
+	return( iStartingCashOfDifficulty );
+}
+
+BOOLEAN VRBookmarkAIMAtStart( void )
+{
+	return( !gVRGameOptions.fDieHardMode );
+}
+
+BOOLEAN VRBlocksEmail( INT32 iMessageOffset )
+{
+	return( gVRGameOptions.fDieHardMode && iMessageOffset == MERC_INTRO );
+}
+
+void VRDisplayGameSettings( void )
+{
+	if ( gVRGameOptions.fDieHardMode )
+		ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, L"%s", VRText( VR_TEXT_DIE_HARD_TITLE ) );
+}

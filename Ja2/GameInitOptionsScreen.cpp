@@ -21,6 +21,7 @@
 #include "SaveLoadScreen.h"
 #include <vfs/Core/vfs.h>
 #include <vfs/Tools/vfs_property_container.h>
+#include "VRStartScreen.h"	// VR: V:R's controls on this screen
 
 
 #ifdef JA2UB
@@ -2970,6 +2971,8 @@ UINT32	GameInitOptionsScreenInit( void )
 	// Turn limit
 	gGameOptions.fTurnTimeLimit	= FALSE;
 
+	VRStartScreenInit();	// VR: defaults of V:R's own start options
+
 	return (1);
 }
 
@@ -3418,6 +3421,9 @@ BOOLEAN		EnterGIOScreen()
 	RenderGIOScreen();
 
 	BlitBufferToBuffer(guiRENDERBUFFER, guiSAVEBUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT );
+
+	// VR: V:R's own controls, in the free slot under "Available Arsenal"
+	VRStartScreenEnter( (INT16)(SECOND_COLUMN_X + COMBO_X_OFFSET), (INT16)(GIO_IRON_MAN_SETTING_Y) );
 
 	gfGIOButtonsAllocated = TRUE;
 
@@ -4283,6 +4289,8 @@ BOOLEAN		ExitGIOScreen()
 		UnloadButtonImage( giGIOSquadSizeButtonImage[1] );
 	}
 		
+	VRStartScreenExit();	// VR
+
 	gfGIOButtonsAllocated = FALSE;
 
 	//If we are starting the game stop playing the music
@@ -4362,6 +4370,7 @@ BOOLEAN		RenderGIOScreen()
 	RestoreExternBackgroundRect( GIO_INV_SETTING_X+GIO_OFFSET_TO_TEXT + 20, GIO_INV_SETTING_Y-3, 120, 20 );
 	RestoreExternBackgroundRect( GIO_SQUAD_SIZE_SETTING_X+GIO_OFFSET_TO_TEXT + 20, GIO_SQUAD_SIZE_SETTING_Y-3, 120, 20 );
 	RestoreExternBackgroundRect( GIO_IRON_MAN_SETTING_X+GIO_OFFSET_TO_TEXT + 20, GIO_IRON_MAN_SETTING_Y-3, 120, 20 );
+	VRStartScreenRestoreBackground();	// VR
 
 	//Get the main background screen graphic and blt it
 	GetVideoObject(&hPixHandle, guiGIOMainBackGroundImage );
@@ -4445,6 +4454,8 @@ BOOLEAN		RenderGIOScreen()
 	RenderGIOSmallSelectionFrame( (GIO_SQUAD_SIZE_SETTING_X + 36), (GIO_SQUAD_SIZE_SETTING_Y - 3) );
 	DisplayWrappedString( (UINT16)(GIO_SQUAD_SIZE_SETTING_X+GIO_OFFSET_TO_TEXT + 1), (UINT16)(GIO_SQUAD_SIZE_SETTING_Y-GIO_GAP_BN_SETTINGS + GIO_TITLE_DISTANCE - 12), GIO_SQUAD_SIZE_SETTING_WIDTH, 2, GIO_TOGGLE_TEXT_FONT, GIO_TOGGLE_TEXT_COLOR, gzGIOScreenText[ GIO_SQUAD_SIZE_TITLE_TEXT ], FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
 	DisplayWrappedString( (UINT16)(GIO_SQUAD_SIZE_SETTING_X+GIO_OFFSET_TO_TEXT + 1), (GIO_SQUAD_SIZE_SETTING_Y+6), GIO_SQUAD_SIZE_SETTING_WIDTH, 2, GIO_TOGGLE_TEXT_FONT, GIO_TOGGLE_TEXT_COLOR, gzGIOScreenText[ iCurrentSquadSize + (GIO_SQUAD_SIZE_TITLE_TEXT + 1) ], FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+
+	VRStartScreenRender();	// VR: V:R's own controls
 
 	return( TRUE );
 }
@@ -4680,6 +4691,8 @@ void DoneFadeOutForExitGameInitOptionScreen( void )
 	// SANDRO - added following:
 	gGameOptions.fNewTraitSystem = GetCurrentTraitsOptionButtonSetting();
 	gGameOptions.ubProgressSpeedOfItemsChoices = min( GIO_PROGRESS_VERY_FAST, iCurrentProgressSetting );
+
+	VRStartScreenApply();	// VR: V:R's own start options
 	
 	gubGIOExitScreen = INTRO_SCREEN;
 

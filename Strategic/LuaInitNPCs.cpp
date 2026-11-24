@@ -1,4 +1,5 @@
 #include <iostream>
+#include "VRGameOptions.h"	// VR: Die Hard starting cash
 #include <sstream>
 
 #include "Lua Interpreter.h"
@@ -11137,7 +11138,8 @@ static int l_SetStartingCashDifLevel(lua_State* L)
 	{
 		INT32 DifficultyLevel = lua_tointeger(L, 1);
 
-		AddTransactionToPlayersBook(ANONYMOUS_DEPOSIT, 0, GetWorldTotalMin(), zDiffSetting[DifficultyLevel].iStartingCash);
+		// VR: Die Hard mode starts with less
+		AddTransactionToPlayersBook(ANONYMOUS_DEPOSIT, 0, GetWorldTotalMin(), VRStartingCash( zDiffSetting[DifficultyLevel].iStartingCash ));
 	}
 
 	return 0;

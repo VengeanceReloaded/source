@@ -1,4 +1,5 @@
 	#include "sgp.h"
+#include "VRGameOptions.h"	// VR: Die Hard has no A.I.M. bookmark
 	#include "Utilities.h"
 	#include "WCheck.h"
 	#include "Render Dirty.h"
@@ -1039,7 +1040,8 @@ INT32 EnterLaptop()
 
 	if ( !is_networked )
 	{
-		SetBookMark( AIM_BOOKMARK );
+		if ( VRBookmarkAIMAtStart() )	// VR: not in Die Hard mode
+			SetBookMark( AIM_BOOKMARK );
 
 #ifdef ENCYCLOPEDIA_WORKS
 		if ( gGameExternalOptions.gEncyclopedia )
