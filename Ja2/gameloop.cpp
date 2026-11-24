@@ -44,6 +44,7 @@
 
 //network headers
 #include "connect.h"
+#include "VRTest.h"	// VR: test driver
 
 UINT32 guiCurrentScreen;
 UINT32 guiPendingScreen = NO_PENDING_SCREEN;
@@ -231,6 +232,8 @@ void GameLoop(void)
 	POINT		MousePos;
 	UINT32		uiOldScreen=guiCurrentScreen;
 	clock_t		startTime = clock(); // decrease CPU load patch from defrog
+
+	VRTestTick();	// VR: test driver; does nothing unless the game was started with -VRTEST:<script>
 
 	if(_LeftButtonDown | _RightButtonDown)//dnl ch77 191113 to prevent memory corruption during resize
 		ResizeWorldItems();

@@ -1,0 +1,641 @@
+#include "VRTest.h"
+#include "VRGameOptions.h"
+#include "sgp.h"
+#include "input.h"
+#include "jascreens.h"
+#include "gameloop.h"
+#include "english.h"
+#include "ScreenIds.h"
+#include "Game Clock.h"
+#include "LaptopSave.h"
+#include "laptop.h"
+#include "email.h"
+#include "Merc Hiring.h"
+#include "GameSettings.h"
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+#include <string>
+#include <vector>
+
+extern BOOLEAN gfInMsgBox;	// Ja2/MessageBoxScreen.cpp
+extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that brings the squad is on screen
+
+#define VR_TEST_ARGUMENT			"-VRTEST:"
+#define VR_TEST_STABLE_FRAMES		5		// a state must hold this many frames in a row to count
+#define VR_TEST_DEFAULT_TIMEOUT_MS	60000
+#define VR_TEST_DEFAULT_EVERY_MS	500
+#define VR_TEST_FAIL_HOLD_MS		4000	// how long the game stays open after a failed step
+#define VR_TEST_SHOT_HOLD_MS		1500	// how long a shot step waits for the outside script to take the picture
+
+enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_QUIT };
+enum VRTestStateKind { VRSTATE_SCREEN, VRSTATE_MSGBOX, VRSTATE_NOMSGBOX, VRSTATE_FLYING, VRSTATE_LANDED, VRSTATE_SAVEABLE, VRSTATE_COMPRESSING };
+enum VRTestMode { VRMODE_UNCHECKED, VRMODE_OFF, VRMODE_RUNNING, VRMODE_FAILED, VRMODE_DONE };
+
+struct VRTestStep
+{
+	VRTestStepKind			kind;
+	VRTestStateKind			state;
+	std::vector<UINT32>		screens;		// for VRSTATE_SCREEN
+	UINT32					uiKey;			// Windows virtual key code
+	UINT32					uiModifier;		// 0, SHIFT, CTRL or ALT
+	UINT32					uiMilliseconds;	// sleep: how long; until: time between key presses
+	UINT32					uiTimeoutMs;
+	std::string				text;			// the script line; for report: the label
+	INT32					iLine;
+};
+
+struct VRTestDriver
+{
+	VRTestMode				mode;
+	std::vector<VRTestStep>	steps;
+	UINT32					uiCurrent;
+	BOOLEAN					fStepStarted;
+	UINT32					uiStepStart;
+	UINT32					uiStableFrames;
+	UINT32					uiLastKeyPress;
+	UINT32					uiFailTime;
+	FILE*					pLog;
+
+	// key press in progress: 0 none, 1 modifier down, 2 key down, 3 hold, 4 key up, 5 modifier up
+	INT32					iKeyPhase;
+	UINT32					uiKey;
+	UINT32					uiModifier;
+
+	// what the driver saw last frame, to log every change
+	UINT32					uiSeenScreen;
+	BOOLEAN					fSeenMsgBox;
+	BOOLEAN					fSeenHeli;
+	INT32					iSeenTimeCompress;
+	BOOLEAN					fHeliHappened;
+};
+
+static VRTestDriver gVRTest = { VRMODE_UNCHECKED };
+
+struct VRTestScreenName { const char* name; UINT32 id; };
+static const VRTestScreenName gVRTestScreens[] =
+{
+	{ "EDIT", EDIT_SCREEN }, { "SAVING", SAVING_SCREEN }, { "LOADING", LOADING_SCREEN }, { "ERROR", ERROR_SCREEN },
+	{ "INIT", INIT_SCREEN }, { "GAME", GAME_SCREEN }, { "MAP", MAP_SCREEN }, { "LAPTOP", LAPTOP_SCREEN },
+	{ "LOADSAVE", LOADSAVE_SCREEN }, { "FADE", FADE_SCREEN }, { "MSG_BOX", MSG_BOX_SCREEN }, { "MAINMENU", MAINMENU_SCREEN },
+	{ "AUTORESOLVE", AUTORESOLVE_SCREEN }, { "SAVE_LOAD", SAVE_LOAD_SCREEN }, { "OPTIONS", OPTIONS_SCREEN },
+	{ "SHOPKEEPER", SHOPKEEPER_SCREEN }, { "INIT_OPTIONS", GAME_INIT_OPTIONS_SCREEN }, { "INTRO", INTRO_SCREEN },
+	{ "CREDIT", CREDIT_SCREEN }, { "FEATURES", FEATURES_SCREEN }, { "QUEST_DEBUG", QUEST_DEBUG_SCREEN },
+};
+#define VR_TEST_NUM_SCREENS	( sizeof( gVRTestScreens ) / sizeof( gVRTestScreens[0] ) )
+
+static UINT32 Now( void )
+{
+	return( (UINT32)( (double)clock() * 1000.0 / CLOCKS_PER_SEC ) );
+}
+
+static void Log( const char* format, ... )
+{
+	if ( !gVRTest.pLog )
+		return;
+
+	va_list args;
+	va_start( args, format );
+	fprintf( gVRTest.pLog, "[%7u ms] ", Now() );
+	vfprintf( gVRTest.pLog, format, args );
+	fprintf( gVRTest.pLog, "\n" );
+	va_end( args );
+	fflush( gVRTest.pLog );
+}
+
+static std::string ScreenName( UINT32 uiScreen )
+{
+	for ( UINT32 i = 0; i < VR_TEST_NUM_SCREENS; ++i )
+	{
+		if ( gVRTestScreens[i].id == uiScreen )
+			return( gVRTestScreens[i].name );
+	}
+
+	char number[16];
+	sprintf( number, "%u", uiScreen );
+	return( number );
+}
+
+static BOOLEAN ScreenFromName( const std::string& name, UINT32* puiScreen )
+{
+	for ( UINT32 i = 0; i < VR_TEST_NUM_SCREENS; ++i )
+	{
+		if ( _stricmp( gVRTestScreens[i].name, name.c_str() ) == 0 )
+		{
+			*puiScreen = gVRTestScreens[i].id;
+			return( TRUE );
+		}
+	}
+	return( FALSE );
+}
+
+// ---------------------------------------------------------------------------------------
+// reading the script
+
+static std::vector<std::string> SplitWords( const std::string& line, const char* separators )
+{
+	std::vector<std::string> words;
+	size_t pos = 0;
+
+	while ( pos < line.size() )
+	{
+		size_t start = line.find_first_not_of( separators, pos );
+		if ( start == std::string::npos )
+			break;
+		size_t end = line.find_first_of( separators, start );
+		if ( end == std::string::npos )
+			end = line.size();
+		words.push_back( line.substr( start, end - start ) );
+		pos = end;
+	}
+	return( words );
+}
+
+static BOOLEAN Same( const std::string& word, const char* keyword )
+{
+	return( _stricmp( word.c_str(), keyword ) == 0 );
+}
+
+static BOOLEAN ParseKey( const std::string& word, VRTestStep* pStep )
+{
+	std::vector<std::string> parts = SplitWords( word, "+" );
+	if ( parts.empty() || parts.size() > 2 )
+		return( FALSE );
+
+	pStep->uiModifier = 0;
+	if ( parts.size() == 2 )
+	{
+		if ( Same( parts[0], "alt" ) )			pStep->uiModifier = ALT;
+		else if ( Same( parts[0], "ctrl" ) )	pStep->uiModifier = CTRL;
+		else if ( Same( parts[0], "shift" ) )	pStep->uiModifier = SHIFT;
+		else return( FALSE );
+	}
+
+	const std::string& key = parts.back();
+	static const struct { const char* name; UINT32 code; } named[] =
+	{
+		{ "ENTER", 0x0D }, { "ESC", 0x1B }, { "SPACE", 0x20 }, { "TAB", 0x09 },
+		{ "LEFT", 0x25 }, { "UP", 0x26 }, { "RIGHT", 0x27 }, { "DOWN", 0x28 },
+		{ "PLUS", 0xBB }, { "MINUS", 0xBD },
+	};
+
+	for ( UINT32 i = 0; i < sizeof( named ) / sizeof( named[0] ); ++i )
+	{
+		if ( Same( key, named[i].name ) )
+		{
+			pStep->uiKey = named[i].code;
+			return( TRUE );
+		}
+	}
+
+	if ( key.size() >= 2 && ( key[0] == 'F' || key[0] == 'f' ) )
+	{
+		INT32 number = atoi( key.c_str() + 1 );
+		if ( number < 1 || number > 12 )
+			return( FALSE );
+		pStep->uiKey = (UINT32)( 0x6F + number );
+		return( TRUE );
+	}
+
+	if ( key.size() == 1 && ( ( key[0] >= '0' && key[0] <= '9' ) || ( key[0] >= 'A' && key[0] <= 'Z' ) || ( key[0] >= 'a' && key[0] <= 'z' ) ) )
+	{
+		pStep->uiKey = (UINT32)toupper( key[0] );
+		return( TRUE );
+	}
+
+	return( FALSE );
+}
+
+// Reads the state that starts at words[*pIndex] and moves *pIndex past it.
+static BOOLEAN ParseState( const std::vector<std::string>& words, size_t* pIndex, VRTestStep* pStep )
+{
+	if ( *pIndex >= words.size() )
+		return( FALSE );
+
+	const std::string& word = words[ (*pIndex)++ ];
+
+	if ( Same( word, "msgbox" ) )		{ pStep->state = VRSTATE_MSGBOX;	return( TRUE ); }
+	if ( Same( word, "nomsgbox" ) )		{ pStep->state = VRSTATE_NOMSGBOX;	return( TRUE ); }
+	if ( Same( word, "flying" ) )		{ pStep->state = VRSTATE_FLYING;	return( TRUE ); }
+	if ( Same( word, "landed" ) )		{ pStep->state = VRSTATE_LANDED;	return( TRUE ); }
+	if ( Same( word, "saveable" ) )		{ pStep->state = VRSTATE_SAVEABLE;	return( TRUE ); }
+	if ( Same( word, "compressing" ) )	{ pStep->state = VRSTATE_COMPRESSING;	return( TRUE ); }
+
+	if ( Same( word, "screen" ) && *pIndex < words.size() )
+	{
+		std::vector<std::string> names = SplitWords( words[ (*pIndex)++ ], "|" );
+		pStep->state = VRSTATE_SCREEN;
+		for ( size_t i = 0; i < names.size(); ++i )
+		{
+			UINT32 uiScreen = 0;
+			if ( !ScreenFromName( names[i], &uiScreen ) )
+				return( FALSE );
+			pStep->screens.push_back( uiScreen );
+		}
+		return( !pStep->screens.empty() );
+	}
+
+	return( FALSE );
+}
+
+// Reads the optional "key <key>", "every <ms>" and "timeout <seconds>" parts at the end of a line.
+static BOOLEAN ParseOptions( const std::vector<std::string>& words, size_t index, VRTestStep* pStep, BOOLEAN* pfHasKey )
+{
+	*pfHasKey = FALSE;
+
+	while ( index < words.size() )
+	{
+		if ( index + 1 >= words.size() )
+			return( FALSE );
+
+		const std::string& name = words[index];
+		const std::string& value = words[index + 1];
+
+		if ( Same( name, "key" ) )
+		{
+			if ( !ParseKey( value, pStep ) )
+				return( FALSE );
+			*pfHasKey = TRUE;
+		}
+		else if ( Same( name, "every" ) )
+			pStep->uiMilliseconds = (UINT32)atoi( value.c_str() );
+		else if ( Same( name, "timeout" ) )
+			pStep->uiTimeoutMs = (UINT32)atoi( value.c_str() ) * 1000;
+		else
+			return( FALSE );
+
+		index += 2;
+	}
+	return( TRUE );
+}
+
+static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pStep )
+{
+	std::vector<std::string> words = SplitWords( line, " \t\r\n" );
+	size_t index = 1;
+	BOOLEAN fHasKey = FALSE;
+
+	pStep->state = VRSTATE_SCREEN;
+	pStep->uiKey = 0;
+	pStep->uiModifier = 0;
+	pStep->uiMilliseconds = VR_TEST_DEFAULT_EVERY_MS;
+	pStep->uiTimeoutMs = VR_TEST_DEFAULT_TIMEOUT_MS;
+	pStep->text = line;
+	pStep->iLine = iLine;
+
+	if ( Same( words[0], "wait" ) )
+	{
+		pStep->kind = VRSTEP_WAIT;
+		return( ParseState( words, &index, pStep ) && ParseOptions( words, index, pStep, &fHasKey ) && !fHasKey );
+	}
+	if ( Same( words[0], "until" ) )
+	{
+		pStep->kind = VRSTEP_UNTIL;
+		return( ParseState( words, &index, pStep ) && ParseOptions( words, index, pStep, &fHasKey ) && fHasKey );
+	}
+	if ( Same( words[0], "if" ) )
+	{
+		pStep->kind = VRSTEP_IF;
+		return( ParseState( words, &index, pStep ) && ParseOptions( words, index, pStep, &fHasKey ) && fHasKey );
+	}
+	if ( Same( words[0], "key" ) )
+	{
+		pStep->kind = VRSTEP_KEY;
+		return( words.size() == 2 && ParseKey( words[1], pStep ) );
+	}
+	if ( Same( words[0], "sleep" ) )
+	{
+		pStep->kind = VRSTEP_SLEEP;
+		if ( words.size() != 2 )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		return( TRUE );
+	}
+	if ( Same( words[0], "report" ) )
+	{
+		pStep->kind = VRSTEP_REPORT;
+		pStep->text = ( words.size() > 1 ) ? words[1] : "";
+		return( words.size() <= 2 );
+	}
+	if ( Same( words[0], "shot" ) )
+	{
+		pStep->kind = VRSTEP_SHOT;
+		pStep->text = ( words.size() > 1 ) ? words[1] : "";
+		pStep->uiMilliseconds = VR_TEST_SHOT_HOLD_MS;
+		return( words.size() == 2 );
+	}
+	if ( Same( words[0], "quit" ) )
+	{
+		pStep->kind = VRSTEP_QUIT;
+		return( words.size() == 1 );
+	}
+
+	return( FALSE );
+}
+
+// Returns FALSE if the script cannot be read or holds a line the driver does not understand.
+static BOOLEAN LoadScript( const char* pFileName )
+{
+	FILE* pFile = fopen( pFileName, "r" );
+	if ( !pFile )
+	{
+		Log( "FAIL cannot open the script %s", pFileName );
+		return( FALSE );
+	}
+
+	char buffer[512];
+	INT32 iLine = 0;
+	BOOLEAN fOk = TRUE;
+
+	while ( fgets( buffer, sizeof( buffer ), pFile ) )
+	{
+		++iLine;
+		std::string line( buffer );
+		size_t start = line.find_first_not_of( " \t\r\n" );
+		if ( start == std::string::npos || line[start] == '#' )
+			continue;
+		size_t end = line.find_last_not_of( " \t\r\n" );
+		line = line.substr( start, end - start + 1 );
+
+		VRTestStep step;
+		if ( !ParseLine( line, iLine, &step ) )
+		{
+			Log( "FAIL script line %d not understood: %s", iLine, line.c_str() );
+			fOk = FALSE;
+			continue;
+		}
+		gVRTest.steps.push_back( step );
+	}
+
+	fclose( pFile );
+	return( fOk );
+}
+
+// ---------------------------------------------------------------------------------------
+// looking at the game
+
+static BOOLEAN StateHolds( const VRTestStep& step )
+{
+	switch ( step.state )
+	{
+		case VRSTATE_SCREEN:
+			if ( guiPendingScreen != NO_PENDING_SCREEN )
+				return( FALSE );
+			for ( size_t i = 0; i < step.screens.size(); ++i )
+			{
+				if ( step.screens[i] == guiCurrentScreen )
+					return( TRUE );
+			}
+			return( FALSE );
+
+		case VRSTATE_MSGBOX:
+			return( gfInMsgBox );
+
+		case VRSTATE_NOMSGBOX:
+			return( !gfInMsgBox );
+
+		case VRSTATE_FLYING:
+			return( gfHandleHeli );
+
+		case VRSTATE_LANDED:
+			return( guiCurrentScreen == GAME_SCREEN && gVRTest.fHeliHappened && !gfHandleHeli );
+
+		case VRSTATE_SAVEABLE:
+			return( ( guiCurrentScreen == GAME_SCREEN || guiCurrentScreen == MAP_SCREEN ) && CanGameBeSaved() );
+
+		case VRSTATE_COMPRESSING:
+			return( IsTimeCompressionOn() );
+	}
+	return( FALSE );
+}
+
+static void WriteReport( const char* pLabel )
+{
+	INT32 iEmails = 0;
+	BOOLEAN fMercIntro = FALSE;
+	for ( EmailPtr pEmail = pEmailList; pEmail; pEmail = pEmail->Next )
+	{
+		++iEmails;
+		if ( pEmail->usOffset == MERC_INTRO )
+			fMercIntro = TRUE;
+	}
+
+	BOOLEAN fAimBookmark = FALSE;
+	for ( INT32 i = 0; i < MAX_BOOKMARKS && LaptopSaveInfo.iBookMarkList[i] != -1; ++i )
+	{
+		if ( LaptopSaveInfo.iBookMarkList[i] == AIM_BOOKMARK )
+			fAimBookmark = TRUE;
+	}
+
+	UINT32 uiMinutes = GetWorldMinutesInDay();
+
+	Log( "REPORT %s: screen=%s day=%u time=%02u:%02u balance=%d mercs=%u diehard=%d aim_bookmark=%d merc_intro_email=%d emails=%d can_save=%d time_compress=%d msgbox=%d",
+		pLabel, ScreenName( guiCurrentScreen ).c_str(), GetWorldDay(), uiMinutes / 60, uiMinutes % 60,
+		LaptopSaveInfo.iCurrentBalance, (UINT32)NumberOfMercsOnPlayerTeam(), (INT32)gVRGameOptions.fDieHardMode,
+		(INT32)fAimBookmark, (INT32)fMercIntro, iEmails, (INT32)CanGameBeSaved(), giTimeCompressMode, (INT32)gfInMsgBox );
+}
+
+// Logs every change of screen, message box, helicopter run and time compression, so that the log
+// shows what the game did between the steps.
+static void WatchGame( void )
+{
+	if ( guiCurrentScreen != gVRTest.uiSeenScreen )
+	{
+		Log( "  screen %s -> %s", ScreenName( gVRTest.uiSeenScreen ).c_str(), ScreenName( guiCurrentScreen ).c_str() );
+		gVRTest.uiSeenScreen = guiCurrentScreen;
+	}
+	if ( gfInMsgBox != gVRTest.fSeenMsgBox )
+	{
+		Log( "  message box %s", gfInMsgBox ? "opened" : "closed" );
+		gVRTest.fSeenMsgBox = gfInMsgBox;
+	}
+	if ( gfHandleHeli != gVRTest.fSeenHeli )
+	{
+		Log( "  helicopter run %s", gfHandleHeli ? "started" : "ended" );
+		gVRTest.fSeenHeli = gfHandleHeli;
+		if ( gfHandleHeli )
+			gVRTest.fHeliHappened = TRUE;
+	}
+	if ( giTimeCompressMode != gVRTest.iSeenTimeCompress )
+	{
+		Log( "  time compression %d -> %d", gVRTest.iSeenTimeCompress, giTimeCompressMode );
+		gVRTest.iSeenTimeCompress = giTimeCompressMode;
+	}
+}
+
+// ---------------------------------------------------------------------------------------
+// pressing keys
+
+static void PressKey( const VRTestStep& step )
+{
+	gVRTest.uiKey = step.uiKey;
+	gVRTest.uiModifier = step.uiModifier;
+	gVRTest.iKeyPhase = step.uiModifier ? 1 : 2;
+	gVRTest.uiLastKeyPress = Now();
+}
+
+// One part of a key press per frame, through the same functions the window procedure calls.
+// The modifier goes down a frame before the key and up a frame after it, so the game sees it held.
+static void ContinueKeyPress( void )
+{
+	switch ( gVRTest.iKeyPhase )
+	{
+		case 1:	KeyDown( gVRTest.uiModifier, 0 );	gVRTest.iKeyPhase = 2;	break;
+		case 2:	KeyDown( gVRTest.uiKey, 0 );		gVRTest.iKeyPhase = 3;	break;
+		case 3:										gVRTest.iKeyPhase = 4;	break;
+		case 4:	KeyUp( gVRTest.uiKey, 0 );			gVRTest.iKeyPhase = gVRTest.uiModifier ? 5 : 0;	break;
+		case 5:	KeyUp( gVRTest.uiModifier, 0 );		gVRTest.iKeyPhase = 0;	break;
+	}
+}
+
+// ---------------------------------------------------------------------------------------
+// running the script
+
+static void Finish( BOOLEAN fOk )
+{
+	Log( fOk ? "END ok" : "END fail" );
+	if ( gVRTest.pLog )
+	{
+		fclose( gVRTest.pLog );
+		gVRTest.pLog = NULL;
+	}
+	gVRTest.mode = VRMODE_DONE;
+	gfProgramIsRunning = FALSE;
+}
+
+static void Fail( const VRTestStep& step, const char* pReason )
+{
+	Log( "FAIL %s at line %d: %s", pReason, step.iLine, step.text.c_str() );
+	WriteReport( "at-failure" );
+	gVRTest.mode = VRMODE_FAILED;
+	gVRTest.uiFailTime = Now();
+}
+
+static void Start( void )
+{
+	if ( strncmp( gzCommandLine, VR_TEST_ARGUMENT, strlen( VR_TEST_ARGUMENT ) ) != 0 )
+	{
+		gVRTest.mode = VRMODE_OFF;
+		return;
+	}
+
+	std::string script( gzCommandLine + strlen( VR_TEST_ARGUMENT ) );
+	std::string log = script + ".log";
+
+	gVRTest.mode = VRMODE_RUNNING;
+	gVRTest.pLog = fopen( log.c_str(), "w" );
+	gVRTest.uiSeenScreen = guiCurrentScreen;
+	gVRTest.iSeenTimeCompress = giTimeCompressMode;
+
+	Log( "test script %s, first screen %s", script.c_str(), ScreenName( guiCurrentScreen ).c_str() );
+
+	if ( !LoadScript( script.c_str() ) )
+		Finish( FALSE );
+}
+
+void VRTestTick( void )
+{
+	if ( gVRTest.mode == VRMODE_OFF || gVRTest.mode == VRMODE_DONE )
+		return;
+
+	if ( gVRTest.mode == VRMODE_UNCHECKED )
+	{
+		Start();
+		if ( gVRTest.mode != VRMODE_RUNNING )
+			return;
+	}
+
+	WatchGame();
+
+	if ( gVRTest.mode == VRMODE_FAILED )
+	{
+		if ( Now() - gVRTest.uiFailTime >= VR_TEST_FAIL_HOLD_MS )
+			Finish( FALSE );
+		return;
+	}
+
+	if ( gVRTest.iKeyPhase != 0 )
+	{
+		ContinueKeyPress();
+		return;
+	}
+
+	if ( gVRTest.uiCurrent >= gVRTest.steps.size() )
+	{
+		Finish( TRUE );
+		return;
+	}
+
+	const VRTestStep& step = gVRTest.steps[ gVRTest.uiCurrent ];
+	BOOLEAN fDone = FALSE;
+
+	if ( !gVRTest.fStepStarted )
+	{
+		gVRTest.fStepStarted = TRUE;
+		gVRTest.uiStepStart = Now();
+		gVRTest.uiStableFrames = 0;
+		gVRTest.uiLastKeyPress = 0;
+		if ( step.kind == VRSTEP_SHOT )
+			Log( "SHOT %s", step.text.c_str() );
+		else if ( step.kind != VRSTEP_REPORT )
+			Log( "%s", step.text.c_str() );
+	}
+
+	switch ( step.kind )
+	{
+		case VRSTEP_WAIT:
+		case VRSTEP_UNTIL:
+			if ( StateHolds( step ) )
+			{
+				if ( ++gVRTest.uiStableFrames >= VR_TEST_STABLE_FRAMES )
+					fDone = TRUE;
+			}
+			else
+			{
+				gVRTest.uiStableFrames = 0;
+				if ( Now() - gVRTest.uiStepStart >= step.uiTimeoutMs )
+				{
+					Fail( step, "timeout" );
+					return;
+				}
+				if ( step.kind == VRSTEP_UNTIL && ( gVRTest.uiLastKeyPress == 0 || Now() - gVRTest.uiLastKeyPress >= step.uiMilliseconds ) )
+					PressKey( step );
+			}
+			break;
+
+		case VRSTEP_IF:
+			if ( StateHolds( step ) )
+				PressKey( step );
+			else
+				Log( "  (not in that state: key not pressed)" );
+			fDone = TRUE;
+			break;
+
+		case VRSTEP_KEY:
+			PressKey( step );
+			fDone = TRUE;
+			break;
+
+		case VRSTEP_SLEEP:
+		case VRSTEP_SHOT:
+			fDone = ( Now() - gVRTest.uiStepStart >= step.uiMilliseconds );
+			break;
+
+		case VRSTEP_REPORT:
+			WriteReport( step.text.c_str() );
+			fDone = TRUE;
+			break;
+
+		case VRSTEP_QUIT:
+			Finish( TRUE );
+			return;
+	}
+
+	if ( fDone )
+	{
+		++gVRTest.uiCurrent;
+		gVRTest.fStepStarted = FALSE;
+	}
+}

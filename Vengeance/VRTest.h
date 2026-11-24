@@ -1,0 +1,46 @@
+#ifndef VR_TEST_H
+#define VR_TEST_H
+
+// Test driver: lets the game play a short script by itself, so that a test run needs
+// nobody at the keyboard and no fixed waiting times.
+//
+// Start the game with   -VRTEST:<script file>   (path relative to the game folder).
+// The driver then presses keys through the game's own keyboard code, waits for the
+// game to reach a given state instead of waiting for a fixed time, writes what it
+// sees to a log file next to the script (<script>.log), and closes the game at the end.
+// Without that argument the driver does nothing.
+//
+// The script holds one step per line; empty lines and lines starting with # are skipped.
+//
+//   wait <state> [timeout <seconds>]             wait until the game is in that state
+//   until <state> key <key> [every <ms>] [timeout <seconds>]
+//                                                press the key again and again until then
+//   if <state> key <key>                         press the key only if in that state now
+//   key <key>                                    press and release a key
+//   sleep <ms>                                   let the game run for that long
+//   report <label>                               write the facts about the game to the log
+//   shot <label>                                 write "SHOT <label>" to the log and wait a moment: the outside
+//                                                script that watches the log takes a picture of the window
+//   quit                                         close the game
+//
+// <state> is one of
+//   screen <NAME>[|<NAME>...]   that screen is shown (MAINMENU, INIT_OPTIONS, INTRO, LAPTOP, MAP,
+//                               GAME, SAVE_LOAD, MSG_BOX, ... - see the table in VRTest.cpp)
+//   msgbox / nomsgbox           a message box is open / none is open
+//   flying                      the helicopter that brings the squad is on screen
+//   landed                      on the tactical screen, and that helicopter has come and gone
+//                               (holding ESC ends its run at once: until landed key ESC)
+//   saveable                    on the map or tactical screen, and the game allows saving
+//   compressing                 the player has time compression switched on
+//
+// <key> is a letter, a digit, or ENTER ESC SPACE TAB UP DOWN LEFT RIGHT PLUS MINUS F1..F12,
+// optionally with alt+ ctrl+ or shift+ in front (alt+s).
+//
+// A wait that runs out of time ends the test: the log gets a FAIL line and the game closes
+// a few seconds later (the pause lets an outside script take a picture of the window).
+// The last line of the log is "END ok" or "END fail".
+
+// Called once per frame from GameLoop() (Ja2/gameloop.cpp).
+void VRTestTick( void );
+
+#endif
