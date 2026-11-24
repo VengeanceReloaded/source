@@ -1,4 +1,5 @@
 #include "Soldier Functions.h"
+#include "VRCivSides.h"	// VR: rival civilian groups on one team
 #include <wchar.h>
 #include <stdio.h>
 #include <string.h>
@@ -16123,7 +16124,7 @@ BOOLEAN		SOLDIERTYPE::RecognizeAsCombatant( SoldierID ubTargetID )
 		return TRUE;
 
 	// if from same team, do not uncover
-	if ( this->bTeam == pSoldier->bTeam || this->bSide == pSoldier->bSide )
+	if ( VRAreTeamMates( this, pSoldier ) || this->bSide == pSoldier->bSide )	// VR: 1.13 tests the team alone; rival civilian groups share a team
 		return TRUE;
 
 	// hack: if this is attacking us at this very moment by punching, do not recognize him...
@@ -24827,7 +24828,7 @@ BOOLEAN ResolvePendingInterrupt( SOLDIERTYPE * pSoldier, UINT8 ubInterruptType )
 				continue;			// not active
 			if (pInterrupter->bBreath < OKBREATH && pInterrupter->bTeam != OUR_TEAM)
 				continue;			// BOB: prevent NPCs from getting interrupts when out of breath
-			if ( pSoldier->bTeam == pInterrupter->bTeam )
+			if ( VRAreTeamMates( pSoldier, pInterrupter ) )	// VR: 1.13 tests the team alone; rival civilian groups share a team
 				continue;			// same team
 			if ( pSoldier->bSide == pInterrupter->bSide )
 				continue;			// not enemy

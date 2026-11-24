@@ -42,6 +42,7 @@
 	#include "Vehicles.h"
 #include "GameInitOptionsScreen.h"
 #include "connect.h"
+#include "VRCivSides.h"	// VR: rival civilian groups on one team
 #include "../ModularizedTacticalAI/include/Plan.h"
 #include "../ModularizedTacticalAI/include/PlanFactoryLibrary.h"
 #include "../ModularizedTacticalAI/include/AbstractPlanFactory.h"
@@ -943,7 +944,7 @@ void HandleSight(SOLDIERTYPE *pSoldier, UINT8 ubSightFlags)
 			if (pThem != NULL && pThem->stats.bLife >= OKLIFE)
 			{
 				// if this merc is on the same team as the target soldier
-				if (pThem->bTeam == pSoldier->bTeam)
+				if (VRAreTeamMates( pThem, pSoldier ))	// VR: 1.13 tests the team alone; rival civilian groups share a team
 					continue;		// he doesn't look (he ALWAYS knows about him)
 
 				// other human team's merc report sightings to their teams now
@@ -1970,7 +1971,7 @@ INT16 ManLooksForMan(SOLDIERTYPE *pSoldier, SOLDIERTYPE *pOpponent, UINT8 ubCall
 
 
 	// if he's looking for a guy who is on the same team
-	if (pSoldier->bTeam == pOpponent->bTeam)
+	if (VRAreTeamMates( pSoldier, pOpponent ))	// VR: 1.13 tests the team alone; rival civilian groups share a team
 	{
 /*
 #ifdef BETAVERSION
@@ -2166,7 +2167,7 @@ void ManSeesMan(SOLDIERTYPE *pSoldier, SOLDIERTYPE *pOpponent, INT32 sOppGridNo,
 	if (!pOpponent->bActive || !pOpponent->bInSector || pOpponent->stats.bLife <= 0)
 		return;
 	// if we're somehow seeing a guy who is on the same team
-	if (pSoldier->bTeam == pOpponent->bTeam)
+	if (VRAreTeamMates( pSoldier, pOpponent ))	// VR: 1.13 tests the team alone; rival civilian groups share a team
 		return;
 	// Flugente: if the other guy is in med or deep water and wearing scua gear, then we cannot see him as he is submerged
 	if ( pOpponent->UsesScubaGear() )
@@ -2920,7 +2921,7 @@ else
 		if (pSoldier != NULL && pSoldier->stats.bLife >= OKLIFE	&& (pSoldier->ubBodyType != LARVAE_MONSTER))
 		{
 			// if this merc is on the same team as the target soldier
-			if (pSoldier->bTeam == pOpponent->bTeam)
+			if (VRAreTeamMates( pSoldier, pOpponent ))	// VR: 1.13 tests the team alone; rival civilian groups share a team
 			{
 				continue;		// he doesn't look (he ALWAYS knows about him)
 			}
@@ -5823,7 +5824,7 @@ void ProcessNoise( SoldierID ubNoiseMaker, INT32 sGridNo, INT8 bLevel, UINT8 ubT
 			// CJC: changed to if the side is the same side as the noise maker's!
 			// CJC: changed back!
 
-			if (bTeam == ubNoiseMaker->bTeam)
+			if (bTeam == ubNoiseMaker->bTeam && !VRTeamHasOwnSides( bTeam ))	// VR: a team with rival civilian groups hears its own members
 			{
 				continue;
 			}
@@ -5929,6 +5930,12 @@ void ProcessNoise( SoldierID ubNoiseMaker, INT32 sGridNo, INT8 bLevel, UINT8 ubT
 			if (!pSoldier->bActive || !pSoldier->bInSector || pSoldier->flags.uiStatusFlags & SOLDIER_DEAD || (pSoldier->stats.bLife < OKLIFE) || pSoldier->ubBodyType == LARVAE_MONSTER)
 			{
 				continue;			// skip him!
+			}
+
+			// VR: the noise maker's own team is no longer skipped as a whole (see above), so skip his comrades here
+			if ( ubNoiseMaker < TOTAL_SOLDIERS && bTeam == ubNoiseMaker->bTeam && VRAreTeamMates( pSoldier, ubNoiseMaker ) )
+			{
+				continue;
 			}
 
 			if ( pSoldier->flags.uiStatusFlags & SOLDIER_VEHICLE && pSoldier->bTeam == OUR_TEAM	)
@@ -6910,7 +6917,7 @@ void VerifyAndDecayOpplist(SOLDIERTYPE *pSoldier)
 		if (pOpponent != NULL && pOpponent->stats.bLife)
 		{
 			// if this merc is on the same team, he's no opponent, so skip him
-			if (pSoldier->bTeam == pOpponent->bTeam)
+			if (VRAreTeamMates( pSoldier, pOpponent ))	// VR: 1.13 tests the team alone; rival civilian groups share a team
 			{
 				continue;
 			}
@@ -7008,7 +7015,7 @@ void DecayIndividualOpplist(SOLDIERTYPE *pSoldier)
 		if (pOpponent != NULL && pOpponent->stats.bLife)
 		{
 			// if this merc is on the same team, he's no opponent, so skip him
-			if (pSoldier->bTeam == pOpponent->bTeam)
+			if (VRAreTeamMates( pSoldier, pOpponent ))	// VR: 1.13 tests the team alone; rival civilian groups share a team
 			{
 				continue;
 			}
@@ -7063,7 +7070,7 @@ void VerifyPublicOpplistDueToDeath(SOLDIERTYPE *pSoldier)
 		if (pOpponent != NULL && pOpponent->stats.bLife)
 		{
 			// if this opponent is on the same team, he's no opponent, so skip him
-			if (pSoldier->bTeam == pOpponent->bTeam)
+			if (VRAreTeamMates( pSoldier, pOpponent ))	// VR: 1.13 tests the team alone; rival civilian groups share a team
 			{
 				continue;
 			}
@@ -7250,7 +7257,7 @@ void RecalculateOppCntsDueToNoLongerNeutral( SOLDIERTYPE * pSoldier )
 			pOpponent = MercSlots[uiLoop];
 
 			// for every active, living soldier on ANOTHER team
-			if (pOpponent && pOpponent->stats.bLife && !pOpponent->aiData.bNeutral && (pOpponent->bTeam != pSoldier->bTeam) && (!CONSIDERED_NEUTRAL( pOpponent, pSoldier ) && !CONSIDERED_NEUTRAL( pSoldier, pOpponent ) && (pSoldier->bSide != pOpponent->bSide)) )
+			if (pOpponent && pOpponent->stats.bLife && !pOpponent->aiData.bNeutral && !VRAreTeamMates( pOpponent, pSoldier ) && (!CONSIDERED_NEUTRAL( pOpponent, pSoldier ) && !CONSIDERED_NEUTRAL( pSoldier, pOpponent ) && (pSoldier->bSide != pOpponent->bSide)) )	// VR: 1.13 tests the team alone; rival civilian groups share a team
 			{
 				if ( pSoldier->aiData.bOppList[pOpponent->ubID] == SEEN_CURRENTLY )
 				{
@@ -7282,7 +7289,7 @@ void RecalculateOppCntsDueToBecomingNeutral( SOLDIERTYPE * pSoldier )
 			pOpponent = MercSlots[uiLoop];
 
 			// for every active, living soldier on ANOTHER team
-			if (pOpponent && pOpponent->stats.bLife && !pOpponent->aiData.bNeutral && (pOpponent->bTeam != pSoldier->bTeam) && !CONSIDERED_NEUTRAL( pSoldier, pOpponent ) && (pSoldier->bSide != pOpponent->bSide) && pSoldier->RecognizeAsCombatant(pOpponent->ubID) )
+			if (pOpponent && pOpponent->stats.bLife && !pOpponent->aiData.bNeutral && !VRAreTeamMates( pOpponent, pSoldier ) && !CONSIDERED_NEUTRAL( pSoldier, pOpponent ) && (pSoldier->bSide != pOpponent->bSide) && pSoldier->RecognizeAsCombatant(pOpponent->ubID) )	// VR: 1.13 tests the team alone; rival civilian groups share a team
 			{
 				if ( pOpponent->aiData.bOppList[pSoldier->ubID] == SEEN_CURRENTLY )
 				{

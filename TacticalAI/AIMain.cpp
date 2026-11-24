@@ -1,4 +1,5 @@
 #include "sgp.h"
+#include "VRCivSides.h"	// VR: rival civilian groups on one team
 #include "ai.h"
 #include "Isometric Utils.h"
 #include "Overhead.h"
@@ -1178,7 +1179,7 @@ SoldierID GetMostThreateningOpponent( SOLDIERTYPE *pSoldier )
 		}
 
 		// if this soldier is on same team as me, skip him
-		if (pTargetSoldier->bTeam == pSoldier->bTeam || pTargetSoldier->bSide == pSoldier->bSide)
+		if (VRAreTeamMates( pTargetSoldier, pSoldier ) || pTargetSoldier->bSide == pSoldier->bSide)	// VR: 1.13 tests the team alone; rival civilian groups share a team
 		{
 			continue;
 		}

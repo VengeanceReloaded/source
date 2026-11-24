@@ -34,6 +34,7 @@
 	#include "AIInternals.h"		//dnl ch69 150913
 	#include "CampaignStats.h"		// added by Flugente
 #include "connect.h"
+#include "VRCivSides.h"	// VR: rival civilian groups on one team
 
 #include "GameInitOptionsScreen.h"
 
@@ -960,7 +961,7 @@ void DeductPoints( SOLDIERTYPE *pSoldier, INT16 sAPCost, INT32 iBPCost, UINT8 ub
 				continue;			// not here or not even breathing -> next!
 			if ( pOpponent->stats.bLife < OKLIFE || pOpponent->bCollapsed || !pOpponent->bActive )
 				continue;			// not here or not even breathing -> next!
-			if ( pSoldier->bTeam == pOpponent->bTeam )
+			if ( VRAreTeamMates( pSoldier, pOpponent ) )	// VR: 1.13 tests the team alone; rival civilian groups share a team
 				continue;			// same team? -> next!
 			if ( pSoldier->bSide == pOpponent->bSide )
 				continue;			// not enemy

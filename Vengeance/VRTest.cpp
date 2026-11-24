@@ -1,5 +1,9 @@
 #include "VRTest.h"
 #include "VRGameOptions.h"
+#include "VRCivSides.h"
+#include "strategicmap.h"
+#include "Overhead.h"
+#include "Soldier Control.h"
 #include "sgp.h"
 #include "input.h"
 #include "jascreens.h"
@@ -30,7 +34,7 @@ extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that 
 #define VR_TEST_FAIL_HOLD_MS		4000	// how long the game stays open after a failed step
 #define VR_TEST_SHOT_HOLD_MS		1500	// how long a shot step waits for the outside script to take the picture
 
-enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_QUIT };
+enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_QUIT };
 enum VRTestStateKind { VRSTATE_SCREEN, VRSTATE_MSGBOX, VRSTATE_NOMSGBOX, VRSTATE_FLYING, VRSTATE_LANDED, VRSTATE_SAVEABLE, VRSTATE_COMPRESSING };
 enum VRTestMode { VRMODE_UNCHECKED, VRMODE_OFF, VRMODE_RUNNING, VRMODE_FAILED, VRMODE_DONE };
 
@@ -326,6 +330,20 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 		pStep->uiMilliseconds = VR_TEST_SHOT_HOLD_MS;
 		return( words.size() == 2 );
 	}
+	if ( Same( words[0], "civs" ) )
+	{
+		pStep->kind = VRSTEP_CIVS;
+		pStep->text = ( words.size() > 1 ) ? words[1] : "";
+		return( words.size() <= 2 );
+	}
+	if ( Same( words[0], "civhostile" ) || Same( words[0], "civfriendly" ) )
+	{
+		pStep->kind = Same( words[0], "civhostile" ) ? VRSTEP_CIVHOSTILE : VRSTEP_CIVFRIENDLY;
+		if ( words.size() != 2 )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );	// the group number
+		return( pStep->uiMilliseconds > 0 && pStep->uiMilliseconds < NUM_CIV_GROUPS );
+	}
 	if ( Same( words[0], "quit" ) )
 	{
 		pStep->kind = VRSTEP_QUIT;
@@ -435,6 +453,52 @@ static void WriteReport( const char* pLabel )
 		pLabel, ScreenName( guiCurrentScreen ).c_str(), GetWorldDay(), uiMinutes / 60, uiMinutes % 60,
 		LaptopSaveInfo.iCurrentBalance, (UINT32)NumberOfMercsOnPlayerTeam(), (INT32)gVRGameOptions.fDieHardMode,
 		(INT32)fAimBookmark, (INT32)fMercIntro, iEmails, (INT32)CanGameBeSaved(), giTimeCompressMode, (INT32)gfInMsgBox );
+}
+
+// One line per civilian group that has members in the sector: how many live, how many of them are
+// hostile, and the side they are on. Then the same count for the army and the player's squad.
+static void WriteCivReport( const char* pLabel )
+{
+	std::string line;
+	char part[96];
+
+	for ( UINT32 group = 0; group < NUM_CIV_GROUPS; ++group )
+	{
+		INT32 iAlive = 0, iHostile = 0, iSide = -1;
+		for ( SoldierID id = gTacticalStatus.Team[ CIV_TEAM ].bFirstID; id <= gTacticalStatus.Team[ CIV_TEAM ].bLastID; ++id )
+		{
+			const SOLDIERTYPE* pSoldier = id;
+			if ( !pSoldier->bActive || !pSoldier->bInSector || pSoldier->stats.bLife <= 0 || pSoldier->ubCivilianGroup != group )
+				continue;
+			++iAlive;
+			if ( !pSoldier->aiData.bNeutral )
+				++iHostile;
+			iSide = pSoldier->bSide;
+		}
+		if ( iAlive > 0 )
+		{
+			sprintf( part, " group%u(alive=%d hostile=%d side=%d flag=%d)", group, iAlive, iHostile, iSide, (INT32)gTacticalStatus.fCivGroupHostile[ group ] );
+			line += part;
+		}
+	}
+
+	static const UINT8 teams[] = { ENEMY_TEAM, OUR_TEAM, MILITIA_TEAM };
+	static const char* names[] = { "army", "squad", "militia" };
+	for ( UINT32 i = 0; i < 3; ++i )
+	{
+		INT32 iAlive = 0;
+		for ( SoldierID id = gTacticalStatus.Team[ teams[i] ].bFirstID; id <= gTacticalStatus.Team[ teams[i] ].bLastID; ++id )
+		{
+			const SOLDIERTYPE* pSoldier = id;
+			if ( pSoldier->bActive && pSoldier->bInSector && pSoldier->stats.bLife > 0 )
+				++iAlive;
+		}
+		sprintf( part, " %s=%d", names[i], iAlive );
+		line += part;
+	}
+
+	Log( "CIVS %s: sector %c%d combat=%d%s", pLabel, (char)( 'A' + gWorldSectorY - 1 ), (INT32)gWorldSectorX,
+		( gTacticalStatus.uiFlags & INCOMBAT ) ? 1 : 0, line.c_str() );
 }
 
 // Logs every change of screen, message box, helicopter run and time compression, so that the log
@@ -579,7 +643,7 @@ void VRTestTick( void )
 		gVRTest.uiLastKeyPress = 0;
 		if ( step.kind == VRSTEP_SHOT )
 			Log( "SHOT %s", step.text.c_str() );
-		else if ( step.kind != VRSTEP_REPORT )
+		else if ( step.kind != VRSTEP_REPORT && step.kind != VRSTEP_CIVS )
 			Log( "%s", step.text.c_str() );
 	}
 
@@ -625,6 +689,21 @@ void VRTestTick( void )
 
 		case VRSTEP_REPORT:
 			WriteReport( step.text.c_str() );
+			fDone = TRUE;
+			break;
+
+		case VRSTEP_CIVS:
+			WriteCivReport( step.text.c_str() );
+			fDone = TRUE;
+			break;
+
+		case VRSTEP_CIVHOSTILE:
+			CivilianGroupChangesSides( (UINT8)step.uiMilliseconds );
+			fDone = TRUE;
+			break;
+
+		case VRSTEP_CIVFRIENDLY:
+			VRMakeCivGroupFriendly( (UINT8)step.uiMilliseconds );
 			fDone = TRUE;
 			break;
 

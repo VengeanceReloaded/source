@@ -21,6 +21,9 @@
 //   report <label>                               write the facts about the game to the log
 //   shot <label>                                 write "SHOT <label>" to the log and wait a moment: the outside
 //                                                script that watches the log takes a picture of the window
+//   civs <label>                                 write the civilian groups in the sector to the log: members
+//                                                alive, how many are hostile, their side
+//   civhostile <group> / civfriendly <group>     turn a civilian group hostile or neutral, as a quest would
 //   quit                                         close the game
 //
 // <state> is one of

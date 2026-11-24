@@ -1,4 +1,5 @@
 #include <cstdio>
+#include "VRCivSides.h"	// VR: rival civilian groups on one team
 #include <string.h>
 #include <random>
 #include <array>
@@ -4401,6 +4402,8 @@ void MakeCivHostile(SOLDIERTYPE *pSoldier)
                 }
             }
         }
+        VRCivGroupMemberTurnedHostile( pSoldier );	// VR: a leader's group takes its operatives with it
+
         if (pSoldier->ubProfile == BILLY)
         {
             // change orders

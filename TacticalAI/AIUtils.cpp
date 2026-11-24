@@ -27,6 +27,7 @@
 	#include "SmokeEffects.h"		// sevenfm
 
 #include "GameInitOptionsScreen.h"
+#include "VRCivSides.h"	// VR: rival civilian groups on one team
 
 //////////////////////////////////////////////////////////////////////////////
 // SANDRO - In this file, all APBPConstants[AP_CROUCH] and APBPConstants[AP_PRONE] were changed to GetAPsCrouch() and GetAPsProne()
@@ -2188,6 +2189,12 @@ INT16 DistanceToClosestFriend( SOLDIERTYPE * pSoldier )
 		}
 
 		pTargetSoldier = ubLoop;
+
+		// VR: a member of a rival civilian group on the same team is no friend
+		if ( !VRAreTeamMates( pSoldier, pTargetSoldier ) )
+		{
+			continue;
+		}
 
 		if ( pSoldier->bActive && pSoldier->bInSector )
 		{
