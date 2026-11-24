@@ -9,7 +9,7 @@ void StrategicHandlePlayerTeamMercDeath( SOLDIERTYPE *pSoldier );
 void MercDailyUpdate();
 void MercsContractIsFinished( SoldierID ubID );
 void RPCWhineAboutNoPay( SoldierID ubID );
-void MercComplainAboutEquipment( UINT8 ubProfileID );
+void MercComplainAboutEquipment( ProfileID ubProfileID );
 BOOLEAN SoldierHasWorseEquipmentThanUsedTo( SOLDIERTYPE *pSoldier );
 void UpdateBuddyAndHatedCounters( void );
 void HourlyCamouflageUpdate( void );

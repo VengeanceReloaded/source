@@ -67,7 +67,7 @@ BOOLEAN LoadImpCharacter( STR fileName );
 void WriteOutCurrentImpCharacter( INT32 iProfileId );
 void WriteOutCurrentImpCharacter( INT32 iProfileId, STR fileName );
 
-void ResetIMPCharactersEyesAndMouthOffsets( UINT8 ubMercProfileID );
+void ResetIMPCharactersEyesAndMouthOffsets( ProfileID ubMercProfileID );
 
 BOOLEAN ImpExists ( STR fileName );
 

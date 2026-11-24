@@ -105,7 +105,7 @@ UINT32		guiDoneButton;
 UINT8			gubPageNum;
 UINT8			gunAlumniButtonDown=255;
 BOOLEAN		gfExitingAimArchives;
-UINT8			gubDrawOldMerc;
+ProfileID			gubDrawOldMerc;
 UINT8			gfDrawPopUpBox=FALSE;
 BOOLEAN		gfDestroyPopUpBox;
 BOOLEAN		gfFaceMouseRegionsActive;

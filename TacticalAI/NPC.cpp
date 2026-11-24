@@ -456,7 +456,7 @@ BOOLEAN ReloadQuoteFile( ProfileID ubNPC )
 	return( EnsureQuoteFileLoaded( ubNPC ) );
 }
 
-BOOLEAN ReloadQuoteFileIfLoaded( UINT8 ubNPC )
+BOOLEAN ReloadQuoteFileIfLoaded( ProfileID ubNPC )
 {
 	if (gpNPCQuoteInfoArray[ubNPC] != NULL)
 	{
@@ -470,9 +470,9 @@ BOOLEAN ReloadQuoteFileIfLoaded( UINT8 ubNPC )
 	}
 }
 
-BOOLEAN RefreshNPCScriptRecord( UINT8 ubNPC, UINT8 ubRecord )
+BOOLEAN RefreshNPCScriptRecord( ProfileID ubNPC, UINT8 ubRecord )
 {
-	UINT8 ubLoop;
+	ProfileID ubLoop;
 	NPCQuoteInfo *		pNewArray;
 	
 	if ( ubNPC == NO_PROFILE )
@@ -682,7 +682,7 @@ BOOLEAN ReloadCivQuoteFileIfLoaded( UINT8 ubIndex )
 
 void ShutdownNPCQuotes( void )
 {
-	UINT8 ubLoop;
+	ProfileID ubLoop;
 
 	for ( ubLoop = 0; ubLoop < NUM_PROFILES; ubLoop++ )
 	{
@@ -717,7 +717,7 @@ void ShutdownNPCQuotes( void )
 
 BOOLEAN ReloadAllQuoteFiles( void )
 {
-	for ( UINT8 ubProfile = 0; ubProfile < NUM_PROFILES; ubProfile++ )
+	for ( ProfileID ubProfile = 0; ubProfile < NUM_PROFILES; ubProfile++ )
 	{
 		if ( gMercProfiles[ubProfile].Type == PROFILETYPE_RPC ||
 			gMercProfiles[ubProfile].Type == PROFILETYPE_NPC )
@@ -1875,7 +1875,7 @@ void ResetOncePerConvoRecordsForAllNPCsInLoadedSector( void )
 		return;
 	}
 
-	for ( UINT8 IDnpc = 0; IDnpc < NUM_PROFILES; ++IDnpc )
+	for ( ProfileID IDnpc = 0; IDnpc < NUM_PROFILES; ++IDnpc )
 	{	
 		if ( gMercProfiles[IDnpc].Type == PROFILETYPE_RPC ||
 			gMercProfiles[IDnpc].Type == PROFILETYPE_NPC )
@@ -2663,7 +2663,7 @@ UINT8 NPCTryToInitiateConv( SOLDIERTYPE * pNPC )
 
 
 /*
-BOOLEAN NPCOkToGiveItem( UINT8 ubNPC, UINT8 ubMerc, UINT16 usItem )
+BOOLEAN NPCOkToGiveItem( ProfileID ubNPC, ProfileID ubMerc, UINT16 usItem )
 {
 	// This function seems to be unused...
 
@@ -3700,7 +3700,7 @@ void TriggerFriendWithHostileQuote( ProfileID ubNPC )
 	}
 }
 
-UINT8 ActionIDForMovementRecord( UINT8 ubNPC, UINT8 ubRecord )
+UINT8 ActionIDForMovementRecord( ProfileID ubNPC, UINT8 ubRecord )
 {
 	// Check if we have a quote to trigger...
 	NPCQuoteInfo *				pNPCQuoteInfoArray;
@@ -3988,7 +3988,7 @@ INT8 ConsiderCivilianQuotes( INT16 sSectorX, INT16 sSectorY, INT16 sSectorZ, BOO
 #ifdef JA2UB
 //UB
 
-BOOLEAN HasNpcSaidQuoteBefore( UINT8 ubNPC, UINT8 ubRecord )
+BOOLEAN HasNpcSaidQuoteBefore( ProfileID ubNPC, UINT8 ubRecord )
 {
 	if( CHECK_FLAG( gpNPCQuoteInfoArray[ ubNPC ][ ubRecord ].fFlags, QUOTE_FLAG_SAID ) )
 		return( TRUE );

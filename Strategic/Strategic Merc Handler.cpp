@@ -410,7 +410,7 @@ void MercDailyUpdate()
 		// a positive status means "hired", yet no soldier carries this profile:
 		if( pProfile->bMercStatus > 0 )
 		{
-			UINT8 ubPartner = GetMercSwapPartner( (UINT8)cnt );
+			ProfileID ubPartner = GetMercSwapPartner( (UINT8)cnt );
 
 			// either the soldier rides on the swap twin's profile -- the twin runs
 			// all bookkeeping for the pair (normal state mid-swap)
@@ -858,7 +858,7 @@ BOOLEAN SoldierHasWorseEquipmentThanUsedTo( SOLDIERTYPE *pSoldier )
 }
 
 
-void MercComplainAboutEquipment( UINT8 ubProfile )
+void MercComplainAboutEquipment( ProfileID ubProfile )
 {
 	SOLDIERTYPE *pSoldier;
 

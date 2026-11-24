@@ -373,7 +373,7 @@ enum AdditionalDialogEvents
 BOOLEAN AdditionalTacticalCharacterDialogue_CallsLua( SOLDIERTYPE *pSoldier, UINT16 usEventNr, UINT32 aData1 = 0, UINT32 aData2 = 0, UINT32 aData3 = 0 );
 
 // call event for all mercs in a sector
-void AdditionalTacticalCharacterDialogue_AllInCurrentSector( UINT8 ausIgnoreProfile,
+void AdditionalTacticalCharacterDialogue_AllInCurrentSector( ProfileID ausIgnoreProfile,
 	UINT16 usEventNr, UINT32 aData1 = 0, UINT32 aData2 = 0, UINT32 aData3 = 0, INT32 aAroundGridno = -1, INT32 aRadius = 0 );
 
 void AdditionalTacticalCharacterDialogue_AllInSector( INT16 aSectorX, INT16 aSectorY, INT8 aSectorZ, ProfileID ausIgnoreProfile, 
@@ -469,7 +469,7 @@ extern INT32 giNPCSpecialReferenceCount;
 
 extern	UINT8	gubMercValidPrecedentQuoteID[ NUMBER_VALID_MERC_PRECEDENT_QUOTES ];
 
-BOOLEAN ShouldMercSayPrecedentToRepeatOneSelf( UINT8 ubMercID, UINT32 uiQuoteID );
+BOOLEAN ShouldMercSayPrecedentToRepeatOneSelf( ProfileID ubMercID, UINT32 uiQuoteID );
 BOOLEAN GetMercPrecedentQuoteBitStatus( ProfileID ubMercID, UINT8 ubQuoteBit );
 BOOLEAN SetMercPrecedentQuoteBitStatus( ProfileID ubMercID, UINT8 ubBitToSet );
 BOOLEAN IsQuoteInPrecedentArray( UINT32 uiQuoteID );

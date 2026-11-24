@@ -12,7 +12,7 @@
 
 // Flugente: calculate A's opinion of B
 INT8	SoldierRelation( SOLDIERTYPE* pSoldierA, SOLDIERTYPE* pSoldierB );
-INT8	SoldierRelation( UINT8 usProfileA, UINT8 usProfileB );
+INT8	SoldierRelation( ProfileID usProfileA, ProfileID usProfileB );
 
 // Flugente: dynamic opinions
 enum
@@ -374,8 +374,8 @@ typedef struct OpinionEvent
 	{}
 
 	UINT8 ubEventId;				// the dynamic opinion event this is all about
-	UINT8 ubProfileComplainant;		// the merc who started this dialogue by complaining
-	UINT8 ubProfileCause;			// the merc who caused the event
+	ProfileID ubProfileComplainant;		// the merc who started this dialogue by complaining
+	ProfileID ubProfileCause;			// the merc who caused the event
 	UINT8 usSector;					// sector of incident
 } OpinionEvent;
 
@@ -396,12 +396,12 @@ typedef struct DynamicOpinionSpeechEvent_EventData
 	UINT8 usPriority;				// priority of event, used when determining which event will be handled next
 
 	// other mercs an interfere in the dialogue
-	UINT8 ubProfileINTERJECTOR;		// if an INTERJECTOR tries to solve the situation, it'll be this guy
+	ProfileID ubProfileINTERJECTOR;		// if an INTERJECTOR tries to solve the situation, it'll be this guy
 
 	// several other mercs can agree with either cause or complainant. Most of the time, these guys will have similar events at the time, which will simply be merged
 	// the goal is to have less dialogue events while making them somewhat deeper
-	UINT8 ubProfileSideCause[DOST_INTERJECTORS_MAX];
-	UINT8 ubProfileSideComplainant[DOST_INTERJECTORS_MAX];
+	ProfileID ubProfileSideCause[DOST_INTERJECTORS_MAX];
+	ProfileID ubProfileSideComplainant[DOST_INTERJECTORS_MAX];
 
 } DynamicOpinionSpeechEvent_EventData;
 
@@ -423,7 +423,7 @@ typedef struct DynamicOpinionSpeechEvent
 
 	UINT8 ubEventType;				// kind of speech event (from DynamicOpinionSpeechType)
 	UINT8 usQueueNumber;			// number of this dialogue bit in the event's queue
-	UINT8 usSpeaker;				// the merc who says this
+	ProfileID usSpeaker;				// the merc who says this
 	UINT8 usSide;					// side with ubProfileComplainant (DOST_POSITION_LEFT), ubProfileCause (DOST_POSITION_RIGHT) or stay neutral (DOST_POSITION_MIDDLE)
 
 	UINT8 usNumonside;				// this argument is the x'th on this side
@@ -455,7 +455,7 @@ BOOLEAN LoadDynamicDialogue(CHAR8** ppBuffer);
 void AddOpinionEvent( UINT16 usProfileA, UINT16 usProfileB, UINT8 usEvent, BOOLEAN fStartDialogue = TRUE );
 
 // get usProfileA's opinion of usProfileB on one of the last 4 days
-INT8 GetDynamicOpinionDay( UINT8 usProfileA, UINT8 usProfileB, UINT8 usDay );
+INT8 GetDynamicOpinionDay( ProfileID usProfileA, ProfileID usProfileB, UINT8 usDay );
 
 // get usProfileA's opinion of usProfileB concerning usEvent
 INT8 GetDynamicOpinion( ProfileID usProfileA, ProfileID usProfileB, UINT8 usEvent );
@@ -464,7 +464,7 @@ INT8 GetDynamicOpinion( ProfileID usProfileA, ProfileID usProfileB, UINT8 usEven
 void HandleDynamicOpinionsDailyRefresh( );
 
 // a day has passed, 'age' opinions 
-void RolloverDynamicOpinions( UINT8 usProfileA );
+void RolloverDynamicOpinions( ProfileID usProfileA );
 
 // check wether other people are friends with someone else we hate. All persons must be in Arulco
 void CheckForFriendsofHated( SOLDIERTYPE* pSoldier );
@@ -485,7 +485,7 @@ SoldierID GetBestMercLeaderInSector( INT16 sX, INT16 sY, INT8 sZ );
 // get id of a random merc in a sector, provided one exists
 UINT8 GetRandomMercInSectorNotInList( INT16 sX, INT16 sY, INT8 sZ, std::vector<UINT8> aTaboo, BOOLEAN fImpOnly );
 
-UINT8 GetFittingInterjectorProfile( UINT8 usEvent, UINT8 usProfileVictim, UINT8 usProfileCause );
+UINT8 GetFittingInterjectorProfile( UINT8 usEvent, ProfileID usProfileVictim, ProfileID usProfileCause );
 
 UINT8 HighestInventoryCoolness( SOLDIERTYPE* pSoldier );
 

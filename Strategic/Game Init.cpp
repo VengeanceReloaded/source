@@ -83,8 +83,8 @@ class OBJECTTYPE;
 class SOLDIERTYPE;
 
 // Temp function
-void QuickSetupOfMercProfileItems( UINT32 uiCount, UINT8 ubProfileIndex );
-BOOLEAN QuickGameMemberHireMerc( UINT8 ubCurrentSoldier );
+void QuickSetupOfMercProfileItems( UINT32 uiCount, ProfileID ubProfileIndex );
+BOOLEAN QuickGameMemberHireMerc( ProfileID ubCurrentSoldier );
 extern UINT32 guiExitScreen;
 extern UINT32 uiMeanWhileFlags;
 extern BOOLEAN gfGamePaused;
@@ -893,7 +893,7 @@ void QuickStartGame( )
 
 
 // TEMP FUNCTION!
-void QuickSetupOfMercProfileItems( UINT32 uiCount, UINT8 ubProfileIndex )
+void QuickSetupOfMercProfileItems( UINT32 uiCount, ProfileID ubProfileIndex )
 {
 	// Quickly give some guys we hire some items
 
@@ -1015,7 +1015,7 @@ void QuickSetupOfMercProfileItems( UINT32 uiCount, UINT8 ubProfileIndex )
 }
 
 
-BOOLEAN QuickGameMemberHireMerc( UINT8 ubCurrentSoldier )
+BOOLEAN QuickGameMemberHireMerc( ProfileID ubCurrentSoldier )
 {
 	MERC_HIRE_STRUCT HireMercStruct;
 	

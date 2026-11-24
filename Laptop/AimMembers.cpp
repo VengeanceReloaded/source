@@ -502,10 +502,10 @@ UINT32		guiVideoContractCharge;
 UINT32		guiVideoTitleBar;
 INT32			iAimMembersBoxId = -1;
 
-UINT8			gbCurrentSoldier = 0;
+ProfileID			gbCurrentSoldier = 0;
 UINT8			gbCurrentSoldierBio = 0;
 
-UINT8			gbCurrentIndex = 0;
+ProfileID			gbCurrentIndex = 0;
 
 UINT8			gubVideoConferencingMode;
 UINT8			gubVideoConferencingPreviousMode;
@@ -642,7 +642,7 @@ extern void GetHelpTextForItemInLaptop( STR16 pzStr, UINT16 usItemNumber );
 
 BOOLEAN	UpdateMercInfo(void);
 BOOLEAN LoadMercBioInfo(UINT8 ubIndex, STR16 pInfoString, STR16 pAddInfo);
-BOOLEAN DisplayMercsInventory(UINT8 ubMercID);
+BOOLEAN DisplayMercsInventory(ProfileID ubMercID);
 BOOLEAN DisplayMercsFace();
 void		DisplayMercStats();
 INT8		AimMemberHireMerc();
@@ -651,8 +651,8 @@ BOOLEAN DisplayMercsVideoFace();
 void		DisplaySelectLights(BOOLEAN fContractDown, BOOLEAN fBuyEquipDown);
 UINT32	DisplayMercChargeAmount();
 BOOLEAN InitCreateDeleteAimPopUpBox(UINT8 ubFlag, STR16 sString1, STR16 sString2, UINT16 usPosX, UINT16 usPosY, UINT8 ubData);
-BOOLEAN InitVideoFaceTalking(UINT8 ubMercID, UINT16 usQuoteNum);
-BOOLEAN InitVideoFace(UINT8 ubMercID);
+BOOLEAN InitVideoFaceTalking(ProfileID ubMercID, UINT16 usQuoteNum);
+BOOLEAN InitVideoFace(ProfileID ubMercID);
 BOOLEAN	DisplaySnowBackground();
 UINT8		WillMercAcceptCall();
 void		HandleVideoDistortion();
@@ -687,7 +687,7 @@ BOOLEAN DisplayMovingTitleBar(BOOLEAN fForward, BOOLEAN fInit );
 BOOLEAN DisplayBlackBackground(UINT8 ubMaxNumOfLoops);
 void		DisplayDots(UINT16 usNameX, UINT16 usNameY, UINT16 usStatX, STR16 pString);
 
-void		DelayMercSpeech( UINT8 ubMercID, UINT16 usQuoteNum, UINT16 usDelay, BOOLEAN fNewQuote, BOOLEAN fReset );
+void		DelayMercSpeech( ProfileID ubMercID, UINT16 usQuoteNum, UINT16 usDelay, BOOLEAN fNewQuote, BOOLEAN fReset );
 void		DisplayPopUpBoxExplainingMercArrivalLocationAndTimeCallBack( UINT8 bExitValue );
 void		DisplayAimMemberClickOnFaceHelpText();
 
@@ -1498,7 +1498,7 @@ BOOLEAN LoadMercBioInfo(UINT8 ubIndex, STR16 pInfoString, STR16 pAddInfo)
 }
 
 
-BOOLEAN DisplayMercsInventory(UINT8 ubMercID)
+BOOLEAN DisplayMercsInventory(ProfileID ubMercID)
 {
 	UINT8			i;
 	INT16			PosX, PosY, sCenX, sCenY;
@@ -2359,7 +2359,7 @@ INT8 AimMemberHireMerc()
 {
 	MERC_HIRE_STRUCT HireMercStruct;
 //	UINT8		ubCurrentSoldier = AimMercArray[gbCurrentIndex];
-	UINT8		ubCurrentSoldier =  gAimAvailability[AimMercArray[gbCurrentIndex]].ProfilId;
+	ProfileID		ubCurrentSoldier =  gAimAvailability[AimMercArray[gbCurrentIndex]].ProfilId;
 	INT8			bReturnCode;
 	SoldierID	sSoldierID = NOBODY;
 	INT8			bTypeOfContract=0;
@@ -2973,7 +2973,7 @@ void BtnHangUpButtonCallback(GUI_BUTTON *btn,INT32 reason)
 }
 
 // InitVideoFace() is called once to initialize things
-BOOLEAN	InitVideoFace(UINT8 ubMercID)
+BOOLEAN	InitVideoFace(ProfileID ubMercID)
 {
 	//Create the facial index
 	giMercFaceIndex = InitFace( ubMercID, NOBODY, 0 );
@@ -2993,7 +2993,7 @@ BOOLEAN	InitVideoFace(UINT8 ubMercID)
 
 
 // InitVideoFaceTalking() is called to start a merc speaking a particular message
-BOOLEAN	InitVideoFaceTalking(UINT8 ubMercID, UINT16 usQuoteNum)
+BOOLEAN	InitVideoFaceTalking(ProfileID ubMercID, UINT16 usQuoteNum)
 {
 
 	//Starts the merc talking
@@ -3163,7 +3163,7 @@ UINT8 WillMercAcceptCall()
 
 BOOLEAN CanMercBeHired()
 {
-	UINT8	bMercID;
+	ProfileID	bMercID;
 	BOOLEAN fRetVal = FALSE;
 	BOOLEAN	fBuddyOnTeam=FALSE;
 	
@@ -4596,7 +4596,7 @@ BOOLEAN DisplayAnimatedAnsweringMachineMsg( BOOLEAN fInit, UINT8 ubNumSubImages)
 }
 */
 
-void ResetMercAnnoyanceAtPlayer( UINT8 ubMercID )
+void ResetMercAnnoyanceAtPlayer( ProfileID ubMercID )
 {
 	//if merc is still annoyed, reset back to 0
 
@@ -4829,14 +4829,14 @@ void TempHiringOfMercs( UINT8 ubNumberOfMercs, BOOLEAN fReset )
 #endif
 
 
-void DelayMercSpeech( UINT8 ubMercID, UINT16 usQuoteNum, UINT16 usDelay, BOOLEAN fNewQuote, BOOLEAN fReset )
+void DelayMercSpeech( ProfileID ubMercID, UINT16 usQuoteNum, UINT16 usDelay, BOOLEAN fNewQuote, BOOLEAN fReset )
 {
 	static UINT32		uiLastTime=0;
 	UINT32					uiCurTime;
 	static UINT16		usCurQuoteNum;
 	static UINT16		usCurDelay;
 	static BOOLEAN	fQuoteWaiting = FALSE;		//a quote is waiting to be said
-	static UINT8		ubCurMercID;
+	static ProfileID		ubCurMercID;
 	static BOOLEAN	fHangUpAfter=FALSE;
 
 	uiCurTime = GetJA2Clock();
@@ -4892,7 +4892,7 @@ BOOLEAN QuickHireMerc()
 	INT8	bReturnCode;
 	MERC_HIRE_STRUCT HireMercStruct;
 //	UINT8		ubCurrentSoldier = AimMercArray[gbCurrentIndex];
-	UINT8	ubCurrentSoldier = 	gAimAvailability[AimMercArray[gbCurrentIndex]].ProfilId;
+	ProfileID	ubCurrentSoldier = 	gAimAvailability[AimMercArray[gbCurrentIndex]].ProfilId;
 
 	giContractAmount = 0;
 

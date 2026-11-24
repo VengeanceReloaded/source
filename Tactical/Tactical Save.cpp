@@ -129,7 +129,7 @@ BOOLEAN LoadAndAddWorldItemsFromTempFile( INT16 sMapX, INT16 sMapY, INT8 bMapZ )
 
 BOOLEAN InitTempNpcQuoteInfoForNPCFromTempFile();
 BOOLEAN SaveTempNpcQuoteInfoForNPCToTempFile( ProfileID ubNpcId );
-BOOLEAN LoadTempNpcQuoteInfoForNPCFromTempFile( UINT8 ubNpcId );
+BOOLEAN LoadTempNpcQuoteInfoForNPCFromTempFile( ProfileID ubNpcId );
 UINT32	GetLastTimePlayerWasInSector();
 UINT32 GetLastTimePlayerWasInSector(INT16 sMapX, INT16 sMapY, INT8 sMapZ);	// Flugente: get time for another sector
 void		SetLastTimePlayerWasInSector();
@@ -2260,7 +2260,7 @@ BOOLEAN SaveTempNpcQuoteInfoForNPCToTempFile( ProfileID ubNpcId )
 
 
 
-BOOLEAN LoadTempNpcQuoteInfoForNPCFromTempFile( UINT8 ubNpcId )
+BOOLEAN LoadTempNpcQuoteInfoForNPCFromTempFile( ProfileID ubNpcId )
 {
 	UINT32	uiNumBytesRead;
 	UINT8		ubCnt;

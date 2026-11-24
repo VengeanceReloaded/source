@@ -362,7 +362,7 @@ namespace Version101
 		};
 		struct
 		{
-			UINT8 ubOwnerProfile;
+			ProfileID ubOwnerProfile;
 			UINT8 ubOwnerCivGroup;
 			UINT8 ubOwnershipUnused[6];
 		};

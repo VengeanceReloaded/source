@@ -25,6 +25,6 @@ void HandleRaidEventPlanning();
 
 void MakeCivGroupHostileOnNextSectorEntrance( UINT8 ubCivGroup );
 
-void RemoveAssassin( UINT8 ubProfile );
+void RemoveAssassin( ProfileID ubProfile );
 
 #endif

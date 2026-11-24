@@ -124,7 +124,7 @@ struct TacticalStatusType
     UINT32                  usItemsSeenOnAttackGridNo;
     BOOLEAN                 fLockItemLocators;
     UINT8                   ubLastQuoteSaid;
-    UINT8                   ubLastQuoteProfileNUm;
+    ProfileID                   ubLastQuoteProfileNUm;
     BOOLEAN                 fCantGetThrough;
     INT32                   sCantGetThroughGridNo;
     INT32                   sCantGetThroughSoldierGridNo;

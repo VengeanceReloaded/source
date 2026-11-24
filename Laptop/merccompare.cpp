@@ -431,7 +431,7 @@ void RenderMercCompareAnalyze()
 ////////////////////////// MERC COMPARE ANALYZE ////////////////////////////////
 
 
-BOOLEAN DisplayMercData( UINT8 usProfileA, UINT8 usProfileB )
+BOOLEAN DisplayMercData( ProfileID usProfileA, ProfileID usProfileB )
 {
 	VOBJECT_DESC 	VObjectDesc;
 	HVOBJECT			hPixHandle;

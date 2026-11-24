@@ -1596,7 +1596,7 @@ void UpdateRefuelSiteAvailability( void )
 }
 
 
-void SetUpHelicopterForPlayer( INT16 sX, INT16 sY , UINT8 SkyDrive, UINT8 VehicleID )
+void SetUpHelicopterForPlayer( INT16 sX, INT16 sY , ProfileID SkyDrive, ProfileID VehicleID )
 {
 	if( fSkyRiderSetUp == FALSE )
 	{

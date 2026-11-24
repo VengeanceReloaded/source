@@ -745,12 +745,12 @@ void AddEmailWithSpecialDataXML(INT32 iMessageOffset, INT32 iDate, INT32 iCurren
 	return;
 }
 
-void AddPreReadEmailTypeXML( INT32 iMessageOffset, INT32 iMessageLength, UINT8 ubSender, INT32 iDate, UINT8 EmailType )
+void AddPreReadEmailTypeXML( INT32 iMessageOffset, INT32 iMessageLength, ProfileID ubSender, INT32 iDate, UINT8 EmailType )
 {
 	CHAR16 pSubject[320];
 	wcscpy( pSubject, L"None" );
 	
-	UINT8 subjectLine = 0;
+	ProfileID subjectLine = 0;
 	if ( EmailType == TYPE_EMAIL_AIM_AVAILABLE )
 	{
 		if (EmailMercAvailableText[subjectLine].szSubject !='\0')
@@ -774,7 +774,7 @@ void AddPreReadEmailTypeXML( INT32 iMessageOffset, INT32 iMessageLength, UINT8 u
 	}
 }
 
-void AddEmailTypeXML( INT32 iMessageOffset, INT32 iMessageLength, UINT8 ubSender, INT32 iDate, INT32 iCurrentIMPPosition, UINT8 EmailType )
+void AddEmailTypeXML( INT32 iMessageOffset, INT32 iMessageLength, ProfileID ubSender, INT32 iDate, INT32 iCurrentIMPPosition, UINT8 EmailType )
 {
 	CHAR16 pSubject[320];
 	wcscpy( pSubject, L"None" );
@@ -964,7 +964,7 @@ void AddPreReadEmail(INT32 iMessageOffset, INT32 iMessageLength, UINT8 ubSender,
     return;
 }
 
-void AddEmailMessage(INT32 iMessageOffset, INT32 iMessageLength,STR16 pSubject, INT32 iDate, UINT8 ubSender, BOOLEAN fAlreadyRead, INT32 iFirstData, UINT32 uiSecondData, INT32 iThirdData, INT32 iFourthData, UINT32 uiFifthData, UINT32 uiSixData, INT32 iCurrentIMPPosition, INT16 iCurrentShipmentDestinationID, UINT8 EmailType, UINT32 EmailAIM )
+void AddEmailMessage(INT32 iMessageOffset, INT32 iMessageLength,STR16 pSubject, INT32 iDate, ProfileID ubSender, BOOLEAN fAlreadyRead, INT32 iFirstData, UINT32 uiSecondData, INT32 iThirdData, INT32 iFourthData, UINT32 uiFifthData, UINT32 uiSixData, INT32 iCurrentIMPPosition, INT16 iCurrentShipmentDestinationID, UINT8 EmailType, UINT32 EmailAIM )
 {
 	// will add a message to the list of messages
 	EmailPtr pEmail=pEmailList;
@@ -1661,7 +1661,7 @@ static void DrawSubject(INT32 iCounter, STR16 pSubject, BOOLEAN fRead)
 	SetFontDestBuffer(FRAME_BUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, FALSE	);
 }
 
-static void DrawSender(INT32 iCounter, UINT8 ubSender, BOOLEAN fRead, UINT8 EmailType)
+static void DrawSender(INT32 iCounter, ProfileID ubSender, BOOLEAN fRead, UINT8 EmailType)
 {
 	// draw name of sender in mail viewer
 	SetFontShadow(NO_SHADOW);

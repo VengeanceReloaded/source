@@ -23,9 +23,9 @@ void UpdateTownOpinionOfThisMercForSoldier( SOLDIERTYPE *pSoldier, UINT8 ubTownI
 // global handling of spread
 void HandleSpreadOfAllTownsOpinion( void );
 // handles the spread of town opinion for one merc
-void HandleSpreadOfTownOpinionForMerc( UINT8 ubProfileId );
+void HandleSpreadOfTownOpinionForMerc( ProfileID ubProfileId );
 // handles the opinion spread between these two towns about this merc at the distance between them
-void HandleOpinionOfTownsAboutSoldier( INT8 bTownA, INT8 bTownB, INT32 iDistanceBetweenThem, UINT8 ubProfile );
+void HandleOpinionOfTownsAboutSoldier( INT8 bTownA, INT8 bTownB, INT32 iDistanceBetweenThem, ProfileID ubProfile );
 
 /*
 // handle only for mercs on players team

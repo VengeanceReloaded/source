@@ -189,7 +189,7 @@ INT32 GetEffectiveApproachValue( ProfileID usProfile, UINT8 usApproach, CHAR16* 
 extern UINT8 CalcDesireToTalk( ProfileID ubNPC, ProfileID ubMerc, INT8 bApproach );
 extern void Converse( ProfileID ubNPC, ProfileID ubMerc, INT8 bApproach, UINT32 uiApproachData );
 
-extern BOOLEAN NPCOkToGiveItem( UINT8 ubNPC, UINT8 ubMerc, UINT16 usItem );
+extern BOOLEAN NPCOkToGiveItem( ProfileID ubNPC, ProfileID ubMerc, UINT16 usItem );
 extern void NPCReachedDestination( SOLDIERTYPE * pNPC, BOOLEAN fAlreadyThere );
 extern void PCsNearNPC( ProfileID ubNPC );
 extern BOOLEAN PCDoesFirstAidOnNPC( ProfileID ubNPC );
@@ -212,7 +212,7 @@ extern void TriggerFriendWithHostileQuote( ProfileID ubNPC );
 
 extern void ReplaceLocationInNPCDataFromProfileID( ProfileID ubNPC, INT32 sOldGridNo, INT32 sNewGridNo );
 
-extern UINT8 ActionIDForMovementRecord( UINT8 ubNPC, UINT8 ubRecord );
+extern UINT8 ActionIDForMovementRecord( ProfileID ubNPC, UINT8 ubRecord );
 
 // total amount given to doctors
 extern UINT32 uiTotalAmountGivenToDoctors;
@@ -256,7 +256,7 @@ void ResetOncePerConvoRecordsForAllNPCsInLoadedSector( void );
 
 #ifdef JA2UB
 //UB
-extern BOOLEAN HasNpcSaidQuoteBefore( UINT8 ubNPC, UINT8 ubRecord );
+extern BOOLEAN HasNpcSaidQuoteBefore( ProfileID ubNPC, UINT8 ubRecord );
 #endif
 
 #endif

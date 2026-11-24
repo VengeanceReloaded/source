@@ -11,7 +11,8 @@ import io, os, re, sys, collections
 sys.stdout.reconfigure(encoding="utf-8")
 
 root = os.path.abspath(sys.argv[1])
-log = open(sys.argv[2], encoding="utf-8", errors="replace").read()
+sources_mode = "--sources" in sys.argv
+log = "" if sources_mode else open(sys.argv[2], encoding="utf-8", errors="replace").read()
 dry = "--dry-run" in sys.argv
 SKIP_DIRS = {"build", "ext", "gamedir", "gamedir-languages", ".git", "export", "vfstree", "tests", "wine", "crash-telemetry", "cmake"}
 KEYWORDS = {"if", "while", "for", "switch", "return", "sizeof", "catch", "defined"}
@@ -143,6 +144,20 @@ def retype_return(name, why):
 
 DECL_SINGLE = r"(?m)^([ \t]*(?:static\s+|extern\s+|const\s+)*)UINT8(\s+{name}\s*(?:\[[^\]\n]*\]\s*)*(?:=[^;,\n]*)?;)"
 
+def single_declaration(text, off):
+    """True if the declaration that continues at off declares one variable only (commas inside brackets do not count)."""
+    end = text.find(";", off)
+    if end < 0 or end - off > 400:
+        return False
+    rest = text[off:end]
+    if "\n" in rest:
+        return False
+    prev = None
+    while prev != rest:
+        prev = rest
+        rest = re.sub(r"\([^()]*\)|\[[^\[\]]*\]|\{[^{}]*\}", "", rest)
+    return "," not in rest and ")" not in rest
+
 def retype_variable(key, off, name, why):
     """Retype the declaration of a local, parameter or global called name that is visible at off."""
     text = files[key][1]
@@ -150,7 +165,9 @@ def retype_variable(key, off, name, why):
     best = None
     for m in re.finditer(r"\bUINT8\s+" + re.escape(name) + r"\b", text[:off]):
         best = m
-    if best and off - best.start() < 40000:
+    # only a declaration inside the same function counts: function bodies close with "}" in the first column
+    scope_start = text.rfind(chr(10) + "}", 0, off)
+    if best and best.start() > scope_start:
         after = text[best.end():best.end() + 80].lstrip()
         ls = text.rfind("\n", 0, best.start()) + 1
         before = text[ls:best.start()]
@@ -160,7 +177,7 @@ def retype_variable(key, off, name, why):
                 n = retype_param(call[0], call[1], why)
                 if n:
                     return n
-        if before.strip() in ("", "static", "const", "static const") and re.match(r"(?:\[[^\]\n]*\]\s*)*(?:=[^;,\n]*)?;", after):
+        if before.strip() in ("", "static", "const", "static const") and single_declaration(text, best.end()):
             replace_at(key, best.start(), "UINT8", "ProfileID", f"variable {name}: {why}")
             if before == "":
                 # declared at file level: other files may declare it extern
@@ -174,11 +191,32 @@ def retype_variable(key, off, name, why):
                         pos = xm.end()
                         replace_at(k, xm.start() + len(xm.group(1)), "UINT8", "ProfileID", f"extern {name}: {why}")
             return 1
+        # declared in the head of a for loop
+        if re.search(r"\bfor\s*\(\s*$", before) and single_declaration(text, best.end()):
+            replace_at(key, best.start(), "UINT8", "ProfileID", f"loop variable {name}: {why}")
+            return 1
+        # several variables declared together: move this one into a declaration of its own, on the same line
+        le = text.find(chr(10), best.start())
+        stmt = re.match(r"([ \t]*(?:static\s+)?)UINT8(\s+)([^;()]*);", text[ls:le])
+        if stmt and ls + stmt.start(0) <= best.start():
+            decls = [d.strip() for d in stmt.group(3).split(",")]
+            mine = [d for d in decls if re.match(re.escape(name) + r"(?![A-Za-z0-9_])", d)]
+            rest = [d for d in decls if d not in mine]
+            if len(mine) == 1 and rest and all(re.match(r"[A-Za-z_]\w*\s*(?:\[[^\]]*\]\s*)*(?:=\s*[^,]*)?$", d) for d in decls):
+                new_stmt = f"{stmt.group(1)}UINT8{stmt.group(2)}{', '.join(rest)}; ProfileID {mine[0]};"
+                old_stmt = text[ls:ls + stmt.end(0)]
+                replace_at(key, ls, old_stmt, new_stmt, f"variable {name} (split from a shared declaration): {why}")
+                return 1
         manual.append((files[key][0], line_of(text, best.start()), f"declaration of {name} shares a line or is unusual: {why}"))
         return -1
-    # a global: retype its definition and every extern declaration
+    # declared in this function with another type: nothing to retype here
+    other = re.search(r"\b(?!return\b|else\b|case\b|goto\b|delete\b|new\b)[A-Za-z_]\w*[ \t\*&]+" + re.escape(name) + r"\s*(?:[;,=\[\)])",
+                      text[max(scope_start, 0):off])
+    if other:
+        return -2
+    # a global: retype definitions at file level (first column) and every extern declaration
     n = 0
-    pat = re.compile(DECL_SINGLE.format(name=re.escape(name)))
+    pat = re.compile(r"(?m)^((?:static\s+|extern\s+|const\s+)*)UINT8(\s+" + re.escape(name) + r"\s*(?:\[[^\]\n]*\]\s*)*(?:=[^;,\n]*)?;)")
     for k in list(files):
         pos = 0
         while True:
@@ -186,6 +224,8 @@ def retype_variable(key, off, name, why):
             if not m:
                 break
             pos = m.end()
+            if "static" in m.group(1) and k != key:
+                continue                     # another file's private variable of the same name
             replace_at(k, m.start() + len(m.group(1)), "UINT8", "ProfileID", f"global {name}: {why}")
             n += 1
     return n
@@ -279,6 +319,114 @@ for (key, line, col), kind, to in todo:
             manual.append((p, line, f"return type of {fm.group(2)} not retyped: {stext.strip()[:90]}"))
     else:
         manual.append((p, line, f"kind {kind}: {stext.strip()[:110]}"))
+
+if sources_mode:
+    # Profile numbers the analysis build cannot trace: values that never come from a ProfileID variable.
+    # 1. whatever indexes a table that has one entry per profile
+    tables = {"gMercProfiles"}
+    for k in files:
+        # declarations only: a type, then name[NUM_PROFILES] (not somebody indexing with NUM_PROFILES)
+        for m in re.finditer(r"(?m)^[ \t]*(?:extern\s+|static\s+)*[A-Za-z_][\w:]*(?:\s*<[^<>\n]*>)?[ \t\*]+([A-Za-z_]\w*)\s*\[\s*NUM_PROFILES\s*\]", files[k][1]):
+            if m.group(0).split()[0] not in ("return", "if", "else", "case"):
+                tables.add(m.group(1))
+    # not profile tables: the soldier list, a local scratch name, and two tables indexed by vehicle type
+    for not_a_table in ("Menptr", "tmp", "gNewVehicle", "giCarPortraits"):
+        tables.discard(not_a_table)
+    print("tables with one entry per profile:", ", ".join(sorted(tables)), file=sys.stderr)
+    # 2. whatever is passed to a parameter that is already a ProfileID
+    profile_params = collections.defaultdict(set)
+    for k in files:
+        t = files[k][1]
+        for m in re.finditer(r"(?<![A-Za-z0-9_])ProfileID\s+([A-Za-z_]\w*)\s*(?:=[^,)]*)?[,)]", t):
+            if re.search(r"(?i)secondcode", m.group(1)):
+                continue                     # a general-purpose value that is only sometimes a profile number
+            call = enclosing_call(t, m.start())
+            if call and call[0] not in KEYWORDS:
+                profile_params[call[0]].add(call[1])
+    SIMPLE = re.compile(r"^[A-Za-z_]\w*$")
+    MEMBER = re.compile(r"^[\w\s\.\[\]\->]*(?:->|\.)\s*([A-Za-z_]\w*)$")
+    done_vars, done_fields = set(), set()
+
+    def consider(key, off, expr, why):
+        expr = expr.strip()
+        # look through a plain cast: (UINT8)x
+        cm = re.match(r"^\(\s*(?:UINT8|INT8|UINT16|INT16|UINT32|INT32)\s*\)\s*(.+)$", expr)
+        if cm:
+            expr = cm.group(1).strip()
+        if SIMPLE.match(expr):
+            if expr.isupper() or expr in ("NO_PROFILE", "TRUE", "FALSE", "NULL", "this") or expr[0].isdigit():
+                return
+            if (key, expr, text_scope(key, off)) in done_vars:
+                return
+            done_vars.add((key, expr, text_scope(key, off)))
+            n = retype_variable(key, off, expr, why)
+            if n == 0 and expr.startswith(("ub", "b", "us")) and False:
+                pass
+        else:
+            mm = MEMBER.match(expr)
+            if mm and mm.group(1) not in done_fields:
+                done_fields.add(mm.group(1))
+                if not re.search(r"(?i)prof|merc|npc|speaker|owner|buddy|interjector|complainant|shopkeeper|character", mm.group(1)):
+                    manual.append((files[key][0], line_of(files[key][1], off), f"field {mm.group(1)} is used as a profile number, review by hand: {why}"))
+                    return
+                n = retype_field(mm.group(1), why)
+                if n < 0:
+                    manual.append((files[key][0], line_of(files[key][1], off), f"field {mm.group(1)} has {-n} plain UINT8 declarations: {why}"))
+
+    def text_scope(key, off):
+        return files[key][1].rfind("\n}", 0, off)
+
+    table_pat = re.compile(r"\b(" + "|".join(sorted(map(re.escape, tables), key=len, reverse=True)) + r")\s*\[")
+    call_pat = re.compile(r"\b(" + "|".join(sorted(map(re.escape, profile_params), key=len, reverse=True)) + r")\s*\(")
+    for k in list(files):
+        # index expressions: one pass per file, positions re-read after every edit
+        pos = 0
+        while True:
+            t = files[k][1]
+            m = table_pat.search(t, pos)
+            if not m:
+                break
+            pos = m.end()
+            depth, j = 1, m.end()
+            while j < len(t) and depth:
+                depth += (t[j] == "[") - (t[j] == "]")
+                j += 1
+            expr = t[m.end():j - 1]
+            if "\n" in expr or len(expr) > 80:
+                continue
+            consider(k, m.start(), expr, f"index of {m.group(1)} at {os.path.relpath(files[k][0], root)}:{line_of(t, m.start())}")
+        # arguments
+        pos = 0
+        while True:
+            t = files[k][1]
+            m = call_pat.search(t, pos)
+            if not m:
+                break
+            pos = m.end()
+            fname = m.group(1)
+            ls = t.rfind("\n", 0, m.start()) + 1
+            prefix = t[ls:m.start()]
+            cut = max(prefix.rfind(";"), prefix.rfind("{"), prefix.rfind("}"))
+            prefix = prefix[cut + 1:].strip()
+            if prefix and TYPEISH.match(prefix) and prefix.split()[0] not in KEYWORDS | {"else", "case", "return"}:
+                continue                      # a declaration, not a call
+            close = match_paren(t, m.end() - 1)
+            if close < 0:
+                continue
+            args = split_params(t, m.end() - 1, close)
+            for i in sorted(profile_params[fname]):
+                if i < len(args):
+                    a0, a1 = args[i]
+                    consider(k, m.start(), t[a0:a1], f"argument {i + 1} of {fname} at {os.path.relpath(files[k][0], root)}:{line_of(t, m.start())}")
+        # loops over all profiles
+        pos = 0
+        while True:
+            t = files[k][1]
+            m = re.compile(r"for\s*\(\s*UINT8(\s+([A-Za-z_]\w*)\s*=[^;]*;[^;]*\b\2\s*<=?\s*NUM_PROFILES)").search(t, pos)
+            if not m:
+                break
+            pos = m.end()
+            replace_at(k, m.start() + m.group(0).index("UINT8"), "UINT8", "ProfileID", f"loop counter {m.group(2)} over all profiles")
 
 if not dry:
     for key, (p, text, changed) in files.items():

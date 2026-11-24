@@ -150,7 +150,7 @@ BOOLEAN fLoadingCharacterForPreviousImpProfile = FALSE;
 
 void CreateConfirmButtons( void );
 void DestroyConfirmButtons( void );
-void GiveItemsToPC( UINT8 ubProfileId );
+void GiveItemsToPC( ProfileID ubProfileId );
 void MakeProfileInvItemThisSlot(MERCPROFILESTRUCT *pProfile, UINT32 uiPos, UINT16 usItem, UINT8 ubStatus, UINT8 ubHowMany);
 INT32 FirstFreeBigEnoughPocket(MERCPROFILESTRUCT *pProfile, UINT16 usItem, UINT8 ubHowMany);
 
@@ -591,7 +591,7 @@ INT32 GetEquippedGearCost( MERCPROFILESTRUCT *pProfile )
 	return cost;
 }
 
-void GiveItemsToPC( UINT8 ubProfileId )
+void GiveItemsToPC( ProfileID ubProfileId )
 {
 	MERCPROFILESTRUCT *pProfile;
 
@@ -1608,7 +1608,7 @@ BOOLEAN LoadImpCharacter( STR nickName )
 
 
 
-void ResetIMPCharactersEyesAndMouthOffsets( UINT8 ubMercProfileID )
+void ResetIMPCharactersEyesAndMouthOffsets( ProfileID ubMercProfileID )
 {
 	// ATE: Check boundary conditions!
 /*	

@@ -109,7 +109,7 @@ enum
 };
 
 
-BOOLEAN CanMercBeAvailableDuringInit( UINT8 ubMercToCheck );// anv: for all mercs available
+BOOLEAN CanMercBeAvailableDuringInit( ProfileID ubMercToCheck );// anv: for all mercs available
 void GameInitMercs();
 BOOLEAN EnterMercs();
 void ExitMercs();
@@ -121,10 +121,10 @@ BOOLEAN InitMercBackGround();
 BOOLEAN DrawMecBackGround();
 BOOLEAN RemoveMercBackGround();
 void DailyUpdateOfMercSite( UINT16 usDate);
-UINT8 GetMercIDFromMERCArray(UINT8 ubMercID);
+UINT8 GetMercIDFromMERCArray(ProfileID ubMercID);
 
-UINT8 GetAvailableMercIndex(UINT8 gubCurMercIndex);
-UINT8 GetAvailableMercIDFromMERCArray(UINT8 ubMercID);
+ProfileID GetAvailableMercIndex(ProfileID gubCurMercIndex);
+UINT8 GetAvailableMercIDFromMERCArray(ProfileID ubMercID);
 
 void DisplayTextForSpeckVideoPopUp(STR16 pString);
 
@@ -144,7 +144,7 @@ extern	UINT16			gusMercVideoSpeckSpeech;
 extern	UINT8			gubArrivedFromMercSubSite;
 
 extern	UINT8			gubMercArray[ NUM_PROFILES ]; //MAX_NUMBER_OF_MERCS
-extern	UINT8			gubCurMercIndex;
+extern	ProfileID			gubCurMercIndex;
 //extern	UINT8			gubLastMercIndex;
 
 //extern	UINT32		guiNumberOfMercPaymentsInDays;

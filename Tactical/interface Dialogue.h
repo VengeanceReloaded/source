@@ -85,9 +85,9 @@ void HandleWaitTimerForNPCTrigger( );
 
 
 void HandleNPCClosePanel( );
-void HandleNPCItemGiven( UINT8 ubNPC, OBJECTTYPE *pObject, INT8 bInvPos );
+void HandleNPCItemGiven( ProfileID ubNPC, OBJECTTYPE *pObject, INT8 bInvPos );
 void HandleNPCTriggerNPC( ProfileID ubTargetNPC, UINT8 ubTargetRecord, BOOLEAN fShowDialogueMenu, UINT8 ubTargetApproach );
-void HandleNPCGotoGridNo( UINT8 ubTargetNPC, INT32 usGridNo, UINT8 ubRecordNum );
+void HandleNPCGotoGridNo( ProfileID ubTargetNPC, INT32 usGridNo, UINT8 ubRecordNum );
 void HandleNPCDoAction( ProfileID ubTargetNPC, UINT16 usActionCode, UINT8 ubQuoteNum );
 
 BOOLEAN ProfileCurrentlyTalkingInDialoguePanel( ProfileID ubProfile );

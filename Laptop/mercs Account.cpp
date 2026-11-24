@@ -180,8 +180,8 @@ void BtnAccountNextPageButtonCallback(GUI_BUTTON *btn,INT32 reason)
 
 INT32 GetNumberOfHiredMercs()
 {
-	UINT8 usMercID;
-	UINT8 i = 0;
+	ProfileID usMercID;
+	ProfileID i = 0;
 	UINT8 count = 0;
 	UINT32	uiContractCharge;
 
@@ -493,7 +493,7 @@ void DisplayHiredMercs()
 	UINT16	usPosY;
 	UINT32	uiContractCharge;
 	CHAR16	sTemp[40];
-	UINT8	i, usMercID;
+	ProfileID	usMercID; ProfileID i;
 	UINT8	ubFontColor;
 	UINT8 usMercIDStart;
 	INT16 usCurrentRow	= -1;
@@ -789,7 +789,7 @@ void MercAuthorizePaymentMessageBoxCallBack( UINT8 bExitValue )
 
 UINT32	CalculateHowMuchPlayerOwesSpeck()
 {
-	UINT8				i=0;
+	ProfileID				i=0;
 	UINT32			uiContractCharge=0;
 	UINT16			usMercID;
 

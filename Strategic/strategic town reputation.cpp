@@ -142,7 +142,7 @@ void HandleSpreadOfAllTownsOpinion( void )
 	}
 }
 
-void HandleSpreadOfTownOpinionForMerc( UINT8 ubProfileId )
+void HandleSpreadOfTownOpinionForMerc( ProfileID ubProfileId )
 {
 	// handle opinion spread for this grunt
 	INT32 iDistanceBetweenTowns;
@@ -170,7 +170,7 @@ void HandleSpreadOfTownOpinionForMerc( UINT8 ubProfileId )
 }
 
 
-void HandleOpinionOfTownsAboutSoldier( INT8 bTownA, INT8 bTownB, INT32 iDistanceBetweenThem, UINT8 ubProfile )
+void HandleOpinionOfTownsAboutSoldier( INT8 bTownA, INT8 bTownB, INT32 iDistanceBetweenThem, ProfileID ubProfile )
 {
 	// ARM: System has been scrapped
 }

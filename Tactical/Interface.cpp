@@ -6595,7 +6595,7 @@ void NCTHShowMounted( SOLDIERTYPE* pSoldier, UINT16* ptrBuf, UINT32 uiPitch, INT
 }
 
 // Flugente: check a profile for a background flag without using SOLDIERTYPE
-BOOLEAN	HasBackgroundFlag( UINT8 usProfile, UINT64 aFlag )
+BOOLEAN	HasBackgroundFlag( ProfileID usProfile, UINT64 aFlag )
 {
 	if ( UsingBackGroundSystem() && usProfile != NO_PROFILE )
 	{
@@ -6606,7 +6606,7 @@ BOOLEAN	HasBackgroundFlag( UINT8 usProfile, UINT64 aFlag )
 	return FALSE;
 }
 
-INT16 GetBackgroundValue( UINT8 usProfile, UINT16 aNr )
+INT16 GetBackgroundValue( ProfileID usProfile, UINT16 aNr )
 {
 	if ( UsingBackGroundSystem() && usProfile != NO_PROFILE )
 	{

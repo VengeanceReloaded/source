@@ -167,7 +167,7 @@ BOOLEAN CheckNPCBleeding( ProfileID ubProfileID )
 
 }
 
-BOOLEAN CheckNPCWithin( ProfileID ubFirstNPC, UINT8 ubSecondNPC, UINT8 ubMaxDistance )
+BOOLEAN CheckNPCWithin( ProfileID ubFirstNPC, ProfileID ubSecondNPC, UINT8 ubMaxDistance )
 {
 	SOLDIERTYPE * pFirstNPC, * pSecondNPC;
 
@@ -201,7 +201,7 @@ BOOLEAN CheckGuyVisible( UINT16 ubNPC, UINT16 ubGuy )
 	}
 }
 
-BOOLEAN CheckNPCAt( UINT8 ubNPC, INT32 sGridNo )
+BOOLEAN CheckNPCAt( ProfileID ubNPC, INT32 sGridNo )
 {
 	SOLDIERTYPE * pNPC;
 
@@ -240,7 +240,7 @@ BOOLEAN CheckNPCIsEnemy( ProfileID ubProfileID )
 	}
 }
 
-BOOLEAN CheckIfMercIsNearNPC( SOLDIERTYPE *pMerc, UINT8 ubProfileId )
+BOOLEAN CheckIfMercIsNearNPC( SOLDIERTYPE *pMerc, ProfileID ubProfileId )
 {
 	SOLDIERTYPE *		pNPC;
 	INT32 sGridNo;
@@ -329,7 +329,7 @@ UINT16 NumMercsNear( ProfileID ubProfileID, UINT8 ubMaxDist )
 	return( bNumber );
 }
 
-BOOLEAN CheckNPCIsEPC( UINT8 ubProfileID )
+BOOLEAN CheckNPCIsEPC( ProfileID ubProfileID )
 {
 	SOLDIERTYPE *		pNPC;
 
@@ -346,7 +346,7 @@ BOOLEAN CheckNPCIsEPC( UINT8 ubProfileID )
 	return( (pNPC->ubWhatKindOfMercAmI == MERC_TYPE__EPC ) );
 }
 
-BOOLEAN CheckNPCIsRPC( UINT8 ubProfileID )
+BOOLEAN CheckNPCIsRPC( ProfileID ubProfileID )
 {
 	SOLDIERTYPE *		pNPC;
 
@@ -363,7 +363,7 @@ BOOLEAN CheckNPCIsRPC( UINT8 ubProfileID )
 	return( (pNPC->ubWhatKindOfMercAmI == MERC_TYPE__NPC ) );
 }
 //DBrot: More Rooms
-BOOLEAN NPCInRoom( UINT8 ubProfileID, UINT16 usRoomID )
+BOOLEAN NPCInRoom( ProfileID ubProfileID, UINT16 usRoomID )
 {
 	SOLDIERTYPE *		pNPC;
 
@@ -375,7 +375,7 @@ BOOLEAN NPCInRoom( UINT8 ubProfileID, UINT16 usRoomID )
 	return( TRUE );
 }
 //DBrot: More Rooms
-BOOLEAN NPCInRoomRange( UINT8 ubProfileID, UINT16 usRoomID1, UINT16 usRoomID2 )
+BOOLEAN NPCInRoomRange( ProfileID ubProfileID, UINT16 usRoomID1, UINT16 usRoomID2 )
 {
 	SOLDIERTYPE *		pNPC;
 
@@ -554,7 +554,7 @@ BOOLEAN CheckPlayerHasHead( void )
 
 }
 
-BOOLEAN CheckNPCSector( UINT8 ubProfileID, INT16 sSectorX, INT16 sSectorY, INT8 bSectorZ )
+BOOLEAN CheckNPCSector( ProfileID ubProfileID, INT16 sSectorX, INT16 sSectorY, INT8 bSectorZ )
 {
 	SOLDIERTYPE * pSoldier;
 
@@ -615,7 +615,7 @@ BOOLEAN CheckNPCCowering( ProfileID ubProfileID )
 
 UINT8 CountBartenders( void )
 {
-	UINT8		ubLoop;
+	ProfileID		ubLoop;
 	UINT8		ubBartenders = 0;
 
 	for( ubLoop = HERVE; ubLoop <= CARLO; ubLoop++ )

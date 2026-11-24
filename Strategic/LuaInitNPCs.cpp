@@ -2116,8 +2116,8 @@ static int l_WhoIs(lua_State* L)
 	if (lua_gettop(L) >= 2)
 	{
 		UINT8 whois = lua_tointeger(L, 1);
-		UINT8 Val = lua_tointeger(L, 2);
-		UINT8 Prof = 0;
+		ProfileID Val = lua_tointeger(L, 2);
+		ProfileID Prof = 0;
 
 		if (gMercProfiles[Val].Type == whois)
 			Prof = Val;
@@ -2326,7 +2326,7 @@ static int l_WhoIsThere2(lua_State* L)
 static int l_SetMercProfiles(lua_State* L)
 {
 	MERCPROFILESTRUCT* pProfile;
-	UINT8 idNPC;
+	ProfileID idNPC;
 	UINT16 x = -1;
 	UINT16 y = -1;
 	UINT8 z = -1;
@@ -3473,7 +3473,7 @@ static int l_RepairmanIsFixingItemsButNoneAreDoneYet(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 ubProfileID = lua_tointeger(L, 1);
+		ProfileID ubProfileID = lua_tointeger(L, 1);
 		bool Bool = RepairmanIsFixingItemsButNoneAreDoneYet(ubProfileID);
 		lua_pushboolean(L, Bool);
 	}
@@ -3493,7 +3493,7 @@ static int l_SetgMercProfilesbTown(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 ubProfileID = lua_tointeger(L, 1);
+		ProfileID ubProfileID = lua_tointeger(L, 1);
 		UINT32 Town = lua_tointeger(L, 2);
 
 		gMercProfiles[ubProfileID].bTown = Town;
@@ -3506,7 +3506,7 @@ static int l_InitProfile(lua_State* L)
 {
 	if (lua_gettop(L) >= 5)
 	{
-		UINT8 ubProfileID = lua_tointeger(L, 1);
+		ProfileID ubProfileID = lua_tointeger(L, 1);
 		UINT16 x = lua_tointeger(L, 2);
 		UINT16 y = lua_tointeger(L, 3);
 		UINT8 z = lua_tointeger(L, 4);
@@ -3528,7 +3528,7 @@ static int l_GetgMercProfilesbTown(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 ubProfileID = lua_tointeger(L, 1);
+		ProfileID ubProfileID = lua_tointeger(L, 1);
 		UINT32 val = gMercProfiles[ubProfileID].bTown;
 		lua_pushinteger(L, val);
 	}
@@ -3540,7 +3540,7 @@ static int l_SetusTotalDaysServed(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 ProfilID = lua_tointeger(L, 1);
+		ProfileID ProfilID = lua_tointeger(L, 1);
 		UINT32 val = lua_tointeger(L, 2);
 		gMercProfiles[ProfilID].usTotalDaysServed = val;
 	}
@@ -3888,7 +3888,7 @@ int l_InitMapProfil(lua_State* L)
 {
 	if (lua_gettop(L) >= 5)
 	{
-		UINT8 prof = lua_tointeger(L, 1);
+		ProfileID prof = lua_tointeger(L, 1);
 		INT16 x = lua_tointeger(L, 2);
 		INT16 y = lua_tointeger(L, 3);
 		INT8 z = lua_tointeger(L, 4);
@@ -3910,7 +3910,7 @@ static int l_ProfilesStrategicInsertionData(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 ProfilID = lua_tointeger(L, 1);
+		ProfileID ProfilID = lua_tointeger(L, 1);
 		INT32 sGridNo = lua_tointeger(L, 2);
 
 		if (ProfilID != NO_PROFILE)
@@ -4005,7 +4005,7 @@ static int l_IsMercHireable(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 ubMercID = lua_tointeger(L, 1);
+		ProfileID ubMercID = lua_tointeger(L, 1);
 		bool Bool = IsMercHireable(ubMercID);
 		lua_pushboolean(L, Bool);
 	}
@@ -4017,7 +4017,7 @@ static int l_IsMercDead(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 ubMercID = lua_tointeger(L, 1);
+		ProfileID ubMercID = lua_tointeger(L, 1);
 		bool Bool = IsMercDead(ubMercID);
 		lua_pushboolean(L, Bool);
 	}
@@ -4153,7 +4153,7 @@ static int l_IsHisMineAtMaxProduction(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 ubMinerProfileId = lua_tointeger(L, 1);
+		ProfileID ubMinerProfileId = lua_tointeger(L, 1);
 		bool Bool = IsHisMineAtMaxProduction(ubMinerProfileId);
 		lua_pushboolean(L, Bool);
 	}
@@ -4165,7 +4165,7 @@ static int l_IsHisMineLostAndRegained(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 ubMinerProfileId = lua_tointeger(L, 1);
+		ProfileID ubMinerProfileId = lua_tointeger(L, 1);
 		bool Bool = IsHisMineLostAndRegained(ubMinerProfileId);
 		lua_pushboolean(L, Bool);
 	}
@@ -4177,7 +4177,7 @@ static int l_IsHisMineInfested(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 ubMinerProfileId = lua_tointeger(L, 1);
+		ProfileID ubMinerProfileId = lua_tointeger(L, 1);
 		bool Bool = IsHisMineInfested(ubMinerProfileId);
 		lua_pushboolean(L, Bool);
 	}
@@ -4189,7 +4189,7 @@ static int l_IsHisMineDisloyal(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 ubMinerProfileId = lua_tointeger(L, 1);
+		ProfileID ubMinerProfileId = lua_tointeger(L, 1);
 		bool Bool = IsHisMineDisloyal(ubMinerProfileId);
 		lua_pushboolean(L, Bool);
 	}
@@ -4201,7 +4201,7 @@ static int l_IsHisMineEmpty(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 ubMinerProfileId = lua_tointeger(L, 1);
+		ProfileID ubMinerProfileId = lua_tointeger(L, 1);
 		bool Bool = IsHisMineEmpty(ubMinerProfileId);
 		lua_pushboolean(L, Bool);
 	}
@@ -4213,7 +4213,7 @@ static int l_IsHisMineRunningOut(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 ubMinerProfileId = lua_tointeger(L, 1);
+		ProfileID ubMinerProfileId = lua_tointeger(L, 1);
 		bool Bool = IsHisMineRunningOut(ubMinerProfileId);
 		lua_pushboolean(L, Bool);
 	}
@@ -4225,7 +4225,7 @@ static int l_GetHeadMinersMineIndex(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 ubMinerProfileId = lua_tointeger(L, 1);
+		ProfileID ubMinerProfileId = lua_tointeger(L, 1);
 		UINT8 ID2 = GetHeadMinersMineIndex(ubMinerProfileId);
 		lua_pushinteger(L, ID2);
 	}
@@ -4238,7 +4238,7 @@ static int l_PlayerSpokeToHeadMiner(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 ubMinerProfileId = lua_tointeger(L, 1);
+		ProfileID ubMinerProfileId = lua_tointeger(L, 1);
 		PlayerSpokeToHeadMiner(ubMinerProfileId);
 	}
 
@@ -4249,7 +4249,7 @@ static int l_ResetQueenRetookMine(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 ubMinerProfileId = lua_tointeger(L, 1);
+		ProfileID ubMinerProfileId = lua_tointeger(L, 1);
 		ResetQueenRetookMine(ubMinerProfileId);
 	}
 
@@ -4273,7 +4273,7 @@ static int l_NumMercsNear(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 ubProfileID = lua_tointeger(L, 1);
+		ProfileID ubProfileID = lua_tointeger(L, 1);
 		UINT8 ubMaxDist = lua_tointeger(L, 2);
 		UINT16 ID2 = NumMercsNear(ubProfileID, ubMaxDist);
 		lua_pushinteger(L, ID2);
@@ -4345,7 +4345,7 @@ static int l_HasHisMineBeenProducingForPlayerForSomeTime(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 ubProfileID = lua_tointeger(L, 1);
+		ProfileID ubProfileID = lua_tointeger(L, 1);
 		BOOLEAN Bool = HasHisMineBeenProducingForPlayerForSomeTime(ubProfileID);
 		lua_pushboolean(L, Bool);
 	}
@@ -4373,7 +4373,7 @@ static int l_NumMalesPresent(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 ubProfileID = lua_tointeger(L, 1);
+		ProfileID ubProfileID = lua_tointeger(L, 1);
 		UINT8 id = NumMalesPresent(ubProfileID);
 		lua_pushinteger(L, id);
 	}
@@ -5221,7 +5221,7 @@ static int l_GetProfileFaceData(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 ubCharNum = lua_tointeger(L, 1);
+		ProfileID ubCharNum = lua_tointeger(L, 1);
 
 		UINT8 ubFaceIndex = gMercProfiles[ubCharNum].ubFaceIndex;
 		UINT16 usEyesX = gMercProfiles[ubCharNum].usEyesX;
@@ -5791,7 +5791,7 @@ static int l_HandleNPCTriggerNPC(lua_State* L)
 {
 	if (lua_gettop(L) >= 4)
 	{
-		UINT8 ubTargetNPC = lua_tointeger(L, 1);
+		ProfileID ubTargetNPC = lua_tointeger(L, 1);
 		UINT8 ubTargetRecord = lua_tointeger(L, 2);
 		BOOLEAN fShowDialogueMenu = lua_toboolean(L, 3);
 		UINT8 ubTargetApproach = lua_tointeger(L, 4);
@@ -5932,7 +5932,7 @@ static int l_NPCGotoGridNo(lua_State* L)
 
 	if (lua_gettop(L) >= 3)
 	{
-		UINT8 ubID = lua_tointeger(L, 1);
+		ProfileID ubID = lua_tointeger(L, 1);
 		INT32 sGridno = lua_tointeger(L, 2);
 		UINT32 ubQuoteNum = lua_tointeger(L, 3);
 
@@ -6836,7 +6836,7 @@ static int l_TeleportSoldier(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 ubID = lua_tointeger(L, 1);
+		ProfileID ubID = lua_tointeger(L, 1);
 		INT32 sGridNo = lua_tointeger(L, 2);
 
 		if (ubID < NUM_PROFILES && !TileIsOutOfBounds(sGridNo))
@@ -7023,7 +7023,7 @@ static int l_EnterShopKeeperInterfaceScreen(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 ubCharacterNum = lua_tointeger(L, 1);
+		ProfileID ubCharacterNum = lua_tointeger(L, 1);
 
 		if (HandleShopKeepHasBeenShutDown(ubCharacterNum) == FALSE)
 		{
@@ -7106,7 +7106,7 @@ static int l_ChangeNpcToDifferentSector(lua_State* L)
 {
 	if (lua_gettop(L) >= 4)
 	{
-		UINT8 ubNpcId = lua_tointeger(L, 1);
+		ProfileID ubNpcId = lua_tointeger(L, 1);
 		INT16 sSectorX = lua_tointeger(L, 2);
 		INT16 sSectorY = lua_tointeger(L, 3);
 		INT8 bSectorZ = lua_tointeger(L, 4);
@@ -7367,7 +7367,7 @@ static int l_CheckSoldierInSector(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 ubID = lua_tointeger(L, 1);
+		ProfileID ubID = lua_tointeger(L, 1);
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(ubID, FALSE);
 		BOOLEAN Bool = FALSE;
 
@@ -7470,7 +7470,7 @@ static int l_AddEmailMercAvailableXML(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 uiIndex = lua_tointeger(L, 1);
+		ProfileID uiIndex = lua_tointeger(L, 1);
 
 		UINT8 pMerc = 0;
 		if (uiIndex != 0)
@@ -7488,7 +7488,7 @@ static int l_AddEmailLevelUpXML(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 uiIndex = lua_tointeger(L, 1);
+		ProfileID uiIndex = lua_tointeger(L, 1);
 
 		UINT8 pMerc = 0;
 		if (uiIndex != 0)
@@ -7737,7 +7737,7 @@ static int l_FindItem2Soldier(lua_State* L)
 
 	if (lua_gettop(L) >= 3)
 	{
-		UINT8 ubTargetNPC = lua_tointeger(L, 1);
+		ProfileID ubTargetNPC = lua_tointeger(L, 1);
 		UINT32 ItemIndex = lua_tointeger(L, 2);
 		BOOLEAN fPlayerMercsOnly = lua_toboolean(L, 3);
 
@@ -7761,7 +7761,7 @@ static int l_FindItemSoldier(lua_State* L)
 {
 	if (lua_gettop(L) >= 4)
 	{
-		UINT8 ubTargetNPC = lua_tointeger(L, 1);
+		ProfileID ubTargetNPC = lua_tointeger(L, 1);
 		UINT32 ItemIndex = lua_tointeger(L, 2);
 		UINT32 GridNo = lua_tointeger(L, 3);
 		BOOLEAN fPlayerMercsOnly = lua_toboolean(L, 4);
@@ -7805,7 +7805,7 @@ static int l_CreateItemInv(lua_State* L)
 {
 	if (lua_gettop(L) >= 3)
 	{
-		UINT8 ubID = lua_tointeger(L, 1);
+		ProfileID ubID = lua_tointeger(L, 1);
 		UINT16 BItemId = lua_tointeger(L, 2);
 		UINT8 slot = lua_tointeger(L, 3);
 
@@ -7885,7 +7885,7 @@ static int l_CreateKeyProfInvAndAddItemToPool(lua_State* L)
 	if (lua_gettop(L) >= 5)
 	{
 		INT32  iWorldItem;
-		UINT8 ubTargetNPC = lua_tointeger(L, 1);
+		ProfileID ubTargetNPC = lua_tointeger(L, 1);
 		UINT8 ubNumberOfKeys = lua_tointeger(L, 2);
 		UINT8 ubKeyIdValue = lua_tointeger(L, 3);
 		INT32 sGridNo = lua_tointeger(L, 4);
@@ -7953,7 +7953,7 @@ static int l_CreateKeyProfInv(lua_State* L)
 {
 	if (lua_gettop(L) >= 3)
 	{
-		UINT8 ubTargetNPC = lua_tointeger(L, 1);
+		ProfileID ubTargetNPC = lua_tointeger(L, 1);
 		UINT8 ubNumberOfKeys = lua_tointeger(L, 2);
 		UINT8 ubKeyIdValue = lua_tointeger(L, 3);
 
@@ -8012,7 +8012,7 @@ static int l_RecruitRPC(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 id = lua_tointeger(L, 1);
+		ProfileID id = lua_tointeger(L, 1);
 		RecruitRPC(id);
 	}
 
@@ -8024,7 +8024,7 @@ static int l_RecruitEPC(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 id = lua_tointeger(L, 1);
+		ProfileID id = lua_tointeger(L, 1);
 
 		if (!CheckNPCIsEPC(id))
 			RecruitEPC(id);
@@ -8038,7 +8038,7 @@ static int l_UnRecruitEPC(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 id = lua_tointeger(L, 1);
+		ProfileID id = lua_tointeger(L, 1);
 
 		if (CheckNPCIsEPC(id))
 			UnRecruitEPC(id);
@@ -8051,7 +8051,7 @@ static int l_FindSoldierTeam(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 ubTargetNPC = lua_tointeger(L, 1);
+		ProfileID ubTargetNPC = lua_tointeger(L, 1);
 
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(ubTargetNPC, FALSE);
 		if (pSoldier)
@@ -8081,7 +8081,7 @@ static int l_EVENT_StopMerc(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 ubTargetNPC = lua_tointeger(L, 1);
+		ProfileID ubTargetNPC = lua_tointeger(L, 1);
 
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(ubTargetNPC, FALSE);
 		if (pSoldier)
@@ -8097,7 +8097,7 @@ static int l_GetGridoProfileID(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 ubTargetNPC = lua_tointeger(L, 1);
+		ProfileID ubTargetNPC = lua_tointeger(L, 1);
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(ubTargetNPC, FALSE);
 
 		UINT32 gridNo = 0;
@@ -8114,7 +8114,7 @@ static int l_GetDirection(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 ubTargetNPC = lua_tointeger(L, 1);
+		ProfileID ubTargetNPC = lua_tointeger(L, 1);
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(ubTargetNPC, FALSE);
 
 		UINT32 Direction = 0;
@@ -8131,7 +8131,7 @@ static int l_ubID(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 ubTargetNPC = lua_tointeger(L, 1);
+		ProfileID ubTargetNPC = lua_tointeger(L, 1);
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(ubTargetNPC, FALSE);
 
 		if (pSoldier)
@@ -8269,8 +8269,8 @@ static int l_SoldierGiveItem(lua_State* L)
 {
 	if (lua_gettop(L) >= 3)
 	{
-		UINT8 ubID1 = lua_tointeger(L, 1);
-		UINT8 ubID2 = lua_tointeger(L, 2);
+		ProfileID ubID1 = lua_tointeger(L, 1);
+		ProfileID ubID2 = lua_tointeger(L, 2);
 		UINT32 item = lua_tointeger(L, 3);
 
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(ubID1, FALSE);
@@ -8681,7 +8681,7 @@ static int l_ClosestPC(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 ubTargetNPC = lua_tointeger(L, 1);
+		ProfileID ubTargetNPC = lua_tointeger(L, 1);
 		INT32 sDistance = lua_tointeger(L, 2);
 
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(ubTargetNPC, FALSE);
@@ -8699,7 +8699,7 @@ static int l_TileIsOutOfBoundsClosestPC(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 ubTargetNPC = lua_tointeger(L, 1);
+		ProfileID ubTargetNPC = lua_tointeger(L, 1);
 		BOOLEAN fPlayerMercsOnly = lua_toboolean(L, 2);
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(ubTargetNPC, fPlayerMercsOnly);
 
@@ -8773,7 +8773,7 @@ static int l_ubWhatKindOfMercAmI(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 ubTargetNPC = lua_tointeger(L, 1);
+		ProfileID ubTargetNPC = lua_tointeger(L, 1);
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(ubTargetNPC, TRUE);//, fPlayerMercsOnly);
 
 		UINT8 team = 0;
@@ -8806,7 +8806,7 @@ static int l_PythSpacesAway(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 ubTargetNPC = lua_tointeger(L, 1);
+		ProfileID ubTargetNPC = lua_tointeger(L, 1);
 		INT32 sDest = lua_tointeger(L, 2);
 
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(ubTargetNPC, FALSE);
@@ -8825,7 +8825,7 @@ static int l_MakeHostile(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 ubTargetNPC = lua_tointeger(L, 1);
+		ProfileID ubTargetNPC = lua_tointeger(L, 1);
 		BOOLEAN fPlayerMercsOnly = lua_toboolean(L, 2);
 
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(ubTargetNPC, fPlayerMercsOnly);
@@ -8946,7 +8946,7 @@ static int l_NPCHeardShot(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 ubProfileID = lua_tointeger(L, 1);
+		ProfileID ubProfileID = lua_tointeger(L, 1);
 
 		BOOLEAN Bool = NPCHeardShot(ubProfileID);
 		lua_pushboolean(L, Bool);
@@ -8960,7 +8960,7 @@ static int l_CheckNPCIsUnderFire(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 ubProfileID = lua_tointeger(L, 1);
+		ProfileID ubProfileID = lua_tointeger(L, 1);
 
 		BOOLEAN Bool = CheckNPCIsUnderFire(ubProfileID);
 		lua_pushboolean(L, Bool);
@@ -8974,7 +8974,7 @@ static int l_CheckNPCCowering(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 ubProfileID = lua_tointeger(L, 1);
+		ProfileID ubProfileID = lua_tointeger(L, 1);
 
 		BOOLEAN Bool = CheckNPCCowering(ubProfileID);
 		lua_pushboolean(L, Bool);
@@ -9026,7 +9026,7 @@ static int l_FemalePresent(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 ubProfileID = lua_tointeger(L, 1);
+		ProfileID ubProfileID = lua_tointeger(L, 1);
 
 		BOOLEAN Bool = FemalePresent(ubProfileID);
 		lua_pushboolean(L, Bool);
@@ -9040,7 +9040,7 @@ static int l_PCInSameRoom(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 ubProfileID = lua_tointeger(L, 1);
+		ProfileID ubProfileID = lua_tointeger(L, 1);
 
 		BOOLEAN Bool = PCInSameRoom(ubProfileID);
 		lua_pushboolean(L, Bool);
@@ -9115,7 +9115,7 @@ static int l_CheckNPCIsEnemy(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 ubProfileID = lua_tointeger(L, 1);
+		ProfileID ubProfileID = lua_tointeger(L, 1);
 
 		BOOLEAN Bool = CheckNPCIsEnemy(ubProfileID);
 		lua_pushboolean(L, Bool);
@@ -9159,7 +9159,7 @@ static int l_CheckNPCWithin(lua_State* L)
 {
 	if (lua_gettop(L) >= 3)
 	{
-		UINT8 ubFirstNPC = lua_tointeger(L, 1);
+		ProfileID ubFirstNPC = lua_tointeger(L, 1);
 		UINT8 ubSecondNPC = lua_tointeger(L, 2);
 		UINT8 ubMaxDistance = lua_tointeger(L, 3);
 
@@ -9175,7 +9175,7 @@ static int l_CheckNPCInOkayHealth(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 id = lua_tointeger(L, 1);
+		ProfileID id = lua_tointeger(L, 1);
 		BOOLEAN Bool = CheckNPCInOkayHealth(id);
 		lua_pushboolean(L, Bool);
 	}
@@ -9188,7 +9188,7 @@ static int l_CheckNPCWounded(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 id = lua_tointeger(L, 1);
+		ProfileID id = lua_tointeger(L, 1);
 		BOOLEAN Bool = CheckNPCWounded(id, FALSE);
 		lua_pushboolean(L, Bool);
 	}
@@ -9200,7 +9200,7 @@ static int l_CheckNPCWoundedbyPlayer(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 id = lua_tointeger(L, 1);
+		ProfileID id = lua_tointeger(L, 1);
 		BOOLEAN Bool = CheckNPCWounded(id, TRUE);
 		lua_pushboolean(L, Bool);
 	}
@@ -9214,7 +9214,7 @@ static int l_CheckNPCBleeding(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 id = lua_tointeger(L, 1);
+		ProfileID id = lua_tointeger(L, 1);
 		BOOLEAN Bool = CheckNPCBleeding(id);
 		lua_pushboolean(L, Bool);
 	}
@@ -9227,7 +9227,7 @@ static int l_CheckCharacterSectorZ(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 id = lua_tointeger(L, 1);
+		ProfileID id = lua_tointeger(L, 1);
 		INT8 SectorZ = gMercProfiles[id].bSectorZ;
 		lua_pushinteger(L, SectorZ);
 	}
@@ -9240,7 +9240,7 @@ static int l_CheckCharacterSectorY(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 id = lua_tointeger(L, 1);
+		ProfileID id = lua_tointeger(L, 1);
 		UINT16 SectorY = gMercProfiles[id].sSectorY;
 		lua_pushinteger(L, SectorY);
 	}
@@ -9253,7 +9253,7 @@ static int l_CheckCharacterSectorX(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 id = lua_tointeger(L, 1);
+		ProfileID id = lua_tointeger(L, 1);
 		UINT16 SectorX = gMercProfiles[id].sSectorX;
 		lua_pushinteger(L, SectorX);
 	}
@@ -9285,7 +9285,7 @@ static int l_GetCharacterSectorZ(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 id = lua_tointeger(L, 1);
+		ProfileID id = lua_tointeger(L, 1);
 		INT8 SectorZ = gMercProfiles[id].bSectorZ;
 
 		lua_pushinteger(L, SectorZ);
@@ -9299,7 +9299,7 @@ static int l_GetCharacterSectorY(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 id = lua_tointeger(L, 1);
+		ProfileID id = lua_tointeger(L, 1);
 		UINT16 SectorY = gMercProfiles[id].sSectorY;
 		lua_pushinteger(L, SectorY);
 	}
@@ -9312,7 +9312,7 @@ static int l_GetCharacterSectorX(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 id = lua_tointeger(L, 1);
+		ProfileID id = lua_tointeger(L, 1);
 		UINT16 SectorX = gMercProfiles[id].sSectorX;
 		lua_pushinteger(L, SectorX);
 	}
@@ -9326,7 +9326,7 @@ static int l_SetCharacterSectorZ(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 id = lua_tointeger(L, 1);
+		ProfileID id = lua_tointeger(L, 1);
 		INT8 SectorZ = lua_tointeger(L, 2);
 
 		gMercProfiles[id].bSectorZ = SectorZ;
@@ -9375,7 +9375,7 @@ static int l_SetCharacterSectorY(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 id = lua_tointeger(L, 1);
+		ProfileID id = lua_tointeger(L, 1);
 		UINT16 SectorY = lua_tointeger(L, 2);
 		gMercProfiles[id].sSectorY = SectorY;
 	}
@@ -9388,7 +9388,7 @@ static int l_SetCharacterSectorX(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 id = lua_tointeger(L, 1);
+		ProfileID id = lua_tointeger(L, 1);
 		UINT16 SectorX = lua_tointeger(L, 2);
 		gMercProfiles[id].sSectorX = SectorX;
 	}
@@ -9401,7 +9401,7 @@ static int l_TriggerNPCRecord(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 prof = lua_tointeger(L, 1);
+		ProfileID prof = lua_tointeger(L, 1);
 		UINT8 set = lua_tointeger(L, 2);
 		TriggerNPCRecord(prof, set);
 	}
@@ -9414,7 +9414,7 @@ static int l_TriggerNPCRecordImmediately(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 prof = lua_tointeger(L, 1);
+		ProfileID prof = lua_tointeger(L, 1);
 		UINT8 set = lua_tointeger(L, 2);
 
 		TriggerNPCRecordImmediately(prof, set);
@@ -9491,7 +9491,7 @@ static int l_AddNPCTOSECTOR(lua_State* L)
 {
 	if (lua_gettop(L) >= 4)
 	{
-		UINT8 id = lua_tointeger(L, 1);
+		ProfileID id = lua_tointeger(L, 1);
 		UINT8 x = lua_tointeger(L, 2);
 		UINT8 y = lua_tointeger(L, 3);
 		UINT8 z = lua_tointeger(L, 4);
@@ -9514,7 +9514,7 @@ static int l_CheckNPCSectorNew(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 id = lua_tointeger(L, 1);
+		ProfileID id = lua_tointeger(L, 1);
 
 		UINT16 SectorX = gMercProfiles[id].sSectorX;
 		UINT16 SectorY = gMercProfiles[id].sSectorY;
@@ -9534,7 +9534,7 @@ static int l_CheckNPCSector(lua_State* L)
 {
 	if (lua_gettop(L) >= 4)
 	{
-		UINT8 id = lua_tointeger(L, 1);
+		ProfileID id = lua_tointeger(L, 1);
 		UINT16 X1 = lua_tointeger(L, 2);
 		UINT16 Y1 = lua_tointeger(L, 3);
 		UINT16 Z1 = lua_tointeger(L, 4);
@@ -9571,7 +9571,7 @@ static int l_bLife(lua_State* L)
 	if (lua_gettop(L))
 	{
 		UINT8 IDNPC = lua_gettop(L);
-		UINT8 Profile = lua_tointeger(L, IDNPC);
+		ProfileID Profile = lua_tointeger(L, IDNPC);
 
 		UINT32 Life = gMercProfiles[Profile].bLife;
 		lua_pushinteger(L, Life);
@@ -9585,7 +9585,7 @@ static int l_SetbLife(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 Profile = lua_tointeger(L, 1);
+		ProfileID Profile = lua_tointeger(L, 1);
 		UINT32 Life = lua_tointeger(L, 2);
 
 		gMercProfiles[Profile].bLife = Life;
@@ -9599,7 +9599,7 @@ static int l_GetbLifeMax(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 Profile = lua_tointeger(L, 1);
+		ProfileID Profile = lua_tointeger(L, 1);
 		INT8 Life = gMercProfiles[Profile].bLifeMax;
 		lua_pushinteger(L, Life);
 	}
@@ -9612,7 +9612,7 @@ static int l_ubLastDateSpokenTot(lua_State* L)
 {
 	UINT8 IDNPC = lua_gettop(L);
 	UINT32 LastDateSpokenTo = 0;
-	UINT8 Profile = 0;
+	ProfileID Profile = 0;
 
 	Profile = lua_tointeger(L, IDNPC);
 
@@ -9628,7 +9628,7 @@ static int l_fNPCData(lua_State* L)
 {
 	UINT8 IDNPC = lua_gettop(L);
 	UINT32 NPCData = 0;
-	UINT8 Profile = 0;
+	ProfileID Profile = 0;
 
 	Profile = lua_tointeger(L, IDNPC);
 
@@ -9645,7 +9645,7 @@ static int l_fNPCData2(lua_State* L)
 {
 	UINT8 IDNPC = lua_gettop(L);
 	UINT32 NPCData2 = 0;
-	UINT8 Profile = 0;
+	ProfileID Profile = 0;
 
 	Profile = lua_tointeger(L, IDNPC);
 
@@ -9662,7 +9662,7 @@ static int l_fuiMoney(lua_State* L)
 {
 	UINT8 IDNPC = lua_gettop(L);
 	UINT32 Money = 0;
-	UINT8 Profile = 0;
+	ProfileID Profile = 0;
 
 	Profile = lua_tointeger(L, IDNPC);
 
@@ -9679,7 +9679,7 @@ static int l_SetuiMoney(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 Profile = lua_tointeger(L, 1);
+		ProfileID Profile = lua_tointeger(L, 1);
 		UINT32 set = lua_tointeger(L, 2);
 
 		gMercProfiles[Profile].uiMoney = set;
@@ -9692,7 +9692,7 @@ static int l_MercSalary(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 Profile = lua_tointeger(L, 1);
+		ProfileID Profile = lua_tointeger(L, 1);
 		UINT32 set = lua_tointeger(L, 2);
 
 		gMercProfiles[Profile].sTrueSalary = set;
@@ -9751,7 +9751,7 @@ static int l_GetiBalance(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 Profile = lua_tointeger(L, 1);
+		ProfileID Profile = lua_tointeger(L, 1);
 		UINT32 set = gMercProfiles[Profile].iBalance;
 		lua_pushinteger(L, set);
 	}
@@ -9764,7 +9764,7 @@ static int l_iBalance(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 Profile = lua_tointeger(L, 1);
+		ProfileID Profile = lua_tointeger(L, 1);
 		UINT32 set = lua_tointeger(L, 2);
 		gMercProfiles[Profile].iBalance = set;
 	}
@@ -9782,7 +9782,7 @@ static int l_bNPCData(lua_State* L)
 
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 Profile = lua_tointeger(L, 1);
+		ProfileID Profile = lua_tointeger(L, 1);
 		UINT32 set = lua_tointeger(L, 2);
 
 		gMercProfiles[Profile].bNPCData = set;
@@ -9801,7 +9801,7 @@ static int l_bNPCData2(lua_State* L)
 
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 Profile = lua_tointeger(L, 1);
+		ProfileID Profile = lua_tointeger(L, 1);
 		UINT32 set = lua_tointeger(L, 2);
 	}
 
@@ -9816,7 +9816,7 @@ static int l_ubMiscFlags2Check(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 Profile = lua_tointeger(L, 1);
+		ProfileID Profile = lua_tointeger(L, 1);
 		UINT32 set = lua_tointeger(L, 2);
 
 		UINT8 Flag = 0;
@@ -9872,7 +9872,7 @@ static int l_ubMiscFlags1Check(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 Profile = lua_tointeger(L, 1);
+		ProfileID Profile = lua_tointeger(L, 1);
 		UINT8 set = lua_tointeger(L, 2);
 
 		if (gMercProfiles[Profile].ubMiscFlags & set)
@@ -9889,7 +9889,7 @@ static int l_ubMiscFlags1Set(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 Profile = lua_tointeger(L, 1);
+		ProfileID Profile = lua_tointeger(L, 1);
 		UINT32 set = lua_tointeger(L, 2);
 
 		if (set == 0)
@@ -9945,7 +9945,7 @@ static int l_ubMiscFlags2Set(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 Profile = lua_tointeger(L, 1);
+		ProfileID Profile = lua_tointeger(L, 1);
 		UINT32 set = lua_tointeger(L, 2);
 
 		if (set == 0)
@@ -9990,7 +9990,7 @@ static int l_bThreatenDefaultResponseUsedRecently(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 Profile = lua_tointeger(L, 1);
+		ProfileID Profile = lua_tointeger(L, 1);
 		bool set = lua_toboolean(L, 2);
 
 		gMercProfiles[Profile].bThreatenDefaultResponseUsedRecently = set;
@@ -10004,7 +10004,7 @@ static int l_bRecruitDefaultResponseUsedRecently(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 Profile = lua_tointeger(L, 1);
+		ProfileID Profile = lua_tointeger(L, 1);
 		bool set = lua_toboolean(L, 2);
 
 		gMercProfiles[Profile].bRecruitDefaultResponseUsedRecently = set;
@@ -10018,7 +10018,7 @@ static int l_bFriendlyOrDirectDefaultResponseUsedRecently(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 Profile = lua_tointeger(L, 1);
+		ProfileID Profile = lua_tointeger(L, 1);
 		bool set = lua_toboolean(L, 2);
 
 		gMercProfiles[Profile].bFriendlyOrDirectDefaultResponseUsedRecently = set;
@@ -10032,7 +10032,7 @@ static int l_RemoveObjectFromSoldierProfile(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 Profile = lua_tointeger(L, 1);
+		ProfileID Profile = lua_tointeger(L, 1);
 		UINT32 cnt = lua_tointeger(L, 2);
 
 		RemoveObjectFromSoldierProfile(Profile, cnt);
@@ -10053,7 +10053,7 @@ static int l_SetMoneyInSoldierProfile(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 Profile = lua_tointeger(L, 1);
+		ProfileID Profile = lua_tointeger(L, 1);
 		UINT32 Money = lua_tointeger(L, 2);
 		SetMoneyInSoldierProfile(Profile, Money);
 	}
@@ -10103,7 +10103,7 @@ static int l_CheckFact(lua_State* L)
 	if (lua_gettop(L) >= 2)
 	{
 		UINT32 fact = lua_tointeger(L, 1);
-		UINT8 ubProfileID = lua_tointeger(L, 2);
+		ProfileID ubProfileID = lua_tointeger(L, 2);
 
 		bool checkfact = false;
 		if (ubProfileID != NUM_PROFILES && CheckFact(fact, ubProfileID))
@@ -10173,7 +10173,7 @@ static int l_Merc_Status(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 id = lua_tointeger(L, 1);
+		ProfileID id = lua_tointeger(L, 1);
 		INT32 set = lua_tointeger(L, 2);
 
 		if (set == 0) gMercProfiles[id].bMercStatus = MERC_OK;
@@ -10194,7 +10194,7 @@ static int l_Get_Merc_Status(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 id = lua_tointeger(L, 1);
+		ProfileID id = lua_tointeger(L, 1);
 		INT32 set = 0;
 
 		if (gMercProfiles[id].bMercStatus == MERC_OK) set = 0;
@@ -10217,7 +10217,7 @@ static int l_Get_Merc_Status(lua_State* L)
 static int l_Merc_Is_Dead(lua_State* L)
 {
 	UINT8 npcID = lua_gettop(L);
-	UINT8 id = lua_tointeger(L, npcID);
+	ProfileID id = lua_tointeger(L, npcID);
 
 	BOOLEAN dead = FALSE;
 	if (gMercProfiles[id].bMercStatus == MERC_IS_DEAD)
@@ -10351,7 +10351,7 @@ static int l_AddNPC(lua_State* L)
 	MERCPROFILESTRUCT* pProfile;
 
 	std::string sector_id = lh_getStringFromTable(L, "sector");
-	UINT8 idNPC = 0;
+	ProfileID idNPC = 0;
 	UINT8 x = 0, y = 0, z = 0;
 
 	if (locationStringToCoordinates(sector_id, &x, &y, &z))
@@ -10560,7 +10560,7 @@ static int l_HireMerc(lua_State* L)
 {
 	if (lua_gettop(L) >= 3)
 	{
-		UINT8 ubCurrentSoldier = lua_tointeger(L, 1);
+		ProfileID ubCurrentSoldier = lua_tointeger(L, 1);
 		INT16 iTotalContract = lua_tointeger(L, 2);
 		UINT32 iTimeTillMercArrives = lua_tointeger(L, 3);
 
@@ -10974,7 +10974,7 @@ static int l_StartDialogueMessageBox(lua_State* L)
 
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 ubProfileID = lua_tointeger(L, 1);
+		ProfileID ubProfileID = lua_tointeger(L, 1);
 		UINT16 usMessageBoxType = lua_tointeger(L, 2);
 
 		StartDialogueMessageBox(ubProfileID, usMessageBoxType);
@@ -11607,7 +11607,7 @@ static int l_SetAdditionalDialogue(lua_State* L)
 {
 	if (lua_gettop(L) >= 4)
 	{
-		UINT8 profile = lua_tointeger(L, 1);
+		ProfileID profile = lua_tointeger(L, 1);
 		INT32 faceindex = lua_tointeger(L, 2);
 
 		size_t len = 0;

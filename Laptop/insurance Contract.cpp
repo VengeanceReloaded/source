@@ -113,9 +113,9 @@ INT16		gsForm1InsuranceLengthNumber;
 INT16		gsForm2InsuranceLengthNumber;
 INT16		gsForm3InsuranceLengthNumber;
 
-UINT8		gubMercIDForMercInForm1;
-UINT8		gubMercIDForMercInForm2;
-UINT8		gubMercIDForMercInForm3;
+ProfileID		gubMercIDForMercInForm1;
+ProfileID		gubMercIDForMercInForm2;
+ProfileID		gubMercIDForMercInForm3;
 
 UINT8		gubNumberofDisplayedInsuranceGrids;
 
@@ -159,7 +159,7 @@ UINT32	guiInsuranceAcceptClearForm3Button;
 //
 //	Function Prototypes
 //
-BOOLEAN		DisplayOrderGrid( UINT8 ubGridNumber, UINT8 ubMercID );
+BOOLEAN		DisplayOrderGrid( UINT8 ubGridNumber, ProfileID ubMercID );
 INT8			GetNumberOfHireMercsStartingFromID( UINT8 ubStartMercID );
 //INT32			CalculateInsuranceCost( SOLDIERTYPE *pSoldier, BOOLEAN fHaveInsurance );
 void			InsuranceContractUserTextFieldCallBack( UINT8 ubID, BOOLEAN fEntering );
@@ -175,7 +175,7 @@ BOOLEAN		MercIsInsurable( SOLDIERTYPE *pSoldier );
 void			EnableDisableInsuranceContractAcceptButtons();
 UINT32		GetTimeRemainingOnSoldiersContract( SOLDIERTYPE *pSoldier );
 UINT32		GetTimeRemainingOnSoldiersInsuranceContract( SOLDIERTYPE *pSoldier );
-void			EnableDisableIndividualInsuranceContractButton( UINT8 ubMercIDForMercInForm1, UINT32 *puiAcceptButton );
+void			EnableDisableIndividualInsuranceContractButton( ProfileID ubMercIDForMercInForm1, UINT32 *puiAcceptButton );
 BOOLEAN		CanSoldierExtendInsuranceContract( SOLDIERTYPE *pSoldier );
 INT32		CalculateSoldiersInsuranceContractLength( SOLDIERTYPE *pSoldier );
 INT32		CalcStartDayOfInsurance( SOLDIERTYPE *pSoldier );
@@ -499,7 +499,7 @@ void BtnInsContractNextButtonCallBack(GUI_BUTTON *btn,INT32 reason)
 
 
 
-BOOLEAN DisplayOrderGrid( UINT8 ubGridNumber, UINT8 ubMercID )
+BOOLEAN DisplayOrderGrid( UINT8 ubGridNumber, ProfileID ubMercID )
 {
 	VOBJECT_DESC		VObjectDesc;
 	HVOBJECT			hPixHandle;
@@ -1558,7 +1558,7 @@ void EnableDisableInsuranceContractAcceptButtons()
 }
 
 
-void EnableDisableIndividualInsuranceContractButton( UINT8 ubMercIDForMercInForm, UINT32 *puiAcceptButton )
+void EnableDisableIndividualInsuranceContractButton( ProfileID ubMercIDForMercInForm, UINT32 *puiAcceptButton )
 {
 	SoldierID sSoldierID = GetSoldierIDFromMercID( ubMercIDForMercInForm );
 	if( sSoldierID == NOBODY)

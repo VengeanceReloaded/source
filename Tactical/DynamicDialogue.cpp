@@ -233,7 +233,7 @@ INT8	SoldierRelation( SOLDIERTYPE* pSoldierA, SOLDIERTYPE* pSoldierB )
 	return bOpinion;
 }
 
-INT8	SoldierRelation( UINT8 usProfileA, UINT8 usProfileB )
+INT8	SoldierRelation( ProfileID usProfileA, ProfileID usProfileB )
 {
 	INT16 idA = GetSoldierIDFromMercID( usProfileA );
 	INT16 idB = GetSoldierIDFromMercID( usProfileB );
@@ -1272,7 +1272,7 @@ void AddOpinionEvent( UINT16 usProfileA, UINT16 usProfileB, UINT8 usEvent, BOOLE
 }
 
 // get usProfileA's opinion of usProfileB concerning usEvent on one of the last 4 days
-INT8 GetDynamicOpinionDay( UINT8 usProfileA, UINT8 usProfileB, UINT8 usDay )
+INT8 GetDynamicOpinionDay( ProfileID usProfileA, ProfileID usProfileB, UINT8 usDay )
 {
 	INT32 opinion = 0;
 
@@ -1612,9 +1612,9 @@ INT8 GetDynamicOpinion( ProfileID usProfileA, ProfileID usProfileB, UINT8 usEven
 void HandleDynamicOpinionsDailyRefresh( )
 {
 	// a day has passed. We move all opinions one day over, but first, we remember the events of day 3 to 'long-term memory'
-	for ( UINT8 usProfileA = 0; usProfileA < NUM_PROFILES; ++usProfileA )
+	for ( ProfileID usProfileA = 0; usProfileA < NUM_PROFILES; ++usProfileA )
 	{
-		for ( UINT8 usProfileB = 0; usProfileB < NUM_PROFILES; ++usProfileB )
+		for ( ProfileID usProfileB = 0; usProfileB < NUM_PROFILES; ++usProfileB )
 		{
 			// only do this if there are any flags to begin with
 			if ( (gMercProfiles[usProfileA].usDynamicOpinionFlagmask[usProfileB][0] & OPINIONFLAG_STAGE4_ALL)
@@ -1658,9 +1658,9 @@ void HandleDynamicOpinionsDailyRefresh( )
 }
 
 // a day has passed, 'age' opinions 
-void RolloverDynamicOpinions( UINT8 usProfileA )
+void RolloverDynamicOpinions( ProfileID usProfileA )
 {
-	for ( UINT8 usProfileB = 0; usProfileB < NUM_PROFILES; ++usProfileB )
+	for ( ProfileID usProfileB = 0; usProfileB < NUM_PROFILES; ++usProfileB )
 	{
 		for ( UINT8 i = 0; i < OPINION_FLAGMASKS_NUMBER; ++i )
 		{
@@ -2003,7 +2003,7 @@ UINT8 GetRandomMercInSectorNotInList( INT16 sX, INT16 sY, INT8 sZ, std::vector<U
 	return NOBODY;
 }
 
-UINT8 GetFittingInterjectorProfile( UINT8 usEvent, UINT8 usProfileVictim, UINT8 usProfileCause )
+UINT8 GetFittingInterjectorProfile( UINT8 usEvent, ProfileID usProfileVictim, ProfileID usProfileCause )
 {
 	if ( usEvent >= OPINIONEVENT_MAX )
 		return NO_PROFILE;

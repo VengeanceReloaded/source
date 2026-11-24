@@ -111,7 +111,7 @@ INT8 HireMerc( MERC_HIRE_STRUCT *pHireMerc)
 {
 	SOLDIERTYPE	*pSoldier;
 	SoldierID	iNewIndex;
-	UINT8		ubCurrentSoldier = pHireMerc->ubProfileID;
+	ProfileID		ubCurrentSoldier = pHireMerc->ubProfileID;
 	MERCPROFILESTRUCT				*pMerc;
 	SOLDIERCREATE_STRUCT		MercCreateStruct;
 	BOOLEAN fReturn = FALSE;
@@ -625,7 +625,7 @@ BOOLEAN IsMercHireable( ProfileID ubMercID )
 {
 	// swap twins share one soldier: when the pair's SOLDIERTYPE rides on the
 	// partner profile, this profile represents the same (already hired) person
-	UINT8 ubPartner = GetMercSwapPartner( ubMercID );
+	ProfileID ubPartner = GetMercSwapPartner( ubMercID );
 	if ( ubPartner != NO_PROFILE && IsMercOnTeam( ubPartner, FALSE, FALSE ) )
 		return(FALSE);
 

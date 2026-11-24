@@ -462,7 +462,7 @@ BOOLEAN	MercContractHandling( SOLDIERTYPE	*pSoldier, UINT8 ubDesiredAction )
 BOOLEAN WillMercRenew( SOLDIERTYPE	*pSoldier, BOOLEAN fSayQuote )
 {
 	UINT8	i;
-	UINT8	bMercID;
+	ProfileID	bMercID;
 	BOOLEAN fBuddyAround = FALSE;
 	BOOLEAN fUnhappy = FALSE;
 	UINT16 usBuddyQuote=0;

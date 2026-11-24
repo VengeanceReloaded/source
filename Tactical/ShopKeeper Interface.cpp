@@ -518,7 +518,7 @@ void			PerformTransaction( UINT32 uiMoneyFromPlayersAccount );
 void			MovePlayerOfferedItemsOfValueToArmsDealersInventory( );
 INT16			AddInventoryToSkiLocation( INVENTORY_IN_SLOT *pInv, UINT16 ubSpotLocation, UINT8 ubWhere );
 BOOLEAN		RemoveItemFromDealersInventory( INVENTORY_IN_SLOT* pInvSlot, UINT16 ubSlot );
-BOOLEAN			InitShopKeepersFace( UINT8 usProfileID );
+BOOLEAN			InitShopKeepersFace( ProfileID usProfileID );
 void			DisplayTalkingArmsDealer();
 BOOLEAN		StartShopKeeperTalking( UINT16 usQuoteNum );
 void			HandleShopKeeperDialog( UINT8 ubInit );
@@ -1055,7 +1055,7 @@ BOOLEAN EnterShopKeeperInterface()
 	return( TRUE );
 }
 
-BOOLEAN InitShopKeepersFace( UINT8 usProfileID )
+BOOLEAN InitShopKeepersFace( ProfileID usProfileID )
 {
 	SOLDIERTYPE *pSoldier = NULL;
 
@@ -6833,7 +6833,7 @@ void GivePlayerSomeChange( UINT32 uiAmount )
 	gArmsDealerStatus[ gbSelectedArmsDealerID ].uiArmsDealersCash -= uiAmount;
 }
 
-void DealerGetsBribed( UINT8 ubProfileId, UINT32 uiMoneyAmount )
+void DealerGetsBribed( ProfileID ubProfileId, UINT32 uiMoneyAmount )
 {
 	BOOLEAN fBribable = FALSE;
 	UINT32 uiMinBribe = 0;

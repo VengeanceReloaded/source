@@ -1447,7 +1447,7 @@ void HandleDialogue( )
 
 BOOLEAN GetDialogue( ProfileID ubCharacterNum, UINT16 usQuoteNum, UINT32 iDataSize, STR16 zDialogueText, UINT32 *puiSoundID, CHAR8 *zSoundString );
 
-BOOLEAN GetSnitchDialogue( ProfileID ubCharacterNum, UINT16 usQuoteNum, UINT32 iDataSize, STR16 zDialogueText, UINT32 *puiSound1ID, UINT32 *puiSound2ID, UINT32 *puiSound3ID, CHAR8 zSoundFiles[][64], UINT8 ubTargetProfile, UINT8 ubSecondaryTargetProfile );
+BOOLEAN GetSnitchDialogue( ProfileID ubCharacterNum, UINT16 usQuoteNum, UINT32 iDataSize, STR16 zDialogueText, UINT32 *puiSound1ID, UINT32 *puiSound2ID, UINT32 *puiSound3ID, CHAR8 zSoundFiles[][64], ProfileID ubTargetProfile, ProfileID ubSecondaryTargetProfile );
 
 BOOLEAN DelayedTacticalCharacterDialogue( SOLDIERTYPE *pSoldier, UINT16 usQuoteNum )
 {
@@ -1760,7 +1760,7 @@ BOOLEAN AdditionalTacticalCharacterDialogue_CallsLua( SOLDIERTYPE *pSoldier, UIN
 }
 
 // call event for all mercs in a sector
-void AdditionalTacticalCharacterDialogue_AllInCurrentSector( UINT8 ausIgnoreProfile,
+void AdditionalTacticalCharacterDialogue_AllInCurrentSector( ProfileID ausIgnoreProfile,
 	UINT16 usEventNr, UINT32 aData1, UINT32 aData2, UINT32 aData3, INT32 aAroundGridno, INT32 aRadius )
 {
 	return AdditionalTacticalCharacterDialogue_AllInSector( gWorldSectorX, gWorldSectorY, gbWorldSectorZ, ausIgnoreProfile,
@@ -2644,7 +2644,7 @@ BOOLEAN ReplaceTextWithOtherText( CHAR16 *pFinishedString, CHAR16 compare[32], C
 }
 
 // anv: special version of GetDialogue, message is put together from parts
-BOOLEAN GetSnitchDialogue( ProfileID ubCharacterNum, UINT16 usQuoteNum, UINT32 iDataSize, STR16 zDialogueText, UINT32 *puiSound1ID, UINT32 *puiSound2ID, UINT32 *puiSound3ID, CHAR8 zSoundFiles[][64], UINT8 ubTargetProfile, UINT8 ubSecondaryTargetProfile )
+BOOLEAN GetSnitchDialogue( ProfileID ubCharacterNum, UINT16 usQuoteNum, UINT32 iDataSize, STR16 zDialogueText, UINT32 *puiSound1ID, UINT32 *puiSound2ID, UINT32 *puiSound3ID, CHAR8 zSoundFiles[][64], ProfileID ubTargetProfile, ProfileID ubSecondaryTargetProfile )
 {
 	STR8 pFilename1;
 	//STR8 pFilename2;
@@ -3661,7 +3661,7 @@ BOOLEAN IsMercSayingDialogue( ProfileID ubProfileID )
 
 
 
-BOOLEAN ShouldMercSayPrecedentToRepeatOneSelf( UINT8 ubMercID, UINT32 uiQuoteID )
+BOOLEAN ShouldMercSayPrecedentToRepeatOneSelf( ProfileID ubMercID, UINT32 uiQuoteID )
 {
 	UINT8	ubQuoteBit=0;
 

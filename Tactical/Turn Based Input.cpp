@@ -2758,7 +2758,7 @@ void GetKeyboardInput( UINT32 *puiNewEvent )
 #ifdef JA2TESTVERSION
 				if( fAlt )
 				{
-					UINT8 ubProfile = TONY;
+					ProfileID ubProfile = TONY;
 
 					GetMouseMapPos( &gsQdsEnteringGridNo );
 					AddShopkeeperToGridNo( ubProfile, gsQdsEnteringGridNo );

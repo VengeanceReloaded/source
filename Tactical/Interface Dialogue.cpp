@@ -177,7 +177,7 @@ void PerformJerryMiloAction302();
 void DelayedMercQuote( UINT16 usProfileID, UINT32 uiQuoteNum, UINT32 uiTimeTillQuoteSaid );
 void DelayedSayingOfMercQuote( UINT32 uiParam );
 void HandleSpecificQuoteWhenLeavingNpcTalkMenu();
-void HaveQualifiedMercSayQuoteAboutNpcWhenLeavingTalkScreen( UINT8 ubNpcProfileID, UINT32 uiQuoteNum );
+void HaveQualifiedMercSayQuoteAboutNpcWhenLeavingTalkScreen( ProfileID ubNpcProfileID, UINT32 uiQuoteNum );
 void CheckForValidQuotesWhenLeavingDealer( UINT8 ubProfile );
 BOOLEAN IsMineEntranceInSectorI13AtThisGridNo( UINT32 sGridNo );
 void HaveBiggensDetonatingExplosivesByTheMine();
@@ -1456,7 +1456,7 @@ BOOLEAN SourceSoldierPointerIsValidAndReachableForGive( SOLDIERTYPE * pGiver )
 }
 
 
-void HandleNPCItemGiven( UINT8 ubNPC, OBJECTTYPE *pObject, INT8 bInvPos )
+void HandleNPCItemGiven( ProfileID ubNPC, OBJECTTYPE *pObject, INT8 bInvPos )
 {
 	DebugQuestInfo(String("HandleNPCItemGiven: <%d> item %d inv %d", ubNPC, pObject->usItem, bInvPos));
 	// Give it to the NPC soldier
@@ -1655,7 +1655,7 @@ void HandleWaitTimerForNPCTrigger( )
 
 
 
-void HandleNPCGotoGridNo( UINT8 ubTargetNPC, INT32 usGridNo, UINT8 ubQuoteNum )
+void HandleNPCGotoGridNo( ProfileID ubTargetNPC, INT32 usGridNo, UINT8 ubQuoteNum )
 {
 	DebugQuestInfo(String("HandleNPCItemGiven:<%d> GridNo %d quote num %d", ubTargetNPC, usGridNo, ubQuoteNum));
 
@@ -5368,7 +5368,7 @@ void HandleSpecificQuoteWhenLeavingNpcTalkMenu()
 	SetFactTrue( FACT_MERC_SAY_QUOTE_WHEN_TALK_MENU_CLOSES );
 }
 
-void HaveQualifiedMercSayQuoteAboutNpcWhenLeavingTalkScreen( UINT8 ubNpcProfileID, UINT32 uiQuoteNum )
+void HaveQualifiedMercSayQuoteAboutNpcWhenLeavingTalkScreen( ProfileID ubNpcProfileID, UINT32 uiQuoteNum )
 {
 	UINT8		usNumMercsPresent;
 	SoldierID	SoldierIdArray[NUM_MERCS_WITH_NEW_QUOTES];

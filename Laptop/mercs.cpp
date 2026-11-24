@@ -171,7 +171,7 @@ UINT32		guiMercVideoFaceBackground;
 UINT32		guiMercVideoPopupBackground;
 
 UINT8			gubMercArray[ NUM_PROFILES ]; //MAX_NUMBER_OF_MERCS
-UINT8			gubCurMercIndex;
+ProfileID			gubCurMercIndex;
 
 INT32			iMercPopUpBox = -1;
 
@@ -322,7 +322,7 @@ UINT8			NumberOfMercMercsDead();
 //void			MakeBiffAwayForCoupleOfDays(); // anv: moved to mercs.h
 BOOLEAN		AreAnyOfTheNewMercsAvailable();
 void			ShouldAnyNewMercMercBecomeAvailable();
-BOOLEAN		CanMercBeAvailableYet( UINT8 ubMercToCheck );
+BOOLEAN		CanMercBeAvailableYet( ProfileID ubMercToCheck );
 UINT32		CalcMercDaysServed();
 void		RevaluateMercArray();	// silversurfer: for better savegame compatibility
 #ifdef JA2UB
@@ -358,11 +358,11 @@ BOOLEAN LoadNewMercsFromSavedGame(CHAR8** ppBuffer)
 	// Take every index of gConditionsForMercAvailability array that we initialized in GameInitMercs() and see
 	// if we can find a matching profile ID in ConditionsForMercAvailabilityLoad array that we loaded from the savegame.
 	// This prevents some issues when old savegames are loaded with updated MercAvailability.xml.
-	for ( UINT8 i = 0; i < NUM_PROFILES; i++ )
+	for ( ProfileID i = 0; i < NUM_PROFILES; i++ )
 	{
 		if ( gConditionsForMercAvailability[i].ProfilId != 0 )
 		{
-			for ( UINT8 ilook = 0; ilook < NUM_PROFILES; ilook++ )
+			for ( ProfileID ilook = 0; ilook < NUM_PROFILES; ilook++ )
 			{
 				if ( ConditionsForMercAvailabilityLoad[ilook].ProfilId == gConditionsForMercAvailability[i].ProfilId )
 				{
@@ -385,7 +385,7 @@ BOOLEAN LoadNewMercsFromSavedGame(CHAR8** ppBuffer)
 // it matches the contents of gConditionsForMercAvailability array
 void RevaluateMercArray()
 {
-	UINT8 i;
+	ProfileID i;
 
 	NUMBER_OF_MERCS = 0;
 	LAST_MERC_ID = -1;
@@ -452,7 +452,7 @@ void RevaluateMercArray()
 	}
 }
 
-BOOLEAN CanMercBeAvailableDuringInit( UINT8 ubMercToCheck )// anv: for all mercs available
+BOOLEAN CanMercBeAvailableDuringInit( ProfileID ubMercToCheck )// anv: for all mercs available
 {
 	if( gConditionsForMercAvailability[ubMercToCheck].Drunk == TRUE )
 		return ( FALSE );
@@ -480,7 +480,7 @@ BOOLEAN CanMercBeAvailableDuringInit( UINT8 ubMercToCheck )// anv: for all mercs
 
 void GameInitMercs()
 {
-	UINT8 i;
+	ProfileID i;
 
 	NUMBER_OF_MERCS = 0;
 	LAST_MERC_ID = -1;
@@ -1241,9 +1241,9 @@ void DailyUpdateOfMercSite( UINT16 usDate)
 
 
 // anv: Gets the actually available merc. For use in displaying unlocked mercs on MERC website.
-UINT8 GetAvailableMercIndex(UINT8 gubCurMercIndex)
+ProfileID GetAvailableMercIndex(ProfileID gubCurMercIndex)
 {
-	UINT8 returnID = 0;
+	ProfileID returnID = 0;
 	if( gubCurMercIndex <= NUM_PROFILES )
 	{
 		UINT8 availableID = 0;
@@ -1284,13 +1284,13 @@ UINT8 GetAvailableMercIndex(UINT8 gubCurMercIndex)
 	return returnID;
 }
 
-UINT8 GetAvailableMercIDFromMERCArray(UINT8 ubMercID)
+UINT8 GetAvailableMercIDFromMERCArray(ProfileID ubMercID)
 {
 	return gubMercArray[GetAvailableMercIndex(ubMercID)];
 }
 
 //Gets the actual merc id from the array
-UINT8 GetMercIDFromMERCArray(UINT8 ubMercID)
+UINT8 GetMercIDFromMERCArray(ProfileID ubMercID)
 {
 	// Is this a drunken merc (e.g Larry) and has an additional drunken profile
 	if( gConditionsForMercAvailability[ ubMercID ].Drunk == TRUE && gConditionsForMercAvailability[ ubMercID ].uiAlternateIndex != 255)
@@ -3059,7 +3059,7 @@ BOOLEAN AreAnyOfTheNewMercsAvailable()
 	if( LaptopSaveInfo.fNewMercsAvailableAtMercSite )
 		return( FALSE );
 
-	for(UINT8 i=0; i<NUM_PROFILES; ++i)
+	for(ProfileID i=0; i<NUM_PROFILES; ++i)
 	{
 		if ( gConditionsForMercAvailability[i].NewMercsAvailable == FALSE && gMercProfiles[i].Type == PROFILETYPE_MERC )
 		{
@@ -3081,7 +3081,7 @@ void ShouldAnyNewMercMercBecomeAvailable()
 	// if ALL_MERCS_AT_MERC is on, .StartMercsAvailable = TRUE anyway, so there won't be any conflicts or unnecessary emails
 	//if(!gGameExternalOptions.fAllMercsAvailable)
 	{
-		for(UINT8 i=0; i<NUM_PROFILES; i++)
+		for(ProfileID i=0; i<NUM_PROFILES; i++)
 		{
 			if ( gConditionsForMercAvailability[i].ProfilId != 0 && gConditionsForMercAvailability[i].NewMercsAvailable == FALSE && gConditionsForMercAvailability[i].StartMercsAvailable == FALSE )
 			{
@@ -3095,7 +3095,7 @@ void ShouldAnyNewMercMercBecomeAvailable()
 	}
 }
 
-BOOLEAN CanMercBeAvailableYet( UINT8 ubMercToCheck )
+BOOLEAN CanMercBeAvailableYet( ProfileID ubMercToCheck )
 {
 	// WANNE: If we have a drunken profile, skip
 	if (gConditionsForMercAvailability[ ubMercToCheck ].Drunk)
@@ -3166,7 +3166,7 @@ void NewMercsAvailableAtMercSiteCallBack()
 	// rftr: don't spam the user's email when MERC has multiple new personnel available on the same day
 	bool sentNewMercsEmail = false;
 
-	for (UINT8 i = 0; i < NUM_PROFILES; i++)
+	for (ProfileID i = 0; i < NUM_PROFILES; i++)
 	{
 		if (gConditionsForMercAvailability[i].ProfilId != 0 && gConditionsForMercAvailability[i].NewMercsAvailable == FALSE && gConditionsForMercAvailability[i].StartMercsAvailable == FALSE)
 		{

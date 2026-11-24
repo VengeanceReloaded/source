@@ -287,7 +287,7 @@ GetDDBox( UINT8 aID )
 	return NULL;
 }
 
-BOOLEAN RemoveDDBox( UINT8 aID )
+BOOLEAN RemoveDDBox( ProfileID aID )
 {
 	// now find this box in the list
 	for ( UINT8 i = 0; i < MYBOX_NUMBER; ++i )

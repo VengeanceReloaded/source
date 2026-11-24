@@ -175,7 +175,7 @@ extern void SetSoldierAniSpeed( SOLDIERTYPE *pSoldier );
 extern void HandleExplosionQueue( );
 extern void UpdateForContOverPortrait( SOLDIERTYPE *pSoldier, BOOLEAN fOn );
 extern void HandleSystemNewAISituation( SOLDIERTYPE *pSoldier, BOOLEAN fResetABC );
-extern BOOLEAN NPCInRoom( UINT8 ubProfileID, UINT16 usRoomID );
+extern BOOLEAN NPCInRoom( ProfileID ubProfileID, UINT16 usRoomID );
 
 extern  INT8 gbInvalidPlacementSlot[ NUM_INV_SLOTS ];
 

@@ -974,8 +974,8 @@ BOOLEAN SortMercArray(void)
 
 INT32 QsortCompare( const void *pNum1, const void *pNum2)
 {
-	UINT8 Num1 = *(UINT8*)pNum1;
-	UINT8 Num2 = *(UINT8*)pNum2;
+	ProfileID Num1 = *(UINT8*)pNum1;
+	ProfileID Num2 = *(UINT8*)pNum2;
 
 	switch( gubCurrentSortMode )
 	{

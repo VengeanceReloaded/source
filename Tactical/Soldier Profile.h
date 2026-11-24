@@ -40,7 +40,7 @@ extern MERCPROFILEGEAR gMercProfileGear[ NUM_PROFILES ][ NUM_MERCSTARTINGGEAR_KI
 #define AIM_AND_MERC_MERCS		51		// A.I.M. is 0-39, M.E.R.C.s are 40-50
 
 //use this to sort out the above define
-BOOLEAN IsProfileIdAnAimOrMERCMerc( UINT8 ubProfileID );
+BOOLEAN IsProfileIdAnAimOrMERCMerc( ProfileID ubProfileID );
 
 //enums for the mercs
 enum ProfileType
@@ -233,7 +233,7 @@ enum NPCIDs
 BOOLEAN LoadMercProfiles(void);
 
 // This function will overload the default for the face index ( which is the ubCharNum )
-void SetProfileFaceData( UINT8 ubCharNum, UINT8 ubFaceIndex, UINT16 usEyesX, UINT16 usEyesY, UINT16 usMouthX, UINT16 usMouthY );
+void SetProfileFaceData( ProfileID ubCharNum, UINT8 ubFaceIndex, UINT16 usEyesX, UINT16 usEyesY, UINT16 usMouthX, UINT16 usMouthY );
 SOLDIERTYPE * FindSoldierByProfileID( ProfileID ubProfileID, BOOLEAN fPlayerMercsOnly );
 
 BOOLEAN RecruitRPC( ProfileID ubCharNum );
@@ -253,7 +253,7 @@ void UpdateSoldierPointerDataIntoProfile( BOOLEAN fPlayerMercs );
 
 
 // Returns true if a buddy of the merc is on team
-BOOLEAN DoesMercHaveABuddyOnTheTeam( UINT8 ubMercID );
+BOOLEAN DoesMercHaveABuddyOnTheTeam( ProfileID ubMercID );
 BOOLEAN MercIsHot( SOLDIERTYPE * pSoldier ); // added by SANDRO
 BOOLEAN MercIsInTropicalSector( SOLDIERTYPE * pSoldier ); // added by SANDRO
 
@@ -265,7 +265,7 @@ extern BOOLEAN gubNumTerrorists;
 
 void MakeRemainingTerroristsTougher( void );
 void MakeRemainingAssassinsTougher( void );
-SOLDIERTYPE* SwapToProfile( SOLDIERTYPE * pSoldier, UINT8 ubDestProfile );
+SOLDIERTYPE* SwapToProfile( SOLDIERTYPE * pSoldier, ProfileID ubDestProfile );
 
 // profiles that represent the SAME person under two MERCPROFILESTRUCTs, swapped
 // via SwapToProfile (Larry's sober/drunk halves, Buns' stable/PTSD halves).

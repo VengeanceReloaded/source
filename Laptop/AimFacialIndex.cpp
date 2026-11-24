@@ -17,7 +17,7 @@
 
 extern UINT8	gubCurrentSortMode; // symbol already defined in AimSort.cpp (jonathanl)
 extern UINT8	gubCurrentListMode; // symbol already declared globally in AimSort.cpp (jonathanl)
-extern UINT8	gbCurrentIndex;
+extern ProfileID	gbCurrentIndex;
 
 
 UINT32		guiMugShotBorder;
@@ -68,7 +68,7 @@ MOUSE_REGION		gScreenMouseRegions;
 void SelectScreenRegionCallBack(MOUSE_REGION * pRegion, INT32 iReason );
 
 
-BOOLEAN DrawMercsFaceToScreen(UINT8 ubMercID, UINT16 usPosX, UINT16 usPosY, UINT8 ubImage);
+BOOLEAN DrawMercsFaceToScreen(ProfileID ubMercID, UINT16 usPosX, UINT16 usPosY, UINT8 ubImage);
 
 //New profiles
 INT32		guiPreviousNewProfilesNextButtonImage;
@@ -164,7 +164,7 @@ void BtnNewProfilesButtonCallback(GUI_BUTTON *btn,INT32 reason)
 BOOLEAN EnterAimFacialIndex()
 {
 	VOBJECT_DESC	VObjectDesc;
-	UINT8	i;
+	ProfileID	i;
 	UINT16		usPosX, usPosY, x,y;
 	STR				sFaceLoc = "FACES\\";
 	char			sTemp[100];
@@ -251,7 +251,7 @@ BOOLEAN EnterAimFacialIndex()
 
 void ExitAimFacialIndex()
 {
-	UINT8	i;
+	ProfileID	i;
 
 	RemoveAimDefaults();
 
@@ -287,7 +287,7 @@ BOOLEAN RenderAimFacialIndex()
 {
 	UINT16		usPosX, usPosY, x,y;
 	CHAR16		sString[150];
-	UINT8			i;
+	ProfileID			i;
 	
 	SpecifyButtonText( PAGE_BUTTON, GetPageButtonText() );
 
@@ -427,7 +427,7 @@ void SelectMercFaceMoveRegionCallBack(MOUSE_REGION * pRegion, INT32 reason )
 	}
 }
 
-BOOLEAN DrawMercsFaceToScreen(UINT8 ubMercID, UINT16 usPosX, UINT16 usPosY, UINT8 ubImage)
+BOOLEAN DrawMercsFaceToScreen(ProfileID ubMercID, UINT16 usPosX, UINT16 usPosY, UINT8 ubImage)
 {
 	HVOBJECT	hMugShotBorderHandle;
 	HVOBJECT	hFaceHandle;

@@ -1041,7 +1041,7 @@ for( int i = 0; i < NUM_PROFILES; i++ )
 void DecideActiveTerrorists( void )
 {
 	UINT8 ubLoop, ubLoop2;
-	UINT8		ubTerrorist;
+	ProfileID		ubTerrorist;
 	UINT8		ubNumAdditionalTerrorists, ubNumTerroristsAdded = 0;
 	UINT32	uiChance, uiLocationChoice;
 	BOOLEAN	fFoundSpot;
@@ -1281,7 +1281,7 @@ void DecideOnAssassin( void )
 {
 	UINT8		ubAssassinPossibility[NUM_ASSASSINS] = { NO_PROFILE, NO_PROFILE, NO_PROFILE, NO_PROFILE, NO_PROFILE, NO_PROFILE };
 	UINT8		ubAssassinsPossible = 0;
-	UINT8 ubLoop, ubLoop2;
+	UINT8 ubLoop2; ProfileID ubLoop;
 	UINT8		ubTown;
 
 	#ifdef CRIPPLED_VERSION
@@ -1452,7 +1452,7 @@ void StartSomeMercsOnAssignment(void)
 }
 
 
-void SetProfileFaceData( UINT8 ubCharNum, UINT8 ubFaceIndex, UINT16 usEyesX, UINT16 usEyesY, UINT16 usMouthX, UINT16 usMouthY )
+void SetProfileFaceData( ProfileID ubCharNum, UINT8 ubFaceIndex, UINT16 usEyesX, UINT16 usEyesY, UINT16 usMouthX, UINT16 usMouthY )
 {
 	gMercProfiles[ ubCharNum ].ubFaceIndex = ubFaceIndex;
 	gMercProfiles[ ubCharNum ].usEyesX			= usEyesX;
@@ -2144,10 +2144,10 @@ void UpdateSoldierPointerDataIntoProfile( BOOLEAN fPlayerMercs )
 
 
 
-BOOLEAN DoesMercHaveABuddyOnTheTeam( UINT8 ubMercID )
+BOOLEAN DoesMercHaveABuddyOnTheTeam( ProfileID ubMercID )
 {
 	UINT8	ubCnt;
-	UINT8	bBuddyID;
+	ProfileID	bBuddyID;
 
 	// loop through the list of people the merc is buddies with
 	for(ubCnt=0; ubCnt< 6; ubCnt++)
@@ -2232,7 +2232,7 @@ UINT8 GetMercSwapPartner( ProfileID ubProfile )
 	return NO_PROFILE;
 }
 
-SOLDIERTYPE* SwapToProfile( SOLDIERTYPE * pSoldier, UINT8 ubDestProfile )
+SOLDIERTYPE* SwapToProfile( SOLDIERTYPE * pSoldier, ProfileID ubDestProfile )
 {
 	MERCPROFILESTRUCT* pNewProfile;
 	ProfileID ubSrcProfile = pSoldier->ubProfile;
@@ -2474,7 +2474,7 @@ BOOLEAN DoesNPCOwnBuilding( SOLDIERTYPE *pSoldier, INT32 sGridNo )
 	return( FALSE );
 }
 
-BOOLEAN IsProfileIdAnAimOrMERCMerc( UINT8 ubProfileID )
+BOOLEAN IsProfileIdAnAimOrMERCMerc( ProfileID ubProfileID )
 {
 	if ( gMercProfiles[ ubProfileID ].Type == PROFILETYPE_AIM || gMercProfiles[ubProfileID].Type == PROFILETYPE_MERC )
 	{

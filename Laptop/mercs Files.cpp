@@ -268,11 +268,11 @@ void SelectMercsFaceRegionCallBack(MOUSE_REGION * pRegion, INT32 iReason );
 //
 //****************************
 
-BOOLEAN DisplayMercFace( UINT8 ubMercID );
-void DisplayMercMemberClickOnFaceHelpText( UINT8 ubMercID );
+BOOLEAN DisplayMercFace( ProfileID ubMercID );
+void DisplayMercMemberClickOnFaceHelpText( ProfileID ubMercID );
 void LoadAndDisplayMercBio( UINT8 ubMercID );
-void DisplayMercsStats( UINT8 ubMercID );
-BOOLEAN MercFilesHireMerc(UINT8 ubMercID);
+void DisplayMercsStats( ProfileID ubMercID );
+BOOLEAN MercFilesHireMerc(ProfileID ubMercID);
 void EnableDisableMercFilesNextPreviousButton( );
 void NextMercMember();
 void PrevMercMember();
@@ -284,7 +284,7 @@ void HandleMercsFilesKeyBoardInput( );
 void HandleMercsFilesMouseInput( );
 
 //JMich_MMG: Declaration of the display inventory function
-BOOLEAN DisplayMERCMercsInventory(UINT8 ubMercID);
+BOOLEAN DisplayMERCMercsInventory(ProfileID ubMercID);
 void CreateMercKitSelectionButtons();
 void DisableMercWeaponKitSelectionButtons();
 void RefreshMercWeaponKitSelectionButtons();
@@ -631,7 +631,7 @@ void RenderMercsFiles()
 	}
 	*/
 
-	UINT8 mercId = GetAvailableMercIDFromMERCArray( gubCurMercIndex );
+	ProfileID mercId = GetAvailableMercIDFromMERCArray( gubCurMercIndex );
 
 	//Display the mercs face
 	DisplayMercFace( mercId );
@@ -761,7 +761,7 @@ void BtnMercPrevButtonCallback(GUI_BUTTON *btn,INT32 reason)
 }
 
 
-BOOLEAN DisplayMercFace( UINT8 ubMercID)
+BOOLEAN DisplayMercFace( ProfileID ubMercID)
 {
 	HVOBJECT hFaceHandle;
 	HVOBJECT hPortraitHandle;
@@ -854,7 +854,7 @@ BOOLEAN DisplayMercFace( UINT8 ubMercID)
 	return( TRUE );
 }
 
-void DisplayMercMemberClickOnFaceHelpText( UINT8 ubMercID )
+void DisplayMercMemberClickOnFaceHelpText( ProfileID ubMercID )
 {
 	CHAR16 sString[ 128 ], sTemp[ 20 ];
 
@@ -973,7 +973,7 @@ void LoadAndDisplayMercBio( UINT8 ubMercID )
 }
 
 
-void DisplayMercsStats( UINT8 ubMercID )
+void DisplayMercsStats( ProfileID ubMercID )
 {
 	UINT16 usPosY, usPosX;
 	CHAR16 sPage[60];
@@ -1125,7 +1125,7 @@ UINT8	GetStatsColor( INT8 bStat )
 		return( LOW_STATS_COLOR );
 }
 
-BOOLEAN MercFilesHireMerc(UINT8 ubMercID)
+BOOLEAN MercFilesHireMerc(ProfileID ubMercID)
 {
 	MERC_HIRE_STRUCT HireMercStruct;
 	INT8	bReturnCode;
@@ -1388,7 +1388,7 @@ void HandleMercsFilesKeyBoardInput( )
 				case '5':
 					if ((UsingNewInventorySystem() == true) && (gubCurMercFilesTogglePage == MERC_FILES_INV_PAGE))
 					{
-						UINT8 mercId = GetAvailableMercIDFromMERCArray( gubCurMercIndex );
+						ProfileID mercId = GetAvailableMercIDFromMERCArray( gubCurMercIndex );
 
 						if ( !(gMercProfiles[mercId].ubMiscFlags & PROFILE_MISC_FLAG_ALREADY_USED_ITEMS) || gGameExternalOptions.fGearKitsAlwaysAvailable )
 						{
@@ -1540,7 +1540,7 @@ void RefreshMercWeaponKitSelectionButtons()
 }
 
 //JMich_MMG: Copying (and modifying) the DisplayMercsInventory function from AimMembers.cpp
-BOOLEAN DisplayMERCMercsInventory(UINT8 ubMercID)
+BOOLEAN DisplayMERCMercsInventory(ProfileID ubMercID)
 {
 	UINT8			i;
 	INT16			PosX, PosY, sCenX, sCenY;

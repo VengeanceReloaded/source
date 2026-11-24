@@ -1046,7 +1046,7 @@ void HandlePlayingQuoteWhenHiringNpc( UINT8 ubProfile )
 			SayQuoteFromAllNewHiredMercButDoGastonLast( ubProfile, QUOTE_DEATH_RATE_RENEWAL );
 }
 
-BOOLEAN SayQuoteFromAllNewHiredMercButDoGastonLast( UINT8 ubProfile, UINT32 uiQuoteNum )
+BOOLEAN SayQuoteFromAllNewHiredMercButDoGastonLast( ProfileID ubProfile, UINT32 uiQuoteNum )
 {
 	UINT8		usNumMercsPresent;
 	SoldierID	SoldierIdArray[NUM_MERCS_WITH_NEW_QUOTES];

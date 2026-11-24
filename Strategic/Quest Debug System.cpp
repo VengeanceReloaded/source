@@ -3389,7 +3389,7 @@ void BtnQDPgDownButtonButtonCallback(GUI_BUTTON *btn,INT32 reason)
 }
 
 
-void NpcRecordLoggingInit( UINT8 ubNpcID, UINT8 ubMercID, UINT8 ubQuoteNum, UINT8 ubApproach )
+void NpcRecordLoggingInit( ProfileID ubNpcID, ProfileID ubMercID, UINT8 ubQuoteNum, UINT8 ubApproach )
 {
 	static BOOLEAN	fFirstTimeIn = TRUE;
 

@@ -161,7 +161,7 @@ typedef struct
 
 	UINT32							uiTotalMoneyPaidToSpeck;
 
-	UINT8								ubLastMercAvailableId;
+	ProfileID								ubLastMercAvailableId;
 
 	// Flugente: moved here. These variables always exist, as havin #ifdefs in structs is needlessly obscure
 	UINT32							uiJohnEscortedDate;// anv: Remember when Kulbas were escorted out, so John can be recruited later

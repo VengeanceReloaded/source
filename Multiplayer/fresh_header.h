@@ -42,7 +42,7 @@ extern UINT8 cWeaponReadyBonus;
 extern UINT8 cDisableSpectatorMode;
 extern UINT8 cDisableMorale;
 
-BOOLEAN DisplayMercsInventory(UINT8 ubMercID);
+BOOLEAN DisplayMercsInventory(ProfileID ubMercID);
 void send_door ( SOLDIERTYPE *pSoldier, INT32 sGridNo, BOOLEAN fNoAnimations );
 void send_changestate (EV_S_CHANGESTATE * SChangeState);
 void send_death( SOLDIERTYPE *pSoldier);

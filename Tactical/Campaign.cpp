@@ -1985,7 +1985,7 @@ UINT16 TotalVisitableSurfaceSectors( void )
 	return( ubVisitableSectors );
 }
 
-void MERCMercWentUpALevelSendEmail( UINT8 ubMercMercIdValue )
+void MERCMercWentUpALevelSendEmail( ProfileID ubMercMercIdValue )
 {
 #ifdef JA2UB
 //JA25 UB
@@ -1995,7 +1995,7 @@ void MERCMercWentUpALevelSendEmail( UINT8 ubMercMercIdValue )
 	
 	UINT8 pMerc = 0;
 	UINT8 iMerc = 0;
-	UINT8 oMerc = 0;
+	ProfileID oMerc = 0;
 	
 	// Read from EmailMercAvailable.xml
 	if ( ReadXMLEmail == TRUE )

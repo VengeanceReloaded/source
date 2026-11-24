@@ -159,7 +159,7 @@ typedef struct
 		};
 	};
 
-	UINT8		ubShopKeeperID;					// Merc Id for the dealer
+	ProfileID		ubShopKeeperID;					// Merc Id for the dealer
 	UINT8		ubTypeOfArmsDealer;			// Whether he buys/sells, sells, buys, or repairs
 	INT32		iInitialCash;						// How much cash dealer starts with (we now reset to this amount once / day)
 	UINT32		uiFlags;							// various flags which control the dealer's operations

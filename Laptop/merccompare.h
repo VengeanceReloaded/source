@@ -24,7 +24,7 @@ void ExitMercCompareAnalyze( );
 void HandleMercCompareAnalyze( );
 void RenderMercCompareAnalyze( );
 
-BOOLEAN DisplayMercData( UINT8 usProfileA, UINT8 usProfileB );
+BOOLEAN DisplayMercData( ProfileID usProfileA, ProfileID usProfileB );
 
 // squad opinion overview
 BOOLEAN EnterMercCompareMatrix( );

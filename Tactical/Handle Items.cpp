@@ -6727,7 +6727,7 @@ void TestPotentialOwner( SOLDIERTYPE * pSoldier )
 void CheckForPickedOwnership( void )
 {
 	ITEM_POOL * pItemPool;
-	UINT8 ubProfile;
+	ProfileID ubProfile;
 	UINT8 ubCivGroup;
 	SOLDIERTYPE * pSoldier;
 	SoldierID ubLoop;

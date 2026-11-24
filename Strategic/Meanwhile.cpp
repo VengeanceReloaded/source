@@ -831,7 +831,7 @@ void ProcessImplicationsOfMeanwhile( void )
 void EndMeanwhile( )
 {
 	UINT32		cnt;
-	UINT8		ubProfile;
+	ProfileID		ubProfile;
 
 	EmptyDialogueQueue();
 	ProcessImplicationsOfMeanwhile();
@@ -891,7 +891,7 @@ void EndMeanwhile( )
 void DoneFadeOutMeanwhileOnceDone( )
 {
 	UINT32		cnt;
-	UINT8		ubProfile;
+	ProfileID		ubProfile;
 
 	// OK, insertion data found, enter sector!
 	gfReloadingScreenFromMeanwhile = TRUE;

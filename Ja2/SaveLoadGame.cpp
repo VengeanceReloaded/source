@@ -7911,7 +7911,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 		{
 			LaptopSaveInfo.gubLastMercIndex = 0;
 
-			for(UINT8 i=0; i<NUM_PROFILES; i++)
+			for(ProfileID i=0; i<NUM_PROFILES; i++)
 			{
 				if ( gConditionsForMercAvailability[i].ProfilId != 0 && (gConditionsForMercAvailability[i].NewMercsAvailable == TRUE || gConditionsForMercAvailability[i].StartMercsAvailable == TRUE ))
 				{
@@ -11027,7 +11027,7 @@ void ValidateStrategicGroups()
 
 void UpdateMercMercContractInfo()
 {
-	UINT8	ubCnt;
+	ProfileID	ubCnt;
 	SOLDIERTYPE				*pSoldier;
 
 	for( ubCnt=BIFF; ubCnt<= BUBBA; ubCnt++ )

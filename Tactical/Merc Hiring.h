@@ -24,7 +24,7 @@
 
 typedef struct
 {
-	UINT8		ubProfileID;
+	ProfileID		ubProfileID;
 	INT16		sSectorX;
 	INT16		sSectorY;
 	INT8		bSectorZ;

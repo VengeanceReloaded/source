@@ -382,25 +382,25 @@ UINT8 TestForTrait(UINT8 trait_to_attempt, MERCPROFILESTRUCT* merc, std::vector<
 }
 
 //clear this merc's kit
-void GearKitClear(UINT8 profid, UINT8 kit_number)
+void GearKitClear(ProfileID profid, UINT8 kit_number)
 {
 	gMercProfileGear[profid][kit_number].clearInventory();
 }
 
 //set price for this kit
-void GearKitSetPrice(UINT8 profid, UINT8 kit_number, INT16 price)
+void GearKitSetPrice(ProfileID profid, UINT8 kit_number, INT16 price)
 {
 	gMercProfileGear[profid][kit_number].AbsolutePrice = price;
 }
 
 //get the specified slot 
-INVTYPE* GearGetSlot(UINT8 profid, UINT8 kit_number, UINT8 slot)
+INVTYPE* GearGetSlot(ProfileID profid, UINT8 kit_number, UINT8 slot)
 {
 	return &Item[ gMercProfileGear[profid][kit_number].inv[slot] ];
 }
 
 //set the specified slot
-UINT16 GearSetSlot(UINT8 profid, UINT8 kit_number, UINT8 slot, INVTYPE* item, UINT8 quantity = 1, UINT8 status = 100)
+UINT16 GearSetSlot(ProfileID profid, UINT8 kit_number, UINT8 slot, INVTYPE* item, UINT8 quantity = 1, UINT8 status = 100)
 {
 	if (item == NULL)
 		return 0;

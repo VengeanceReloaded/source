@@ -32,7 +32,7 @@ typedef struct
 	UINT16			usTriggerEvent;
 
 	UINT8				ubMeanwhileID;
-	UINT8				ubNPCNumber;
+	ProfileID				ubNPCNumber;
 
 } MEANWHILE_DEFINITION;
 

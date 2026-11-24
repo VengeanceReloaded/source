@@ -119,8 +119,8 @@ private:
 
 BOOLEAN InitMyBoxes( );
 
-DDBox* GetDDBox( UINT8 aID );
-BOOLEAN RemoveDDBox( UINT8 aID );
+DDBox* GetDDBox( ProfileID aID );
+BOOLEAN RemoveDDBox( ProfileID aID );
 
 void RefreshBoxes( );
 void DelayBoxDestruction( UINT32 aVal );
