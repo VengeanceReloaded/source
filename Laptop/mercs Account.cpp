@@ -596,7 +596,7 @@ void SettleMercAccounts()
 {
 //	SOLDIERTYPE *pSoldier;
 	INT16	i;
-	UINT8 ubMercID;
+	ProfileID ubMercID;
 	INT32	iPartialPayment=0;
 	INT32	iContractCharge=0;
 

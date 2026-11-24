@@ -304,7 +304,7 @@ public:
 	//data from OLD_DEALER_SPECIAL_ITEM_101
 	UINT32		uiRepairDoneTime;			// If the item is in for repairs, this holds the time when it will be repaired (in min)
 	//BOOLEAN		fActive;					// TRUE means an item is stored here (empty elements may not always be freed immediately)
-	UINT8		ubOwnerProfileId;			// stores which merc previously owned an item being repaired
+	ProfileID		ubOwnerProfileId;			// stores which merc previously owned an item being repaired
 
 
 	//data from OLD_DEALER_ITEM_HEADER_101
@@ -347,8 +347,8 @@ void		AddObjectToArmsDealerInventory( UINT8 ubArmsDealer, OBJECTTYPE *pObject );
 
 void		RemoveItemFromArmsDealerInventory( UINT8 ubArmsDealer, UINT16 usItemIndex, UINT8 ubHowMany, OBJECTTYPE *pObj = NULL );
 
-BOOLEAN IsMercADealer( UINT8 ubMercID );
-INT8		GetArmsDealerIDFromMercID( UINT8 ubMercID );
+BOOLEAN IsMercADealer( ProfileID ubMercID );
+INT8		GetArmsDealerIDFromMercID( ProfileID ubMercID );
 
 // Flugente: update possible intel data
 void HandlePossibleArmsDealerIntelRefresh(BOOLEAN aForceReread);
@@ -360,20 +360,20 @@ void		DailyUpdateOfArmsDealersInventory();
 UINT8		GetTypeOfArmsDealer( UINT8 ubDealerID );
 
 BOOLEAN	DoesDealerDoRepairs( UINT8 ubArmsDealer );
-BOOLEAN RepairmanIsFixingItemsButNoneAreDoneYet( UINT8 ubProfileID );
+BOOLEAN RepairmanIsFixingItemsButNoneAreDoneYet( ProfileID ubProfileID );
 
 UINT32	GetTimeToFixItemBeingRepaired( UINT8 ubArmsDealer, UINT16 usItemIndex, UINT8 ubElement );
 
 BOOLEAN CanDealerTransactItem( UINT8 ubArmsDealer, UINT16 usItemIndex, BOOLEAN fPurchaseFromPlayer );
 BOOLEAN CanDealerRepairItem( UINT8 ubArmsDealer, UINT16 usItemIndex );
 
-BOOLEAN AddDeadArmsDealerItemsToWorld( UINT8 usProfileID, SoldierID aMercID );
+BOOLEAN AddDeadArmsDealerItemsToWorld( ProfileID usProfileID, SoldierID aMercID );
 
 void		MakeObjectOutOfDealerItems( DEALER_SPECIAL_ITEM *pSpclItemInfo, OBJECTTYPE *pObject );
 void		CreateObjectForDealer( int usItem, int status, int numObjects, OBJECTTYPE *pObject );
 
-void		GiveObjectToArmsDealerForRepair( UINT8 ubArmsDealer, OBJECTTYPE *pObject, UINT8 ubOwnerProfileId );
-void		GiveItemToArmsDealerforRepair( UINT8 ubArmsDealer, OBJECTTYPE* pObject, UINT8 ubOwnerProfileId );
+void		GiveObjectToArmsDealerForRepair( UINT8 ubArmsDealer, OBJECTTYPE *pObject, ProfileID ubOwnerProfileId );
+void		GiveItemToArmsDealerforRepair( UINT8 ubArmsDealer, OBJECTTYPE* pObject, ProfileID ubOwnerProfileId );
 UINT32	WhenWillRepairmanBeAllDoneRepairing( UINT8 ubArmsDealer );
 
 UINT32 CalculateObjectItemRepairTime( UINT8 ubArmsDealer, OBJECTTYPE *pItemObject );

@@ -1522,7 +1522,7 @@ void DisableMercWeaponKitSelectionButtons()
 }
 void RefreshMercWeaponKitSelectionButtons()
 {
-	UINT8 ubMercID = GetAvailableMercIDFromMERCArray( gubCurMercIndex );
+	ProfileID ubMercID = GetAvailableMercIDFromMERCArray( gubCurMercIndex );
 	UINT8 i;
 	STR16 KitLabel;
 	if (ubMercID != -1)
@@ -1720,7 +1720,7 @@ void CreateMercWeaponBoxBackground()
 //JMich_MMG: Stealing tais routine (again)
 void MercWeaponKitSelectionUpdate(UINT8 selectedInventory)
 {
-	UINT8 ubMercID = GetAvailableMercIDFromMERCArray( gubCurMercIndex );
+	ProfileID ubMercID = GetAvailableMercIDFromMERCArray( gubCurMercIndex );
 	UINT32 uiLoop;
 	INT16 usItem;
 	if ( !( gMercProfiles[ ubMercID ].ubMiscFlags & PROFILE_MISC_FLAG_ALREADY_USED_ITEMS ) || gGameExternalOptions.fGearKitsAlwaysAvailable )

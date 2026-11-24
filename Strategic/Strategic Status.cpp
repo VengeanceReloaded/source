@@ -92,7 +92,7 @@ void ModifyPlayerReputation(INT8 bRepChange)
 }
 
 
-BOOLEAN MercThinksDeathRateTooHigh( UINT8 ubProfileID )
+BOOLEAN MercThinksDeathRateTooHigh( ProfileID ubProfileID )
 {
 	INT8	bDeathRateTolerance = gMercProfiles[ubProfileID].bDeathRate;
 
@@ -114,7 +114,7 @@ BOOLEAN MercThinksDeathRateTooHigh( UINT8 ubProfileID )
 }
 
 
-BOOLEAN MercThinksBadReputationTooHigh( UINT8 ubProfileID )
+BOOLEAN MercThinksBadReputationTooHigh( ProfileID ubProfileID )
 {
 	INT8	bRepTolerance = gMercProfiles[ ubProfileID ].bReputationTolerance;
 
@@ -165,7 +165,7 @@ BOOLEAN MercThinksHisMoraleIsTooLow( SOLDIERTYPE *pSoldier )
 	return(FALSE);
 }
 
-BOOLEAN MercIsOwedTooMuchMoney( UINT8 ubProfileID )
+BOOLEAN MercIsOwedTooMuchMoney( ProfileID ubProfileID )
 {
 	// merc complains if he he actually receives pay and did not get paid long enough
 	if( gMercProfiles[ ubProfileID ].sSalary > 0 && gMercProfiles[ ubProfileID ].iBalance >= gMercProfiles[ ubProfileID ].sSalary * gMoraleSettings.bValues[MORALE_OWED_MONEY_DAYS])
@@ -176,7 +176,7 @@ BOOLEAN MercIsOwedTooMuchMoney( UINT8 ubProfileID )
 	return(FALSE);
 }
 
-BOOLEAN MercThinksPlayerIsInactiveTooLong( UINT8 ubProfileID )
+BOOLEAN MercThinksPlayerIsInactiveTooLong( ProfileID ubProfileID )
 {
 	UINT8 ubTolerance = gMoraleSettings.bValues[MORALE_PLAYER_INACTIVE_DAYS];
 	if ( gMercProfiles[ubProfileID].bCharacterTrait == CHAR_TRAIT_PACIFIST || gMercProfiles[ubProfileID].bCharacterTrait == CHAR_TRAIT_COWARD )

@@ -1508,7 +1508,7 @@ INT16 CalcMedicalDeposit( MERCPROFILESTRUCT * pProfile )
 	return(usDeposit);
 }
 
-SOLDIERTYPE * FindSoldierByProfileID( UINT8 ubProfileID, BOOLEAN fPlayerMercsOnly )
+SOLDIERTYPE * FindSoldierByProfileID( ProfileID ubProfileID, BOOLEAN fPlayerMercsOnly )
 {
 	UINT16 ubLoop, ubLoopLimit;
 	SOLDIERTYPE * pSoldier;
@@ -1737,7 +1737,7 @@ SOLDIERTYPE *ChangeSoldierTeam( SOLDIERTYPE *pSoldier, UINT8 ubTeam )
 }
 
 
-BOOLEAN RecruitRPC( UINT8 ubCharNum )
+BOOLEAN RecruitRPC( ProfileID ubCharNum )
 {
 	SOLDIERTYPE *pSoldier, *pNewSoldier;
 
@@ -1878,7 +1878,7 @@ BOOLEAN RecruitRPC( UINT8 ubCharNum )
 	return( TRUE );
 }
 
-BOOLEAN RecruitEPC( UINT8 ubCharNum )
+BOOLEAN RecruitEPC( ProfileID ubCharNum )
 {
 	SOLDIERTYPE *pSoldier, *pNewSoldier;
 
@@ -1934,7 +1934,7 @@ BOOLEAN RecruitEPC( UINT8 ubCharNum )
 }
 
 
-BOOLEAN UnRecruitEPC( UINT8 ubCharNum )
+BOOLEAN UnRecruitEPC( ProfileID ubCharNum )
 {
 	SOLDIERTYPE *pSoldier, *pNewSoldier;
 
@@ -2009,7 +2009,7 @@ BOOLEAN UnRecruitEPC( UINT8 ubCharNum )
 
 
 
-INT8 WhichBuddy( UINT8 ubCharNum, UINT8 ubBuddy )
+INT8 WhichBuddy( ProfileID ubCharNum, ProfileID ubBuddy )
 {
 	MERCPROFILESTRUCT *	pProfile;
 	INT8								bLoop;
@@ -2030,7 +2030,7 @@ INT8 WhichBuddy( UINT8 ubCharNum, UINT8 ubBuddy )
 	return( -1 );
 }
 
-INT8 WhichHated( UINT8 ubCharNum, UINT8 ubHated )
+INT8 WhichHated( ProfileID ubCharNum, ProfileID ubHated )
 {
 	MERCPROFILESTRUCT *	pProfile;
 	INT8								bLoop;
@@ -2052,7 +2052,7 @@ INT8 WhichHated( UINT8 ubCharNum, UINT8 ubHated )
 }
 
 
-BOOLEAN IsProfileATerrorist( UINT8 ubProfile )
+BOOLEAN IsProfileATerrorist( ProfileID ubProfile )
 {
 	if ( ubProfile == 83 || ubProfile == 111 ||
 			ubProfile == 64 || ubProfile == 112 ||
@@ -2066,7 +2066,7 @@ BOOLEAN IsProfileATerrorist( UINT8 ubProfile )
 	}
 }
 
-BOOLEAN IsProfileAHeadMiner( UINT8 ubProfile )
+BOOLEAN IsProfileAHeadMiner( ProfileID ubProfile )
 {
 	if ( ubProfile == 106 || ubProfile == 148 ||
 			ubProfile == 156 || ubProfile == 157 ||
@@ -2216,7 +2216,7 @@ BOOLEAN MercIsInTropicalSector( SOLDIERTYPE * pSoldier )
 }
 
 // See Soldier Profile.h.
-UINT8 GetMercSwapPartner( UINT8 ubProfile )
+UINT8 GetMercSwapPartner( ProfileID ubProfile )
 {
 	switch ( ubProfile )
 	{
@@ -2235,7 +2235,7 @@ UINT8 GetMercSwapPartner( UINT8 ubProfile )
 SOLDIERTYPE* SwapToProfile( SOLDIERTYPE * pSoldier, UINT8 ubDestProfile )
 {
 	MERCPROFILESTRUCT* pNewProfile;
-	UINT8 ubSrcProfile = pSoldier->ubProfile;
+	ProfileID ubSrcProfile = pSoldier->ubProfile;
 
 	// need a stop criteria...
 	if ( FALSE )
@@ -2719,7 +2719,7 @@ void OverwriteMercOpinionsWithXMLData( UINT32 uiLoop )
 }
 
 // SANDRO - added function
-INT8 CheckMercsNearForCharTraits( UINT8 ubProfileID, INT8 bCharTraitID )
+INT8 CheckMercsNearForCharTraits( ProfileID ubProfileID, INT8 bCharTraitID )
 {
 	INT8			bNumber = 0;
 	SOLDIERTYPE *	pSoldier;

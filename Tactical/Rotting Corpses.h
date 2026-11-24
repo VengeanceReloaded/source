@@ -121,7 +121,7 @@ typedef struct
 
 	INT8												bVisible;
 	INT8												bNumServicingCrows;
-	UINT8												ubProfile;
+	ProfileID												ubProfile;
 	BOOLEAN												fHeadTaken;
 	UINT8												ubAIWarningValue;
 

@@ -1762,7 +1762,7 @@ void AddSoldierToSectorGridNo( SOLDIERTYPE *pSoldier, INT32 sGridNo, UINT8 ubDir
 
 
 // IsMercOnTeam() checks to see if the passed in Merc Profile ID is currently on the player's team
-BOOLEAN IsMercOnTeam(UINT8 ubMercID, BOOLEAN aAlreadyInCountry, BOOLEAN aAlive)
+BOOLEAN IsMercOnTeam(ProfileID ubMercID, BOOLEAN aAlreadyInCountry, BOOLEAN aAlive)
 {
 	SOLDIERTYPE *pTeamSoldier;
 	SoldierID cnt = gTacticalStatus.Team[ OUR_TEAM ].bFirstID;
@@ -1789,7 +1789,7 @@ BOOLEAN IsMercOnTeam(UINT8 ubMercID, BOOLEAN aAlreadyInCountry, BOOLEAN aAlive)
 
 
 // GetSoldierIDFromMercID() Gets the Soldier ID from the Merc Profile ID, else returns NOBODY
-SoldierID GetSoldierIDFromMercID(UINT8 ubMercID)
+SoldierID GetSoldierIDFromMercID(ProfileID ubMercID)
 {
 	SOLDIERTYPE		*pTeamSoldier = NULL;
 	SoldierID cnt = gTacticalStatus.Team[OUR_TEAM].bFirstID;

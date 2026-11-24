@@ -346,7 +346,7 @@ BOOLEAN		gfRemindedPlayerToPickUpHisStuff = FALSE;
 BOOLEAN		gfDoneBusinessThisSession = FALSE;
 
 // this is used within SKI exclusively, to handle small faces
-UINT8			gubArrayOfEmployedMercs[ CODE_MAXIMUM_NUMBER_OF_PLAYER_SLOTS ];
+ProfileID			gubArrayOfEmployedMercs[ CODE_MAXIMUM_NUMBER_OF_PLAYER_SLOTS ];
 UINT32		guiSmallSoldiersFace[ CODE_MAXIMUM_NUMBER_OF_PLAYER_SLOTS ];
 UINT16			gubNumberMercsInArray;
 
@@ -496,7 +496,7 @@ void			InitializeShopKeeper( BOOLEAN fResetPage );
 void			CalculateFirstItemIndexOnPage( );
 void			DisplayArmsDealerCurrentInventoryPage( );
 BOOLEAN		DetermineArmsDealersSellingInventory( );
-void			StoreObjectsInNextFreeDealerInvSlot( DEALER_SPECIAL_ITEM* pSpecial, std::vector<INVENTORY_IN_SLOT>& pInventory, UINT8 ubOwner );
+void			StoreObjectsInNextFreeDealerInvSlot( DEALER_SPECIAL_ITEM* pSpecial, std::vector<INVENTORY_IN_SLOT>& pInventory, ProfileID ubOwner );
 BOOLEAN		RepairIsDone(DEALER_SPECIAL_ITEM* pSpecial);
 
 UINT32		DisplayInvSlot( UINT16 ubSlotNum, UINT16 usItemIndex, UINT16 usPosX, UINT16 usPosY, OBJECTTYPE	*ItemObject, BOOLEAN fHatchedOut, UINT8	ubItemArea );
@@ -530,7 +530,7 @@ void			ShutUpShopKeeper();
 int				CountNumberOfValuelessItemsInThePlayersOfferArea( );
 int				CountNumberOfItemsInThePlayersOfferArea( );
 int				CountNumberOfItemsInTheArmsDealersOfferArea( );
-INT8			GetSlotNumberForMerc( UINT8 ubProfile );
+INT8			GetSlotNumberForMerc( ProfileID ubProfile );
 void			HandleCurrentModeText( UINT8 ubMode );
 void			EnableDisableDealersInventoryPageButtons();
 void			EnableDisableEvaluateAndTransactionButtons();
@@ -559,12 +559,12 @@ void			ShopkeeperAddItemToPool( INT32 sGridNo, OBJECTTYPE *pObject, INT8 bVisibl
 
 void			IfMercOwnedCopyItemToMercInv( INVENTORY_IN_SLOT *pInv );
 void			IfMercOwnedRemoveItemFromMercInv( INVENTORY_IN_SLOT *pInv );
-void			IfMercOwnedRemoveItemFromMercInv2( UINT8 ubOwnerProfileId, INT16 bOwnerSlotId );
+void			IfMercOwnedRemoveItemFromMercInv2( ProfileID ubOwnerProfileId, INT16 bOwnerSlotId );
 
 void			SplitComplexObjectIntoSubObjects( OBJECTTYPE *pComplexObject );
 void			CountSubObjectsInObject( OBJECTTYPE *pComplexObject, UINT8 *pubRepairableSubObjects, UINT8 *pubNonRepairableSubObjects );
-BOOLEAN		AddObjectForEvaluation(OBJECTTYPE *pObject, UINT8 ubOwnerProfileId, INT16 bOwnerSlotId, BOOLEAN fFirstOne );
-BOOLEAN		OfferObjectToDealer( OBJECTTYPE *pComplexObject, UINT8 ubOwnerProfileId, INT16 bOwnerSlotId );
+BOOLEAN		AddObjectForEvaluation(OBJECTTYPE *pObject, ProfileID ubOwnerProfileId, INT16 bOwnerSlotId, BOOLEAN fFirstOne );
+BOOLEAN		OfferObjectToDealer( OBJECTTYPE *pComplexObject, ProfileID ubOwnerProfileId, INT16 bOwnerSlotId );
 
 BOOLEAN		SKITryToReturnInvToOwnerOrCurrentMerc( INVENTORY_IN_SLOT *pInv );
 BOOLEAN		SKITryToAddInvToMercsInventory( INVENTORY_IN_SLOT *pInv, SOLDIERTYPE *pSoldier );
@@ -573,7 +573,7 @@ void			ExitSKIRequested();
 void			EvaluateItemAddedToPlayersOfferArea( INT8 bSlotID, BOOLEAN fFirstOne );
 void			ResetAllQuoteSaidFlags();
 
-INVENTORY_IN_SLOT	*GetPtrToOfferSlotWhereThisItemIs( UINT8 ubProfileID, INT16 bInvPocket );
+INVENTORY_IN_SLOT	*GetPtrToOfferSlotWhereThisItemIs( ProfileID ubProfileID, INT16 bInvPocket );
 
 void			DealWithItemsStillOnTheTable();
 void			ReturnItemToPlayerSomehow( INVENTORY_IN_SLOT *pInvSlot, SOLDIERTYPE *pDropSoldier );
@@ -2423,7 +2423,7 @@ void SelectSkiInventoryMovementAreaRegionCallBack(MOUSE_REGION * pRegion, INT32 
 	}
 }
 
-void EnterShopKeeperInterfaceScreen( UINT8	ubArmsDealer )
+void EnterShopKeeperInterfaceScreen( ProfileID	ubArmsDealer )
 {
 	gusIDOfCivTrader = NOBODY;
 
@@ -2668,7 +2668,7 @@ UINT32 DisplayInvSlot( UINT16 ubSlotNum, UINT16 usItemIndex, UINT16 usPosX, UINT
 	INT16				sCenX, sCenY;
 	BOOLEAN			fHighlighted = IsGunOrAmmoOfSameTypeSelected( pItemObject );
 	BOOLEAN			fDisplayMercFace=FALSE;
-	UINT8				ubMercID=0;
+	ProfileID				ubMercID=0;
 	UINT32			uiItemCost=0;
 	BOOLEAN			fPrintRepaired = FALSE;
 
@@ -2914,7 +2914,7 @@ BOOLEAN DetermineArmsDealersSellingInventory( )
 
 			if ( fAddSpecialItem == true )
 			{
-				UINT8 ubOwner;
+				ProfileID ubOwner;
 				if ( armsDealerInfo[ gbSelectedArmsDealerID ].ubTypeOfArmsDealer != ARMS_DEALER_REPAIRS )
 				{
 					// no merc is the owner
@@ -2975,7 +2975,7 @@ bool RepairmanItemQsortCompare(INVENTORY_IN_SLOT& pInvSlot1, INVENTORY_IN_SLOT& 
 	return false;
 }
 
-void StoreObjectsInNextFreeDealerInvSlot( DEALER_SPECIAL_ITEM *pSpclItemInfo, std::vector<INVENTORY_IN_SLOT>& pInventory, UINT8 ubOwner )
+void StoreObjectsInNextFreeDealerInvSlot( DEALER_SPECIAL_ITEM *pSpclItemInfo, std::vector<INVENTORY_IN_SLOT>& pInventory, ProfileID ubOwner )
 {
 	pInventory.push_back(INVENTORY_IN_SLOT());
 	INVENTORY_IN_SLOT* pDealerInvSlot = &(pInventory.back());
@@ -3555,7 +3555,7 @@ void SkiHelpTextDoneCallBack( void )
 	gubSkiDirtyLevel = SKI_DIRTY_LEVEL2;
 }
 
-INT8 AddItemToPlayersOfferArea( UINT8 ubProfileID, INVENTORY_IN_SLOT* pInvSlot, INT16 bSlotIdInOtherLocation )
+INT8 AddItemToPlayersOfferArea( ProfileID ubProfileID, INVENTORY_IN_SLOT* pInvSlot, INT16 bSlotIdInOtherLocation )
 {
 	//if we are to check for a previous slot
 	if( bSlotIdInOtherLocation != -1 )
@@ -3723,7 +3723,7 @@ void DisplayPlayersOfferArea()
 	}
 }
 
-INVENTORY_IN_SLOT	*GetPtrToOfferSlotWhereThisItemIs( UINT8 ubProfileID, INT16 bInvPocket )
+INVENTORY_IN_SLOT	*GetPtrToOfferSlotWhereThisItemIs( ProfileID ubProfileID, INT16 bInvPocket )
 {
 	for ( int ubCnt = 0; ubCnt < gPlayersOfferActiveRegions; ++ubCnt )
 	{
@@ -3749,7 +3749,7 @@ INVENTORY_IN_SLOT	*GetPtrToOfferSlotWhereThisItemIs( UINT8 ubProfileID, INT16 bI
 	return( NULL );
 }
 
-BOOLEAN ShouldSoldierDisplayHatchOnItem( UINT8 ubProfileID, INT16 sSlotNum )
+BOOLEAN ShouldSoldierDisplayHatchOnItem( ProfileID ubProfileID, INT16 sSlotNum )
 {
 	INVENTORY_IN_SLOT	*pInvSlot = GetPtrToOfferSlotWhereThisItemIs( ubProfileID, sSlotNum );
 
@@ -5166,7 +5166,7 @@ int CountNumberOfItemsInTheArmsDealersOfferArea( )
 	return( count );
 }
 
-INT8 GetSlotNumberForMerc( UINT8 ubProfile )
+INT8 GetSlotNumberForMerc( ProfileID ubProfile )
 {
 	for( UINT16 bCnt = 0; bCnt < gubNumberMercsInArray; ++bCnt )
 	{
@@ -6194,7 +6194,7 @@ void DeleteShopKeeperItemDescBox()
 	}
 }
 
-BOOLEAN OfferObjectToDealer( OBJECTTYPE *pComplexObject, UINT8 ubOwnerProfileId, INT16 bOwnerSlotId )
+BOOLEAN OfferObjectToDealer( OBJECTTYPE *pComplexObject, ProfileID ubOwnerProfileId, INT16 bOwnerSlotId )
 {
 	UINT8		ubRepairableSubObjects;
 	UINT8		ubNonRepairableSubObjects;
@@ -6394,7 +6394,7 @@ void CountSubObjectsInObject( OBJECTTYPE *pComplexObject, UINT8 *pubRepairableSu
 	}
 }
 
-BOOLEAN AddObjectForEvaluation(OBJECTTYPE *pObject, UINT8 ubOwnerProfileId, INT16 bOwnerSlotId, BOOLEAN fFirstOne )
+BOOLEAN AddObjectForEvaluation(OBJECTTYPE *pObject, ProfileID ubOwnerProfileId, INT16 bOwnerSlotId, BOOLEAN fFirstOne )
 {
 	INVENTORY_IN_SLOT InvSlot;
 	INT8	bAddedToSlotID;
@@ -6492,7 +6492,7 @@ void IfMercOwnedRemoveItemFromMercInv( INVENTORY_IN_SLOT *pInv )
 	IfMercOwnedRemoveItemFromMercInv2( pInv->ubIdOfMercWhoOwnsTheItem, pInv->bSlotIdInOtherLocation );
 }
 
-void IfMercOwnedRemoveItemFromMercInv2( UINT8 ubOwnerProfileId, INT16 bOwnerSlotId )
+void IfMercOwnedRemoveItemFromMercInv2( ProfileID ubOwnerProfileId, INT16 bOwnerSlotId )
 {
 	//if this item was in a previous location, and that location is on a merc's inventory
 	if ( ( bOwnerSlotId != -1 ) && ( ubOwnerProfileId != NO_PROFILE ) )

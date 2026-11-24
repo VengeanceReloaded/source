@@ -10691,7 +10691,7 @@ void SOLDIERTYPE::ResolveDelayedDamage()
 	}
 }
 
-extern BOOLEAN IsMercSayingDialogue( UINT8 ubProfileID );
+extern BOOLEAN IsMercSayingDialogue( ProfileID ubProfileID );
 
 // Flugente: store how many sounds we've found for each npc type
 #define BATTLESOUND_NPC_TYPES		3
@@ -16313,7 +16313,7 @@ void	SOLDIERTYPE::Strip()
 		{
 			if ( this->bTeam == OUR_TEAM )
 			{
-				UINT8				ubProfileIndex;
+				ProfileID				ubProfileIndex;
 				MERCPROFILESTRUCT * pProfile;
 
 				ubProfileIndex = this->ubProfile;
@@ -17128,7 +17128,7 @@ STR16 SOLDIERTYPE::GetName( )
 	return tmpname[tmpuser];
 }
 
-INT8 SOLDIERTYPE::GetTraitCTHModifier( UINT16 usItem, INT16 ubAimTime, UINT8 ubTargetProfile )
+INT8 SOLDIERTYPE::GetTraitCTHModifier( UINT16 usItem, INT16 ubAimTime, ProfileID ubTargetProfile )
 {
 	INT8 modifier = 0;
 

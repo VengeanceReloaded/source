@@ -4485,10 +4485,10 @@ void MakeCivHostile(SOLDIERTYPE *pSoldier)
     //LetLuaMyCustomHandleAtNewGridNo(bNewSide,NULL, 1);    
 }
 
-UINT8 CivilianGroupMembersChangeSidesWithinProximity( SOLDIERTYPE * pAttacked )
+ProfileID CivilianGroupMembersChangeSidesWithinProximity( SOLDIERTYPE * pAttacked )
 {
     SOLDIERTYPE * pSoldier;
-    UINT8 ubFirstProfile = NO_PROFILE;
+    ProfileID ubFirstProfile = NO_PROFILE;
 
     if ( pAttacked->ubCivilianGroup == NON_CIV_GROUP )
     {
@@ -4532,7 +4532,7 @@ SOLDIERTYPE * CivilianGroupMemberChangesSides( SOLDIERTYPE * pAttacked )
     SOLDIERTYPE * pNew;
     SOLDIERTYPE * pNewAttacked = pAttacked;
     SOLDIERTYPE * pSoldier;
-    UINT8 ubFirstProfile = NO_PROFILE;
+    ProfileID ubFirstProfile = NO_PROFILE;
 
     if ( pAttacked->ubCivilianGroup == NON_CIV_GROUP )
     {

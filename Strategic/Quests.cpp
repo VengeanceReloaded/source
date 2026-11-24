@@ -103,7 +103,7 @@ BOOLEAN CheckForNewShipment( void )
 	return( FALSE );
 }
 
-BOOLEAN CheckNPCWounded( UINT8 ubProfileID, BOOLEAN fByPlayerOnly )
+BOOLEAN CheckNPCWounded( ProfileID ubProfileID, BOOLEAN fByPlayerOnly )
 {
 	SOLDIERTYPE * pSoldier;
 
@@ -134,7 +134,7 @@ BOOLEAN CheckNPCWounded( UINT8 ubProfileID, BOOLEAN fByPlayerOnly )
 	}
 }
 
-BOOLEAN CheckNPCInOkayHealth( UINT8 ubProfileID )
+BOOLEAN CheckNPCInOkayHealth( ProfileID ubProfileID )
 {
 	SOLDIERTYPE * pSoldier;
 
@@ -150,7 +150,7 @@ BOOLEAN CheckNPCInOkayHealth( UINT8 ubProfileID )
 	}
 }
 
-BOOLEAN CheckNPCBleeding( UINT8 ubProfileID )
+BOOLEAN CheckNPCBleeding( ProfileID ubProfileID )
 {
 	SOLDIERTYPE * pSoldier;
 
@@ -167,7 +167,7 @@ BOOLEAN CheckNPCBleeding( UINT8 ubProfileID )
 
 }
 
-BOOLEAN CheckNPCWithin( UINT8 ubFirstNPC, UINT8 ubSecondNPC, UINT8 ubMaxDistance )
+BOOLEAN CheckNPCWithin( ProfileID ubFirstNPC, UINT8 ubSecondNPC, UINT8 ubMaxDistance )
 {
 	SOLDIERTYPE * pFirstNPC, * pSecondNPC;
 
@@ -213,7 +213,7 @@ BOOLEAN CheckNPCAt( UINT8 ubNPC, INT32 sGridNo )
 	return( pNPC->sGridNo == sGridNo );
 }
 
-BOOLEAN CheckNPCIsEnemy( UINT8 ubProfileID )
+BOOLEAN CheckNPCIsEnemy( ProfileID ubProfileID )
 {
 	SOLDIERTYPE * pNPC;
 
@@ -268,7 +268,7 @@ BOOLEAN CheckIfMercIsNearNPC( SOLDIERTYPE *pMerc, UINT8 ubProfileId )
 }
 
 
-UINT32 NumWoundedMercsNearby( UINT8 ubProfileID )
+UINT32 NumWoundedMercsNearby( ProfileID ubProfileID )
 {
 	UINT32				bNumber = 0;
 	SOLDIERTYPE*		pSoldier;
@@ -298,7 +298,7 @@ UINT32 NumWoundedMercsNearby( UINT8 ubProfileID )
 	return( bNumber );
 }
 
-UINT16 NumMercsNear( UINT8 ubProfileID, UINT8 ubMaxDist )
+UINT16 NumMercsNear( ProfileID ubProfileID, UINT8 ubMaxDist )
 {
 	UINT16 bNumber = 0;
 	UINT32 uiLoop;
@@ -387,7 +387,7 @@ BOOLEAN NPCInRoomRange( UINT8 ubProfileID, UINT16 usRoomID1, UINT16 usRoomID2 )
 	return( TRUE );
 }
 
-BOOLEAN PCInSameRoom( UINT8 ubProfileID )
+BOOLEAN PCInSameRoom( ProfileID ubProfileID )
 {
 	SOLDIERTYPE *		pNPC;
 	//DBrot: More Rooms
@@ -464,7 +464,7 @@ BOOLEAN CheckTalkerUnpropositionedFemale( void )
 	return( FALSE );
 }
 
-INT8 NumMalesPresent( UINT8 ubProfileID )
+INT8 NumMalesPresent( ProfileID ubProfileID )
 {
 	INT8						bNumber = 0;
 	UINT32					uiLoop;
@@ -499,7 +499,7 @@ INT8 NumMalesPresent( UINT8 ubProfileID )
 }
 
 
-BOOLEAN FemalePresent( UINT8 ubProfileID )
+BOOLEAN FemalePresent( ProfileID ubProfileID )
 {
 	UINT32					uiLoop;
 	SOLDIERTYPE *		pNPC;
@@ -601,7 +601,7 @@ BOOLEAN AIMMercWithin( INT32 sGridNo, INT16 sDistance )
 	return( FALSE );
 }
 
-BOOLEAN CheckNPCCowering( UINT8 ubProfileID )
+BOOLEAN CheckNPCCowering( ProfileID ubProfileID )
 {
 	SOLDIERTYPE *		pNPC;
 
@@ -628,7 +628,7 @@ UINT8 CountBartenders( void )
 	return( ubBartenders );
 }
 
-BOOLEAN CheckNPCIsUnderFire( UINT8 ubProfileID )
+BOOLEAN CheckNPCIsUnderFire( ProfileID ubProfileID )
 {
 	SOLDIERTYPE *		pNPC;
 
@@ -640,7 +640,7 @@ BOOLEAN CheckNPCIsUnderFire( UINT8 ubProfileID )
 	return( pNPC->aiData.bUnderFire != 0 );
 }
 
-BOOLEAN NPCHeardShot( UINT8 ubProfileID )
+BOOLEAN NPCHeardShot( ProfileID ubProfileID )
 {
 	SOLDIERTYPE *		pNPC;
 
@@ -669,7 +669,7 @@ DebugMsg (TOPIC_JA2,DBG_LEVEL_3,"Quests");
 	}
 }
 
-BOOLEAN CheckFact( UINT16 usFact, UINT8 ubProfileID )
+BOOLEAN CheckFact( UINT16 usFact, ProfileID ubProfileID )
 {
 
 

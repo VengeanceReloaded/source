@@ -186,25 +186,25 @@ void GetMineSector( UINT8 ubMineIndex, INT16 * psX, INT16 * psY );
 
 void IssueHeadMinerQuote( INT8 bMineIndex, UINT8 ubQuoteType );
 
-UINT8 GetHeadMinersMineIndex(UINT8 ubMinerProfileId);
+UINT8 GetHeadMinersMineIndex(ProfileID ubMinerProfileId);
 
-void PlayerSpokeToHeadMiner(UINT8 ubMinerProfile );
+void PlayerSpokeToHeadMiner(ProfileID ubMinerProfile );
 
-BOOLEAN IsHisMineRunningOut(UINT8 ubMinerProfileId );
-BOOLEAN IsHisMineEmpty(UINT8 ubMinerProfileId );
-BOOLEAN IsHisMineDisloyal(UINT8 ubMinerProfileId );
-BOOLEAN IsHisMineInfested(UINT8 ubMinerProfileId );
-BOOLEAN IsHisMineLostAndRegained(UINT8 ubMinerProfileId );
-BOOLEAN IsHisMineAtMaxProduction(UINT8 ubMinerProfileId );
-void ResetQueenRetookMine( UINT8 ubMinerProfileId );
+BOOLEAN IsHisMineRunningOut(ProfileID ubMinerProfileId );
+BOOLEAN IsHisMineEmpty(ProfileID ubMinerProfileId );
+BOOLEAN IsHisMineDisloyal(ProfileID ubMinerProfileId );
+BOOLEAN IsHisMineInfested(ProfileID ubMinerProfileId );
+BOOLEAN IsHisMineLostAndRegained(ProfileID ubMinerProfileId );
+BOOLEAN IsHisMineAtMaxProduction(ProfileID ubMinerProfileId );
+void ResetQueenRetookMine( ProfileID ubMinerProfileId );
 
 void QueenHasRegainedMineSector(INT8 bMineIndex);
 
 BOOLEAN HasAnyMineBeenAttackedByMonsters(void);
 
-void PlayerAttackedHeadMiner( UINT8 ubMinerProfileId );
+void PlayerAttackedHeadMiner( ProfileID ubMinerProfileId );
 
-BOOLEAN HasHisMineBeenProducingForPlayerForSomeTime( UINT8 ubMinerProfileId );
+BOOLEAN HasHisMineBeenProducingForPlayerForSomeTime( ProfileID ubMinerProfileId );
 
 // given sector value, get mine id value
 INT8 GetIdOfMineForSector( INT16 sSectorX, INT16 sSectorY, INT8 bSectorZ );

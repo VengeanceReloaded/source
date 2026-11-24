@@ -2319,7 +2319,7 @@ void DrawPay(INT16 sCharNumber)
 	INT32 uiSalary;
 	CHAR16 sString[7];
 	INT16 usX, usY;
-	UINT8 usMercProfileID;
+	ProfileID usMercProfileID;
 
 
 	// get merc id

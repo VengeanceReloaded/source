@@ -444,7 +444,7 @@ struct MissionSecondEvent
 };
 
 // serialisation/deserialisation functions for passing information into a strategic event param
-UINT32 SerialiseMissionFirstEvent(BOOLEAN sentGenericRebelAgent, UINT8 mercProfileId, RebelCommandAgentMissions mission, UINT8 missionDuration, UINT8 extraBits)
+UINT32 SerialiseMissionFirstEvent(BOOLEAN sentGenericRebelAgent, ProfileID mercProfileId, RebelCommandAgentMissions mission, UINT8 missionDuration, UINT8 extraBits)
 {
 	UINT32 ret = 0x00000000;
 

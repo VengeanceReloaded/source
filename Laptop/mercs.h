@@ -128,7 +128,7 @@ UINT8 GetAvailableMercIDFromMERCArray(UINT8 ubMercID);
 
 void DisplayTextForSpeckVideoPopUp(STR16 pString);
 
-BOOLEAN IsMercMercAvailable( UINT8 ubMercID );
+BOOLEAN IsMercMercAvailable( ProfileID ubMercID );
 
 void HandlePlayerHiringMerc( UINT8 ubHiredMercID );
 void EnterInitMercSite();

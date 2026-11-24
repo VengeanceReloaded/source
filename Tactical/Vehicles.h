@@ -282,7 +282,7 @@ typedef struct
 {
  PathStPtr pMercPath;	// vehicle's stategic path list
  UINT8	 ubMovementGroup; // the movement group this vehicle belongs to
- UINT8	 ubVehicleType; // type of vehicle 
+ ProfileID	 ubVehicleType; // type of vehicle 
  INT16	 sSectorX;	// X position on the Stategic Map
  INT16	 sSectorY;	// Y position on the Stategic Map
  INT16	 sSectorZ;
@@ -301,7 +301,7 @@ typedef struct
  BOOLEAN	fFunctional;
  BOOLEAN	fDestroyed;
  INT32		iMovementSoundID;
- UINT8		ubProfileID;
+ ProfileID		ubProfileID;
 
  BOOLEAN fValid;
 
@@ -320,7 +320,7 @@ extern INT32 iMvtTypes[];
 void SetVehicleValuesIntoSoldierType( SOLDIERTYPE *pVehicle );
 
 // add vehicle to list and return id value
-INT32 AddVehicleToList( INT16 sMapX, INT16 sMapY, INT32 sGridNo, UINT8 ubType );
+INT32 AddVehicleToList( INT16 sMapX, INT16 sMapY, INT32 sGridNo, ProfileID ubType );
 
 // remove this vehicle from the list
 BOOLEAN RemoveVehicleFromList( INT32 iId );
@@ -448,7 +448,7 @@ BOOLEAN LoadVehicleMovementInfoFromSavedGame(CHAR8** ppBuffer);
 BOOLEAN NewSaveVehicleMovementInfoToSavedGameFile( HWFILE hFile );
 BOOLEAN NewLoadVehicleMovementInfoFromSavedGame(CHAR8** ppBuffer);
 
-BOOLEAN OKUseVehicle( UINT8 ubProfile );
+BOOLEAN OKUseVehicle( ProfileID ubProfile );
 
 BOOLEAN IsRobotControllerInVehicle( INT32 iId );
 

@@ -145,10 +145,10 @@ extern UINT8 gubQuest[MAX_QUESTS];
 extern BOOLEAN IsAmmoMatchinWeaponType(UINT16 usItemIndex, UINT8 ubWeaponType);
 extern BOOLEAN GetSectorFlagStatus( INT16 sMapX, INT16 sMapY, UINT8 bMapZ, UINT32 uiFlagToSet );
 extern BOOLEAN IsThereAMineInThisSector( INT16 sX, INT16 sY );
-extern BOOLEAN IsMercMercAvailable( UINT8 ubMercID );
+extern BOOLEAN IsMercMercAvailable( ProfileID ubMercID );
 extern BOOLEAN LoadMercBioInfo(UINT8 ubIndex, STR16 pInfoString, STR16 pAddInfo);
-extern void GetQuestStartedString( UINT8 ubQuestValue, STR16 sQuestString );
-extern void GetQuestEndedString( UINT8 ubQuestValue, STR16 sQuestString );
+extern void GetQuestStartedString( ProfileID ubQuestValue, STR16 sQuestString );
+extern void GetQuestEndedString( ProfileID ubQuestValue, STR16 sQuestString );
 //////////////
 // helper functions
 

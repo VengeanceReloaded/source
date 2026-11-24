@@ -1077,7 +1077,7 @@ void RenderMercCompareMatrix( )
 		usPosY = MCA_START_CONTENT_Y + 30;
 
 		// display a table with all squadmembers
-		std::vector<UINT8> squadvector;
+		std::vector<ProfileID> squadvector;
 		SoldierID id = gTacticalStatus.Team[gbPlayerNum].bFirstID;
 		SoldierID lastid = gTacticalStatus.Team[gbPlayerNum].bLastID;
 		for ( ; id <= lastid; ++id )
@@ -1093,8 +1093,8 @@ void RenderMercCompareMatrix( )
 		spacepermerc = min( spacepermerc , 65);
 
 		// now loop over the squadmembers and fill out the table
-		std::vector<UINT8>::iterator itend = squadvector.end( );
-		for ( std::vector<UINT8>::iterator it = squadvector.begin(); it != itend; ++it )
+		std::vector<ProfileID>::iterator itend = squadvector.end( );
+		for ( std::vector<ProfileID>::iterator it = squadvector.begin(); it != itend; ++it )
 		{
 			usPosX += spacepermerc;
 
@@ -1113,7 +1113,7 @@ void RenderMercCompareMatrix( )
 	
 		UINT16 currentmouseregion = 0;
 
-		for ( std::vector<UINT8>::iterator it = squadvector.begin(); it != itend; ++it )
+		for ( std::vector<ProfileID>::iterator it = squadvector.begin(); it != itend; ++it )
 		{
 			SoldierID idA = GetSoldierIDFromMercID( (*it) );
 
@@ -1135,7 +1135,7 @@ void RenderMercCompareMatrix( )
 
 			usPosX += spacepermerc;
 
-			for ( std::vector<UINT8>::iterator it2 = squadvector.begin( ); it2 != itend; ++it2 )
+			for ( std::vector<ProfileID>::iterator it2 = squadvector.begin( ); it2 != itend; ++it2 )
 			{
 				SoldierID idB = GetSoldierIDFromMercID( (*it2) );
 

@@ -37,12 +37,12 @@ BOOLEAN AddSoldierToSectorNoCalculateDirection( UINT16 ubID );
 BOOLEAN AddSoldierToSectorNoCalculateDirectionUseAnimation( UINT16 ubID, UINT16 usAnimState, UINT16 usAnimCode );
 
 // IsMercOnTeam() checks to see if the passed in Merc Profile ID is currently on the player's team
-BOOLEAN IsMercOnTeam( UINT8 ubMercID, BOOLEAN aAlreadyInCountry, BOOLEAN aAlive );
+BOOLEAN IsMercOnTeam( ProfileID ubMercID, BOOLEAN aAlreadyInCountry, BOOLEAN aAlive );
 
 
 
 // GetSoldierIDFromMercID() Gets the Soldier ID from the Merc Profile ID, else returns NOBODY
-SoldierID GetSoldierIDFromMercID(UINT8 ubMercID);
+SoldierID GetSoldierIDFromMercID(ProfileID ubMercID);
 
 INT32 FindGridNoFromSweetSpotWithStructData( SOLDIERTYPE *pSoldier, UINT16 usAnimState, INT32 sSweetGridNo, INT8 ubRadius, UINT8 *pubDirection, BOOLEAN fClosestToMerc );
 

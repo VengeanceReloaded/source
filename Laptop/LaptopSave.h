@@ -27,7 +27,7 @@ typedef struct
 {
 	BOOLEAN		fActive;
 	SoldierID	ubSoldierID;
-	UINT8		ubMercID;
+	ProfileID		ubMercID;
 	INT32		iPayOutPrice;
 } LIFE_INSURANCE_PAYOUT;
 

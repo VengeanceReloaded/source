@@ -1121,7 +1121,7 @@ UINT32 GetArmsDealerItemTypeFromItemNumber( UINT16 usItem )
 	return( 0 );
 }
 
-BOOLEAN IsMercADealer( UINT8 ubMercID )
+BOOLEAN IsMercADealer( ProfileID ubMercID )
 {
 	// Manny is not actually a valid dealer unless a particular event sets that fact
 	if( ( ubMercID == MANNY ) && !CheckFact( FACT_MANNY_IS_BARTENDER, 0 ) )
@@ -1145,7 +1145,7 @@ BOOLEAN IsMercADealer( UINT8 ubMercID )
 	return( FALSE );
 }
 
-INT8 GetArmsDealerIDFromMercID( UINT8 ubMercID )
+INT8 GetArmsDealerIDFromMercID( ProfileID ubMercID )
 {
 	//loop through the list of arms dealers
 	for ( INT8 cnt = 0; cnt<NUM_ARMS_DEALERS; ++cnt )
@@ -1167,7 +1167,7 @@ BOOLEAN	DoesDealerDoRepairs( UINT8 ubArmsDealer )
 	return ( armsDealerInfo[ubArmsDealer].ubTypeOfArmsDealer == ARMS_DEALER_REPAIRS );
 }
 
-BOOLEAN RepairmanIsFixingItemsButNoneAreDoneYet( UINT8 ubProfileID )
+BOOLEAN RepairmanIsFixingItemsButNoneAreDoneYet( ProfileID ubProfileID )
 {
 	INT8		bArmsDealer;
 	BOOLEAN fHaveOnlyUnRepairedItems=FALSE;
@@ -1692,7 +1692,7 @@ void RemoveRandomItemFromArmsDealerInventory( UINT8 ubArmsDealer, UINT16 usItemI
 }
 
 
-BOOLEAN AddDeadArmsDealerItemsToWorld( UINT8 usProfileID, SoldierID aMercID )
+BOOLEAN AddDeadArmsDealerItemsToWorld( ProfileID usProfileID, SoldierID aMercID )
 {
 	//Get Dealer ID from from merc Id
 	INT8 bArmsDealer = GetArmsDealerIDFromMercID( usProfileID );
@@ -1817,7 +1817,7 @@ void MakeObjectOutOfDealerItems( DEALER_SPECIAL_ITEM *pSpclItemInfo, OBJECTTYPE 
 
 
 
-void GiveObjectToArmsDealerForRepair( UINT8 ubArmsDealer, OBJECTTYPE *pObject, UINT8 ubOwnerProfileId )
+void GiveObjectToArmsDealerForRepair( UINT8 ubArmsDealer, OBJECTTYPE *pObject, ProfileID ubOwnerProfileId )
 {
 
 
@@ -1856,7 +1856,7 @@ void GiveObjectToArmsDealerForRepair( UINT8 ubArmsDealer, OBJECTTYPE *pObject, U
 
 
 //PLEASE: Use GiveObjectToArmsDealerForRepair() instead of this when repairing a item in OBJECTTYPE format.
-void GiveItemToArmsDealerforRepair( UINT8 ubArmsDealer, OBJECTTYPE* pObject, UINT8 ubOwnerProfileId )
+void GiveItemToArmsDealerforRepair( UINT8 ubArmsDealer, OBJECTTYPE* pObject, ProfileID ubOwnerProfileId )
 {
 	UINT32	uiTimeWhenFreeToStartIt;
 	UINT32	uiMinutesToFix;

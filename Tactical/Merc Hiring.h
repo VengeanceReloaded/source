@@ -47,8 +47,8 @@ extern INT16	gsMercArriveSectorY;
 
 INT8		HireMerc( MERC_HIRE_STRUCT *pHireMerc);
 void		MercArrivesCallback( SoldierID ubSoldierID );
-BOOLEAN IsMercHireable( UINT8 ubMercID );
-BOOLEAN IsMercDead( UINT8 ubMercID );
+BOOLEAN IsMercHireable( ProfileID ubMercID );
+BOOLEAN IsMercDead( ProfileID ubMercID );
 UINT16		NumberOfMercsOnPlayerTeam();
 BOOLEAN IsTheSoldierAliveAndConcious( 	SOLDIERTYPE		*pSoldier );
 void		HandleMercArrivesQuotes( SOLDIERTYPE *pSoldier );

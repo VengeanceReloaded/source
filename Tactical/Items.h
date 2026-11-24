@@ -89,12 +89,12 @@ UINT8 ItemSlotLimit( OBJECTTYPE * pObject, INT16 bSlot, SOLDIERTYPE *pSoldier = 
 
 // Function to put an item in a soldier profile
 // It's very primitive, just finds an empty place!
-BOOLEAN PlaceObjectInSoldierProfile( UINT8 ubProfile, OBJECTTYPE *pObject );
-BOOLEAN RemoveObjectFromSoldierProfile( UINT8 ubProfile, UINT16 usItem );
-INT8 FindObjectInSoldierProfile( UINT8 ubProfile, UINT16 usItem );
+BOOLEAN PlaceObjectInSoldierProfile( ProfileID ubProfile, OBJECTTYPE *pObject );
+BOOLEAN RemoveObjectFromSoldierProfile( ProfileID ubProfile, UINT16 usItem );
+INT8 FindObjectInSoldierProfile( ProfileID ubProfile, UINT16 usItem );
 
-BOOLEAN ObjectExistsInSoldierProfile( UINT8 ubProfile, UINT16 usItem );
-void SetMoneyInSoldierProfile( UINT8 ubProfile, UINT32 uiMoney );
+BOOLEAN ObjectExistsInSoldierProfile( ProfileID ubProfile, UINT16 usItem );
+void SetMoneyInSoldierProfile( ProfileID ubProfile, UINT32 uiMoney );
 
 void CheckEquipmentForDamage( SOLDIERTYPE *pSoldier, INT32 iDamage );
 BOOLEAN ArmBomb( OBJECTTYPE * pObj, INT8 bSetting );

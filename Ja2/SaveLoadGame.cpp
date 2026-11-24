@@ -10677,7 +10677,7 @@ BOOLEAN LoadGeneralInfo(CHAR8** ppBuffer)
 		{
 			if ( Soldier )
 			{
-				UINT8 profile = Soldier->ubProfile;
+				ProfileID profile = Soldier->ubProfile;
 				gCamoFace[profile].gCamoface = (Soldier->bCamo > 0);
 				gCamoFace[profile].gUrbanCamoface = (Soldier->urbanCamo > 0);
 				gCamoFace[profile].gDesertCamoface = (Soldier->desertCamo > 0);

@@ -1315,7 +1315,7 @@ public:
 	INT16			usUIMovementMode;
 	INT8				bUIInterfaceLevel;
 
-	UINT8		ubProfile;	// VR: was UINT8
+	ProfileID		ubProfile;	// VR: was UINT8
 	UINT8			ubQuoteRecord;
 	UINT8			ubQuoteActionID;
 	UINT8			ubBattleSoundID;
@@ -1930,7 +1930,7 @@ public:
 	// Flugente: return a soldier's name. This allows for very easy manipulation of a soldier's name with pre- an suffixes, ranks etc.
 	STR16		GetName();
 
-	INT8		GetTraitCTHModifier( UINT16 usItem, INT16 ubAimTime, UINT8 ubTargetProfile );
+	INT8		GetTraitCTHModifier( UINT16 usItem, INT16 ubAimTime, ProfileID ubTargetProfile );
 
 	//void		AddDrugValues(UINT8 uDrugType, UINT8 usEffect, UINT8 usTravelRate, UINT8 usSideEffect );
 

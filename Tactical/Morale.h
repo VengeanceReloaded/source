@@ -142,9 +142,9 @@ typedef enum
 typedef struct SnitchEvent
 {
 	UINT8 ubEventType;
-	UINT8 ubSnitchID;
-	UINT8 ubTargetProfile;
-	UINT8 ubSecondaryTargetProfile;
+	ProfileID ubSnitchID;
+	ProfileID ubTargetProfile;
+	ProfileID ubSecondaryTargetProfile;
 } SnitchEvent;
 
 
@@ -155,7 +155,7 @@ extern INT8 GetMoraleModifier( SOLDIERTYPE * pSoldier );
 void HourlyMoraleUpdate( void );
 void HandleSnitchCheck( void );
 void HandleSnitchesReports( std::vector<SnitchEvent>& aVec );
-void RememberSnitchableEvent( UINT8 ubTargetProfile, UINT8 ubSecondaryTargetProfile, BOOLEAN fSameGroupOnly, UINT8 ubEventType, std::vector<SnitchEvent>& aVec );
+void RememberSnitchableEvent( ProfileID ubTargetProfile, ProfileID ubSecondaryTargetProfile, BOOLEAN fSameGroupOnly, UINT8 ubEventType, std::vector<SnitchEvent>& aVec );
 void DailyMoraleUpdate( SOLDIERTYPE *pSoldier );
 
 void DecayTacticalMoraleModifiers( void );

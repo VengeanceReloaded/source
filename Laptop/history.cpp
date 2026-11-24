@@ -108,7 +108,7 @@ void CreateHistoryButtons( void );
 void DestroyHistoryButtons( void );
 void CreateHistoryButtons( void );
 void DrawHistoryTitleText( void );
-UINT32 ProcessAndEnterAHistoryRecord( UINT8 ubCode, UINT32 uiDate, UINT8 ubSecondCode, INT16 sSectorX, INT16 sSectorY, INT8 bSectorZ, UINT8 ubColor );
+UINT32 ProcessAndEnterAHistoryRecord( UINT8 ubCode, UINT32 uiDate, ProfileID ubSecondCode, INT16 sSectorX, INT16 sSectorY, INT8 bSectorZ, UINT8 ubColor );
 void OpenAndReadHistoryFile( void );
 BOOLEAN OpenAndWriteHistoryFile( void );
 void ClearHistoryList( void );
@@ -126,8 +126,8 @@ void SetLastPageInHistoryRecords( void );
 UINT32 ReadInLastElementOfHistoryListAndReturnIdNumber( void );
 BOOLEAN AppendHistoryToEndOfFile( HistoryUnitPtr pHistory );
 BOOLEAN WriteOutHistoryRecords( UINT32 uiPage );
-void		GetQuestStartedString( UINT8 ubQuestValue, STR16 sQuestString );
-void		GetQuestEndedString( UINT8 ubQuestValue, STR16 sQuestString );
+void		GetQuestStartedString( ProfileID ubQuestValue, STR16 sQuestString );
+void		GetQuestEndedString( ProfileID ubQuestValue, STR16 sQuestString );
 INT32		GetNumberOfHistoryPages();
 
 
@@ -186,7 +186,7 @@ UINT32 SetHistoryFact( UINT8 ubCode, UINT8 ubSecondCode, UINT32 uiDate, INT16 sS
 }
 
 
-UINT32 AddHistoryToPlayersLog(UINT8 ubCode, UINT8 ubSecondCode, UINT32 uiDate, INT16 sSectorX, INT16 sSectorY)
+UINT32 AddHistoryToPlayersLog(UINT8 ubCode, ProfileID ubSecondCode, UINT32 uiDate, INT16 sSectorX, INT16 sSectorY)
 {
 	// adds History item to player's log(History List), returns unique id number of it
 	// outside of the History system(the code in this .c file), this is the only function you'll ever need
@@ -629,7 +629,7 @@ BOOLEAN IncrementCurrentPageHistoryDisplay( void )
 }
 
 
-UINT32 ProcessAndEnterAHistoryRecord( UINT8 ubCode, UINT32 uiDate, UINT8 ubSecondCode, INT16 sSectorX, INT16 sSectorY, INT8 bSectorZ , UINT8 ubColor )
+UINT32 ProcessAndEnterAHistoryRecord( UINT8 ubCode, UINT32 uiDate, ProfileID ubSecondCode, INT16 sSectorX, INT16 sSectorY, INT8 bSectorZ , UINT8 ubColor )
 {
 	UINT32 uiId=0;
 	HistoryUnitPtr pHistory=pHistoryListHead;
@@ -1770,7 +1770,7 @@ UINT32 GetTimeQuestWasStarted( UINT8 ubCode )
 	return( uiTime );
 }
 
-void GetQuestStartedString( UINT8 ubQuestValue, STR16 sQuestString )
+void GetQuestStartedString( ProfileID ubQuestValue, STR16 sQuestString )
 {
 	// open the file and copy the string
 #ifdef JA2UB
@@ -1788,7 +1788,7 @@ void GetQuestStartedString( UINT8 ubQuestValue, STR16 sQuestString )
 }
 
 
-void GetQuestEndedString( UINT8 ubQuestValue, STR16 sQuestString )
+void GetQuestEndedString( ProfileID ubQuestValue, STR16 sQuestString )
 {
 	// open the file and copy the string
 #ifdef JA2UB

@@ -148,7 +148,7 @@ BRIEFINGROOM_M_DATA gLoadBriefingRoomReservedData1[];
 
 UINT32		guiRustEncyclopediaBackGround;
 
-void ShowNPCEncyclopediaEntry(UINT8 ubNPC, BOOLEAN hidden)
+void ShowNPCEncyclopediaEntry(ProfileID ubNPC, BOOLEAN hidden)
 {
 #ifdef ENABLE_BRIEFINGROOM
 	gLoadBriefingRoomReservedData2[ubNPC].Hidden = TRUE;

@@ -53,7 +53,7 @@ public:
 	UINT8			ubLocationOfObject;		//An enum value for the location of the item ( either in the arms dealers inventory, one of the offer areas or in the users inventory)
 	INT16			bSlotIdInOtherLocation;
 
-	UINT8			ubIdOfMercWhoOwnsTheItem;
+	ProfileID			ubIdOfMercWhoOwnsTheItem;
 	UINT32			uiItemPrice;			//Only used for the players item that have been evaluated
 
 	UINT32			uiRepairDoneTime;		//so that we can sort repairman's inventory easily
@@ -94,7 +94,7 @@ UINT32	ShopKeeperScreenShutdown( void );
 bool ArmsDealerItemQsortCompare(INVENTORY_IN_SLOT& pInvSlot1, INVENTORY_IN_SLOT& pInvSlot2);
 bool RepairmanItemQsortCompare(INVENTORY_IN_SLOT& pInvSlot1, INVENTORY_IN_SLOT& pInvSlot2);
 
-void			EnterShopKeeperInterfaceScreen( UINT8	ubArmsDealer );
+void			EnterShopKeeperInterfaceScreen( ProfileID	ubArmsDealer );
 
 // Flugente: set up shopkeeper with a non-NPC
 void			EnterShopKeeperInterfaceScreen_NonNPC( INT8 ubArmsDealerID, SoldierID aMercID );
@@ -103,8 +103,8 @@ void	EnableDisableShopkeeperButtons(UINT32 uiCurrentItemDescriptionScreen, int b
 
 void			DrawHatchOnInventory( UINT32 uiSurface, UINT16 usPosX, UINT16 usPosY, UINT16 usWidth, UINT16 usHeight, UINT16 usColor = 0 );
 void			DrawHatchOnInventory_MilitiaAccess( UINT32 uiSurface, UINT16 usPosX, UINT16 usPosY, UINT16 usWidth, UINT16 usHeight, UINT16 usColor = 0 );
-BOOLEAN		ShouldSoldierDisplayHatchOnItem( UINT8	ubProfileID, INT16 sSlotNum );
-INT8			AddItemToPlayersOfferArea( UINT8 ubProfileID, INVENTORY_IN_SLOT* pInvSlot, INT16	bSlotIdInOtherLocation );
+BOOLEAN		ShouldSoldierDisplayHatchOnItem( ProfileID	ubProfileID, INT16 sSlotNum );
+INT8			AddItemToPlayersOfferArea( ProfileID ubProfileID, INVENTORY_IN_SLOT* pInvSlot, INT16	bSlotIdInOtherLocation );
 void			ConfirmToDeductMoneyFromPlayersAccountMessageBoxCallBack( UINT8 bExitValue );
 void			ConfirmToDeductIntelFromPlayersAccountMessageBoxCallBack( UINT8 bExitValue );
 void			ConfirmDontHaveEnoughForTheDealerMessageBoxCallBack( UINT8 bExitValue );

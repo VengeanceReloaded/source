@@ -572,7 +572,7 @@ SOLDIERTYPE* TacticalCreateSoldier( SOLDIERCREATE_STRUCT *pCreateStruct, Soldier
 	SOLDIERTYPE *pTeamSoldier;
 	BOOLEAN fGuyAvail = FALSE;
 	UINT16 bLastTeamID;
-	UINT8 ubVehicleID = 0;
+	ProfileID ubVehicleID = 0;
 	
 	*pubID = NOBODY;
 	DebugMsg(TOPIC_JA2,DBG_LEVEL_3,String("TacticalCreateSoldier"));
@@ -1266,7 +1266,7 @@ SOLDIERTYPE* TacticalCreateSoldier( SOLDIERCREATE_STRUCT *pCreateStruct, Soldier
 
 BOOLEAN TacticalCopySoldierFromProfile( SOLDIERTYPE *pSoldier, SOLDIERCREATE_STRUCT *pCreateStruct )
 {
-	UINT8						ubProfileIndex;
+	ProfileID						ubProfileIndex;
 	MERCPROFILESTRUCT * pProfile;
 
 	ubProfileIndex = pCreateStruct->ubProfile;
@@ -2925,7 +2925,7 @@ void UpdateSoldierWithStaticDetailedInformation( SOLDIERTYPE *s, SOLDIERCREATE_S
 
 //In the case of setting a profile ID in order to extract a soldier from the profile array, we
 //also want to copy that information to the static detailed placement, for editor viewing purposes.
-void UpdateStaticDetailedPlacementWithProfileInformation( SOLDIERCREATE_STRUCT *spp, UINT8 ubProfile )
+void UpdateStaticDetailedPlacementWithProfileInformation( SOLDIERCREATE_STRUCT *spp, ProfileID ubProfile )
 {
 	UINT32					cnt;
 	MERCPROFILESTRUCT * pProfile;

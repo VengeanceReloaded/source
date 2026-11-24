@@ -458,7 +458,7 @@ void AddOpinionEvent( UINT16 usProfileA, UINT16 usProfileB, UINT8 usEvent, BOOLE
 INT8 GetDynamicOpinionDay( UINT8 usProfileA, UINT8 usProfileB, UINT8 usDay );
 
 // get usProfileA's opinion of usProfileB concerning usEvent
-INT8 GetDynamicOpinion( UINT8 usProfileA, UINT8 usProfileB, UINT8 usEvent );
+INT8 GetDynamicOpinion( ProfileID usProfileA, ProfileID usProfileB, UINT8 usEvent );
 
 // daily rollover of opinions
 void HandleDynamicOpinionsDailyRefresh( );
@@ -469,7 +469,7 @@ void RolloverDynamicOpinions( UINT8 usProfileA );
 // check wether other people are friends with someone else we hate. All persons must be in Arulco
 void CheckForFriendsofHated( SOLDIERTYPE* pSoldier );
 
-void HandleDynamicOpinionOnContractExtension( UINT8 ubCode, UINT8 usProfile );
+void HandleDynamicOpinionOnContractExtension( UINT8 ubCode, ProfileID usProfile );
 
 // depending on what happened in the battle, our mercs might complain or celebrate
 void HandleDynamicOpinionBattleFinished( BOOLEAN fBattleWon );

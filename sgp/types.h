@@ -58,6 +58,7 @@ typedef unsigned char	BOOLEAN;
 typedef void *			PTR;
 typedef unsigned short	HNDL;
 typedef UINT8			BYTE;
+#include "../Vengeance/VRProfileID.h"	// VR: ProfileID, the type of a merc profile number
 typedef CHAR8			STRING512[512];
 typedef UINT32			HWFILE;
 

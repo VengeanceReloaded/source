@@ -453,7 +453,7 @@ void ChangeStat( MERCPROFILESTRUCT *pProfile, SOLDIERTYPE *pSoldier, UINT8 ubSta
 	BOOLEAN fChangeTypeIncrease;
 	BOOLEAN fChangeSalary;
 	UINT32 uiLevelCnt;
-	UINT8 ubMercMercIdValue = 0;
+	ProfileID ubMercMercIdValue = 0;
 	UINT16 usIncreaseValue = 0;
 	UINT16 usSubpointsPerPoint;
 	INT8 bDamagedStatToRaise = -1; // added by SANDRO 

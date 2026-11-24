@@ -118,13 +118,13 @@ NPCQuoteInfo *	gpCivQuoteInfoArray[NUM_CIVQUOTE_SECTORS] = { NULL };
 
 UINT8 gubTeamPenalty;
 
-BOOLEAN EnsureQuoteFileLoaded( UINT8 ubNPC );
-NPCQuoteInfo * LoadQuoteFile( UINT8 ubNPC );
-UINT8 NPCConsiderQuote( UINT8 ubNPC, UINT8 ubMerc, UINT8 ubApproach, UINT8 ubQuoteNum, UINT8 ubTalkDesire, NPCQuoteInfo * pNPCQuoteInfoArray );
-UINT8 NPCConsiderReceivingItemFromMerc( UINT8 ubNPC, UINT8 ubMerc, OBJECTTYPE * pObj, NPCQuoteInfo * pNPCQuoteInfoArray, NPCQuoteInfo ** ppResultQuoteInfo, UINT8 *pubQuoteNum );
-void PCsNearNPC( UINT8 ubNPC );
-void TriggerClosestMercWhoCanSeeNPC( UINT8 ubNPC, NPCQuoteInfo *pQuotePtr );
-BOOLEAN NPCHasUnusedRecordWithGivenApproach( UINT8 ubNPC, UINT8 ubApproach );
+BOOLEAN EnsureQuoteFileLoaded( ProfileID ubNPC );
+NPCQuoteInfo * LoadQuoteFile( ProfileID ubNPC );
+UINT8 NPCConsiderQuote( ProfileID ubNPC, ProfileID ubMerc, UINT8 ubApproach, UINT8 ubQuoteNum, UINT8 ubTalkDesire, NPCQuoteInfo * pNPCQuoteInfoArray );
+UINT8 NPCConsiderReceivingItemFromMerc( ProfileID ubNPC, ProfileID ubMerc, OBJECTTYPE * pObj, NPCQuoteInfo * pNPCQuoteInfoArray, NPCQuoteInfo ** ppResultQuoteInfo, UINT8 *pubQuoteNum );
+void PCsNearNPC( ProfileID ubNPC );
+void TriggerClosestMercWhoCanSeeNPC( ProfileID ubNPC, NPCQuoteInfo *pQuotePtr );
+BOOLEAN NPCHasUnusedRecordWithGivenApproach( ProfileID ubNPC, UINT8 ubApproach );
 
 INT8	gbFirstApproachFlags[4] = { 0x01, 0x02, 0x04, 0x08 };
 
@@ -143,7 +143,7 @@ extern void PayOffSkyriderDebtIfAny( );
 //
 
 // WANNE - BMP: DONE!
-NPCQuoteInfo * LoadQuoteFile( UINT8 ubNPC )
+NPCQuoteInfo * LoadQuoteFile( ProfileID ubNPC )
 {
 	CHAR8						zFileName[255];
 	HWFILE					hFile;
@@ -315,7 +315,7 @@ NPCQuoteInfo& NPCQuoteInfo::operator=(const _old_NPCQuoteInfo& src)
 	return(*this);
 }
 
-void RevertToOriginalQuoteFile( UINT8 ubNPC )
+void RevertToOriginalQuoteFile( ProfileID ubNPC )
 {
 	if ( gpBackupNPCQuoteInfoArray[ ubNPC ] && gpNPCQuoteInfoArray[ubNPC] )
 	{
@@ -325,14 +325,14 @@ void RevertToOriginalQuoteFile( UINT8 ubNPC )
 	}
 }
 
-void BackupOriginalQuoteFile( UINT8 ubNPC )
+void BackupOriginalQuoteFile( ProfileID ubNPC )
 {
 	gpBackupNPCQuoteInfoArray[ ubNPC ] = gpNPCQuoteInfoArray[ ubNPC ];
 	gpNPCQuoteInfoArray[ubNPC] = NULL;
 }
 
 extern UINT32 guiCurrentSaveGameVersion;
-BOOLEAN EnsureQuoteFileLoaded( UINT8 ubNPC )
+BOOLEAN EnsureQuoteFileLoaded( ProfileID ubNPC )
 {
 	BOOLEAN			fLoadFile = FALSE;
 
@@ -440,7 +440,7 @@ BOOLEAN EnsureQuoteFileLoaded( UINT8 ubNPC )
 	return( TRUE );
 }
 
-BOOLEAN ReloadQuoteFile( UINT8 ubNPC )
+BOOLEAN ReloadQuoteFile( ProfileID ubNPC )
 {
 	if (gpNPCQuoteInfoArray[ubNPC] != NULL)
 	{
@@ -746,7 +746,7 @@ BOOLEAN ReloadAllQuoteFiles( void )
 //
 
 
-void SetQuoteRecordAsUsed( UINT8 ubNPC, UINT8 ubRecord )
+void SetQuoteRecordAsUsed( ProfileID ubNPC, UINT8 ubRecord )
 {
 	if ( EnsureQuoteFileLoaded( ubNPC ) )
 	{
@@ -754,7 +754,7 @@ void SetQuoteRecordAsUsed( UINT8 ubNPC, UINT8 ubRecord )
 	}
 }
 
-INT32 CalcThreateningEffectiveness( UINT8 ubMerc )
+INT32 CalcThreateningEffectiveness( ProfileID ubMerc )
 {
 	SOLDIERTYPE * pSoldier;
 	INT32					iStrength, iDeadliness;
@@ -794,7 +794,7 @@ INT32 CalcThreateningEffectiveness( UINT8 ubMerc )
 	return( (EffectiveLeadership( pSoldier ) + iStrength + iDeadliness) / 3 ); //Trail minor bug fix.
 }
 
-INT32 GetEffectiveApproachValue( UINT8 usProfile, UINT8 usApproach, CHAR16* apStr )
+INT32 GetEffectiveApproachValue( ProfileID usProfile, UINT8 usApproach, CHAR16* apStr )
 {
 	if ( usApproach >  APPROACH_RECRUIT )
 		return 100;
@@ -886,7 +886,7 @@ INT32 GetEffectiveApproachValue( UINT8 usProfile, UINT8 usApproach, CHAR16* apSt
 	return (INT32)val;
 }
 
-UINT8 CalcDesireToTalk( UINT8 ubNPC, UINT8 ubMerc, INT8 bApproach )
+UINT8 CalcDesireToTalk( ProfileID ubNPC, ProfileID ubMerc, INT8 bApproach )
 {
 	INT32 iWillingness;
 	INT32	iPersonalVal, iTownVal, iApproachVal;
@@ -968,7 +968,7 @@ void ApproachedForFirstTime( MERCPROFILESTRUCT * pNPCProfile, INT8 bApproach )
 	}
 }
 
-UINT8 NPCConsiderTalking( UINT8 ubNPC, UINT8 ubMerc, INT8 bApproach, UINT8 ubRecord, NPCQuoteInfo * pNPCQuoteInfoArray, NPCQuoteInfo ** ppResultQuoteInfo, UINT8 *pubQuoteNum )
+UINT8 NPCConsiderTalking( ProfileID ubNPC, ProfileID ubMerc, INT8 bApproach, UINT8 ubRecord, NPCQuoteInfo * pNPCQuoteInfoArray, NPCQuoteInfo ** ppResultQuoteInfo, UINT8 *pubQuoteNum )
 {
 	// This function returns the opinion level required of the "most difficult" quote
 	// that the NPC is willing to say to the merc.  It can also provide the quote #.
@@ -1120,7 +1120,7 @@ UINT8 NPCConsiderTalking( UINT8 ubNPC, UINT8 ubMerc, INT8 bApproach, UINT8 ubRec
 	}
 }
 
-UINT8 NPCConsiderReceivingItemFromMerc( UINT8 ubNPC, UINT8 ubMerc, OBJECTTYPE * pObj, NPCQuoteInfo * pNPCQuoteInfoArray, NPCQuoteInfo ** ppResultQuoteInfo, UINT8 *pubQuoteNum )
+UINT8 NPCConsiderReceivingItemFromMerc( ProfileID ubNPC, ProfileID ubMerc, OBJECTTYPE * pObj, NPCQuoteInfo * pNPCQuoteInfoArray, NPCQuoteInfo ** ppResultQuoteInfo, UINT8 *pubQuoteNum )
 {
 	// This function returns the opinion level required of the "most difficult" quote
 	// that the NPC is willing to say to the merc.  It can also provide the quote #.
@@ -1512,7 +1512,7 @@ UINT8 NPCConsiderReceivingItemFromMerc( UINT8 ubNPC, UINT8 ubMerc, OBJECTTYPE * 
 	return( 0 );
 }
 
-BOOLEAN HandleNPCBeingGivenMoneyByPlayer( UINT8 ubNPC, UINT32 uiMoneyAmount, UINT8 *pQuoteValue )
+BOOLEAN HandleNPCBeingGivenMoneyByPlayer( ProfileID ubNPC, UINT32 uiMoneyAmount, UINT8 *pQuoteValue )
 {
 	switch( ubNPC )
 	{
@@ -1612,7 +1612,7 @@ BOOLEAN HandleNPCBeingGivenMoneyByPlayer( UINT8 ubNPC, UINT32 uiMoneyAmount, UIN
 	return( TRUE );
 }
 
-UINT8 NPCConsiderQuote( UINT8 ubNPC, UINT8 ubMerc, UINT8 ubApproach, UINT8 ubQuoteNum, UINT8 ubTalkDesire, NPCQuoteInfo * pNPCQuoteInfoArray )
+UINT8 NPCConsiderQuote( ProfileID ubNPC, ProfileID ubMerc, UINT8 ubApproach, UINT8 ubQuoteNum, UINT8 ubTalkDesire, NPCQuoteInfo * pNPCQuoteInfoArray )
 {
 	//This function looks at a quote and determines if conditions for it have been met.
 	// Returns 0 if none , 1 if one is found
@@ -1827,7 +1827,7 @@ void ReplaceLocationInNPCData( NPCQuoteInfo * pNPCQuoteInfoArray, INT32 sOldGrid
 	}
 }
 
-void ReplaceLocationInNPCDataFromProfileID( UINT8 ubNPC, INT32 sOldGridNo, INT32 sNewGridNo )
+void ReplaceLocationInNPCDataFromProfileID( ProfileID ubNPC, INT32 sOldGridNo, INT32 sNewGridNo )
 {
 	NPCQuoteInfo *				pNPCQuoteInfoArray;
 
@@ -1857,7 +1857,7 @@ void ResetOncePerConvoRecords( NPCQuoteInfo * pNPCQuoteInfoArray )
 	}
 }
 
-void ResetOncePerConvoRecordsForNPC( UINT8 ubNPC )
+void ResetOncePerConvoRecordsForNPC( ProfileID ubNPC )
 {
 	if (EnsureQuoteFileLoaded( ubNPC ) == FALSE)
 	{
@@ -1892,7 +1892,7 @@ void ResetOncePerConvoRecordsForAllNPCsInLoadedSector( void )
 }
 
 
-void ReturnItemToPlayerIfNecessary( UINT8 ubMerc, INT8 bApproach, UINT32 uiApproachData, NPCQuoteInfo * pQuotePtr )
+void ReturnItemToPlayerIfNecessary( ProfileID ubMerc, INT8 bApproach, UINT32 uiApproachData, NPCQuoteInfo * pQuotePtr )
 {
 	OBJECTTYPE  *		pObj;
 	SOLDIERTYPE *		pSoldier;
@@ -1915,7 +1915,7 @@ void ReturnItemToPlayerIfNecessary( UINT8 ubMerc, INT8 bApproach, UINT32 uiAppro
 	}
 }
 
-void Converse( UINT8 ubNPC, UINT8 ubMerc, INT8 bApproach, UINT32 uiApproachData )
+void Converse( ProfileID ubNPC, ProfileID ubMerc, INT8 bApproach, UINT32 uiApproachData )
 {
 	NPCQuoteInfo					QuoteInfo;
 	NPCQuoteInfo *				pQuotePtr = &(QuoteInfo);
@@ -2560,7 +2560,7 @@ void Converse( UINT8 ubNPC, UINT8 ubMerc, INT8 bApproach, UINT32 uiApproachData 
 INT32 NPCConsiderInitiatingConv( SOLDIERTYPE * pNPC, SoldierID * pubDesiredMerc )
 {
 	INT32		sMyGridNo, sDist, sDesiredMercDist = 100;
-	UINT8		ubNPC;
+	ProfileID		ubNPC;
 	UINT16		ubMerc;
 	SoldierID	ubDesiredMerc = NOBODY;
 	UINT8		ubTalkDesire, ubHighestTalkDesire = 0;
@@ -2695,7 +2695,7 @@ BOOLEAN NPCOkToGiveItem( UINT8 ubNPC, UINT8 ubMerc, UINT16 usItem )
 void NPCReachedDestination( SOLDIERTYPE * pNPC, BOOLEAN fAlreadyThere )
 {
 	// perform action or whatever after reaching our destination
-	UINT8		ubNPC;
+	ProfileID		ubNPC;
 	NPCQuoteInfo *				pQuotePtr;
 	NPCQuoteInfo *				pNPCQuoteInfoArray;
 	UINT8 ubLoop;
@@ -2764,7 +2764,7 @@ void NPCReachedDestination( SOLDIERTYPE * pNPC, BOOLEAN fAlreadyThere )
 	}
 }
 
-void TriggerNPCRecord( UINT8 ubTriggerNPC, UINT8 ubTriggerNPCRec )
+void TriggerNPCRecord( ProfileID ubTriggerNPC, UINT8 ubTriggerNPCRec )
 {
 	// Check if we have a quote to trigger...
 	NPCQuoteInfo *pQuotePtr;
@@ -2794,7 +2794,7 @@ void TriggerNPCRecord( UINT8 ubTriggerNPC, UINT8 ubTriggerNPCRec )
 	}
 }
 
-void TriggerNPCRecordImmediately( UINT8 ubTriggerNPC, UINT8 ubTriggerNPCRec )
+void TriggerNPCRecordImmediately( ProfileID ubTriggerNPC, UINT8 ubTriggerNPCRec )
 {
 	// Check if we have a quote to trigger...
 	NPCQuoteInfo *pQuotePtr;
@@ -2827,7 +2827,7 @@ void TriggerNPCRecordImmediately( UINT8 ubTriggerNPC, UINT8 ubTriggerNPCRec )
 }
 
 
-void PCsNearNPC( UINT8 ubNPC )
+void PCsNearNPC( ProfileID ubNPC )
 {
 	UINT8 ubLoop;
 	NPCQuoteInfo *				pNPCQuoteInfoArray;
@@ -2868,7 +2868,7 @@ void PCsNearNPC( UINT8 ubNPC )
 	SetFactFalse( FACT_PC_NEAR );
 }
 
-BOOLEAN PCDoesFirstAidOnNPC( UINT8 ubNPC )
+BOOLEAN PCDoesFirstAidOnNPC( ProfileID ubNPC )
 {
 	UINT8 ubLoop;
 	NPCQuoteInfo *				pNPCQuoteInfoArray;
@@ -2906,7 +2906,7 @@ BOOLEAN PCDoesFirstAidOnNPC( UINT8 ubNPC )
 	return( FALSE );
 }
 
-void TriggerClosestMercWhoCanSeeNPC( UINT8 ubNPC, NPCQuoteInfo *pQuotePtr )
+void TriggerClosestMercWhoCanSeeNPC( ProfileID ubNPC, NPCQuoteInfo *pQuotePtr )
 {
 	// Loop through all mercs, gather closest mercs who can see and trigger one!
 	SoldierID	ubMercsInSector[CODE_MAXIMUM_NUMBER_OF_PLAYER_MERCS] = {}; //std::vector would probably be better here
@@ -2955,7 +2955,7 @@ void TriggerClosestMercWhoCanSeeNPC( UINT8 ubNPC, NPCQuoteInfo *pQuotePtr )
 
 }
 
-BOOLEAN TriggerNPCWithIHateYouQuote( UINT8 ubTriggerNPC )
+BOOLEAN TriggerNPCWithIHateYouQuote( ProfileID ubTriggerNPC )
 {
 	// Check if we have a quote to trigger...
 	NPCQuoteInfo *				pNPCQuoteInfoArray;
@@ -2988,7 +2988,7 @@ BOOLEAN TriggerNPCWithIHateYouQuote( UINT8 ubTriggerNPC )
 
 }
 
-BOOLEAN NPCHasUnusedRecordWithGivenApproach( UINT8 ubNPC, UINT8 ubApproach )
+BOOLEAN NPCHasUnusedRecordWithGivenApproach( ProfileID ubNPC, UINT8 ubApproach )
 {
 	// Check if we have a quote that could be used
 	NPCQuoteInfo *				pNPCQuoteInfoArray;
@@ -3014,7 +3014,7 @@ BOOLEAN NPCHasUnusedRecordWithGivenApproach( UINT8 ubNPC, UINT8 ubApproach )
 	return( FALSE );
 }
 
-BOOLEAN NPCHasUnusedHostileRecord( UINT8 ubNPC, UINT8 ubApproach )
+BOOLEAN NPCHasUnusedHostileRecord( ProfileID ubNPC, UINT8 ubApproach )
 {
 	// this is just like the standard check BUT we must skip any
 	// records using fact 289 and print debug msg for any records which can't be marked as used
@@ -3053,7 +3053,7 @@ BOOLEAN NPCHasUnusedHostileRecord( UINT8 ubNPC, UINT8 ubApproach )
 }
 
 
-BOOLEAN NPCWillingToAcceptItem( UINT8 ubNPC, UINT8 ubMerc, OBJECTTYPE * pObj )
+BOOLEAN NPCWillingToAcceptItem( ProfileID ubNPC, ProfileID ubMerc, OBJECTTYPE * pObj )
 {
 	// Check if we have a quote that could be used, that applies to this item
 	NPCQuoteInfo *		pNPCQuoteInfoArray;
@@ -3079,7 +3079,7 @@ BOOLEAN NPCWillingToAcceptItem( UINT8 ubNPC, UINT8 ubMerc, OBJECTTYPE * pObj )
 }
 
 
-BOOLEAN GetInfoForAbandoningEPC( UINT8 ubNPC, UINT16 * pusQuoteNum, UINT16 * pusFactToSetTrue )
+BOOLEAN GetInfoForAbandoningEPC( ProfileID ubNPC, UINT16 * pusQuoteNum, UINT16 * pusFactToSetTrue )
 {
 	// Check if we have a quote that could be used
 	NPCQuoteInfo *				pNPCQuoteInfoArray;
@@ -3107,7 +3107,7 @@ BOOLEAN GetInfoForAbandoningEPC( UINT8 ubNPC, UINT16 * pusQuoteNum, UINT16 * pus
 	return( FALSE );
 }
 
-BOOLEAN TriggerNPCWithGivenApproach( UINT8 ubTriggerNPC, UINT8 ubApproach, BOOLEAN fShowPanel )
+BOOLEAN TriggerNPCWithGivenApproach( ProfileID ubTriggerNPC, UINT8 ubApproach, BOOLEAN fShowPanel )
 {
 	// Check if we have a quote to trigger...
 	NPCQuoteInfo *				pNPCQuoteInfoArray;
@@ -3639,7 +3639,7 @@ BOOLEAN LoadBackupNPCInfoFromSavedGame(CHAR8** ppBuffer, UINT32 uiSaveGameVersio
 	return(TRUE);
 }
 
-void TriggerFriendWithHostileQuote( UINT8 ubNPC )
+void TriggerFriendWithHostileQuote( ProfileID ubNPC )
 {
 	UINT16 ubMercsAvailable[CODE_MAXIMUM_NUMBER_OF_PLAYER_MERCS] = { 0 };
 	UINT16 ubNumMercsAvailable = 0, ubChosenMerc;
@@ -3828,7 +3828,7 @@ void HandleVictoryInNPCSector( INT16 sSectorX, INT16 sSectorY, INT16 sSectorZ )
 	return;
 }
 
-BOOLEAN HandleShopKeepHasBeenShutDown( UINT8 ubCharNum )
+BOOLEAN HandleShopKeepHasBeenShutDown( ProfileID ubCharNum )
 {
 	// check if shopkeep has been shutdown, if so handle
 	switch( ubCharNum )
@@ -3904,7 +3904,7 @@ void UpdateDarrelScriptToGoTo( SOLDIERTYPE * pSoldier )
 	gpNPCQuoteInfoArray[ DARREL ][ 11 ].ubTriggerNPC = pSoldier->ubProfile;
 }
 
-BOOLEAN RecordHasDialogue( UINT8 ubNPC, UINT8 ubRecord )
+BOOLEAN RecordHasDialogue( ProfileID ubNPC, UINT8 ubRecord )
 {
 	if (EnsureQuoteFileLoaded( ubNPC ) == FALSE)
 	{

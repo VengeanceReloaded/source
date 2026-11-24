@@ -1093,7 +1093,7 @@ void IssueHeadMinerQuote( INT8 bMineIndex, UINT8 ubQuoteType )
 }
 
 
-UINT8 GetHeadMinersMineIndex( UINT8 ubMinerProfileId)
+UINT8 GetHeadMinersMineIndex( ProfileID ubMinerProfileId)
 {
 	UINT8 ubMineIndex;
 
@@ -1113,7 +1113,7 @@ UINT8 GetHeadMinersMineIndex( UINT8 ubMinerProfileId)
 }
 
 
-void PlayerSpokeToHeadMiner( UINT8 ubMinerProfileId )
+void PlayerSpokeToHeadMiner( ProfileID ubMinerProfileId )
 {
 	UINT8 ubMineIndex;
 
@@ -1129,7 +1129,7 @@ void PlayerSpokeToHeadMiner( UINT8 ubMinerProfileId )
 }
 
 
-BOOLEAN IsHisMineRunningOut( UINT8 ubMinerProfileId )
+BOOLEAN IsHisMineRunningOut( ProfileID ubMinerProfileId )
 {
 	UINT8 ubMineIndex;
 
@@ -1137,7 +1137,7 @@ BOOLEAN IsHisMineRunningOut( UINT8 ubMinerProfileId )
 	return(gMineStatus[ ubMineIndex ].fRunningOut);
 }
 
-BOOLEAN IsHisMineEmpty( UINT8 ubMinerProfileId )
+BOOLEAN IsHisMineEmpty( ProfileID ubMinerProfileId )
 {
 	UINT8 ubMineIndex;
 
@@ -1145,7 +1145,7 @@ BOOLEAN IsHisMineEmpty( UINT8 ubMinerProfileId )
 	return(gMineStatus[ ubMineIndex ].fEmpty);
 }
 
-BOOLEAN IsHisMineDisloyal( UINT8 ubMinerProfileId )
+BOOLEAN IsHisMineDisloyal( ProfileID ubMinerProfileId )
 {
 	UINT8 ubMineIndex;
 
@@ -1164,7 +1164,7 @@ BOOLEAN IsHisMineDisloyal( UINT8 ubMinerProfileId )
 	}
 }
 
-BOOLEAN IsHisMineInfested( UINT8 ubMinerProfileId )
+BOOLEAN IsHisMineInfested( ProfileID ubMinerProfileId )
 {
 	UINT8 ubMineIndex;
 
@@ -1172,7 +1172,7 @@ BOOLEAN IsHisMineInfested( UINT8 ubMinerProfileId )
 	return(!MineClearOfMonsters( ubMineIndex ));
 }
 
-BOOLEAN IsHisMineLostAndRegained( UINT8 ubMinerProfileId )
+BOOLEAN IsHisMineLostAndRegained( ProfileID ubMinerProfileId )
 {
 	UINT8 ubMineIndex;
 
@@ -1188,7 +1188,7 @@ BOOLEAN IsHisMineLostAndRegained( UINT8 ubMinerProfileId )
 	}
 }
 
-void ResetQueenRetookMine( UINT8 ubMinerProfileId )
+void ResetQueenRetookMine( ProfileID ubMinerProfileId )
 {
 	UINT8 ubMineIndex;
 
@@ -1197,7 +1197,7 @@ void ResetQueenRetookMine( UINT8 ubMinerProfileId )
 	gMineStatus[ ubMineIndex ].fQueenRetookProducingMine = FALSE;
 }
 
-BOOLEAN IsHisMineAtMaxProduction( UINT8 ubMinerProfileId )
+BOOLEAN IsHisMineAtMaxProduction( ProfileID ubMinerProfileId )
 {
 	UINT8 ubMineIndex;
 
@@ -1244,7 +1244,7 @@ BOOLEAN HasAnyMineBeenAttackedByMonsters(void)
 }
 
 
-void PlayerAttackedHeadMiner( UINT8 ubMinerProfileId )
+void PlayerAttackedHeadMiner( ProfileID ubMinerProfileId )
 {
 	UINT8 ubMineIndex;
 	INT8 bTownId;
@@ -1271,7 +1271,7 @@ void PlayerAttackedHeadMiner( UINT8 ubMinerProfileId )
 }
 
 
-BOOLEAN HasHisMineBeenProducingForPlayerForSomeTime( UINT8 ubMinerProfileId )
+BOOLEAN HasHisMineBeenProducingForPlayerForSomeTime( ProfileID ubMinerProfileId )
 {
 	UINT8 ubMineIndex;
 

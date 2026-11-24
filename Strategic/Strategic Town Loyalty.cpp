@@ -2028,7 +2028,7 @@ void CheckIfEntireTownHasBeenLost( INT8 bTownId, INT16 sSectorX, INT16 sSectorY 
 
 
 
-void HandleLoyaltyChangeForNPCAction( UINT8 ubNPCProfileId )
+void HandleLoyaltyChangeForNPCAction( ProfileID ubNPCProfileId )
 {
 	//move to lua scripts StrategicTownLoyalty.lua
 

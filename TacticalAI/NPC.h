@@ -100,7 +100,7 @@ public:
 	// actions
 	UINT8		ubStartQuest;
 	UINT8		ubEndQuest;
-	UINT8		ubTriggerNPC;
+	ProfileID		ubTriggerNPC;
 	UINT8		ubTriggerNPCRec;
 	UINT8		ubFiller;
 	UINT16		usSetFactTrue;
@@ -181,36 +181,36 @@ extern UINT8 gubTeamPenalty;
 
 extern void ShutdownNPCQuotes( void );
 
-extern void SetQuoteRecordAsUsed( UINT8 ubNPC, UINT8 ubRecord );
+extern void SetQuoteRecordAsUsed( ProfileID ubNPC, UINT8 ubRecord );
 
-INT32 GetEffectiveApproachValue( UINT8 usProfile, UINT8 usApproach, CHAR16* apStr );
+INT32 GetEffectiveApproachValue( ProfileID usProfile, UINT8 usApproach, CHAR16* apStr );
 
 // uiApproachData is used for approach things like giving items, etc.
-extern UINT8 CalcDesireToTalk( UINT8 ubNPC, UINT8 ubMerc, INT8 bApproach );
-extern void Converse( UINT8 ubNPC, UINT8 ubMerc, INT8 bApproach, UINT32 uiApproachData );
+extern UINT8 CalcDesireToTalk( ProfileID ubNPC, ProfileID ubMerc, INT8 bApproach );
+extern void Converse( ProfileID ubNPC, ProfileID ubMerc, INT8 bApproach, UINT32 uiApproachData );
 
 extern BOOLEAN NPCOkToGiveItem( UINT8 ubNPC, UINT8 ubMerc, UINT16 usItem );
 extern void NPCReachedDestination( SOLDIERTYPE * pNPC, BOOLEAN fAlreadyThere );
-extern void PCsNearNPC( UINT8 ubNPC );
-extern BOOLEAN PCDoesFirstAidOnNPC( UINT8 ubNPC );
-extern void TriggerNPCRecord( UINT8 ubTriggerNPC, UINT8 ubTriggerNPCRec );
-extern BOOLEAN TriggerNPCWithIHateYouQuote( UINT8 ubTriggerNPC );
+extern void PCsNearNPC( ProfileID ubNPC );
+extern BOOLEAN PCDoesFirstAidOnNPC( ProfileID ubNPC );
+extern void TriggerNPCRecord( ProfileID ubTriggerNPC, UINT8 ubTriggerNPCRec );
+extern BOOLEAN TriggerNPCWithIHateYouQuote( ProfileID ubTriggerNPC );
 
-extern void TriggerNPCRecordImmediately( UINT8 ubTriggerNPC, UINT8 ubTriggerNPCRec );
+extern void TriggerNPCRecordImmediately( ProfileID ubTriggerNPC, UINT8 ubTriggerNPCRec );
 
-extern BOOLEAN TriggerNPCWithGivenApproach( UINT8 ubTriggerNPC, UINT8 ubApproach, BOOLEAN fShowPanel );
+extern BOOLEAN TriggerNPCWithGivenApproach( ProfileID ubTriggerNPC, UINT8 ubApproach, BOOLEAN fShowPanel );
 
 
-extern BOOLEAN ReloadQuoteFile( UINT8 ubNPC );
+extern BOOLEAN ReloadQuoteFile( ProfileID ubNPC );
 extern BOOLEAN ReloadAllQuoteFiles( void );
 
 // Save and loads the npc info to a saved game file
 extern BOOLEAN SaveNPCInfoToSaveGameFile( HWFILE hFile );
 BOOLEAN LoadNPCInfoFromSavedGameFile(CHAR8** ppBuffer, UINT32 uiSaveGameVersion);
 
-extern void TriggerFriendWithHostileQuote( UINT8 ubNPC );
+extern void TriggerFriendWithHostileQuote( ProfileID ubNPC );
 
-extern void ReplaceLocationInNPCDataFromProfileID( UINT8 ubNPC, INT32 sOldGridNo, INT32 sNewGridNo );
+extern void ReplaceLocationInNPCDataFromProfileID( ProfileID ubNPC, INT32 sOldGridNo, INT32 sNewGridNo );
 
 extern UINT8 ActionIDForMovementRecord( UINT8 ubNPC, UINT8 ubRecord );
 
@@ -218,16 +218,16 @@ extern UINT8 ActionIDForMovementRecord( UINT8 ubNPC, UINT8 ubRecord );
 extern UINT32 uiTotalAmountGivenToDoctors;
 
 // handle money being npc being
-extern BOOLEAN HandleNPCBeingGivenMoneyByPlayer( UINT8 ubNPCId, UINT32 uiMoneyAmount, UINT8 *pQuoteValue );
+extern BOOLEAN HandleNPCBeingGivenMoneyByPlayer( ProfileID ubNPCId, UINT32 uiMoneyAmount, UINT8 *pQuoteValue );
 
 // given a victory in this sector, handle specific facts
 void HandleVictoryInNPCSector( INT16 sSectorX, INT16 sSectorY, INT16 sSectorZ );
 
 // check if this shopkeep has been shutdown, if so do soething and return the fact
-BOOLEAN HandleShopKeepHasBeenShutDown( UINT8 ubCharNum );
+BOOLEAN HandleShopKeepHasBeenShutDown( ProfileID ubCharNum );
 
-BOOLEAN NPCHasUnusedRecordWithGivenApproach( UINT8 ubNPC, UINT8 ubApproach );
-BOOLEAN NPCWillingToAcceptItem( UINT8 ubNPC, UINT8 ubMerc, OBJECTTYPE * pObj );
+BOOLEAN NPCHasUnusedRecordWithGivenApproach( ProfileID ubNPC, UINT8 ubApproach );
+BOOLEAN NPCWillingToAcceptItem( ProfileID ubNPC, ProfileID ubMerc, OBJECTTYPE * pObj );
 
 BOOLEAN SaveBackupNPCInfoToSaveGameFile( HWFILE hFile );
 BOOLEAN LoadBackupNPCInfoFromSavedGame(CHAR8** ppBuffer, UINT32 uiSaveGameVersion);
@@ -240,17 +240,17 @@ void UpdateDarrelScriptToGoTo( SOLDIERTYPE * pSoldier );
 
 #define WALTER_BRIBE_AMOUNT 20000
 
-BOOLEAN GetInfoForAbandoningEPC( UINT8 ubNPC, UINT16 * pusQuoteNum, UINT16 * pusFactToSetTrue );
+BOOLEAN GetInfoForAbandoningEPC( ProfileID ubNPC, UINT16 * pusQuoteNum, UINT16 * pusFactToSetTrue );
 
-BOOLEAN RecordHasDialogue( UINT8 ubNPC, UINT8 ubRecord );
+BOOLEAN RecordHasDialogue( ProfileID ubNPC, UINT8 ubRecord );
 
 INT8 ConsiderCivilianQuotes( INT16 sSectorX, INT16 sSectorY, INT16 sSectorZ,	BOOLEAN fSetAsUsed );
 
-void ResetOncePerConvoRecordsForNPC( UINT8 ubNPC );
+void ResetOncePerConvoRecordsForNPC( ProfileID ubNPC );
 
 void HandleNPCChangesForTacticalTraversal( SOLDIERTYPE * pSoldier );
 
-BOOLEAN NPCHasUnusedHostileRecord( UINT8 ubNPC, UINT8 ubApproach );
+BOOLEAN NPCHasUnusedHostileRecord( ProfileID ubNPC, UINT8 ubApproach );
 
 void ResetOncePerConvoRecordsForAllNPCsInLoadedSector( void );
 

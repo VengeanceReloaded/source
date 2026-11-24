@@ -3474,7 +3474,7 @@ UINT8 CalculateCleaningPointsForRepairman(SOLDIERTYPE *pSoldier, UINT16 *pusMaxP
 	return(( UINT8 )usCleaningPts);
 }
 
-extern INT32 CalcThreateningEffectiveness( UINT8 ubMerc );
+extern INT32 CalcThreateningEffectiveness( ProfileID ubMerc );
 
 // Flugente: calculate interrogation value
 UINT32 CalculateInterrogationValue(SOLDIERTYPE *pSoldier, UINT16 *pusMaxPts )

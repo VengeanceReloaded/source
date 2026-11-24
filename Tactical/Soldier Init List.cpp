@@ -573,7 +573,7 @@ void SortSoldierInitList()
 extern FLOAT gAmbushRadiusModifier;
 BOOLEAN AddPlacementToWorld( SOLDIERINITNODE *curr, GROUP *pGroup = NULL )
 {
-	UINT8 ubProfile;
+	ProfileID ubProfile;
 	SOLDIERCREATE_STRUCT tempDetailedPlacement;
 	SOLDIERTYPE *pSoldier;
 	SoldierID ubID;
@@ -2601,7 +2601,7 @@ void AddSoldierInitListBloodcats()
 }
 
 
-SOLDIERINITNODE * FindSoldierInitListNodeByProfile( UINT8 ubProfile )
+SOLDIERINITNODE * FindSoldierInitListNodeByProfile( ProfileID ubProfile )
 {
 	SOLDIERINITNODE * curr;
 

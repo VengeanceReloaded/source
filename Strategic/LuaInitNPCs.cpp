@@ -219,14 +219,14 @@ extern UNDERGROUND_SECTORINFO* NewUndergroundNode(UINT8 ubSectorX, UINT8 ubSecto
 
 BOOLEAN SaveLuaGlobalToSaveGameFile(HWFILE hFile);
 
-BOOLEAN LetHandleLoyaltyChangeForNPCAction(UINT8 ubNPCProfileId, UINT8 Init);
+BOOLEAN LetHandleLoyaltyChangeForNPCAction(ProfileID ubNPCProfileId, UINT8 Init);
 BOOLEAN LuaHandleGlobalLoyaltyEvent(UINT8 ubEventType, INT16 sSectorX, INT16 sSectorY, INT8 bSectorZ, UINT8 Init);
 BOOLEAN LetLuaHandleEarlyMorningEvents(UINT8 Init);
 BOOLEAN LetLuaHourlyQuestUpdate(UINT8 Init);
-BOOLEAN LetLuaMyCustomHandleAtNewGridNo(UINT8 bNewSide, UINT8 ProfileId, UINT8 Init);
+BOOLEAN LetLuaMyCustomHandleAtNewGridNo(UINT8 bNewSide, ProfileID ProfileId, UINT8 Init);
 BOOLEAN LetLuaPerformItemAction(UINT32 Action, INT32 sGridNo, UINT8 InitFunction);
 BOOLEAN LetLuaGameInit(UINT8 Init);
-BOOLEAN LetLuaInterfaceDialogue(UINT8 ubNPC, UINT8 InitFunction);
+BOOLEAN LetLuaInterfaceDialogue(ProfileID ubNPC, UINT8 InitFunction);
 BOOLEAN LuaHandlePlayerTeamMemberDeath(UINT8 ProfileId, UINT8 Init);
 BOOLEAN LuaHandleNPCTeamMemberDeath(UINT8 ProfileId, UINT8 Init);
 BOOLEAN LuaCheckForKingpinsMoneyMissing(BOOLEAN fFirstCheck, UINT8 Init);
@@ -923,7 +923,7 @@ UINT32 PROFILLUA_sGridNo;
 UINT8 PROFILLUA_ubDirectiono;
 UINT8 PROFILLUA_bTeam;
 
-UINT8  PROFILLUA2_ubProfile;
+ProfileID  PROFILLUA2_ubProfile;
 UINT16 PROFILLUA2_sSectorX;
 UINT16 PROFILLUA2_sSectorY;
 UINT8  PROFILLUA2_bSectorZ;
@@ -2702,7 +2702,7 @@ void LuaHandleInteractiveActionResult(INT16 sSectorX, INT16 sSectorY,
 	lua_settop(_LS(), 0);
 }
 
-void LuaRecruitRPCAdditionalHandling(UINT8 usProfile)
+void LuaRecruitRPCAdditionalHandling(ProfileID usProfile)
 {
 	LuaState _LS(LuaState::GET(lua::LUA_STATE_STRATEGIC_MAP));
 
@@ -2866,7 +2866,7 @@ BOOLEAN LuaInternalQuest(UINT8 ubQuest, INT16 sSectorX, INT16 sSectorY, BOOLEAN 
 	return true;
 }
 
-BOOLEAN LetLuaMyCustomHandleAtNewGridNo(UINT8 bNewSide, UINT8 ProfileId, UINT8 Init)
+BOOLEAN LetLuaMyCustomHandleAtNewGridNo(UINT8 bNewSide, ProfileID ProfileId, UINT8 Init)
 {
 	LuaState _LS(LuaState::GET(lua::LUA_STATE_OVERHEAD));
 
@@ -2989,7 +2989,7 @@ BOOLEAN LuaHandleNPCDoAction(UINT8 ubTargetNPC, UINT16 usActionCode, UINT8 ubQuo
 
 }
 
-BOOLEAN LetLuaInterfaceDialogue(UINT8 ubNPC, UINT8 InitFunction)
+BOOLEAN LetLuaInterfaceDialogue(ProfileID ubNPC, UINT8 InitFunction)
 {
 	const char* filename = "scripts\\InterfaceDialogue.lua";
 
@@ -8242,7 +8242,7 @@ static int l_GetMercPtsrProfileID(lua_State* L)
 
 		if (ubID != NOBODY)
 		{
-			UINT8 profil = ubID->ubProfile;
+			ProfileID profil = ubID->ubProfile;
 			lua_pushinteger(L, profil);
 		}
 	}
@@ -8720,7 +8720,7 @@ static int l_TileIsOutOfBoundsClosestPC(lua_State* L)
 static int l_FindSoldierByProfileID(lua_State* L)
 {
 	SOLDIERTYPE* pSoldier;
-	UINT8 foundProfileID = -1;
+	ProfileID foundProfileID = -1;
 	UINT16 ubLoop = 0, ubLoopLimit = MAX_NUM_SOLDIERS;
 
 	if (lua_gettop(L))
@@ -10124,7 +10124,7 @@ static int l_CheckFact(lua_State* L)
 
 //---------------------------------------
 
-BOOLEAN LetHandleLoyaltyChangeForNPCAction(UINT8 ubNPCProfileId, UINT8 Init)
+BOOLEAN LetHandleLoyaltyChangeForNPCAction(ProfileID ubNPCProfileId, UINT8 Init)
 {
 	const char* filename = "scripts\\StrategicTownLoyalty.lua";
 
@@ -11599,7 +11599,7 @@ static int l_SoldierSpendMoney(lua_State* L)
 	return 1;
 }
 
-extern BOOLEAN LuaCallsToDoDialogueStuff(UINT8 ubProfile, INT32 iFaceIndex, const char* azSoundString);
+extern BOOLEAN LuaCallsToDoDialogueStuff(ProfileID ubProfile, INT32 iFaceIndex, const char* azSoundString);
 
 extern void SetQuoteStr(STR16 aStr);
 
@@ -11675,7 +11675,7 @@ static int l_PlaySound(lua_State* L)
 	return 0;
 }
 
-void LuaHandleAdditionalDialogue(INT16 sSectorX, INT16 sSectorY, INT8 bSectorZ, UINT8 ubProfile, INT32 iFaceIndex, UINT16 usEventNr, UINT32 aData1, UINT32 aData2, UINT32 aData3)
+void LuaHandleAdditionalDialogue(INT16 sSectorX, INT16 sSectorY, INT8 bSectorZ, ProfileID ubProfile, INT32 iFaceIndex, UINT16 usEventNr, UINT32 aData1, UINT32 aData2, UINT32 aData3)
 {
 	LuaState _LS(LuaState::GET(lua::LUA_STATE_OVERHEAD));
 
@@ -11692,7 +11692,7 @@ void LuaHandleAdditionalDialogue(INT16 sSectorX, INT16 sSectorY, INT8 bSectorZ, 
 	lua_settop(_LS(), 0);
 }
 
-void LuaHandleReplaceQuote(UINT8 ubProfile, UINT16 usQuoteNum)
+void LuaHandleReplaceQuote(ProfileID ubProfile, UINT16 usQuoteNum)
 {
 	LuaState _LS(LuaState::GET(lua::LUA_STATE_OVERHEAD));
 
@@ -11756,7 +11756,7 @@ static int l_AddArmsDealerAdditionalIntelDataItem(lua_State* L)
 	return 0;
 }
 
-void LuaAddPhotoData(INT16 sSectorX, INT16 sSectorY, INT8 bSectorZ, INT32 sGridNo, INT8 bLevel, UINT8 ubPhotographerProfile, UINT16 room, UINT8 usTargetProfile)
+void LuaAddPhotoData(INT16 sSectorX, INT16 sSectorY, INT8 bSectorZ, INT32 sGridNo, INT8 bLevel, ProfileID ubPhotographerProfile, UINT16 room, UINT8 usTargetProfile)
 {
 	LuaState _LS(LuaState::GET(lua::LUA_STATE_OVERHEAD));
 

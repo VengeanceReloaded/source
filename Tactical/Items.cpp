@@ -8873,7 +8873,7 @@ void SetNewItem( SOLDIERTYPE *pSoldier, UINT8 ubInvPos, BOOLEAN fNewItem )
 }
 
 
-BOOLEAN PlaceObjectInSoldierProfile( UINT8 ubProfile, OBJECTTYPE *pObject )
+BOOLEAN PlaceObjectInSoldierProfile( ProfileID ubProfile, OBJECTTYPE *pObject )
 {
 	INT8				bLoop;
 	SOLDIERTYPE *pSoldier;
@@ -8974,7 +8974,7 @@ BOOLEAN PlaceObjectInSoldierProfile( UINT8 ubProfile, OBJECTTYPE *pObject )
 	return( fReturnVal );
 }
 
-BOOLEAN RemoveObjectFromSoldierProfile( UINT8 ubProfile, UINT16 usItem )
+BOOLEAN RemoveObjectFromSoldierProfile( ProfileID ubProfile, UINT16 usItem )
 {
 	SOLDIERTYPE *pSoldier;
 	BOOLEAN	fReturnVal = FALSE;
@@ -9011,7 +9011,7 @@ BOOLEAN RemoveObjectFromSoldierProfile( UINT8 ubProfile, UINT16 usItem )
 }
 
 
-void SetMoneyInSoldierProfile( UINT8 ubProfile, UINT32 uiMoney )
+void SetMoneyInSoldierProfile( ProfileID ubProfile, UINT32 uiMoney )
 {
 	BOOLEAN					fRet;
 
@@ -9032,7 +9032,7 @@ void SetMoneyInSoldierProfile( UINT8 ubProfile, UINT32 uiMoney )
 	}
 }
 
-INT8 FindObjectInSoldierProfile( UINT8 ubProfile, UINT16 usItem )
+INT8 FindObjectInSoldierProfile( ProfileID ubProfile, UINT16 usItem )
 {
 	MERCPROFILESTRUCT* pProfile = &gMercProfiles[ ubProfile ];
 	INT8 invsize = (INT8)pProfile->inv.size();
@@ -9049,7 +9049,7 @@ INT8 FindObjectInSoldierProfile( UINT8 ubProfile, UINT16 usItem )
 	return( NO_SLOT );
 }
 
-BOOLEAN ObjectExistsInSoldierProfile( UINT8 ubProfile, UINT16 usItem )
+BOOLEAN ObjectExistsInSoldierProfile( ProfileID ubProfile, UINT16 usItem )
 {
 	INT8	bSlot;
 

@@ -7036,7 +7036,7 @@ BOOLEAN LoadLeaveItemList(CHAR8** ppBuffer)
 }
 
 
-void TurnOnSectorLocator( UINT8 ubProfileID )
+void TurnOnSectorLocator( ProfileID ubProfileID )
 {
 	SOLDIERTYPE *pSoldier;
 

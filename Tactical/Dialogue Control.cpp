@@ -94,7 +94,7 @@ class SOLDIERTYPE;
 typedef struct
 {
 	UINT16	usQuoteNum;
-	UINT8		ubCharacterNum;
+	ProfileID		ubCharacterNum;
 	INT8		bUIHandlerID;
 	INT32		iFaceIndex;
 	INT32		iTimeStamp;
@@ -207,7 +207,7 @@ extern BOOLEAN ContinueDialogue(SoldierID id, BOOLEAN fDone );
 extern void HandlePendingInitConv( );
 extern BOOLEAN WillMercRenew( SOLDIERTYPE *pSoldier, BOOLEAN fSayQuote );
 extern void DrawFace( INT16 sCharNumber );
-extern void LuaHandleReplaceQuote( UINT8 ubProfile, UINT16 usQuoteNum );
+extern void LuaHandleReplaceQuote( ProfileID ubProfile, UINT16 usQuoteNum );
 extern void LuaHandleNPCMerchantQuote( INT16 sSectorX, INT16 sSectorY, INT8 bSectorZ, UINT16 ubMerchantID, UINT8 ubBodyType, UINT16 usQuoteNum );
 
 // the next said quote will pause time
@@ -237,11 +237,11 @@ void FaceOverlayClickCallback( MOUSE_REGION * pRegion, INT32 iReason );
 
 // Handler functions for tactical ui diaplay
 void HandleTacticalTextUI( INT32 iFaceIndex, SOLDIERTYPE *pSoldier, STR16 zQuoteStr );
-void HandleTacticalNPCTextUI( UINT8 ubCharacterNum, STR16 zQuoteStr );
-void HandleTacticalSpeechUI( UINT8 ubCharacterNum, INT32 iFaceIndex );
+void HandleTacticalNPCTextUI( ProfileID ubCharacterNum, STR16 zQuoteStr );
+void HandleTacticalSpeechUI( ProfileID ubCharacterNum, INT32 iFaceIndex );
 
-void DisplayTextForExternalNPC(	UINT8 ubCharacterNum, STR16 zQuoteStr );
-void CreateTalkingUI( INT8 bUIHandlerID, INT32 iFaceIndex, UINT8 ubCharacterNum, SOLDIERTYPE *pSoldier, STR16 zQuoteStr );
+void DisplayTextForExternalNPC(	ProfileID ubCharacterNum, STR16 zQuoteStr );
+void CreateTalkingUI( INT8 bUIHandlerID, INT32 iFaceIndex, ProfileID ubCharacterNum, SOLDIERTYPE *pSoldier, STR16 zQuoteStr );
 
 #ifdef JA2UB
 BOOLEAN AreAllTheMercsFinishedSayingThereInitialHeliCrashQuotes();
@@ -467,9 +467,9 @@ void HandleDialogueUIAdjustments( )
 
 
 // Flugente: additional dialogue
-extern void LuaHandleAdditionalDialogue(INT16 sSectorX, INT16 sSectorY, INT8 bSectorZ, UINT8 ubProfile, INT32 iFaceIndex, UINT16 usEventNr, UINT32 aData1, UINT32 aData2, UINT32 aData3);
+extern void LuaHandleAdditionalDialogue(INT16 sSectorX, INT16 sSectorY, INT8 bSectorZ, ProfileID ubProfile, INT32 iFaceIndex, UINT16 usEventNr, UINT32 aData1, UINT32 aData2, UINT32 aData3);
 
-static BOOLEAN ExecuteAdditionalCharacterDialogue(UINT8 ubProfile, INT32 iFaceIndex, UINT16 usEventNr, UINT32 aData1, UINT32 aData2, UINT32 aData3)
+static BOOLEAN ExecuteAdditionalCharacterDialogue(ProfileID ubProfile, INT32 iFaceIndex, UINT16 usEventNr, UINT32 aData1, UINT32 aData2, UINT32 aData3)
 {
 	SOLDIERTYPE* pSoldier = FindSoldierByProfileID(ubProfile, TRUE);
 
@@ -1445,9 +1445,9 @@ void HandleDialogue( )
 	}
 }
 
-BOOLEAN GetDialogue( UINT8 ubCharacterNum, UINT16 usQuoteNum, UINT32 iDataSize, STR16 zDialogueText, UINT32 *puiSoundID, CHAR8 *zSoundString );
+BOOLEAN GetDialogue( ProfileID ubCharacterNum, UINT16 usQuoteNum, UINT32 iDataSize, STR16 zDialogueText, UINT32 *puiSoundID, CHAR8 *zSoundString );
 
-BOOLEAN GetSnitchDialogue( UINT8 ubCharacterNum, UINT16 usQuoteNum, UINT32 iDataSize, STR16 zDialogueText, UINT32 *puiSound1ID, UINT32 *puiSound2ID, UINT32 *puiSound3ID, CHAR8 zSoundFiles[][64], UINT8 ubTargetProfile, UINT8 ubSecondaryTargetProfile );
+BOOLEAN GetSnitchDialogue( ProfileID ubCharacterNum, UINT16 usQuoteNum, UINT32 iDataSize, STR16 zDialogueText, UINT32 *puiSound1ID, UINT32 *puiSound2ID, UINT32 *puiSound3ID, CHAR8 zSoundFiles[][64], UINT8 ubTargetProfile, UINT8 ubSecondaryTargetProfile );
 
 BOOLEAN DelayedTacticalCharacterDialogue( SOLDIERTYPE *pSoldier, UINT16 usQuoteNum )
 {
@@ -1641,7 +1641,7 @@ BOOLEAN TacticalCharacterDialogue( SOLDIERTYPE *pSoldier, UINT16 usQuoteNum )
 	return( CharacterDialogue( pSoldier->ubProfile, usQuoteNum, pSoldier->iFaceIndex, DIALOGUE_TACTICAL_UI, TRUE, FALSE ) );
 }
 
-BOOLEAN SnitchTacticalCharacterDialogue( SOLDIERTYPE *pSoldier, UINT16 usQuoteNum, UINT8 ubEventType, UINT8 ubTargetProfile, UINT8 ubSecondaryTargetProfile )
+BOOLEAN SnitchTacticalCharacterDialogue( SOLDIERTYPE *pSoldier, UINT16 usQuoteNum, UINT8 ubEventType, ProfileID ubTargetProfile, ProfileID ubSecondaryTargetProfile )
 {
 	// Haydent
 	if(is_client)
@@ -1767,7 +1767,7 @@ void AdditionalTacticalCharacterDialogue_AllInCurrentSector( UINT8 ausIgnoreProf
 		usEventNr, aData1, aData2, aData3, aAroundGridno, aRadius );
 }
 
-void AdditionalTacticalCharacterDialogue_AllInSector(INT16 aSectorX, INT16 aSectorY, INT8 aSectorZ, UINT8 ausIgnoreProfile, 
+void AdditionalTacticalCharacterDialogue_AllInSector(INT16 aSectorX, INT16 aSectorY, INT8 aSectorZ, ProfileID ausIgnoreProfile, 
 	UINT16 usEventNr, UINT32 aData1, UINT32 aData2, UINT32 aData3, INT32 aAroundGridno, INT32 aRadius )
 {
 	SOLDIERTYPE* pSoldier;
@@ -1787,7 +1787,7 @@ void AdditionalTacticalCharacterDialogue_AllInSector(INT16 aSectorX, INT16 aSect
 	}
 }
 
-void AdditionalTacticalCharacterDialogue_AllInSectorRadiusCall( UINT8 ausIgnoreProfile,
+void AdditionalTacticalCharacterDialogue_AllInSectorRadiusCall( ProfileID ausIgnoreProfile,
 	UINT16 usEventNr, UINT32 aData1, UINT32 aData2, UINT32 aData3, INT32 aAroundGridno, INT32 aRadius )
 {
 	return AdditionalTacticalCharacterDialogue_AllInSector( gWorldSectorX, gWorldSectorY, gbWorldSectorZ, ausIgnoreProfile,
@@ -1809,7 +1809,7 @@ void AdditionalTacticalCharacterDialogue_AllInSectorRadiusCall( UINT8 ausIgnoreP
 // NB;				The queued system is not yet implemented, but will be transpatent to the caller....
 
 
-BOOLEAN CharacterDialogueWithSpecialEvent( UINT8 ubCharacterNum, UINT16 usQuoteNum, INT32 iFaceIndex, UINT8 bUIHandlerID, BOOLEAN fFromSoldier, BOOLEAN fDelayed, UINT32 uiFlag, UINT32 uiData1, UINT32 uiData2 )
+BOOLEAN CharacterDialogueWithSpecialEvent( ProfileID ubCharacterNum, UINT16 usQuoteNum, INT32 iFaceIndex, UINT8 bUIHandlerID, BOOLEAN fFromSoldier, BOOLEAN fDelayed, UINT32 uiFlag, UINT32 uiData1, UINT32 uiData2 )
 {
 	DIALOGUE_Q_STRUCT QItem{};
 	QItem.ubCharacterNum = ubCharacterNum;
@@ -1843,7 +1843,7 @@ BOOLEAN CharacterDialogueWithSpecialEvent( UINT8 ubCharacterNum, UINT16 usQuoteN
 	return( TRUE );
 }
 
-BOOLEAN CharacterDialogueWithSpecialEventEx( UINT8 ubCharacterNum, UINT16 usQuoteNum, INT32 iFaceIndex, UINT8 bUIHandlerID, BOOLEAN fFromSoldier, BOOLEAN fDelayed, UINT32 uiFlag, UINT32 uiData1, UINT32 uiData2, UINT32 uiData3 )
+BOOLEAN CharacterDialogueWithSpecialEventEx( ProfileID ubCharacterNum, UINT16 usQuoteNum, INT32 iFaceIndex, UINT8 bUIHandlerID, BOOLEAN fFromSoldier, BOOLEAN fDelayed, UINT32 uiFlag, UINT32 uiData1, UINT32 uiData2, UINT32 uiData3 )
 {
 	DIALOGUE_Q_STRUCT QItem{};
 	QItem.ubCharacterNum = ubCharacterNum;
@@ -1872,7 +1872,7 @@ BOOLEAN CharacterDialogueWithSpecialEventEx( UINT8 ubCharacterNum, UINT16 usQuot
 	return( TRUE );
 }
 
-BOOLEAN CharacterDialogue( UINT8 ubCharacterNum, UINT16 usQuoteNum, INT32 iFaceIndex, UINT8 bUIHandlerID, BOOLEAN fFromSoldier, BOOLEAN fDelayed )
+BOOLEAN CharacterDialogue( ProfileID ubCharacterNum, UINT16 usQuoteNum, INT32 iFaceIndex, UINT8 bUIHandlerID, BOOLEAN fFromSoldier, BOOLEAN fDelayed )
 {
 	DIALOGUE_Q_STRUCT QItem{};
 	QItem.ubCharacterNum = ubCharacterNum;
@@ -1919,7 +1919,7 @@ BOOLEAN CharacterDialogue( UINT8 ubCharacterNum, UINT16 usQuoteNum, INT32 iFaceI
 	return( TRUE );
 }
 
-BOOLEAN SnitchCharacterDialogue( UINT8 ubCharacterNum, UINT16 usQuoteNum, INT32 iFaceIndex,
+BOOLEAN SnitchCharacterDialogue( ProfileID ubCharacterNum, UINT16 usQuoteNum, INT32 iFaceIndex,
 	UINT32 uiSpecialEventFlag, UINT32 uiSpecialEventData1, UINT32 uiSpecialEventData2, 
 	UINT32 uiSpecialEventData3, UINT32 uiSpecialEventData4, 
 	UINT8 bUIHandlerID, BOOLEAN fFromSoldier, BOOLEAN fDelayed )
@@ -2007,7 +2007,7 @@ BOOLEAN SpecialCharacterDialogueEventWithExtraParam( UINT32 uiSpecialEventFlag, 
 extern INT8 gbSelectedArmsDealerID;
 extern SoldierID gusIDOfCivTrader;
 
-BOOLEAN ExecuteCharacterDialogue( UINT8 ubCharacterNum, UINT16 usQuoteNum, INT32 iFaceIndex, UINT8 bUIHandlerID, BOOLEAN fFromSoldier )
+BOOLEAN ExecuteCharacterDialogue( ProfileID ubCharacterNum, UINT16 usQuoteNum, INT32 iFaceIndex, UINT8 bUIHandlerID, BOOLEAN fFromSoldier )
 {
 	UINT32	uiSoundID;
 	SOLDIERTYPE *pSoldier;
@@ -2164,7 +2164,7 @@ BOOLEAN ExecuteCharacterDialogue( UINT8 ubCharacterNum, UINT16 usQuoteNum, INT32
 	return( TRUE );
 }
 
-BOOLEAN ExecuteSnitchCharacterDialogue( UINT8 ubCharacterNum, UINT16 usQuoteNum, INT32 iFaceIndex, UINT8 bUIHandlerID, UINT8 ubSnitchEventType, UINT8 ubSnitchTargetID, UINT8 ubSecondarySnitchTargetID )
+BOOLEAN ExecuteSnitchCharacterDialogue( ProfileID ubCharacterNum, UINT16 usQuoteNum, INT32 iFaceIndex, UINT8 bUIHandlerID, UINT8 ubSnitchEventType, UINT8 ubSnitchTargetID, UINT8 ubSecondarySnitchTargetID )
 {
 	UINT32 uiSound1ID;
 	UINT32 uiSound2ID;
@@ -2207,7 +2207,7 @@ void SetSoundString( const char* aStr )
 	strcpy( gzSoundString, aStr );
 }
 
-BOOLEAN LuaCallsToDoDialogueStuff( UINT8 ubProfile, INT32 iFaceIndex, const char* azSoundString )
+BOOLEAN LuaCallsToDoDialogueStuff( ProfileID ubProfile, INT32 iFaceIndex, const char* azSoundString )
 {
 	SOLDIERTYPE *pSoldier = FindSoldierByProfileID( ubProfile, TRUE );
 
@@ -2248,7 +2248,7 @@ void SpecialDialogue( SOLDIERTYPE* pSoldier, STR8 azSoundString, STR16 azTextStr
 	}
 }
 
-void CreateTalkingUI( INT8 bUIHandlerID, INT32 iFaceIndex, UINT8 ubCharacterNum, SOLDIERTYPE *pSoldier, STR16 zQuoteStr )
+void CreateTalkingUI( INT8 bUIHandlerID, INT32 iFaceIndex, ProfileID ubCharacterNum, SOLDIERTYPE *pSoldier, STR16 zQuoteStr )
 {
 	// Show text, if on
 	if ( gGameSettings.fOptions[ TOPTION_SUBTITLES ] || !gFacesData[ iFaceIndex ].fValidSpeech )
@@ -2305,7 +2305,7 @@ void CreateTalkingUI( INT8 bUIHandlerID, INT32 iFaceIndex, UINT8 ubCharacterNum,
 }
 
 
-static CHAR8 *GetDialogueDataFilename( UINT8 ubCharacterNum, UINT16 usQuoteNum, BOOLEAN fWavFile )
+static CHAR8 *GetDialogueDataFilename( ProfileID ubCharacterNum, UINT16 usQuoteNum, BOOLEAN fWavFile )
 {
 	static CHAR8 zFileName[164];
 	static CHAR8 zFileNameHelper[164];
@@ -2443,7 +2443,7 @@ static CHAR8 *GetDialogueDataFilename( UINT8 ubCharacterNum, UINT16 usQuoteNum, 
 	return( zFileName );
 }
 
-static CHAR8 *GetSnitchDialogueDataFilename( UINT8 ubCharacterNum, UINT16 usQuoteNum, BOOLEAN fWavFile, BOOLEAN fName )
+static CHAR8 *GetSnitchDialogueDataFilename( ProfileID ubCharacterNum, UINT16 usQuoteNum, BOOLEAN fWavFile, BOOLEAN fName )
 {
 	static CHAR8 zFileName[164];
 	static CHAR8 zFilename_Used[164];
@@ -2478,7 +2478,7 @@ static CHAR8 *GetSnitchDialogueDataFilename( UINT8 ubCharacterNum, UINT16 usQuot
 }
 
 // Used to see if the dialog text file exists
-BOOLEAN DialogueDataFileExistsForProfile( UINT8 ubCharacterNum, UINT16 usQuoteNum, BOOLEAN fWavFile, STR8 *ppStr )
+BOOLEAN DialogueDataFileExistsForProfile( ProfileID ubCharacterNum, UINT16 usQuoteNum, BOOLEAN fWavFile, STR8 *ppStr )
 {
 	STR8 pFilename;
 
@@ -2492,7 +2492,7 @@ BOOLEAN DialogueDataFileExistsForProfile( UINT8 ubCharacterNum, UINT16 usQuoteNu
 	return( FileExists( pFilename ) );
 }
 
-static BOOLEAN SnitchDialogueDataFileExistsForProfile( UINT8 ubCharacterNum, UINT16 usQuoteNum, BOOLEAN fWavFile, STR8 *ppStr, BOOLEAN fName )
+static BOOLEAN SnitchDialogueDataFileExistsForProfile( ProfileID ubCharacterNum, UINT16 usQuoteNum, BOOLEAN fWavFile, STR8 *ppStr, BOOLEAN fName )
 {
 	STR8 pFilename;
 
@@ -2506,7 +2506,7 @@ static BOOLEAN SnitchDialogueDataFileExistsForProfile( UINT8 ubCharacterNum, UIN
 	return( FileExists( pFilename ) );
 }
 
-BOOLEAN GetDialogue( UINT8 ubCharacterNum, UINT16 usQuoteNum, UINT32 iDataSize, STR16 zDialogueText, UINT32 *puiSoundID, CHAR8 *zSoundString )
+BOOLEAN GetDialogue( ProfileID ubCharacterNum, UINT16 usQuoteNum, UINT32 iDataSize, STR16 zDialogueText, UINT32 *puiSoundID, CHAR8 *zSoundString )
 {
 	STR8 pFilename;
 	BOOLEAN fTextAvailable = FALSE;
@@ -2644,7 +2644,7 @@ BOOLEAN ReplaceTextWithOtherText( CHAR16 *pFinishedString, CHAR16 compare[32], C
 }
 
 // anv: special version of GetDialogue, message is put together from parts
-BOOLEAN GetSnitchDialogue( UINT8 ubCharacterNum, UINT16 usQuoteNum, UINT32 iDataSize, STR16 zDialogueText, UINT32 *puiSound1ID, UINT32 *puiSound2ID, UINT32 *puiSound3ID, CHAR8 zSoundFiles[][64], UINT8 ubTargetProfile, UINT8 ubSecondaryTargetProfile )
+BOOLEAN GetSnitchDialogue( ProfileID ubCharacterNum, UINT16 usQuoteNum, UINT32 iDataSize, STR16 zDialogueText, UINT32 *puiSound1ID, UINT32 *puiSound2ID, UINT32 *puiSound3ID, CHAR8 zSoundFiles[][64], UINT8 ubTargetProfile, UINT8 ubSecondaryTargetProfile )
 {
 	STR8 pFilename1;
 	//STR8 pFilename2;
@@ -2716,7 +2716,7 @@ BOOLEAN GetSnitchDialogue( UINT8 ubCharacterNum, UINT16 usQuoteNum, UINT32 iData
 }
 
 // Handlers for tactical UI stuff
-void HandleTacticalNPCTextUI( UINT8 ubCharacterNum, STR16 zQuoteStr )
+void HandleTacticalNPCTextUI( ProfileID ubCharacterNum, STR16 zQuoteStr )
 {
 	CHAR16									zText[ QUOTE_MESSAGE_SIZE ];
 
@@ -2735,7 +2735,7 @@ void HandleTacticalNPCTextUI( UINT8 ubCharacterNum, STR16 zQuoteStr )
 
 
 // Handlers for tactical UI stuff
-void DisplayTextForExternalNPC(	UINT8 ubCharacterNum, STR16 zQuoteStr )
+void DisplayTextForExternalNPC(	ProfileID ubCharacterNum, STR16 zQuoteStr )
 {
 	CHAR16									zText[ QUOTE_MESSAGE_SIZE ];
 	INT16									sLeft;
@@ -2922,7 +2922,7 @@ void HandleExternNPCSpeechFace( INT32 iIndex )
 }
 
 
-void HandleTacticalSpeechUI( UINT8 ubCharacterNum, INT32 iFaceIndex	)
+void HandleTacticalSpeechUI( ProfileID ubCharacterNum, INT32 iFaceIndex	)
 {
 	VIDEO_OVERLAY_DESC		VideoOverlayDesc;
 	INT32									iFaceOverlay;
@@ -3648,7 +3648,7 @@ void SetStopTimeQuoteCallback( MODAL_HOOK pCallBack )
 }
 
 
-BOOLEAN IsMercSayingDialogue( UINT8 ubProfileID )
+BOOLEAN IsMercSayingDialogue( ProfileID ubProfileID )
 {
 	if ( gpCurrentTalkingFace != NULL && gubCurrentTalkingID == ubProfileID )
 	{
@@ -3689,7 +3689,7 @@ BOOLEAN ShouldMercSayPrecedentToRepeatOneSelf( UINT8 ubMercID, UINT32 uiQuoteID 
 
 
 
-BOOLEAN GetMercPrecedentQuoteBitStatus( UINT8 ubMercID, UINT8 ubQuoteBit )
+BOOLEAN GetMercPrecedentQuoteBitStatus( ProfileID ubMercID, UINT8 ubQuoteBit )
 {
 	if( gMercProfiles[ ubMercID ].uiPrecedentQuoteSaid & ( 1 << ( ubQuoteBit - 1 ) ) )
 		return( TRUE );
@@ -3697,7 +3697,7 @@ BOOLEAN GetMercPrecedentQuoteBitStatus( UINT8 ubMercID, UINT8 ubQuoteBit )
 		return( FALSE );
 }
 
-BOOLEAN SetMercPrecedentQuoteBitStatus( UINT8 ubMercID, UINT8 ubBitToSet )
+BOOLEAN SetMercPrecedentQuoteBitStatus( ProfileID ubMercID, UINT8 ubBitToSet )
 {
 	//Set the bit
 	gMercProfiles[ ubMercID ].uiPrecedentQuoteSaid |= 1 << ( ubBitToSet - 1 );

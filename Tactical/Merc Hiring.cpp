@@ -621,7 +621,7 @@ void MercArrivesCallback( SoldierID ubSoldierID )
 }
 
 
-BOOLEAN IsMercHireable( UINT8 ubMercID )
+BOOLEAN IsMercHireable( ProfileID ubMercID )
 {
 	// swap twins share one soldier: when the pair's SOLDIERTYPE rides on the
 	// partner profile, this profile represents the same (already hired) person
@@ -643,7 +643,7 @@ BOOLEAN IsMercHireable( UINT8 ubMercID )
 		return(TRUE);
 }
 
-BOOLEAN IsMercDead( UINT8 ubMercID )
+BOOLEAN IsMercDead( ProfileID ubMercID )
 {
 	if( gMercProfiles[ ubMercID ].bMercStatus == MERC_IS_DEAD )
 		return(TRUE);

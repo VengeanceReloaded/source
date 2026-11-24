@@ -131,7 +131,7 @@ struct TacticalStatusType
     SoldierID               ubCantGetThroughID;
     BOOLEAN                 fDidGameJustStart;
     BOOLEAN                 fStatChangeCheatOn;
-    UINT8                   ubLastRequesterTargetID;
+    ProfileID                   ubLastRequesterTargetID;
     BOOLEAN                 fGoodToAllowCrows;
     UINT8                   ubNumCrowsPossible;
     UINT32                  uiTimeCounterForGiveItemSrc;
@@ -311,7 +311,7 @@ SOLDIERTYPE * CivilianGroupMemberChangesSides( SOLDIERTYPE * pAttacked );
 void CivilianGroupChangesSides( UINT8 ubCivilianGroup );
 void CycleVisibleEnemies( SOLDIERTYPE *pSrcSoldier );
 void CycleVisibleEnemiesBackward( SOLDIERTYPE *pSrcSoldier );
-UINT8 CivilianGroupMembersChangeSidesWithinProximity( SOLDIERTYPE * pAttacked );
+ProfileID CivilianGroupMembersChangeSidesWithinProximity( SOLDIERTYPE * pAttacked );
 void PauseAITemporarily( );
 void PauseAIUntilManuallyUnpaused( );
 void UnPauseAI( );

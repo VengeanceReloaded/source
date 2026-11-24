@@ -4870,7 +4870,7 @@ void SoldierGiveItemFromAnimation( SOLDIERTYPE *pSoldier )
 {
 	SOLDIERTYPE *pTSoldier;
 	INT8				bInvPos;
-	UINT8				ubProfile;
+	ProfileID				ubProfile;
 
 	INT32 sGridNo;
 	UINT8				ubDirection;
@@ -5467,7 +5467,7 @@ void UpdateGear()
 									INT16	objectStatus = (*pObj)[i]->data.objectStatus;
 									INT8	bTrap = (*pObj)[i]->data.bTrap;
 									UINT8	fUsed = (*pObj)[i]->data.fUsed;
-									UINT8	ubImprintID = (*pObj)[i]->data.ubImprintID;
+									ProfileID	ubImprintID = (*pObj)[i]->data.ubImprintID;
 									FLOAT	bTemperature = (*pObj)[i]->data.bTemperature;
 									UINT8	ubDirection = (*pObj)[i]->data.ubDirection;
 									UINT32	ubWireNetworkFlag = (*pObj)[i]->data.ubWireNetworkFlag;
@@ -10037,7 +10037,7 @@ void ReadEquipmentTable( SOLDIERTYPE* pSoldier, std::string name )
 						INT16	objectStatus = (*pObj)[i]->data.objectStatus;
 						INT8	bTrap = (*pObj)[i]->data.bTrap;
 						UINT8	fUsed = (*pObj)[i]->data.fUsed;
-						UINT8	ubImprintID = (*pObj)[i]->data.ubImprintID;
+						ProfileID	ubImprintID = (*pObj)[i]->data.ubImprintID;
 						FLOAT	bTemperature = (*pObj)[i]->data.bTemperature;
 						UINT8	ubDirection = (*pObj)[i]->data.ubDirection;
 						UINT32	ubWireNetworkFlag = (*pObj)[i]->data.ubWireNetworkFlag;
@@ -10152,7 +10152,7 @@ void ReadEquipmentTable( SOLDIERTYPE* pSoldier, std::string name )
 								INT16	objectStatus = (*iter)[0]->data.objectStatus;
 								INT8	bTrap = (*iter)[0]->data.bTrap;
 								UINT8	fUsed = (*iter)[0]->data.fUsed;
-								UINT8	ubImprintID = (*iter)[0]->data.ubImprintID;
+								ProfileID	ubImprintID = (*iter)[0]->data.ubImprintID;
 								FLOAT	bTemperature = (*iter)[0]->data.bTemperature;
 								UINT8	ubDirection = (*iter)[0]->data.ubDirection;
 								UINT32	ubWireNetworkFlag = (*iter)[0]->data.ubWireNetworkFlag;

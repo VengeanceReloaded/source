@@ -481,7 +481,7 @@ BOOLEAN			gfUseLocalNPCs = FALSE;
 
 UINT8				gubNPCInventoryPopupAction = QD_DROP_DOWN_NO_ACTION;
 
-UINT8				gubCurrentNpcInSector[ QUEST_DBS_SIZE_NPC_ARRAY ];
+ProfileID				gubCurrentNpcInSector[ QUEST_DBS_SIZE_NPC_ARRAY ];
 UINT8				gubNumNPCinSector;
 
 UINT8				gubCurQuestSelected;
@@ -665,7 +665,7 @@ void			EnableQDSButtons();
 
 BOOLEAN		DoQDSMessageBox( UINT8 ubStyle, STR16 zString, UINT32 uiExitScreen, UINT8 ubFlags, MSGBOX_CALLBACK ReturnCallback );
 void			IncrementActiveDropDownBox( INT16 sIncrementValue );
-SoldierID	IsMercInTheSector( UINT8 ubMercProfileID );
+SoldierID	IsMercInTheSector( ProfileID ubMercProfileID );
 void			RefreshAllNPCInventory();
 void			SetQDSMercProfile();
 void			HandleQDSTalkingMerc();
@@ -2667,7 +2667,7 @@ void BtnQuestDebugNPCRefreshButtonButtonCallback(GUI_BUTTON *btn,INT32 reason)
 	{
 		BOOLEAN fRetVal = FALSE;
 		CHAR16	zTemp[128];
-		UINT8		ubMercID=0;
+		ProfileID		ubMercID=0;
 
 		if( gfUseLocalNPCs )
 		{
@@ -3663,7 +3663,7 @@ void IncrementActiveDropDownBox( INT16 sIncrementValue )
 }
 
 
-SoldierID IsMercInTheSector( UINT8 ubMercProfileID )
+SoldierID IsMercInTheSector( ProfileID ubMercProfileID )
 {
 	UINT16 cnt;
 	for ( cnt=0; cnt < TOTAL_SOLDIERS; cnt++ )

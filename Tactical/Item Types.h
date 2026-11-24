@@ -525,7 +525,7 @@ public:
 	};
 	INT8		bTrap;			// 1-10 exp_lvl to detect
 	UINT8		fUsed;			// flags for whether the item is used or not
-	UINT8		ubImprintID;	// ID of merc that item is imprinted on
+	ProfileID		ubImprintID;	// ID of merc that item is imprinted on
 
 	// Flugente: due do inconsistencies with WF maps, where data from a map is loaded differently, I had to add this marker. 
 	// New values, like bTemperature, have to come after this. And please, don't destroy ObjectData's POD-ness.

@@ -58,7 +58,7 @@ void PostEventsForSpreadOfTownOpinion( void )
 }
 
 
-UINT8 GetTownOpinionOfMerc( UINT8 ubProfileId, UINT8 ubTownId )
+UINT8 GetTownOpinionOfMerc( ProfileID ubProfileId, UINT8 ubTownId )
 {
 		//new profiles by Jazz	
 	//Assert(ubProfileId < FIRST_NPC);
@@ -84,7 +84,7 @@ UINT8 GetTownOpinionOfMercForSoldier( SOLDIERTYPE *pSoldier, UINT8 ubTownId )
 }
 
 
-void UpdateTownOpinionOfThisMerc( UINT8 ubProfileId, UINT8 ubTownId, INT8 bAmount )
+void UpdateTownOpinionOfThisMerc( ProfileID ubProfileId, UINT8 ubTownId, INT8 bAmount )
 {
 		//new profiles by Jazz	
 	//Assert(ubProfileId < FIRST_NPC);

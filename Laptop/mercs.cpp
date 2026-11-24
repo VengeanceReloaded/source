@@ -981,7 +981,7 @@ void DailyUpdateOfMercSite( UINT16 usDate)
 	SOLDIERTYPE *pSoldier;
 	SoldierID	sSoldierID;
 	INT16		i;
-	UINT8		ubMercID;
+	ProfileID		ubMercID;
 	INT32		iNumDays;
 
 	//if its the first day, leave
@@ -2189,7 +2189,7 @@ BOOLEAN	GetSpeckConditionalOpening( BOOLEAN fJustEnteredScreen )
 	//if any mercs are dead
 	if( IsAnyMercMercsDead() )
 	{
-		UINT8 ubMercID;
+		ProfileID ubMercID;
 		//if no merc has died before
 #ifdef JA2UB
 //JA25: not using quote quote
@@ -2311,7 +2311,7 @@ BOOLEAN	GetSpeckConditionalOpening( BOOLEAN fJustEnteredScreen )
 
 BOOLEAN IsAnyMercMercsHired( )
 {
-	UINT8	ubMercID;
+	ProfileID	ubMercID;
 	UINT8	i;
 
 	//loop through all of the hired mercs from M.E.R.C.
@@ -2330,7 +2330,7 @@ BOOLEAN IsAnyMercMercsHired( )
 BOOLEAN IsAnyMercMercsDead()
 {
 	UINT8	i;
-	UINT8 ubMercID;
+	ProfileID ubMercID;
 
 	//loop through all of the hired mercs from M.E.R.C.
 	for(i=0; i<NUMBER_OF_MERCS; i++)
@@ -2348,7 +2348,7 @@ UINT8 NumberOfMercMercsDead()
 {
 	UINT8	i;
 	UINT8	ubNumDead = 0;
-	UINT8	ubMercID;
+	ProfileID	ubMercID;
 
 	//loop through all of the hired mercs from M.E.R.C.
 	for(i=0; i<NUMBER_OF_MERCS; i++)
@@ -2365,7 +2365,7 @@ UINT8 NumberOfMercMercsDead()
 
 UINT8	CountNumberOfMercMercsHired()
 {
-	UINT8	ubMercID;
+	ProfileID	ubMercID;
 	UINT8	i;
 	UINT8	ubCount=0;
 
@@ -2387,7 +2387,7 @@ UINT8	CountNumberOfMercMercsWhoAreDead()
 {
 	UINT8	i;
 	UINT8	ubCount=0;
-	UINT8	ubMercID;
+	ProfileID	ubMercID;
 
 	//loop through all of the hired mercs from M.E.R.C.
 	for(i=0; i<NUMBER_OF_MERCS; i++)
@@ -2539,7 +2539,7 @@ void HandlePlayerHiringMerc( UINT8 ubHiredMercID )
 }
 
 
-BOOLEAN IsMercMercAvailable( UINT8 ubMercID )
+BOOLEAN IsMercMercAvailable( ProfileID ubMercID )
 {
 	UINT8	cnt;
 
@@ -3054,7 +3054,7 @@ void MakeBiffAwayForCoupleOfDays()
 
 BOOLEAN AreAnyOfTheNewMercsAvailable()
 {
-	UINT8	ubMercID;
+	ProfileID	ubMercID;
 	
 	if( LaptopSaveInfo.fNewMercsAvailableAtMercSite )
 		return( FALSE );

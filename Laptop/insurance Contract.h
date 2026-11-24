@@ -22,7 +22,7 @@ void InsuranceContractPayLifeInsuranceForDeadMerc( UINT16	ubPayoutID );
 void StartInsuranceInvestigation( UINT16	ubPayoutID );
 void EndInsuranceInvestigation( UINT16	ubPayoutID );
 
-INT32	CalculateInsuranceContractCost( INT32 iLength, UINT8 ubMercID );
+INT32	CalculateInsuranceContractCost( INT32 iLength, ProfileID ubMercID );
 
 void InsuranceContractEndGameShutDown();
 

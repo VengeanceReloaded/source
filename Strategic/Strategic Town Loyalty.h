@@ -202,7 +202,7 @@ void AffectClosestTownLoyaltyByDistanceFrom( INT32 iLoyaltyChange, INT16 sSector
 void CheckIfEntireTownHasBeenLiberated( INT8 bTownId, INT16 sSectorX, INT16 sSectorY );
 void CheckIfEntireTownHasBeenLost( INT8 bTownId, INT16 sSectorX, INT16 sSectorY );
 
-void HandleLoyaltyChangeForNPCAction( UINT8 ubNPCProfileId );
+void HandleLoyaltyChangeForNPCAction( ProfileID ubNPCProfileId );
 
 BOOLEAN	DidFirstBattleTakePlaceInThisTown( INT8 bTownId );
 void SetTheFirstBattleSector( INT16 sSectorValue );

@@ -122,7 +122,7 @@ UINT8		gubNumberofDisplayedInsuranceGrids;
 BOOLEAN	gfChangeInsuranceFormButtons = FALSE;
 
 // WDS - make number of mercenaries, etc. be configurable
-std::vector<UINT8> gubInsuranceMercArray (CODE_MAXIMUM_NUMBER_OF_PLAYER_MERCS, 0);
+std::vector<ProfileID> gubInsuranceMercArray (CODE_MAXIMUM_NUMBER_OF_PLAYER_MERCS, 0);
 INT16		gsCurrentInsuranceMercIndex;
 INT16		gsMaxPlayersOnTeam;
 
@@ -1125,7 +1125,7 @@ void DailyUpdateOfInsuredMercs()
 #define MAX_INSURANCE_RATIO		10.0f
 
 
-INT32	CalculateInsuranceContractCost( INT32 iLength, UINT8 ubMercID )
+INT32	CalculateInsuranceContractCost( INT32 iLength, ProfileID ubMercID )
 {
 	MERCPROFILESTRUCT * pProfile;
 	INT16	sTotalSkill=0;
@@ -1581,7 +1581,7 @@ void EnableDisableIndividualInsuranceContractButton( UINT8 ubMercIDForMercInForm
 /*
 UINT32	GetContractLengthForFormNumber( UINT8 ubFormID )
 {
-	UINT8	ubMercID;
+	ProfileID	ubMercID;
 	SOLDIERTYPE	*pSoldier;
 
 	switch( ubFormID )

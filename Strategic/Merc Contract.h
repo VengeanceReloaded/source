@@ -17,7 +17,7 @@ enum
 
 typedef struct 
 {
-	UINT8 ubProfileID;
+	ProfileID ubProfileID;
 	UINT8	ubFiller[ 3 ];
 
 } CONTRACT_NEWAL_LIST_NODE;

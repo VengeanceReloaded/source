@@ -152,11 +152,11 @@ UINT8 CalcDeathRate(void);
 
 void ModifyPlayerReputation(INT8 bRepChange);
 
-BOOLEAN MercThinksDeathRateTooHigh( UINT8 ubProfileID );
-BOOLEAN MercThinksBadReputationTooHigh( UINT8 ubProfileID );
+BOOLEAN MercThinksDeathRateTooHigh( ProfileID ubProfileID );
+BOOLEAN MercThinksBadReputationTooHigh( ProfileID ubProfileID );
 BOOLEAN MercThinksHisMoraleIsTooLow( SOLDIERTYPE *pSoldier );
-BOOLEAN MercIsOwedTooMuchMoney( UINT8 ubProfileID );
-BOOLEAN MercThinksPlayerIsInactiveTooLong( UINT8 ubProfileID );
+BOOLEAN MercIsOwedTooMuchMoney( ProfileID ubProfileID );
+BOOLEAN MercThinksPlayerIsInactiveTooLong( ProfileID ubProfileID );
 
 void HandleEnricoEmail(void);
 

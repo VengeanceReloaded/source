@@ -218,7 +218,7 @@ void SetVehicleValuesIntoSoldierType( SOLDIERTYPE *pVehicle )
 	pVehicle->ubWhatKindOfMercAmI = MERC_TYPE__VEHICLE;
 }
 
-INT32 AddVehicleToList( INT16 sMapX, INT16 sMapY, INT32 sGridNo, UINT8 ubType )
+INT32 AddVehicleToList( INT16 sMapX, INT16 sMapY, INT32 sGridNo, ProfileID ubType )
 {
 	// insert this vehicle into the list
 	// how many vehicles are there?
@@ -2691,7 +2691,7 @@ BOOLEAN NewLoadVehicleMovementInfoFromSavedGame(CHAR8** ppBuffer)
 	return(TRUE);
 }
 
-BOOLEAN OKUseVehicle( UINT8 ubProfile )
+BOOLEAN OKUseVehicle( ProfileID ubProfile )
 {
 	if ( ubProfile == PROF_HUMMER )
 	{

@@ -13,11 +13,11 @@ void InitializeProfilesForTownReputation( void );
 void PostEventsForSpreadOfTownOpinion( void );
 
 // get the towns opinion of this merc...indexed by profile type
-UINT8 GetTownOpinionOfMerc( UINT8 ubProfileId, UINT8 ubTownId );
+UINT8 GetTownOpinionOfMerc( ProfileID ubProfileId, UINT8 ubTownId );
 UINT8 GetTownOpinionOfMercForSoldier( SOLDIERTYPE *pSoldier, UINT8 ubTownId );
 
 // update merc reputation for this town by this amount
-void UpdateTownOpinionOfThisMerc( UINT8 ubProfileId, UINT8 ubTownId, INT8 bAmount );
+void UpdateTownOpinionOfThisMerc( ProfileID ubProfileId, UINT8 ubTownId, INT8 bAmount );
 void UpdateTownOpinionOfThisMercForSoldier( SOLDIERTYPE *pSoldier, UINT8 ubTownId, INT8 bAmount );
 
 // global handling of spread

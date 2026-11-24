@@ -124,7 +124,7 @@ typedef struct
 	UINT32		uiSoundID;											// Sound ID if one being played
 	
 	SoldierID	ubSoldierID;										// SoldierID if one specified
-	UINT8		ubCharacterNum;									// Profile ID num
+	ProfileID		ubCharacterNum;									// Profile ID num
 
 	UINT16		usFaceX;												// X location to render face
 	UINT16		usFaceY;												// Y location to render face
@@ -200,14 +200,14 @@ extern FACETYPE	gFacesData[ NUM_FACE_SLOTS ];
 // FACE HANDLING
 //
 // Faces are done like this: Call
-INT32	InitFace( UINT8 usMercProfileID, SoldierID ubSoldierID, UINT32 uiInitFlags );
+INT32	InitFace( ProfileID usMercProfileID, SoldierID ubSoldierID, UINT32 uiInitFlags );
 // The first parameter is the profile ID and the second is the soldier ID ( which for most cases
 // will be NOBODY if the face is not created from a SOLDIERTYPE )
 // This function allocates a slot in the table for the face, loads it's STI file, sets some
 // values for X,Y locations of eyes from the profile. Does not mkae the face visible or anything like that
 
 // INternal init face, called if you don;t want to give a profile ID ( send NO_PROFILE ) for ID
-INT32	InternalInitFace( UINT8 usMercProfileID, SoldierID ubSoldierID, UINT32 uiInitFlags, INT32 iFaceFileID, UINT32 uiBlinkFrequency, UINT32 uiExpressionFrequency );
+INT32	InternalInitFace( ProfileID usMercProfileID, SoldierID ubSoldierID, UINT32 uiInitFlags, INT32 iFaceFileID, UINT32 uiBlinkFrequency, UINT32 uiExpressionFrequency );
 
 
 // Removes the face from the internal table, deletes any memory allocated if any.

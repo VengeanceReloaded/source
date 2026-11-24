@@ -128,7 +128,7 @@ BOOLEAN GetUnderGroundSectorFlagStatus( INT16 sSectorX, INT16 sSectorY, UINT8 ub
 BOOLEAN LoadAndAddWorldItemsFromTempFile( INT16 sMapX, INT16 sMapY, INT8 bMapZ );
 
 BOOLEAN InitTempNpcQuoteInfoForNPCFromTempFile();
-BOOLEAN SaveTempNpcQuoteInfoForNPCToTempFile( UINT8 ubNpcId );
+BOOLEAN SaveTempNpcQuoteInfoForNPCToTempFile( ProfileID ubNpcId );
 BOOLEAN LoadTempNpcQuoteInfoForNPCFromTempFile( UINT8 ubNpcId );
 UINT32	GetLastTimePlayerWasInSector();
 UINT32 GetLastTimePlayerWasInSector(INT16 sMapX, INT16 sMapY, INT8 sMapZ);	// Flugente: get time for another sector
@@ -2206,7 +2206,7 @@ BOOLEAN InitTempNpcQuoteInfoForNPCFromTempFile()
 
 
 
-BOOLEAN SaveTempNpcQuoteInfoForNPCToTempFile( UINT8 ubNpcId )
+BOOLEAN SaveTempNpcQuoteInfoForNPCToTempFile( ProfileID ubNpcId )
 {
 	UINT32	uiNumBytesWritten;
 	UINT8	ubCnt;
@@ -2322,7 +2322,7 @@ BOOLEAN LoadTempNpcQuoteInfoForNPCFromTempFile( UINT8 ubNpcId )
 
 
 
-void ChangeNpcToDifferentSector( UINT8 ubNpcId, INT16 sSectorX, INT16 sSectorY, INT8 bSectorZ )
+void ChangeNpcToDifferentSector( ProfileID ubNpcId, INT16 sSectorX, INT16 sSectorY, INT8 bSectorZ )
 {
 	if (gMercProfiles[ ubNpcId ].ubMiscFlags2 & PROFILE_MISC_FLAG2_LEFT_COUNTRY)
 	{

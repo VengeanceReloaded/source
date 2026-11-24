@@ -234,20 +234,20 @@ BOOLEAN LoadMercProfiles(void);
 
 // This function will overload the default for the face index ( which is the ubCharNum )
 void SetProfileFaceData( UINT8 ubCharNum, UINT8 ubFaceIndex, UINT16 usEyesX, UINT16 usEyesY, UINT16 usMouthX, UINT16 usMouthY );
-SOLDIERTYPE * FindSoldierByProfileID( UINT8 ubProfileID, BOOLEAN fPlayerMercsOnly );
+SOLDIERTYPE * FindSoldierByProfileID( ProfileID ubProfileID, BOOLEAN fPlayerMercsOnly );
 
-BOOLEAN RecruitRPC( UINT8 ubCharNum );
+BOOLEAN RecruitRPC( ProfileID ubCharNum );
 
-BOOLEAN RecruitEPC( UINT8 ubCharNum );
-BOOLEAN UnRecruitEPC( UINT8 ubCharNum );
+BOOLEAN RecruitEPC( ProfileID ubCharNum );
+BOOLEAN UnRecruitEPC( ProfileID ubCharNum );
 
-INT8 WhichBuddy( UINT8 ubCharNum, UINT8 ubBuddy );
-INT8 WhichHated( UINT8 ubCharNum, UINT8 ubHated );
+INT8 WhichBuddy( ProfileID ubCharNum, ProfileID ubBuddy );
+INT8 WhichHated( ProfileID ubCharNum, ProfileID ubHated );
 
 SOLDIERTYPE *ChangeSoldierTeam( SOLDIERTYPE *pSoldier, UINT8 ubTeam );
 
-BOOLEAN IsProfileATerrorist( UINT8 ubProfile );
-BOOLEAN IsProfileAHeadMiner( UINT8 ubProfile );
+BOOLEAN IsProfileATerrorist( ProfileID ubProfile );
+BOOLEAN IsProfileAHeadMiner( ProfileID ubProfile );
 
 void UpdateSoldierPointerDataIntoProfile( BOOLEAN fPlayerMercs );
 
@@ -270,7 +270,7 @@ SOLDIERTYPE* SwapToProfile( SOLDIERTYPE * pSoldier, UINT8 ubDestProfile );
 // profiles that represent the SAME person under two MERCPROFILESTRUCTs, swapped
 // via SwapToProfile (Larry's sober/drunk halves, Buns' stable/PTSD halves).
 // Returns the other half of the pair, or NO_PROFILE for every other profile.
-UINT8 GetMercSwapPartner( UINT8 ubProfile );
+UINT8 GetMercSwapPartner( ProfileID ubProfile );
 
 BOOLEAN DoesNPCOwnBuilding( SOLDIERTYPE *pSoldier, INT32 sGridNo );
 
@@ -429,7 +429,7 @@ void OverwriteMercProfileWithXMLData( UINT32 uiLoop );
 void OverwriteMercOpinionsWithXMLData( UINT32 uiLoop );
 
 // SANDRO - added functions
-INT8 CheckMercsNearForCharTraits( UINT8 ubProfileID, INT8 bCharTraitID );
+INT8 CheckMercsNearForCharTraits( ProfileID ubProfileID, INT8 bCharTraitID );
 INT8 ProfileHasSkillTrait( INT32 ubProfileID, INT8 bSkillTrait );
 
 #endif

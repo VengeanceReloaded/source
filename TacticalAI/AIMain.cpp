@@ -908,7 +908,7 @@ void EndAIGuysTurn( SOLDIERTYPE *pSoldier )
 
 			if ( !(pSoldier->flags.uiStatusFlags & SOLDIER_BOXER)	|| !( gTacticalStatus.bBoxingState == PRE_BOXING || gTacticalStatus.bBoxingState == BOXING ) )
 			{
-				UINT8 ubFirstProfile;
+				ProfileID ubFirstProfile;
 
 				ubFirstProfile = CivilianGroupMembersChangeSidesWithinProximity( pSoldier );
 				if ( ubFirstProfile != NO_PROFILE )

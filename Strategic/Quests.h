@@ -696,7 +696,7 @@ extern UINT8 gubFact[NUM_FACTS];
 
 void SetFactTrue( UINT16 usFact );
 void SetFactFalse( UINT16 usFact );
-BOOLEAN CheckFact( UINT16 usFact, UINT8 ubProfileID );
+BOOLEAN CheckFact( UINT16 usFact, ProfileID ubProfileID );
 
 void SetFact( UINT16 usFact, UINT8 aVal );
 UINT8 GetFact( UINT16 usFact );
@@ -725,31 +725,31 @@ void InitLUAModderData();
 // added by SANDRO
 void GiveQuestRewardPoint( INT16 sQuestSectorX, INT16 sQuestsSectorY, INT8 bExpReward, UINT8 bException );
 
-extern BOOLEAN CheckNPCWounded( UINT8 ubProfileID, BOOLEAN fByPlayerOnly );
-extern BOOLEAN CheckNPCInOkayHealth( UINT8 ubProfileID );
-extern BOOLEAN CheckNPCBleeding( UINT8 ubProfileID );
-extern BOOLEAN CheckNPCWithin( UINT8 ubFirstNPC, UINT8 ubSecondNPC, UINT8 ubMaxDistance );
+extern BOOLEAN CheckNPCWounded( ProfileID ubProfileID, BOOLEAN fByPlayerOnly );
+extern BOOLEAN CheckNPCInOkayHealth( ProfileID ubProfileID );
+extern BOOLEAN CheckNPCBleeding( ProfileID ubProfileID );
+extern BOOLEAN CheckNPCWithin( ProfileID ubFirstNPC, UINT8 ubSecondNPC, UINT8 ubMaxDistance );
 extern BOOLEAN CheckGuyVisible( UINT16 ubNPC, UINT16 ubGuy );
 extern BOOLEAN CheckNPCAt( UINT8 ubNPC, INT32 sGridNo );
-extern BOOLEAN CheckNPCIsEnemy( UINT8 ubProfileID );
+extern BOOLEAN CheckNPCIsEnemy( ProfileID ubProfileID );
 extern BOOLEAN CheckIfMercIsNearNPC( SOLDIERTYPE *pMerc, UINT8 ubProfileId );
-extern UINT32 NumWoundedMercsNearby( UINT8 ubProfileID );
-extern UINT16 NumMercsNear( UINT8 ubProfileID, UINT8 ubMaxDist );
+extern UINT32 NumWoundedMercsNearby( ProfileID ubProfileID );
+extern UINT16 NumMercsNear( ProfileID ubProfileID, UINT8 ubMaxDist );
 extern BOOLEAN CheckNPCIsEPC( UINT8 ubProfileID );
 //DBrot: More Rooms
 //extern BOOLEAN NPCInRoom( UINT8 ubProfileID, UINT8 ubRoomID );
 //extern BOOLEAN NPCInRoomRange( UINT8 ubProfileID, UINT8 ubRoomID1, UINT8 ubRoomID2 );
 extern BOOLEAN NPCInRoom( UINT8 ubProfileID, UINT16 usRoomID );
 extern BOOLEAN NPCInRoomRange( UINT8 ubProfileID, UINT16 usRoomID1, UINT16 usRoomID2 );
-extern BOOLEAN PCInSameRoom( UINT8 ubProfileID );
-extern INT8 NumMalesPresent( UINT8 ubProfileID );
-extern BOOLEAN FemalePresent( UINT8 ubProfileID );
+extern BOOLEAN PCInSameRoom( ProfileID ubProfileID );
+extern INT8 NumMalesPresent( ProfileID ubProfileID );
+extern BOOLEAN FemalePresent( ProfileID ubProfileID );
 extern BOOLEAN CheckPlayerHasHead( void );
 extern BOOLEAN CheckNPCSector( UINT8 ubProfileID, INT16 sSectorX, INT16 sSectorY, INT8 bSectorZ );
 extern BOOLEAN AIMMercWithin( INT32 sGridNo, INT16 sDistance );
-extern BOOLEAN CheckNPCCowering( UINT8 ubProfileID );
-extern BOOLEAN CheckNPCIsUnderFire( UINT8 ubProfileID );
-extern BOOLEAN NPCHeardShot( UINT8 ubProfileID );
+extern BOOLEAN CheckNPCCowering( ProfileID ubProfileID );
+extern BOOLEAN CheckNPCIsUnderFire( ProfileID ubProfileID );
+extern BOOLEAN NPCHeardShot( ProfileID ubProfileID );
 extern BOOLEAN InTownSectorWithTrainingLoyalty( INT16 sSectorX, INT16 sSectorY );
 extern BOOLEAN CheckNPCIsRPC( UINT8 ubProfileID );
 extern BOOLEAN CheckTalkerStrong( void );

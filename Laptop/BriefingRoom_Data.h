@@ -80,7 +80,7 @@ typedef struct
 
 extern void InitEncyklopediaBool();
 
-extern void ShowNPCEncyclopediaEntry(UINT8 ubNPC, BOOLEAN hidden);
+extern void ShowNPCEncyclopediaEntry(ProfileID ubNPC, BOOLEAN hidden);
 
 #ifdef ENABLE_BRIEFINGROOM
 extern BRIEFINGROOM_M_DATA gLoadBriefingRoomReservedData1[ NUM_SECTOR ];

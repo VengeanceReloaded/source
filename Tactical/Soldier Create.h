@@ -282,7 +282,7 @@ public:
 	BOOLEAN						fStatic;	
 	
 	//Profile information used for special NPCs and player mercs.
-	UINT8							ubProfile;
+	ProfileID							ubProfile;
 	BOOLEAN						fPlayerMerc;
 	BOOLEAN						fPlayerPlan;
 	BOOLEAN						fCopyProfileItemsOver;
@@ -549,7 +549,7 @@ void UpdateSoldierWithStaticDetailedInformation( SOLDIERTYPE *s, SOLDIERCREATE_S
 
 //In the case of setting a profile ID in order to extract a soldier from the profile array, we
 //also want to copy that information to the static detailed placement, for editor viewing purposes.
-void UpdateStaticDetailedPlacementWithProfileInformation( SOLDIERCREATE_STRUCT *spp, UINT8 ubProfile );
+void UpdateStaticDetailedPlacementWithProfileInformation( SOLDIERCREATE_STRUCT *spp, ProfileID ubProfile );
 
 //When the editor modifies the soldier's relative attribute level,
 //this function is called to update that information.

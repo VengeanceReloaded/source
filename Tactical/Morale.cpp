@@ -1481,7 +1481,7 @@ void HandleSnitchCheck( void )
 
 void HandleSnitchesReports( std::vector<SnitchEvent>& aVec )
 {
-	UINT8 bSnitchID;
+	ProfileID bSnitchID;
 	SOLDIERTYPE *pSnitch;
 	BOOLEAN fSleepingSnitch = FALSE;
 
@@ -1556,11 +1556,11 @@ void HandleSnitchesReports( std::vector<SnitchEvent>& aVec )
 	}
 }
 
-void RememberSnitchableEvent( UINT8 ubTargetProfile, UINT8 ubSecondaryTargetProfile, BOOLEAN fSameGroupOnly, UINT8 ubEventType, std::vector<SnitchEvent>& aVec )
+void RememberSnitchableEvent( ProfileID ubTargetProfile, ProfileID ubSecondaryTargetProfile, BOOLEAN fSameGroupOnly, UINT8 ubEventType, std::vector<SnitchEvent>& aVec )
 {
 	SoldierID bSnitchID;
 	INT16 sSnitchingChance = 0;
-	UINT8 ubSnitchProfile;
+	ProfileID ubSnitchProfile;
 	SOLDIERTYPE * pSnitch;
 	SOLDIERTYPE * pSoldier;
 	SOLDIERTYPE * pOtherSoldier;

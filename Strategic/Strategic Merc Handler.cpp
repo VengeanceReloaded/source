@@ -909,7 +909,7 @@ void UpdateBuddyAndHatedCounters( void )
 {
 	SoldierID bMercID, bOtherID, bLastTeamID;
 	INT32 iLoop;
-	UINT8 ubOtherProfileID;
+	ProfileID ubOtherProfileID;
 	SOLDIERTYPE *pSoldier;
 	SOLDIERTYPE *pOtherSoldier;
 	MERCPROFILESTRUCT *pProfile;

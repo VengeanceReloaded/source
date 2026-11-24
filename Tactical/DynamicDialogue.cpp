@@ -1299,7 +1299,7 @@ INT8 GetDynamicOpinionDay( UINT8 usProfileA, UINT8 usProfileB, UINT8 usDay )
 }
 
 // get usProfileA's opinion of usProfileB concerning usEvent
-INT8 GetDynamicOpinion( UINT8 usProfileA, UINT8 usProfileB, UINT8 usEvent )
+INT8 GetDynamicOpinion( ProfileID usProfileA, ProfileID usProfileB, UINT8 usEvent )
 {
 	INT32 opinion = 0;
 
@@ -1729,7 +1729,7 @@ void CheckForFriendsofHated( SOLDIERTYPE* pSoldier )
 	}
 }
 
-void HandleDynamicOpinionOnContractExtension( UINT8 ubCode, UINT8 usProfile )
+void HandleDynamicOpinionOnContractExtension( UINT8 ubCode, ProfileID usProfile )
 {
 	if ( usProfile == NO_PROFILE )
 		return;
@@ -2020,8 +2020,8 @@ UINT8 GetFittingInterjectorProfile( UINT8 usEvent, UINT8 usProfileVictim, UINT8 
 	if ( !pSoldierVictim || !pSoldierCause )
 		return NO_PROFILE;
 
-	std::vector<UINT8>  impprofilevector;
-	std::vector<UINT8>  profilevector;
+	std::vector<ProfileID>  impprofilevector;
+	std::vector<ProfileID>  profilevector;
 
 	SOLDIERTYPE*		pTeamSoldier = NULL;
 	SoldierID				bMercID = gTacticalStatus.Team[pSoldierVictim->bTeam].bFirstID;
