@@ -10,7 +10,7 @@
 // so, and record 9 ends the quest.
 //
 // The end changes the loyalty of the nurse's town, which the scripts always asked
-// for and which nothing did before 26 November 2026:
+// for and which nothing did before 25 November 2026:
 //
 //   Gordon hired: her record 7 carries out action 10, 1.13's "raise the town's
 //     loyalty". That goes to the loyalty script, and V:R's copy of it has her
