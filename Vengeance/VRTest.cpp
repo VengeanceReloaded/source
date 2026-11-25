@@ -59,6 +59,8 @@ void HandleStuffForNPCEscorted( ProfileID ubNPC );					// Tactical/Interface Dia
 void GetQuestStartedString( ProfileID ubQuestValue, STR16 sQuestString );	// Laptop/history.cpp
 void GetQuestEndedString( ProfileID ubQuestValue, STR16 sQuestString );
 extern BOOLEAN gfInMsgBox;	// Ja2/MessageBoxScreen.cpp
+extern SOLDIERTYPE* gpSrcSoldier;	// Tactical/Interface Dialogue.cpp: who is talking to whom
+extern SOLDIERTYPE* gpDestSoldier;
 extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that brings the squad is on screen
 
 #define VR_TEST_ARGUMENT			"-VRTEST:"
@@ -70,7 +72,7 @@ extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that 
 #define VR_TEST_NO_VALUE			0xFFFF	// a step's optional number was left out
 #define VR_TEST_NO_RECORD			255		// givemoney: the game named no record
 
-enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_PROGRESS, VRSTEP_QUIT };
+enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_PROGRESS, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_QUIT };
 enum VRTestStateKind { VRSTATE_SCREEN, VRSTATE_MSGBOX, VRSTATE_NOMSGBOX, VRSTATE_FLYING, VRSTATE_LANDED, VRSTATE_SAVEABLE, VRSTATE_COMPRESSING, VRSTATE_COMBAT, VRSTATE_OURTURN, VRSTATE_THEIRTURN, VRSTATE_NOTALK };
 enum VRTestMode { VRMODE_UNCHECKED, VRMODE_OFF, VRMODE_RUNNING, VRMODE_FAILED, VRMODE_DONE };
 
@@ -572,6 +574,27 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	{
 		pStep->kind = Same( words[0], "owners" ) ? VRSTEP_OWNERS : VRSTEP_ARMYELITE;
 		return( words.size() == 1 );
+	}
+	if ( Same( words[0], "talkfacts" ) )
+	{
+		// talkfacts <character> <talker>: the character goes into uiMilliseconds, the one talking to him into uiKey
+		pStep->kind = VRSTEP_TALKFACTS;
+		if ( words.size() != 3 )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		pStep->uiKey = (UINT32)atoi( words[2].c_str() );
+		return( pStep->uiMilliseconds < NUM_PROFILES && pStep->uiKey < NUM_PROFILES );
+	}
+	if ( Same( words[0], "buddy" ) )
+	{
+		// buddy <profile> <place> <buddy>: the profile goes into uiMilliseconds, the place into uiModifier, the buddy into uiKey
+		pStep->kind = VRSTEP_BUDDY;
+		if ( words.size() != 4 )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		pStep->uiModifier = (UINT32)atoi( words[2].c_str() );
+		pStep->uiKey = (UINT32)atoi( words[3].c_str() );
+		return( pStep->uiMilliseconds < NUM_PROFILES && pStep->uiModifier < 5 && pStep->uiKey < NUM_PROFILES );
 	}
 	if ( Same( words[0], "progress" ) )
 	{
@@ -1688,6 +1711,39 @@ void VRTestTick( void )
 			fDone = TRUE;
 			break;
 		}
+
+		case VRSTEP_TALKFACTS:
+		{
+			// V:R's facts about who is talking and who stands near, as a script of the character's would get them
+			// if the other one had just started talking to him
+			SOLDIERTYPE* pCharacter = FindSoldierByProfileID( (ProfileID)step.uiMilliseconds, FALSE );
+			SOLDIERTYPE* pTalker = FindSoldierByProfileID( (ProfileID)step.uiKey, FALSE );
+			if ( pCharacter && pTalker )
+			{
+				SOLDIERTYPE* pOldSrc = gpSrcSoldier;
+				SOLDIERTYPE* pOldDest = gpDestSoldier;
+				gpSrcSoldier = pTalker;
+				gpDestSoldier = pCharacter;
+				Log( "TALKFACTS %d talks to %d (%d tiles apart): 510=%d 511=%d 512=%d 513=%d 514=%d 515=%d", (INT32)step.uiKey, (INT32)step.uiMilliseconds,
+					(INT32)PythSpacesAway( pCharacter->sGridNo, pTalker->sGridNo ),
+					(INT32)CheckFact( 510, (ProfileID)step.uiMilliseconds ), (INT32)CheckFact( 511, (ProfileID)step.uiMilliseconds ),
+					(INT32)CheckFact( 512, (ProfileID)step.uiMilliseconds ), (INT32)CheckFact( 513, (ProfileID)step.uiMilliseconds ),
+					(INT32)CheckFact( 514, (ProfileID)step.uiMilliseconds ), (INT32)CheckFact( 515, (ProfileID)step.uiMilliseconds ) );
+				gpSrcSoldier = pOldSrc;
+				gpDestSoldier = pOldDest;
+			}
+			else
+				Log( "  profile %d or %d is not in the sector", (INT32)step.uiMilliseconds, (INT32)step.uiKey );
+			fDone = TRUE;
+			break;
+		}
+
+		case VRSTEP_BUDDY:
+			// for this run only: put someone on a character's list of buddies
+			gMercProfiles[ step.uiMilliseconds ].bBuddy[ step.uiModifier ] = (ProfileID)step.uiKey;
+			Log( "  profile %d now has %d at place %d of his buddies", (INT32)step.uiMilliseconds, (INT32)step.uiKey, (INT32)step.uiModifier );
+			fDone = TRUE;
+			break;
 
 		case VRSTEP_PROGRESS:
 			// V:R's part of what the game does when progress rises to this level (1.13's own part is not run)

@@ -58,6 +58,9 @@
 //                                                with a number, set it first
 //   place <profile> <column> <row> <tile>        before the sector is entered: have a character stand there at that
 //                                                tile, as one who has walked over from another sector does
+//   talkfacts <character> <talker>               write V:R's facts 510 to 515 to the log as the character's script would get
+//                                                them if the other one had just started talking to him
+//   buddy <profile> <place> <buddy>              for this run: put someone at a place (0 to 4) of a character's buddies
 //   progress <percent>                           let V:R's rules for a level of progress act as if progress had just
 //                                                risen to it (1.13's own rules for that level do not run)
 //   npcevents                                    write what the NPC system has asked to happen later to the log

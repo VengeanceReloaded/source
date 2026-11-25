@@ -35,6 +35,10 @@ static const VRTextRow gVRText[ VR_TEXT_COUNT ] =
 	{ L"Calm Down Gordon", NULL, NULL, NULL, NULL, NULL, NULL, NULL },
 	// VR_TEXT_QUEST_HANKS_NEIGHBOURS
 	{ L"Hank's Neighbours", NULL, NULL, NULL, NULL, NULL, NULL, NULL },
+	// VR_TEXT_QUEST_RUNAWAY_BOY (1.13's quest 5 is "Runaway Joey")
+	{ L"Runaway Pacos", NULL, NULL, NULL, NULL, NULL, NULL, NULL },
+	// VR_TEXT_QUEST_FREE_CHILDREN (1.13's quest 20 is "Doreen")
+	{ L"Cockeye", NULL, NULL, NULL, NULL, NULL, NULL, NULL },
 	// VR_TEXT_SPARE_MENDAX
 	{ L"Spare Mendax?", NULL, NULL, NULL, L"Oszczędzić Mendaksa?", NULL, NULL, NULL },
 };

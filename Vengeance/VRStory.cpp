@@ -1,15 +1,15 @@
 #include "VRStory.h"
 #include "VRConman.h"
+#include "VRFacts.h"
 #include "VRMendax.h"
 #include "VRRoles.h"
 #include "VRSpecialEnemies.h"
 
 void VRUpdateComputedFact( UINT16 usFact, ProfileID ubProfileID )
 {
-	(void)ubProfileID;	// no V:R fact depends on who is asking yet
-
 	VRConmanUpdateComputedFact( usFact );
 	VRRolesUpdateComputedFact( usFact );
+	VRFactsUpdateComputedFact( usFact, ubProfileID );
 }
 
 BOOLEAN VRHandleNPCDoAction( ProfileID ubTargetNPC, UINT16 usActionCode, UINT8 ubQuoteNum )
