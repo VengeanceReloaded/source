@@ -5,6 +5,8 @@
 #include "VRSpecialEnemies.h"
 #include "Campaign.h"
 #include "Strategic Event Handler.h"
+#include "VRRoles.h"
+#include "Vehicles.h"
 #include "opplist.h"
 #include "Button System.h"
 #include "SaveLoadScreen.h"
@@ -59,7 +61,7 @@ extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that 
 #define VR_TEST_FAIL_HOLD_MS		4000	// how long the game stays open after a failed step
 #define VR_TEST_SHOT_HOLD_MS		1500	// how long a shot step waits for the outside script to take the picture
 
-enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_QUIT };
+enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_QUIT };
 enum VRTestStateKind { VRSTATE_SCREEN, VRSTATE_MSGBOX, VRSTATE_NOMSGBOX, VRSTATE_FLYING, VRSTATE_LANDED, VRSTATE_SAVEABLE, VRSTATE_COMPRESSING, VRSTATE_COMBAT, VRSTATE_OURTURN, VRSTATE_THEIRTURN, VRSTATE_NOTALK };
 enum VRTestMode { VRMODE_UNCHECKED, VRMODE_OFF, VRMODE_RUNNING, VRMODE_FAILED, VRMODE_DONE };
 
@@ -432,10 +434,33 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 		pStep->kind = Same( words[0], "checkhour" ) ? VRSTEP_CHECKHOUR : ( Same( words[0], "hourly" ) ? VRSTEP_HOURLY : VRSTEP_EMAILS );
 		return( words.size() == 1 );
 	}
-	if ( Same( words[0], "civlist" ) || Same( words[0], "morning" ) || Same( words[0], "victory" ) )
+	if ( Same( words[0], "civlist" ) || Same( words[0], "morning" ) )
 	{
-		pStep->kind = Same( words[0], "civlist" ) ? VRSTEP_CIVLIST : ( Same( words[0], "morning" ) ? VRSTEP_MORNING : VRSTEP_VICTORY );
+		pStep->kind = Same( words[0], "civlist" ) ? VRSTEP_CIVLIST : VRSTEP_MORNING;
 		return( words.size() == 1 );
+	}
+	if ( Same( words[0], "victory" ) || Same( words[0], "dealervalue" ) || Same( words[0], "setfact" ) )
+	{
+		// two numbers: sector column and row / dealer and item / fact and value
+		pStep->kind = Same( words[0], "victory" ) ? VRSTEP_VICTORY : ( Same( words[0], "dealervalue" ) ? VRSTEP_DEALERVALUE : VRSTEP_SETFACT );
+		if ( words.size() != 3 )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		pStep->uiKey = (UINT32)atoi( words[2].c_str() );
+		if ( pStep->kind == VRSTEP_VICTORY )
+			return( pStep->uiMilliseconds >= 1 && pStep->uiMilliseconds <= 16 && pStep->uiKey >= 1 && pStep->uiKey <= 16 );
+		if ( pStep->kind == VRSTEP_DEALERVALUE )
+			return( pStep->uiMilliseconds < NUM_ARMS_DEALERS && pStep->uiKey < MAXITEMS );
+		return( pStep->uiMilliseconds < NUM_FACTS && pStep->uiKey <= 1 );
+	}
+	if ( Same( words[0], "shop" ) || Same( words[0], "profiledead" ) || Same( words[0], "mayuse" ) )
+	{
+		// one number, in uiMilliseconds: the profile
+		pStep->kind = Same( words[0], "shop" ) ? VRSTEP_SHOP : ( Same( words[0], "profiledead" ) ? VRSTEP_PROFILEDEAD : VRSTEP_MAYUSE );
+		if ( words.size() != 2 )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		return( pStep->uiMilliseconds < NUM_PROFILES );
 	}
 	if ( Same( words[0], "whereis" ) )
 	{
@@ -1329,17 +1354,56 @@ void VRTestTick( void )
 			break;
 
 		case VRSTEP_VICTORY:
-			// what the game works out for the characters of a sector when a fight in it is won
-			HandleVictoryInNPCSector( gWorldSectorX, gWorldSectorY, (INT16)gbWorldSectorZ );
+			// what the game works out for the characters of a surface sector when a fight in it is won
+			HandleVictoryInNPCSector( (INT16)step.uiMilliseconds, (INT16)step.uiKey, 0 );
+			fDone = TRUE;
+			break;
+
+		case VRSTEP_DEALERVALUE:
+			Log( "DEALERVALUE dealer %d (shopkeeper %d) offers %d for item %d", (INT32)step.uiMilliseconds,
+				(INT32)armsDealerInfo[ step.uiMilliseconds ].ubShopKeeperID,
+				(INT32)CalcValueOfItemToDealer( (UINT8)step.uiMilliseconds, (UINT16)step.uiKey, FALSE ), (INT32)step.uiKey );
+			fDone = TRUE;
+			break;
+
+		case VRSTEP_SHOP:
+			// what the game checks when the player asks a dealer to trade
+			Log( "SHOP %d: %s", (INT32)step.uiMilliseconds,
+				HandleShopKeepHasBeenShutDown( (ProfileID)step.uiMilliseconds ) ? "closed, he says why" : "open" );
+			fDone = TRUE;
+			break;
+
+		case VRSTEP_PROFILEDEAD:
+			// for a character who is not in the sector: only the mark in his profile, nothing else of a death
+			gMercProfiles[ step.uiMilliseconds ].bMercStatus = MERC_IS_DEAD;
+			gMercProfiles[ step.uiMilliseconds ].bLife = 0;
+			Log( "  profile %d marked dead", (INT32)step.uiMilliseconds );
+			fDone = TRUE;
+			break;
+
+		case VRSTEP_SETFACT:
+			if ( step.uiKey )
+				SetFactTrue( (UINT16)step.uiMilliseconds );
+			else
+				SetFactFalse( (UINT16)step.uiMilliseconds );
+			Log( "  fact %d set to %d", (INT32)step.uiMilliseconds, (INT32)step.uiKey );
+			fDone = TRUE;
+			break;
+
+		case VRSTEP_MAYUSE:
+			Log( "MAYUSE vehicle profile %d: %d", (INT32)step.uiMilliseconds, (INT32)OKUseVehicle( (ProfileID)step.uiMilliseconds ) );
 			fDone = TRUE;
 			break;
 
 		case VRSTEP_WHEREIS:
 		{
 			const MERCPROFILESTRUCT& profile = gMercProfiles[ step.uiMilliseconds ];
-			Log( "WHEREIS %d \"%ls\": sector %d,%d,%d counter=%d last_spoken_to=%d life=%d status=%d town=%d", (INT32)step.uiMilliseconds, profile.zNickname,
+			Log( "WHEREIS %d \"%ls\": sector %d,%d,%d counter=%d last_spoken_to=%d life=%d status=%d town=%d hired_as_civilian=%d hired_as_soldier=%d quits_over_hate=%d",
+				(INT32)step.uiMilliseconds, profile.zNickname,
 				(INT32)profile.sSectorX, (INT32)profile.sSectorY, (INT32)profile.bSectorZ, (INT32)profile.bNPCData, (INT32)profile.ubLastDateSpokenTo,
-				(INT32)profile.bLife, (INT32)profile.bMercStatus, (INT32)profile.bTown );
+				(INT32)profile.bLife, (INT32)profile.bMercStatus, (INT32)profile.bTown,
+				(INT32)VRRecruitIsCovertCivilian( (ProfileID)step.uiMilliseconds ), (INT32)VRRecruitIsCovertSoldier( (ProfileID)step.uiMilliseconds ),
+				(INT32)VRRecruitQuitsOverHate( (ProfileID)step.uiMilliseconds ) );
 			fDone = TRUE;
 			break;
 		}

@@ -41,7 +41,13 @@
 //   attack <profile>                             let the game work out what follows when a merc attacks a character
 //                                                (hostility, a plea, combat); no shot is fired
 //   morning                                      run the game's early-morning events once (1.13's script and V:R's part)
-//   victory                                      let the game work out a won fight in the current sector for its characters
+//   victory <column> <row>                       let the game work out a won fight in a surface sector for its characters
+//                                                (F10 is "victory 10 6")
+//   dealervalue <dealer> <item>                  write what a shop offers for an item to the log (0: it will not buy it)
+//   shop <profile>                               ask whether a dealer has closed his shop, as starting a trade does
+//   profiledead <profile>                        mark a character who is not in the sector as dead (the profile only)
+//   setfact <number> <0|1>                       set or clear a fact
+//   mayuse <profile>                             write whether mercs may get into this vehicle
 //   whereis <profile>                            write a profile's home sector, counter, last talk and life to the log
 //   civlist                                      write every living civilian in the sector to the log, one line each
 //   leaks <frequency> <maximum progress>         set the two Weekly Leaks options for this run (VRMendax.h)
