@@ -85,14 +85,26 @@ enum VRProfile
 	VR_ESKIMO		= 718,
 	VR_HUSTLER		= 719,
 
+	// V:R's two vehicles of its own. A vehicle type is a profile number (Vehicles.xml).
+	VR_PICKUP		= 660,	// 160, 1.13's Hummer
+	VR_JEEP			= 662,	// 162, 1.13's ice cream truck
+
+	// V:R's four extra I.M.P. slots (female voice sets 4 to 7). Never placed on a map.
+	VR_IMP_LADY_4	= 550,	//  50, 1.13's Bubba
+	VR_IMP_LADY_5	= 663,	// 163, 1.13's helicopter (PROF_HELICOPTER in 1.13's code)
+	VR_IMP_LADY_6	= 664,	// 164, 1.13's tank
+	VR_IMP_LADY_7	= 678,	// 178, 1.13's Spooky
+
 	VR_FIRST_FREE_PROFILE = 720
 };
 
-// TRUE if this is the number of a V:R character from the list above.
+// TRUE if this is the number of a V:R character, vehicle or I.M.P. slot from the list above.
 BOOLEAN VRIsVRProfile( ProfileID profile );
 
 // Profile number of a soldier placement read from a map: maps older than format 8.0
-// name V:R's characters by their old slot.
+// name V:R's characters and vehicles by their old slot. The I.M.P. slots are left
+// out: no map places an I.M.P. character, and an old map that names 163 or 164
+// means 1.13's helicopter or tank.
 ProfileID VRProfileFromOldMap( ProfileID profile, FLOAT dMajorMapVersion );
 
 #endif

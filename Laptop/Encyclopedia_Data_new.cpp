@@ -1,4 +1,5 @@
 	#include "types.h"
+#include "VRQuests.h"	// VR: names of quests beyond 1.13's table
 	#include "WCheck.h"
 	#include <string.h>
 	#include "GameSettings.h"
@@ -840,7 +841,7 @@ BOOLEAN CreateData( INT16 newID )
 	case ENC_QUESTS :
 		// set name
 		CHAR16 questStartedString[160],questCompletedString[160];
-		wcscpy_s( gstEncyclopediaDataEntry.sName, sizeof(gstEncyclopediaDataEntry.sName)/sizeof(CHAR16), QuestDescText[ newID ] );
+		wcscpy_s( gstEncyclopediaDataEntry.sName, sizeof(gstEncyclopediaDataEntry.sName)/sizeof(CHAR16), VRQuestName( newID ) );	// VR: 1.13 reads QuestDescText[ newID ], which has 30 entries
 		// set description
 		GetQuestStartedString( (ProfileID)newID, questStartedString );
 		wcscpy_s( gstEncyclopediaDataEntry.sDescr, sizeof(gstEncyclopediaDataEntry.sDescr)/sizeof(CHAR16), questStartedString );

@@ -1,4 +1,5 @@
 	#include "types.h"
+#include "VRQuests.h"	// VR: quests by plain number in script records
 	#include "WCheck.h"
 	#include "Overhead.h"
 	#include "ai.h"
@@ -306,7 +307,9 @@ NPCQuoteInfo& NPCQuoteInfo::operator=(const _old_NPCQuoteInfo& src)
 		ubLastDay = src.ubLastDay;
 		ubApproachRequired = src.ubApproachRequired;
 		ubOpinionRequired = src.ubOpinionRequired;
-		usUnused = 0;
+		// VR: bytes 28 and 29 of a script file record can mark the quest as a plain number (Vengeance/VRQuests.h);
+		// they are zero in every script of 1.13
+		usUnused = VRQuestMarkerFromFile( src.ubUnused[0], src.ubUnused[1] );
 		ubQuoteNum = src.ubQuoteNum;
 		ubNumQuotes = src.ubNumQuotes;
 		ubStartQuest = src.ubStartQuest;
@@ -1663,7 +1666,17 @@ UINT8 NPCConsiderQuote( ProfileID ubNPC, ProfileID ubMerc, UINT8 ubApproach, UIN
 	}
 
 	// if the quote is quest-specific, is the player on that quest?
-	if (pNPCQuoteInfo->ubQuest != NO_QUEST)
+	// VR: a record can name its quest by plain number, with the state apart (Vengeance/VRQuests.h);
+	// 1.13's packing of quest and state into one byte stops at quest 55
+	BOOLEAN fVRQuestConditionMet = TRUE;
+	if ( VRQuestCondition( pNPCQuoteInfo->usUnused, pNPCQuoteInfo->ubQuest, &fVRQuestConditionMet ) )
+	{
+		if ( !fVRQuestConditionMet )
+		{
+			return( FALSE );
+		}
+	}
+	else if (pNPCQuoteInfo->ubQuest != NO_QUEST)
 	{
 		#ifdef JA2TESTVERSION
 			//Add entry to the quest debug file

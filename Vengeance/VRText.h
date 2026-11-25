@@ -11,6 +11,12 @@ enum VRTextId
 {
 	VR_TEXT_DIE_HARD_TITLE,		// start screen: title of the Die Hard setting; also the line shown when such a game starts
 
+	// names of V:R's quests, for the encyclopedia and the quest debug screen
+	VR_TEXT_QUEST_ESCORT_CONMAN,
+	VR_TEXT_QUEST_RETURN_BUYER_MONEY,
+	VR_TEXT_QUEST_SELL_FAKE_SAMPLE,
+	VR_TEXT_QUEST_CALM_DOWN_GORDON,
+
 	VR_TEXT_COUNT
 };
 

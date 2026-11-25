@@ -32,12 +32,12 @@ typedef struct
 
 typedef struct
 {
-	UINT8 uiIndex;
+	UINT16 uiIndex;	// VR: was one byte; a vehicle type is a profile number
 	INT32 iNewMvtTypes;
 	INT32 iNewSeatingCapacities;
 	INT32 iNewEnterVehicleSndID;
 	INT32 iNewMoveVehicleSndID;
-	UINT8 ubNewVehicleTypeProfileID;
+	ProfileID ubNewVehicleTypeProfileID;	// VR: was one byte
 	INT16 sNewVehicleArmourType;
 	INT8 NewVehicleBodyType;
 	BOOLEAN bNewNeutral;

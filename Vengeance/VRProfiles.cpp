@@ -9,7 +9,14 @@ static const ProfileID gVRProfiles[] =
 	VR_AGATHA, VR_JAIME, VR_CALU, VR_LARISSA, VR_TYRA, VR_COCKEYE, VR_IGGY, VR_MORRIS, VR_AYALA, VR_HANK, VR_DICK,
 	VR_DWIGHT, VR_RAJEEV, VR_STANLEY, VR_DRAGON, VR_WILDCAT, VR_GRANDEE, VR_ARSENAL, VR_ASH, VR_EXEC, VR_EXEC_DRUNK,
 	VR_COWBOY, VR_JACK_CYGAN, VR_SIOUX, VR_JERRY, VR_CALAVERA, VR_DISCO, VR_ESKIMO, VR_HUSTLER,
+	VR_PICKUP, VR_JEEP,
+	VR_IMP_LADY_4, VR_IMP_LADY_5, VR_IMP_LADY_6, VR_IMP_LADY_7,
 };
+
+static BOOLEAN IsImpSlot( ProfileID profile )
+{
+	return( profile == VR_IMP_LADY_4 || profile == VR_IMP_LADY_5 || profile == VR_IMP_LADY_6 || profile == VR_IMP_LADY_7 );
+}
 #define VR_NUM_PROFILES_OF_ITS_OWN	( sizeof( gVRProfiles ) / sizeof( gVRProfiles[0] ) )
 
 // A few of the old slots, checked against 1.13's names for them: if 1.13 renumbers
@@ -37,9 +44,13 @@ ProfileID VRProfileFromOldMap( ProfileID profile, FLOAT dMajorMapVersion )
 	if ( dMajorMapVersion >= 8.0f )
 		return( profile );
 
-	// an old map names a V:R character by its old slot
-	if ( profile < VR_PROFILE_SHIFT && VRIsVRProfile( (ProfileID)( profile + VR_PROFILE_SHIFT ) ) )
-		return( (ProfileID)( profile + VR_PROFILE_SHIFT ) );
+	// an old map names a V:R character or vehicle by its old slot
+	if ( profile < VR_PROFILE_SHIFT )
+	{
+		ProfileID moved = (ProfileID)( profile + VR_PROFILE_SHIFT );
+		if ( VRIsVRProfile( moved ) && !IsImpSlot( moved ) )
+			return( moved );
+	}
 
 	return( profile );
 }

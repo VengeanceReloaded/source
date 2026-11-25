@@ -19,6 +19,14 @@ static const VRTextRow gVRText[ VR_TEXT_COUNT ] =
 {
 	// VR_TEXT_DIE_HARD_TITLE
 	{ L"Die Hard Mode", NULL, NULL, NULL, L"Tryb Szklanej Pułapki", NULL, NULL, L"绝地模式" },
+	// VR_TEXT_QUEST_ESCORT_CONMAN
+	{ L"Escort the Conman", NULL, NULL, NULL, NULL, NULL, NULL, NULL },
+	// VR_TEXT_QUEST_RETURN_BUYER_MONEY
+	{ L"Return the Buyer's Money", NULL, NULL, NULL, NULL, NULL, NULL, NULL },
+	// VR_TEXT_QUEST_SELL_FAKE_SAMPLE
+	{ L"Sell the Fake Sample", NULL, NULL, NULL, NULL, NULL, NULL, NULL },
+	// VR_TEXT_QUEST_CALM_DOWN_GORDON
+	{ L"Calm Down Gordon", NULL, NULL, NULL, NULL, NULL, NULL, NULL },
 };
 
 const CHAR16* VRText( VRTextId id )
