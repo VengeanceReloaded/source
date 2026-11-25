@@ -66,6 +66,8 @@
 //   progress <percent>                           let V:R's rules for a level of progress act as if progress had just
 //                                                risen to it (1.13's own rules for that level do not run)
 //   npcevents                                    write what the NPC system has asked to happen later to the log
+//   placements                                   write the loaded map's placements that name a character to the log, with
+//                                                whether a soldier stands for each and where the character's profile is
 //   owners                                       write the sector's ownership markers to the log: tile, owner, group
 //   armyelite                                    let the game create an elite soldier's entry as for a fight, and write
 //                                                to the log whether a named character takes his place

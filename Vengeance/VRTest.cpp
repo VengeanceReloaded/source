@@ -45,6 +45,8 @@
 #include "Items.h"
 #include "World Items.h"
 #include "Soldier Create.h"
+#include "Soldier Init List.h"
+#include "Scheduling.h"
 #include "Strategic Status.h"
 #include <stdarg.h>
 #include <stdio.h>
@@ -73,7 +75,7 @@ extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that 
 #define VR_TEST_NO_VALUE			0xFFFF	// a step's optional number was left out
 #define VR_TEST_NO_RECORD			255		// givemoney: the game named no record
 
-enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_PROGRESS, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_TALKNEAR, VRSTEP_QUIT };
+enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_PROGRESS, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_TALKNEAR, VRSTEP_PLACEMENTS, VRSTEP_QUIT };
 enum VRTestStateKind { VRSTATE_SCREEN, VRSTATE_MSGBOX, VRSTATE_NOMSGBOX, VRSTATE_FLYING, VRSTATE_LANDED, VRSTATE_SAVEABLE, VRSTATE_COMPRESSING, VRSTATE_COMBAT, VRSTATE_OURTURN, VRSTATE_THEIRTURN, VRSTATE_NOTALK };
 enum VRTestMode { VRMODE_UNCHECKED, VRMODE_OFF, VRMODE_RUNNING, VRMODE_FAILED, VRMODE_DONE };
 
@@ -574,6 +576,11 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	if ( Same( words[0], "owners" ) || Same( words[0], "armyelite" ) )
 	{
 		pStep->kind = Same( words[0], "owners" ) ? VRSTEP_OWNERS : VRSTEP_ARMYELITE;
+		return( words.size() == 1 );
+	}
+	if ( Same( words[0], "placements" ) )
+	{
+		pStep->kind = VRSTEP_PLACEMENTS;
 		return( words.size() == 1 );
 	}
 	if ( Same( words[0], "talkfacts" ) || Same( words[0], "talknear" ) )
@@ -1678,6 +1685,42 @@ void VRTestTick( void )
 				Log( "NPCEVENT %u due in %d minutes", pEvent->uiParam, ( (INT32)pEvent->uiTimeStamp - (INT32)GetWorldTotalSeconds() ) / 60 );
 			}
 			Log( "NPCEVENTS %d waiting", iFound );
+			fDone = TRUE;
+			break;
+		}
+
+		case VRSTEP_PLACEMENTS:
+		{
+			// the placements of the loaded map that name a character, and whether each has a soldier standing for it
+			INT32 iFound = 0;
+			for ( SOLDIERINITNODE* pNode = gSoldierInitHead; pNode; pNode = pNode->next )
+			{
+				if ( !pNode->pDetailedPlacement || pNode->pDetailedPlacement->ubProfile == NO_PROFILE )
+					continue;
+				++iFound;
+				ProfileID profile = pNode->pDetailedPlacement->ubProfile;
+				Log( "PLACEMENT profile %d \"%ls\" tile %d team %d: soldier=%d; his profile is in sector %d,%d,%d life=%d flags=%d own_position=%d", (INT32)profile,
+					( profile < NUM_PROFILES ) ? gMercProfiles[ profile ].zNickname : L"?", (INT32)pNode->pBasicPlacement->usStartingGridNo,
+					(INT32)pNode->pBasicPlacement->bTeam, (INT32)( pNode->pSoldier != NULL ),
+					(INT32)gMercProfiles[ profile ].sSectorX, (INT32)gMercProfiles[ profile ].sSectorY, (INT32)gMercProfiles[ profile ].bSectorZ,
+					(INT32)gMercProfiles[ profile ].bLife, (INT32)gMercProfiles[ profile ].ubMiscFlags, (INT32)gMercProfiles[ profile ].fUseProfileInsertionInfo );
+				if ( pNode->pSoldier )
+					Log( "    his soldier: active=%d in_sector=%d tile=%d life=%d profile=%d team=%d", (INT32)pNode->pSoldier->bActive, (INT32)pNode->pSoldier->bInSector,
+						(INT32)pNode->pSoldier->sGridNo, (INT32)pNode->pSoldier->stats.bLife, (INT32)pNode->pSoldier->ubProfile, (INT32)pNode->pSoldier->bTeam );
+				SCHEDULENODE* pSchedule = pNode->pDetailedPlacement->ubScheduleID ? GetSchedule( pNode->pDetailedPlacement->ubScheduleID ) : NULL;
+				if ( pSchedule )
+				{
+					for ( INT32 iAction = 0; iAction < MAX_SCHEDULE_ACTIONS; ++iAction )
+					{
+						if ( pSchedule->ubAction[ iAction ] != SCHEDULE_ACTION_NONE )
+							Log( "    schedule %d: at %02d:%02d action %d, tile %d", (INT32)pNode->pDetailedPlacement->ubScheduleID, (INT32)( pSchedule->usTime[ iAction ] / 60 ),
+								(INT32)( pSchedule->usTime[ iAction ] % 60 ), (INT32)pSchedule->ubAction[ iAction ], (INT32)pSchedule->usData1[ iAction ] );
+					}
+				}
+				else
+					Log( "    no schedule (id %d)", (INT32)pNode->pDetailedPlacement->ubScheduleID );
+			}
+			Log( "PLACEMENTS %d name a character (schedule actions: 5 walk to a tile, 6 leave the sector, 7 enter it, 8 stay, 9 sleep, 10 wake)", iFound );
 			fDone = TRUE;
 			break;
 		}
