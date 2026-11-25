@@ -18,6 +18,8 @@ enum VRTextId
 	VR_TEXT_QUEST_SELL_FAKE_SAMPLE,
 	VR_TEXT_QUEST_CALM_DOWN_GORDON,
 
+	VR_TEXT_SPARE_MENDAX,		// the question asked when Mendax pleads for his life
+
 	VR_TEXT_COUNT
 };
 

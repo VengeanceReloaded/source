@@ -38,6 +38,9 @@
 //   kill <profile>                               deal a character a deadly wound
 //   sightings <label>                            write the civilians' sighting lists to the log: the team's own and
 //                                                one per civilian side of its own, each with its members and whom it knows
+//   attack <profile>                             let the game work out what follows when a merc attacks a character
+//                                                (hostility, a plea, combat); no shot is fired
+//   leaks <frequency> <maximum progress>         set the two Weekly Leaks options for this run (VRMendax.h)
 //   special <profile>                            write what the special-enemy list gives a character to the log, with his
 //                                                action points and damage resistance if he is in the sector
 //   quicksave                                    quick-save, as alt+s does (the key is swallowed while a message

@@ -9281,6 +9281,7 @@ BOOLEAN ProcessImplicationsOfPCAttack( SOLDIERTYPE * pSoldier, SOLDIERTYPE ** pp
     {
         TriggerNPCRecord( SLAY, 1 );
     }
+    else if ( VRAttackedNPCReacts( pTarget ) ) {}	// VR: characters of V:R's that answer an attack themselves, as Slay does above
     else if ( (pTarget->bTeam == CIV_TEAM) && (pTarget->ubCivilianGroup == 0) && (pTarget->aiData.bNeutral) && !( pTarget->flags.uiStatusFlags & SOLDIER_VEHICLE ) )
     {
         if ( pTarget->ubBodyType == COW && gWorldSectorX == 10 && gWorldSectorY == MAP_ROW_F )

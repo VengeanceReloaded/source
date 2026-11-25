@@ -140,6 +140,9 @@ enum VREmail
 {
 	VR_EMAIL_SHIFT							= 1000,
 
+	VR_EMAIL_WEEKLY_LEAKS_1					= 1250,	// the ten issues of Weekly Leaks, one after the other
+	VR_EMAIL_WEEKLY_LEAKS_LENGTH			= 20,	// (record 1450 after them is an end marker; the old numbers of the
+													//  emails below were one too low because of it)
 	VR_EMAIL_FARMER_CHEATED					= 1451,	// Rajeev wants his money back
 	VR_EMAIL_FARMER_CHEATED_LENGTH			= 6,
 	VR_EMAIL_CIA_CHEATED					= 1461,	// Stanley has found out that the sample is a fake
@@ -161,7 +164,9 @@ enum VREmailSender
 // Items of V:R's quests, by their number in Items.xml.
 enum VRQuestItem
 {
-	VR_ITEM_SAMPLE							= 3028	// what Dwight sells
+	VR_ITEM_MORRIS_HEAD						= 3012,	// what a corpse of Morris gives
+	VR_ITEM_SAMPLE							= 3028,	// what Dwight sells
+	VR_ITEM_MENDAX_HEAD						= 3029	// what a corpse of Mendax gives
 };
 
 // 1.13 growing into V:R's numbers stops the build here instead of mixing two meanings.

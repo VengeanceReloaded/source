@@ -63,4 +63,6 @@ void VRLoadExternalOptions( void )
 	CIniReader iniReader( "Ja2_Options.ini" );
 
 	gVRExternalOptions.ubWeeklyLeaksCheckHour = (UINT8)iniReader.ReadInteger( "Strategic Progress Settings", "WEEKLY_LEAKS_CHECK_HOUR", 0, 0, 23 );
+	gVRExternalOptions.ubWeeklyLeaksFrequency = (UINT8)iniReader.ReadInteger( "Strategic Progress Settings", "WEEKLY_LEAKS_FREQUENCY", 3, 0, 100 );
+	gVRExternalOptions.ubWeeklyLeaksMaximumProgress = (UINT8)iniReader.ReadInteger( "Strategic Progress Settings", "WEEKLY_LEAKS_MAXIMUM_PROGRESS", 85, 0, 100 );
 }

@@ -51,6 +51,11 @@ BOOLEAN VRTakesItemsWhileHostile( ProfileID ubNPC );
 // (HandleNPCTeamMemberDeath), both in Tactical/Overhead.cpp.
 void VRSoldierDied( const SOLDIERTYPE* pSoldier );
 
+// A merc of the player's has attacked this character (ProcessImplicationsOfPCAttack,
+// Tactical/Overhead.cpp). TRUE if the character answers the attack himself, as 1.13's
+// Slay does: he then does not turn hostile over it.
+BOOLEAN VRAttackedNPCReacts( SOLDIERTYPE* pTarget );
+
 // Once an hour of game time (HandleHourlyUpdate, Strategic/Hourly Update.cpp).
 void VRHourlyUpdate( void );
 

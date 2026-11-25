@@ -5,6 +5,7 @@ set(VengeanceSrc
 "${CMAKE_CURRENT_SOURCE_DIR}/VRConman.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRFaces.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRGameOptions.cpp"
+"${CMAKE_CURRENT_SOURCE_DIR}/VRMendax.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRProfileLists.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRProfileOpinions.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRProfiles.cpp"

@@ -1,4 +1,5 @@
 #include <set>
+#include "VRMendax.h"	// VR: who sells from the start in V:R
 	#include "types.h"
 	#include <cstdlib>
 	#include "Arms Dealer Init.h"
@@ -1124,7 +1125,7 @@ UINT32 GetArmsDealerItemTypeFromItemNumber( UINT16 usItem )
 BOOLEAN IsMercADealer( ProfileID ubMercID )
 {
 	// Manny is not actually a valid dealer unless a particular event sets that fact
-	if( ( ubMercID == MANNY ) && !CheckFact( FACT_MANNY_IS_BARTENDER, 0 ) )
+	if( ( ubMercID == MANNY ) && !CheckFact( FACT_MANNY_IS_BARTENDER, 0 ) && !VRIsDealerFromStart( ubMercID ) )	// VR: in V:R he tends the bar from the start
 	{
 		return( FALSE );
 	}

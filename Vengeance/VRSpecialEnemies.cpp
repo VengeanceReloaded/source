@@ -1,5 +1,7 @@
 #include "VRSpecialEnemies.h"
 #include "VRProfiles.h"
+#include "VRStoryNumbers.h"
+#include "Item Types.h"
 #include "Soldier Profile.h"
 #include "Soldier Control.h"
 #include "Overhead.h"
@@ -10,15 +12,16 @@ struct VR_SPECIAL_ENEMY
 {
 	ProfileID	profile;
 	UINT8		ubRules;	// VRSpecialEnemyRule
+	UINT16		usHeadItem;	// what his corpse gives when the head is cut off; 0: an ordinary head
 };
 
 static const VR_SPECIAL_ENEMY gVRSpecialEnemies[] =
 {
-	{ VR_DENTIST,	0 },								// was in T-Rex's slot
-	{ VR_MENDAX,	0 },								// was in the Druggist's slot
-	{ VR_IGGY,		VR_SPECIAL_HUNTS_THE_PLAYER },		// was in the slot of the hitman Jim
-	{ VR_MORRIS,	VR_SPECIAL_HUNTS_THE_PLAYER },		// was in the slot of the hitman Jack
-	{ VR_AYALA,		VR_SPECIAL_HOSTILE_FROM_START },	// was in the slot of the hitman Ray, with the hitman's behaviour switched off
+	{ VR_DENTIST,	0,								HEAD_3 },				// was in T-Rex's slot; the item is "The Dentist's Head" in V:R's data
+	{ VR_MENDAX,	0,								VR_ITEM_MENDAX_HEAD },	// was in the Druggist's slot
+	{ VR_IGGY,		VR_SPECIAL_HUNTS_THE_PLAYER,	0 },					// was in the slot of the hitman Jim
+	{ VR_MORRIS,	VR_SPECIAL_HUNTS_THE_PLAYER,	VR_ITEM_MORRIS_HEAD },	// was in the slot of the hitman Jack
+	{ VR_AYALA,		VR_SPECIAL_HOSTILE_FROM_START,	0 },					// was in the slot of the hitman Ray, with the hitman's behaviour switched off
 };
 
 static UINT8 Rules( ProfileID profile, BOOLEAN* pfListed )
@@ -65,6 +68,22 @@ BOOLEAN VRHuntsThePlayer( const SOLDIERTYPE* pSoldier )
 		return( FALSE );
 
 	return( ( Rules( pSoldier->ubProfile, &fListed ) & VR_SPECIAL_HUNTS_THE_PLAYER ) != 0 );
+}
+
+UINT16 VRHeadItemOf( ProfileID profile )
+{
+	for ( UINT32 uiLoop = 0; uiLoop < sizeof( gVRSpecialEnemies ) / sizeof( gVRSpecialEnemies[ 0 ] ); ++uiLoop )
+	{
+		if ( gVRSpecialEnemies[ uiLoop ].profile == profile )
+			return( gVRSpecialEnemies[ uiLoop ].usHeadItem );
+	}
+	return( 0 );
+}
+
+BOOLEAN VRIsBountyHead( UINT16 usItem )
+{
+	// the heads that are items of V:R's own; the Dentist's is one of 1.13's, which 1.13 knows as a head
+	return( usItem == VR_ITEM_MENDAX_HEAD || usItem == VR_ITEM_MORRIS_HEAD );
 }
 
 void VRSpecialEnemySeesPlayer( SOLDIERTYPE* pViewer )

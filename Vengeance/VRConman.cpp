@@ -366,7 +366,7 @@ static const DwightHideout gHideouts[] =
 };
 #define NUM_HIDEOUTS	( sizeof( gHideouts ) / sizeof( gHideouts[0] ) )
 
-void VRConmanHourlyUpdate( void )
+BOOLEAN VRConmanHourlyUpdate( void )
 {
 	BOOLEAN fCheckHour = ( GetWorldHour() == gVRExternalOptions.ubWeeklyLeaksCheckHour );
 
@@ -382,7 +382,7 @@ void VRConmanHourlyUpdate( void )
 			const DwightHideout& hideout = gHideouts[ Random( NUM_HIDEOUTS ) ];
 			DwightLeavesFor( hideout.sSectorX, hideout.sSectorY );
 		}
-		return;
+		return( TRUE );
 	}
 
 	// so has the CIA
@@ -390,7 +390,7 @@ void VRConmanHourlyUpdate( void )
 	{
 		AddEmail( VR_EMAIL_CIA_CHEATED, VR_EMAIL_CIA_CHEATED_LENGTH, VR_SENDER_CIA_BUYER, GetWorldTotalMin(), -1, -1, TYPE_EMAIL_EMAIL_EDT );
 		SetFactTrue( VR_FACT_CIA_DISCOVERED_SAMPLE_IS_FAKE );
-		return;
+		return( FALSE );
 	}
 
 	// Weekly Leaks tells the player where Dwight was seen. Only if its man Mendax was spared.
@@ -410,4 +410,6 @@ void VRConmanHourlyUpdate( void )
 			}
 		}
 	}
+
+	return( FALSE );
 }

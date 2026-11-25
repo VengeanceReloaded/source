@@ -3,6 +3,7 @@
 #include "VRCivSides.h"
 #include "VRSightingLists.h"
 #include "VRSpecialEnemies.h"
+#include "Campaign.h"
 #include "opplist.h"
 #include "Button System.h"
 #include "SaveLoadScreen.h"
@@ -57,7 +58,7 @@ extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that 
 #define VR_TEST_FAIL_HOLD_MS		4000	// how long the game stays open after a failed step
 #define VR_TEST_SHOT_HOLD_MS		1500	// how long a shot step waits for the outside script to take the picture
 
-enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_QUIT };
+enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_QUIT };
 enum VRTestStateKind { VRSTATE_SCREEN, VRSTATE_MSGBOX, VRSTATE_NOMSGBOX, VRSTATE_FLYING, VRSTATE_LANDED, VRSTATE_SAVEABLE, VRSTATE_COMPRESSING, VRSTATE_COMBAT, VRSTATE_OURTURN, VRSTATE_THEIRTURN, VRSTATE_NOTALK };
 enum VRTestMode { VRMODE_UNCHECKED, VRMODE_OFF, VRMODE_RUNNING, VRMODE_FAILED, VRMODE_DONE };
 
@@ -430,10 +431,20 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 		pStep->kind = Same( words[0], "checkhour" ) ? VRSTEP_CHECKHOUR : ( Same( words[0], "hourly" ) ? VRSTEP_HOURLY : VRSTEP_EMAILS );
 		return( words.size() == 1 );
 	}
-	if ( Same( words[0], "special" ) )
+	if ( Same( words[0], "leaks" ) )
+	{
+		// two numbers: the frequency goes into uiMilliseconds, the maximum progress into uiKey
+		pStep->kind = VRSTEP_LEAKS;
+		if ( words.size() != 3 )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		pStep->uiKey = (UINT32)atoi( words[2].c_str() );
+		return( pStep->uiMilliseconds <= 100 && pStep->uiKey <= 100 );
+	}
+	if ( Same( words[0], "special" ) || Same( words[0], "attack" ) )
 	{
 		// one number, in uiMilliseconds: the profile
-		pStep->kind = VRSTEP_SPECIAL;
+		pStep->kind = Same( words[0], "special" ) ? VRSTEP_SPECIAL : VRSTEP_ATTACK;
 		if ( words.size() != 2 )
 			return( FALSE );
 		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
@@ -694,8 +705,9 @@ static void WriteSpecialEnemy( ProfileID profile )
 {
 	SOLDIERTYPE* pSoldier = FindSoldierByProfileID( profile, FALSE );
 
-	Log( "SPECIAL %d: listed=%d hostile_from_start=%d counts_as_profile=%d option=%d", (INT32)profile, (INT32)VRIsSpecialEnemy( profile ),
-		(INT32)VRIsHostileFromStart( profile ), (INT32)VRCombatRulesProfile( profile ), (INT32)gGameExternalOptions.usSpecialNPCStronger );
+	Log( "SPECIAL %d: listed=%d hostile_from_start=%d counts_as_profile=%d head_item=%d option=%d", (INT32)profile, (INT32)VRIsSpecialEnemy( profile ),
+		(INT32)VRIsHostileFromStart( profile ), (INT32)VRCombatRulesProfile( profile ), (INT32)VRHeadItemOf( profile ),
+		(INT32)gGameExternalOptions.usSpecialNPCStronger );
 
 	if ( !pSoldier )
 	{
@@ -1251,6 +1263,36 @@ void VRTestTick( void )
 
 		case VRSTEP_SIGHTINGS:
 			WriteSightings( step.text );
+			fDone = TRUE;
+			break;
+
+		case VRSTEP_ATTACK:
+		{
+			// what the game works out when a merc attacks this character; no shot is fired
+			SOLDIERTYPE* pTarget = FindSoldierByProfileID( (ProfileID)step.uiMilliseconds, FALSE );
+			SOLDIERTYPE* pAttacker = NULL;
+			for ( SoldierID id = gTacticalStatus.Team[ OUR_TEAM ].bFirstID; id <= gTacticalStatus.Team[ OUR_TEAM ].bLastID && !pAttacker; ++id )
+			{
+				SOLDIERTYPE* pMerc = id;
+				if ( pMerc->bActive && pMerc->bInSector && pMerc->stats.bLife >= OKLIFE )
+					pAttacker = pMerc;
+			}
+			if ( pTarget && pAttacker )
+			{
+				BOOLEAN fEnterCombat = ProcessImplicationsOfPCAttack( pAttacker, &pTarget, REASON_NORMAL_ATTACK );
+				Log( "  attack by profile %d worked out; the game would %s combat", (INT32)pAttacker->ubProfile, fEnterCombat ? "enter" : "not enter" );
+			}
+			else
+				Log( "  profile %d or a merc to attack him is not in the sector", (INT32)step.uiMilliseconds );
+			fDone = TRUE;
+			break;
+		}
+
+		case VRSTEP_LEAKS:
+			gVRExternalOptions.ubWeeklyLeaksFrequency = (UINT8)step.uiMilliseconds;
+			gVRExternalOptions.ubWeeklyLeaksMaximumProgress = (UINT8)step.uiKey;
+			Log( "  Weekly Leaks: frequency %d, maximum progress %d (progress now %d, day %d)", (INT32)step.uiMilliseconds, (INT32)step.uiKey,
+				(INT32)CurrentPlayerProgressPercentage(), (INT32)GetWorldDay() );
 			fDone = TRUE;
 			break;
 

@@ -63,6 +63,6 @@ void VRConmanTeamTurnBegins( UINT8 ubTeam );
 BOOLEAN VRConmanCannotMoveStrategically( const SOLDIERTYPE* pSoldier );
 BOOLEAN VRConmanBuyerTakesItemsWhileHostile( ProfileID ubNPC );
 void VRConmanSoldierDied( const SOLDIERTYPE* pSoldier );
-void VRConmanHourlyUpdate( void );
+BOOLEAN VRConmanHourlyUpdate( void );	// TRUE if Rajeev's email went out this hour; Weekly Leaks then waits (VRStory.cpp)
 
 #endif

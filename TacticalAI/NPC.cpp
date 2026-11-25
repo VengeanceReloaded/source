@@ -1,6 +1,7 @@
 	#include "types.h"
 #include "VRStory.h"	// VR: V:R's quests
 #include "VRQuests.h"	// VR: quests by plain number in script records
+#include "VRSpecialEnemies.h"	// VR: the heads of V:R's bosses
 	#include "WCheck.h"
 	#include "Overhead.h"
 	#include "ai.h"
@@ -1174,6 +1175,7 @@ UINT8 NPCConsiderReceivingItemFromMerc( ProfileID ubNPC, ProfileID ubMerc, OBJEC
 			usItemToConsider = ANY_RIFLE; // treat all rifles the same
 		}
 	}
+	if ( VRIsBountyHead( usItemToConsider ) ) usItemToConsider = HEAD_2;	// VR: the heads of V:R's bosses count like those of 1.13's terrorists
 	switch( usItemToConsider )
 	{
 		case HEAD_2:

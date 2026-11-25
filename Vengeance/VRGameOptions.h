@@ -29,6 +29,9 @@ struct VR_EXTERNAL_OPTIONS
 {
 	UINT8	ubWeeklyLeaksCheckHour;	// [Strategic Progress Settings] WEEKLY_LEAKS_CHECK_HOUR: hour of the day at which
 									// the daily checks of V:R's quests run (0 to 23)
+	UINT8	ubWeeklyLeaksFrequency;	// WEEKLY_LEAKS_FREQUENCY: an issue of Weekly Leaks can go out every this many days;
+									// 0 sends every issue that is due at once (VRMendax.h)
+	UINT8	ubWeeklyLeaksMaximumProgress;	// WEEKLY_LEAKS_MAXIMUM_PROGRESS: the progress at which the last issue goes out
 };
 extern VR_EXTERNAL_OPTIONS gVRExternalOptions;
 

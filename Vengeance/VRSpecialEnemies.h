@@ -18,8 +18,12 @@
 //
 // The bosses now have numbers of their own (VRProfiles.h), and the slots are 1.13's
 // characters again. This list gives each boss what he took from his old slot, and
-// nothing else of it: no disguise, no part in Kingpin's contract killings, no bounty
-// from Carmen, and the other bosses no longer get better gear when one of them dies.
+// nothing else of it: no disguise, no part in Kingpin's contract killings, and the
+// other bosses no longer get better gear when one of them dies.
+//
+// Three of them leave a head that can be handed in for a bounty, as 1.13's
+// terrorists do: the Dentist (the item that was T-Rex's head), Mendax and Morris
+// (items of V:R's own).
 //
 // To make another character a special enemy, add a row to the table in the .cpp.
 
@@ -48,6 +52,16 @@ BOOLEAN VRIsHostileFromStart( ProfileID profile );
 // DecideActionNamedNPC (TacticalAI/DecideAction.cpp) and the arrival at a new tile
 // (Tactical/Overhead.cpp), where 1.13 asks IsAssassin().
 BOOLEAN VRHuntsThePlayer( const SOLDIERTYPE* pSoldier );
+
+// DecapitateCorpse (Tactical/Rotting Corpses.cpp): the head a corpse of this character
+// gives, or 0 if he is not a special enemy with a head item of his own. 1.13 names
+// its terrorists' heads there by profile number.
+UINT16 VRHeadItemOf( ProfileID profile );
+
+// NPCConsiderReceivingItemFromMerc (TacticalAI/NPC.cpp): 1.13 treats the heads of its
+// terrorists as one and the same item when a character is handed one, so that one
+// script record takes any of them. TRUE if the item is such a head of V:R's.
+BOOLEAN VRIsBountyHead( UINT16 usItem );
 
 // A soldier has caught sight of the squad (through VRStory.h): a hunter goes after it.
 void VRSpecialEnemySeesPlayer( SOLDIERTYPE* pViewer );

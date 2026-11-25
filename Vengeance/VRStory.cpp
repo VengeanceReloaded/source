@@ -1,5 +1,6 @@
 #include "VRStory.h"
 #include "VRConman.h"
+#include "VRMendax.h"
 #include "VRSpecialEnemies.h"
 
 void VRUpdateComputedFact( UINT16 usFact, ProfileID ubProfileID )
@@ -13,7 +14,7 @@ BOOLEAN VRHandleNPCDoAction( ProfileID ubTargetNPC, UINT16 usActionCode, UINT8 u
 {
 	(void)ubQuoteNum;
 
-	return( VRConmanDoAction( ubTargetNPC, usActionCode ) );
+	return( VRConmanDoAction( ubTargetNPC, usActionCode ) || VRMendaxDoAction( ubTargetNPC, usActionCode ) );
 }
 
 void VRBeforeEscortStarts( ProfileID ubProfile )
@@ -52,7 +53,14 @@ void VRSoldierDied( const SOLDIERTYPE* pSoldier )
 	VRConmanSoldierDied( pSoldier );
 }
 
+BOOLEAN VRAttackedNPCReacts( SOLDIERTYPE* pTarget )
+{
+	return( VRMendaxAttacked( pTarget ) );
+}
+
 void VRHourlyUpdate( void )
 {
-	VRConmanHourlyUpdate();
+	// one email an hour, as in the old executable: Weekly Leaks waits when Rajeev has just written
+	if ( !VRConmanHourlyUpdate() )
+		VRMendaxHourlyUpdate();
 }

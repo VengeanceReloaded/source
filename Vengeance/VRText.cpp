@@ -33,6 +33,8 @@ static const VRTextRow gVRText[ VR_TEXT_COUNT ] =
 	{ L"Sell the Fake Sample", NULL, NULL, NULL, NULL, NULL, NULL, NULL },
 	// VR_TEXT_QUEST_CALM_DOWN_GORDON
 	{ L"Calm Down Gordon", NULL, NULL, NULL, NULL, NULL, NULL, NULL },
+	// VR_TEXT_SPARE_MENDAX
+	{ L"Spare Mendax?", NULL, NULL, NULL, L"Oszczędzić Mendaksa?", NULL, NULL, NULL },
 };
 
 const CHAR16* VRText( VRTextId id )
