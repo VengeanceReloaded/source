@@ -567,6 +567,10 @@ static void WriteNPCQuestReport( ProfileID profile )
 		if ( !fMarked && record.ubQuest == 255 && record.ubStartQuest == 255 && record.ubEndQuest == 255 )
 			continue;
 
+		// an unused record of a V:R script is all zeros, which would read as "quest 0"
+		if ( !fMarked && record.ubQuest == 0 && record.ubStartQuest == 0 && record.ubEndQuest == 0 && record.ubQuoteNum == 0 && record.ubNumQuotes == 0 )
+			continue;
+
 		char condition[96];
 		if ( fMarked && record.ubQuest != 255 )
 			sprintf( condition, "needs quest %d %s (marked) -> %s", (INT32)record.ubQuest, states[ record.usUnused & 0xFF ], fMet ? "holds" : "does not hold" );
@@ -602,7 +606,7 @@ static void WriteDealers( void )
 	for ( size_t i = 0; i < armsDealerInfo.size(); ++i )
 	{
 		ProfileID keeper = armsDealerInfo[ i ].ubShopKeeperID;
-		if ( keeper == NO_PROFILE || keeper >= NUM_PROFILES )
+		if ( keeper == NO_PROFILE || keeper >= NUM_PROFILES || keeper == 0 || keeper == 255 )	// unused dealer entries
 			continue;
 		sprintf( part, " %d:%d(%ls)", (INT32)i, (INT32)keeper, gMercProfiles[ keeper ].zNickname );
 		line += part;
