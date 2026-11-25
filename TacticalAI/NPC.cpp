@@ -1237,9 +1237,8 @@ UINT8 NPCConsiderReceivingItemFromMerc( ProfileID ubNPC, ProfileID ubMerc, OBJEC
 			// Now see if everyhting else is OK
 			if ( NPCConsiderQuote( ubNPC, ubMerc, APPROACH_GIVINGITEM, ubLoop, ubTalkDesire, pNPCQuoteInfoArray ) )
 			{
-				if ( usItemToConsider == MONEY && VRRolesAnswerDependsOnSum( ubNPC ) )	// VR: as for Walter below, for V:R's characters
+				if ( usItemToConsider == MONEY && VRRolesConsiderMoney( ubNPC, (*pObj)[0]->data.money.uiMoneyAmount, pNPCQuoteInfo->sActionData, ubLoop, pubQuoteNum ) )	// VR: as for Walter and the doctors below, for V:R's characters
 				{
-					HandleNPCBeingGivenMoneyByPlayer( ubNPC, (*pObj)[0]->data.money.uiMoneyAmount, pubQuoteNum );	// VR
 					(*ppResultQuoteInfo) = &pNPCQuoteInfoArray[ *pubQuoteNum ];	// VR
 					return( (*ppResultQuoteInfo)->ubOpinionRequired );	// VR
 				}

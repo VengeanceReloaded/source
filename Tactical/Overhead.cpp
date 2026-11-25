@@ -3771,6 +3771,7 @@ void HandleNPCTeamMemberDeath( SOLDIERTYPE *pSoldierOld )
 #ifdef JA2UB
 
 #else //Ja25: none of these characters are in the exp.		
+        VRCivilianDied( pSoldierOld );	// VR: what V:R's characters make of a civilian's death, as the cases below for 1.13's
         switch( pSoldierOld->ubProfile )
         {
 

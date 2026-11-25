@@ -109,7 +109,7 @@ enum VRFact
 	VR_FACT_PACOS_DEAD						= 616,	// copy of 111; worked out when asked
 	VR_FACT_PACOS_ALIVE						= 617,	// copy of 340; worked out when asked
 	VR_FACT_24_HOURS_SINCE_PACOS_RESCUED	= 618,	// copy of 305; set a day after action 829
-	VR_FACT_DOC_HEARD_ABOUT_PACOS_RESCUE	= 619,	// copy of 271; set a day or more after action 833
+	VR_FACT_DOC_HEARD_ABOUT_PACOS_RESCUE	= 619,	// copy of 271; set by Manuel's script when the boy is back
 	VR_FACT_COCKEYE_HAD_CHANGE_OF_HEART		= 620,	// copy of 63
 	VR_FACT_COCKEYE_ALIVE					= 621,	// copy of 294; worked out when asked
 	VR_FACT_DOC_GIVES_DISCOUNT				= 622,	// copy of 272; set by Doc's script
@@ -153,7 +153,6 @@ enum VRNPCAction
 	VR_NPC_ACTION_CALU_GIVEN_MONEY_INITIALLY                 = 830,	// copy of 195
 	VR_NPC_ACTION_CALU_GIVEN_MONEY                           = 831,	// copy of 196
 	VR_NPC_ACTION_HISTORY_CALU                               = 832,	// copy of 288
-	VR_NPC_ACTION_ENABLE_DOC_BONUS                           = 833,	// copy of 168
 
 	VR_NPC_ACTION_FIRST_CLONED = VR_NPC_ACTION_HISTORY_TNT
 };

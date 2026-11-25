@@ -1,5 +1,6 @@
 	#include "sgp.h"
 #include "VRStory.h"	// VR: V:R's quests
+#include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
 	#include "Isometric Utils.h"
 	#include "Overhead.h"
 	#include "Event Pump.h"
@@ -2461,7 +2462,7 @@ void ManSeesMan(SOLDIERTYPE *pSoldier, SOLDIERTYPE *pOpponent, INT32 sOppGridNo,
 				pSoldier->usQuoteSaidExtFlags |= SOLDIER_QUOTE_SAID_EXT_MIKE;
 			}
 #endif
-			else if ( pOpponent->ubProfile == JOEY && gfPlayerTeamSawJoey == FALSE )
+			else if ( ( pOpponent->ubProfile == JOEY || VRIsRunawayBoy( pOpponent->ubProfile ) ) && gfPlayerTeamSawJoey == FALSE )	// VR: V:R's runaway boy too
 			{
 				TacticalCharacterDialogue( pSoldier, QUOTE_SPOTTED_JOEY );
 				gfPlayerTeamSawJoey = TRUE;

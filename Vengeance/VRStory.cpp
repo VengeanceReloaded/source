@@ -54,7 +54,16 @@ BOOLEAN VRTakesItemsWhileHostile( ProfileID ubNPC )
 void VRSoldierDied( const SOLDIERTYPE* pSoldier )
 {
 	VRConmanSoldierDied( pSoldier );
-	VRRolesSoldierDied( pSoldier );
+}
+
+void VRCivilianDied( SOLDIERTYPE* pSoldier )
+{
+	VRRolesCivilianDied( pSoldier );
+}
+
+BOOLEAN VRNPCSystemEvent( UINT32 uiEvent )
+{
+	return( VRRolesNPCSystemEvent( uiEvent ) );
 }
 
 BOOLEAN VRAttackedNPCReacts( SOLDIERTYPE* pTarget )

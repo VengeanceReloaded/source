@@ -1,5 +1,6 @@
 	#include <stdio.h>
 #include "VRStory.h"	// VR: V:R's quests
+#include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
 	#include "sgp.h"
 	#include "faces.h"
 	#include "WCheck.h"
@@ -3681,13 +3682,13 @@ void HandleNPCDoAction( ProfileID ubTargetNPC, UINT16 usActionCode, UINT8 ubQuot
 							// it's steve willis
 
 							// in discount mode?
-							if ( CheckFact( FACT_WILLIS_GIVES_DISCOUNT, ubTargetNPC ) )
+							if ( CheckFact( VRDoctorFact( FACT_WILLIS_GIVES_DISCOUNT, ubTargetNPC ), ubTargetNPC ) )	// VR: V:R's doctor has facts of his own for this
 							{
 								// yep inform player
 								gbHospitalPriceModifier = HOSPITAL_COST;
 								TriggerNPCRecord( ubTargetNPC, 21 );
 							}
-							else if ( CheckFact( FACT_WILLIS_HEARD_ABOUT_JOEY_RESCUE, ubTargetNPC ) )
+							else if ( CheckFact( VRDoctorFact( FACT_WILLIS_HEARD_ABOUT_JOEY_RESCUE, ubTargetNPC ), ubTargetNPC ) )	// VR: as above
 							{
 								// joey rescued.... note this will set FACT_WILLIS_GIVES_DISCOUNT so this will only ever be handled once
 								gbHospitalPriceModifier = HOSPITAL_FREEBIE;
@@ -4909,7 +4910,7 @@ void DialogueMessageBoxCallBack( UINT8 ubExitValue )
 					if ( ubProfile == VINCE )
 						TriggerNPCRecord( ubProfile, 34 );
 					else
-						TriggerNPCRecord( STEVE, 30 );
+						TriggerNPCRecord( VRIsHospitalDoctor( ubProfile ) ? ubProfile : STEVE, 30 );	// VR: V:R's doctor answers for himself
 				}
 			}
 

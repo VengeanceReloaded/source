@@ -2662,7 +2662,7 @@ void AddProfilesUsingProfileInsertionData()
 			//Set up the create struct so that we can properly create the profile soldier.
 			MercCreateStruct.initialize();
 			MercCreateStruct.bTeam						= CIV_TEAM;
-			MercCreateStruct.ubProfile				= (UINT8)i;
+			MercCreateStruct.ubProfile				= (ProfileID)i;	// VR: was (UINT8): a profile above 255 came back as another character
 			MercCreateStruct.sSectorX					= gWorldSectorX;
 			MercCreateStruct.sSectorY					= gWorldSectorY;
 			MercCreateStruct.bSectorZ					= gbWorldSectorZ;

@@ -50,6 +50,16 @@
 //                                                and play the record of his script that answers
 //   converse <profile> <approach>                the first merc talks to a character: 1 friendly, 2 direct, 3 threaten,
 //                                                4 recruit
+//   handover <profile> <sum>                     the first merc hands a character this much money, as giving it by hand
+//                                                does: the game looks for a record of his script that takes it
+//   patient <profile> <life>                     put the first merc next to a character and set his life to that, so
+//                                                that a doctor has someone to treat
+//   townloyalty <profile> [<percent>]            write the loyalty of the town a character's profile names to the log;
+//                                                with a number, set it first
+//   place <profile> <column> <row> <tile>        before the sector is entered: have a character stand there at that
+//                                                tile, as one who has walked over from another sector does
+//   npcevents                                    write what the NPC system has asked to happen later to the log
+//   npcevent <number>                            let such an event happen now (a fact, or 10000 + an action)
 //   warp <minutes>                               move the game clock on; everything due in between happens
 //   setfact <number> <0|1>                       set or clear a fact
 //   mayuse <profile>                             write whether mercs may get into this vehicle

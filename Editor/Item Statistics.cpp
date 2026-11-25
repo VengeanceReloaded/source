@@ -1219,8 +1219,8 @@ void ExtractAndUpdateOwnershipGUI()
 	if( i == -1 )
 		i = Random( 0 );
 	else
-		i = max( 0, min( i, 255 ) );
-	(*gpItem)[0]->data.owner.ubOwnerProfile = (UINT8)i;
+		i = max( 0, min( i, NUM_PROFILES - 1 ) );	// VR: was 255
+	(*gpItem)[0]->data.owner.ubOwnerProfile = (ProfileID)i;	// VR: was (UINT8)
 	SetInputFieldStringWithNumericStrictValue( 1, i );
 }
 

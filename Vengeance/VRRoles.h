@@ -53,6 +53,22 @@
 //     over to fetch the merc, who leaves the team. Dick gets the key he hands over.
 //     Killing Babyface counts as the family's massacre in the campaign's history.
 //
+//   Hospital doctor (Doc; 1.13: Steve Willis). He treats wounded mercs for money:
+//     what he is handed counts towards the bill, and his script answers by whether
+//     it covers it. Once he has heard that the runaway boy is back (fact 619, set
+//     by Manuel's script) he treats for free once, and at cost from then on (fact
+//     622). In the scripts: his pockets are emptied every morning.
+//
+//   Runaway boy (Pacos, and Manuel who wants him back; 1.13: Joey and Martha).
+//     Quest 141. Manuel's script sends the boy into hiding (action 827); three days
+//     later he moves on to where the player can find him. Facts about him are
+//     worked out when asked (613 to 617). If he is killed where Manuel can see it,
+//     Manuel dies of it (his record 17, action 828), and the town takes it badly
+//     either way. A day after the rescue Manuel has more to say (action 829, fact
+//     618). The first merc to see the boy says so. In the scripts: the boy stops
+//     when he reaches Manuel, the town's loyalty for the rescue, the quest's
+//     reward points.
+//
 // Also here, because 1.13 names them by slot in two lists: which of V:R's
 // characters are taken for civilians or soldiers by the enemy when hired, and which
 // walk out over a hated team mate. Fish, Gordon and Ilya are on those lists as well.
@@ -78,12 +94,20 @@ BOOLEAN VRRolesShopKeepHasBeenShutDown( ProfileID ubCharNum );
 // CheckFact (through VRStory.h): facts of these roles that are worked out when asked.
 void VRRolesUpdateComputedFact( UINT16 usFact );
 
-// A soldier has died (through VRStory.h).
-void VRRolesSoldierDied( const SOLDIERTYPE* pSoldier );
+// A civilian has died (through VRStory.h), at the place where 1.13 has the cases
+// of its own characters: his profile is already marked dead.
+void VRRolesCivilianDied( SOLDIERTYPE* pSoldier );
 
-// NPCConsiderReceivingItemFromMerc (TacticalAI/NPC.cpp): TRUE for a character of
-// V:R's whose answer to money depends on the sum, as 1.13's Walter's does.
-BOOLEAN VRRolesAnswerDependsOnSum( ProfileID ubNPC );
+// An event the NPC system set earlier has come due (through VRStory.h). TRUE if it
+// belongs to one of these roles.
+BOOLEAN VRRolesNPCSystemEvent( UINT32 uiEvent );
+
+// NPCConsiderReceivingItemFromMerc (TacticalAI/NPC.cpp): a merc hands money to a
+// character, and a record of his script takes money (ubRecordFound, whose action is
+// sRecordAction). TRUE for a character of V:R's whose answer depends on the sum or
+// on what he is owed, as that of 1.13's Walter and doctors does; *pubQuoteNum is
+// then the record that answers. FALSE for anyone else.
+BOOLEAN VRRolesConsiderMoney( ProfileID ubNPC, UINT32 uiMoneyAmount, INT16 sRecordAction, UINT8 ubRecordFound, UINT8* pubQuoteNum );
 // HandleNPCBeingGivenMoneyByPlayer (TacticalAI/NPC.cpp): takes the money for such a
 // character and names the record of his script that answers. FALSE for anyone else.
 BOOLEAN VRRolesGivenMoney( ProfileID ubNPC, UINT32 uiMoneyAmount, UINT8* pQuoteValue );
@@ -104,6 +128,17 @@ BOOLEAN VRIsSweatshopSector( void );
 
 // Laptop/CampaignStats.cpp: his death is the family's massacre.
 BOOLEAN VRIsHeadOfTheFamily( ProfileID profile );
+
+// Tactical/Interface Dialogue.cpp, the doctor's price (NPC_ACTION_TRIGGER_VINCE_BY_LOYALTY):
+// 1.13 reads two facts about its runaway boy there. For V:R's doctor they are V:R's
+// facts about V:R's boy; for anyone else the fact comes back unchanged.
+UINT16 VRDoctorFact( UINT16 usFact, ProfileID ubDoctor );
+// Tactical/Interface Dialogue.cpp, the answer to the doctor's offer: TRUE for V:R's
+// doctor, who then answers for himself where 1.13 names its own.
+BOOLEAN VRIsHospitalDoctor( ProfileID profile );
+
+// Tactical/opplist.cpp: the first merc to see the runaway boy says so.
+BOOLEAN VRIsRunawayBoy( ProfileID profile );
 
 // CalcValueOfItemToDealer (Tactical/Arms Dealer Init.cpp).
 // TRUE if the shop is run by one of V:R's characters; 1.13's rule for the 1.13

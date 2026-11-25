@@ -51,6 +51,15 @@ BOOLEAN VRTakesItemsWhileHostile( ProfileID ubNPC );
 // (HandleNPCTeamMemberDeath), both in Tactical/Overhead.cpp.
 void VRSoldierDied( const SOLDIERTYPE* pSoldier );
 
+// A civilian has died (HandleNPCTeamMemberDeath, Tactical/Overhead.cpp): called where 1.13
+// has the cases of its own characters, after his profile has been marked dead.
+void VRCivilianDied( SOLDIERTYPE* pSoldier );
+
+// An event the NPC system set earlier has come due (HandleNPCSystemEvent,
+// Strategic/Strategic Event Handler.cpp): a fact to set, or an action to carry out, a
+// day or more after a script asked for it. TRUE if it was one of V:R's.
+BOOLEAN VRNPCSystemEvent( UINT32 uiEvent );
+
 // A merc of the player's has attacked this character (ProcessImplicationsOfPCAttack,
 // Tactical/Overhead.cpp). TRUE if the character answers the attack himself, as 1.13's
 // Slay does: he then does not turn hostile over it.

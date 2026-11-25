@@ -27,6 +27,11 @@
 #include "Speck Quotes.h"
 #include "LaptopSave.h"
 #include "Dialogue Control.h"
+#include "Game Event Hook.h"
+#include "GameSettings.h"
+#include "message.h"
+#include "Font Control.h"
+#include "LOS.h"
 #include <wchar.h>
 
 // Tactical/Interface Dialogue.cpp: who is talking to whom
@@ -140,19 +145,10 @@ BOOLEAN VRDealerWontBuy( UINT8 ubArmsDealer, UINT16 usItemIndex )
 #define CALU_RECORD_WANTS_MORE			15
 #define CALU_RECORD_BRIBED				16
 
-BOOLEAN VRRolesAnswerDependsOnSum( ProfileID ubNPC )
+static void CaluGivenMoney( UINT32 uiMoneyAmount, UINT8* pQuoteValue )
 {
-	return( ubNPC == VR_CALU );
-}
-
-BOOLEAN VRRolesGivenMoney( ProfileID ubNPC, UINT32 uiMoneyAmount, UINT8* pQuoteValue )
-{
-	if ( ubNPC != VR_CALU )
-		return( FALSE );
-
 	*pQuoteValue = ( gMercProfiles[ VR_CALU ].iBalance == 0 ) ? CALU_RECORD_FIRST_MONEY : CALU_RECORD_MORE_MONEY;
 	gMercProfiles[ VR_CALU ].iBalance += uiMoneyAmount;
-	return( TRUE );
 }
 
 ProfileID VRGrumpyListProfile( ProfileID profile )
@@ -326,6 +322,142 @@ BOOLEAN VRIsHeadOfTheFamily( ProfileID profile )
 }
 
 // ---------------------------------------------------------------------------
+// Hospital doctor: Doc
+// ---------------------------------------------------------------------------
+
+// records of his script
+#define DOC_RECORD_TAKES_CASH			7
+#define DOC_RECORD_TREATS_ONE			25
+#define DOC_RECORD_TREATS_SEVERAL		26
+#define DOC_RECORD_NOT_ENOUGH			27
+
+BOOLEAN VRIsHospitalDoctor( ProfileID profile )
+{
+	return( profile == VR_DOC );
+}
+
+UINT16 VRDoctorFact( UINT16 usFact, ProfileID ubDoctor )
+{
+	if ( ubDoctor == VR_DOC )
+	{
+		if ( usFact == FACT_WILLIS_GIVES_DISCOUNT )
+			return( VR_FACT_DOC_GIVES_DISCOUNT );
+		if ( usFact == FACT_WILLIS_HEARD_ABOUT_JOEY_RESCUE )
+			return( VR_FACT_DOC_HEARD_ABOUT_PACOS_RESCUE );
+	}
+
+	return( usFact );
+}
+
+// He has named his price and is handed money. What the hospital holds, and what it
+// owes back, are 1.13's: there is one hospital till.
+static void DocGivenMoney( UINT32 uiMoneyAmount, UINT8* pQuoteValue )
+{
+	INT32 iCost = (INT32)CalcMedicalCost( VR_DOC );
+	INT32 iMoney = (INT32)uiMoneyAmount;
+
+	if ( iMoney + giHospitalTempBalance + giHospitalRefund >= iCost )
+	{
+		// enough: his answer depends on how many there are to treat
+		if ( CheckFact( FACT_WOUNDED_MERCS_NEARBY, VR_DOC ) )
+			*pQuoteValue = DOC_RECORD_TREATS_SEVERAL;
+		else if ( CheckFact( FACT_ONE_WOUNDED_MERC_NEARBY, VR_DOC ) )
+			*pQuoteValue = DOC_RECORD_TREATS_ONE;
+
+		// 1.13 means to stop at nothing owed here but, mixing signed and unsigned, never does
+		if ( giHospitalRefund > 0 )
+			giHospitalRefund = __max( 0, giHospitalRefund - iCost + iMoney );
+		giHospitalTempBalance = 0;
+	}
+	else
+	{
+		// not enough: he keeps it towards the bill and says what is missing
+		ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, Message[ STR_NEED_TO_GIVE_MONEY ], gMercProfiles[ VR_DOC ].zNickname,
+			FormatMoney( iCost - iMoney - giHospitalTempBalance ).data() );
+		*pQuoteValue = DOC_RECORD_NOT_ENOUGH;
+		giHospitalTempBalance += iMoney;
+	}
+}
+
+// A merc hands him money, and a record of his script takes money.
+static void DocConsidersMoney( UINT32 uiMoneyAmount, INT16 sRecordAction, UINT8 ubRecordFound, UINT8* pubQuoteNum )
+{
+	MERCPROFILESTRUCT& doc = gMercProfiles[ VR_DOC ];
+
+	if ( CheckFact( FACT_VINCE_EXPECTING_MONEY, VR_DOC ) || sRecordAction == NPC_ACTION_DONT_ACCEPT_ITEM )
+	{
+		// he has named his price: it counts towards the bill
+		DocGivenMoney( uiMoneyAmount, pubQuoteNum );
+	}
+	else if ( doc.iBalance < 0 )
+	{
+		// the player owes him: it goes towards the debt, and the record that was found answers
+		doc.iBalance += (INT32)uiMoneyAmount;
+		doc.uiTotalCostToDate += uiMoneyAmount;
+		if ( doc.iBalance > 0 )
+			doc.iBalance = 0;
+		ScreenMsg( FONT_YELLOW, MSG_INTERFACE, TacticalStr[ BALANCE_OWED_STR ], doc.zNickname, -doc.iBalance );
+		*pubQuoteNum = ubRecordFound;
+	}
+	else
+	{
+		// he has asked for nothing and is owed nothing: he just takes it
+		*pubQuoteNum = DOC_RECORD_TAKES_CASH;
+	}
+}
+
+// ---------------------------------------------------------------------------
+// Runaway boy: Pacos, and Manuel who wants him back
+// ---------------------------------------------------------------------------
+
+#define PACOS_DAYS_IN_HIDING			3
+#define MANUEL_RECORD_SEES_PACOS_DIE	17
+#define MANUEL_SEES_WITHIN				10	// tiles
+
+// Where the boy hides first and where he moves on to are the settings 1.13 has for
+// its runaway boy ([San Mona] JOEY_... in Mod_Settings.ini): V:R has one such boy.
+static void PutPacosIn( UINT8 ubSectorX, UINT8 ubSectorY, UINT8 ubSectorZ )
+{
+	gMercProfiles[ VR_PACOS ].sSectorX = ubSectorX;
+	gMercProfiles[ VR_PACOS ].sSectorY = ubSectorY;
+	gMercProfiles[ VR_PACOS ].bSectorZ = (INT8)ubSectorZ;
+}
+
+static BOOLEAN PacosIsInHiding( void )
+{
+	const MERCPROFILESTRUCT& pacos = gMercProfiles[ VR_PACOS ];
+
+	return( pacos.sSectorX == gModSettings.ubJoeyPrimarySectorX && pacos.sSectorY == gModSettings.ubJoeyPrimarySectorY &&
+			pacos.bSectorZ == (INT8)gModSettings.ubJoeyPrimarySectorZ );
+}
+
+BOOLEAN VRIsRunawayBoy( ProfileID profile )
+{
+	return( profile == VR_PACOS );
+}
+
+// Only while he is a civilian, as in 1.13: an escorted boy is on the player's team.
+static void PacosDied( SOLDIERTYPE* pPacos )
+{
+	INT8 bTown = gMercProfiles[ VR_MANUEL ].bTown;
+	SOLDIERTYPE* pManuel = FindSoldierByProfileID( VR_MANUEL, FALSE );
+
+	if ( pManuel && ( PythSpacesAway( pManuel->sGridNo, pPacos->sGridNo ) < MANUEL_SEES_WITHIN ||
+					  SoldierToSoldierLineOfSightTest( pManuel, pPacos, TRUE ) != 0 ) )
+	{
+		// Manuel sees it: his record has him die of it (action 828)
+		TriggerNPCRecord( VR_MANUEL, MANUEL_RECORD_SEES_PACOS_DIE );
+		if ( bTown != BLANK_SECTOR )
+			DecrementTownLoyalty( bTown, LOYALTY_PENALTY_MARTHA_HEART_ATTACK );
+	}
+	else if ( bTown != BLANK_SECTOR )
+	{
+		// he does not see it, but the town hears of it
+		DecrementTownLoyalty( bTown, LOYALTY_PENALTY_JOEY_KILLED );
+	}
+}
+
+// ---------------------------------------------------------------------------
 // Hired locals
 // ---------------------------------------------------------------------------
 
@@ -363,14 +495,106 @@ void VRRolesVictoryInSector( INT16 sSectorX, INT16 sSectorY, INT16 sSectorZ )
 
 void VRRolesUpdateComputedFact( UINT16 usFact )
 {
-	if ( usFact == VR_FACT_COCKEYE_ALIVE )
-		gubFact[ usFact ] = ( gMercProfiles[ VR_COCKEYE ].bMercStatus != MERC_IS_DEAD );
+	switch ( usFact )
+	{
+		case VR_FACT_COCKEYE_ALIVE:
+			gubFact[ usFact ] = ( gMercProfiles[ VR_COCKEYE ].bMercStatus != MERC_IS_DEAD );
+			break;
+
+		case VR_FACT_PACOS_ESCORTED:
+			gubFact[ usFact ] = CheckNPCIsEPC( VR_PACOS );
+			break;
+
+		case VR_FACT_PACOS_IN_C5:
+			// the sector he moves on to; C5 by V:R's settings, where 1.13 has the number in code
+			gubFact[ usFact ] = CheckNPCSector( VR_PACOS, gModSettings.ubJoeyAlternateSectorX, gModSettings.ubJoeyAlternateSectorY,
+												(INT8)gModSettings.ubJoeyAlternateSectorZ );
+			break;
+
+		case VR_FACT_PACOS_NEAR_MANUEL:
+			gubFact[ usFact ] = CheckNPCWithin( VR_PACOS, VR_MANUEL, 5 ) &&
+								( CheckGuyVisible( VR_MANUEL, VR_PACOS ) || CheckGuyVisible( VR_PACOS, VR_MANUEL ) );
+			break;
+
+		case VR_FACT_PACOS_DEAD:
+			gubFact[ usFact ] = ( gMercProfiles[ VR_PACOS ].bMercStatus == MERC_IS_DEAD );
+			break;
+
+		case VR_FACT_PACOS_ALIVE:
+			gubFact[ usFact ] = ( gMercProfiles[ VR_PACOS ].bMercStatus != MERC_IS_DEAD );
+			break;
+	}
 }
 
-void VRRolesSoldierDied( const SOLDIERTYPE* pSoldier )
+void VRRolesCivilianDied( SOLDIERTYPE* pSoldier )
 {
 	if ( pSoldier->ubProfile == VR_COCKEYE )
 		CockeyeDied();
+	else if ( pSoldier->ubProfile == VR_PACOS )
+		PacosDied( pSoldier );
+}
+
+BOOLEAN VRRolesGivenMoney( ProfileID ubNPC, UINT32 uiMoneyAmount, UINT8* pQuoteValue )
+{
+	if ( ubNPC == VR_CALU )
+	{
+		CaluGivenMoney( uiMoneyAmount, pQuoteValue );
+		return( TRUE );
+	}
+
+	if ( ubNPC == VR_DOC )
+	{
+		DocGivenMoney( uiMoneyAmount, pQuoteValue );
+		return( TRUE );
+	}
+
+	return( FALSE );
+}
+
+BOOLEAN VRRolesConsiderMoney( ProfileID ubNPC, UINT32 uiMoneyAmount, INT16 sRecordAction, UINT8 ubRecordFound, UINT8* pubQuoteNum )
+{
+	if ( ubNPC == VR_CALU )
+	{
+		CaluGivenMoney( uiMoneyAmount, pubQuoteNum );
+		return( TRUE );
+	}
+
+	if ( ubNPC == VR_DOC )
+	{
+		DocConsidersMoney( uiMoneyAmount, sRecordAction, ubRecordFound, pubQuoteNum );
+		return( TRUE );
+	}
+
+	return( FALSE );
+}
+
+BOOLEAN VRRolesNPCSystemEvent( UINT32 uiEvent )
+{
+	if ( uiEvent == VR_FACT_24_HOURS_SINCE_PACOS_RESCUED )
+	{
+		SetFactTrue( VR_FACT_24_HOURS_SINCE_PACOS_RESCUED );
+		return( TRUE );
+	}
+
+	if ( uiEvent == NPC_SYSTEM_EVENT_ACTION_PARAM_BONUS + VR_NPC_ACTION_ADD_PACOS_TO_WORLD )
+	{
+		// the boy moves on, unless he is dead, escorted or no longer in hiding
+		if ( gMercProfiles[ VR_PACOS ].bMercStatus != MERC_IS_DEAD && !CheckFact( VR_FACT_PACOS_ESCORTED, 0 ) && PacosIsInHiding() )
+		{
+			if ( FindSoldierByProfileID( VR_PACOS, FALSE ) )
+			{
+				// the player is looking at him: try again in an hour
+				AddSameDayStrategicEvent( EVENT_SET_BY_NPC_SYSTEM, GetWorldMinutesInDay() + 60, uiEvent );
+			}
+			else
+			{
+				PutPacosIn( gModSettings.ubJoeyAlternateSectorX, gModSettings.ubJoeyAlternateSectorY, gModSettings.ubJoeyAlternateSectorZ );
+			}
+		}
+		return( TRUE );
+	}
+
+	return( FALSE );
 }
 
 BOOLEAN VRRolesDoAction( ProfileID ubTargetNPC, UINT16 usActionCode )
@@ -421,6 +645,28 @@ BOOLEAN VRRolesDoAction( ProfileID ubTargetNPC, UINT16 usActionCode )
 
 		case VR_NPC_ACTION_HAVE_MARRIED_NPC_LEAVE_TEAM:
 			MarryOffTheMerc();
+			return( TRUE );
+
+		case VR_NPC_ACTION_ADD_PACOS_TO_WORLD:
+			// the boy goes into hiding; three days later he moves on (VRRolesNPCSystemEvent)
+			PutPacosIn( gModSettings.ubJoeyPrimarySectorX, gModSettings.ubJoeyPrimarySectorY, gModSettings.ubJoeyPrimarySectorZ );
+			AddFutureDayStrategicEvent( EVENT_SET_BY_NPC_SYSTEM, GetWorldMinutesInDay(),
+				NPC_SYSTEM_EVENT_ACTION_PARAM_BONUS + VR_NPC_ACTION_ADD_PACOS_TO_WORLD, PACOS_DAYS_IN_HIDING );
+			return( TRUE );
+
+		case VR_NPC_ACTION_MANUEL_DIES:
+		{
+			SOLDIERTYPE* pManuel = FindSoldierByProfileID( VR_MANUEL, FALSE );
+			if ( pManuel )
+			{
+				DeleteTalkingMenu();
+				pManuel->EVENT_SoldierGotHit( 1, 100, 10, pManuel->ubDirection, 320, NOBODY, FIRE_WEAPON_NO_SPECIAL, AIM_SHOT_TORSO, 0, NOWHERE );
+			}
+			return( TRUE );
+		}
+
+		case VR_NPC_ACTION_24_HOURS_SINCE_PACOS_RESCUED:
+			AddFutureDayStrategicEvent( EVENT_SET_BY_NPC_SYSTEM, GetWorldMinutesInDay(), VR_FACT_24_HOURS_SINCE_PACOS_RESCUED, 1 );
 			return( TRUE );
 	}
 

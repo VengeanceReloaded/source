@@ -6742,7 +6742,7 @@ void CheckForPickedOwnership( void )
 		{
 			if ( gWorldItems[ pItemPool->iItemIndex ].object[0]->data.owner.ubOwnerProfile != NO_PROFILE )
 			{
-				ubProfile = (UINT8) gWorldItems[ pItemPool->iItemIndex ].object[0]->data.owner.ubOwnerProfile;
+				ubProfile = (ProfileID) gWorldItems[ pItemPool->iItemIndex ].object[0]->data.owner.ubOwnerProfile;	// VR: was (UINT8)
 				pSoldier = FindSoldierByProfileID( ubProfile, FALSE );
 				if ( pSoldier )
 				{

@@ -408,8 +408,8 @@ void RenderMercCompareAnalyze()
 		
 	if ( DropDownTemplate<DROPDOWNNR_MERCCOMPARE1>::getInstance( ).HasEntries( ) && DropDownTemplate<DROPDOWNNR_MERCCOMPARE2>::getInstance( ).HasEntries( ) )
 	{
-		gMercCompareProfile1 = (UINT8)DropDownTemplate<DROPDOWNNR_MERCCOMPARE1>::getInstance( ).GetSelectedEntryKey( );
-		gMercCompareProfile2 = (UINT8)DropDownTemplate<DROPDOWNNR_MERCCOMPARE2>::getInstance( ).GetSelectedEntryKey( );
+		gMercCompareProfile1 = (ProfileID)DropDownTemplate<DROPDOWNNR_MERCCOMPARE1>::getInstance( ).GetSelectedEntryKey( );	// VR: was (UINT8)
+		gMercCompareProfile2 = (ProfileID)DropDownTemplate<DROPDOWNNR_MERCCOMPARE2>::getInstance( ).GetSelectedEntryKey( );	// VR: was (UINT8)
 	
 		DisplayMercData( gMercCompareProfile1, gMercCompareProfile2 );
 

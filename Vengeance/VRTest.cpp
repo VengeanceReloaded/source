@@ -38,6 +38,10 @@
 #include "email.h"
 #include "Merc Hiring.h"
 #include "GameSettings.h"
+#include "Strategic Town Loyalty.h"
+#include "Game Events.h"
+#include "strategic.h"
+#include "Items.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -60,8 +64,10 @@ extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that 
 #define VR_TEST_DEFAULT_EVERY_MS	500
 #define VR_TEST_FAIL_HOLD_MS		4000	// how long the game stays open after a failed step
 #define VR_TEST_SHOT_HOLD_MS		1500	// how long a shot step waits for the outside script to take the picture
+#define VR_TEST_NO_VALUE			0xFFFF	// a step's optional number was left out
+#define VR_TEST_NO_RECORD			255		// givemoney: the game named no record
 
-enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_QUIT };
+enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_QUIT };
 enum VRTestStateKind { VRSTATE_SCREEN, VRSTATE_MSGBOX, VRSTATE_NOMSGBOX, VRSTATE_FLYING, VRSTATE_LANDED, VRSTATE_SAVEABLE, VRSTATE_COMPRESSING, VRSTATE_COMBAT, VRSTATE_OURTURN, VRSTATE_THEIRTURN, VRSTATE_NOTALK };
 enum VRTestMode { VRMODE_UNCHECKED, VRMODE_OFF, VRMODE_RUNNING, VRMODE_FAILED, VRMODE_DONE };
 
@@ -530,6 +536,56 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 		pStep->kind = VRSTEP_DEALERS;
 		return( words.size() == 1 );
 	}
+	if ( Same( words[0], "townloyalty" ) )
+	{
+		// townloyalty <profile> [<percent>]: the profile goes into uiMilliseconds, the rating into uiKey
+		pStep->kind = VRSTEP_TOWNLOYALTY;
+		if ( words.size() != 2 && words.size() != 3 )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		pStep->uiKey = ( words.size() == 3 ) ? (UINT32)atoi( words[2].c_str() ) : VR_TEST_NO_VALUE;
+		return( pStep->uiMilliseconds < NUM_PROFILES && ( pStep->uiKey <= 100 || pStep->uiKey == VR_TEST_NO_VALUE ) );
+	}
+	if ( Same( words[0], "place" ) )
+	{
+		// place <profile> <column> <row> <tile>: the profile goes into uiMilliseconds, the tile into uiKey,
+		// column and row into the two low bytes of uiModifier
+		pStep->kind = VRSTEP_PLACE;
+		if ( words.size() != 5 )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		UINT32 uiColumn = (UINT32)atoi( words[2].c_str() );
+		UINT32 uiRow = (UINT32)atoi( words[3].c_str() );
+		pStep->uiKey = (UINT32)atoi( words[4].c_str() );
+		pStep->uiModifier = uiColumn | ( uiRow << 8 );
+		return( pStep->uiMilliseconds < NUM_PROFILES && uiColumn >= 1 && uiColumn <= 16 && uiRow >= 1 && uiRow <= 16 && pStep->uiKey > 0 );
+	}
+	if ( Same( words[0], "npcevents" ) )
+	{
+		pStep->kind = VRSTEP_NPCEVENTS;
+		return( words.size() == 1 );
+	}
+	if ( Same( words[0], "npcevent" ) )
+	{
+		// one number, in uiMilliseconds: the event
+		pStep->kind = VRSTEP_NPCEVENT;
+		if ( words.size() != 2 )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		return( TRUE );
+	}
+	if ( Same( words[0], "patient" ) || Same( words[0], "handover" ) )
+	{
+		// two numbers: the profile goes into uiMilliseconds; the merc's life or the sum into uiKey
+		pStep->kind = Same( words[0], "patient" ) ? VRSTEP_PATIENT : VRSTEP_HANDOVER;
+		if ( words.size() != 3 )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		pStep->uiKey = (UINT32)atoi( words[2].c_str() );
+		if ( pStep->kind == VRSTEP_PATIENT && ( pStep->uiKey < OKLIFE || pStep->uiKey > 100 ) )
+			return( FALSE );
+		return( pStep->uiMilliseconds < NUM_PROFILES );
+	}
 	if ( Same( words[0], "quit" ) )
 	{
 		pStep->kind = VRSTEP_QUIT;
@@ -649,10 +705,11 @@ static void WriteReport( const char* pLabel )
 
 	UINT32 uiMinutes = GetWorldMinutesInDay();
 
-	Log( "REPORT %s: screen=%s day=%u time=%02u:%02u balance=%d mercs=%u diehard=%d aim_bookmark=%d merc_intro_email=%d emails=%d can_save=%d time_compress=%d msgbox=%d",
+	Log( "REPORT %s: screen=%s day=%u time=%02u:%02u balance=%d mercs=%u diehard=%d aim_bookmark=%d merc_intro_email=%d emails=%d can_save=%d time_compress=%d msgbox=%d saw_boy=%d hospital_held=%d hospital_refund=%d",
 		pLabel, ScreenName( guiCurrentScreen ).c_str(), GetWorldDay(), uiMinutes / 60, uiMinutes % 60,
 		LaptopSaveInfo.iCurrentBalance, (UINT32)NumberOfMercsOnPlayerTeam(), (INT32)gVRGameOptions.fDieHardMode,
-		(INT32)fAimBookmark, (INT32)fMercIntro, iEmails, (INT32)CanGameBeSaved(), giTimeCompressMode, (INT32)gfInMsgBox );
+		(INT32)fAimBookmark, (INT32)fMercIntro, iEmails, (INT32)CanGameBeSaved(), giTimeCompressMode, (INT32)gfInMsgBox,
+		(INT32)gfPlayerTeamSawJoey, giHospitalTempBalance, giHospitalRefund );
 }
 
 static std::string Describe( const SOLDIERTYPE* pSoldier );
@@ -879,6 +936,22 @@ static void MoveProfile( ProfileID profile, INT32 sGridNo )
 	else
 		Log( "  could not move profile %d near tile %d", (INT32)profile, sGridNo );
 }
+
+// The first merc in the sector who is on his feet.
+static SOLDIERTYPE* FirstMerc( void )
+{
+	for ( SoldierID id = gTacticalStatus.Team[ OUR_TEAM ].bFirstID; id <= gTacticalStatus.Team[ OUR_TEAM ].bLastID; ++id )
+	{
+		SOLDIERTYPE* pCandidate = id;
+		if ( pCandidate->bActive && pCandidate->bInSector && pCandidate->stats.bLife >= OKLIFE )
+			return( pCandidate );
+	}
+
+	return( NULL );
+}
+
+// the money of a handover step: the game keeps the pointer while the character answers
+static OBJECTTYPE gVRTestMoney;
 
 // The profile of every arms dealer's shopkeeper, as the merchant table gave it.
 static void WriteDealers( void )
@@ -1412,12 +1485,13 @@ void VRTestTick( void )
 		case VRSTEP_GIVEMONEY:
 		{
 			// what the game works out when a merc hands this character money, and the record that answers
-			UINT8 ubRecord = 0;
+			UINT8 ubRecord = VR_TEST_NO_RECORD;
 			INT32 iBefore = gMercProfiles[ step.uiMilliseconds ].iBalance;
 			HandleNPCBeingGivenMoneyByPlayer( (ProfileID)step.uiMilliseconds, step.uiKey, &ubRecord );
-			Log( "GIVEMONEY %d gets %d: balance %d -> %d, answers with record %d", (INT32)step.uiMilliseconds, (INT32)step.uiKey, iBefore,
-				(INT32)gMercProfiles[ step.uiMilliseconds ].iBalance, (INT32)ubRecord );
-			TriggerNPCRecord( (ProfileID)step.uiMilliseconds, ubRecord );
+			Log( "GIVEMONEY %d gets %d: balance %d -> %d, hospital holds %d, answers with record %d (255: none)", (INT32)step.uiMilliseconds,
+				(INT32)step.uiKey, iBefore, (INT32)gMercProfiles[ step.uiMilliseconds ].iBalance, giHospitalTempBalance, (INT32)ubRecord );
+			if ( ubRecord != VR_TEST_NO_RECORD )
+				TriggerNPCRecord( (ProfileID)step.uiMilliseconds, ubRecord );
 			fDone = TRUE;
 			break;
 		}
@@ -1511,6 +1585,105 @@ void VRTestTick( void )
 				pVictim->SoldierTakeDamage( ANIM_STAND, 500, 0, TAKE_DAMAGE_BLOODLOSS, NOBODY, NOWHERE, 0, TRUE );
 			else
 				Log( "  profile %d is not in the sector", (INT32)step.uiMilliseconds );
+			fDone = TRUE;
+			break;
+		}
+
+		case VRSTEP_TOWNLOYALTY:
+		{
+			INT8 bTown = gMercProfiles[ step.uiMilliseconds ].bTown;
+			if ( bTown < FIRST_TOWN || bTown >= NUM_TOWNS )
+			{
+				Log( "TOWNLOYALTY profile %d names no town (%d)", (INT32)step.uiMilliseconds, (INT32)bTown );
+			}
+			else
+			{
+				if ( step.uiKey != VR_TEST_NO_VALUE )
+					SetTownLoyalty( bTown, (UINT8)step.uiKey );
+				Log( "TOWNLOYALTY profile %d, town %d: rating %d (and %d hundredths) started=%d uses_loyalty=%d", (INT32)step.uiMilliseconds,
+					(INT32)bTown, (INT32)gTownLoyalty[ bTown ].ubRating, (INT32)gTownLoyalty[ bTown ].sChange,
+					(INT32)gTownLoyalty[ bTown ].fStarted, (INT32)gfTownUsesLoyalty[ bTown ] );
+			}
+			fDone = TRUE;
+			break;
+		}
+
+		case VRSTEP_PLACE:
+		{
+			// for a sector that is not loaded yet: the character stands there when it is entered, as a
+			// character who has walked over from another sector does
+			MERCPROFILESTRUCT& profile = gMercProfiles[ step.uiMilliseconds ];
+			profile.sSectorX = (INT16)( step.uiModifier & 0xFF );
+			profile.sSectorY = (INT16)( ( step.uiModifier >> 8 ) & 0xFF );
+			profile.bSectorZ = 0;
+			profile.fUseProfileInsertionInfo = TRUE;
+			profile.ubStrategicInsertionCode = INSERTION_CODE_GRIDNO;
+			profile.usStrategicInsertionData = (UINT16)step.uiKey;
+			Log( "  profile %d will be in sector %d,%d at tile %d", (INT32)step.uiMilliseconds, (INT32)profile.sSectorX, (INT32)profile.sSectorY,
+				(INT32)step.uiKey );
+			fDone = TRUE;
+			break;
+		}
+
+		case VRSTEP_NPCEVENTS:
+		{
+			// what the NPC system has asked to happen later: facts to set (below 10000), actions (10000 + the action)
+			INT32 iFound = 0;
+			for ( STRATEGICEVENT* pEvent = gpEventList; pEvent; pEvent = pEvent->next )
+			{
+				if ( pEvent->ubCallbackID != EVENT_SET_BY_NPC_SYSTEM )
+					continue;
+				++iFound;
+				Log( "NPCEVENT %u due in %d minutes", pEvent->uiParam, ( (INT32)pEvent->uiTimeStamp - (INT32)GetWorldTotalSeconds() ) / 60 );
+			}
+			Log( "NPCEVENTS %d waiting", iFound );
+			fDone = TRUE;
+			break;
+		}
+
+		case VRSTEP_NPCEVENT:
+			HandleNPCSystemEvent( step.uiMilliseconds );
+			Log( "  NPC event %u carried out", step.uiMilliseconds );
+			fDone = TRUE;
+			break;
+
+		case VRSTEP_PATIENT:
+		{
+			// the first merc stands next to the character and is hurt, so that a doctor has someone to treat
+			SOLDIERTYPE* pDoctor = FindSoldierByProfileID( (ProfileID)step.uiMilliseconds, FALSE );
+			SOLDIERTYPE* pMerc = FirstMerc();
+			if ( pDoctor && pMerc )
+			{
+				MoveProfile( pMerc->ubProfile, pDoctor->sGridNo );
+				pMerc->stats.bLife = (INT8)step.uiKey;
+				pMerc->bBleeding = 0;
+				Log( "PATIENT profile %d, life %d of %d, %d tiles from profile %d, who would charge %d", (INT32)pMerc->ubProfile,
+					(INT32)pMerc->stats.bLife, (INT32)pMerc->stats.bLifeMax, (INT32)PythSpacesAway( pMerc->sGridNo, pDoctor->sGridNo ),
+					(INT32)step.uiMilliseconds, (INT32)CalcMedicalCost( (ProfileID)step.uiMilliseconds ) );
+			}
+			else
+				Log( "  profile %d or a merc for him to treat is not in the sector", (INT32)step.uiMilliseconds );
+			fDone = TRUE;
+			break;
+		}
+
+		case VRSTEP_HANDOVER:
+		{
+			// the first merc hands the character money, as giving it by hand does once the merc stands next to him:
+			// the game looks for a record of his script that takes it
+			SOLDIERTYPE* pNPC = FindSoldierByProfileID( (ProfileID)step.uiMilliseconds, FALSE );
+			SOLDIERTYPE* pMerc = FirstMerc();
+			if ( pNPC && pMerc && CreateMoney( step.uiKey, &gVRTestMoney ) )
+			{
+				INT32 iBefore = gMercProfiles[ step.uiMilliseconds ].iBalance;
+				BOOLEAN fStarted = InitiateConversation( pNPC, pMerc, APPROACH_GIVINGITEM, (UINT32)(UINT_PTR)&gVRTestMoney );
+				Log( "HANDOVER profile %d hands %d to %d: %s, his balance %d -> %d, hospital holds %d, last record %d", (INT32)pMerc->ubProfile,
+					(INT32)step.uiKey, (INT32)step.uiMilliseconds, fStarted ? "started" : "refused or put off", iBefore,
+					(INT32)gMercProfiles[ step.uiMilliseconds ].iBalance, giHospitalTempBalance,
+					(INT32)gMercProfiles[ step.uiMilliseconds ].ubLastQuoteSaid );
+			}
+			else
+				Log( "  profile %d or a merc to hand him the money is not in the sector", (INT32)step.uiMilliseconds );
 			fDone = TRUE;
 			break;
 		}

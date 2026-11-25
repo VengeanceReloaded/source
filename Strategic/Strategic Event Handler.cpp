@@ -645,6 +645,7 @@ void CheckForKingpinsMoneyMissing( BOOLEAN fFirstCheck )
 
 void HandleNPCSystemEvent( UINT32 uiEvent )
 {
+	if ( VRNPCSystemEvent( uiEvent ) ) return;	// VR: delayed facts and actions of V:R's characters
 
 //   LetLuaHandleNPCSystemEvent( uiEvent, 0 );
 //#if 0
