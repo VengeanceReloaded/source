@@ -2,6 +2,7 @@
 #include "VRArtillery.h"
 #include "VRConman.h"
 #include "VRFacts.h"
+#include "VRGordon.h"
 #include "VRMendax.h"
 #include "VRRoles.h"
 #include "VRSpecialEnemies.h"
@@ -95,6 +96,11 @@ void VREarlyMorning( void )
 void VRVictoryInSector( INT16 sSectorX, INT16 sSectorY, INT16 sSectorZ )
 {
 	VRRolesVictoryInSector( sSectorX, sSectorY, sSectorZ );
+}
+
+void VRPenalizeTownLoyalty( ProfileID ubTargetNPC )
+{
+	VRGordonPenalizeTownLoyalty( ubTargetNPC );
 }
 
 BOOLEAN VRHistoryText( UINT8 ubCode, STR16 pString )

@@ -80,6 +80,10 @@ void VREarlyMorning( void );
 // The player has won a fight in this sector (HandleVictoryInNPCSector, TacticalAI/NPC.cpp).
 void VRVictoryInSector( INT16 sSectorX, INT16 sSectorY, INT16 sSectorZ );
 
+// NPC_ACTION_PENALIZE_TOWN_LOYALTY (HandleNPCDoAction, Tactical/Interface Dialogue.cpp): 1.13 has
+// this action switched off. For V:R's characters whose scripts use it, it lowers their town's loyalty.
+void VRPenalizeTownLoyalty( ProfileID ubTargetNPC );
+
 // The laptop's history page has a line whose code 1.13 has no case for
 // (ProcessHistoryTransactionString, Laptop/history.cpp). TRUE if it is one of V:R's;
 // pString is then its text from History.xml. V:R's lines take no name or number.

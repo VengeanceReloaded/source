@@ -2053,6 +2053,9 @@ void HandleNPCDoAction( ProfileID ubTargetNPC, UINT16 usActionCode, UINT8 ubQuot
 
 			// case NPC_ACTION_PENALIZE_TOWN_LOYALTY:
 			// break;
+			case NPC_ACTION_PENALIZE_TOWN_LOYALTY:	// VR: switched off in 1.13 (above); scripts of V:R's characters use it
+				VRPenalizeTownLoyalty( ubTargetNPC );	// VR
+				break;	// VR
 
 			case NPC_ACTION_STOP_PLAYER_GIVING_FIRST_AID:
 				pSoldier = FindSoldierByProfileID( ubTargetNPC, FALSE );
