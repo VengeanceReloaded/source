@@ -40,10 +40,12 @@ enum VRQuest
 
 	// Quests of behaviours rebuilt from 1.13's (VRRoles.h), from 140.
 	VR_QUEST_HANKS_NEIGHBOURS   = 140,	// copy of 1.13's quest 10: the dealer wants his neighbours gone
+	VR_QUEST_RUNAWAY_BOY        = 141,	// copy of quest 5: Manuel's boy Pacos has run away
+	VR_QUEST_FREE_CHILDREN      = 142,	// copy of quest 20: the children in Cockeye's sweatshop
 
 	VR_QUEST_FIRST = VR_QUEST_ESCORT_CONMAN,
 	VR_QUEST_FIRST_CLONED = VR_QUEST_HANKS_NEIGHBOURS,
-	VR_QUEST_LAST = VR_QUEST_HANKS_NEIGHBOURS
+	VR_QUEST_LAST = VR_QUEST_FREE_CHILDREN
 };
 
 enum VRFact
@@ -101,9 +103,19 @@ enum VRFact
 	VR_FACT_HANK_NEIGHBOURS_KILLED			= 610,	// copy of 273: Babyface and Dick are dead
 	VR_FACT_HANK_OUT_OF_BUSINESS			= 611,	// copy of 274
 	VR_FACT_OK_USE_COBRAS_JEEP				= 612,	// copy of 307: mercs may get into the Jeep
+	VR_FACT_PACOS_ESCORTED					= 613,	// copy of 108; worked out when asked
+	VR_FACT_PACOS_IN_C5						= 614,	// copy of 109; worked out when asked
+	VR_FACT_PACOS_NEAR_MANUEL				= 615,	// copy of 110; worked out when asked
+	VR_FACT_PACOS_DEAD						= 616,	// copy of 111; worked out when asked
+	VR_FACT_PACOS_ALIVE						= 617,	// copy of 340; worked out when asked
+	VR_FACT_24_HOURS_SINCE_PACOS_RESCUED	= 618,	// copy of 305; set a day after action 829
+	VR_FACT_DOC_HEARD_ABOUT_PACOS_RESCUE	= 619,	// copy of 271; set a day or more after action 833
+	VR_FACT_COCKEYE_HAD_CHANGE_OF_HEART		= 620,	// copy of 63
+	VR_FACT_COCKEYE_ALIVE					= 621,	// copy of 294; worked out when asked
+	VR_FACT_DOC_GIVES_DISCOUNT				= 622,	// copy of 272; set by Doc's script
 
 	VR_FACT_FIRST = VR_FACT_IVAN_SPEAKING_OR_NEARBY,
-	VR_FACT_LAST = VR_FACT_OK_USE_COBRAS_JEEP,
+	VR_FACT_LAST = VR_FACT_DOC_GIVES_DISCOUNT,
 	VR_FACT_FIRST_CLONED = VR_FACT_HANK_NEIGHBOURS_KILLED
 };
 
@@ -133,6 +145,15 @@ enum VRNPCAction
 	VR_NPC_ACTION_HANK_GOING_BACK_IN_BUSINESS                = 822,	// copy of 235
 	VR_NPC_ACTION_HISTORY_HANK_OUT_OF_BUSINESS               = 823,	// copy of 276
 	VR_NPC_ACTION_HISTORY_HANK                               = 824,	// copy of 278
+	VR_NPC_ACTION_TRIGGER_MARRY_DICK_PROMPT                  = 825,	// copy of 226
+	VR_NPC_ACTION_HAVE_MARRIED_NPC_LEAVE_TEAM                = 826,	// copy of 227
+	VR_NPC_ACTION_ADD_PACOS_TO_WORLD                         = 827,	// copy of 136
+	VR_NPC_ACTION_MANUEL_DIES                                = 828,	// copy of 140
+	VR_NPC_ACTION_24_HOURS_SINCE_PACOS_RESCUED               = 829,	// copy of 257
+	VR_NPC_ACTION_CALU_GIVEN_MONEY_INITIALLY                 = 830,	// copy of 195
+	VR_NPC_ACTION_CALU_GIVEN_MONEY                           = 831,	// copy of 196
+	VR_NPC_ACTION_HISTORY_CALU                               = 832,	// copy of 288
+	VR_NPC_ACTION_ENABLE_DOC_BONUS                           = 833,	// copy of 168
 
 	VR_NPC_ACTION_FIRST_CLONED = VR_NPC_ACTION_HISTORY_TNT
 };
@@ -146,7 +167,8 @@ enum VRHistory
 	// History lines of behaviours rebuilt from 1.13's (VRRoles.h).
 	VR_HISTORY_TNT						= 203,	// copy of 1.13's "met the explosives dealer"
 	VR_HISTORY_HANK						= 204,	// copy of 1.13's "met the general store's owner"
-	VR_HISTORY_HANK_OUT_OF_BUSINESS		= 205	// copy of 1.13's "he is out of business"
+	VR_HISTORY_HANK_OUT_OF_BUSINESS		= 205,	// copy of 1.13's "he is out of business"
+	VR_HISTORY_CALU						= 206	// copy of 1.13's line for the guard who took a bribe
 };
 
 // Emails. An email is a run of records in BINARYDATA\Email.edt: the subject, then the
