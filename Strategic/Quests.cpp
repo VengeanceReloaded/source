@@ -1,4 +1,5 @@
 	#include "sgp.h"
+#include "VRStory.h"	// VR: V:R's quests
 	#include "message.h"
 	#include "Quests.h"
 	#include "Game Clock.h"
@@ -671,6 +672,7 @@ DebugMsg (TOPIC_JA2,DBG_LEVEL_3,"Quests");
 
 BOOLEAN CheckFact( UINT16 usFact, ProfileID ubProfileID )
 {
+	VRUpdateComputedFact( usFact, ubProfileID );	// VR: facts of V:R's quests that are worked out on demand
 
 
 //	LuaCheckFact ( usFact, ubProfileID, 0 );

@@ -1,4 +1,5 @@
 #include "Map Screen Interface.h"
+#include "VRStory.h"	// VR: V:R's quests
 	#include "Map Screen Interface Map.h"
 	#include "Render Dirty.h"
 	#include "Font Control.h"
@@ -6586,6 +6587,12 @@ BOOLEAN CanCharacterMoveInStrategic( SOLDIERTYPE *pSoldier, INT8 *pbErrorNumber 
 
 	// assume there's no problem
 	fProblemExists = FALSE;
+
+	// VR: characters of V:R's quests that cannot be moved now
+	if ( VRCannotMoveStrategically( pSoldier ) )
+	{
+		fProblemExists = TRUE;
+	}
 
 	// find out if this particular character can't move for some reason
 	switch( pSoldier->ubProfile )

@@ -5,6 +5,9 @@
 #include "Soldier Profile.h"
 #include "Soldier Add.h"
 #include "VRQuests.h"
+#include "VRStory.h"
+#include "interface Dialogue.h"
+#include "Text.h"
 #include "NPC.h"
 #include "Quests.h"
 #include "Arms Dealer Init.h"
@@ -34,6 +37,7 @@
 
 extern NPCQuoteInfo* gpNPCQuoteInfoArray[NUM_PROFILES];				// TacticalAI/NPC.cpp
 BOOLEAN EnsureQuoteFileLoaded( ProfileID ubNPC );					// TacticalAI/NPC.cpp
+void HandleStuffForNPCEscorted( ProfileID ubNPC );					// Tactical/Interface Dialogue.cpp
 void GetQuestStartedString( ProfileID ubQuestValue, STR16 sQuestString );	// Laptop/history.cpp
 void GetQuestEndedString( ProfileID ubQuestValue, STR16 sQuestString );
 extern BOOLEAN gfInMsgBox;	// Ja2/MessageBoxScreen.cpp
@@ -46,7 +50,7 @@ extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that 
 #define VR_TEST_FAIL_HOLD_MS		4000	// how long the game stays open after a failed step
 #define VR_TEST_SHOT_HOLD_MS		1500	// how long a shot step waits for the outside script to take the picture
 
-enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_QUIT };
+enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_QUIT };
 enum VRTestStateKind { VRSTATE_SCREEN, VRSTATE_MSGBOX, VRSTATE_NOMSGBOX, VRSTATE_FLYING, VRSTATE_LANDED, VRSTATE_SAVEABLE, VRSTATE_COMPRESSING, VRSTATE_COMBAT, VRSTATE_OURTURN };
 enum VRTestMode { VRMODE_UNCHECKED, VRMODE_OFF, VRMODE_RUNNING, VRMODE_FAILED, VRMODE_DONE };
 
@@ -393,6 +397,30 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 		pStep->uiKey = Same( words[2], "start" ) ? 1 : 0;
 		return( pStep->uiMilliseconds < MAX_QUESTS );
 	}
+	if ( Same( words[0], "npcrecord" ) || Same( words[0], "npcaction" ) || Same( words[0], "move" ) )
+	{
+		// two numbers: the profile goes into uiMilliseconds; the record, action code or tile into uiKey
+		pStep->kind = Same( words[0], "npcrecord" ) ? VRSTEP_NPCRECORD : ( Same( words[0], "npcaction" ) ? VRSTEP_NPCACTION : VRSTEP_MOVE );
+		if ( words.size() != 3 )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		pStep->uiKey = (UINT32)atoi( words[2].c_str() );
+		return( pStep->uiMilliseconds < NUM_PROFILES );
+	}
+	if ( Same( words[0], "escort" ) || Same( words[0], "fact" ) )
+	{
+		// one number, in uiMilliseconds: the profile, or the fact
+		pStep->kind = Same( words[0], "escort" ) ? VRSTEP_ESCORT : VRSTEP_FACT;
+		if ( words.size() != 2 )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		return( pStep->uiMilliseconds < ( pStep->kind == VRSTEP_ESCORT ? (UINT32)NUM_PROFILES : (UINT32)NUM_FACTS ) );
+	}
+	if ( Same( words[0], "checkhour" ) || Same( words[0], "hourly" ) || Same( words[0], "emails" ) )
+	{
+		pStep->kind = Same( words[0], "checkhour" ) ? VRSTEP_CHECKHOUR : ( Same( words[0], "hourly" ) ? VRSTEP_HOURLY : VRSTEP_EMAILS );
+		return( words.size() == 1 );
+	}
 	if ( Same( words[0], "dealers" ) )
 	{
 		pStep->kind = VRSTEP_DEALERS;
@@ -595,6 +623,52 @@ static void WriteQuestText( UINT8 ubQuest )
 	Log( "QUESTTEXT %d \"%ls\" state=%d", (INT32)ubQuest, VRQuestName( ubQuest ), (INT32)gubQuest[ ubQuest ] );
 	Log( "  started: %ls", zStarted );
 	Log( "  ended:   %ls", zEnded );
+}
+
+// Every email in the inbox: where its text is, who it is from, its subject.
+static void WriteEmails( void )
+{
+	INT32 iCount = 0;
+
+	for ( EmailPtr pEmail = pEmailList; pEmail; pEmail = pEmail->Next )
+	{
+		Log( "  EMAIL records %d+%d from %d \"%ls\": %ls", (INT32)pEmail->usOffset, (INT32)pEmail->usLength, (INT32)pEmail->ubSender,
+			( pEmail->ubSender < 500 ) ? pSenderNameList[ pEmail->ubSender ] : L"?", pEmail->pSubject ? pEmail->pSubject : L"" );
+		++iCount;
+	}
+	Log( "EMAILS %d in the inbox", iCount );
+}
+
+// What the game does when the player answers "yes" to escorting a character.
+static void StartEscort( ProfileID profile )
+{
+	VRBeforeEscortStarts( profile );
+	if ( !RecruitEPC( profile ) )
+	{
+		Log( "  could not take profile %d along", (INT32)profile );
+		return;
+	}
+	HandleStuffForNPCEscorted( profile );
+	Log( "  profile %d is now escorted", (INT32)profile );
+}
+
+// Puts a character on a free tile near the given one.
+static void MoveProfile( ProfileID profile, INT32 sGridNo )
+{
+	SOLDIERTYPE* pSoldier = FindSoldierByProfileID( profile, FALSE );
+	UINT8 ubDirection = 0;
+
+	if ( !pSoldier )
+	{
+		Log( "  profile %d is not in the sector", (INT32)profile );
+		return;
+	}
+
+	INT32 sSpot = FindGridNoFromSweetSpot( pSoldier, sGridNo, 6, &ubDirection );
+	if ( sSpot != NOWHERE && TeleportSoldier( pSoldier, sSpot, TRUE ) )
+		Log( "  moved %s to tile %d", Describe( pSoldier ).c_str(), sSpot );
+	else
+		Log( "  could not move profile %d near tile %d", (INT32)profile, sGridNo );
 }
 
 // The profile of every arms dealer's shopkeeper, as the merchant table gave it.
@@ -886,7 +960,7 @@ void VRTestTick( void )
 		gVRTest.uiLastKeyPress = 0;
 		if ( step.kind == VRSTEP_SHOT )
 			Log( "SHOT %s", step.text.c_str() );
-		else if ( step.kind != VRSTEP_REPORT && step.kind != VRSTEP_CIVS && step.kind != VRSTEP_PROFILES && step.kind != VRSTEP_NPCQUESTS && step.kind != VRSTEP_QUESTTEXT && step.kind != VRSTEP_DEALERS )
+		else if ( step.kind != VRSTEP_REPORT && step.kind != VRSTEP_CIVS && step.kind != VRSTEP_PROFILES && step.kind != VRSTEP_NPCQUESTS && step.kind != VRSTEP_QUESTTEXT && step.kind != VRSTEP_DEALERS && step.kind != VRSTEP_FACT && step.kind != VRSTEP_EMAILS )
 			Log( "%s", step.text.c_str() );
 	}
 
@@ -987,6 +1061,47 @@ void VRTestTick( void )
 
 		case VRSTEP_DEALERS:
 			WriteDealers();
+			fDone = TRUE;
+			break;
+
+		case VRSTEP_NPCRECORD:
+			TriggerNPCRecord( (ProfileID)step.uiMilliseconds, (UINT8)step.uiKey );
+			fDone = TRUE;
+			break;
+
+		case VRSTEP_NPCACTION:
+			HandleNPCDoAction( (ProfileID)step.uiMilliseconds, (UINT16)step.uiKey, 0 );
+			fDone = TRUE;
+			break;
+
+		case VRSTEP_ESCORT:
+			StartEscort( (ProfileID)step.uiMilliseconds );
+			fDone = TRUE;
+			break;
+
+		case VRSTEP_FACT:
+			Log( "FACT %d = %d", (INT32)step.uiMilliseconds, (INT32)CheckFact( (UINT16)step.uiMilliseconds, NO_PROFILE ) );
+			fDone = TRUE;
+			break;
+
+		case VRSTEP_MOVE:
+			MoveProfile( (ProfileID)step.uiMilliseconds, (INT32)step.uiKey );
+			fDone = TRUE;
+			break;
+
+		case VRSTEP_CHECKHOUR:
+			// the daily checks of V:R's quests run at one hour of the day; make that hour "now"
+			gVRExternalOptions.ubWeeklyLeaksCheckHour = (UINT8)GetWorldHour();
+			fDone = TRUE;
+			break;
+
+		case VRSTEP_HOURLY:
+			VRHourlyUpdate();
+			fDone = TRUE;
+			break;
+
+		case VRSTEP_EMAILS:
+			WriteEmails();
 			fDone = TRUE;
 			break;
 

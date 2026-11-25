@@ -1,4 +1,5 @@
 	#include "Assignments.h"
+#include "VRStory.h"	// VR: V:R's quests
 	#include "Strategic Town Loyalty.h"
 	#include "Strategic Merc Handler.h"
 	#include "Strategic Mines.h"
@@ -89,6 +90,8 @@ CHAR16	zString[128];
 	{
 		SetGameTimeCompressionLevel( TIME_COMPRESS_X0);
 	}	
+
+	VRHourlyUpdate();	// VR: what V:R's quests do once an hour
 
 	// hourly update of town loyalty
 	HandleTownLoyalty();

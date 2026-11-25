@@ -34,6 +34,14 @@
 //   quest <number> start|end                     start or end a quest, as a script would
 //   questtext <number>                           write a quest's name, state and its two texts to the log
 //   dealers                                      write the shopkeeper profile of every arms dealer to the log
+//   escort <profile>                             take a character along as an escort, as answering "yes" does
+//   move <profile> <tile>                        put a character on a free tile near a tile
+//   npcrecord <profile> <record>                 trigger a record of a character's NPC script
+//   npcaction <profile> <action>                 carry out an NPC action code for a character
+//   fact <number>                                write a fact's value to the log
+//   checkhour                                    make the current hour the one at which V:R's daily checks run
+//   hourly                                       run V:R's hourly update once
+//   emails                                       write the inbox to the log
 //   quit                                         close the game
 //
 // <state> is one of

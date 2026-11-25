@@ -6,6 +6,7 @@
 #include "message.h"
 #include "Font Control.h"
 #include <string.h>
+#include "INIReader.h"
 
 VR_GAME_OPTIONS gVRGameOptions;
 
@@ -53,4 +54,13 @@ void VRDisplayGameSettings( void )
 {
 	if ( gVRGameOptions.fDieHardMode )
 		ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, L"%s", VRText( VR_TEXT_DIE_HARD_TITLE ) );
+}
+
+VR_EXTERNAL_OPTIONS gVRExternalOptions = { 0 };
+
+void VRLoadExternalOptions( void )
+{
+	CIniReader iniReader( "Ja2_Options.ini" );
+
+	gVRExternalOptions.ubWeeklyLeaksCheckHour = (UINT8)iniReader.ReadInteger( "Strategic Progress Settings", "WEEKLY_LEAKS_CHECK_HOUR", 0, 0, 23 );
 }

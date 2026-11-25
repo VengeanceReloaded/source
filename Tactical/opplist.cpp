@@ -1,4 +1,5 @@
 	#include "sgp.h"
+#include "VRStory.h"	// VR: V:R's quests
 	#include "Isometric Utils.h"
 	#include "Overhead.h"
 	#include "Event Pump.h"
@@ -2190,6 +2191,7 @@ void ManSeesMan(SOLDIERTYPE *pSoldier, SOLDIERTYPE *pOpponent, INT32 sOppGridNo,
 	{
 		if ( pOpponent->bTeam == gbPlayerNum )
 		{
+			VRSoldierFirstSeesPlayerSide( pSoldier, pOpponent );	// VR: sightings that V:R's quests react to
 			if ( pSoldier->ubProfile != NO_PROFILE )
 			{
 				if ( pSoldier->bTeam == CIV_TEAM )

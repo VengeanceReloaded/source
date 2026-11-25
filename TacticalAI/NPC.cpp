@@ -1,4 +1,5 @@
 	#include "types.h"
+#include "VRStory.h"	// VR: V:R's quests
 #include "VRQuests.h"	// VR: quests by plain number in script records
 	#include "WCheck.h"
 	#include "Overhead.h"
@@ -1147,7 +1148,7 @@ UINT8 NPCConsiderReceivingItemFromMerc( ProfileID ubNPC, ProfileID ubMerc, OBJEC
 	(*ppResultQuoteInfo) = NULL;
 	(*pubQuoteNum)			 = 0;
 
-	if ( CheckFact( FACT_NPC_IS_ENEMY, ubNPC ) && ubNPC != JOE )
+	if ( CheckFact( FACT_NPC_IS_ENEMY, ubNPC ) && ubNPC != JOE && !VRTakesItemsWhileHostile( ubNPC ) )	// VR: the buyers of the Conman affair
 	{
 		// don't accept any items when we are the player's enemy
 		return( 0 );
@@ -1966,7 +1967,8 @@ void Converse( ProfileID ubNPC, ProfileID ubMerc, INT8 bApproach, UINT32 uiAppro
 
 		if ( CheckFact( FACT_CURRENT_SECTOR_IS_SAFE, ubNPC ) == FALSE )
 		{
-			if ( bApproach != TRIGGER_NPC && bApproach != APPROACH_GIVEFIRSTAID && bApproach != APPROACH_DECLARATION_OF_HOSTILITY && bApproach != APPROACH_ENEMY_NPC_QUOTE )
+			if ( bApproach != TRIGGER_NPC && bApproach != APPROACH_GIVEFIRSTAID && bApproach != APPROACH_DECLARATION_OF_HOSTILITY && bApproach != APPROACH_ENEMY_NPC_QUOTE
+				&& !( bApproach == APPROACH_GIVINGITEM && VRTakesItemsWhileHostile( ubNPC ) ) )	// VR: the buyers of the Conman affair
 			{
 				if ( NPCHasUnusedRecordWithGivenApproach( ubNPC, APPROACH_SECTOR_NOT_SAFE ) )
 				{

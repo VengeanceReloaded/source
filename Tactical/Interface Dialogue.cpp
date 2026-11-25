@@ -1,4 +1,5 @@
 	#include <stdio.h>
+#include "VRStory.h"	// VR: V:R's quests
 	#include "sgp.h"
 	#include "faces.h"
 	#include "WCheck.h"
@@ -1719,6 +1720,7 @@ void HandleNPCClosePanel(	)
 
 void HandleStuffForNPCEscorted( ProfileID ubNPC )
 {
+	VRNPCNowEscorted( ubNPC );	// VR: escorts of V:R's quests
 
 #ifdef LUA_INTERFACE_DIALOGUE
 
@@ -4485,6 +4487,8 @@ void HandleNPCDoAction( ProfileID ubTargetNPC, UINT16 usActionCode, UINT8 ubQuot
 				break;
 
 			default:
+				if ( VRHandleNPCDoAction( ubTargetNPC, usActionCode, ubQuoteNum ) )	// VR: actions of V:R's quests
+					break;
 				ScreenMsg( FONT_MCOLOR_RED, MSG_TESTVERSION, L"No code support for NPC action %d", usActionCode );
 				break;
 		}
@@ -4720,6 +4724,7 @@ void DialogueMessageBoxCallBack( UINT8 ubExitValue )
 						}
 					}
 
+					VRBeforeEscortStarts( ubProfile );	// VR: escorts of V:R's quests
 					RecruitEPC( ubProfile );
 
 					// Get soldier pointer

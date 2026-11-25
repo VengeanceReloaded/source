@@ -11,6 +11,8 @@
 //   facts            0 to 430       510 to 609, 610 up     NUM_FACTS - 1
 //   NPC actions      0 to 701       800 to 816, 820 up     32767
 //   history entries  0 to 80        200 to 202             255 (one byte)
+//   email records    0 to 269       1233 to 1485           65535 (BINARYDATA\Email.edt)
+//   email senders    0 to 52        400 to 402             499 (EmailSenderNameList.xml)
 //
 // "140 up", "610 up" and "820 up" are for the vanilla behaviours V:R's characters
 // used to borrow by sitting in a vanilla character's slot. Each such behaviour is
@@ -21,11 +23,13 @@
 // 1.13's; two facts moved from 385 and 386 for the same reason. The data
 // conversion renumbers them in the NPC scripts and in History.xml.
 //
-// Only the numbers exist so far. What sets and reads them is ported separately.
+// The numbers of the Conman affair are in use (VRConman.cpp). The rest are numbers
+// only so far: what sets and reads them is ported quest by quest.
 
 #include "Quests.h"
 #include "history.h"
 #include "interface Dialogue.h"
+#include "email.h"
 
 enum VRQuest
 {
@@ -124,12 +128,50 @@ enum VRHistory
 	VR_HISTORY_SCUD_ACCESS		= 202	// was 82
 };
 
+// Emails. An email is a run of records in BINARYDATA\Email.edt: the subject, then the
+// text. The old V:R executable kept its own emails right after vanilla's, from record
+// 233; 1.13 has since put emails of its own at 233 to 269. V:R's records therefore
+// sit 1000 higher than they did in V:R's old file.
+//
+// The numbers below are where the emails really are in that file. The old executable
+// had four of the five wrong (one record early for the first two, and the three tips
+// inside the email before them); nobody saw it because none of them was ever sent.
+enum VREmail
+{
+	VR_EMAIL_SHIFT							= 1000,
+
+	VR_EMAIL_FARMER_CHEATED					= 1451,	// Rajeev wants his money back
+	VR_EMAIL_FARMER_CHEATED_LENGTH			= 6,
+	VR_EMAIL_CIA_CHEATED					= 1461,	// Stanley has found out that the sample is a fake
+	VR_EMAIL_CIA_CHEATED_LENGTH				= 8,
+	VR_EMAIL_CONMAN_SPOTTED_1				= 1471,	// Weekly Leaks: Dwight was seen in Drassen
+	VR_EMAIL_CONMAN_SPOTTED_2				= 1476,	//               ... in Doran
+	VR_EMAIL_CONMAN_SPOTTED_3				= 1481,	//               ... in Burton
+	VR_EMAIL_CONMAN_SPOTTED_LENGTH			= 5
+};
+
+// Who an email is from: an index into Email\EmailSenderNameList.xml.
+enum VREmailSender
+{
+	VR_SENDER_WEEKLY_LEAKS					= 400,	// was 61
+	VR_SENDER_FARMER_BUYER					= 401,	// was 62
+	VR_SENDER_CIA_BUYER						= 402	// was 63
+};
+
+// Items of V:R's quests, by their number in Items.xml.
+enum VRQuestItem
+{
+	VR_ITEM_SAMPLE							= 3028	// what Dwight sells
+};
+
 // 1.13 growing into V:R's numbers stops the build here instead of mixing two meanings.
 static_assert( VR_FACT_LAST < NUM_FACTS, "NUM_FACTS is too small for V:R's facts" );
 static_assert( VR_FACT_FIRST_CLONED < NUM_FACTS, "NUM_FACTS leaves no room for the facts of rebuilt behaviours" );
 static_assert( VR_QUEST_LAST < MAX_QUESTS, "MAX_QUESTS is too small for V:R's quests" );
 static_assert( TEXT_NUM_HISTORY <= VR_HISTORY_ENRICO, "1.13's history entries have reached V:R's" );
 static_assert( FACT_CONVO_MANUEL < VR_FACT_FIRST, "1.13's facts have reached V:R's" );
+static_assert( INSUR_CHEAT_FRAUD + INSUR_CHEAT_FRAUD_LENGTH <= VR_EMAIL_SHIFT, "1.13's email records have reached V:R's" );
+static_assert( ANGEL_DASILVA < VR_SENDER_WEEKLY_LEAKS, "1.13's email senders have reached V:R's" );
 static_assert( QUEST_HELD_IN_TIXA < VR_QUEST_FIRST, "1.13's quests have reached V:R's" );
 static_assert( NPC_ACTION_UNRECRUIT_EPC < VR_NPC_ACTION_HISTORY_ENRICO, "1.13's NPC actions have reached V:R's" );
 

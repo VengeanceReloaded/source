@@ -939,6 +939,7 @@ void InitGameOptions()
 // Snap: Read options from an INI file in the default of custom Data directory
 void LoadGameExternalOptions()
 {
+	VRLoadExternalOptions();	// VR: V:R's own keys in Ja2_Options.ini
 
 	//Kaiden: Setting Ja2_Options.ini file to be read
 	CIniReader iniReader(GAME_EXTERNAL_OPTIONS_FILE);

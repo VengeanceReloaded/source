@@ -24,6 +24,17 @@ struct VR_GAME_OPTIONS
 
 extern VR_GAME_OPTIONS gVRGameOptions;
 
+// V:R's own keys in Ja2_Options.ini. Read at start-up, not saved with a game.
+struct VR_EXTERNAL_OPTIONS
+{
+	UINT8	ubWeeklyLeaksCheckHour;	// [Strategic Progress Settings] WEEKLY_LEAKS_CHECK_HOUR: hour of the day at which
+									// the daily checks of V:R's quests run (0 to 23)
+};
+extern VR_EXTERNAL_OPTIONS gVRExternalOptions;
+
+// Called from LoadGameExternalOptions (Ja2/GameSettings.cpp).
+void VRLoadExternalOptions( void );
+
 // The state of a game that has no V:R options set.
 void VRResetGameOptions( void );
 

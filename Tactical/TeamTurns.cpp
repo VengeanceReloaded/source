@@ -1,4 +1,5 @@
 	#include "types.h"
+#include "VRStory.h"	// VR: V:R's quests
 	#include "Overhead.h"
 	#include "Animation Control.h"
 	#include "Points.h"
@@ -504,6 +505,8 @@ void BeginTeamTurn( UINT8 ubTeam )
 
 	//rain
 	if( !LightningEndOfTurn( ubTeam ) )return;
+
+	VRTeamTurnBegins( ubTeam );	// VR: what V:R's quests do once a round
 	//end rain
 
 	// disable for our turn and enable for other teams
