@@ -4,6 +4,10 @@
 #include "strategicmap.h"
 #include "Soldier Profile.h"
 #include "Soldier Add.h"
+#include "VRQuests.h"
+#include "NPC.h"
+#include "Quests.h"
+#include "Arms Dealer Init.h"
 #include "soldier tile.h"
 #include "Isometric Utils.h"
 #include "Overhead.h"
@@ -28,6 +32,10 @@
 #include <string>
 #include <vector>
 
+extern NPCQuoteInfo* gpNPCQuoteInfoArray[NUM_PROFILES];				// TacticalAI/NPC.cpp
+BOOLEAN EnsureQuoteFileLoaded( ProfileID ubNPC );					// TacticalAI/NPC.cpp
+void GetQuestStartedString( ProfileID ubQuestValue, STR16 sQuestString );	// Laptop/history.cpp
+void GetQuestEndedString( ProfileID ubQuestValue, STR16 sQuestString );
 extern BOOLEAN gfInMsgBox;	// Ja2/MessageBoxScreen.cpp
 extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that brings the squad is on screen
 
@@ -38,7 +46,7 @@ extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that 
 #define VR_TEST_FAIL_HOLD_MS		4000	// how long the game stays open after a failed step
 #define VR_TEST_SHOT_HOLD_MS		1500	// how long a shot step waits for the outside script to take the picture
 
-enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_QUIT };
+enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_QUIT };
 enum VRTestStateKind { VRSTATE_SCREEN, VRSTATE_MSGBOX, VRSTATE_NOMSGBOX, VRSTATE_FLYING, VRSTATE_LANDED, VRSTATE_SAVEABLE, VRSTATE_COMPRESSING, VRSTATE_COMBAT, VRSTATE_OURTURN };
 enum VRTestMode { VRMODE_UNCHECKED, VRMODE_OFF, VRMODE_RUNNING, VRMODE_FAILED, VRMODE_DONE };
 
@@ -366,6 +374,30 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 		pStep->uiKey = (UINT32)atoi( words[2].c_str() );
 		return( pStep->uiMilliseconds < NUM_CIV_GROUPS && pStep->uiKey > 0 );
 	}
+	if ( Same( words[0], "npcquests" ) || Same( words[0], "questtext" ) )
+	{
+		// the profile or quest number goes into uiMilliseconds
+		pStep->kind = Same( words[0], "npcquests" ) ? VRSTEP_NPCQUESTS : VRSTEP_QUESTTEXT;
+		if ( words.size() != 2 )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		return( pStep->uiMilliseconds < ( pStep->kind == VRSTEP_NPCQUESTS ? (UINT32)NUM_PROFILES : (UINT32)MAX_QUESTS ) );
+	}
+	if ( Same( words[0], "quest" ) )
+	{
+		// quest <number> start|end: the number goes into uiMilliseconds, 1 for start or 0 for end into uiKey
+		pStep->kind = VRSTEP_QUEST;
+		if ( words.size() != 3 || ( !Same( words[2], "start" ) && !Same( words[2], "end" ) ) )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		pStep->uiKey = Same( words[2], "start" ) ? 1 : 0;
+		return( pStep->uiMilliseconds < MAX_QUESTS );
+	}
+	if ( Same( words[0], "dealers" ) )
+	{
+		pStep->kind = VRSTEP_DEALERS;
+		return( words.size() == 1 );
+	}
 	if ( Same( words[0], "quit" ) )
 	{
 		pStep->kind = VRSTEP_QUIT;
@@ -509,6 +541,73 @@ static void MoveCivGroup( UINT8 ubCivilianGroup, INT32 sGridNo )
 			Log( "  could not move %s near tile %d", Describe( pSoldier ).c_str(), sGridNo );
 	}
 	Log( "  %d of group %d moved", iMoved, (INT32)ubCivilianGroup );
+}
+
+// Every record of a profile's NPC script that names a quest: the quest condition as the game reads it
+// (1.13's packed byte, or V:R's plain number with a state), whether it holds now, and the quests the
+// record starts and ends.
+static void WriteNPCQuestReport( ProfileID profile )
+{
+	static const char* states[] = { "?", "in progress", "not started", "done" };
+	INT32 iCount = 0;
+
+	if ( !EnsureQuoteFileLoaded( profile ) || gpNPCQuoteInfoArray[ profile ] == NULL )
+	{
+		Log( "NPCQUESTS %d: no script", (INT32)profile );
+		return;
+	}
+
+	Log( "NPCQUESTS %d \"%ls\":", (INT32)profile, gMercProfiles[ profile ].zNickname );
+	for ( INT32 i = 0; i < NUM_NPC_QUOTE_RECORDS; ++i )
+	{
+		const NPCQuoteInfo& record = gpNPCQuoteInfoArray[ profile ][ i ];
+		BOOLEAN fMet = TRUE;
+		BOOLEAN fMarked = VRQuestCondition( record.usUnused, record.ubQuest, &fMet );
+
+		if ( !fMarked && record.ubQuest == 255 && record.ubStartQuest == 255 && record.ubEndQuest == 255 )
+			continue;
+
+		char condition[96];
+		if ( fMarked && record.ubQuest != 255 )
+			sprintf( condition, "needs quest %d %s (marked) -> %s", (INT32)record.ubQuest, states[ record.usUnused & 0xFF ], fMet ? "holds" : "does not hold" );
+		else if ( record.ubQuest != 255 )
+			sprintf( condition, "needs 1.13 quest byte %d", (INT32)record.ubQuest );
+		else
+			sprintf( condition, "no quest condition" );
+
+		Log( "  record %02d: %s; starts %d, ends %d; triggers profile %d record %d", i, condition,
+			(INT32)record.ubStartQuest, (INT32)record.ubEndQuest, (INT32)record.TriggerNPC(), (INT32)record.ubTriggerNPCRec );
+		++iCount;
+	}
+	Log( "NPCQUESTS %d: %d records name a quest", (INT32)profile, iCount );
+}
+
+static void WriteQuestText( UINT8 ubQuest )
+{
+	CHAR16 zStarted[ 320 ] = L"", zEnded[ 320 ] = L"";
+
+	GetQuestStartedString( ubQuest, zStarted );
+	GetQuestEndedString( ubQuest, zEnded );
+	Log( "QUESTTEXT %d \"%ls\" state=%d", (INT32)ubQuest, VRQuestName( ubQuest ), (INT32)gubQuest[ ubQuest ] );
+	Log( "  started: %ls", zStarted );
+	Log( "  ended:   %ls", zEnded );
+}
+
+// The profile of every arms dealer's shopkeeper, as the merchant table gave it.
+static void WriteDealers( void )
+{
+	std::string line;
+	char part[64];
+
+	for ( size_t i = 0; i < armsDealerInfo.size(); ++i )
+	{
+		ProfileID keeper = armsDealerInfo[ i ].ubShopKeeperID;
+		if ( keeper == NO_PROFILE || keeper >= NUM_PROFILES )
+			continue;
+		sprintf( part, " %d:%d(%ls)", (INT32)i, (INT32)keeper, gMercProfiles[ keeper ].zNickname );
+		line += part;
+	}
+	Log( "DEALERS dealer:shopkeeper%s", line.c_str() );
 }
 
 // One line per civilian group that has members in the sector: how many live, how many of them are
@@ -783,7 +882,7 @@ void VRTestTick( void )
 		gVRTest.uiLastKeyPress = 0;
 		if ( step.kind == VRSTEP_SHOT )
 			Log( "SHOT %s", step.text.c_str() );
-		else if ( step.kind != VRSTEP_REPORT && step.kind != VRSTEP_CIVS && step.kind != VRSTEP_PROFILES )
+		else if ( step.kind != VRSTEP_REPORT && step.kind != VRSTEP_CIVS && step.kind != VRSTEP_PROFILES && step.kind != VRSTEP_NPCQUESTS && step.kind != VRSTEP_QUESTTEXT && step.kind != VRSTEP_DEALERS )
 			Log( "%s", step.text.c_str() );
 	}
 
@@ -861,6 +960,29 @@ void VRTestTick( void )
 
 		case VRSTEP_CIVMOVE:
 			MoveCivGroup( (UINT8)step.uiMilliseconds, (INT32)step.uiKey );
+			fDone = TRUE;
+			break;
+
+		case VRSTEP_NPCQUESTS:
+			WriteNPCQuestReport( (ProfileID)step.uiMilliseconds );
+			fDone = TRUE;
+			break;
+
+		case VRSTEP_QUESTTEXT:
+			WriteQuestText( (UINT8)step.uiMilliseconds );
+			fDone = TRUE;
+			break;
+
+		case VRSTEP_QUEST:
+			if ( step.uiKey )
+				StartQuest( (UINT8)step.uiMilliseconds, gWorldSectorX, gWorldSectorY );
+			else
+				EndQuest( (UINT8)step.uiMilliseconds, gWorldSectorX, gWorldSectorY );
+			fDone = TRUE;
+			break;
+
+		case VRSTEP_DEALERS:
+			WriteDealers();
 			fDone = TRUE;
 			break;
 

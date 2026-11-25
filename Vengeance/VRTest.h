@@ -29,6 +29,11 @@
 //   civhostile <group> / civfriendly <group>     turn a civilian group hostile or neutral, as a quest would
 //   civmove <group> <tile>                       put the members of a civilian group on free tiles near a tile,
 //                                                to bring two groups within sight of each other
+//   npcquests <profile>                          write the quest conditions of a profile's NPC script to the log, as
+//                                                the game reads them, and whether each holds now
+//   quest <number> start|end                     start or end a quest, as a script would
+//   questtext <number>                           write a quest's name, state and its two texts to the log
+//   dealers                                      write the shopkeeper profile of every arms dealer to the log
 //   quit                                         close the game
 //
 // <state> is one of
