@@ -32,6 +32,7 @@
 #include "message.h"
 #include "Font Control.h"
 #include "LOS.h"
+#include "opplist.h"
 #include <wchar.h>
 
 // Tactical/Interface Dialogue.cpp: who is talking to whom
@@ -51,7 +52,25 @@ BOOLEAN VRMayUseVehicle( ProfileID ubVehicleProfile )
 	if ( ubVehicleProfile == VR_JEEP )
 		return( CheckFact( VR_FACT_OK_USE_COBRAS_JEEP, NO_PROFILE ) );
 
+	// the Pickup is the car Dave sells; Dave and his script are 1.13's, and so is the fact
+	if ( ubVehicleProfile == VR_PICKUP )
+		return( CheckFact( FACT_OK_USE_HUMMER, NO_PROFILE ) );
+
 	return( TRUE );
+}
+
+SOLDIERTYPE* VRVehicleToRefuel( void )
+{
+	// as 1.13 chooses between its Hummer and its ice cream truck
+	SOLDIERTYPE* pPickup = FindSoldierByProfileID( VR_PICKUP, TRUE );
+	SOLDIERTYPE* pJeep = FindSoldierByProfileID( VR_JEEP, TRUE );
+
+	if ( !pPickup )
+		return( pJeep );
+	if ( pPickup->sBreathRed == 10000 && pJeep )
+		return( pJeep );
+
+	return( pPickup );
 }
 
 // ---------------------------------------------------------------------------
@@ -455,6 +474,55 @@ static void PacosDied( SOLDIERTYPE* pPacos )
 		// he does not see it, but the town hears of it
 		DecrementTownLoyalty( bTown, LOYALTY_PENALTY_JOEY_KILLED );
 	}
+}
+
+// ---------------------------------------------------------------------------
+// Hired local who changes sides: Ilya
+// ---------------------------------------------------------------------------
+
+#define ILYA_RECORD_SEES_SQUAD			9
+
+// the fact's values, as 1.13's for its Iggy
+#define ILYA_ARMY_MAY_TAKE_HIM			1
+#define ILYA_ARMY_HAS_TAKEN_HIM			2
+
+void VRRolesPlayerLeavesTeam( SOLDIERTYPE* pSoldier )
+{
+	// he was not paid: the army may have him
+	if ( pSoldier->ubProfile == VR_ILYA && gMercProfiles[ VR_ILYA ].iBalance < 0 )
+		gubFact[ VR_FACT_ILYA_AVAILABLE_TO_ARMY ] = ILYA_ARMY_MAY_TAKE_HIM;
+}
+
+BOOLEAN VRProfiledEnemyJoinsArmy( ProfileID* pProfile )
+{
+	if ( gubFact[ VR_FACT_ILYA_AVAILABLE_TO_ARMY ] != ILYA_ARMY_MAY_TAKE_HIM )
+		return( FALSE );
+
+	gubFact[ VR_FACT_ILYA_AVAILABLE_TO_ARMY ] = ILYA_ARMY_HAS_TAKEN_HIM;	// once only
+	*pProfile = VR_ILYA;
+	return( TRUE );
+}
+
+ProfileID VRArmyListProfile( ProfileID profile )
+{
+	if ( profile == VR_ILYA && gubFact[ VR_FACT_ILYA_AVAILABLE_TO_ARMY ] )
+		return( MIKE );
+
+	return( profile );
+}
+
+void VRRolesSeesPlayer( SOLDIERTYPE* pViewer )
+{
+	// in the army's ranks, the first time he sees the squad
+	if ( pViewer->ubProfile != VR_ILYA || pViewer->bTeam == CIV_TEAM || pViewer->bTeam == gbPlayerNum )
+		return;
+	if ( gMercProfiles[ VR_ILYA ].ubMiscFlags2 & PROFILE_MISC_FLAG2_SAID_FIRSTSEEN_QUOTE )
+		return;
+
+	TriggerNPCRecord( VR_ILYA, ILYA_RECORD_SEES_SQUAD );
+	gMercProfiles[ VR_ILYA ].ubMiscFlags2 |= PROFILE_MISC_FLAG2_SAID_FIRSTSEEN_QUOTE;
+	// the squad knows where the voice came from
+	gbPublicOpplist[ gbPlayerNum ][ pViewer->ubID ] = HEARD_THIS_TURN;
 }
 
 // ---------------------------------------------------------------------------

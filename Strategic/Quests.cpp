@@ -1,5 +1,6 @@
 	#include "sgp.h"
 #include "VRStory.h"	// VR: V:R's quests
+#include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
 	#include "message.h"
 	#include "Quests.h"
 	#include "Game Clock.h"
@@ -1306,7 +1307,7 @@ BOOLEAN CheckFact( UINT16 usFact, ProfileID ubProfileID )
 			break;
 
 		case FACT_VEHICLE_PRESENT:
-			gubFact[usFact] = CheckFact( FACT_OK_USE_HUMMER, ubProfileID ) && ( (FindSoldierByProfileID( PROF_HUMMER, TRUE ) != NULL) || (FindSoldierByProfileID( PROF_ICECREAM, TRUE ) != NULL) );
+			gubFact[usFact] = CheckFact( FACT_OK_USE_HUMMER, ubProfileID ) && ( (FindSoldierByProfileID( PROF_HUMMER, TRUE ) != NULL) || (FindSoldierByProfileID( PROF_ICECREAM, TRUE ) != NULL) || (VRVehicleToRefuel() != NULL) );	// VR: the Pickup or Cobra's Jeep
 			break;
 
 		case FACT_PLAYER_KILLED_BOXERS:

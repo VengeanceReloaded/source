@@ -1,6 +1,7 @@
 //Queen Command.c
 
 	#include "Queen Command.h"
+#include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
 	#include "Overhead Types.h"
 	#include "strategicmap.h"
 	#include "Soldier Init List.h"
@@ -1083,7 +1084,7 @@ BOOLEAN PrepareEnemyForSectorBattle()
 					case SOLDIER_CLASS_NONE:
 						if( ubNumElites )
 						{
-							if ( pSoldier->ubProfile == MIKE || pSoldier->ubProfile == IGGY )
+							if ( pSoldier->ubProfile == MIKE || pSoldier->ubProfile == IGGY || VRArmyListProfile( pSoldier->ubProfile ) == MIKE )	// VR: and V:R's
 							{
 								num--;
 								sNumSlots--;
@@ -1199,7 +1200,7 @@ void ProcessQueenCmdImplicationsOfDeath( SOLDIERTYPE *pSoldier )
 
 	EvaluateDeathEffectsToSoldierInitList( pSoldier );
 
-	switch( pSoldier->ubProfile )
+	switch( VRArmyListProfile( pSoldier->ubProfile ) )	// VR: a V:R character in the army's ranks counts as Mike does
 	{
 #ifdef JA2UB	
 		case 75://MORRIS:

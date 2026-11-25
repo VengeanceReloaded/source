@@ -4402,6 +4402,7 @@ void HandleNPCDoAction( ProfileID ubTargetNPC, UINT16 usActionCode, UINT8 ubQuot
 						pSoldier = pSoldier2;
 					}
 				}
+				if ( !pSoldier ) pSoldier = VRVehicleToRefuel();	// VR: the Pickup or Cobra's Jeep
 				if ( pSoldier )
 				{
 					pSoldier->sBreathRed = 10000;

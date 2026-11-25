@@ -69,6 +69,19 @@
 //     when he reaches Manuel, the town's loyalty for the rescue, the quest's
 //     reward points.
 //
+//   Hired local who changes sides (Ilya; 1.13's hireable Iggy). If he leaves the
+//     team while the player owes him money, the army may take him on (fact 623):
+//     he then replaces one elite soldier in a later fight, once, and has a line for
+//     the squad when he sees it (his record 9). Not rebuilt: 1.13 also moves its
+//     Iggy to a sector of the settings when progress reaches 70%. The old V:R did
+//     that to Ilya too, to a sector where no map has him, so an unhired Ilya
+//     vanished from his home.
+//
+//   The car for sale (the Pickup; 1.13: the Hummer). Dave, who is 1.13's own
+//     character with 1.13's own script in V:R, sells it: until his sale has gone
+//     through (1.13's fact 224) mercs cannot get in. Dave fills up the Pickup, or
+//     Cobra's Jeep, as he does the Hummer and the ice cream truck.
+//
 // Also here, because 1.13 names them by slot in two lists: which of V:R's
 // characters are taken for civilians or soldiers by the enemy when hired, and which
 // walk out over a hated team mate. Fish, Gordon and Ilya are on those lists as well.
@@ -150,6 +163,23 @@ BOOLEAN VRDealerWontBuy( UINT8 ubArmsDealer, UINT16 usItemIndex );
 // OKUseVehicle (Tactical/Vehicles.cpp): FALSE if this is a vehicle of V:R's that
 // mercs may not get into yet.
 BOOLEAN VRMayUseVehicle( ProfileID ubVehicleProfile );
+// FACT_VEHICLE_PRESENT (Strategic/Quests.cpp) and NPC_ACTION_FILL_UP_CAR
+// (Tactical/Interface Dialogue.cpp): the vehicle of V:R's that Dave would fill up
+// now, or NULL. The Pickup; the Jeep if the Pickup is not on the team or is full.
+SOLDIERTYPE* VRVehicleToRefuel( void );
+
+// HandleUniqueEventWhenPlayerLeavesTeam (Strategic/Merc Contract.cpp).
+void VRRolesPlayerLeavesTeam( SOLDIERTYPE* pSoldier );
+// OkayToUpgradeEliteToSpecialProfiledEnemy (Tactical/Soldier Create.cpp): an elite
+// soldier is being created for a fight. TRUE if a character of V:R's takes his
+// place; *pProfile is then that character.
+BOOLEAN VRProfiledEnemyJoinsArmy( ProfileID* pProfile );
+// Strategic/Queen Command.cpp: such a character counts as one of the elites he
+// replaced, as 1.13's Mike does. Comes back as MIKE for him while he is the
+// army's, unchanged for anyone else.
+ProfileID VRArmyListProfile( ProfileID profile );
+// A soldier catches sight of the player's side (through VRStory.h).
+void VRRolesSeesPlayer( SOLDIERTYPE* pViewer );
 
 // RecruitRPC (Tactical/Soldier Profile.cpp), new trait system: people hired in the
 // country are known to the enemy as civilians, or as soldiers.

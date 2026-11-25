@@ -51,6 +51,10 @@ BOOLEAN VRTakesItemsWhileHostile( ProfileID ubNPC );
 // (HandleNPCTeamMemberDeath), both in Tactical/Overhead.cpp.
 void VRSoldierDied( const SOLDIERTYPE* pSoldier );
 
+// A member of the player's team leaves it for good (HandleUniqueEventWhenPlayerLeavesTeam,
+// Strategic/Merc Contract.cpp).
+void VRPlayerLeavesTeam( SOLDIERTYPE* pSoldier );
+
 // A civilian has died (HandleNPCTeamMemberDeath, Tactical/Overhead.cpp): called where 1.13
 // has the cases of its own characters, after his profile has been marked dead.
 void VRCivilianDied( SOLDIERTYPE* pSoldier );

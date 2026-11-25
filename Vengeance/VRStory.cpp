@@ -34,6 +34,7 @@ void VRSoldierFirstSeesPlayerSide( SOLDIERTYPE* pViewer, SOLDIERTYPE* pSeen )
 {
 	VRConmanSeenBy( pViewer, pSeen );
 	VRSpecialEnemySeesPlayer( pViewer );
+	VRRolesSeesPlayer( pViewer );
 }
 
 void VRTeamTurnBegins( UINT8 ubTeam )
@@ -54,6 +55,11 @@ BOOLEAN VRTakesItemsWhileHostile( ProfileID ubNPC )
 void VRSoldierDied( const SOLDIERTYPE* pSoldier )
 {
 	VRConmanSoldierDied( pSoldier );
+}
+
+void VRPlayerLeavesTeam( SOLDIERTYPE* pSoldier )
+{
+	VRRolesPlayerLeavesTeam( pSoldier );
 }
 
 void VRCivilianDied( SOLDIERTYPE* pSoldier )

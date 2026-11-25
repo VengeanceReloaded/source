@@ -1,5 +1,6 @@
 	#include "sgp.h"
 #include "VRSpecialEnemies.h"	// VR: V:R's bosses
+#include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
 	#include "Soldier Create.h"
 	#include "Overhead.h"
 	#include "WCheck.h"
@@ -4362,6 +4363,10 @@ void OkayToUpgradeEliteToSpecialProfiledEnemy( SOLDIERCREATE_STRUCT *pp )
 			gubFact[ FACT_IGGY_AVAILABLE_TO_ARMY ] = 2; //so it fails all subsequent checks
 			pp->ubProfile = IGGY;
 			gfProfiledEnemyAdded = TRUE;
+		}
+		else if( !pp->fOnRoof && VRProfiledEnemyJoinsArmy( &pp->ubProfile ) )	// VR: a character of V:R's who has gone over to the army
+		{
+			gfProfiledEnemyAdded = TRUE;	// VR
 		}
 	}
 }

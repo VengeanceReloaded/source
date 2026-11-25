@@ -1,5 +1,6 @@
 
 	#include "types.h"
+#include "VRStory.h"	// VR: V:R's quests
 	#include "Merc Contract.h"
 	#include "Soldier Profile.h"
 	#include "history.h"
@@ -1554,6 +1555,7 @@ void HandleUniqueEventWhenPlayerLeavesTeam( SOLDIERTYPE *pSoldier )
 {
 	if (!is_networked)
 	{
+		VRPlayerLeavesTeam( pSoldier );	// VR: what V:R's characters do when they leave
 		switch( pSoldier->ubProfile )
 		{
 			//When iggy leaves the players team,

@@ -362,7 +362,7 @@ namespace Version101
 		};
 		struct
 		{
-			ProfileID ubOwnerProfile;
+			UINT8 ubOwnerProfile;	// VR: one byte, as in the files of this old format; the next byte is the group
 			UINT8 ubOwnerCivGroup;
 			UINT8 ubOwnershipUnused[6];
 		};

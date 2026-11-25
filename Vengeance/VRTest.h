@@ -59,6 +59,9 @@
 //   place <profile> <column> <row> <tile>        before the sector is entered: have a character stand there at that
 //                                                tile, as one who has walked over from another sector does
 //   npcevents                                    write what the NPC system has asked to happen later to the log
+//   owners                                       write the sector's ownership markers to the log: tile, owner, group
+//   armyelite                                    let the game create an elite soldier's entry as for a fight, and write
+//                                                to the log whether a named character takes his place
 //   npcevent <number>                            let such an event happen now (a fact, or 10000 + an action)
 //   warp <minutes>                               move the game clock on; everything due in between happens
 //   setfact <number> <0|1>                       set or clear a fact

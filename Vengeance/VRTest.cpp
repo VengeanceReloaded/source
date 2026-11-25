@@ -42,6 +42,8 @@
 #include "Game Events.h"
 #include "strategic.h"
 #include "Items.h"
+#include "World Items.h"
+#include "Soldier Create.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -67,7 +69,7 @@ extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that 
 #define VR_TEST_NO_VALUE			0xFFFF	// a step's optional number was left out
 #define VR_TEST_NO_RECORD			255		// givemoney: the game named no record
 
-enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_QUIT };
+enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_QUIT };
 enum VRTestStateKind { VRSTATE_SCREEN, VRSTATE_MSGBOX, VRSTATE_NOMSGBOX, VRSTATE_FLYING, VRSTATE_LANDED, VRSTATE_SAVEABLE, VRSTATE_COMPRESSING, VRSTATE_COMBAT, VRSTATE_OURTURN, VRSTATE_THEIRTURN, VRSTATE_NOTALK };
 enum VRTestMode { VRMODE_UNCHECKED, VRMODE_OFF, VRMODE_RUNNING, VRMODE_FAILED, VRMODE_DONE };
 
@@ -563,6 +565,11 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	if ( Same( words[0], "npcevents" ) )
 	{
 		pStep->kind = VRSTEP_NPCEVENTS;
+		return( words.size() == 1 );
+	}
+	if ( Same( words[0], "owners" ) || Same( words[0], "armyelite" ) )
+	{
+		pStep->kind = Same( words[0], "owners" ) ? VRSTEP_OWNERS : VRSTEP_ARMYELITE;
 		return( words.size() == 1 );
 	}
 	if ( Same( words[0], "npcevent" ) )
@@ -1637,6 +1644,37 @@ void VRTestTick( void )
 				Log( "NPCEVENT %u due in %d minutes", pEvent->uiParam, ( (INT32)pEvent->uiTimeStamp - (INT32)GetWorldTotalSeconds() ) / 60 );
 			}
 			Log( "NPCEVENTS %d waiting", iFound );
+			fDone = TRUE;
+			break;
+		}
+
+		case VRSTEP_OWNERS:
+		{
+			// the ownership markers of the sector: who owns what lies at that tile
+			INT32 iFound = 0;
+			for ( UINT32 uiItem = 0; uiItem < guiNumWorldItems; ++uiItem )
+			{
+				if ( !gWorldItems[ uiItem ].fExists || gWorldItems[ uiItem ].object.usItem != OWNERSHIP )
+					continue;
+				++iFound;
+				Log( "OWNER tile %d: profile %d, civilian group %d", (INT32)gWorldItems[ uiItem ].sGridNo,
+					(INT32)gWorldItems[ uiItem ].object[0]->data.owner.ubOwnerProfile, (INT32)gWorldItems[ uiItem ].object[0]->data.owner.ubOwnerCivGroup );
+			}
+			Log( "OWNERS %d markers", iFound );
+			fDone = TRUE;
+			break;
+		}
+
+		case VRSTEP_ARMYELITE:
+		{
+			// what the game does when it creates an elite soldier for a fight: a named character may take his place
+			SOLDIERCREATE_STRUCT create;
+			create.initialize();
+			create.ubProfile = NO_PROFILE;
+			gfProfiledEnemyAdded = FALSE;
+			OkayToUpgradeEliteToSpecialProfiledEnemy( &create );
+			Log( "ARMYELITE the elite soldier is profile %d (%d: nobody in particular)", (INT32)create.ubProfile, (INT32)NO_PROFILE );
+			gfProfiledEnemyAdded = FALSE;
 			fDone = TRUE;
 			break;
 		}
