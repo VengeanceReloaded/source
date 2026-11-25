@@ -46,6 +46,10 @@
 //   dealervalue <dealer> <item>                  write what a shop offers for an item to the log (0: it will not buy it)
 //   shop <profile>                               ask whether a dealer has closed his shop, as starting a trade does
 //   profiledead <profile>                        mark a character who is not in the sector as dead (the profile only)
+//   givemoney <profile> <sum>                    let the game work out a merc handing a character this much money,
+//                                                and play the record of his script that answers
+//   converse <profile> <approach>                the first merc talks to a character: 1 friendly, 2 direct, 3 threaten,
+//                                                4 recruit
 //   warp <minutes>                               move the game clock on; everything due in between happens
 //   setfact <number> <0|1>                       set or clear a fact
 //   mayuse <profile>                             write whether mercs may get into this vehicle

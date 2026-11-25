@@ -9,6 +9,7 @@ void VRUpdateComputedFact( UINT16 usFact, ProfileID ubProfileID )
 	(void)ubProfileID;	// no V:R fact depends on who is asking yet
 
 	VRConmanUpdateComputedFact( usFact );
+	VRRolesUpdateComputedFact( usFact );
 }
 
 BOOLEAN VRHandleNPCDoAction( ProfileID ubTargetNPC, UINT16 usActionCode, UINT8 ubQuoteNum )
@@ -53,6 +54,7 @@ BOOLEAN VRTakesItemsWhileHostile( ProfileID ubNPC )
 void VRSoldierDied( const SOLDIERTYPE* pSoldier )
 {
 	VRConmanSoldierDied( pSoldier );
+	VRRolesSoldierDied( pSoldier );
 }
 
 BOOLEAN VRAttackedNPCReacts( SOLDIERTYPE* pTarget )

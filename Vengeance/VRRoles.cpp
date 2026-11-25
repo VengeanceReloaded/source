@@ -13,6 +13,29 @@
 #include "Arms Dealer Init.h"
 #include "Item Types.h"
 #include "Items.h"
+#include "Strategic Town Loyalty.h"
+#include "interface Dialogue.h"
+#include "MessageBoxScreen.h"
+#include "ScreenIds.h"
+#include "Text.h"
+#include "Morale.h"
+#include "personnel.h"
+#include "Soldier Add.h"
+#include "Isometric Utils.h"
+#include "Merc Hiring.h"
+#include "mercs.h"
+#include "Speck Quotes.h"
+#include "LaptopSave.h"
+#include "Dialogue Control.h"
+#include <wchar.h>
+
+// Tactical/Interface Dialogue.cpp: who is talking to whom
+extern SOLDIERTYPE* gpSrcSoldier;
+extern SOLDIERTYPE* gpDestSoldier;
+
+// TacticalAI/NPC.cpp; not in a header there
+BOOLEAN EnsureQuoteFileLoaded( ProfileID ubNPC );
+extern NPCQuoteInfo* gpNPCQuoteInfoArray[NUM_PROFILES];
 
 // ---------------------------------------------------------------------------
 // Wanderer with a vehicle: Cobra and the Jeep
@@ -106,6 +129,203 @@ BOOLEAN VRDealerWontBuy( UINT8 ubArmsDealer, UINT16 usItemIndex )
 }
 
 // ---------------------------------------------------------------------------
+// Bribable door guard: Calu
+// ---------------------------------------------------------------------------
+
+#define CALU_BRIBE_AMOUNT				WALTER_BRIBE_AMOUNT
+// records of his script
+#define CALU_RECORD_FIRST_MONEY			12
+#define CALU_RECORD_MORE_MONEY			13
+#define CALU_RECORD_WANTS_MORE_FIRST	14
+#define CALU_RECORD_WANTS_MORE			15
+#define CALU_RECORD_BRIBED				16
+
+BOOLEAN VRRolesAnswerDependsOnSum( ProfileID ubNPC )
+{
+	return( ubNPC == VR_CALU );
+}
+
+BOOLEAN VRRolesGivenMoney( ProfileID ubNPC, UINT32 uiMoneyAmount, UINT8* pQuoteValue )
+{
+	if ( ubNPC != VR_CALU )
+		return( FALSE );
+
+	*pQuoteValue = ( gMercProfiles[ VR_CALU ].iBalance == 0 ) ? CALU_RECORD_FIRST_MONEY : CALU_RECORD_MORE_MONEY;
+	gMercProfiles[ VR_CALU ].iBalance += uiMoneyAmount;
+	return( TRUE );
+}
+
+ProfileID VRGrumpyListProfile( ProfileID profile )
+{
+	// Walter is on 1.13's list; so were the slots of Calu and of Natsuko
+	if ( profile == VR_CALU || profile == VR_NATSUKO )
+		return( WALTER );
+
+	return( profile );
+}
+
+// ---------------------------------------------------------------------------
+// Sweatshop boss: Cockeye
+// ---------------------------------------------------------------------------
+
+BOOLEAN VRIsSweatshopBoss( ProfileID profile )
+{
+	return( profile == VR_COCKEYE );
+}
+
+BOOLEAN VRSweatshopChildrenAreFree( void )
+{
+	return( CheckFact( VR_FACT_COCKEYE_HAD_CHANGE_OF_HEART, 0 ) || !CheckFact( VR_FACT_COCKEYE_ALIVE, 0 ) );
+}
+
+BOOLEAN VRIsSweatshopSector( void )
+{
+	const MERCPROFILESTRUCT& cockeye = gMercProfiles[ VR_COCKEYE ];
+
+	return( gWorldSectorX == cockeye.sSectorX && gWorldSectorY == cockeye.sSectorY && gbWorldSectorZ == cockeye.bSectorZ );
+}
+
+static void CockeyeDied( void )
+{
+	INT8 bTown = gMercProfiles[ VR_COCKEYE ].bTown;
+
+	if ( bTown != BLANK_SECTOR )
+	{
+		if ( CheckFact( VR_FACT_COCKEYE_HAD_CHANGE_OF_HEART, 0 ) )
+		{
+			// the player killed him after talking him round: the bonus for sparing him is lost
+			// again, worked out as 1.13 does it for the town's feeling towards the rebels
+			UINT32 uiLoyaltyChange = LOYALTY_BONUS_CHILDREN_FREED_DOREEN_SPARED;
+			uiLoyaltyChange *= ( 5 * gubTownRebelSentiment[ bTown ] ) * ( 5 * gubTownRebelSentiment[ bTown ] );
+			uiLoyaltyChange /= 100 * 100;
+			DecrementTownLoyalty( bTown, uiLoyaltyChange );
+		}
+
+		// the points for freeing the children by killing him
+		IncrementTownLoyalty( bTown, LOYALTY_BONUS_CHILDREN_FREED_DOREEN_KILLED );
+	}
+
+	// one check for "the children may go", whichever way it came about
+	SetFactTrue( VR_FACT_COCKEYE_HAD_CHANGE_OF_HEART );
+	EndQuest( VR_QUEST_FREE_CHILDREN, gWorldSectorX, gWorldSectorY );
+	if ( !CheckFact( FACT_KIDS_ARE_FREE, 0 ) )
+		HandleNPCDoAction( VR_COCKEYE, NPC_ACTION_FREE_KIDS, 0 );
+}
+
+// ---------------------------------------------------------------------------
+// Shotgun wedding: Dick asks, Babyface fetches
+// ---------------------------------------------------------------------------
+
+#define DICK_RECORD_MERC_SAID_YES		11
+#define DICK_RECORD_MERC_SAID_NO		12
+#define DICK_KEY_ID						38	// the key Dick hands over, as 1.13's Daryl
+#define BABYFACE_RECORD_FETCH			10
+#define BABYFACE_RECORD_ARRIVED			11
+
+// The merc who said yes is kept in Dick's profile between the question and the
+// wedding. 1.13 keeps it in one signed byte, which fails for a profile above 127;
+// here it takes both of the profile's spare bytes.
+static void RememberSpouse( ProfileID profile )
+{
+	gMercProfiles[ VR_DICK ].bNPCData = (INT8)(UINT8)( profile & 0xFF );
+	gMercProfiles[ VR_DICK ].bNPCData2 = (INT8)(UINT8)( profile >> 8 );
+}
+
+static ProfileID Spouse( void )
+{
+	return( (ProfileID)( (UINT8)gMercProfiles[ VR_DICK ].bNPCData | ( (UINT8)gMercProfiles[ VR_DICK ].bNPCData2 << 8 ) ) );
+}
+
+static void MarryDickAnswered( UINT8 ubExitValue )
+{
+	if ( !gpSrcSoldier )
+		return;
+
+	gMercProfiles[ gpSrcSoldier->ubProfile ].ubMiscFlags2 |= PROFILE_MISC_FLAG2_ASKED_BY_HICKS;
+
+	if ( ubExitValue == MSG_BOX_RETURN_YES )
+	{
+		RememberSpouse( gpSrcSoldier->ubProfile );
+
+		// the key Dick gives to the player
+		SOLDIERTYPE* pDick = FindSoldierByProfileID( VR_DICK, FALSE );
+		if ( pDick )
+		{
+			CreateKeyObject( &gTempObject, 1, DICK_KEY_ID );
+			AutoPlaceObject( pDick, &gTempObject, FALSE );
+		}
+		TriggerNPCRecord( VR_DICK, DICK_RECORD_MERC_SAID_YES );
+	}
+	else
+	{
+		TriggerNPCRecord( VR_DICK, DICK_RECORD_MERC_SAID_NO );
+	}
+}
+
+// Babyface's records 10 and 11 send him to the merc: the tile he walks to is set
+// here, next to where the merc stands (1.13: UpdateDarrelScriptToGoTo).
+static void SendBabyfaceTo( SOLDIERTYPE* pMerc )
+{
+	UINT8 ubDummyDirection;
+	SOLDIERTYPE* pBabyface = FindSoldierByProfileID( VR_BABYFACE, FALSE );
+
+	if ( !pBabyface )
+		return;
+
+	INT32 sAdjustedGridNo = FindGridNoFromSweetSpotExcludingSweetSpot( pBabyface, pMerc->sGridNo, 5, &ubDummyDirection );
+	if ( TileIsOutOfBounds( sAdjustedGridNo ) )
+	{
+		sAdjustedGridNo = FindGridNoFromSweetSpotExcludingSweetSpot( pBabyface, pMerc->sGridNo, 10, &ubDummyDirection );
+		if ( TileIsOutOfBounds( sAdjustedGridNo ) )
+			return;
+	}
+
+	EnsureQuoteFileLoaded( VR_BABYFACE );
+	gpNPCQuoteInfoArray[ VR_BABYFACE ][ BABYFACE_RECORD_FETCH ].usGoToGridNo = sAdjustedGridNo;
+	gpNPCQuoteInfoArray[ VR_BABYFACE ][ BABYFACE_RECORD_ARRIVED ].sRequiredGridNo = sAdjustedGridNo;
+	gpNPCQuoteInfoArray[ VR_BABYFACE ][ BABYFACE_RECORD_ARRIVED ].SetTriggerNPC( pMerc->ubProfile );
+}
+
+static void MarryOffTheMerc( void )
+{
+	SOLDIERTYPE* pMerc = FindSoldierByProfileID( Spouse(), FALSE );
+
+	if ( !pMerc || !gpDestSoldier )
+		return;
+
+	// shown on the personnel screen
+	gMercProfiles[ pMerc->ubProfile ].ubMiscFlags2 |= PROFILE_MISC_FLAG2_MARRIED_TO_HICKS;
+
+	AddHistoryToPlayersLog( HISTORY_MERC_MARRIED_OFF, pMerc->ubProfile, GetWorldTotalMin(), gWorldSectorX, gWorldSectorY );
+
+	// Flo marrying into the family is something Speck has an opinion on
+	if ( pMerc->ubProfile == FLO )
+	{
+		SetFactTrue( FACT_PC_MARRYING_DARYL_IS_FLO );
+
+		if ( !IsMercDead( BIFF ) && !IsSpeckComAvailable() )
+		{
+			TacticalCharacterDialogue( FindSoldierByProfileID( SPECK_PLAYABLE, TRUE ), SPECK_PLAYABLE_QUOTE_FLO_MARRIED_A_COUSIN_BIFF_IS_ALIVE );
+			LaptopSaveInfo.fSpeckSaidFloMarriedCousinQuote = TRUE;
+			MakeBiffAwayForCoupleOfDays();
+		}
+	}
+
+	HandleMoraleEvent( pMerc, MORALE_MERC_MARRIED, gWorldSectorX, gWorldSectorY, gbWorldSectorZ );
+
+	SendBabyfaceTo( pMerc );
+	TriggerNPCRecord( VR_BABYFACE, BABYFACE_RECORD_FETCH );
+
+	// the merc leaves the team: on the personnel screen's list of the departed
+	AddCharacterToOtherList( pMerc );
+}
+
+BOOLEAN VRIsHeadOfTheFamily( ProfileID profile )
+{
+	return( profile == VR_BABYFACE );
+}
+
+// ---------------------------------------------------------------------------
 // Hired locals
 // ---------------------------------------------------------------------------
 
@@ -141,10 +361,20 @@ void VRRolesVictoryInSector( INT16 sSectorX, INT16 sSectorY, INT16 sSectorZ )
 	HankVictoryInSector( sSectorX, sSectorY, sSectorZ );
 }
 
+void VRRolesUpdateComputedFact( UINT16 usFact )
+{
+	if ( usFact == VR_FACT_COCKEYE_ALIVE )
+		gubFact[ usFact ] = ( gMercProfiles[ VR_COCKEYE ].bMercStatus != MERC_IS_DEAD );
+}
+
+void VRRolesSoldierDied( const SOLDIERTYPE* pSoldier )
+{
+	if ( pSoldier->ubProfile == VR_COCKEYE )
+		CockeyeDied();
+}
+
 BOOLEAN VRRolesDoAction( ProfileID ubTargetNPC, UINT16 usActionCode )
 {
-	(void)ubTargetNPC;
-
 	switch ( usActionCode )
 	{
 		case VR_NPC_ACTION_HISTORY_TNT:
@@ -165,6 +395,32 @@ BOOLEAN VRRolesDoAction( ProfileID ubTargetNPC, UINT16 usActionCode )
 
 		case VR_NPC_ACTION_HISTORY_HANK:
 			AddHistoryToPlayersLog( VR_HISTORY_HANK, 0, GetWorldTotalMin(), gWorldSectorX, gWorldSectorY );
+			return( TRUE );
+
+		case VR_NPC_ACTION_CALU_GIVEN_MONEY_INITIALLY:
+			TriggerNPCRecord( VR_CALU, ( gMercProfiles[ VR_CALU ].iBalance >= CALU_BRIBE_AMOUNT ) ? CALU_RECORD_BRIBED : CALU_RECORD_WANTS_MORE_FIRST );
+			return( TRUE );
+
+		case VR_NPC_ACTION_CALU_GIVEN_MONEY:
+			TriggerNPCRecord( VR_CALU, ( gMercProfiles[ VR_CALU ].iBalance >= CALU_BRIBE_AMOUNT ) ? CALU_RECORD_BRIBED : CALU_RECORD_WANTS_MORE );
+			return( TRUE );
+
+		case VR_NPC_ACTION_HISTORY_CALU:
+			AddHistoryToPlayersLog( VR_HISTORY_CALU, 0, GetWorldTotalMin(), gWorldSectorX, gWorldSectorY );
+			return( TRUE );
+
+		case VR_NPC_ACTION_TRIGGER_MARRY_DICK_PROMPT:
+		{
+			// as 1.13 asks for its Daryl: "Marry <name>?"
+			CHAR16 zPrompt[ 256 ];
+			swprintf( zPrompt, 256, TacticalStr[ MARRY_DARYL_PROMPT ], gMercProfiles[ ubTargetNPC ].zNickname );
+			DeleteTalkingMenu();
+			DoMessageBox( MSG_BOX_BASIC_STYLE, zPrompt, GAME_SCREEN, (UINT8)MSG_BOX_FLAG_YESNO, MarryDickAnswered, NULL );
+			return( TRUE );
+		}
+
+		case VR_NPC_ACTION_HAVE_MARRIED_NPC_LEAVE_TEAM:
+			MarryOffTheMerc();
 			return( TRUE );
 	}
 

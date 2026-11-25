@@ -1,4 +1,5 @@
 #include "stdlib.h"
+#include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
 #include "DEBUG.H"
 #include "MemMan.h"
 #include "Overhead Types.h"
@@ -3756,7 +3757,7 @@ void HandleKilledQuote( SOLDIERTYPE *pKilledSoldier, SOLDIERTYPE *pKillerSoldier
 		}
 	}
 	// Are we killing factory mamager?
-	else if ( pKilledSoldier->ubProfile == DOREEN )
+	else if ( pKilledSoldier->ubProfile == DOREEN || VRIsSweatshopBoss( pKilledSoldier->ubProfile ) )	// VR: and V:R's own
 	{
 		// Can we see?
 		//f ( fCanWeSeeLocation )

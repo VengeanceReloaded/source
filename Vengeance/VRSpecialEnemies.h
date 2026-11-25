@@ -49,8 +49,9 @@ ProfileID VRCombatRulesProfile( ProfileID profile );
 // when he is created.
 BOOLEAN VRIsHostileFromStart( ProfileID profile );
 
-// DecideActionNamedNPC (TacticalAI/DecideAction.cpp) and the arrival at a new tile
-// (Tactical/Overhead.cpp), where 1.13 asks IsAssassin().
+// DecideActionNamedNPC (TacticalAI/DecideAction.cpp), where 1.13 asks IsAssassin().
+// (1.13 asks the same when a character arrives at a new tile, but that code is
+// switched off in favour of a script, Overhead.lua, whose block for it does not work.)
 BOOLEAN VRHuntsThePlayer( const SOLDIERTYPE* pSoldier );
 
 // DecapitateCorpse (Tactical/Rotting Corpses.cpp): the head a corpse of this character

@@ -1,4 +1,5 @@
 #include "connect.h"
+#include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
 	#include "Items.h"
 	#include "Action Items.h"
 	#include "Handle Items.h"
@@ -6679,7 +6680,7 @@ void MakeNPCGrumpyForMinorOffense( SOLDIERTYPE * pSoldier, SOLDIERTYPE *pOffendi
 	DebugAI(AI_MSG_INFO, pSoldier, String("CancelAIAction: MakeNPCGrumpyForMinorOffense"));
 	CancelAIAction( pSoldier, TRUE );
 
-	switch( pSoldier->ubProfile )
+	switch( VRGrumpyListProfile( pSoldier->ubProfile ) )	// VR: V:R's characters on this list count as one of 1.13's
 	{
 	case FREDO:
 	case FRANZ:

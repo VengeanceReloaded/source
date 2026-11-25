@@ -3172,7 +3172,7 @@ BOOLEAN HandleAtNewGridNo( SOLDIERTYPE *pSoldier, BOOLEAN *pfKeepMoving )
         }
 
     }
-    else if ( pSoldier->bTeam == CIV_TEAM && ( pSoldier->IsAssassin() || VRHuntsThePlayer( pSoldier ) ) && pSoldier->aiData.bNeutral )	// VR: some of V:R's bosses too
+    else if ( pSoldier->bTeam == CIV_TEAM && pSoldier->IsAssassin() && pSoldier->aiData.bNeutral )
     {
         INT32 sDesiredMercDist;
 

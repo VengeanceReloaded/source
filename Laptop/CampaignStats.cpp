@@ -4,6 +4,7 @@
  */
 
 #include "CampaignStats.h"
+#include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
 #include "message.h"
 #include "SaveLoadGame.h"
 #include "GameVersion.h"
@@ -212,7 +213,7 @@ Incident_Stats::AddStat( SOLDIERTYPE* pSoldier, UINT8 aType )
 			{
 				if ( pSoldier->ubProfile == KINGPIN )
 					usOneTimeEventFlags |= INCIDENT_ONETIMEEVENT_DEATH_KINGPIN;
-				else if ( pSoldier->ubProfile == DARREL )
+				else if ( pSoldier->ubProfile == DARREL || VRIsHeadOfTheFamily( pSoldier->ubProfile ) )	// VR: and V:R's own
 					usOneTimeEventFlags |= INCIDENT_ONETIMEEVENT_MASSACRE_HICKS;
 			}
 		}

@@ -35,11 +35,31 @@
 //     loyalty is low. V:R's neighbours are Babyface and Dick in F10. In the scripts:
 //     the loyalty his town gains when he hears of it.
 //
+//   Bribable door guard (Guard Calu; 1.13: Walter). Money handed to him adds up
+//     in his profile's balance; his script answers by the sum (actions 830, 831):
+//     below the bribe he wants more, at the bribe he opens the door and the history
+//     gets a line (832, line 206). Robbed, he turns grumpy instead of hostile.
+//
+//   Sweatshop boss (Cockeye; 1.13: Doreen). Quest 142, to free the children: by
+//     talking him round (fact 620, set by his script) or by killing him. His death
+//     ends the quest, frees the children if they are not free yet, and changes his
+//     town's loyalty as Doreen's does Drassen's. The children speak as freed once
+//     he is dead or has given in; the merc who kills him has a line for it. In the
+//     scripts: the loyalty for sparing him, the quest's reward points.
+//
+//   Shotgun wedding (Dick and Babyface; 1.13: Daryl and Darrel). Dick's script asks
+//     a merc to marry into the family (action 825: yes or no). After a "yes" the
+//     merc is married off (826): a history line, the team's morale, Babyface walks
+//     over to fetch the merc, who leaves the team. Dick gets the key he hands over.
+//     Killing Babyface counts as the family's massacre in the campaign's history.
+//
 // Also here, because 1.13 names them by slot in two lists: which of V:R's
 // characters are taken for civilians or soldiers by the enemy when hired, and which
 // walk out over a hated team mate. Fish, Gordon and Ilya are on those lists as well.
 
 #include "types.h"
+
+class SOLDIERTYPE;
 
 // Early every morning, before 1.13's script runs (HandleEarlyMorningEvents,
 // Strategic/Strategic Event Handler.cpp).
@@ -54,6 +74,36 @@ void VRRolesVictoryInSector( INT16 sSectorX, INT16 sSectorY, INT16 sSectorZ );
 // HandleShopKeepHasBeenShutDown (TacticalAI/NPC.cpp): the player wants to trade with
 // this character. TRUE if he has closed his shop and has said so.
 BOOLEAN VRRolesShopKeepHasBeenShutDown( ProfileID ubCharNum );
+
+// CheckFact (through VRStory.h): facts of these roles that are worked out when asked.
+void VRRolesUpdateComputedFact( UINT16 usFact );
+
+// A soldier has died (through VRStory.h).
+void VRRolesSoldierDied( const SOLDIERTYPE* pSoldier );
+
+// NPCConsiderReceivingItemFromMerc (TacticalAI/NPC.cpp): TRUE for a character of
+// V:R's whose answer to money depends on the sum, as 1.13's Walter's does.
+BOOLEAN VRRolesAnswerDependsOnSum( ProfileID ubNPC );
+// HandleNPCBeingGivenMoneyByPlayer (TacticalAI/NPC.cpp): takes the money for such a
+// character and names the record of his script that answers. FALSE for anyone else.
+BOOLEAN VRRolesGivenMoney( ProfileID ubNPC, UINT32 uiMoneyAmount, UINT8* pQuoteValue );
+
+// MakeNPCGrumpyForMinorOffense (Tactical/Handle Items.cpp): 1.13 has a list of
+// characters who turn grumpy when the player steals from them, where others turn
+// hostile. A V:R character on that list counts as one of 1.13's there; any other
+// profile comes back unchanged. On it: Calu, and Natsuko (her old slot was).
+ProfileID VRGrumpyListProfile( ProfileID profile );
+
+// Tactical/Soldier Ani.cpp: the killer's line for killing the factory manager.
+BOOLEAN VRIsSweatshopBoss( ProfileID profile );
+// Tactical/Civ Quotes.cpp: what the factory children say.
+BOOLEAN VRSweatshopChildrenAreFree( void );
+// Tactical/Soldier Init List.cpp: freed children are no longer placed in the sector
+// of the sweatshop.
+BOOLEAN VRIsSweatshopSector( void );
+
+// Laptop/CampaignStats.cpp: his death is the family's massacre.
+BOOLEAN VRIsHeadOfTheFamily( ProfileID profile );
 
 // CalcValueOfItemToDealer (Tactical/Arms Dealer Init.cpp).
 // TRUE if the shop is run by one of V:R's characters; 1.13's rule for the 1.13

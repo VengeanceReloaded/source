@@ -61,7 +61,7 @@ extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that 
 #define VR_TEST_FAIL_HOLD_MS		4000	// how long the game stays open after a failed step
 #define VR_TEST_SHOT_HOLD_MS		1500	// how long a shot step waits for the outside script to take the picture
 
-enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_QUIT };
+enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_QUIT };
 enum VRTestStateKind { VRSTATE_SCREEN, VRSTATE_MSGBOX, VRSTATE_NOMSGBOX, VRSTATE_FLYING, VRSTATE_LANDED, VRSTATE_SAVEABLE, VRSTATE_COMPRESSING, VRSTATE_COMBAT, VRSTATE_OURTURN, VRSTATE_THEIRTURN, VRSTATE_NOTALK };
 enum VRTestMode { VRMODE_UNCHECKED, VRMODE_OFF, VRMODE_RUNNING, VRMODE_FAILED, VRMODE_DONE };
 
@@ -447,6 +447,16 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	{
 		pStep->kind = Same( words[0], "civlist" ) ? VRSTEP_CIVLIST : VRSTEP_MORNING;
 		return( words.size() == 1 );
+	}
+	if ( Same( words[0], "givemoney" ) || Same( words[0], "converse" ) )
+	{
+		// two numbers: the profile goes into uiMilliseconds; the sum or the approach into uiKey
+		pStep->kind = Same( words[0], "givemoney" ) ? VRSTEP_GIVEMONEY : VRSTEP_CONVERSE;
+		if ( words.size() != 3 )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		pStep->uiKey = (UINT32)atoi( words[2].c_str() );
+		return( pStep->uiMilliseconds < NUM_PROFILES );
 	}
 	if ( Same( words[0], "victory" ) || Same( words[0], "dealervalue" ) || Same( words[0], "setfact" ) )
 	{
@@ -1399,6 +1409,40 @@ void VRTestTick( void )
 			fDone = TRUE;
 			break;
 
+		case VRSTEP_GIVEMONEY:
+		{
+			// what the game works out when a merc hands this character money, and the record that answers
+			UINT8 ubRecord = 0;
+			INT32 iBefore = gMercProfiles[ step.uiMilliseconds ].iBalance;
+			HandleNPCBeingGivenMoneyByPlayer( (ProfileID)step.uiMilliseconds, step.uiKey, &ubRecord );
+			Log( "GIVEMONEY %d gets %d: balance %d -> %d, answers with record %d", (INT32)step.uiMilliseconds, (INT32)step.uiKey, iBefore,
+				(INT32)gMercProfiles[ step.uiMilliseconds ].iBalance, (INT32)ubRecord );
+			TriggerNPCRecord( (ProfileID)step.uiMilliseconds, ubRecord );
+			fDone = TRUE;
+			break;
+		}
+
+		case VRSTEP_CONVERSE:
+		{
+			// the first merc in the sector talks to the character with this approach (1 friendly, 2 direct,
+			// 3 threaten, 4 recruit), as choosing it in the talk panel does
+			SOLDIERTYPE* pNPC = FindSoldierByProfileID( (ProfileID)step.uiMilliseconds, FALSE );
+			SOLDIERTYPE* pMerc = NULL;
+			for ( SoldierID id = gTacticalStatus.Team[ OUR_TEAM ].bFirstID; id <= gTacticalStatus.Team[ OUR_TEAM ].bLastID && !pMerc; ++id )
+			{
+				SOLDIERTYPE* pCandidate = id;
+				if ( pCandidate->bActive && pCandidate->bInSector && pCandidate->stats.bLife >= OKLIFE )
+					pMerc = pCandidate;
+			}
+			if ( pNPC && pMerc )
+				Log( "  profile %d talks to %d, approach %d: %s", (INT32)pMerc->ubProfile, (INT32)step.uiMilliseconds, (INT32)step.uiKey,
+					InitiateConversation( pNPC, pMerc, (INT8)step.uiKey, 0 ) ? "started" : "refused" );
+			else
+				Log( "  profile %d or a merc to talk to him is not in the sector", (INT32)step.uiMilliseconds );
+			fDone = TRUE;
+			break;
+		}
+
 		case VRSTEP_WARP:
 			// the game clock jumps ahead and everything due in between happens (schedules, hourly and daily events)
 			WarpGameTime( step.uiMilliseconds * 60, WARPTIME_PROCESS_EVENTS_NORMALLY );
@@ -1414,10 +1458,11 @@ void VRTestTick( void )
 		case VRSTEP_WHEREIS:
 		{
 			const MERCPROFILESTRUCT& profile = gMercProfiles[ step.uiMilliseconds ];
-			Log( "WHEREIS %d \"%ls\": sector %d,%d,%d counter=%d last_spoken_to=%d life=%d status=%d town=%d hired_as_civilian=%d hired_as_soldier=%d quits_over_hate=%d",
+			Log( "WHEREIS %d \"%ls\": sector %d,%d,%d counter=%d last_spoken_to=%d life=%d status=%d town=%d balance=%d grumpy_list=%d hired_as_civilian=%d hired_as_soldier=%d quits_over_hate=%d",
 				(INT32)step.uiMilliseconds, profile.zNickname,
 				(INT32)profile.sSectorX, (INT32)profile.sSectorY, (INT32)profile.bSectorZ, (INT32)profile.bNPCData, (INT32)profile.ubLastDateSpokenTo,
-				(INT32)profile.bLife, (INT32)profile.bMercStatus, (INT32)profile.bTown,
+				(INT32)profile.bLife, (INT32)profile.bMercStatus, (INT32)profile.bTown, (INT32)profile.iBalance,
+				(INT32)( VRGrumpyListProfile( (ProfileID)step.uiMilliseconds ) != (ProfileID)step.uiMilliseconds ),
 				(INT32)VRRecruitIsCovertCivilian( (ProfileID)step.uiMilliseconds ), (INT32)VRRecruitIsCovertSoldier( (ProfileID)step.uiMilliseconds ),
 				(INT32)VRRecruitQuitsOverHate( (ProfileID)step.uiMilliseconds ) );
 			fDone = TRUE;

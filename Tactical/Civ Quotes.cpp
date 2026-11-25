@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
 #include "types.h"
 #include "Civ Quotes.h"
 #include "mousesystem.h"
@@ -724,7 +725,7 @@ UINT16 DetermineCivQuoteEntry( SOLDIERTYPE *pCiv, UINT16 *pubCivHintToUse, BOOLE
 	if ( pCiv->ubCivilianGroup == FACTORY_KIDS_GROUP )
 	{
 		// Check fact.....
-		if ( CheckFact( FACT_DOREEN_HAD_CHANGE_OF_HEART, 0 ) || !CheckFact( FACT_DOREEN_ALIVE, 0 ) )
+		if ( CheckFact( FACT_DOREEN_HAD_CHANGE_OF_HEART, 0 ) || !CheckFact( FACT_DOREEN_ALIVE, 0 ) || VRSweatshopChildrenAreFree() )	// VR: or V:R's boss is dead or has given in
 		{
 			return( CIV_QUOTE_KID_SLAVES_FREE );
 		}

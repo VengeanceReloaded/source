@@ -1237,6 +1237,12 @@ UINT8 NPCConsiderReceivingItemFromMerc( ProfileID ubNPC, ProfileID ubMerc, OBJEC
 			// Now see if everyhting else is OK
 			if ( NPCConsiderQuote( ubNPC, ubMerc, APPROACH_GIVINGITEM, ubLoop, ubTalkDesire, pNPCQuoteInfoArray ) )
 			{
+				if ( usItemToConsider == MONEY && VRRolesAnswerDependsOnSum( ubNPC ) )	// VR: as for Walter below, for V:R's characters
+				{
+					HandleNPCBeingGivenMoneyByPlayer( ubNPC, (*pObj)[0]->data.money.uiMoneyAmount, pubQuoteNum );	// VR
+					(*ppResultQuoteInfo) = &pNPCQuoteInfoArray[ *pubQuoteNum ];	// VR
+					return( (*ppResultQuoteInfo)->ubOpinionRequired );	// VR
+				}
 				switch( ubNPC )
 				{
 					case DARREN:
@@ -1531,6 +1537,7 @@ UINT8 NPCConsiderReceivingItemFromMerc( ProfileID ubNPC, ProfileID ubMerc, OBJEC
 
 BOOLEAN HandleNPCBeingGivenMoneyByPlayer( ProfileID ubNPC, UINT32 uiMoneyAmount, UINT8 *pQuoteValue )
 {
+	if ( VRRolesGivenMoney( ubNPC, uiMoneyAmount, pQuoteValue ) ) return( TRUE );	// VR: V:R's characters whose answer depends on the sum
 	switch( ubNPC )
 	{
 		// handle for STEVE and VINCE

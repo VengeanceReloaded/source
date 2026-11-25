@@ -50,6 +50,7 @@
 #include "Meanwhile.h"
 #include "Strategic AI.h"
 #include "VRCivGroups.h"	// VR: civilian group numbers of old maps
+#include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
 #endif // JA2UB
 
 
@@ -748,7 +749,7 @@ BOOLEAN AddPlacementToWorld( SOLDIERINITNODE *curr, GROUP *pGroup = NULL )
 					return( TRUE );
 				}
 			}
-			else if ( gWorldSectorX == gMercProfiles[ DOREEN ].sSectorX && gWorldSectorY == gMercProfiles[ DOREEN ].sSectorY && gbWorldSectorZ == gMercProfiles[ DOREEN ].bSectorZ )
+			else if ( ( gWorldSectorX == gMercProfiles[ DOREEN ].sSectorX && gWorldSectorY == gMercProfiles[ DOREEN ].sSectorY && gbWorldSectorZ == gMercProfiles[ DOREEN ].bSectorZ ) || VRIsSweatshopSector() )	// VR: or the sector of V:R's sweatshop
 			{
 				if ( CheckFact( FACT_KIDS_ARE_FREE, 0 ) )
 				{
