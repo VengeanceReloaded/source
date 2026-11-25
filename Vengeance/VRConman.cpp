@@ -338,6 +338,14 @@ BOOLEAN VRConmanBuyerTakesItemsWhileHostile( ProfileID ubNPC )
 	return( ubNPC == VR_STANLEY || ubNPC == VR_DRAGON );
 }
 
+void VRConmanSoldierDied( const SOLDIERTYPE* pSoldier )
+{
+	// Nobody is left to escort. The quest ends without its history line, which says that the
+	// transaction was completed.
+	if ( pSoldier->ubProfile == VR_DWIGHT && gubQuest[ VR_QUEST_ESCORT_CONMAN ] == QUESTINPROGRESS )
+		InternalEndQuest( VR_QUEST_ESCORT_CONMAN, gWorldSectorX, gWorldSectorY, FALSE );
+}
+
 // ---------------------------------------------------------------------------------------
 // the second act: the sample was a fake
 

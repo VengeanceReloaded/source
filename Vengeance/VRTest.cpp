@@ -6,6 +6,7 @@
 #include "Soldier Add.h"
 #include "VRQuests.h"
 #include "VRStory.h"
+#include "Animation Control.h"
 #include "interface Dialogue.h"
 #include "Text.h"
 #include "NPC.h"
@@ -50,7 +51,7 @@ extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that 
 #define VR_TEST_FAIL_HOLD_MS		4000	// how long the game stays open after a failed step
 #define VR_TEST_SHOT_HOLD_MS		1500	// how long a shot step waits for the outside script to take the picture
 
-enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_QUIT };
+enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_QUIT };
 enum VRTestStateKind { VRSTATE_SCREEN, VRSTATE_MSGBOX, VRSTATE_NOMSGBOX, VRSTATE_FLYING, VRSTATE_LANDED, VRSTATE_SAVEABLE, VRSTATE_COMPRESSING, VRSTATE_COMBAT, VRSTATE_OURTURN, VRSTATE_THEIRTURN, VRSTATE_NOTALK };
 enum VRTestMode { VRMODE_UNCHECKED, VRMODE_OFF, VRMODE_RUNNING, VRMODE_FAILED, VRMODE_DONE };
 
@@ -409,10 +410,10 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 		pStep->uiKey = (UINT32)atoi( words[2].c_str() );
 		return( pStep->uiMilliseconds < NUM_PROFILES );
 	}
-	if ( Same( words[0], "escort" ) || Same( words[0], "fact" ) || Same( words[0], "npcsaid" ) )
+	if ( Same( words[0], "escort" ) || Same( words[0], "fact" ) || Same( words[0], "npcsaid" ) || Same( words[0], "kill" ) )
 	{
 		// one number, in uiMilliseconds: the profile, or the fact
-		pStep->kind = Same( words[0], "escort" ) ? VRSTEP_ESCORT : ( Same( words[0], "fact" ) ? VRSTEP_FACT : VRSTEP_NPCSAID );
+		pStep->kind = Same( words[0], "escort" ) ? VRSTEP_ESCORT : ( Same( words[0], "fact" ) ? VRSTEP_FACT : ( Same( words[0], "npcsaid" ) ? VRSTEP_NPCSAID : VRSTEP_KILL ) );
 		if ( words.size() != 2 )
 			return( FALSE );
 		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
@@ -1141,6 +1142,18 @@ void VRTestTick( void )
 			WriteSaidRecords( (ProfileID)step.uiMilliseconds );
 			fDone = TRUE;
 			break;
+
+		case VRSTEP_KILL:
+		{
+			// a wound nobody inflicted, large enough to kill
+			SOLDIERTYPE* pVictim = FindSoldierByProfileID( (ProfileID)step.uiMilliseconds, FALSE );
+			if ( pVictim )
+				pVictim->SoldierTakeDamage( ANIM_STAND, 500, 0, TAKE_DAMAGE_BLOODLOSS, NOBODY, NOWHERE, 0, TRUE );
+			else
+				Log( "  profile %d is not in the sector", (INT32)step.uiMilliseconds );
+			fDone = TRUE;
+			break;
+		}
 
 		case VRSTEP_QUIT:
 			Finish( TRUE );

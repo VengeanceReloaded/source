@@ -45,6 +45,11 @@ BOOLEAN VRTakesItemsWhileHostile( ProfileID ubNPC )
 	return( VRConmanBuyerTakesItemsWhileHostile( ubNPC ) );
 }
 
+void VRSoldierDied( const SOLDIERTYPE* pSoldier )
+{
+	VRConmanSoldierDied( pSoldier );
+}
+
 void VRHourlyUpdate( void )
 {
 	VRConmanHourlyUpdate();

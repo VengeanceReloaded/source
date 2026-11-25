@@ -35,6 +35,7 @@
 //   questtext <number>                           write a quest's name, state and its two texts to the log
 //   dealers                                      write the shopkeeper profile of every arms dealer to the log
 //   escort <profile>                             take a character along as an escort, as answering "yes" does
+//   kill <profile>                               deal a character a deadly wound
 //   move <profile> <tile>                        put a character on a free tile near a tile
 //   npcrecord <profile> <record>                 trigger a record of a character's NPC script
 //   npcaction <profile> <action>                 carry out an NPC action code for a character

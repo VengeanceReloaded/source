@@ -47,6 +47,10 @@ BOOLEAN VRCannotMoveStrategically( const SOLDIERTYPE* pSoldier );
 // the sector is not safe (TacticalAI/NPC.cpp). 1.13 allows that for Joe only.
 BOOLEAN VRTakesItemsWhileHostile( ProfileID ubNPC );
 
+// A soldier has died: a member of the player's team (HandlePlayerTeamMemberDeath) or anyone else
+// (HandleNPCTeamMemberDeath), both in Tactical/Overhead.cpp.
+void VRSoldierDied( const SOLDIERTYPE* pSoldier );
+
 // Once an hour of game time (HandleHourlyUpdate, Strategic/Hourly Update.cpp).
 void VRHourlyUpdate( void );
 

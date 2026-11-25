@@ -1,4 +1,5 @@
 #include <cstdio>
+#include "VRStory.h"	// VR: V:R's quests
 #include "VRCivSides.h"	// VR: rival civilian groups on one team
 #include <string.h>
 #include <random>
@@ -3578,6 +3579,8 @@ void HandlePlayerTeamMemberDeath( SOLDIERTYPE *pSoldier )
 
     VerifyPublicOpplistDueToDeath( pSoldier );
 
+    VRSoldierDied( pSoldier );	// VR: deaths that V:R's quests react to (an escorted character is on the player's team)
+
     pSoldier->ReceivingSoldierCancelServices( );
 
 
@@ -3724,6 +3727,8 @@ void HandleNPCTeamMemberDeath( SOLDIERTYPE *pSoldierOld )
     bVisible = pSoldierOld->bVisible;
 
     VerifyPublicOpplistDueToDeath( pSoldierOld );
+
+    VRSoldierDied( pSoldierOld );	// VR: deaths that V:R's quests react to
 
     if ( pSoldierOld->ubProfile != NO_PROFILE )
     {
