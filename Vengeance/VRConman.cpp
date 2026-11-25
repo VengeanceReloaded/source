@@ -319,8 +319,10 @@ void VRConmanSeenBy( SOLDIERTYPE* pViewer, SOLDIERTYPE* pSeen )
 
 void VRConmanTeamTurnBegins( UINT8 ubTeam )
 {
-	// while the fight over Dwight lasts, Stanley calls out through his loudhailer once a round
-	if ( ubTeam != ENEMY_TEAM || gubQuest[ VR_QUEST_ESCORT_CONMAN ] != QUESTINPROGRESS )
+	// While the fight over Dwight lasts, Stanley calls out through his loudhailer once a round: at the
+	// start of the civilians' turn, which is his own. The old executable used the army's turn, so he
+	// was silent wherever the army had no soldier in the sector.
+	if ( ubTeam != CIV_TEAM || gubQuest[ VR_QUEST_ESCORT_CONMAN ] != QUESTINPROGRESS )
 		return;
 
 	if ( !CheckFact( VR_FACT_CONMAN_NOTICED, VR_DWIGHT ) || CheckFact( VR_FACT_CONMAN_DEAD, VR_DWIGHT ) )
@@ -366,8 +368,12 @@ void VRConmanHourlyUpdate( void )
 		AddEmail( VR_EMAIL_FARMER_CHEATED, VR_EMAIL_FARMER_CHEATED_LENGTH, VR_SENDER_FARMER_BUYER, GetWorldTotalMin(), -1, -1, TYPE_EMAIL_EMAIL_EDT );
 		SetFactTrue( VR_FACT_BUYER_WANTS_MONEY_BACK );
 
-		const DwightHideout& hideout = gHideouts[ Random( NUM_HIDEOUTS ) ];
-		DwightLeavesFor( hideout.sSectorX, hideout.sSectorY );
+		// by now Dwight has left to celebrate, if he lived
+		if ( gMercProfiles[ VR_DWIGHT ].bMercStatus != MERC_IS_DEAD )
+		{
+			const DwightHideout& hideout = gHideouts[ Random( NUM_HIDEOUTS ) ];
+			DwightLeavesFor( hideout.sSectorX, hideout.sSectorY );
+		}
 		return;
 	}
 

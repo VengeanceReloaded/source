@@ -40,7 +40,8 @@
 //
 // Still missing, because the old executable has no script records for it: what
 // Stanley does after his email (his lines exist), and anything Tracona does after
-// buying a fake.
+// buying a fake. Nor does anything end the escort quest if Dwight dies on the way:
+// it stays open in the quest log, as it did in the old executable.
 //
 // The functions below are called from VRStory.cpp; see VRStory.h for where each hook
 // sits in 1.13's code.

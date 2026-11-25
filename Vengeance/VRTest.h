@@ -39,6 +39,7 @@
 //   npcrecord <profile> <record>                 trigger a record of a character's NPC script
 //   npcaction <profile> <action>                 carry out an NPC action code for a character
 //   fact <number>                                write a fact's value to the log
+//   npcsaid <profile>                            write which records of a character's NPC script have been played
 //   checkhour                                    make the current hour the one at which V:R's daily checks run
 //   hourly                                       run V:R's hourly update once
 //   emails                                       write the inbox to the log
@@ -55,6 +56,8 @@
 //   compressing                 the player has time compression switched on
 //   combat                      turn-based combat is on
 //   ourturn                     turn-based combat is on and it is the player's turn (key d ends it)
+//   theirturn                   turn-based combat is on and it is another team's turn
+//   notalk                      no talk panel and no message box is open (key ESC closes a talk panel)
 //
 // <key> is a letter, a digit, or ENTER ESC SPACE TAB UP DOWN LEFT RIGHT PLUS MINUS F1..F12,
 // optionally with alt+ ctrl+ or shift+ in front (alt+s).

@@ -50,8 +50,8 @@ extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that 
 #define VR_TEST_FAIL_HOLD_MS		4000	// how long the game stays open after a failed step
 #define VR_TEST_SHOT_HOLD_MS		1500	// how long a shot step waits for the outside script to take the picture
 
-enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_QUIT };
-enum VRTestStateKind { VRSTATE_SCREEN, VRSTATE_MSGBOX, VRSTATE_NOMSGBOX, VRSTATE_FLYING, VRSTATE_LANDED, VRSTATE_SAVEABLE, VRSTATE_COMPRESSING, VRSTATE_COMBAT, VRSTATE_OURTURN };
+enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_QUIT };
+enum VRTestStateKind { VRSTATE_SCREEN, VRSTATE_MSGBOX, VRSTATE_NOMSGBOX, VRSTATE_FLYING, VRSTATE_LANDED, VRSTATE_SAVEABLE, VRSTATE_COMPRESSING, VRSTATE_COMBAT, VRSTATE_OURTURN, VRSTATE_THEIRTURN, VRSTATE_NOTALK };
 enum VRTestMode { VRMODE_UNCHECKED, VRMODE_OFF, VRMODE_RUNNING, VRMODE_FAILED, VRMODE_DONE };
 
 struct VRTestStep
@@ -244,6 +244,8 @@ static BOOLEAN ParseState( const std::vector<std::string>& words, size_t* pIndex
 	if ( Same( word, "compressing" ) )	{ pStep->state = VRSTATE_COMPRESSING;	return( TRUE ); }
 	if ( Same( word, "combat" ) )		{ pStep->state = VRSTATE_COMBAT;	return( TRUE ); }
 	if ( Same( word, "ourturn" ) )		{ pStep->state = VRSTATE_OURTURN;	return( TRUE ); }
+	if ( Same( word, "theirturn" ) )	{ pStep->state = VRSTATE_THEIRTURN;	return( TRUE ); }
+	if ( Same( word, "notalk" ) )		{ pStep->state = VRSTATE_NOTALK;	return( TRUE ); }
 
 	if ( Same( word, "screen" ) && *pIndex < words.size() )
 	{
@@ -407,14 +409,14 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 		pStep->uiKey = (UINT32)atoi( words[2].c_str() );
 		return( pStep->uiMilliseconds < NUM_PROFILES );
 	}
-	if ( Same( words[0], "escort" ) || Same( words[0], "fact" ) )
+	if ( Same( words[0], "escort" ) || Same( words[0], "fact" ) || Same( words[0], "npcsaid" ) )
 	{
 		// one number, in uiMilliseconds: the profile, or the fact
-		pStep->kind = Same( words[0], "escort" ) ? VRSTEP_ESCORT : VRSTEP_FACT;
+		pStep->kind = Same( words[0], "escort" ) ? VRSTEP_ESCORT : ( Same( words[0], "fact" ) ? VRSTEP_FACT : VRSTEP_NPCSAID );
 		if ( words.size() != 2 )
 			return( FALSE );
 		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
-		return( pStep->uiMilliseconds < ( pStep->kind == VRSTEP_ESCORT ? (UINT32)NUM_PROFILES : (UINT32)NUM_FACTS ) );
+		return( pStep->uiMilliseconds < ( pStep->kind == VRSTEP_FACT ? (UINT32)NUM_FACTS : (UINT32)NUM_PROFILES ) );
 	}
 	if ( Same( words[0], "checkhour" ) || Same( words[0], "hourly" ) || Same( words[0], "emails" ) )
 	{
@@ -514,6 +516,13 @@ static BOOLEAN StateHolds( const VRTestStep& step )
 		case VRSTATE_OURTURN:
 			return( guiCurrentScreen == GAME_SCREEN && ( gTacticalStatus.uiFlags & INCOMBAT ) != 0 &&
 					( gTacticalStatus.uiFlags & TURNBASED ) != 0 && gTacticalStatus.ubCurrentTeam == gbPlayerNum );
+
+		case VRSTATE_THEIRTURN:
+			return( guiCurrentScreen == GAME_SCREEN && ( gTacticalStatus.uiFlags & INCOMBAT ) != 0 &&
+					( gTacticalStatus.uiFlags & TURNBASED ) != 0 && gTacticalStatus.ubCurrentTeam != gbPlayerNum );
+
+		case VRSTATE_NOTALK:
+			return( !gfInTalkPanel && !gfInMsgBox );
 	}
 	return( FALSE );
 }
@@ -623,6 +632,28 @@ static void WriteQuestText( UINT8 ubQuest )
 	Log( "QUESTTEXT %d \"%ls\" state=%d", (INT32)ubQuest, VRQuestName( ubQuest ), (INT32)gubQuest[ ubQuest ] );
 	Log( "  started: %ls", zStarted );
 	Log( "  ended:   %ls", zEnded );
+}
+
+// Which records of a character's NPC script have been played so far.
+static void WriteSaidRecords( ProfileID profile )
+{
+	std::string line;
+	char part[16];
+
+	if ( !EnsureQuoteFileLoaded( profile ) || gpNPCQuoteInfoArray[ profile ] == NULL )
+	{
+		Log( "NPCSAID %d: no script", (INT32)profile );
+		return;
+	}
+	for ( INT32 i = 0; i < NUM_NPC_QUOTE_RECORDS; ++i )
+	{
+		if ( gpNPCQuoteInfoArray[ profile ][ i ].fFlags & QUOTE_FLAG_SAID )
+		{
+			sprintf( part, " %d", i );
+			line += part;
+		}
+	}
+	Log( "NPCSAID %d \"%ls\": records played:%s", (INT32)profile, gMercProfiles[ profile ].zNickname, line.empty() ? " none" : line.c_str() );
 }
 
 // Every email in the inbox: where its text is, who it is from, its subject.
@@ -775,8 +806,9 @@ static void WriteProfileReport( const char* pLabel )
 			continue;
 
 		const MERCPROFILESTRUCT& profile = gMercProfiles[ pSoldier->ubProfile ];
-		Log( "  PROFILE %d \"%ls\" %s neutral=%d life=%d face=%d tile=%d", (INT32)pSoldier->ubProfile, profile.zNickname,
-			Describe( pSoldier ).c_str(), (INT32)pSoldier->aiData.bNeutral, (INT32)pSoldier->stats.bLife, (INT32)profile.ubFaceIndex, (INT32)pSoldier->sGridNo );
+		Log( "  PROFILE %d \"%ls\" %s neutral=%d life=%d face=%d tile=%d home=%c%d", (INT32)pSoldier->ubProfile, profile.zNickname,
+			Describe( pSoldier ).c_str(), (INT32)pSoldier->aiData.bNeutral, (INT32)pSoldier->stats.bLife, (INT32)profile.ubFaceIndex, (INT32)pSoldier->sGridNo,
+			( profile.sSectorY > 0 ) ? (char)( 'A' + profile.sSectorY - 1 ) : '-', (INT32)profile.sSectorX );
 		++iCount;
 	}
 	Log( "PROFILES %s: %d with a profile", pLabel, iCount );
@@ -960,7 +992,7 @@ void VRTestTick( void )
 		gVRTest.uiLastKeyPress = 0;
 		if ( step.kind == VRSTEP_SHOT )
 			Log( "SHOT %s", step.text.c_str() );
-		else if ( step.kind != VRSTEP_REPORT && step.kind != VRSTEP_CIVS && step.kind != VRSTEP_PROFILES && step.kind != VRSTEP_NPCQUESTS && step.kind != VRSTEP_QUESTTEXT && step.kind != VRSTEP_DEALERS && step.kind != VRSTEP_FACT && step.kind != VRSTEP_EMAILS )
+		else if ( step.kind != VRSTEP_REPORT && step.kind != VRSTEP_CIVS && step.kind != VRSTEP_PROFILES && step.kind != VRSTEP_NPCQUESTS && step.kind != VRSTEP_QUESTTEXT && step.kind != VRSTEP_DEALERS && step.kind != VRSTEP_FACT && step.kind != VRSTEP_EMAILS && step.kind != VRSTEP_NPCSAID )
 			Log( "%s", step.text.c_str() );
 	}
 
@@ -1102,6 +1134,11 @@ void VRTestTick( void )
 
 		case VRSTEP_EMAILS:
 			WriteEmails();
+			fDone = TRUE;
+			break;
+
+		case VRSTEP_NPCSAID:
+			WriteSaidRecords( (ProfileID)step.uiMilliseconds );
 			fDone = TRUE;
 			break;
 
