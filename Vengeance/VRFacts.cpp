@@ -6,6 +6,8 @@
 #include "Overhead.h"
 #include "Quests.h"
 #include "Isometric Utils.h"
+#include "LOS.h"
+#include "opplist.h"
 
 // Tactical/Interface Dialogue.cpp: who is talking to whom
 extern SOLDIERTYPE* gpSrcSoldier;
@@ -15,15 +17,27 @@ extern SOLDIERTYPE* gpDestSoldier;
 #define VR_IVAN			7	// 1.13's A.I.M. merc Ivan Dolvich; 1.13 has no name for his number
 #define VR_ANY_BUDDY	(-1)
 
-// The one who started the conversation is this character, or has him near and in sight.
-static BOOLEAN TalkerIsOrHasNear( ProfileID profile )
+// The one who started the conversation is this character, or has him within ten
+// tiles, on his feet and in sight. In sight: on the talker's list of sighted
+// opponents if the two are on different teams, as in the old executable; a clear
+// line of sight if they are on the same team, whose members are never on that list.
+BOOLEAN VRTalkerIsOrHasNear( ProfileID profile )
 {
 	if ( !gpSrcSoldier )
 		return( FALSE );
 	if ( gpSrcSoldier->ubProfile == profile )
 		return( TRUE );
 
-	return( CheckNPCWithin( gpSrcSoldier->ubProfile, profile, VR_NEAR_TILES ) && CheckGuyVisible( gpSrcSoldier->ubProfile, profile ) );
+	SOLDIERTYPE* pOther = FindSoldierByProfileID( profile, FALSE );
+	if ( !pOther || pOther == gpSrcSoldier || pOther->stats.bLife < OKLIFE )
+		return( FALSE );
+	if ( PythSpacesAway( gpSrcSoldier->sGridNo, pOther->sGridNo ) > VR_NEAR_TILES )
+		return( FALSE );
+
+	if ( pOther->bTeam == gpSrcSoldier->bTeam )
+		return( SoldierToSoldierLineOfSightTest( gpSrcSoldier, pOther, TRUE ) != 0 );
+
+	return( gpSrcSoldier->aiData.bOppList[ pOther->ubID ] == SEEN_CURRENTLY );
 }
 
 // Of the two in the conversation, the player's one is on the other's list of buddies.
@@ -72,11 +86,11 @@ void VRFactsUpdateComputedFact( UINT16 usFact, ProfileID ubProfileID )
 	switch ( usFact )
 	{
 		case VR_FACT_IVAN_SPEAKING_OR_NEARBY:
-			gubFact[ usFact ] = TalkerIsOrHasNear( VR_IVAN );
+			gubFact[ usFact ] = VRTalkerIsOrHasNear( VR_IVAN );
 			break;
 
 		case VR_FACT_IGGY_SPEAKING_OR_NEARBY:
-			gubFact[ usFact ] = TalkerIsOrHasNear( VR_IGGY );
+			gubFact[ usFact ] = VRTalkerIsOrHasNear( VR_IGGY );
 			break;
 
 		case VR_FACT_BUDDY_SPEAKING:

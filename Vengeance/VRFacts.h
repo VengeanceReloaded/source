@@ -17,14 +17,20 @@
 // hired, without Ivan he turns on the squad. Larissa's script uses 517. No script
 // of V:R's uses the others today.
 //
-// Copied from the old executable as they were. One thing in it looks unintended:
-// "near" in 510 and 515 asks for Ivan (or Iggy) within ten tiles of the one talking
-// and on his list of sighted opponents. That list never holds a member of one's
-// own team, so for a hired Ivan "near" does not count: he has to do the talking.
+// Copied from the old executable, with one correction. "Near" in 510 and 515 asks
+// for Ivan (or Iggy) within ten tiles of the one talking and in his sight. The old
+// executable took "in his sight" from the list of sighted opponents, which never
+// holds a member of one's own team, so a hired Ivan standing next to the merc who
+// did the talking did not count. Within one team it is now a clear line of sight.
 
 #include "types.h"
 
 // CheckFact (through VRStory.h); ubProfileID is the character the fact is asked for.
 void VRFactsUpdateComputedFact( UINT16 usFact, ProfileID ubProfileID );
+
+// The rule behind 510 and 515: the one who started the conversation is this
+// character, or has him near and in sight. Here for the test driver, which asks it
+// of other characters than Ivan and Iggy.
+BOOLEAN VRTalkerIsOrHasNear( ProfileID profile );
 
 #endif

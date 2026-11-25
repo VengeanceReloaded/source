@@ -6,6 +6,7 @@
 #include "Campaign.h"
 #include "Strategic Event Handler.h"
 #include "VRRoles.h"
+#include "VRFacts.h"
 #include "Vehicles.h"
 #include "opplist.h"
 #include "Button System.h"
@@ -72,7 +73,7 @@ extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that 
 #define VR_TEST_NO_VALUE			0xFFFF	// a step's optional number was left out
 #define VR_TEST_NO_RECORD			255		// givemoney: the game named no record
 
-enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_PROGRESS, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_QUIT };
+enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_PROGRESS, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_TALKNEAR, VRSTEP_QUIT };
 enum VRTestStateKind { VRSTATE_SCREEN, VRSTATE_MSGBOX, VRSTATE_NOMSGBOX, VRSTATE_FLYING, VRSTATE_LANDED, VRSTATE_SAVEABLE, VRSTATE_COMPRESSING, VRSTATE_COMBAT, VRSTATE_OURTURN, VRSTATE_THEIRTURN, VRSTATE_NOTALK };
 enum VRTestMode { VRMODE_UNCHECKED, VRMODE_OFF, VRMODE_RUNNING, VRMODE_FAILED, VRMODE_DONE };
 
@@ -575,10 +576,10 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 		pStep->kind = Same( words[0], "owners" ) ? VRSTEP_OWNERS : VRSTEP_ARMYELITE;
 		return( words.size() == 1 );
 	}
-	if ( Same( words[0], "talkfacts" ) )
+	if ( Same( words[0], "talkfacts" ) || Same( words[0], "talknear" ) )
 	{
-		// talkfacts <character> <talker>: the character goes into uiMilliseconds, the one talking to him into uiKey
-		pStep->kind = VRSTEP_TALKFACTS;
+		// talkfacts <character> <talker> / talknear <who> <talker>: the first goes into uiMilliseconds, the one talking into uiKey
+		pStep->kind = Same( words[0], "talkfacts" ) ? VRSTEP_TALKFACTS : VRSTEP_TALKNEAR;
 		if ( words.size() != 3 )
 			return( FALSE );
 		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
@@ -1731,6 +1732,26 @@ void VRTestTick( void )
 					(INT32)CheckFact( 514, (ProfileID)step.uiMilliseconds ), (INT32)CheckFact( 515, (ProfileID)step.uiMilliseconds ) );
 				gpSrcSoldier = pOldSrc;
 				gpDestSoldier = pOldDest;
+			}
+			else
+				Log( "  profile %d or %d is not in the sector", (INT32)step.uiMilliseconds, (INT32)step.uiKey );
+			fDone = TRUE;
+			break;
+		}
+
+		case VRSTEP_TALKNEAR:
+		{
+			// the rule behind facts 510 and 515, asked of any character: is he the one talking, or near him and in sight?
+			SOLDIERTYPE* pWho = FindSoldierByProfileID( (ProfileID)step.uiMilliseconds, FALSE );
+			SOLDIERTYPE* pTalker = FindSoldierByProfileID( (ProfileID)step.uiKey, FALSE );
+			if ( pWho && pTalker )
+			{
+				SOLDIERTYPE* pOldSrc = gpSrcSoldier;
+				gpSrcSoldier = pTalker;
+				Log( "TALKNEAR %d talks; %d is %d tiles away, same team %d: counts as talking or near = %d", (INT32)step.uiKey, (INT32)step.uiMilliseconds,
+					(INT32)PythSpacesAway( pWho->sGridNo, pTalker->sGridNo ), (INT32)( pWho->bTeam == pTalker->bTeam ),
+					(INT32)VRTalkerIsOrHasNear( (ProfileID)step.uiMilliseconds ) );
+				gpSrcSoldier = pOldSrc;
 			}
 			else
 				Log( "  profile %d or %d is not in the sector", (INT32)step.uiMilliseconds, (INT32)step.uiKey );
