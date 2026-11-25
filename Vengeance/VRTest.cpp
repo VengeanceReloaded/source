@@ -4,6 +4,8 @@
 #include "VRSightingLists.h"
 #include "opplist.h"
 #include "Button System.h"
+#include "SaveLoadScreen.h"
+#include "Options Screen.h"
 #include "strategicmap.h"
 #include "Soldier Profile.h"
 #include "Soldier Add.h"
@@ -54,7 +56,7 @@ extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that 
 #define VR_TEST_FAIL_HOLD_MS		4000	// how long the game stays open after a failed step
 #define VR_TEST_SHOT_HOLD_MS		1500	// how long a shot step waits for the outside script to take the picture
 
-enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUIT };
+enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_QUIT };
 enum VRTestStateKind { VRSTATE_SCREEN, VRSTATE_MSGBOX, VRSTATE_NOMSGBOX, VRSTATE_FLYING, VRSTATE_LANDED, VRSTATE_SAVEABLE, VRSTATE_COMPRESSING, VRSTATE_COMBAT, VRSTATE_OURTURN, VRSTATE_THEIRTURN, VRSTATE_NOTALK };
 enum VRTestMode { VRMODE_UNCHECKED, VRMODE_OFF, VRMODE_RUNNING, VRMODE_FAILED, VRMODE_DONE };
 
@@ -425,6 +427,11 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	if ( Same( words[0], "checkhour" ) || Same( words[0], "hourly" ) || Same( words[0], "emails" ) )
 	{
 		pStep->kind = Same( words[0], "checkhour" ) ? VRSTEP_CHECKHOUR : ( Same( words[0], "hourly" ) ? VRSTEP_HOURLY : VRSTEP_EMAILS );
+		return( words.size() == 1 );
+	}
+	if ( Same( words[0], "quicksave" ) )
+	{
+		pStep->kind = VRSTEP_QUICKSAVE;
 		return( words.size() == 1 );
 	}
 	if ( Same( words[0], "startbutton" ) )
@@ -1214,6 +1221,19 @@ void VRTestTick( void )
 
 		case VRSTEP_SIGHTINGS:
 			WriteSightings( step.text );
+			fDone = TRUE;
+			break;
+
+		case VRSTEP_QUICKSAVE:
+			// what alt+s does; the key itself is swallowed while a message lies over the tactical screen
+			if ( ( guiCurrentScreen == GAME_SCREEN || guiCurrentScreen == MAP_SCREEN ) && CanGameBeSaved() )
+			{
+				SetOptionsPreviousScreen( guiCurrentScreen );
+				DoQuickSave();
+				Log( "  quick save asked for (a message box now means it failed)" );
+			}
+			else
+				Log( "  the game cannot be saved now" );
 			fDone = TRUE;
 			break;
 

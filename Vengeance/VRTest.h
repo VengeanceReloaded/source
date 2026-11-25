@@ -38,6 +38,8 @@
 //   kill <profile>                               deal a character a deadly wound
 //   sightings <label>                            write the civilians' sighting lists to the log: the team's own and
 //                                                one per civilian side of its own, each with its members and whom it knows
+//   quicksave                                    quick-save, as alt+s does (the key is swallowed while a message
+//                                                lies over the tactical screen, as at the start of a turn)
 //   startbutton                                  press the start button of the "Initial Game Settings" screen as a mouse
 //                                                click does (key ENTER starts the game without the screen's questions)
 //   move <profile> <tile>                        put a character on a free tile near a tile
