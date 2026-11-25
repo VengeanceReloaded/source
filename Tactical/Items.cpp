@@ -1,4 +1,5 @@
 	#include "Items.h"
+#include "VRArtillery.h"	// VR: items whose making unlocks allied artillery
 	#include "Action Items.h"
 	#include "Weapons.h"
 	#include "Soldier Control.h"
@@ -4522,6 +4523,7 @@ BOOLEAN OBJECTTYPE::AttachObjectOAS( SOLDIERTYPE * pSoldier, OBJECTTYPE * pAttac
 					RemoveProhibitedAttachments(pSoldier, this, usResult);
 
 					this->usItem = usResult;
+					VRArtilleryItemMerged( usResult );	// VR: what making this item unlocks
 					//AutoPlaceObject( pAttachment );
 					//ADB ubWeight has been removed, see comments in OBJECTTYPE
 					//this->ubWeight = CalculateObjectWeight( this );
@@ -4775,6 +4777,7 @@ BOOLEAN OBJECTTYPE::AttachObjectOAS( SOLDIERTYPE * pSoldier, OBJECTTYPE * pAttac
 				RemoveProhibitedAttachments(pSoldier, this, usResult);
 
 				this->usItem = usResult;
+				VRArtilleryItemMerged( usResult );	// VR: what making this item unlocks
 				if ( ubType != TREAT_ARMOUR )
 				{
 					(*this)[subObject]->data.objectStatus = ((*this)[subObject]->data.objectStatus + (*pAttachment)[0]->data.objectStatus) / 2;
@@ -5337,6 +5340,7 @@ BOOLEAN OBJECTTYPE::AttachObjectNAS( SOLDIERTYPE * pSoldier, OBJECTTYPE * pAttac
 
 					UINT16 usOldItem = this->usItem;
 					this->usItem = usResult;
+					VRArtilleryItemMerged( usResult );	// VR: what making this item unlocks
 
 					//WarmSteel - Replaced this with one that also checks default attachments, otherwise you could not replace built-in bonuses with default inseperable attachments.
 					//RemoveProhibitedAttachments(pSoldier, this, usResult);
@@ -5483,6 +5487,7 @@ BOOLEAN OBJECTTYPE::AttachObjectNAS( SOLDIERTYPE * pSoldier, OBJECTTYPE * pAttac
 					
 					UINT16 usOldItem = this->usItem;
 					this->usItem = usResult;
+					VRArtilleryItemMerged( usResult );	// VR: what making this item unlocks
 
 					//WarmSteel - Replaced this with one that also checks default attachments, otherwise you could not replace built-in bonuses with default inseperable attachments.
 					//RemoveProhibitedAttachments(pSoldier, this, usResult);
@@ -5650,6 +5655,7 @@ BOOLEAN OBJECTTYPE::AttachObjectNAS( SOLDIERTYPE * pSoldier, OBJECTTYPE * pAttac
 
 				UINT16 usOldItem = this->usItem;
 				this->usItem = usResult;
+				VRArtilleryItemMerged( usResult );	// VR: what making this item unlocks
 
 				//WarmSteel - Replaced this with one that also checks default attachments, otherwise you could not replace built-in bonuses with default inseperable attachments.
 				//RemoveProhibitedAttachments(pSoldier, this, usResult);

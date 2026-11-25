@@ -1,4 +1,5 @@
 	#include "laptop.h"
+#include "VRStory.h"	// VR: V:R's quests
 	#include "history.h"
 	#include "Game Clock.h"
 	#include "Utilities.h"
@@ -1264,6 +1265,7 @@ void ProcessHistoryTransactionString(STR16 pString, HistoryUnitPtr pHistory)
 			swprintf( pString, HistoryName[ pHistory->ubCode ].sHistory, pHistory->ubSecondCode );
 			break;
 		default:
+			if ( VRHistoryText( pHistory->ubCode, pString ) ) break;	// VR: V:R's own history lines
 			swprintf( pString, L"missing text, kinda" );
 			break;
 

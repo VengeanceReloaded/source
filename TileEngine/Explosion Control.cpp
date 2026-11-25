@@ -1,4 +1,5 @@
 #include "WorldDat.h"
+#include "VRArtillery.h"	// VR: allied artillery
 #include "DEBUG.H"
 #include "Weapons.h"
 #include "worldman.h"
@@ -4222,6 +4223,7 @@ void HandleExplosionQueue( void )
 					if ( (*pObj)[0]->data.misc.ubBombOwner > 1 )
 						usOwner = (*pObj)[0]->data.misc.ubBombOwner - 2;
 
+					if ( VRAlliedArtilleryFires( pObj->usItem, usOwner != NOBODY, sGridNo ) ) cnt = 0;	// VR: allied artillery has fired on its own targets; nothing is left for the loop below
 					INT32 sTargetGridNo = NOWHERE;
 					if ( GetRandomSignalSmokeGridNo( &sTargetGridNo ) || GetRadioOperatorSignal( usOwner, &sTargetGridNo ) || (sTargetGridNo = RandomGridNo( )) )
 					{

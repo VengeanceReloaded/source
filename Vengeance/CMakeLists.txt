@@ -1,5 +1,6 @@
 # Vengeance: Reloaded code that sits on top of 1.13. See README.md in this folder.
 set(VengeanceSrc
+"${CMAKE_CURRENT_SOURCE_DIR}/VRArtillery.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRCivGroups.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRCivSides.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRConman.cpp"

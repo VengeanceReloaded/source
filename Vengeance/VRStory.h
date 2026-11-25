@@ -80,6 +80,11 @@ void VREarlyMorning( void );
 // The player has won a fight in this sector (HandleVictoryInNPCSector, TacticalAI/NPC.cpp).
 void VRVictoryInSector( INT16 sSectorX, INT16 sSectorY, INT16 sSectorZ );
 
+// The laptop's history page has a line whose code 1.13 has no case for
+// (ProcessHistoryTransactionString, Laptop/history.cpp). TRUE if it is one of V:R's;
+// pString is then its text from History.xml. V:R's lines take no name or number.
+BOOLEAN VRHistoryText( UINT8 ubCode, STR16 pString );
+
 // Once an hour of game time (HandleHourlyUpdate, Strategic/Hourly Update.cpp).
 void VRHourlyUpdate( void );
 

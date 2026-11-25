@@ -168,7 +168,10 @@ enum VRHistory
 	VR_HISTORY_TNT						= 203,	// copy of 1.13's "met the explosives dealer"
 	VR_HISTORY_HANK						= 204,	// copy of 1.13's "met the general store's owner"
 	VR_HISTORY_HANK_OUT_OF_BUSINESS		= 205,	// copy of 1.13's "he is out of business"
-	VR_HISTORY_CALU						= 206	// copy of 1.13's line for the guard who took a bribe
+	VR_HISTORY_CALU						= 206,	// copy of 1.13's line for the guard who took a bribe
+
+	VR_HISTORY_FIRST = VR_HISTORY_ENRICO,
+	VR_HISTORY_LAST = VR_HISTORY_CALU
 };
 
 // Emails. An email is a run of records in BINARYDATA\Email.edt: the subject, then the
@@ -209,7 +212,9 @@ enum VRQuestItem
 {
 	VR_ITEM_MORRIS_HEAD						= 3012,	// what a corpse of Morris gives
 	VR_ITEM_SAMPLE							= 3028,	// what Dwight sells
-	VR_ITEM_MENDAX_HEAD						= 3029	// what a corpse of Mendax gives
+	VR_ITEM_MENDAX_HEAD						= 3029,	// what a corpse of Mendax gives
+	VR_ITEM_MLRS_AUTHORISATION				= 3038,	// what Tyra hands over (her script, with action 801)
+	VR_ITEM_SCUD_AUTHORISATION				= 3039	// what merging items 3037 and 3041 gives
 };
 
 // 1.13 growing into V:R's numbers stops the build here instead of mixing two meanings.

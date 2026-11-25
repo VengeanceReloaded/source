@@ -7,6 +7,8 @@
 #include "Strategic Event Handler.h"
 #include "VRRoles.h"
 #include "VRFacts.h"
+#include "VRArtillery.h"
+#include "history.h"
 #include "Vehicles.h"
 #include "opplist.h"
 #include "Button System.h"
@@ -62,6 +64,7 @@ void HandleStuffForNPCEscorted( ProfileID ubNPC );					// Tactical/Interface Dia
 void GetQuestStartedString( ProfileID ubQuestValue, STR16 sQuestString );	// Laptop/history.cpp
 void GetQuestEndedString( ProfileID ubQuestValue, STR16 sQuestString );
 extern BOOLEAN gfInMsgBox;	// Ja2/MessageBoxScreen.cpp
+void ProcessHistoryTransactionString( STR16 pString, HistoryUnitPtr pHistory );	// Laptop/history.cpp
 extern SOLDIERTYPE* gpSrcSoldier;	// Tactical/Interface Dialogue.cpp: who is talking to whom
 extern SOLDIERTYPE* gpDestSoldier;
 extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that brings the squad is on screen
@@ -75,7 +78,7 @@ extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that 
 #define VR_TEST_NO_VALUE			0xFFFF	// a step's optional number was left out
 #define VR_TEST_NO_RECORD			255		// givemoney: the game named no record
 
-enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_PROGRESS, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_TALKNEAR, VRSTEP_PLACEMENTS, VRSTEP_QUIT };
+enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_PROGRESS, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_TALKNEAR, VRSTEP_PLACEMENTS, VRSTEP_HISTORYTEXT, VRSTEP_MERGE, VRSTEP_TEAMTURN, VRSTEP_QUIT };
 enum VRTestStateKind { VRSTATE_SCREEN, VRSTATE_MSGBOX, VRSTATE_NOMSGBOX, VRSTATE_FLYING, VRSTATE_LANDED, VRSTATE_SAVEABLE, VRSTATE_COMPRESSING, VRSTATE_COMBAT, VRSTATE_OURTURN, VRSTATE_THEIRTURN, VRSTATE_NOTALK };
 enum VRTestMode { VRMODE_UNCHECKED, VRMODE_OFF, VRMODE_RUNNING, VRMODE_FAILED, VRMODE_DONE };
 
@@ -604,6 +607,25 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 		pStep->uiKey = (UINT32)atoi( words[3].c_str() );
 		return( pStep->uiMilliseconds < NUM_PROFILES && pStep->uiModifier < 5 && pStep->uiKey < NUM_PROFILES );
 	}
+	if ( Same( words[0], "historytext" ) || Same( words[0], "teamturn" ) )
+	{
+		// one number, in uiMilliseconds: the history code, or the team
+		pStep->kind = Same( words[0], "historytext" ) ? VRSTEP_HISTORYTEXT : VRSTEP_TEAMTURN;
+		if ( words.size() != 2 )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		return( pStep->uiMilliseconds <= 255 );
+	}
+	if ( Same( words[0], "merge" ) )
+	{
+		// two numbers: the first item goes into uiMilliseconds, the second into uiKey
+		pStep->kind = VRSTEP_MERGE;
+		if ( words.size() != 3 )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		pStep->uiKey = (UINT32)atoi( words[2].c_str() );
+		return( pStep->uiMilliseconds > 0 && pStep->uiMilliseconds < MAXITEMS && pStep->uiKey > 0 && pStep->uiKey < MAXITEMS );
+	}
 	if ( Same( words[0], "progress" ) )
 	{
 		// one number, in uiMilliseconds: the percentage
@@ -758,6 +780,11 @@ static void WriteReport( const char* pLabel )
 		LaptopSaveInfo.iCurrentBalance, (UINT32)NumberOfMercsOnPlayerTeam(), (INT32)gVRGameOptions.fDieHardMode,
 		(INT32)fAimBookmark, (INT32)fMercIntro, iEmails, (INT32)CanGameBeSaved(), giTimeCompressMode, (INT32)gfInMsgBox,
 		(INT32)gfPlayerTeamSawJoey, giHospitalTempBalance, giHospitalRefund );
+
+	UINT32 uiStrikes = 0, uiShells = 0;
+	VRArtilleryCounts( &uiStrikes, &uiShells );
+	Log( "  allied artillery: %u strikes ordered, %u shells fired; combat=%d turn_based=%d team_on_turn=%d", uiStrikes, uiShells,
+		(INT32)( ( gTacticalStatus.uiFlags & INCOMBAT ) != 0 ), (INT32)( ( gTacticalStatus.uiFlags & TURNBASED ) != 0 ), (INT32)gTacticalStatus.ubCurrentTeam );
 }
 
 static std::string Describe( const SOLDIERTYPE* pSoldier );
@@ -1806,6 +1833,44 @@ void VRTestTick( void )
 			// for this run only: put someone on a character's list of buddies
 			gMercProfiles[ step.uiMilliseconds ].bBuddy[ step.uiModifier ] = (ProfileID)step.uiKey;
 			Log( "  profile %d now has %d at place %d of his buddies", (INT32)step.uiMilliseconds, (INT32)step.uiKey, (INT32)step.uiModifier );
+			fDone = TRUE;
+			break;
+
+		case VRSTEP_HISTORYTEXT:
+		{
+			// what the laptop's history page shows for a line with this code
+			HistoryUnit line;
+			CHAR16 zText[ 512 ];
+			memset( &line, 0, sizeof( line ) );
+			line.ubCode = (UINT8)step.uiMilliseconds;
+			zText[0] = 0;
+			ProcessHistoryTransactionString( zText, &line );
+			Log( "HISTORYTEXT %d: %ls", (INT32)step.uiMilliseconds, zText );
+			fDone = TRUE;
+			break;
+		}
+
+		case VRSTEP_MERGE:
+		{
+			// the first merc merges two items, as dropping the second on the first in his inventory does
+			SOLDIERTYPE* pMerc = FirstMerc();
+			OBJECTTYPE first, second;
+			if ( pMerc && CreateItem( (UINT16)step.uiMilliseconds, 100, &first ) && CreateItem( (UINT16)step.uiKey, 100, &second ) )
+			{
+				BOOLEAN fDone2 = first.AttachObject( pMerc, &second, FALSE );
+				Log( "MERGE item %d with item %d by profile %d: %s; the first item is now %d", (INT32)step.uiMilliseconds, (INT32)step.uiKey,
+					(INT32)pMerc->ubProfile, fDone2 ? "done" : "refused", (INT32)first.usItem );
+			}
+			else
+				Log( "  no merc in the sector, or an item could not be made" );
+			fDone = TRUE;
+			break;
+		}
+
+		case VRSTEP_TEAMTURN:
+			// V:R's part of the beginning of a team's turn (1.13's own part is not run)
+			VRTeamTurnBegins( (UINT8)step.uiMilliseconds );
+			Log( "  V:R's rules for the beginning of team %d's turn have run", (INT32)step.uiMilliseconds );
 			fDone = TRUE;
 			break;
 

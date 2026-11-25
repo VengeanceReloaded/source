@@ -1,9 +1,13 @@
 #include "VRStory.h"
+#include "VRArtillery.h"
 #include "VRConman.h"
 #include "VRFacts.h"
 #include "VRMendax.h"
 #include "VRRoles.h"
 #include "VRSpecialEnemies.h"
+#include "VRStoryNumbers.h"
+#include "history.h"
+#include <wchar.h>
 
 void VRUpdateComputedFact( UINT16 usFact, ProfileID ubProfileID )
 {
@@ -17,7 +21,7 @@ BOOLEAN VRHandleNPCDoAction( ProfileID ubTargetNPC, UINT16 usActionCode, UINT8 u
 	(void)ubQuoteNum;
 
 	return( VRConmanDoAction( ubTargetNPC, usActionCode ) || VRMendaxDoAction( ubTargetNPC, usActionCode ) ||
-			VRRolesDoAction( ubTargetNPC, usActionCode ) );
+			VRRolesDoAction( ubTargetNPC, usActionCode ) || VRArtilleryDoAction( ubTargetNPC, usActionCode ) );
 }
 
 void VRBeforeEscortStarts( ProfileID ubProfile )
@@ -40,6 +44,7 @@ void VRSoldierFirstSeesPlayerSide( SOLDIERTYPE* pViewer, SOLDIERTYPE* pSeen )
 void VRTeamTurnBegins( UINT8 ubTeam )
 {
 	VRConmanTeamTurnBegins( ubTeam );
+	VRArtilleryTeamTurnBegins( ubTeam );
 }
 
 BOOLEAN VRCannotMoveStrategically( const SOLDIERTYPE* pSoldier )
@@ -90,6 +95,15 @@ void VREarlyMorning( void )
 void VRVictoryInSector( INT16 sSectorX, INT16 sSectorY, INT16 sSectorZ )
 {
 	VRRolesVictoryInSector( sSectorX, sSectorY, sSectorZ );
+}
+
+BOOLEAN VRHistoryText( UINT8 ubCode, STR16 pString )
+{
+	if ( ubCode < VR_HISTORY_FIRST || ubCode > VR_HISTORY_LAST )
+		return( FALSE );
+
+	wcscpy( pString, HistoryName[ ubCode ].sHistory );
+	return( TRUE );
 }
 
 void VRHourlyUpdate( void )

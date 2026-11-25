@@ -63,6 +63,10 @@
 //   talknear <who> <talker>                      write to the log whether a character counts as "talking or near" when
 //                                                the other one talks (the rule behind V:R's facts 510 and 515)
 //   buddy <profile> <place> <buddy>              for this run: put someone at a place (0 to 4) of a character's buddies
+//   historytext <code>                           write what the laptop's history page shows for a line with this code
+//   merge <item> <item>                          the first merc merges two items; write the result to the log
+//   teamturn <team>                              let V:R's rules for the beginning of a team's turn act (1.13's own
+//                                                do not run): 0 the player's, 1 the army's
 //   progress <percent>                           let V:R's rules for a level of progress act as if progress had just
 //                                                risen to it (1.13's own rules for that level do not run)
 //   npcevents                                    write what the NPC system has asked to happen later to the log
