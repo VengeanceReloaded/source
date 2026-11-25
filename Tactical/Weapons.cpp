@@ -1,4 +1,5 @@
 	#include "sgp.h"
+#include "VRSpecialEnemies.h"	// VR: V:R's bosses
 	#include "Overhead Types.h"
 	#include "Sound Control.h"
 	#include "Overhead.h"
@@ -7411,7 +7412,7 @@ UINT32 CalcChanceToHitGun(SOLDIERTYPE *pSoldier, INT32 sGridNo, INT16 ubAimTime,
 	// SANDRO - option to make special NPCs stronger - chance to hit
 	if (gGameExternalOptions.usSpecialNPCStronger > 0)
 	{
-		switch( pSoldier->ubProfile )
+		switch( VRCombatRulesProfile( pSoldier->ubProfile ) )	// VR: V:R's special enemies count as one of these
 		{
 			case CARMEN:
 			case QUEEN:
@@ -11621,7 +11622,7 @@ FLOAT CalcNewChanceToHitBaseSpecialBonus(SOLDIERTYPE *pSoldier)
 	// SANDRO - option to make special NPCs stronger - chance to hit
 	if (gGameExternalOptions.usSpecialNPCStronger > 0)
 	{
-		switch( pSoldier->ubProfile )
+		switch( VRCombatRulesProfile( pSoldier->ubProfile ) )	// VR: V:R's special enemies count as one of these
 		{
 			case CARMEN:
 			case QUEEN:

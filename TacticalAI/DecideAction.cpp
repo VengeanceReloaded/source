@@ -1,4 +1,5 @@
 #include "ai.h"
+#include "VRSpecialEnemies.h"	// VR: V:R's bosses
 #include "AIInternals.h"
 #include "Isometric Utils.h"
 #include "Points.h"
@@ -659,7 +660,7 @@ INT8 DecideActionNamedNPC( SOLDIERTYPE * pSoldier )
 		}
 	}
 
-	if ( pSoldier->IsAssassin() )
+	if ( pSoldier->IsAssassin() || VRHuntsThePlayer( pSoldier ) )	// VR: some of V:R's bosses go for the squad the same way
 	{
 		sDesiredMercLoc = ClosestPC( pSoldier, &sDesiredMercDist );
 		

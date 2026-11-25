@@ -1,5 +1,6 @@
 #include "Soldier Functions.h"
 #include "VRCivSides.h"	// VR: rival civilian groups on one team
+#include "VRSpecialEnemies.h"	// VR: V:R's bosses
 #include <wchar.h>
 #include <stdio.h>
 #include <string.h>
@@ -2132,7 +2133,7 @@ INT16 SOLDIERTYPE::CalcActionPoints( void )
 	// option to make special NPCs stronger - AP bonus
 	if ( this->ubProfile != NO_PROFILE && gGameExternalOptions.usSpecialNPCStronger > 0 )
 	{
-		switch ( this->ubProfile )
+		switch( VRCombatRulesProfile( this->ubProfile ) )	// VR: V:R's special enemies count as one of these
 		{
 		case CARMEN:
 		case QUEEN:
@@ -2241,7 +2242,7 @@ void SOLDIERTYPE::CalcNewActionPoints( void )
 		// option to make special NPCs stronger - AP bonus
 		if ( this->ubProfile != NO_PROFILE && gGameExternalOptions.usSpecialNPCStronger > 0 )
 		{
-			switch ( this->ubProfile )
+			switch( VRCombatRulesProfile( this->ubProfile ) )	// VR: V:R's special enemies count as one of these
 			{
 			case CARMEN:
 			case QUEEN:
@@ -14930,7 +14931,7 @@ INT32 SOLDIERTYPE::GetDamageResistance( BOOLEAN fAutoResolve, BOOLEAN fCalcBreat
 	// SANDRO - option to make special NPCs stronger - damage resistance
 	if ( gGameExternalOptions.usSpecialNPCStronger > 0 )
 	{
-		switch ( this->ubProfile )
+		switch( VRCombatRulesProfile( this->ubProfile ) )	// VR: V:R's special enemies count as one of these
 		{
 		case CARMEN:
 		case QUEEN:

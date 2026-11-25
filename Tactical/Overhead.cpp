@@ -1,5 +1,6 @@
 #include <cstdio>
 #include "VRStory.h"	// VR: V:R's quests
+#include "VRSpecialEnemies.h"	// VR: V:R's bosses
 #include "VRCivSides.h"	// VR: rival civilian groups on one team
 #include <string.h>
 #include <random>
@@ -3171,7 +3172,7 @@ BOOLEAN HandleAtNewGridNo( SOLDIERTYPE *pSoldier, BOOLEAN *pfKeepMoving )
         }
 
     }
-    else if ( pSoldier->bTeam == CIV_TEAM && pSoldier->IsAssassin() && pSoldier->aiData.bNeutral )
+    else if ( pSoldier->bTeam == CIV_TEAM && ( pSoldier->IsAssassin() || VRHuntsThePlayer( pSoldier ) ) && pSoldier->aiData.bNeutral )	// VR: some of V:R's bosses too
     {
         INT32 sDesiredMercDist;
 
@@ -4125,7 +4126,7 @@ void HandleNPCTeamMemberDeath( SOLDIERTYPE *pSoldierOld )
         {
             // SANDRO - for special NPCs, you gain more experiences
             UINT16 usNumExpChances = ( 10 * pSoldierOld->stats.bExpLevel ); // basic value
-            switch( pSoldierOld->ubProfile )
+            switch( VRCombatRulesProfile( pSoldierOld->ubProfile ) )	// VR: V:R's special enemies count as one of these
             {
                 case CARMEN:
                 case QUEEN:

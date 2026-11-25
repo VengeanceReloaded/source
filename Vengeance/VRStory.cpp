@@ -1,5 +1,6 @@
 #include "VRStory.h"
 #include "VRConman.h"
+#include "VRSpecialEnemies.h"
 
 void VRUpdateComputedFact( UINT16 usFact, ProfileID ubProfileID )
 {
@@ -28,6 +29,7 @@ void VRNPCNowEscorted( ProfileID ubProfile )
 void VRSoldierFirstSeesPlayerSide( SOLDIERTYPE* pViewer, SOLDIERTYPE* pSeen )
 {
 	VRConmanSeenBy( pViewer, pSeen );
+	VRSpecialEnemySeesPlayer( pViewer );
 }
 
 void VRTeamTurnBegins( UINT8 ubTeam )

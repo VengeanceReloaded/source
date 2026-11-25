@@ -11,6 +11,7 @@ set(VengeanceSrc
 "${CMAKE_CURRENT_SOURCE_DIR}/VRQuests.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRSaveGame.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRSightingLists.cpp"
+"${CMAKE_CURRENT_SOURCE_DIR}/VRSpecialEnemies.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRStartScreen.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRStory.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRTest.cpp"

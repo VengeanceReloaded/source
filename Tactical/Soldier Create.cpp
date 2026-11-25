@@ -1,4 +1,5 @@
 	#include "sgp.h"
+#include "VRSpecialEnemies.h"	// VR: V:R's bosses
 	#include "Soldier Create.h"
 	#include "Overhead.h"
 	#include "WCheck.h"
@@ -894,7 +895,7 @@ SOLDIERTYPE* TacticalCreateSoldier( SOLDIERCREATE_STRUCT *pCreateStruct, Soldier
 		// If a civvy, set neutral
 		if ( Soldier.bTeam == CIV_TEAM )
 		{
-			if (Soldier.ubProfile == WARDEN )
+			if (Soldier.ubProfile == WARDEN || VRIsHostileFromStart( Soldier.ubProfile ) )	// VR: so are some of V:R's bosses
 			{
 				Soldier.aiData.bNeutral = FALSE;
 			}

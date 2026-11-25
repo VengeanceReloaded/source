@@ -38,6 +38,8 @@
 //   kill <profile>                               deal a character a deadly wound
 //   sightings <label>                            write the civilians' sighting lists to the log: the team's own and
 //                                                one per civilian side of its own, each with its members and whom it knows
+//   special <profile>                            write what the special-enemy list gives a character to the log, with his
+//                                                action points and damage resistance if he is in the sector
 //   quicksave                                    quick-save, as alt+s does (the key is swallowed while a message
 //                                                lies over the tactical screen, as at the start of a turn)
 //   startbutton                                  press the start button of the "Initial Game Settings" screen as a mouse

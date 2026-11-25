@@ -2,6 +2,7 @@
 #include "VRGameOptions.h"
 #include "VRCivSides.h"
 #include "VRSightingLists.h"
+#include "VRSpecialEnemies.h"
 #include "opplist.h"
 #include "Button System.h"
 #include "SaveLoadScreen.h"
@@ -56,7 +57,7 @@ extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that 
 #define VR_TEST_FAIL_HOLD_MS		4000	// how long the game stays open after a failed step
 #define VR_TEST_SHOT_HOLD_MS		1500	// how long a shot step waits for the outside script to take the picture
 
-enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_QUIT };
+enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_QUIT };
 enum VRTestStateKind { VRSTATE_SCREEN, VRSTATE_MSGBOX, VRSTATE_NOMSGBOX, VRSTATE_FLYING, VRSTATE_LANDED, VRSTATE_SAVEABLE, VRSTATE_COMPRESSING, VRSTATE_COMBAT, VRSTATE_OURTURN, VRSTATE_THEIRTURN, VRSTATE_NOTALK };
 enum VRTestMode { VRMODE_UNCHECKED, VRMODE_OFF, VRMODE_RUNNING, VRMODE_FAILED, VRMODE_DONE };
 
@@ -429,6 +430,15 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 		pStep->kind = Same( words[0], "checkhour" ) ? VRSTEP_CHECKHOUR : ( Same( words[0], "hourly" ) ? VRSTEP_HOURLY : VRSTEP_EMAILS );
 		return( words.size() == 1 );
 	}
+	if ( Same( words[0], "special" ) )
+	{
+		// one number, in uiMilliseconds: the profile
+		pStep->kind = VRSTEP_SPECIAL;
+		if ( words.size() != 2 )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		return( pStep->uiMilliseconds < NUM_PROFILES );
+	}
 	if ( Same( words[0], "quicksave" ) )
 	{
 		pStep->kind = VRSTEP_QUICKSAVE;
@@ -679,6 +689,26 @@ static void WriteSaidRecords( ProfileID profile )
 }
 
 // Every email in the inbox: where its text is, who it is from, its subject.
+// What the special-enemy list says about a profile, and what it comes to for the soldier in the sector.
+static void WriteSpecialEnemy( ProfileID profile )
+{
+	SOLDIERTYPE* pSoldier = FindSoldierByProfileID( profile, FALSE );
+
+	Log( "SPECIAL %d: listed=%d hostile_from_start=%d counts_as_profile=%d option=%d", (INT32)profile, (INT32)VRIsSpecialEnemy( profile ),
+		(INT32)VRIsHostileFromStart( profile ), (INT32)VRCombatRulesProfile( profile ), (INT32)gGameExternalOptions.usSpecialNPCStronger );
+
+	if ( !pSoldier )
+	{
+		Log( "  not in the sector" );
+		return;
+	}
+
+	Log( "  in the sector: %s neutral=%d hunts=%d orders=%d alert=%d life=%d action_points=%d damage_resistance=%d tile=%d",
+		Describe( pSoldier ).c_str(), (INT32)pSoldier->aiData.bNeutral, (INT32)VRHuntsThePlayer( pSoldier ), (INT32)pSoldier->aiData.bOrders,
+		(INT32)pSoldier->aiData.bAlertStatus, (INT32)pSoldier->stats.bLife, (INT32)pSoldier->CalcActionPoints(),
+		(INT32)pSoldier->GetDamageResistance( FALSE, FALSE ), (INT32)pSoldier->sGridNo );
+}
+
 // The sighting lists the civilians use: the team's own list and one per side of its own.
 static void WriteSightings( const std::string& label )
 {
@@ -1069,7 +1099,7 @@ void VRTestTick( void )
 		gVRTest.uiLastKeyPress = 0;
 		if ( step.kind == VRSTEP_SHOT )
 			Log( "SHOT %s", step.text.c_str() );
-		else if ( step.kind != VRSTEP_REPORT && step.kind != VRSTEP_CIVS && step.kind != VRSTEP_PROFILES && step.kind != VRSTEP_NPCQUESTS && step.kind != VRSTEP_QUESTTEXT && step.kind != VRSTEP_DEALERS && step.kind != VRSTEP_FACT && step.kind != VRSTEP_EMAILS && step.kind != VRSTEP_NPCSAID && step.kind != VRSTEP_SIGHTINGS )
+		else if ( step.kind != VRSTEP_REPORT && step.kind != VRSTEP_CIVS && step.kind != VRSTEP_PROFILES && step.kind != VRSTEP_NPCQUESTS && step.kind != VRSTEP_QUESTTEXT && step.kind != VRSTEP_DEALERS && step.kind != VRSTEP_FACT && step.kind != VRSTEP_EMAILS && step.kind != VRSTEP_NPCSAID && step.kind != VRSTEP_SIGHTINGS && step.kind != VRSTEP_SPECIAL )
 			Log( "%s", step.text.c_str() );
 	}
 
@@ -1221,6 +1251,11 @@ void VRTestTick( void )
 
 		case VRSTEP_SIGHTINGS:
 			WriteSightings( step.text );
+			fDone = TRUE;
+			break;
+
+		case VRSTEP_SPECIAL:
+			WriteSpecialEnemy( (ProfileID)step.uiMilliseconds );
 			fDone = TRUE;
 			break;
 
