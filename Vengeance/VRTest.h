@@ -46,6 +46,7 @@
 //   dealervalue <dealer> <item>                  write what a shop offers for an item to the log (0: it will not buy it)
 //   shop <profile>                               ask whether a dealer has closed his shop, as starting a trade does
 //   profiledead <profile>                        mark a character who is not in the sector as dead (the profile only)
+//   warp <minutes>                               move the game clock on; everything due in between happens
 //   setfact <number> <0|1>                       set or clear a fact
 //   mayuse <profile>                             write whether mercs may get into this vehicle
 //   whereis <profile>                            write a profile's home sector, counter, last talk and life to the log
