@@ -40,6 +40,7 @@
 //                                                one per civilian side of its own, each with its members and whom it knows
 //   attack <profile>                             let the game work out what follows when a merc attacks a character
 //                                                (hostility, a plea, combat); no shot is fired
+//   civlist                                      write every living civilian in the sector to the log, one line each
 //   leaks <frequency> <maximum progress>         set the two Weekly Leaks options for this run (VRMendax.h)
 //   special <profile>                            write what the special-enemy list gives a character to the log, with his
 //                                                action points and damage resistance if he is in the sector
