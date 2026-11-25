@@ -56,6 +56,13 @@ void VRSoldierDied( const SOLDIERTYPE* pSoldier );
 // Slay does: he then does not turn hostile over it.
 BOOLEAN VRAttackedNPCReacts( SOLDIERTYPE* pTarget );
 
+// Early every morning, before 1.13's script for it runs (HandleEarlyMorningEvents,
+// Strategic/Strategic Event Handler.cpp).
+void VREarlyMorning( void );
+
+// The player has won a fight in this sector (HandleVictoryInNPCSector, TacticalAI/NPC.cpp).
+void VRVictoryInSector( INT16 sSectorX, INT16 sSectorY, INT16 sSectorZ );
+
 // Once an hour of game time (HandleHourlyUpdate, Strategic/Hourly Update.cpp).
 void VRHourlyUpdate( void );
 

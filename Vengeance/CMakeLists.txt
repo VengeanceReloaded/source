@@ -10,6 +10,7 @@ set(VengeanceSrc
 "${CMAKE_CURRENT_SOURCE_DIR}/VRProfileOpinions.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRProfiles.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRQuests.cpp"
+"${CMAKE_CURRENT_SOURCE_DIR}/VRRoles.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRSaveGame.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRSightingLists.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRSpecialEnemies.cpp"

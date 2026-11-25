@@ -1,4 +1,5 @@
 	#include <string.h>
+#include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
 	#include "DEBUG.H"
 	#include "math.h"
 	#include "worlddef.h"
@@ -1792,11 +1793,11 @@ BOOLEAN RecruitRPC( ProfileID ubCharNum )
 	if ( gGameOptions.fNewTraitSystem )
 	{
 		// Flugente: people recruited in Arulco are known to the enemy as civilians or even soldiers. So they will be covert when recruited. Of course, this is not for the rebels...
-		if ( ubCharNum == DEVIN || ubCharNum == HAMOUS || ubCharNum == SLAY || ubCharNum == VINCE || ubCharNum == MADDOG || ubCharNum == MICKY )
+		if ( ubCharNum == DEVIN || ubCharNum == HAMOUS || ubCharNum == SLAY || ubCharNum == VINCE || ubCharNum == MADDOG || ubCharNum == MICKY || VRRecruitIsCovertCivilian( ubCharNum ) )	// VR: and V:R's hired locals
 		{
 			pNewSoldier->usSoldierFlagMask |= (SOLDIER_COVERT_CIV|SOLDIER_COVERT_NPC_SPECIAL);
 		}
-		else if ( ubCharNum == IGGY || ubCharNum == CONRAD )
+		else if ( ubCharNum == IGGY || ubCharNum == CONRAD || VRRecruitIsCovertSoldier( ubCharNum ) )	// VR
 		{
 			pNewSoldier->usSoldierFlagMask |= (SOLDIER_COVERT_SOLDIER|SOLDIER_COVERT_NPC_SPECIAL);
 		}

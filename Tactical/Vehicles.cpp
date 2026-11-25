@@ -1,4 +1,5 @@
 	#include "Vehicles.h"
+#include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
 	#include "Strategic Pathing.h"
 	#include "Assignments.h"
 	#include "Strategic Movement.h"
@@ -2693,6 +2694,7 @@ BOOLEAN NewLoadVehicleMovementInfoFromSavedGame(CHAR8** ppBuffer)
 
 BOOLEAN OKUseVehicle( ProfileID ubProfile )
 {
+	if ( !VRMayUseVehicle( ubProfile ) ) return( FALSE );	// VR: vehicles of V:R's that need their owner's leave
 	if ( ubProfile == PROF_HUMMER )
 	{
 		return( CheckFact( FACT_OK_USE_HUMMER, NO_PROFILE ) );

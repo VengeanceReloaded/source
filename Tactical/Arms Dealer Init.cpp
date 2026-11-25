@@ -1,5 +1,6 @@
 #include <set>
 #include "VRMendax.h"	// VR: who sells from the start in V:R
+#include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
 	#include "types.h"
 	#include <cstdlib>
 	#include "Arms Dealer Init.h"
@@ -2142,7 +2143,8 @@ UINT16 CalcValueOfItemToDealer( UINT8 ubArmsDealer, UINT16 usItemIndex, BOOLEAN 
 		return( 0 );
 	}
 
-	if ( ( ubArmsDealer == ARMS_DEALER_KEITH ) && ( Item [ usItemIndex].usItemClass & ( IC_GUN | IC_LAUNCHER ) ) )
+	if ( VRDealerWontBuy( ubArmsDealer, usItemIndex ) ) return( 0 );	// VR: what V:R's own dealers refuse
+	if ( ( ubArmsDealer == ARMS_DEALER_KEITH ) && !VRRunsDealer( ubArmsDealer ) && ( Item [ usItemIndex].usItemClass & ( IC_GUN | IC_LAUNCHER ) ) )	// VR: not when a V:R character runs this shop
 	{
 		// Keith won't buy guns until the Hillbillies are vanquished
 		if( CheckFact( FACT_HILLBILLIES_KILLED, KEITH ) == FALSE )

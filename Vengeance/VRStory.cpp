@@ -1,6 +1,7 @@
 #include "VRStory.h"
 #include "VRConman.h"
 #include "VRMendax.h"
+#include "VRRoles.h"
 #include "VRSpecialEnemies.h"
 
 void VRUpdateComputedFact( UINT16 usFact, ProfileID ubProfileID )
@@ -14,7 +15,8 @@ BOOLEAN VRHandleNPCDoAction( ProfileID ubTargetNPC, UINT16 usActionCode, UINT8 u
 {
 	(void)ubQuoteNum;
 
-	return( VRConmanDoAction( ubTargetNPC, usActionCode ) || VRMendaxDoAction( ubTargetNPC, usActionCode ) );
+	return( VRConmanDoAction( ubTargetNPC, usActionCode ) || VRMendaxDoAction( ubTargetNPC, usActionCode ) ||
+			VRRolesDoAction( ubTargetNPC, usActionCode ) );
 }
 
 void VRBeforeEscortStarts( ProfileID ubProfile )
@@ -56,6 +58,16 @@ void VRSoldierDied( const SOLDIERTYPE* pSoldier )
 BOOLEAN VRAttackedNPCReacts( SOLDIERTYPE* pTarget )
 {
 	return( VRMendaxAttacked( pTarget ) );
+}
+
+void VREarlyMorning( void )
+{
+	VRRolesEarlyMorning();
+}
+
+void VRVictoryInSector( INT16 sSectorX, INT16 sSectorY, INT16 sSectorZ )
+{
+	VRRolesVictoryInSector( sSectorX, sSectorY, sSectorZ );
 }
 
 void VRHourlyUpdate( void )

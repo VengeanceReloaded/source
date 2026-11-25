@@ -38,8 +38,12 @@ enum VRQuest
 	VR_QUEST_SELL_FAKE_SAMPLE   = 132,	// was 32
 	VR_QUEST_CALM_DOWN_GORDON   = 133,	// was 33
 
+	// Quests of behaviours rebuilt from 1.13's (VRRoles.h), from 140.
+	VR_QUEST_HANKS_NEIGHBOURS   = 140,	// copy of 1.13's quest 10: the dealer wants his neighbours gone
+
 	VR_QUEST_FIRST = VR_QUEST_ESCORT_CONMAN,
-	VR_QUEST_LAST = VR_QUEST_CALM_DOWN_GORDON
+	VR_QUEST_FIRST_CLONED = VR_QUEST_HANKS_NEIGHBOURS,
+	VR_QUEST_LAST = VR_QUEST_HANKS_NEIGHBOURS
 };
 
 enum VRFact
@@ -93,9 +97,14 @@ enum VRFact
 	VR_FACT_MENDAX_RECOGNISED				= 608,	// was 385: he has been told he is found out
 	VR_FACT_MENDAX_AGREED_TO_HELP			= 609,	// was 386: he was spared and takes donations
 
+	// Facts of behaviours rebuilt from 1.13's (VRRoles.h), from 610.
+	VR_FACT_HANK_NEIGHBOURS_KILLED			= 610,	// copy of 273: Babyface and Dick are dead
+	VR_FACT_HANK_OUT_OF_BUSINESS			= 611,	// copy of 274
+	VR_FACT_OK_USE_COBRAS_JEEP				= 612,	// copy of 307: mercs may get into the Jeep
+
 	VR_FACT_FIRST = VR_FACT_IVAN_SPEAKING_OR_NEARBY,
-	VR_FACT_LAST = VR_FACT_MENDAX_AGREED_TO_HELP,
-	VR_FACT_FIRST_CLONED = 610	// first number for facts of rebuilt vanilla behaviours
+	VR_FACT_LAST = VR_FACT_OK_USE_COBRAS_JEEP,
+	VR_FACT_FIRST_CLONED = VR_FACT_HANK_NEIGHBOURS_KILLED
 };
 
 enum VRNPCAction
@@ -118,14 +127,26 @@ enum VRNPCAction
 	VR_NPC_ACTION_CIA_BUYER_TO_PLAYER                        = 815,
 	VR_NPC_ACTION_TRACONIAN_BUYER_TO_PLAYER                  = 816,
 
-	VR_NPC_ACTION_FIRST_CLONED = 820	// first number for actions of rebuilt vanilla behaviours
+	// Actions of behaviours rebuilt from 1.13's (VRRoles.h), from 820.
+	VR_NPC_ACTION_HISTORY_TNT                                = 820,	// copy of 269
+	VR_NPC_ACTION_START_TIMER_ON_HANK_GOING_OUT_OF_BUSINESS  = 821,	// copy of 234
+	VR_NPC_ACTION_HANK_GOING_BACK_IN_BUSINESS                = 822,	// copy of 235
+	VR_NPC_ACTION_HISTORY_HANK_OUT_OF_BUSINESS               = 823,	// copy of 276
+	VR_NPC_ACTION_HISTORY_HANK                               = 824,	// copy of 278
+
+	VR_NPC_ACTION_FIRST_CLONED = VR_NPC_ACTION_HISTORY_TNT
 };
 
 enum VRHistory
 {
 	VR_HISTORY_ENRICO			= 200,	// was 80
 	VR_HISTORY_TRACONA_ACCESS	= 201,	// was 81; the text now speaks of artillery support, not of access
-	VR_HISTORY_SCUD_ACCESS		= 202	// was 82
+	VR_HISTORY_SCUD_ACCESS		= 202,	// was 82
+
+	// History lines of behaviours rebuilt from 1.13's (VRRoles.h).
+	VR_HISTORY_TNT						= 203,	// copy of 1.13's "met the explosives dealer"
+	VR_HISTORY_HANK						= 204,	// copy of 1.13's "met the general store's owner"
+	VR_HISTORY_HANK_OUT_OF_BUSINESS		= 205	// copy of 1.13's "he is out of business"
 };
 
 // Emails. An email is a run of records in BINARYDATA\Email.edt: the subject, then the

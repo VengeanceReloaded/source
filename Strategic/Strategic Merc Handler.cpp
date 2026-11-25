@@ -1,6 +1,7 @@
 	#include "types.h"
 
 	#include "Strategic Merc Handler.h"
+#include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
 	#include "history.h"
 	#include "Game Clock.h"
 	#include "insurance Contract.h"
@@ -1176,7 +1177,7 @@ void UpdateBuddyAndHatedCounters( void )
 #ifdef JA2UB
 											if (pSoldier->ubWhatKindOfMercAmI == MERC_TYPE__MERC || (pSoldier->ubWhatKindOfMercAmI == MERC_TYPE__NPC &&  ( /* pSoldier->ubProfile == DEVIN || */ pSoldier->ubProfile == SLAY || pSoldier->ubProfile == IGGY || pSoldier->ubProfile == CONRAD ) ) )
 #else
-											if (pSoldier->ubWhatKindOfMercAmI == MERC_TYPE__MERC || (pSoldier->ubWhatKindOfMercAmI == MERC_TYPE__NPC && (pSoldier->ubProfile == DEVIN || pSoldier->ubProfile == SLAY || pSoldier->ubProfile == IGGY || pSoldier->ubProfile == CONRAD ) ) )
+											if (pSoldier->ubWhatKindOfMercAmI == MERC_TYPE__MERC || (pSoldier->ubWhatKindOfMercAmI == MERC_TYPE__NPC && (pSoldier->ubProfile == DEVIN || pSoldier->ubProfile == SLAY || pSoldier->ubProfile == IGGY || pSoldier->ubProfile == CONRAD || VRRecruitQuitsOverHate( pSoldier->ubProfile ) ) ) )	// VR: and V:R's hired locals
 #endif
 											{
 												// Leave now! ( handle equipment too )....

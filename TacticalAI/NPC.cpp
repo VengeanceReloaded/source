@@ -2,6 +2,7 @@
 #include "VRStory.h"	// VR: V:R's quests
 #include "VRQuests.h"	// VR: quests by plain number in script records
 #include "VRSpecialEnemies.h"	// VR: the heads of V:R's bosses
+#include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
 	#include "WCheck.h"
 	#include "Overhead.h"
 	#include "ai.h"
@@ -3817,6 +3818,7 @@ void HandleNPCChangesForTacticalTraversal( SOLDIERTYPE * pSoldier )
 
 void HandleVictoryInNPCSector( INT16 sSectorX, INT16 sSectorY, INT16 sSectorZ )
 {
+	VRVictoryInSector( sSectorX, sSectorY, sSectorZ );	// VR: what V:R's characters make of a won fight
 	// handle special cases of victory in certain sector
 	INT16 sSector = 0;
 
@@ -3857,6 +3859,7 @@ void HandleVictoryInNPCSector( INT16 sSectorX, INT16 sSectorY, INT16 sSectorZ )
 
 BOOLEAN HandleShopKeepHasBeenShutDown( ProfileID ubCharNum )
 {
+	if ( VRRolesShopKeepHasBeenShutDown( ubCharNum ) ) return( TRUE );	// VR: V:R's dealers who close their shop
 	// check if shopkeep has been shutdown, if so handle
 	switch( ubCharNum )
 	{

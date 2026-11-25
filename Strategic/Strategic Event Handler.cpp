@@ -1,4 +1,5 @@
 	#include "Strategic Event Handler.h"
+#include "VRStory.h"	// VR: V:R's quests
 	#include <Windows.h>
 	#include "Items.h"
 	#include "Handle Items.h"
@@ -944,6 +945,8 @@ void HandleEarlyMorningEvents( void )
 			}
 		}
 	}
+
+	VREarlyMorning();	// VR: the morning business of V:R's characters that is not in the scripts
 
 #ifdef LUA_STRATEGY_EVENT_HANDLER
 	LetLuaHandleEarlyMorningEvents(0);

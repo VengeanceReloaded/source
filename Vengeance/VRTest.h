@@ -40,6 +40,9 @@
 //                                                one per civilian side of its own, each with its members and whom it knows
 //   attack <profile>                             let the game work out what follows when a merc attacks a character
 //                                                (hostility, a plea, combat); no shot is fired
+//   morning                                      run the game's early-morning events once (1.13's script and V:R's part)
+//   victory                                      let the game work out a won fight in the current sector for its characters
+//   whereis <profile>                            write a profile's home sector, counter, last talk and life to the log
 //   civlist                                      write every living civilian in the sector to the log, one line each
 //   leaks <frequency> <maximum progress>         set the two Weekly Leaks options for this run (VRMendax.h)
 //   special <profile>                            write what the special-enemy list gives a character to the log, with his
