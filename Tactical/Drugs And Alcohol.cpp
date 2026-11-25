@@ -166,7 +166,7 @@ BOOLEAN ApplyDrugs_New( SOLDIERTYPE *pSoldier, UINT16 usItem, UINT16 uStatusUsed
 			gMercProfiles[LARRY_NORMAL].bNPCData = __min( gMercProfiles[LARRY_NORMAL].bNPCData, 24 );
 			gMercProfiles[LARRY_NORMAL].bNPCData = __max( gMercProfiles[LARRY_NORMAL].bNPCData, LARRY_FALLS_OFF_WAGON );
 		}
-		VRRelapserTookDrugs( pSoldier );	// VR: the same for V:R's Exec
+		VRRelapserTookDrugs( pSoldier, usItem );	// VR: the same for V:R's Exec, if it was his drug
 
 		if (gGameExternalOptions.fDynamicOpinions && NewDrug[drugused].opinionevent )
 		{

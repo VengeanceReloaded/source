@@ -6,6 +6,11 @@
 #include "Quests.h"
 #include "Drugs And Alcohol.h"
 #include "random.h"
+#include "Interface.h"
+#include "Item Types.h"
+#include "Items.h"
+#include <algorithm>
+#include <vector>
 
 // as for Larry
 #define EXEC_FALLS_OFF_WAGON	LARRY_FALLS_OFF_WAGON
@@ -60,8 +65,26 @@ static void ExecFallsOffTheWagon( SOLDIERTYPE* pSoldier )
 	gMercProfiles[ VR_EXEC ].bNPCData = EXEC_FALLS_OFF_WAGON;
 }
 
-void VRRelapserTookDrugs( SOLDIERTYPE* pSoldier )
+// What his background names as his drug: an item on its list, or a kind of drug on
+// its other list. A background that names nothing means anything will do.
+static BOOLEAN IsHisDrug( SOLDIERTYPE* pSoldier, UINT16 usItem )
 {
+	const std::vector<INT16>& items = pSoldier->GetBackgroundValueVector( BackgroundVectorTypes::BG_DRUGUSE_ITEMS );
+	const std::vector<INT16>& kinds = pSoldier->GetBackgroundValueVector( BackgroundVectorTypes::BG_DRUGUSE_TYPES );
+
+	if ( items.empty() && kinds.empty() )
+		return( TRUE );
+	if ( std::find( items.begin(), items.end(), (INT16)usItem ) != items.end() )
+		return( TRUE );
+
+	return( std::find( kinds.begin(), kinds.end(), (INT16)Item[ usItem ].drugtype ) != kinds.end() );
+}
+
+void VRRelapserTookDrugs( SOLDIERTYPE* pSoldier, UINT16 usItem )
+{
+	if ( !VRIsRelapser( pSoldier->ubProfile ) || !IsHisDrug( pSoldier, usItem ) )
+		return;
+
 	if ( pSoldier->ubProfile == VR_EXEC )
 		ExecFallsOffTheWagon( pSoldier );
 	else if ( pSoldier->ubProfile == VR_EXEC_DRUNK )

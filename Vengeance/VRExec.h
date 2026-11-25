@@ -10,10 +10,14 @@
 // Larry's treatment by naming him next to Larry in the code. Here he gets a copy of
 // what 1.13 does for Larry today, in one place:
 //
-//   Taking a drug that has an effect turns sober Exec into the other profile
-//     (Tactical/Drugs And Alcohol.cpp). How far gone he is, is counted in the sober
-//     profile's spare counter, as for Larry: 8 when he falls, more with every
-//     dose, 24 at most.
+//   Taking his drug turns sober Exec into the other profile (Tactical/Drugs And
+//     Alcohol.cpp). His drug is what his background names: 1.13's "drug use"
+//     background has a list of items and a list of kinds of drug, and V:R's data
+//     names coca leaves for him; a background that names nothing would mean
+//     anything. This is the old executable's rule, and the one difference from
+//     Larry, who falls for any drug that has an effect. How far gone he is, is
+//     counted in the sober profile's spare counter, as for Larry: 8 when he
+//     falls, more with every dose, 24 at most.
 //   Every hour (Strategic/Hourly Update.cpp) he looks for drink or drugs like
 //     Larry and the mercs whose background says so: in his pockets, or in a bar. If
 //     he took some, the counter rises; if not, it falls, and at nothing he is sober
@@ -43,8 +47,9 @@ ProfileID VRMercSwapPartner( ProfileID profile );
 // his other profile.
 void VRProfileSwapped( SOLDIERTYPE* pSoldier );
 
-// Tactical/Drugs And Alcohol.cpp: the soldier has taken a drug that had an effect.
-void VRRelapserTookDrugs( SOLDIERTYPE* pSoldier );
+// Tactical/Drugs And Alcohol.cpp: the soldier has taken this item, a drug that had
+// an effect.
+void VRRelapserTookDrugs( SOLDIERTYPE* pSoldier, UINT16 usItem );
 
 // Strategic/Hourly Update.cpp, after 1.13's hourly look for drink and drugs:
 // whether this soldier took some, and how tempting it was.

@@ -68,6 +68,7 @@
 //   teamturn <team>                              let V:R's rules for the beginning of a team's turn act (1.13's own
 //                                                do not run): 0 the player's, 1 the army's
 //   drink <profile>                              the merc with this profile drinks a bottle of alcohol
+//   consume <profile> <item>                     the merc with this profile takes an item (a drug, a drink)
 //   drinkhours <hours>                           let 1.13's hourly look for drink and drugs run that many times
 //   swapstate <profile>                          for a merc with two profiles: which one the soldier has, his partner
 //                                                profile, the one the A.I.M. pages show, and how far gone he is
