@@ -1,4 +1,5 @@
 	#include "laptop.h"
+#include "VRExec.h"	// VR: V:R's merc with two profiles
 	#include "AimFacialIndex.h"
 	#include "WordWrap.h"
 	#include "Utilities.h"
@@ -214,13 +215,13 @@ BOOLEAN EnterAimFacialIndex()
 			{
 				// HEADROCK PROFEX: Do not read direct profile number, instead, look inside the profile for a ubFaceIndex value.
 				//sprintf(sTemp, "%s%02d.sti", sFaceLoc, gMercProfiles[AimMercArray[i]].ubFaceIndex);
-				sprintf(sTemp, "%s%02d.sti", sFaceLoc, gMercProfiles[gAimAvailability[AimMercArray[i + START_MERC]].ProfilId].ubFaceIndex);
+				sprintf(sTemp, "%s%02d.sti", sFaceLoc, gMercProfiles[VRActiveHalf( gAimAvailability[AimMercArray[i + START_MERC]].ProfilId )].ubFaceIndex);	// VR: Exec's face is that of the profile he has now
 				//sprintf(sTemp, "%s%02d.sti", sFaceLoc, gAimAvailability[AimMercArray[i]].ProfilId);
 			}
 			else
 			{
 				//sprintf(sTemp, "%s%02d.sti", sFaceLoc, AimMercArray[i]);
-				sprintf(sTemp, "%s%02d.sti", sFaceLoc, gAimAvailability[AimMercArray[i + START_MERC]].ProfilId );
+				sprintf(sTemp, "%s%02d.sti", sFaceLoc, VRActiveHalf( gAimAvailability[AimMercArray[i + START_MERC]].ProfilId ) );	// VR
 			}
 			VObjectDesc.fCreateFlags=VOBJECT_CREATE_FROMFILE;
 			FilenameForBPP(sTemp, VObjectDesc.ImageFile);
@@ -434,7 +435,7 @@ BOOLEAN DrawMercsFaceToScreen(ProfileID ubMercID, UINT16 usPosX, UINT16 usPosY, 
 	SOLDIERTYPE	*pSoldier=NULL;
 
 	//pSoldier = FindSoldierByProfileID( AimMercArray[ubMercID], TRUE );
-	pSoldier = FindSoldierByProfileID( gAimAvailability[AimMercArray[ubMercID + START_MERC]].ProfilId, TRUE );
+	pSoldier = FindSoldierByProfileID( VRActiveHalf( gAimAvailability[AimMercArray[ubMercID + START_MERC]].ProfilId ), TRUE );	// VR: Exec, whichever profile he has now
 	
 	
 
@@ -448,7 +449,7 @@ BOOLEAN DrawMercsFaceToScreen(ProfileID ubMercID, UINT16 usPosX, UINT16 usPosY, 
 	BltVideoObject(FRAME_BUFFER, hFaceHandle, 0,usPosX+AIM_FI_FACE_OFFSET, usPosY+AIM_FI_FACE_OFFSET, VO_BLT_SRCTRANSPARENCY,NULL);
 
 	//if( IsMercDead( AimMercArray[ubMercID] ) )
-	if( IsMercDead( gAimAvailability[AimMercArray[ubMercID + START_MERC]].ProfilId ) )
+	if( IsMercDead( VRActiveHalf( gAimAvailability[AimMercArray[ubMercID + START_MERC]].ProfilId ) ) )	// VR
 	{
 		//get the face object
 		GetVideoObject(&hFaceHandle, guiAimFiFace[ubMercID]);
@@ -468,7 +469,7 @@ BOOLEAN DrawMercsFaceToScreen(ProfileID ubMercID, UINT16 usPosX, UINT16 usPosY, 
 
 	//else if the merc is currently a POW or, the merc was fired as a pow
 	//else if( gMercProfiles[ AimMercArray[ubMercID] ].bMercStatus == MERC_FIRED_AS_A_POW	|| ( pSoldier &&	pSoldier->bAssignment == ASSIGNMENT_POW ) )
-	else if( gMercProfiles[ gAimAvailability[AimMercArray[ubMercID + START_MERC]].ProfilId ].bMercStatus == MERC_FIRED_AS_A_POW	|| ( pSoldier &&	pSoldier->bAssignment == ASSIGNMENT_POW ) )
+	else if( gMercProfiles[ VRActiveHalf( gAimAvailability[AimMercArray[ubMercID + START_MERC]].ProfilId ) ].bMercStatus == MERC_FIRED_AS_A_POW	|| ( pSoldier &&	pSoldier->bAssignment == ASSIGNMENT_POW ) )
 	{
 		ShadowVideoSurfaceRect( FRAME_BUFFER, usPosX+AIM_FI_FACE_OFFSET, usPosY+AIM_FI_FACE_OFFSET, usPosX + 48+AIM_FI_FACE_OFFSET, usPosY + 43+AIM_FI_FACE_OFFSET);
 		DrawTextToScreen( pPOWStrings[0], (UINT16)(usPosX+AIM_FI_AWAY_TEXT_OFFSET_X), (UINT16)(usPosY+AIM_FI_AWAY_TEXT_OFFSET_Y), AIM_FI_AWAY_TEXT_OFFSET_WIDTH, FONT10ARIAL, 145, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED	);
@@ -483,7 +484,7 @@ BOOLEAN DrawMercsFaceToScreen(ProfileID ubMercID, UINT16 usPosX, UINT16 usPosY, 
 
 	//if the merc is away, shadow his/her face and blit 'away' over top
 	//else if( !IsMercHireable( AimMercArray[ubMercID] ) )
-	else if( !IsMercHireable( gAimAvailability[AimMercArray[ubMercID + START_MERC ]].ProfilId ) )	
+	else if( !IsMercHireable( VRActiveHalf( gAimAvailability[AimMercArray[ubMercID + START_MERC ]].ProfilId ) ) )	// VR	
 	{
 		ShadowVideoSurfaceRect( FRAME_BUFFER, usPosX+AIM_FI_FACE_OFFSET, usPosY+AIM_FI_FACE_OFFSET, usPosX + 48+AIM_FI_FACE_OFFSET, usPosY + 43+AIM_FI_FACE_OFFSET);
 		DrawTextToScreen( AimFiText[AIM_FI_DEAD+1], (UINT16)(usPosX+AIM_FI_AWAY_TEXT_OFFSET_X), (UINT16)(usPosY+AIM_FI_AWAY_TEXT_OFFSET_Y), AIM_FI_AWAY_TEXT_OFFSET_WIDTH, FONT10ARIAL, 145, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED	);

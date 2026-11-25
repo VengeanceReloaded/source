@@ -67,6 +67,10 @@
 //   merge <item> <item>                          the first merc merges two items; write the result to the log
 //   teamturn <team>                              let V:R's rules for the beginning of a team's turn act (1.13's own
 //                                                do not run): 0 the player's, 1 the army's
+//   drink <profile>                              the merc with this profile drinks a bottle of alcohol
+//   drinkhours <hours>                           let 1.13's hourly look for drink and drugs run that many times
+//   swapstate <profile>                          for a merc with two profiles: which one the soldier has, his partner
+//                                                profile, the one the A.I.M. pages show, and how far gone he is
 //   progress <percent>                           let V:R's rules for a level of progress act as if progress had just
 //                                                risen to it (1.13's own rules for that level do not run)
 //   npcevents                                    write what the NPC system has asked to happen later to the log

@@ -1,4 +1,5 @@
 	#include "sgp.h"
+#include "VRExec.h"	// VR: V:R's merc with two profiles
 	#include "Soldier Control.h"
 	#include "Soldier Profile.h"
 	#include "Drugs And Alcohol.h"
@@ -165,6 +166,7 @@ BOOLEAN ApplyDrugs_New( SOLDIERTYPE *pSoldier, UINT16 usItem, UINT16 uStatusUsed
 			gMercProfiles[LARRY_NORMAL].bNPCData = __min( gMercProfiles[LARRY_NORMAL].bNPCData, 24 );
 			gMercProfiles[LARRY_NORMAL].bNPCData = __max( gMercProfiles[LARRY_NORMAL].bNPCData, LARRY_FALLS_OFF_WAGON );
 		}
+		VRRelapserTookDrugs( pSoldier );	// VR: the same for V:R's Exec
 
 		if (gGameExternalOptions.fDynamicOpinions && NewDrug[drugused].opinionevent )
 		{

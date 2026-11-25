@@ -1,5 +1,6 @@
 	#include "Assignments.h"
 #include "VRStory.h"	// VR: V:R's quests
+#include "VRExec.h"	// VR: V:R's merc with two profiles
 	#include "Strategic Town Loyalty.h"
 	#include "Strategic Merc Handler.h"
 	#include "Strategic Mines.h"
@@ -384,7 +385,7 @@ void HourlyLarryUpdate()
 	{
 		pSoldier = id;
 
-		if ( pSoldier && pSoldier->bActive && !pSoldier->flags.fMercAsleep && ( pSoldier->ubProfile == LARRY_NORMAL || pSoldier->ubProfile == LARRY_DRUNK || pSoldier->HasBackgroundFlag( BACKGROUND_DRUGUSE ) ) )
+		if ( pSoldier && pSoldier->bActive && !pSoldier->flags.fMercAsleep && ( pSoldier->ubProfile == LARRY_NORMAL || pSoldier->ubProfile == LARRY_DRUNK || pSoldier->HasBackgroundFlag( BACKGROUND_DRUGUSE ) || VRIsRelapser( pSoldier->ubProfile ) ) )	// VR: and V:R's Exec
 		{
 			fTookDrugs = FALSE;
 
@@ -615,6 +616,7 @@ void HourlyLarryUpdate()
 					}
 				}
 			}
+			VRRelapserHourly( pSoldier, fTookDrugs, usTemptation );	// VR: the same for V:R's Exec
 		}
 	}
 }

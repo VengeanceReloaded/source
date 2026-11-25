@@ -1,6 +1,7 @@
 #include "VRStory.h"
 #include "VRArtillery.h"
 #include "VRConman.h"
+#include "VRExec.h"
 #include "VRFacts.h"
 #include "VRGordon.h"
 #include "VRMendax.h"
@@ -71,6 +72,7 @@ void VRProgressRises( UINT8 ubCurrentProgress, UINT8 ubHighestBefore )
 void VRPlayerLeavesTeam( SOLDIERTYPE* pSoldier )
 {
 	VRRolesPlayerLeavesTeam( pSoldier );
+	VRExecLeavesTeam( pSoldier );
 }
 
 void VRCivilianDied( SOLDIERTYPE* pSoldier )

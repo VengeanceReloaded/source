@@ -8,6 +8,8 @@
 #include "VRRoles.h"
 #include "VRFacts.h"
 #include "VRArtillery.h"
+#include "VRExec.h"
+#include "VRStoryNumbers.h"
 #include "history.h"
 #include "Vehicles.h"
 #include "opplist.h"
@@ -65,6 +67,7 @@ void GetQuestStartedString( ProfileID ubQuestValue, STR16 sQuestString );	// Lap
 void GetQuestEndedString( ProfileID ubQuestValue, STR16 sQuestString );
 extern BOOLEAN gfInMsgBox;	// Ja2/MessageBoxScreen.cpp
 void ProcessHistoryTransactionString( STR16 pString, HistoryUnitPtr pHistory );	// Laptop/history.cpp
+void HourlyLarryUpdate();	// Strategic/Hourly Update.cpp
 extern SOLDIERTYPE* gpSrcSoldier;	// Tactical/Interface Dialogue.cpp: who is talking to whom
 extern SOLDIERTYPE* gpDestSoldier;
 extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that brings the squad is on screen
@@ -78,7 +81,7 @@ extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that 
 #define VR_TEST_NO_VALUE			0xFFFF	// a step's optional number was left out
 #define VR_TEST_NO_RECORD			255		// givemoney: the game named no record
 
-enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_PROGRESS, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_TALKNEAR, VRSTEP_PLACEMENTS, VRSTEP_HISTORYTEXT, VRSTEP_MERGE, VRSTEP_TEAMTURN, VRSTEP_QUIT };
+enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_PROGRESS, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_TALKNEAR, VRSTEP_PLACEMENTS, VRSTEP_HISTORYTEXT, VRSTEP_MERGE, VRSTEP_TEAMTURN, VRSTEP_DRINK, VRSTEP_DRINKHOURS, VRSTEP_SWAPSTATE, VRSTEP_QUIT };
 enum VRTestStateKind { VRSTATE_SCREEN, VRSTATE_MSGBOX, VRSTATE_NOMSGBOX, VRSTATE_FLYING, VRSTATE_LANDED, VRSTATE_SAVEABLE, VRSTATE_COMPRESSING, VRSTATE_COMBAT, VRSTATE_OURTURN, VRSTATE_THEIRTURN, VRSTATE_NOTALK };
 enum VRTestMode { VRMODE_UNCHECKED, VRMODE_OFF, VRMODE_RUNNING, VRMODE_FAILED, VRMODE_DONE };
 
@@ -625,6 +628,15 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
 		pStep->uiKey = (UINT32)atoi( words[2].c_str() );
 		return( pStep->uiMilliseconds > 0 && pStep->uiMilliseconds < MAXITEMS && pStep->uiKey > 0 && pStep->uiKey < MAXITEMS );
+	}
+	if ( Same( words[0], "drink" ) || Same( words[0], "drinkhours" ) || Same( words[0], "swapstate" ) )
+	{
+		// one number, in uiMilliseconds: the profile, or how many hours
+		pStep->kind = Same( words[0], "drink" ) ? VRSTEP_DRINK : ( Same( words[0], "drinkhours" ) ? VRSTEP_DRINKHOURS : VRSTEP_SWAPSTATE );
+		if ( words.size() != 2 )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		return( pStep->kind == VRSTEP_DRINKHOURS ? ( pStep->uiMilliseconds >= 1 && pStep->uiMilliseconds <= 200 ) : ( pStep->uiMilliseconds < NUM_PROFILES ) );
 	}
 	if ( Same( words[0], "progress" ) )
 	{
@@ -1873,6 +1885,48 @@ void VRTestTick( void )
 			Log( "  V:R's rules for the beginning of team %d's turn have run", (INT32)step.uiMilliseconds );
 			fDone = TRUE;
 			break;
+
+		case VRSTEP_DRINK:
+		{
+			// the merc with this profile drinks a bottle of alcohol
+			SOLDIERTYPE* pDrinker = FindSoldierByProfileID( (ProfileID)step.uiMilliseconds, FALSE );
+			OBJECTTYPE bottle;
+			if ( pDrinker && CreateItem( ALCOHOL, 100, &bottle ) )
+			{
+				BOOLEAN fTaken = ApplyConsumable( pDrinker, &bottle, TRUE, FALSE );
+				Log( "DRINK profile %d drinks: %s; the soldier's profile is now %d", (INT32)step.uiMilliseconds, fTaken ? "taken" : "not taken", (INT32)pDrinker->ubProfile );
+			}
+			else
+				Log( "  profile %d is not in the sector", (INT32)step.uiMilliseconds );
+			fDone = TRUE;
+			break;
+		}
+
+		case VRSTEP_DRINKHOURS:
+		{
+			// 1.13's hourly look for drink and drugs, that many times; on the tactical screen nobody takes any
+			for ( UINT32 uiHour = 0; uiHour < step.uiMilliseconds; ++uiHour )
+				HourlyLarryUpdate();
+			Log( "  the hourly look for drink and drugs has run %u times", step.uiMilliseconds );
+			fDone = TRUE;
+			break;
+		}
+
+		case VRSTEP_SWAPSTATE:
+		{
+			// a merc with two profiles: which one the soldier has, the pair as 1.13 sees it, and the counter
+			ProfileID profile = (ProfileID)step.uiMilliseconds;
+			ProfileID partner = GetMercSwapPartner( profile );
+			SOLDIERTYPE* pOne = FindSoldierByProfileID( profile, TRUE );
+			SOLDIERTYPE* pOther = ( partner != NO_PROFILE ) ? FindSoldierByProfileID( partner, TRUE ) : NULL;
+			Log( "SWAPSTATE %d: partner %d, on the team as %d, shown at A.I.M. as %d, counter %d, relapse fact %d, hireable %d/%d, status %d/%d",
+				(INT32)profile, (INT32)partner, pOne ? (INT32)profile : ( pOther ? (INT32)partner : -1 ), (INT32)VRActiveHalf( profile ),
+				(INT32)gMercProfiles[ profile ].bNPCData, (INT32)CheckFact( VR_FACT_EXEC_CHANGED, 0 ),
+				(INT32)IsMercHireable( profile ), ( partner != NO_PROFILE ) ? (INT32)IsMercHireable( partner ) : -1,
+				(INT32)gMercProfiles[ profile ].bMercStatus, ( partner != NO_PROFILE ) ? (INT32)gMercProfiles[ partner ].bMercStatus : -1 );
+			fDone = TRUE;
+			break;
+		}
 
 		case VRSTEP_PROGRESS:
 			// V:R's part of what the game does when progress rises to this level (1.13's own part is not run)

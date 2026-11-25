@@ -1,4 +1,5 @@
 	#include "types.h"
+#include "VRExec.h"	// VR: V:R's merc with two profiles
 
 	#include "Strategic Merc Handler.h"
 #include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
@@ -878,6 +879,7 @@ void MercComplainAboutEquipment( ProfileID ubProfile )
 		}
 	}
 
+	ubProfile = VRActiveHalf( ubProfile );	// VR: the same for V:R's Exec
 	// Are we dead/ does merc still exist?
 	pSoldier = FindSoldierByProfileID( ubProfile, FALSE );
 

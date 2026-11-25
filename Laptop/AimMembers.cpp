@@ -1,4 +1,5 @@
 	#include "email.h"
+#include "VRExec.h"	// VR: V:R's merc with two profiles
 	#include "laptop.h"
 	#include "AimMembers.h"
 	#include "aim.h"
@@ -1864,6 +1865,7 @@ BOOLEAN DisplayMercsFace()
 	VOBJECT_DESC	VObjectDesc;
 	SOLDIERTYPE			*pSoldier=NULL;
 
+	gbCurrentSoldier = VRActiveHalf( gbCurrentSoldier );	// VR: Exec's page is that of the profile he has now
 	//See if the merc is currently hired
 	pSoldier = FindSoldierByProfileID( gbCurrentSoldier, TRUE );
 
@@ -4614,6 +4616,7 @@ void ResetMercAnnoyanceAtPlayer( ProfileID ubMercID )
 			ubMercID = LARRY_NORMAL;
 		}
 	}
+	ubMercID = VRActiveHalf( ubMercID );	// VR: the same for V:R's Exec
 	if( ( gMercProfiles[ ubMercID ].bMercStatus == MERC_ANNOYED_WONT_CONTACT ) || ( gMercProfiles[ ubMercID ].bMercStatus == MERC_ANNOYED_BUT_CAN_STILL_CONTACT ) )
 		gMercProfiles[ ubMercID ].bMercStatus = 0;
 }

@@ -270,7 +270,7 @@ SOLDIERTYPE* SwapToProfile( SOLDIERTYPE * pSoldier, ProfileID ubDestProfile );
 // profiles that represent the SAME person under two MERCPROFILESTRUCTs, swapped
 // via SwapToProfile (Larry's sober/drunk halves, Buns' stable/PTSD halves).
 // Returns the other half of the pair, or NO_PROFILE for every other profile.
-UINT8 GetMercSwapPartner( ProfileID ubProfile );
+ProfileID GetMercSwapPartner( ProfileID ubProfile );	// VR: was UINT8
 
 BOOLEAN DoesNPCOwnBuilding( SOLDIERTYPE *pSoldier, INT32 sGridNo );
 

@@ -1,4 +1,5 @@
 	#include <string.h>
+#include "VRExec.h"	// VR: V:R's merc with two profiles
 #include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
 	#include "DEBUG.H"
 	#include "math.h"
@@ -2217,8 +2218,9 @@ BOOLEAN MercIsInTropicalSector( SOLDIERTYPE * pSoldier )
 }
 
 // See Soldier Profile.h.
-UINT8 GetMercSwapPartner( ProfileID ubProfile )
+ProfileID GetMercSwapPartner( ProfileID ubProfile )	// VR: was UINT8
 {
+	if ( VRMercSwapPartner( ubProfile ) != NO_PROFILE ) return( VRMercSwapPartner( ubProfile ) );	// VR: V:R's Exec
 	switch ( ubProfile )
 	{
 		case LARRY_NORMAL:
@@ -2425,6 +2427,7 @@ SOLDIERTYPE* SwapToProfile( SOLDIERTYPE * pSoldier, ProfileID ubDestProfile )
 	{
 		SetFactFalse( FACT_LARRY_CHANGED );
 	}
+	VRProfileSwapped( pSoldier );	// VR: the same for V:R's Exec
 
 	// the soldier's hire gate now lives on the destination profile -- neutralize the
 	// inactive one, otherwise a later dismissal/death (which writes the gate through
