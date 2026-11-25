@@ -1147,9 +1147,9 @@ INT32 ClosestReachableDisturbance(SOLDIERTYPE *pSoldier, BOOLEAN * pfChangeLevel
 		*pfChangeLevel = FALSE;
 	}
 
-	pubNoiseVolume = &gubPublicNoiseVolume[pSoldier->bTeam];
-	pusNoiseGridNo = &gsPublicNoiseGridNo[pSoldier->bTeam];
-	pbNoiseLevel = &gbPublicNoiseLevel[pSoldier->bTeam];
+	pubNoiseVolume = &gubPublicNoiseVolume[VRSightingList( pSoldier )];	// VR: sighting list
+	pusNoiseGridNo = &gsPublicNoiseGridNo[VRSightingList( pSoldier )];	// VR: sighting list
+	pbNoiseLevel = &gbPublicNoiseLevel[VRSightingList( pSoldier )];	// VR: sighting list
 
 	// hang pointers at start of this guy's personal and public opponent opplists
 //	pbPersOL = &pSoldier->aiData.bOppList[0];
@@ -1180,7 +1180,7 @@ INT32 ClosestReachableDisturbance(SOLDIERTYPE *pSoldier, BOOLEAN * pfChangeLevel
 		}
 
 		pbPersOL = pSoldier->aiData.bOppList + pOpponent->ubID;
-		pbPublOL = gbPublicOpplist[pSoldier->bTeam] + pOpponent->ubID;
+		pbPublOL = gbPublicOpplist[VRSightingList( pSoldier )] + pOpponent->ubID;	// VR: sighting list
 		psLastLoc = gsLastKnownOppLoc[pSoldier->ubID] + pOpponent->ubID;
 		pbLastLevel = gbLastKnownOppLevel[pSoldier->ubID] + pOpponent->ubID;
 
@@ -1210,8 +1210,8 @@ INT32 ClosestReachableDisturbance(SOLDIERTYPE *pSoldier, BOOLEAN * pfChangeLevel
 		else
 		{
 			// using public knowledge, obtain opponent's "best guess" gridno
-			sGridNo = gsPublicLastKnownOppLoc[pSoldier->bTeam][pOpponent->ubID];
-			bLevel = gbPublicLastKnownOppLevel[pSoldier->bTeam][pOpponent->ubID];
+			sGridNo = gsPublicLastKnownOppLoc[VRSightingList( pSoldier )][pOpponent->ubID];	// VR: sighting list
+			bLevel = gbPublicLastKnownOppLevel[VRSightingList( pSoldier )][pOpponent->ubID];	// VR: sighting list
 		}
 
 		// if we are standing at that gridno (!, obviously our info is old...)
@@ -1402,7 +1402,7 @@ INT32 ClosestKnownOpponent(SOLDIERTYPE *pSoldier, INT32 * psGridNo, INT8 * pbLev
 
 	// hang pointers at start of this guy's personal and public opponent opplists
 	pbPersOL = &pSoldier->aiData.bOppList[0];
-	pbPublOL = &(gbPublicOpplist[pSoldier->bTeam][0]);
+	pbPublOL = &(gbPublicOpplist[VRSightingList( pSoldier )][0]);	// VR: sighting list
 
 	// look through this man's personal & public opplists for opponents known
 	for (uiLoop = 0; uiLoop < guiNumMercSlots; uiLoop++)
@@ -1432,7 +1432,7 @@ INT32 ClosestKnownOpponent(SOLDIERTYPE *pSoldier, INT32 * psGridNo, INT8 * pbLev
 		}
 
 		pbPersOL = pSoldier->aiData.bOppList + pOpponent->ubID;
-		pbPublOL = gbPublicOpplist[pSoldier->bTeam] + pOpponent->ubID;
+		pbPublOL = gbPublicOpplist[VRSightingList( pSoldier )] + pOpponent->ubID;	// VR: sighting list
 		psLastLoc = gsLastKnownOppLoc[pSoldier->ubID] + pOpponent->ubID;
 
 		// if this opponent is unknown personally and publicly
@@ -1452,8 +1452,8 @@ INT32 ClosestKnownOpponent(SOLDIERTYPE *pSoldier, INT32 * psGridNo, INT8 * pbLev
 		else
 		{
 			// using public knowledge, obtain opponent's "best guess" gridno
-			sGridNo = gsPublicLastKnownOppLoc[pSoldier->bTeam][pOpponent->ubID];
-			bLevel = gbPublicLastKnownOppLevel[pSoldier->bTeam][pOpponent->ubID];
+			sGridNo = gsPublicLastKnownOppLoc[VRSightingList( pSoldier )][pOpponent->ubID];	// VR: sighting list
+			bLevel = gbPublicLastKnownOppLevel[VRSightingList( pSoldier )][pOpponent->ubID];	// VR: sighting list
 		}
 
 		// if we are standing at that gridno(!, obviously our info is old...)
@@ -2110,7 +2110,7 @@ INT32 ClosestReachableFriendInTrouble(SOLDIERTYPE *pSoldier, BOOLEAN * pfClimbin
 		fCallHelp = FALSE;
 
 		// if this friend is under fire or he called for help recently
-		if (pFriend->aiData.bUnderFire || (pFriend->ubID == gTacticalStatus.Team[pFriend->bTeam].ubLastMercToRadio && GuySawEnemy(pFriend)))
+		if (pFriend->aiData.bUnderFire || (pFriend->ubID == VRLastMercToRadio( pFriend ) && GuySawEnemy(pFriend)))	// VR: kept per sighting list
 		{
 			fCallHelp = TRUE;
 		}
@@ -2449,7 +2449,7 @@ INT8 CalcMorale(SOLDIERTYPE *pSoldier)
 		}
 
 		pbPersOL = pSoldier->aiData.bOppList + pOpponent->ubID;
-		pbPublOL = gbPublicOpplist[pSoldier->bTeam] + pOpponent->ubID;
+		pbPublOL = gbPublicOpplist[VRSightingList( pSoldier )] + pOpponent->ubID;	// VR: sighting list
 		pSeenOpp = (UINT8 *)gbSeenOpponents[pSoldier->ubID] + pOpponent->ubID;
 
 		// if this opponent is unknown to me personally AND unknown to my team, too
@@ -2817,7 +2817,7 @@ INT16 RoamingRange(SOLDIERTYPE *pSoldier, INT32 * pusFromGridNo)
 	//Do we know about any opponent?
 	for (UINT16 oppID = 0; oppID < MAX_NUM_SOLDIERS; oppID++)
 	{
-		if (pSoldier->aiData.bOppList[oppID] != NOT_HEARD_OR_SEEN &&  gbPublicOpplist[pSoldier->bTeam][oppID] != NOT_HEARD_OR_SEEN)
+		if (pSoldier->aiData.bOppList[oppID] != NOT_HEARD_OR_SEEN &&  gbPublicOpplist[VRSightingList( pSoldier )][oppID] != NOT_HEARD_OR_SEEN)	// VR: sighting list
 		{
 			OppPosKnown = TRUE;
 			break;
@@ -3735,7 +3735,7 @@ INT8 CalcMoraleNew(SOLDIERTYPE *pSoldier)
 		}
 
 		pbPersOL = pSoldier->aiData.bOppList + pOpponent->ubID;
-		pbPublOL = gbPublicOpplist[pSoldier->bTeam] + pOpponent->ubID;
+		pbPublOL = gbPublicOpplist[VRSightingList( pSoldier )] + pOpponent->ubID;	// VR: sighting list
 		pSeenOpp = (UINT8 *)gbSeenOpponents[pSoldier->ubID] + pOpponent->ubID;
 
 		// if this opponent is unknown to me personally AND unknown to my team, too
@@ -4201,7 +4201,7 @@ BOOLEAN ProneSightCoverAtSpot(SOLDIERTYPE *pSoldier, INT32 sSpot, BOOLEAN fUnlim
 		}
 
 		pbPersOL = pSoldier->aiData.bOppList + pOpponent->ubID;
-		pbPublOL = gbPublicOpplist[pSoldier->bTeam] + pOpponent->ubID;
+		pbPublOL = gbPublicOpplist[VRSightingList( pSoldier )] + pOpponent->ubID;	// VR: sighting list
 
 		pusLastLoc = gsLastKnownOppLoc[pSoldier->ubID] + pOpponent->ubID;
 		pbLastLevel = gbLastKnownOppLevel[pSoldier->ubID] + pOpponent->ubID;
@@ -4224,8 +4224,8 @@ BOOLEAN ProneSightCoverAtSpot(SOLDIERTYPE *pSoldier, INT32 sSpot, BOOLEAN fUnlim
 		else
 		{
 			// using public knowledge, obtain opponent's "best guess" gridno
-			sThreatLoc = gsPublicLastKnownOppLoc[pSoldier->bTeam][pOpponent->ubID];
-			iThreatLevel = gbPublicLastKnownOppLevel[pSoldier->bTeam][pOpponent->ubID];
+			sThreatLoc = gsPublicLastKnownOppLoc[VRSightingList( pSoldier )][pOpponent->ubID];	// VR: sighting list
+			iThreatLevel = gbPublicLastKnownOppLevel[VRSightingList( pSoldier )][pOpponent->ubID];	// VR: sighting list
 			//iThreatCertainty = ThreatPercent[*pbPublOL - OLDEST_HEARD_VALUE];
 		}
 
@@ -4291,7 +4291,7 @@ BOOLEAN SightCoverAtSpot(SOLDIERTYPE *pSoldier, INT32 sSpot, BOOLEAN fUnlimited)
 		}
 
 		pbPersOL = pSoldier->aiData.bOppList + pOpponent->ubID;
-		pbPublOL = gbPublicOpplist[pSoldier->bTeam] + pOpponent->ubID;
+		pbPublOL = gbPublicOpplist[VRSightingList( pSoldier )] + pOpponent->ubID;	// VR: sighting list
 
 		pusLastLoc = gsLastKnownOppLoc[pSoldier->ubID] + pOpponent->ubID;
 		pbLastLevel = gbLastKnownOppLevel[pSoldier->ubID] + pOpponent->ubID;
@@ -4314,8 +4314,8 @@ BOOLEAN SightCoverAtSpot(SOLDIERTYPE *pSoldier, INT32 sSpot, BOOLEAN fUnlimited)
 		else
 		{
 			// using public knowledge, obtain opponent's "best guess" gridno
-			sThreatLoc = gsPublicLastKnownOppLoc[pSoldier->bTeam][pOpponent->ubID];
-			iThreatLevel = gbPublicLastKnownOppLevel[pSoldier->bTeam][pOpponent->ubID];
+			sThreatLoc = gsPublicLastKnownOppLoc[VRSightingList( pSoldier )][pOpponent->ubID];	// VR: sighting list
+			iThreatLevel = gbPublicLastKnownOppLevel[VRSightingList( pSoldier )][pOpponent->ubID];	// VR: sighting list
 			//iThreatCertainty = ThreatPercent[*pbPublOL - OLDEST_HEARD_VALUE];
 		}
 
@@ -5559,7 +5559,7 @@ BOOLEAN AnyCoverAtSpot(SOLDIERTYPE *pSoldier, INT32 sSpot)
 		}
 
 		pbPersOL = pSoldier->aiData.bOppList + pOpponent->ubID;
-		pbPublOL = gbPublicOpplist[pSoldier->bTeam] + pOpponent->ubID;
+		pbPublOL = gbPublicOpplist[VRSightingList( pSoldier )] + pOpponent->ubID;	// VR: sighting list
 
 		pusLastLoc = gsLastKnownOppLoc[pSoldier->ubID] + pOpponent->ubID;
 		pbLastLevel = gbLastKnownOppLevel[pSoldier->ubID] + pOpponent->ubID;
@@ -5574,7 +5574,7 @@ BOOLEAN AnyCoverAtSpot(SOLDIERTYPE *pSoldier, INT32 sSpot)
 		// sevenfm: fix for unknown public location
 		if ((gubKnowledgeValue[*pbPublOL - OLDEST_HEARD_VALUE][*pbPersOL - OLDEST_HEARD_VALUE] > 0) ||
 			(*pbPersOL == *pbPublOL) ||
-			*pbPersOL != NOT_HEARD_OR_SEEN && TileIsOutOfBounds(gsPublicLastKnownOppLoc[pSoldier->bTeam][pOpponent->ubID]) && !TileIsOutOfBounds(gsLastKnownOppLoc[pSoldier->ubID][pOpponent->ubID]))
+			*pbPersOL != NOT_HEARD_OR_SEEN && TileIsOutOfBounds(gsPublicLastKnownOppLoc[VRSightingList( pSoldier )][pOpponent->ubID]) && !TileIsOutOfBounds(gsLastKnownOppLoc[pSoldier->ubID][pOpponent->ubID]))	// VR: sighting list
 		{
 			// using personal knowledge, obtain opponent's "best guess" gridno
 			sThreatLoc = *pusLastLoc;
@@ -5584,8 +5584,8 @@ BOOLEAN AnyCoverAtSpot(SOLDIERTYPE *pSoldier, INT32 sSpot)
 		else
 		{
 			// using public knowledge, obtain opponent's "best guess" gridno
-			sThreatLoc = gsPublicLastKnownOppLoc[pSoldier->bTeam][pOpponent->ubID];
-			iThreatLevel = gbPublicLastKnownOppLevel[pSoldier->bTeam][pOpponent->ubID];
+			sThreatLoc = gsPublicLastKnownOppLoc[VRSightingList( pSoldier )][pOpponent->ubID];	// VR: sighting list
+			iThreatLevel = gbPublicLastKnownOppLevel[VRSightingList( pSoldier )][pOpponent->ubID];	// VR: sighting list
 			//iThreatCertainty = ThreatPercent[*pbPublOL - OLDEST_HEARD_VALUE];
 		}
 
@@ -5680,11 +5680,11 @@ BOOLEAN UsePersonalKnowledge(SOLDIERTYPE *pSoldier, SoldierID ubOpponentID)
 	}
 
 	bPersonalKnowledge = PersonalKnowledge(pSoldier, ubOpponentID);
-	bPublicKnowledge = PublicKnowledge(pSoldier->bTeam, ubOpponentID);
+	bPublicKnowledge = PublicKnowledge(VRSightingList( pSoldier ), ubOpponentID);	// VR: sighting list
 
 	if (gubKnowledgeValue[bPublicKnowledge - OLDEST_HEARD_VALUE][bPersonalKnowledge - OLDEST_HEARD_VALUE] > 0 ||
 		bPersonalKnowledge != NOT_HEARD_OR_SEEN &&
-		TileIsOutOfBounds(KnownPublicLocation(pSoldier->bTeam, ubOpponentID)) &&
+		TileIsOutOfBounds(KnownPublicLocation(VRSightingList( pSoldier ), ubOpponentID)) &&	// VR: sighting list
 		!TileIsOutOfBounds(KnownPersonalLocation(pSoldier, ubOpponentID)))
 	{
 		return TRUE;
@@ -5705,7 +5705,7 @@ INT8 Knowledge(SOLDIERTYPE *pSoldier, SoldierID ubOpponentID)
 		return PersonalKnowledge(pSoldier, ubOpponentID);
 	}
 
-	return PublicKnowledge(pSoldier->bTeam, ubOpponentID);
+	return PublicKnowledge(VRSightingList( pSoldier ), ubOpponentID);	// VR: sighting list
 }
 
 INT32 KnownLocation(SOLDIERTYPE *pSoldier, SoldierID ubOpponentID)
@@ -5720,7 +5720,7 @@ INT32 KnownLocation(SOLDIERTYPE *pSoldier, SoldierID ubOpponentID)
 		return KnownPersonalLocation(pSoldier, ubOpponentID);
 	}
 
-	return KnownPublicLocation(pSoldier->bTeam, ubOpponentID);
+	return KnownPublicLocation(VRSightingList( pSoldier ), ubOpponentID);	// VR: sighting list
 }
 
 INT8 KnownLevel(SOLDIERTYPE *pSoldier, SoldierID ubOpponentID)
@@ -5735,7 +5735,7 @@ INT8 KnownLevel(SOLDIERTYPE *pSoldier, SoldierID ubOpponentID)
 		return KnownPersonalLevel(pSoldier, ubOpponentID);
 	}
 
-	return KnownPublicLevel(pSoldier->bTeam, ubOpponentID);
+	return KnownPublicLevel(VRSightingList( pSoldier ), ubOpponentID);	// VR: sighting list
 }
 
 INT8 PersonalKnowledge(SOLDIERTYPE *pSoldier, SoldierID ubOpponentID)
@@ -5774,7 +5774,7 @@ INT8 KnownPersonalLevel(SOLDIERTYPE *pSoldier, SoldierID ubOpponentID)
 
 INT8 PublicKnowledge(UINT8 bTeam, SoldierID ubOpponentID)
 {
-	if (bTeam >= MAXTEAMS || ubOpponentID == NOBODY)
+	if (bTeam >= VR_SIGHTING_LISTS || ubOpponentID == NOBODY)	// VR: bTeam names a sighting list
 	{
 		return NOT_HEARD_OR_SEEN;
 	}
@@ -5784,7 +5784,7 @@ INT8 PublicKnowledge(UINT8 bTeam, SoldierID ubOpponentID)
 
 INT32 KnownPublicLocation(UINT8 bTeam, SoldierID ubOpponentID)
 {
-	if (bTeam >= MAXTEAMS || ubOpponentID == NOBODY)
+	if (bTeam >= VR_SIGHTING_LISTS || ubOpponentID == NOBODY)	// VR: bTeam names a sighting list
 	{
 		return NOWHERE;
 	}
@@ -5798,7 +5798,7 @@ INT32 KnownPublicLocation(UINT8 bTeam, SoldierID ubOpponentID)
 
 INT8 KnownPublicLevel(UINT8 bTeam, SoldierID ubOpponentID)
 {
-	if (bTeam >= MAXTEAMS || ubOpponentID == NOBODY)
+	if (bTeam >= VR_SIGHTING_LISTS || ubOpponentID == NOBODY)	// VR: bTeam names a sighting list
 	{
 		return 0;
 	}
@@ -6036,7 +6036,7 @@ UINT32 PrepareThreatlist(SOLDIERTYPE *pSoldier)
 
 		bKnowledge = Knowledge(pSoldier, pOpponent->ubID);
 		bPersonalKnowledge = PersonalKnowledge(pSoldier, pOpponent->ubID);
-		bPublicKnowledge = PublicKnowledge(pSoldier->bTeam, pOpponent->ubID);
+		bPublicKnowledge = PublicKnowledge(VRSightingList( pSoldier ), pOpponent->ubID);	// VR: sighting list
 
 		// if this opponent is unknown personally and publicly
 		if (bKnowledge == NOT_HEARD_OR_SEEN)
@@ -6126,13 +6126,13 @@ UINT16 CountPublicKnownEnemies(SOLDIERTYPE *pSoldier, INT32 sGridNo, INT16 sDist
 		}
 
 		// check public knowledge
-		if (PublicKnowledge(pSoldier->bTeam, pOpponent->ubID) == NOT_HEARD_OR_SEEN)
+		if (PublicKnowledge(VRSightingList( pSoldier ), pOpponent->ubID) == NOT_HEARD_OR_SEEN)	// VR: sighting list
 		{
 			continue;
 		}
 
-		sThreatLoc = KnownPublicLocation(pSoldier->bTeam, pOpponent->ubID);
-		iThreatLevel = KnownPublicLevel(pSoldier->bTeam, pOpponent->ubID);
+		sThreatLoc = KnownPublicLocation(VRSightingList( pSoldier ), pOpponent->ubID);	// VR: sighting list
+		iThreatLevel = KnownPublicLevel(VRSightingList( pSoldier ), pOpponent->ubID);	// VR: sighting list
 
 		if (TileIsOutOfBounds(sThreatLoc))
 		{
@@ -6180,13 +6180,13 @@ UINT16 CountPublicKnownEnemies(SOLDIERTYPE *pSoldier)
 		}
 
 		// check public knowledge
-		if (PublicKnowledge(pSoldier->bTeam, pOpponent->ubID) == NOT_HEARD_OR_SEEN)
+		if (PublicKnowledge(VRSightingList( pSoldier ), pOpponent->ubID) == NOT_HEARD_OR_SEEN)	// VR: sighting list
 		{
 			continue;
 		}
 
-		sThreatLoc = KnownPublicLocation(pSoldier->bTeam, pOpponent->ubID);
-		iThreatLevel = KnownPublicLevel(pSoldier->bTeam, pOpponent->ubID);
+		sThreatLoc = KnownPublicLocation(VRSightingList( pSoldier ), pOpponent->ubID);	// VR: sighting list
+		iThreatLevel = KnownPublicLevel(VRSightingList( pSoldier ), pOpponent->ubID);	// VR: sighting list
 
 		if (TileIsOutOfBounds(sThreatLoc))
 		{

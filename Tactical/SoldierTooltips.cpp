@@ -265,7 +265,7 @@ void SoldierTooltip( SOLDIERTYPE* pSoldier )
 
 			swprintf(pStrInfo, L"%s|Visible %d |Moved %d\n", pStrInfo, pSoldier->bVisible, pSoldier->aiData.bMoved);
 			swprintf(pStrInfo, L"%s|Noise %d %d %d\n", pStrInfo, pSoldier->aiData.sNoiseGridno, pSoldier->bNoiseLevel, pSoldier->aiData.ubNoiseVolume);
-			swprintf(pStrInfo, L"%s|Public |Noise %d %d %d\n", pStrInfo, gsPublicNoiseGridNo[pSoldier->bTeam], gbPublicNoiseLevel[pSoldier->bTeam], gubPublicNoiseVolume[pSoldier->bTeam]);
+			swprintf(pStrInfo, L"%s|Public |Noise %d %d %d\n", pStrInfo, gsPublicNoiseGridNo[VRSightingList( pSoldier )], gbPublicNoiseLevel[VRSightingList( pSoldier )], gubPublicNoiseVolume[VRSightingList( pSoldier )]);	// VR: sighting list
 
 			// show watched locations:
 			INT8	bLoop;
@@ -290,10 +290,10 @@ void SoldierTooltip( SOLDIERTYPE* pSoldier )
 			swprintf(pStrInfo, L"%s---Public list (not neutral)---\n", pStrInfo);
 			for (UINT16 oppID = 0; oppID < MAX_NUM_SOLDIERS; oppID++)
 			{
-				if (gbPublicOpplist[pSoldier->bTeam][oppID] != NOT_HEARD_OR_SEEN &&
+				if (gbPublicOpplist[VRSightingList( pSoldier )][oppID] != NOT_HEARD_OR_SEEN &&	// VR: sighting list
 					!MercPtrs[oppID]->aiData.bNeutral)
 				{
-					swprintf(pStrInfo, L"%s[%d] %s %s\n", pStrInfo, oppID, MercPtrs[oppID]->GetName(), SeenStr(gbPublicOpplist[pSoldier->bTeam][oppID]));
+					swprintf(pStrInfo, L"%s[%d] %s %s\n", pStrInfo, oppID, MercPtrs[oppID]->GetName(), SeenStr(gbPublicOpplist[VRSightingList( pSoldier )][oppID]));	// VR: sighting list
 				}
 			}
 			swprintf(pStrInfo, L"%s---Soldier list (not neutral)---\n", pStrInfo);

@@ -1,6 +1,9 @@
 #include "VRTest.h"
 #include "VRGameOptions.h"
 #include "VRCivSides.h"
+#include "VRSightingLists.h"
+#include "opplist.h"
+#include "Button System.h"
 #include "strategicmap.h"
 #include "Soldier Profile.h"
 #include "Soldier Add.h"
@@ -51,7 +54,7 @@ extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that 
 #define VR_TEST_FAIL_HOLD_MS		4000	// how long the game stays open after a failed step
 #define VR_TEST_SHOT_HOLD_MS		1500	// how long a shot step waits for the outside script to take the picture
 
-enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_QUIT };
+enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUIT };
 enum VRTestStateKind { VRSTATE_SCREEN, VRSTATE_MSGBOX, VRSTATE_NOMSGBOX, VRSTATE_FLYING, VRSTATE_LANDED, VRSTATE_SAVEABLE, VRSTATE_COMPRESSING, VRSTATE_COMBAT, VRSTATE_OURTURN, VRSTATE_THEIRTURN, VRSTATE_NOTALK };
 enum VRTestMode { VRMODE_UNCHECKED, VRMODE_OFF, VRMODE_RUNNING, VRMODE_FAILED, VRMODE_DONE };
 
@@ -424,6 +427,17 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 		pStep->kind = Same( words[0], "checkhour" ) ? VRSTEP_CHECKHOUR : ( Same( words[0], "hourly" ) ? VRSTEP_HOURLY : VRSTEP_EMAILS );
 		return( words.size() == 1 );
 	}
+	if ( Same( words[0], "startbutton" ) )
+	{
+		pStep->kind = VRSTEP_STARTBUTTON;
+		return( words.size() == 1 );
+	}
+	if ( Same( words[0], "sightings" ) )
+	{
+		pStep->kind = VRSTEP_SIGHTINGS;
+		pStep->text = ( words.size() > 1 ) ? words[1] : "";
+		return( words.size() <= 2 );
+	}
 	if ( Same( words[0], "dealers" ) )
 	{
 		pStep->kind = VRSTEP_DEALERS;
@@ -658,6 +672,61 @@ static void WriteSaidRecords( ProfileID profile )
 }
 
 // Every email in the inbox: where its text is, who it is from, its subject.
+// The sighting lists the civilians use: the team's own list and one per side of its own.
+static void WriteSightings( const std::string& label )
+{
+	Log( "SIGHTINGS %s:", label.c_str() );
+
+	for ( UINT32 uiList = 0; uiList < VR_SIGHTING_LISTS; ++uiList )
+	{
+		if ( uiList < MAXTEAMS && uiList != CIV_TEAM )
+			continue;
+
+		// who uses the list
+		INT32 iMembers = 0;
+		SOLDIERTYPE* pAnyMember = NULL;
+		for ( SoldierID id = gTacticalStatus.Team[ CIV_TEAM ].bFirstID; id <= gTacticalStatus.Team[ CIV_TEAM ].bLastID; ++id )
+		{
+			SOLDIERTYPE* pSoldier = id;
+			if ( pSoldier->bActive && pSoldier->bInSector && pSoldier->stats.bLife && VRUsesSightingList( pSoldier, (UINT8)uiList ) )
+			{
+				++iMembers;
+				pAnyMember = pSoldier;
+			}
+		}
+
+		// whom the list knows
+		std::string known;
+		INT32 iKnown = 0;
+		for ( UINT32 uiSlot = 0; uiSlot < guiNumMercSlots; ++uiSlot )
+		{
+			SOLDIERTYPE* pSoldier = MercSlots[ uiSlot ];
+			if ( !pSoldier || gbPublicOpplist[ uiList ][ pSoldier->ubID ] == NOT_HEARD_OR_SEEN )
+				continue;
+
+			char entry[ 64 ];
+			sprintf( entry, " #%d(team %d side %d)=%d", (INT32)(UINT16)pSoldier->ubID, (INT32)pSoldier->bTeam, (INT32)pSoldier->bSide,
+				(INT32)gbPublicOpplist[ uiList ][ pSoldier->ubID ] );
+			known += entry;
+			++iKnown;
+		}
+
+		if ( uiList >= MAXTEAMS && iMembers == 0 && iKnown == 0 )
+			continue;
+
+		SoldierID lastToRadio = pAnyMember ? VRLastMercToRadio( pAnyMember ) : NOBODY;
+		Log( "  list %u (%s): members %d, knows %d, noise %d, last to radio %d:%s", uiList,
+			( uiList < MAXTEAMS ) ? "civilian team" : "side of its own", iMembers, iKnown, (INT32)gubPublicNoiseVolume[ uiList ],
+			( lastToRadio == NOBODY ) ? -1 : (INT32)(UINT16)lastToRadio, known.c_str() );
+		if ( uiList >= MAXTEAMS && pAnyMember )
+			Log( "    side %d", (INT32)pAnyMember->bSide );
+	}
+}
+
+// from Ja2/GameInitOptionsScreen.cpp
+extern UINT32	guiGIODoneButton;
+extern void		BtnGIODoneCallback( GUI_BUTTON *btn, INT32 reason );
+
 static void WriteEmails( void )
 {
 	INT32 iCount = 0;
@@ -993,7 +1062,7 @@ void VRTestTick( void )
 		gVRTest.uiLastKeyPress = 0;
 		if ( step.kind == VRSTEP_SHOT )
 			Log( "SHOT %s", step.text.c_str() );
-		else if ( step.kind != VRSTEP_REPORT && step.kind != VRSTEP_CIVS && step.kind != VRSTEP_PROFILES && step.kind != VRSTEP_NPCQUESTS && step.kind != VRSTEP_QUESTTEXT && step.kind != VRSTEP_DEALERS && step.kind != VRSTEP_FACT && step.kind != VRSTEP_EMAILS && step.kind != VRSTEP_NPCSAID )
+		else if ( step.kind != VRSTEP_REPORT && step.kind != VRSTEP_CIVS && step.kind != VRSTEP_PROFILES && step.kind != VRSTEP_NPCQUESTS && step.kind != VRSTEP_QUESTTEXT && step.kind != VRSTEP_DEALERS && step.kind != VRSTEP_FACT && step.kind != VRSTEP_EMAILS && step.kind != VRSTEP_NPCSAID && step.kind != VRSTEP_SIGHTINGS )
 			Log( "%s", step.text.c_str() );
 	}
 
@@ -1140,6 +1209,19 @@ void VRTestTick( void )
 
 		case VRSTEP_NPCSAID:
 			WriteSaidRecords( (ProfileID)step.uiMilliseconds );
+			fDone = TRUE;
+			break;
+
+		case VRSTEP_SIGHTINGS:
+			WriteSightings( step.text );
+			fDone = TRUE;
+			break;
+
+		case VRSTEP_STARTBUTTON:
+			if ( guiCurrentScreen == GAME_INIT_OPTIONS_SCREEN )
+				BtnGIODoneCallback( ButtonList[ guiGIODoneButton ], MSYS_CALLBACK_REASON_LBUTTON_UP );
+			else
+				Log( "  not on the start screen" );
 			fDone = TRUE;
 			break;
 

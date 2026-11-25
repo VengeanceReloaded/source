@@ -127,15 +127,15 @@ UINT8			gubNumShouldBecomeHostileOrSayQuote;
 // NB this ID is set for someone opening a door
 SoldierID		gubInterruptProvoker = NOBODY;
 
-INT8 gbPublicOpplist[MAXTEAMS][TOTAL_SOLDIERS];
+INT8 gbPublicOpplist[VR_SIGHTING_LISTS][TOTAL_SOLDIERS];	// VR: a list per team and per civilian side of its own
 INT8 gbSeenOpponents[TOTAL_SOLDIERS][TOTAL_SOLDIERS];
 INT32 gsLastKnownOppLoc[TOTAL_SOLDIERS][TOTAL_SOLDIERS];		// merc vs. merc
 INT8 gbLastKnownOppLevel[TOTAL_SOLDIERS][TOTAL_SOLDIERS];
-INT32 gsPublicLastKnownOppLoc[MAXTEAMS][TOTAL_SOLDIERS];	// team vs. merc
-INT8 gbPublicLastKnownOppLevel[MAXTEAMS][TOTAL_SOLDIERS];
-UINT8 gubPublicNoiseVolume[MAXTEAMS];
-INT32 gsPublicNoiseGridNo[MAXTEAMS];
-INT8	gbPublicNoiseLevel[MAXTEAMS];
+INT32 gsPublicLastKnownOppLoc[VR_SIGHTING_LISTS][TOTAL_SOLDIERS];	// team vs. merc	// VR: a list per team and per civilian side of its own
+INT8 gbPublicLastKnownOppLevel[VR_SIGHTING_LISTS][TOTAL_SOLDIERS];	// VR: a list per team and per civilian side of its own
+UINT8 gubPublicNoiseVolume[VR_SIGHTING_LISTS];	// VR: a list per team and per civilian side of its own
+INT32 gsPublicNoiseGridNo[VR_SIGHTING_LISTS];	// VR: a list per team and per civilian side of its own
+INT8	gbPublicNoiseLevel[VR_SIGHTING_LISTS];	// VR: a list per team and per civilian side of its own
 
 UINT8 gubKnowledgeValue[10][10] =
  {
@@ -1056,10 +1056,10 @@ void OurTeamRadiosRandomlyAbout(UINT16 ubAbout)
 INT16 TeamNoLongerSeesMan( UINT8 ubTeam, SOLDIERTYPE *pOpponent, SoldierID ubExcludeID, INT8 bIteration )
 {
 	SOLDIERTYPE *pMate;
-	SoldierID bLoop = gTacticalStatus.Team[ubTeam].bFirstID;
+	SoldierID bLoop = gTacticalStatus.Team[VRSightingListTeam( ubTeam )].bFirstID;	// VR: ubTeam names a sighting list
 
 	// look for all mercs on the same team, check opplists for this soldier
-	for ( ; bLoop <= gTacticalStatus.Team[ubTeam].bLastID; ++bLoop )
+	for ( ; bLoop <= gTacticalStatus.Team[VRSightingListTeam( ubTeam )].bLastID; ++bLoop )	// VR
 	{
 		pMate = bLoop;
 		// if this "teammate" is me, myself, or I (whom we want to exclude)
@@ -1067,7 +1067,7 @@ INT16 TeamNoLongerSeesMan( UINT8 ubTeam, SOLDIERTYPE *pOpponent, SoldierID ubExc
 			continue;			// skip to next teammate, I KNOW I don't see him...
 
 		// if this merc is not on the same team
-		if ( pMate->bTeam != ubTeam )
+		if ( !VRUsesSightingList( pMate, ubTeam ) )	// VR: rival civilian groups share a team, not a list
 			continue;	// skip him, he's no teammate at all!
 
 		// if this merc is not active, at base, on assignment, dead, unconscious
@@ -1459,7 +1459,7 @@ else
 					if ( PythSpacesAway( pOtherSoldier->sGridNo, pSoldier->sGridNo ) > pOtherSoldier->GetMaxDistanceVisible(pSoldier->sGridNo, pSoldier->pathing.bLevel, CALC_FROM_WANTED_DIR ) )
 					{
 						// if this guy can no longer see us, change to seen this turn
-						HandleManNoLongerSeen( pOtherSoldier, pSoldier, &(pOtherSoldier->aiData.bOppList[ pSoldier->ubID ]), &(gbPublicOpplist[ pOtherSoldier->bTeam ][ pSoldier->ubID ] ) );
+						HandleManNoLongerSeen( pOtherSoldier, pSoldier, &(pOtherSoldier->aiData.bOppList[ pSoldier->ubID ]), &(gbPublicOpplist[ VRSightingList( pOtherSoldier ) ][ pSoldier->ubID ] ) );	// VR: sighting list
 					}
 
 					// else this person is still seen, if the looker is on our side or the militia the person should stay visible
@@ -1765,7 +1765,7 @@ void ManLooksForOtherTeams(SOLDIERTYPE *pSoldier)
 	if (pOpponent && pOpponent->stats.bLife)
 	{
 	 // and if he's on another team...
-	 if (pSoldier->bTeam != pOpponent->bTeam)
+	 if (!VRAreTeamMates( pSoldier, pOpponent ))	// VR: 1.13 tests the team alone; rival civilian groups share a team
 	 {
 
 			// use both sides actual x,y co-ordinates (neither side's moving)
@@ -1830,7 +1830,7 @@ void HandleManNoLongerSeen( SOLDIERTYPE * pSoldier, SOLDIERTYPE * pOpponent, INT
 	{
 		// check if I was the only one who was seeing this guy (exlude ourselves)
 		// THIS MUST HAPPEN EVEN FOR ENEMIES, TO MAKE THEIR PUBLIC opplist DECAY!
-		if (TeamNoLongerSeesMan(pSoldier->bTeam, pOpponent, pSoldier->ubID, 0))
+		if (TeamNoLongerSeesMan(VRSightingList( pSoldier ), pOpponent, pSoldier->ubID, 0))	// VR: sighting list
 		{
 #ifdef TESTOPPLIST
 			DebugMsg( TOPIC_JA2OPPLIST, DBG_LEVEL_3, String( "TeamNoLongerSeesMan: ID %d(%S) to ID %d",pSoldier->ubID,pSoldier->name,pOpponent->ubID) );
@@ -2048,7 +2048,7 @@ INT16 ManLooksForMan(SOLDIERTYPE *pSoldier, SOLDIERTYPE *pOpponent, UINT8 ubCall
 */
 
 	pPersOL = &(pSoldier->aiData.bOppList[pOpponent->ubID]);
-	pbPublOL = &(gbPublicOpplist[pSoldier->bTeam][pOpponent->ubID]);
+	pbPublOL = &(gbPublicOpplist[VRSightingList( pSoldier )][pOpponent->ubID]);	// VR: sighting list
 
 	// if soldier is known about (SEEN or HEARD within last few turns)
 	if (*pPersOL || *pbPublOL)
@@ -2617,7 +2617,7 @@ void ManSeesMan(SOLDIERTYPE *pSoldier, SOLDIERTYPE *pOpponent, INT32 sOppGridNo,
 				// anv: simulate informing buddies about detected enemy's position
 				// sevenfm: check that he is really new
 				//if( gbPublicOpplist[pSoldier->bTeam][pOpponent->ubID] != SEEN_CURRENTLY && gbPublicOpplist[pSoldier->bTeam][pOpponent->ubID] != SEEN_THIS_TURN )
-				if (gbSeenOpponents[pSoldier->ubID][pOpponent->ubID] < 1 && gbPublicOpplist[pSoldier->bTeam][pOpponent->ubID] < SEEN_CURRENTLY)
+				if (gbSeenOpponents[pSoldier->ubID][pOpponent->ubID] < 1 && gbPublicOpplist[VRSightingList( pSoldier )][pOpponent->ubID] < SEEN_CURRENTLY)	// VR: sighting list
 					PossiblyStartEnemyTaunt( pSoldier, TAUNT_INFORM_ABOUT, pOpponent->ubID );
 			}
 			else
@@ -3041,7 +3041,7 @@ void RemoveManAsTarget(SOLDIERTYPE *pSoldier)
 	SoldierID ubTarget = pSoldier->ubID;
 
 	// clean up the public opponent lists and locations
-	for (ubLoop = 0; ubLoop < MAXTEAMS; ubLoop++)
+	for (ubLoop = 0; ubLoop < VR_SIGHTING_LISTS; ubLoop++)	// VR: MAXTEAMS in 1.13; the lists of the civilian sides too
 	{ 	// never causes any additional looks
 		UpdatePublic(ubLoop, ubTarget, NOT_HEARD_OR_SEEN, NOWHERE, 0);
 	}
@@ -3101,8 +3101,8 @@ void RemoveManAsTarget(SOLDIERTYPE *pSoldier)
 
 	ResetLastKnownLocs(pSoldier);
 
-	if (gTacticalStatus.Team[pSoldier->bTeam].ubLastMercToRadio == ubTarget)
-		gTacticalStatus.Team[pSoldier->bTeam].ubLastMercToRadio = NOBODY;
+	if (VRLastMercToRadio( pSoldier ) == ubTarget)	// VR: kept per sighting list
+		VRLastMercToRadio( pSoldier ) = NOBODY;	// VR
 }
 
 
@@ -3135,11 +3135,12 @@ void UpdatePublic(UINT8 ubTeam, SoldierID ubID, INT8 bNewOpplist, INT32 sGridNo,
 	if (ubTeamMustLookAgain)
 	{
 		// then everyone on team who's not aware of guynum must look for him
-		cnt = gTacticalStatus.Team[ubTeam].bFirstID;
+		cnt = gTacticalStatus.Team[VRSightingListTeam( ubTeam )].bFirstID;	// VR: ubTeam names a sighting list
 
-		for ( ; cnt <= gTacticalStatus.Team[ubTeam].bLastID; ++cnt )
+		for ( ; cnt <= gTacticalStatus.Team[VRSightingListTeam( ubTeam )].bLastID; ++cnt )	// VR
 		{
 			pSoldier = cnt;
+			if ( !VRUsesSightingList( pSoldier, ubTeam ) ) continue;	// VR: rival civilian groups share a team, not a list
 			// if this soldier is active, in this sector, and well enough to look
 			if (pSoldier->bActive && pSoldier->bInSector && (pSoldier->stats.bLife >= OKLIFE) && !( pSoldier->flags.uiStatusFlags & SOLDIER_GASSED ) )
 			{
@@ -3283,7 +3284,7 @@ void ResetLastKnownLocs(SOLDIERTYPE *pSoldier)
 			gsLastKnownOppLoc[pSoldier->ubID][MercSlots[uiLoop]->ubID] = NOWHERE;
 
 			// IAN added this June 14/97
-			gsPublicLastKnownOppLoc[pSoldier->bTeam][MercSlots[uiLoop]->ubID] = NOWHERE;
+			gsPublicLastKnownOppLoc[VRSightingList( pSoldier )][MercSlots[uiLoop]->ubID] = NOWHERE;	// VR: sighting list
 		}
 	}
 }
@@ -3322,6 +3323,7 @@ void InitOpponentKnowledgeSystem(void)
 
 	memset(gbSeenOpponents,0,sizeof(gbSeenOpponents));
 	memset(gbPublicOpplist,NOT_HEARD_OR_SEEN,sizeof(gbPublicOpplist));
+	VRResetOwnSideLists();	// VR: the loop below empties the teams' lists only
 
 	for (iTeam=0; iTeam < MAXTEAMS; iTeam++)
 	{
@@ -3663,7 +3665,7 @@ void RadioSightings(SOLDIERTYPE *pSoldier, UINT16 ubAbout, UINT8 ubTeamToRadioTo
 		fprintf(NetDebugFile,"\tNPC %d(%s) radios his sightings to his team\n",ptr->guynum,ExtMen[ptr->guynum].name);
 #endif
 
-	gTacticalStatus.Team[pSoldier->bTeam].ubLastMercToRadio = pSoldier->ubID;
+	VRLastMercToRadio( pSoldier ) = pSoldier->ubID;	// VR: kept per sighting list
 
 
 	// who are we radioing about?
@@ -6998,7 +7000,7 @@ void DecayIndividualOpplist(SOLDIERTYPE *pSoldier)
 		{
 			if ( pSoldier->aiData.bOppList[ uiLoop ] == SEEN_CURRENTLY )
 			{
-				HandleManNoLongerSeen( pSoldier, MercPtrs[ uiLoop ], &(pSoldier->aiData.bOppList[ uiLoop ]), &(gbPublicOpplist[ pSoldier->bTeam ][ uiLoop ]) );
+				HandleManNoLongerSeen( pSoldier, MercPtrs[ uiLoop ], &(pSoldier->aiData.bOppList[ uiLoop ]), &(gbPublicOpplist[ VRSightingList( pSoldier ) ][ uiLoop ]) );	// VR: sighting list
 			}
 		}
 	//void HandleManNoLongerSeen( SOLDIERTYPE * pSoldier, SOLDIERTYPE * pOpponent, INT8 * pPersOL, INT8 * pbPublOL )
@@ -7095,7 +7097,7 @@ void VerifyPublicOpplistDueToDeath(SOLDIERTYPE *pSoldier)
 					if (pTeamMate != NULL && pTeamMate->stats.bLife)
 					{
 						// if this opponent is NOT on the same team, then skip him
-						if (pTeamMate->bTeam != pSoldier->bTeam)
+						if (!VRAreTeamMates( pTeamMate, pSoldier ))	// VR: 1.13 tests the team alone; rival civilian groups share a team
 						{
 							continue;
 						}
@@ -7119,7 +7121,7 @@ void VerifyPublicOpplistDueToDeath(SOLDIERTYPE *pSoldier)
 			// if no witnesses for this opponent, then decay the Public Opplist
 			if ( !bOpponentStillSeen )
 			{
-				DECAY_OPPLIST_VALUE( gbPublicOpplist[pSoldier->bTeam][pOpponent->ubID] );
+				DECAY_OPPLIST_VALUE( gbPublicOpplist[VRSightingList( pSoldier )][pOpponent->ubID] );	// VR: sighting list
 			}
 		}
 	}
@@ -7161,7 +7163,7 @@ void DecayPublicOpplist(INT8 bTeam)
 		pSoldier = MercSlots[uiLoop];
 
 		// for every active, living soldier on ANOTHER team
-		if (pSoldier && pSoldier->stats.bLife && (pSoldier->bTeam != bTeam))
+		if (pSoldier && pSoldier->stats.bLife && !VRUsesSightingList( pSoldier, (UINT8)bTeam ))	// VR: 1.13 tests the team; rival civilian groups are on one
 		{
 			// hang a pointer to the byte holding team's public opplist for this merc
 			pbPublOL = &gbPublicOpplist[bTeam][pSoldier->ubID];
@@ -7213,6 +7215,8 @@ void DecayPublicOpplist(INT8 bTeam)
 
 	// decay watched locs as well
 	DecayWatchedLocs( bTeam );
+
+	VRDecayOwnSideLists( bTeam );	// VR: the lists of the civilian sides on this team
 }
 
 // bit of a misnomer; this is now decay all opplists

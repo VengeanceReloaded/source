@@ -1515,7 +1515,7 @@ int AStarPathfinder::CalcGCover(int const NodeIndex,
 	// hang a pointer into personal opplist
 	pbPersOL = &(pSoldier->aiData.bOppList[0]);
 	// hang a pointer into public opplist
-	pbPublOL = &(gbPublicOpplist[pSoldier->bTeam][0]);
+	pbPublOL = &(gbPublicOpplist[VRSightingList( pSoldier )][0]);	// VR: sighting list
 
 	// calculate OUR OWN general threat value (not from any specific location)
 	iMyThreatValue = CalcManThreatValue(pSoldier, NOWHERE, FALSE, pSoldier);
@@ -1535,7 +1535,7 @@ int AStarPathfinder::CalcGCover(int const NodeIndex,
 		}
 
 		pbPersOL = pSoldier->aiData.bOppList + pOpponent->ubID; 
-		pbPublOL = gbPublicOpplist[pSoldier->bTeam] + pOpponent->ubID;
+		pbPublOL = gbPublicOpplist[VRSightingList( pSoldier )] + pOpponent->ubID;	// VR: sighting list
 		pusLastLoc = gsLastKnownOppLoc[pSoldier->ubID] + pOpponent->ubID;
 
 		// if this opponent is unknown personally and publicly
@@ -1558,7 +1558,7 @@ int AStarPathfinder::CalcGCover(int const NodeIndex,
 		}
 		else {
 			// using public knowledge, obtain opponent's "best guess" gridno
-			sThreatLoc = gsPublicLastKnownOppLoc[pSoldier->bTeam][pOpponent->ubID];
+			sThreatLoc = gsPublicLastKnownOppLoc[VRSightingList( pSoldier )][pOpponent->ubID];	// VR: sighting list
 			iThreatCertainty = ThreatPercent[*pbPublOL - OLDEST_HEARD_VALUE];
 		}
 

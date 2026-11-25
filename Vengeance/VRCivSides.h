@@ -21,9 +21,11 @@
 // sides (hostile civilians on side 1 next to hostile rebels on side 2) go on ignoring
 // each other, as they always have.
 //
-// Known limit: the two groups still share the civilian team's public list of sighted
-// opponents, so what one group sees the other knows too. Giving each side a list of
-// its own would mean changing every reader of that list in 1.13's AI.
+// Each such side also has its own list of sighted opponents, so that what one group
+// sees the other does not know: VRSightingLists.h.
+//
+// What rival groups still share is the team's turn: they move in the same turn of
+// turn-based combat, so one cannot interrupt the other.
 //
 // Which groups have a side of their own is data: CivGroupNames.xml. The CIA's
 // operatives (131) and their leader Stanley's group (134) share one side, Tracona's

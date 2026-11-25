@@ -34,6 +34,8 @@ enum VRSaveGameVersion : UINT8
 	VR_SAVE_GAME_OPTIONS,			// 6: V:R's own game options (Die Hard mode) are saved as a block at the end (Vengeance/VRGameOptions.h)
 	VR_SAVE_WIDE_PROFILE_TABLES,	// 7: a profile has an opinion of every profile (NUMBER_OF_OPINIONS), one hidden name per profile,
 									//    and a two-byte face number
+	VR_SAVE_OWN_SIDE_SIGHTING_LISTS,	// 8: the sighting lists of civilian groups with a side of their own follow V:R's game
+									//    options at the end (Vengeance/VRSightingLists.h)
 
 	VR_SAVE_VERSION_COUNT
 };
@@ -60,5 +62,11 @@ BOOLEAN VRCanLoadSaveGameVersion( UINT8 ubVRSaveGameVersion );
 
 // Number of quest facts stored in the save game that is being loaded.
 UINT32 VRNumFactsInLoadingSaveGame( void );
+
+// V:R's own data, written after everything 1.13 saves (Ja2/SaveLoadGame.cpp): the game
+// options (VRGameOptions.h), then the sighting lists of the civilian sides
+// (VRSightingLists.h). A new block goes at the end, with a new save version.
+BOOLEAN VRSaveOwnBlocks( HWFILE hFile );
+BOOLEAN VRLoadOwnBlocks( CHAR8** ppBuffer );
 
 #endif

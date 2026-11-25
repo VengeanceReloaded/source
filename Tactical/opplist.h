@@ -1,6 +1,8 @@
 #ifndef _OPPLIST_H
 #define _OPPLIST_H
 
+#include "VRSightingLists.h"	// VR: civilian groups with a side of their own have sighting lists of their own
+
 
 #define EVERYBODY		MAXMERCS
 
@@ -73,15 +75,15 @@ enum
 
 #define NUM_WATCHED_LOCS 3
 
-extern INT8 gbPublicOpplist[MAXTEAMS][ TOTAL_SOLDIERS ];
+extern INT8 gbPublicOpplist[VR_SIGHTING_LISTS][ TOTAL_SOLDIERS ];	// VR: a list per team and per civilian side of its own
 extern INT8 gbSeenOpponents[TOTAL_SOLDIERS][TOTAL_SOLDIERS];
 extern INT32 gsLastKnownOppLoc[TOTAL_SOLDIERS][TOTAL_SOLDIERS];		// merc vs. merc
 extern INT8 gbLastKnownOppLevel[TOTAL_SOLDIERS][TOTAL_SOLDIERS];
-extern INT32 gsPublicLastKnownOppLoc[MAXTEAMS][TOTAL_SOLDIERS];	// team vs. merc
-extern INT8 gbPublicLastKnownOppLevel[MAXTEAMS][TOTAL_SOLDIERS];
-extern UINT8 gubPublicNoiseVolume[MAXTEAMS];
-extern INT32 gsPublicNoiseGridNo[MAXTEAMS];
-extern INT8 gbPublicNoiseLevel[MAXTEAMS];
+extern INT32 gsPublicLastKnownOppLoc[VR_SIGHTING_LISTS][TOTAL_SOLDIERS];	// team vs. merc	// VR: a list per team and per civilian side of its own
+extern INT8 gbPublicLastKnownOppLevel[VR_SIGHTING_LISTS][TOTAL_SOLDIERS];	// VR: a list per team and per civilian side of its own
+extern UINT8 gubPublicNoiseVolume[VR_SIGHTING_LISTS];	// VR: a list per team and per civilian side of its own
+extern INT32 gsPublicNoiseGridNo[VR_SIGHTING_LISTS];	// VR: a list per team and per civilian side of its own
+extern INT8 gbPublicNoiseLevel[VR_SIGHTING_LISTS];	// VR: a list per team and per civilian side of its own
 extern UINT8 gubKnowledgeValue[10][10];
 extern INT8 gbLookDistance[8][8];
 extern INT8 gfKnowAboutOpponents;

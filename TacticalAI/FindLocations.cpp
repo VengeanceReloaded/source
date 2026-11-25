@@ -694,7 +694,7 @@ INT32 FindBestNearbyCover(SOLDIERTYPE *pSoldier, INT32 morale, INT32 *piPercentB
 	// hang a pointer into personal opplist
 	pbPersOL = &(pSoldier->aiData.bOppList[0]);
 	// hang a pointer into public opplist
-	pbPublOL = &(gbPublicOpplist[pSoldier->bTeam][0]);
+	pbPublOL = &(gbPublicOpplist[VRSightingList( pSoldier )][0]);	// VR: sighting list
 
 	// decide how far we're gonna be looking
 	iSearchRange = gbDiff[DIFF_MAX_COVER_RANGE][ SoldierDifficultyLevel( pSoldier ) ];
@@ -1251,7 +1251,7 @@ INT32 FindSpotMaxDistFromOpponents(SOLDIERTYPE *pSoldier)
 		}
 
 		pbPersOL = &(pSoldier->aiData.bOppList[pOpponent->ubID]);
-		pbPublOL = &(gbPublicOpplist[pSoldier->bTeam][pOpponent->ubID]);
+		pbPublOL = &(gbPublicOpplist[VRSightingList( pSoldier )][pOpponent->ubID]);	// VR: sighting list
 
 		// if this opponent is unknown personally and publicly
 		if ((*pbPersOL == NOT_HEARD_OR_SEEN) && (*pbPublOL == NOT_HEARD_OR_SEEN))
@@ -1281,7 +1281,7 @@ INT32 FindSpotMaxDistFromOpponents(SOLDIERTYPE *pSoldier)
 		else
 		{
 			// using public knowledge, obtain opponent's "best guess" gridno
-			sThreatLoc = gsPublicLastKnownOppLoc[pSoldier->bTeam][pOpponent->ubID];
+			sThreatLoc = gsPublicLastKnownOppLoc[VRSightingList( pSoldier )][pOpponent->ubID];	// VR: sighting list
 		}
 
 		// calculate how far away this threat is (in adjusted pixels)

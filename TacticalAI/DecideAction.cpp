@@ -10390,12 +10390,12 @@ void LogKnowledgeInfo(SOLDIERTYPE *pSoldier)
 	// show public opponents
 	for (UINT16 oppID = 0; oppID < MAX_NUM_SOLDIERS; oppID++)
 	{
-		if (gbPublicOpplist[pSoldier->bTeam][oppID] != NOT_HEARD_OR_SEEN &&
+		if (gbPublicOpplist[VRSightingList( pSoldier )][oppID] != NOT_HEARD_OR_SEEN &&	// VR: sighting list
 			!MercPtrs[oppID]->aiData.bNeutral)
 		{
 			//wcstombs(str8, MercPtrs[oppID]->GetName(), wcslen(MercPtrs[oppID]->GetName())+1);
 			//wcstombs(str8, MercPtrs[oppID]->GetName(), 1024 - 1);
-			DebugAI(AI_MSG_INFO, pSoldier, String("public opponent [%d] knowledge %s gridno %d level %d", oppID, gStr8Knowledge[gbPublicOpplist[pSoldier->bTeam][oppID] - OLDEST_HEARD_VALUE], gsPublicLastKnownOppLoc[pSoldier->bTeam][oppID], gbPublicLastKnownOppLevel[pSoldier->bTeam][oppID]));
+			DebugAI(AI_MSG_INFO, pSoldier, String("public opponent [%d] knowledge %s gridno %d level %d", oppID, gStr8Knowledge[gbPublicOpplist[VRSightingList( pSoldier )][oppID] - OLDEST_HEARD_VALUE], gsPublicLastKnownOppLoc[VRSightingList( pSoldier )][oppID], gbPublicLastKnownOppLevel[VRSightingList( pSoldier )][oppID]));	// VR: sighting list
 			//swprintf( pStrInfo, L"%s[%d] %s %s\n", pStrInfo, oppID, MercPtrs[oppID]->GetName(), SeenStr(gbPublicOpplist[pSoldier->bTeam][oppID]) );
 		}
 	}

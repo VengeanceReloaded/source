@@ -136,15 +136,15 @@ INT32 MostImportantNoiseHeard( SOLDIERTYPE *pSoldier, INT32 *piRetValue, BOOLEAN
 	BOOLEAN fClimbingNecessary = FALSE;
 	SOLDIERTYPE * pTemp;
 
-	pubNoiseVolume = &gubPublicNoiseVolume[pSoldier->bTeam];
-	psNoiseGridNo = &gsPublicNoiseGridNo[pSoldier->bTeam];
-	pbNoiseLevel = &gbPublicNoiseLevel[pSoldier->bTeam];
+	pubNoiseVolume = &gubPublicNoiseVolume[VRSightingList( pSoldier )];	// VR: sighting list
+	psNoiseGridNo = &gsPublicNoiseGridNo[VRSightingList( pSoldier )];	// VR: sighting list
+	pbNoiseLevel = &gbPublicNoiseLevel[VRSightingList( pSoldier )];	// VR: sighting list
 
 	psLastLoc = gsLastKnownOppLoc[pSoldier->ubID];
 
 	// hang pointers at start of this guy's personal and public opponent opplists
 	pbPersOL = pSoldier->aiData.bOppList;
-	pbPublOL = gbPublicOpplist[pSoldier->bTeam];
+	pbPublOL = gbPublicOpplist[VRSightingList( pSoldier )];	// VR: sighting list
 
 	// sevenfm: sector information
 	UINT8 ubSectorId = SECTOR( gWorldSectorX, gWorldSectorY );
@@ -177,7 +177,7 @@ INT32 MostImportantNoiseHeard( SOLDIERTYPE *pSoldier, INT32 *piRetValue, BOOLEAN
 		}
 
 		pbPersOL = pSoldier->aiData.bOppList + pTemp->ubID;
-		pbPublOL = gbPublicOpplist[pSoldier->bTeam] + pTemp->ubID;
+		pbPublOL = gbPublicOpplist[VRSightingList( pSoldier )] + pTemp->ubID;	// VR: sighting list
 		psLastLoc = gsLastKnownOppLoc[pSoldier->ubID] + pTemp->ubID;
 		pbLastLevel = gbLastKnownOppLevel[pSoldier->ubID] + pTemp->ubID;
 
@@ -200,14 +200,14 @@ INT32 MostImportantNoiseHeard( SOLDIERTYPE *pSoldier, INT32 *piRetValue, BOOLEAN
 		if (*pbPublOL < NOT_HEARD_OR_SEEN)
 		{
 			// calculate how far this noise was, and its relative "importance"
-			iDistAway = SpacesAway(pSoldier->sGridNo, gsPublicLastKnownOppLoc[pSoldier->bTeam][pTemp->ubID]);
+			iDistAway = SpacesAway(pSoldier->sGridNo, gsPublicLastKnownOppLoc[VRSightingList( pSoldier )][pTemp->ubID]);	// VR: sighting list
 			iNoiseValue = (*pbPublOL) * iDistAway;				// always a negative number!
 
 			if (iNoiseValue > iBestValue)
 			{
 				iBestValue = iNoiseValue;
-				sBestGridNo = gsPublicLastKnownOppLoc[pSoldier->bTeam][pTemp->ubID];
-				bBestLevel = gbPublicLastKnownOppLevel[pSoldier->bTeam][pTemp->ubID];
+				sBestGridNo = gsPublicLastKnownOppLoc[VRSightingList( pSoldier )][pTemp->ubID];	// VR: sighting list
+				bBestLevel = gbPublicLastKnownOppLevel[VRSightingList( pSoldier )][pTemp->ubID];	// VR: sighting list
 			}
 		}
 	}
@@ -331,15 +331,15 @@ INT16 WhatIKnowThatPublicDont(SOLDIERTYPE *pSoldier, UINT8 ubInSightOnly)
 	SOLDIERTYPE * pTemp;
 
 	// if merc knows of a more important misc. noise than his team does
-	if (!(CREATURE_OR_BLOODCAT( pSoldier )) && (pSoldier->aiData.ubNoiseVolume > gubPublicNoiseVolume[pSoldier->bTeam]))
+	if (!(CREATURE_OR_BLOODCAT( pSoldier )) && (pSoldier->aiData.ubNoiseVolume > gubPublicNoiseVolume[VRSightingList( pSoldier )]))	// VR: sighting list
 	{
 		// the difference in volume is added to the "new info" total
-		ubTotal += pSoldier->aiData.ubNoiseVolume - gubPublicNoiseVolume[pSoldier->bTeam];
+		ubTotal += pSoldier->aiData.ubNoiseVolume - gubPublicNoiseVolume[VRSightingList( pSoldier )];	// VR: sighting list
 	}
 
 	// hang pointers at start of this guy's personal and public opponent opplists
 	pbPersOL = &(pSoldier->aiData.bOppList[0]);
-	pbPublOL = &(gbPublicOpplist[pSoldier->bTeam][0]);
+	pbPublOL = &(gbPublicOpplist[VRSightingList( pSoldier )][0]);	// VR: sighting list
 
 	// for every opponent
 //	for (iLoop = 0; iLoop < MAXMERCS; iLoop++,pbPersOL++,pbPublOL++)
@@ -364,7 +364,7 @@ INT16 WhatIKnowThatPublicDont(SOLDIERTYPE *pSoldier, UINT8 ubInSightOnly)
 		}
 
 		pbPersOL = pSoldier->aiData.bOppList + pTemp->ubID;
-		pbPublOL = gbPublicOpplist[pSoldier->bTeam] + pTemp->ubID;
+		pbPublOL = gbPublicOpplist[VRSightingList( pSoldier )] + pTemp->ubID;	// VR: sighting list
 
 
 		// if we're only interested in guys currently is sight, and he's not

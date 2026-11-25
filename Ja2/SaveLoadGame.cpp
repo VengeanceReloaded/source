@@ -154,7 +154,6 @@ CHAR			gzNameOfMapTempFile[128];
 #include "VRProfileOpinions.h"	// VR: opinion tables are saved without their empty rows
 #include "VRCivGroups.h"	// VR: civilian group numbers of old maps
 #include "VRProfiles.h"	// VR: profile numbers of old maps
-#include "VRGameOptions.h"	// VR: V:R's own game options are saved with the game
 
 extern		SOLDIERTYPE		*gpSMCurrentMerc;
 extern		INT32					giSortStateForMapScreenList;
@@ -6072,10 +6071,10 @@ BOOLEAN SaveGame( int ubSaveGameID, STR16 pGameDesc )
 		goto FAILED_TO_SAVE;
 	}
 
-	// VR: V:R's own game options, after everything 1.13 saves
-	if ( !VRSaveGameOptions( hFile ) )
+	// VR: V:R's own data, after everything 1.13 saves
+	if ( !VRSaveOwnBlocks( hFile ) )
 	{
-		ScreenMsg( FONT_MCOLOR_WHITE, MSG_ERROR, L"ERROR writing V:R game options" );
+		ScreenMsg( FONT_MCOLOR_WHITE, MSG_ERROR, L"ERROR writing V:R data" );
 		goto FAILED_TO_SAVE;
 	}
 #if LOADSAVEGAME_LOGTIME
@@ -7845,10 +7844,10 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 		return(FALSE);
 	}
 
-	// VR: V:R's own game options
-	if ( !VRLoadGameOptions( &fileBuffer ) || gfBufferLoadFailed )
+	// VR: V:R's own data
+	if ( !VRLoadOwnBlocks( &fileBuffer ) || gfBufferLoadFailed )
 	{
-		DebugMsg(TOPIC_JA2, DBG_LEVEL_3, String("Loading V:R game options failed"));
+		DebugMsg(TOPIC_JA2, DBG_LEVEL_3, String("Loading V:R data failed"));
 		MemFree(gpLoadBufferStart);
 		return(FALSE);
 	}

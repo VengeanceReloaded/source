@@ -1,4 +1,6 @@
 #include "VRSaveGame.h"
+#include "VRGameOptions.h"
+#include "VRSightingLists.h"
 #include "Quests.h"
 #include "SaveLoadGame.h"
 #include <cstddef>
@@ -15,6 +17,16 @@ UINT8 gubVRLoadingSaveGameVersion = VR_SAVE_GAME_VERSION;
 BOOLEAN VRCanLoadSaveGameVersion( UINT8 ubVRSaveGameVersion )
 {
 	return( ubVRSaveGameVersion >= VR_SAVE_OLDEST_LOADABLE && ubVRSaveGameVersion <= VR_SAVE_GAME_VERSION );
+}
+
+BOOLEAN VRSaveOwnBlocks( HWFILE hFile )
+{
+	return( VRSaveGameOptions( hFile ) && VRSaveSightingLists( hFile ) );
+}
+
+BOOLEAN VRLoadOwnBlocks( CHAR8** ppBuffer )
+{
+	return( VRLoadGameOptions( ppBuffer ) && VRLoadSightingLists( ppBuffer ) );
 }
 
 UINT32 VRNumFactsInLoadingSaveGame( void )

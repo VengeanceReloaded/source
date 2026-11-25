@@ -9921,9 +9921,9 @@ UINT32 CalcCounterForceAccuracy(SOLDIERTYPE *pShooter, OBJECTTYPE *pWeapon, UINT
 	// Modify iSightRange for scope use
 	iSightRange = (INT32)(iSightRange / scopeRangeMod);
 
-	if (pShooter->aiData.bOppList[ubTargetID] != SEEN_CURRENTLY && gbPublicOpplist[pShooter->bTeam][ubTargetID] == SEEN_CURRENTLY)
+	if (pShooter->aiData.bOppList[ubTargetID] != SEEN_CURRENTLY && gbPublicOpplist[VRSightingList( pShooter )][ubTargetID] == SEEN_CURRENTLY)	// VR: sighting list
 		iSightRange *= 2;
-	else if(pShooter->aiData.bOppList[ubTargetID] != SEEN_CURRENTLY && gbPublicOpplist[pShooter->bTeam][ubTargetID] != SEEN_CURRENTLY)
+	else if(pShooter->aiData.bOppList[ubTargetID] != SEEN_CURRENTLY && gbPublicOpplist[VRSightingList( pShooter )][ubTargetID] != SEEN_CURRENTLY)	// VR: sighting list
 		iSightRange *= 4;
 
 	// CHRISL: Divide physical range by sight range.  Not the other way around.  We wan't CFA to go down if someone appears to be further

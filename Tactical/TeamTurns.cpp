@@ -2002,7 +2002,7 @@ INT8 CalcInterruptDuelPts( SOLDIERTYPE * pSoldier, SoldierID ubOpponentID, BOOLE
 		{
 			iPoints++;	// seen him before, easier to react to him
 		}
-		else if (gbPublicOpplist[pSoldier->bTeam][ubOpponentID] != NOT_HEARD_OR_SEEN)
+		else if (gbPublicOpplist[VRSightingList( pSoldier )][ubOpponentID] != NOT_HEARD_OR_SEEN)	// VR: sighting list
 		{
 			// GAIN one point if opponent has been recently radioed in by his team
 			iPoints++;

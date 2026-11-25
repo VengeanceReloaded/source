@@ -6063,8 +6063,8 @@ void StructureHit( INT32 iBullet, UINT16 usWeaponIndex, INT16 bWeaponStatus, Sol
 					if (gTauntsSettings.fTauntVoice)
 					{
 						// say taunt only to inform others
-						if (gbPublicOpplist[Team][ShooterID] != SEEN_CURRENTLY &&
-							gbPublicOpplist[Team][ShooterID] != SEEN_THIS_TURN &&
+						if (gbPublicOpplist[VRSightingList( OpponentID )][ShooterID] != SEEN_CURRENTLY &&	// VR: sighting list
+							gbPublicOpplist[VRSightingList( OpponentID )][ShooterID] != SEEN_THIS_TURN &&	// VR: sighting list
 							gTacticalStatus.Team[Team].bMenInSector > 1)
 						{
 							PossiblyStartEnemyTaunt(OpponentID, TAUNT_GOT_MISSED_GUNFIRE, ShooterID);
@@ -6322,7 +6322,7 @@ UINT32 CalcNewChanceToHitGun(SOLDIERTYPE *pSoldier, INT32 sGridNo, INT16 ubAimTi
 
 	iSightRange = 0;
 
-	if (ubTargetID != NOBODY && (pSoldier->aiData.bOppList[ubTargetID] == SEEN_CURRENTLY || gbPublicOpplist[pSoldier->bTeam][ubTargetID] == SEEN_CURRENTLY))
+	if (ubTargetID != NOBODY && (pSoldier->aiData.bOppList[ubTargetID] == SEEN_CURRENTLY || gbPublicOpplist[VRSightingList( pSoldier )][ubTargetID] == SEEN_CURRENTLY))	// VR: sighting list
 	{
 		iSightRange = SoldierToSoldierLineOfSightTest( pSoldier, ubTargetID, TRUE, NO_DISTANCE_LIMIT, pSoldier->bAimShotLocation, false );
 	}
@@ -6680,7 +6680,7 @@ UINT32 CalcChanceToHitGun(SOLDIERTYPE *pSoldier, INT32 sGridNo, INT16 ubAimTime,
 	sDistVis = pSoldier->GetMaxDistanceVisible(sGridNo, pSoldier->bTargetLevel, CALC_FROM_ALL_DIRS ) * CELL_X_SIZE;
 	iScopeVisionRangeBonus = GetTotalVisionRangeBonus(pSoldier, bLightLevel);	// not an actual range value, simply a modifier for range calculations
 
-	if (ubTargetID != NOBODY && ( pSoldier->aiData.bOppList[ubTargetID] == SEEN_CURRENTLY || gbPublicOpplist[pSoldier->bTeam][ubTargetID] == SEEN_CURRENTLY ) )
+	if (ubTargetID != NOBODY && ( pSoldier->aiData.bOppList[ubTargetID] == SEEN_CURRENTLY || gbPublicOpplist[VRSightingList( pSoldier )][ubTargetID] == SEEN_CURRENTLY ) )	// VR: sighting list
 		iSightRange = SoldierToSoldierLineOfSightTest( pSoldier, ubTargetID, TRUE, NO_DISTANCE_LIMIT, pSoldier->bAimShotLocation, false );
 
 	if (iSightRange == 0)

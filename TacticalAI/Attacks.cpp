@@ -247,7 +247,7 @@ void CalcBestShot(SOLDIERTYPE *pSoldier, ATTACKTYPE *pBestShot)
 
 		bKnowledge = Knowledge(pSoldier, pOpponent->ubID);
 		bPersonalKnowledge = PersonalKnowledge(pSoldier, pOpponent->ubID);
-		bPublicKnowledge = PublicKnowledge(pSoldier->bTeam, pOpponent->ubID);
+		bPublicKnowledge = PublicKnowledge(VRSightingList( pSoldier ), pOpponent->ubID);	// VR: sighting list
 
 		// check knowledge
 		if (bKnowledge != SEEN_CURRENTLY &&
@@ -1099,7 +1099,7 @@ void CalcBestThrow(SOLDIERTYPE *pSoldier, ATTACKTYPE *pBestThrow)
 		}
 
 		bPersonalKnowledge = PersonalKnowledge(pSoldier, pOpponent->ubID);
-		bPublicKnowledge = PublicKnowledge(pSoldier->bTeam, pOpponent->ubID);
+		bPublicKnowledge = PublicKnowledge(VRSightingList( pSoldier ), pOpponent->ubID);	// VR: sighting list
 		bKnowledge = Knowledge(pSoldier, pOpponent->ubID);
 
 		//bPersonalKnowledge = pSoldier->aiData.bOppList[pOpponent->ubID];
@@ -3532,7 +3532,7 @@ BOOLEAN GetBestAoEGridNo(SOLDIERTYPE *pSoldier, INT32* pGridNo, INT16 aRadius, U
 				continue;
 			
 			bPersOL = pSoldier->aiData.bOppList[pFriend->ubID];
-			bPublOL = gbPublicOpplist[pSoldier->bTeam][pFriend->ubID];
+			bPublOL = gbPublicOpplist[VRSightingList( pSoldier )][pFriend->ubID];	// VR: sighting list
 
 			if ( bPersOL == SEEN_CURRENTLY || bPublOL == SEEN_CURRENTLY )
 			{

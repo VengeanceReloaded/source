@@ -36,6 +36,10 @@
 //   dealers                                      write the shopkeeper profile of every arms dealer to the log
 //   escort <profile>                             take a character along as an escort, as answering "yes" does
 //   kill <profile>                               deal a character a deadly wound
+//   sightings <label>                            write the civilians' sighting lists to the log: the team's own and
+//                                                one per civilian side of its own, each with its members and whom it knows
+//   startbutton                                  press the start button of the "Initial Game Settings" screen as a mouse
+//                                                click does (key ENTER starts the game without the screen's questions)
 //   move <profile> <tile>                        put a character on a free tile near a tile
 //   npcrecord <profile> <record>                 trigger a record of a character's NPC script
 //   npcaction <profile> <action>                 carry out an NPC action code for a character

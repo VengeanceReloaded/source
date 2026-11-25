@@ -2364,7 +2364,7 @@ INT8 ExecuteAction(SOLDIERTYPE *pSoldier)
             */
             DeductPoints(pSoldier,APBPConstants[AP_RADIO],APBPConstants[BP_RADIO], AFTERACTION_INTERRUPT); // pay for it!
             
-            RadioSightings(pSoldier,EVERYBODY,pSoldier->bTeam);      // about everybody
+            RadioSightings(pSoldier,EVERYBODY,VRSightingList( pSoldier ));      // about everybody	// VR: sighting list
             // action completed immediately, cancel it right away
 
             // ATE: Change to an animation!
