@@ -8,6 +8,7 @@
 
 
 	#include "Campaign Types.h"
+#include "VRFacilities.h"	// VR: where V:R's facilities part from 1.13
 	#include "Facilities.h"
 	#include "Soldier Control.h"
 	#include "Map Screen Interface.h"
@@ -1169,6 +1170,7 @@ void HandleRisksForSoldierFacilityAssignment( SOLDIERTYPE *pSoldier, UINT8 ubFac
 	for (iCounter; iCounter < NUM_RISKS; iCounter++)
 	{
 		fBadResult = FALSE;
+		if ( VRFacilityRiskIsNotRolled( iCounter, ubAssignmentType ) ) continue;	// VR: an ambient "drunk" entry says where drink or a drug can be found; it does not happen to whoever is in the sector
 
 		if (gFacilityTypes[ubFacilityType].AssignmentData[ubAssignmentType].Risk[iCounter].usChance > 0)
 		{
