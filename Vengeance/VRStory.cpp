@@ -4,6 +4,7 @@
 #include "VRExec.h"
 #include "VRFacts.h"
 #include "VRGordon.h"
+#include "VRKingpinFort.h"
 #include "VRMendax.h"
 #include "VRRoles.h"
 #include "VRSpecialEnemies.h"
@@ -41,6 +42,7 @@ void VRSoldierFirstSeesPlayerSide( SOLDIERTYPE* pViewer, SOLDIERTYPE* pSeen )
 	VRConmanSeenBy( pViewer, pSeen );
 	VRSpecialEnemySeesPlayer( pViewer );
 	VRRolesSeesPlayer( pViewer );
+	VRFortManSeesPlayer( pViewer, pSeen );
 }
 
 void VRTeamTurnBegins( UINT8 ubTeam )

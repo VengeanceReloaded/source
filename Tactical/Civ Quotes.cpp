@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
+#include "VRCivVoices.h"	// VR: the voices of V:R's generated people
 #include "types.h"
 #include "Civ Quotes.h"
 #include "mousesystem.h"
@@ -707,6 +708,8 @@ UINT16 DetermineCivQuoteEntry( SOLDIERTYPE *pCiv, UINT16 *pubCivHintToUse, BOOLE
 			return( CIV_QUOTE_GOONS_ENEMIES );
 		}
 	}
+
+	if ( VRCivQuoteFile( pCiv, &FileEDTQUoteID ) ) return( FileEDTQUoteID );	// VR: quote files V:R has for a group 1.13 has none for
 
 	// ATE: Cowering people take precedence....
 	if ( ( pCiv->flags.uiStatusFlags & SOLDIER_COWERING ) || ( pCiv->bTeam == CIV_TEAM && ( gTacticalStatus.uiFlags & INCOMBAT ) ) )
@@ -2188,6 +2191,7 @@ BOOLEAN PlayVoiceTaunt(SOLDIERTYPE *pCiv, TAUNTTYPE iTauntType, SOLDIERTYPE *pTa
 
 	strcpy(filename, "VoiceTaunts");
 
+	if ( !VRVoiceTauntFolder( pCiv, filename ) ) {	// VR: V:R's recordings have a layout of their own; 1.13's, down to the closing bracket, is for a soldier V:R has none for
 	// prepare team
 	if (pCiv->bTeam == ENEMY_TEAM)
 	{
@@ -2226,6 +2230,8 @@ BOOLEAN PlayVoiceTaunt(SOLDIERTYPE *pCiv, TAUNTTYPE iTauntType, SOLDIERTYPE *pTa
 
 		return FALSE;
 	}
+
+	}	// VR: end of 1.13's own layout
 
 	// count possible voices
 	UINT8 ubVoiceCount;
@@ -2288,7 +2294,7 @@ BOOLEAN PlayVoiceTaunt(SOLDIERTYPE *pCiv, TAUNTTYPE iTauntType, SOLDIERTYPE *pTa
 	iRandomTaunt = Random(ubExtraTaunts + 1);
 	if (iRandomTaunt > 0)
 	{
-		sprintf(buf, " %d", iRandomTaunt);
+		sprintf(buf, " %d", iRandomTaunt - 1);	// VR: the extra recordings are numbered from 0, as the count above expects; without the "- 1" the first is never played and the last one asked for does not exist
 		strcat(filename, buf);
 	}
 

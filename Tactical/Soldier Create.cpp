@@ -1,6 +1,7 @@
 	#include "sgp.h"
 #include "VRSpecialEnemies.h"	// VR: V:R's bosses
 #include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
+#include "VRCivVoices.h"	// VR: the voices of V:R's generated people
 	#include "Soldier Create.h"
 	#include "Overhead.h"
 	#include "WCheck.h"
@@ -1209,6 +1210,8 @@ SOLDIERTYPE* TacticalCreateSoldier( SOLDIERCREATE_STRUCT *pCreateStruct, Soldier
 					Soldier.usSoldierFlagMask2 |= SOLDIER_POTENTIAL_VOLUNTEER;
 			}
 		}
+
+		VRChooseBattleSoundSet( &Soldier );	// VR: the militia and some civilian groups have battle sounds of their own
 
 		if( guiCurrentScreen != AUTORESOLVE_SCREEN )
 		{

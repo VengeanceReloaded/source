@@ -10,8 +10,12 @@
 // has 255 of them, with one saved flag each), so a higher number costs nothing.
 // If 1.13 ever names one of V:R's slots, the lines below stop compiling.
 //
-// Only the numbers exist so far. What the groups do (who turns hostile when, their
-// civilian quotes) is ported separately.
+// One more group of V:R's kept its old number: 16, the Traconian army, a slot 1.13
+// has left without a name.
+//
+// Only the numbers are here. What the groups do is in VRCivSides (groups that fight
+// each other), VRConman (who turns on whom over the conman), VRCivVoices (what
+// they say and shout) and VRKingpinFort (the rooms of the fort).
 //
 // V:R's maps were made with the old numbers. They are converted while a map is
 // read: every map older than format 8.0 is taken to use the old numbering, and
@@ -23,6 +27,7 @@
 
 enum
 {
+	VR_TRACONIAN_ARMY_GROUP		= UNNAMED_CIV_GROUP_16,		// 16 then and now
 	VR_CIA_OPERATIVES_GROUP		= UNNAMED_CIV_GROUP_131,	// was 31
 	VR_TRACONA_OPERATIVES_GROUP	= UNNAMED_CIV_GROUP_132,	// was 32
 	VR_COCKEYE_THUGS_GROUP		= UNNAMED_CIV_GROUP_133,	// was 33

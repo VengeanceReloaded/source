@@ -1,5 +1,6 @@
 #include "WorldDat.h"
 #include "VRArtillery.h"	// VR: allied artillery
+#include "VRKingpinFort.h"	// VR: the rooms of Kingpin's fort
 #include "DEBUG.H"
 #include "Weapons.h"
 #include "worldman.h"
@@ -1229,6 +1230,7 @@ INT8 ExplosiveDamageStructureAtGridNo( STRUCTURE * pCurrent, STRUCTURE **ppNextC
 							CivilianGroupChangesSides( KINGPIN_CIV_GROUP );
 						}
 					}
+					VRFortWallDestroyed( sGridNo );	// VR: the same for a wall of Kingpin's fort
 
 				}
 

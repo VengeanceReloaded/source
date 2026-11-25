@@ -9,6 +9,16 @@
 #include "VRFacts.h"
 #include "VRArtillery.h"
 #include "VRExec.h"
+#include "VRCivVoices.h"
+#include "VRCivGroups.h"
+#include "Civ Quotes.h"
+#include "Render Fun.h"
+#include "structure.h"
+#include "Explosion Control.h"
+#include "LOS.h"
+#include "FileMan.h"
+#include "Animation Data.h"
+#include "worlddef.h"
 #include "VRStoryNumbers.h"
 #include "history.h"
 #include "Vehicles.h"
@@ -59,6 +69,7 @@
 #include <time.h>
 #include <string>
 #include <vector>
+#include <algorithm>
 
 extern NPCQuoteInfo* gpNPCQuoteInfoArray[NUM_PROFILES];				// TacticalAI/NPC.cpp
 BOOLEAN EnsureQuoteFileLoaded( ProfileID ubNPC );					// TacticalAI/NPC.cpp
@@ -70,6 +81,8 @@ void ProcessHistoryTransactionString( STR16 pString, HistoryUnitPtr pHistory );	
 void HourlyLarryUpdate();	// Strategic/Hourly Update.cpp
 extern SOLDIERTYPE* gpSrcSoldier;	// Tactical/Interface Dialogue.cpp: who is talking to whom
 extern SOLDIERTYPE* gpDestSoldier;
+UINT16 DetermineCivQuoteEntry( SOLDIERTYPE *pCiv, UINT16 *pubCivHintToUse, BOOLEAN fCanUseHints );	// Tactical/Civ Quotes.cpp
+void ProcessImplicationsOfPCMessingWithDoor( SOLDIERTYPE * pSoldier );	// Tactical/Handle Doors.cpp
 extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that brings the squad is on screen
 
 #define VR_TEST_ARGUMENT			"-VRTEST:"
@@ -81,7 +94,7 @@ extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that 
 #define VR_TEST_NO_VALUE			0xFFFF	// a step's optional number was left out
 #define VR_TEST_NO_RECORD			255		// givemoney: the game named no record
 
-enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_PROGRESS, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_TALKNEAR, VRSTEP_PLACEMENTS, VRSTEP_HISTORYTEXT, VRSTEP_MERGE, VRSTEP_TEAMTURN, VRSTEP_DRINK, VRSTEP_DRINKHOURS, VRSTEP_SWAPSTATE, VRSTEP_CONSUME, VRSTEP_QUIT };
+enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_PROGRESS, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_TALKNEAR, VRSTEP_PLACEMENTS, VRSTEP_HISTORYTEXT, VRSTEP_MERGE, VRSTEP_TEAMTURN, VRSTEP_DRINK, VRSTEP_DRINKHOURS, VRSTEP_SWAPSTATE, VRSTEP_CONSUME, VRSTEP_VOICES, VRSTEP_TAUNT, VRSTEP_INTOROOM, VRSTEP_COVERT, VRSTEP_DOORMESS, VRSTEP_BLOWWALL, VRSTEP_QUIT };
 enum VRTestStateKind { VRSTATE_SCREEN, VRSTATE_MSGBOX, VRSTATE_NOMSGBOX, VRSTATE_FLYING, VRSTATE_LANDED, VRSTATE_SAVEABLE, VRSTATE_COMPRESSING, VRSTATE_COMBAT, VRSTATE_OURTURN, VRSTATE_THEIRTURN, VRSTATE_NOTALK };
 enum VRTestMode { VRMODE_UNCHECKED, VRMODE_OFF, VRMODE_RUNNING, VRMODE_FAILED, VRMODE_DONE };
 
@@ -419,6 +432,52 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
 		pStep->uiKey = (UINT32)atoi( words[2].c_str() );
 		return( pStep->uiMilliseconds < NUM_CIV_GROUPS && pStep->uiKey > 0 );
+	}
+	if ( Same( words[0], "voices" ) )
+	{
+		pStep->kind = VRSTEP_VOICES;
+		pStep->text = ( words.size() > 1 ) ? words[1] : "";
+		return( words.size() <= 2 );
+	}
+	if ( Same( words[0], "taunt" ) )
+	{
+		// taunt army | militia | <group>: 1000, 1001 or the group number goes into uiMilliseconds
+		pStep->kind = VRSTEP_TAUNT;
+		if ( words.size() != 2 )
+			return( FALSE );
+		if ( Same( words[1], "army" ) )
+			pStep->uiMilliseconds = 1000;
+		else if ( Same( words[1], "militia" ) )
+			pStep->uiMilliseconds = 1001;
+		else
+			pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		return( pStep->uiMilliseconds >= 1000 || ( pStep->uiMilliseconds > 0 && pStep->uiMilliseconds < NUM_CIV_GROUPS ) );
+	}
+	if ( Same( words[0], "intoroom" ) )
+	{
+		// intoroom <profile> <group>: the profile goes into uiMilliseconds, the group into uiKey
+		pStep->kind = VRSTEP_INTOROOM;
+		if ( words.size() != 3 )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		pStep->uiKey = (UINT32)atoi( words[2].c_str() );
+		return( pStep->uiMilliseconds < NUM_PROFILES && pStep->uiKey > 0 && pStep->uiKey < NUM_CIV_GROUPS );
+	}
+	if ( Same( words[0], "covert" ) || Same( words[0], "doormess" ) )
+	{
+		pStep->kind = Same( words[0], "covert" ) ? VRSTEP_COVERT : VRSTEP_DOORMESS;
+		if ( words.size() != 2 )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		return( pStep->uiMilliseconds < NUM_PROFILES );
+	}
+	if ( Same( words[0], "blowwall" ) )
+	{
+		pStep->kind = VRSTEP_BLOWWALL;
+		if ( words.size() != 2 )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		return( pStep->uiMilliseconds > 0 && pStep->uiMilliseconds < MAXITEMS );
 	}
 	if ( Same( words[0], "npcquests" ) || Same( words[0], "questtext" ) )
 	{
@@ -810,6 +869,7 @@ static void WriteReport( const char* pLabel )
 }
 
 static std::string Describe( const SOLDIERTYPE* pSoldier );
+static const char* TeamName( INT8 bTeam );
 
 // Puts every member of a civilian group on a free tile near the given one. For tests that need two
 // groups within sight of each other; the game itself never does this.
@@ -1065,6 +1125,316 @@ static void WriteDealers( void )
 		line += part;
 	}
 	Log( "DEALERS dealer:shopkeeper%s", line.c_str() );
+}
+
+// TRUE if a sound file of this name is there, with either of the two endings the game looks for.
+static BOOLEAN SoundFileIsThere( const char* pNameWithoutEnding )
+{
+	static const char* endings[] = { ".ogg", ".wav" };
+	char name[ 200 ];
+
+	for ( UINT32 i = 0; i < 2; ++i )
+	{
+		sprintf( name, "%s%s", pNameWithoutEnding, endings[i] );
+		if ( FileExists( name ) )
+			return( TRUE );
+	}
+	return( FALSE );
+}
+
+// How many recordings of one kind a battle sound set for generated people has, counted as the game
+// counts them: the first has no number or a 1, the rest are numbered on from 2 without a gap.
+static INT32 CountBattleSounds( INT32 iSet, const char* pKind )
+{
+	char name[ 200 ];
+
+	sprintf( name, "BATTLESNDS\\bad%d_%s", iSet, pKind );
+	BOOLEAN fFirst = SoundFileIsThere( name );
+	if ( !fFirst )
+	{
+		sprintf( name, "BATTLESNDS\\bad%d_%s1", iSet, pKind );
+		fFirst = SoundFileIsThere( name );
+	}
+	if ( !fFirst )
+		return( 0 );
+
+	INT32 iCount = 1;
+	while ( iCount < 300 )
+	{
+		sprintf( name, "BATTLESNDS\\bad%d_%s%d", iSet, pKind, iCount + 1 );
+		if ( !SoundFileIsThere( name ) )
+			break;
+		++iCount;
+	}
+	return( iCount );
+}
+
+// M for a man's body, W for a woman's, K for a child's, X for a body without a human voice.
+static char VoiceLetter( UINT8 ubBodyType )
+{
+	switch ( ubBodyType )
+	{
+		case REGMALE: case BIGMALE: case STOCKYMALE: case FATCIV: case MANCIV: case CRIPPLECIV:
+			return( 'M' );
+		case REGFEMALE: case MINICIV: case DRESSCIV:
+			return( 'W' );
+		case HATKIDCIV: case KIDCIV:
+			return( 'K' );
+	}
+	return( 'X' );
+}
+
+struct VRTestVoiceKind
+{
+	INT8				bTeam;
+	UINT8				ubGroup;
+	UINT8				ubClass;
+	char				cVoice;
+	INT32				iCount;
+	std::vector<UINT8>	sets;
+	SOLDIERTYPE*		pFirst;
+};
+
+// The voices of the generated people in the sector (VRCivVoices.h). One line per kind of person (team,
+// civilian group, rank, voice): how many, the battle sound sets they were given, the folder their voice
+// taunts come from and how many voices it has, and for civilians the quote file one of them would
+// speak from now. Then one line per battle sound set in use: how many recordings of each kind exist.
+static void WriteVoices( const char* pLabel )
+{
+	static const UINT8 teams[] = { ENEMY_TEAM, MILITIA_TEAM, CIV_TEAM };
+	std::vector<VRTestVoiceKind> kinds;
+	std::vector<UINT8> allSets;
+
+	for ( UINT32 t = 0; t < 3; ++t )
+	{
+		for ( SoldierID id = gTacticalStatus.Team[ teams[t] ].bFirstID; id <= gTacticalStatus.Team[ teams[t] ].bLastID; ++id )
+		{
+			SOLDIERTYPE* pSoldier = id;
+			if ( !pSoldier->bActive || !pSoldier->bInSector || pSoldier->stats.bLife <= 0 || pSoldier->ubProfile != NO_PROFILE )
+				continue;
+
+			const char cVoice = VoiceLetter( pSoldier->ubBodyType );
+			if ( cVoice == 'X' )
+				continue;
+
+			size_t k = 0;
+			for ( ; k < kinds.size(); ++k )
+			{
+				if ( kinds[k].bTeam == pSoldier->bTeam && kinds[k].ubGroup == pSoldier->ubCivilianGroup &&
+					 kinds[k].ubClass == pSoldier->ubSoldierClass && kinds[k].cVoice == cVoice )
+					break;
+			}
+			if ( k == kinds.size() )
+			{
+				VRTestVoiceKind kind;
+				kind.bTeam = pSoldier->bTeam;
+				kind.ubGroup = pSoldier->ubCivilianGroup;
+				kind.ubClass = pSoldier->ubSoldierClass;
+				kind.cVoice = cVoice;
+				kind.iCount = 0;
+				kind.pFirst = pSoldier;
+				kinds.push_back( kind );
+			}
+
+			++kinds[k].iCount;
+			if ( std::find( kinds[k].sets.begin(), kinds[k].sets.end(), pSoldier->ubBattleSoundID ) == kinds[k].sets.end() )
+				kinds[k].sets.push_back( pSoldier->ubBattleSoundID );
+			if ( cVoice != 'K' && std::find( allSets.begin(), allSets.end(), pSoldier->ubBattleSoundID ) == allSets.end() )
+				allSets.push_back( pSoldier->ubBattleSoundID );
+		}
+	}
+
+	Log( "VOICES %s: sector %c%d, voice taunts are %s, %d kinds of generated people", pLabel, (char)( 'A' + gWorldSectorY - 1 ), (INT32)gWorldSectorX,
+		gTauntsSettings.fTauntVoice ? "on" : "off", (INT32)kinds.size() );
+
+	for ( size_t k = 0; k < kinds.size(); ++k )
+	{
+		VRTestVoiceKind& kind = kinds[k];
+		std::string sets;
+		char part[ 300 ];
+
+		std::sort( kind.sets.begin(), kind.sets.end() );
+		for ( size_t s = 0; s < kind.sets.size(); ++s )
+		{
+			sprintf( part, "%s%d", s ? "," : "", (INT32)kind.sets[s] );
+			sets += part;
+		}
+
+		CHAR8 szFolder[ 256 ];
+		INT32 iVoices = 0;
+		strcpy( szFolder, "" );
+		if ( VRVoiceTauntFolder( kind.pFirst, szFolder ) )
+		{
+			for ( iVoices = 0; iVoices < 99; ++iVoices )
+			{
+				sprintf( part, "%s%02d\\alert.ogg", szFolder, iVoices + 1 );
+				if ( !FileExists( part ) )
+					break;
+			}
+		}
+
+		std::string quote;
+		if ( kind.bTeam == CIV_TEAM )
+		{
+			UINT16 usHint = 0;
+			UINT16 usFile = DetermineCivQuoteEntry( kind.pFirst, &usHint, FALSE );
+			char name[ 64 ];
+			sprintf( name, ( usFile <= 9 ) ? "NPCDATA\\CIV%02d.edt" : "NPCDATA\\CIV%d.edt", (INT32)usFile );
+			sprintf( part, "; quote file %d (%s)", (INT32)usFile, FileExists( name ) ? "there" : "MISSING" );
+			quote = part;
+		}
+
+		Log( "  %s group %d rank %d voice %c, %d of them: battle sound sets %s; V:R voice folder %s, %d voices%s", TeamName( kind.bTeam ),
+			(INT32)kind.ubGroup, (INT32)kind.ubClass, kind.cVoice, kind.iCount, sets.c_str(), szFolder[0] ? szFolder : "none", iVoices, quote.c_str() );
+	}
+
+	std::sort( allSets.begin(), allSets.end() );
+	for ( size_t s = 0; s < allSets.size(); ++s )
+	{
+		const INT32 iSet = allSets[s];
+		Log( "  battle sound set %d: curse %d, hit %d, laugh %d, dying %d recordings; under the old name \"die\": %d", iSet,
+			CountBattleSounds( iSet, "curse" ), CountBattleSounds( iSet, "hit" ), CountBattleSounds( iSet, "laugh" ),
+			CountBattleSounds( iSet, "dying" ), CountBattleSounds( iSet, "die" ) );
+	}
+}
+
+// Lets one generated soldier shout "alert" as a voice taunt: the first of a civilian group, of the army
+// (1000) or of the militia (1001). Shows whether the game finds a recording for him.
+static void TryVoiceTaunt( UINT32 uiWho )
+{
+	const UINT8 ubTeam = ( uiWho == 1000 ) ? ENEMY_TEAM : ( ( uiWho == 1001 ) ? MILITIA_TEAM : CIV_TEAM );
+
+	for ( SoldierID id = gTacticalStatus.Team[ ubTeam ].bFirstID; id <= gTacticalStatus.Team[ ubTeam ].bLastID; ++id )
+	{
+		SOLDIERTYPE* pSoldier = id;
+		if ( !pSoldier->bActive || !pSoldier->bInSector || pSoldier->stats.bLife < OKLIFE || pSoldier->ubProfile != NO_PROFILE )
+			continue;
+		if ( pSoldier->ubBodyType > REGFEMALE || ( ubTeam == CIV_TEAM && pSoldier->ubCivilianGroup != uiWho ) )
+			continue;
+
+		CHAR8 szFolder[ 256 ];
+		strcpy( szFolder, "" );
+		const BOOLEAN fOwnFolder = VRVoiceTauntFolder( pSoldier, szFolder );
+		const BOOLEAN fPlayed = PlayVoiceTaunt( pSoldier, TAUNT_ALERT, NULL );
+		Log( "TAUNT %s rank %d body %d: voice taunts are %s, V:R voice folder %s, the \"alert\" shout was %s", Describe( pSoldier ).c_str(),
+			(INT32)pSoldier->ubSoldierClass, (INT32)pSoldier->ubBodyType, gTauntsSettings.fTauntVoice ? "on" : "off",
+			fOwnFolder ? szFolder : "none", fPlayed ? "played" : "NOT played" );
+		return;
+	}
+
+	Log( "TAUNT nobody of that kind (%u) is in the sector with a body that taunts", uiWho );
+}
+
+// Puts a merc on a tile that lies inside a room, two to seven tiles from a member of a civilian group
+// who has a clear line of sight to it, and turns that member to face it. For the rooms of Kingpin's fort.
+static void PutIntoRoom( ProfileID profile, UINT8 ubCivilianGroup )
+{
+	SOLDIERTYPE* pMerc = FindSoldierByProfileID( profile, FALSE );
+	SOLDIERTYPE* pWatcher = NULL;
+	INT32 sBest = NOWHERE;
+	INT32 iBestDistance = 999;
+	INT32 iMembers = 0, iMembersInRooms = 0;
+	UINT16 usRoom = 0;
+
+	if ( !pMerc )
+	{
+		Log( "  profile %d is not in the sector", (INT32)profile );
+		return;
+	}
+
+	for ( SoldierID id = gTacticalStatus.Team[ CIV_TEAM ].bFirstID; id <= gTacticalStatus.Team[ CIV_TEAM ].bLastID; ++id )
+	{
+		SOLDIERTYPE* pGoon = id;
+		if ( !pGoon->bActive || !pGoon->bInSector || pGoon->stats.bLife < OKLIFE || pGoon->ubCivilianGroup != ubCivilianGroup )
+			continue;
+
+		++iMembers;
+		if ( InARoom( pGoon->sGridNo, &usRoom ) )
+			++iMembersInRooms;
+
+		for ( INT32 dy = -7; dy <= 7; ++dy )
+		{
+			for ( INT32 dx = -7; dx <= 7; ++dx )
+			{
+				const INT32 sTile = pGoon->sGridNo + dx + dy * WORLD_COLS;
+				if ( sTile < 0 || sTile >= WORLD_MAX )
+					continue;
+
+				// a tile that wrapped round the edge of the map is far away by this measure, and dropped
+				const INT32 iDistance = PythSpacesAway( pGoon->sGridNo, sTile );
+				if ( iDistance < 2 || iDistance > 7 || iDistance >= iBestDistance )
+					continue;
+
+				if ( !InARoom( sTile, &usRoom ) || !NewOKDestination( pMerc, sTile, TRUE, 0 ) )
+					continue;
+				if ( SoldierTo3DLocationLineOfSightTest( pGoon, sTile, 0, 2, TRUE ) <= 0 )
+					continue;
+
+				sBest = sTile;
+				iBestDistance = iDistance;
+				pWatcher = pGoon;
+			}
+		}
+	}
+
+	if ( !pWatcher )
+	{
+		Log( "INTOROOM no room tile in sight of any of the %d members of group %d (%d of them stand in rooms)", iMembers, (INT32)ubCivilianGroup, iMembersInRooms );
+		return;
+	}
+
+	const UINT8 ubDirection = GetDirectionFromGridNo( sBest, pWatcher );
+	pWatcher->EVENT_SetSoldierDirection( ubDirection );
+	pWatcher->EVENT_SetSoldierDesiredDirection( ubDirection );
+
+	InARoom( sBest, &usRoom );
+	const INT32 sFrom = pMerc->sGridNo;
+	const BOOLEAN fMoved = TeleportSoldier( pMerc, sBest, TRUE );
+	Log( "INTOROOM profile %d from tile %d to tile %d in room %d: %s; %d tiles from a member of group %d at tile %d, who now faces him; disguised %d; %d members, %d in rooms",
+		(INT32)profile, sFrom, sBest, (INT32)usRoom, fMoved ? "moved" : "NOT moved", iBestDistance, (INT32)ubCivilianGroup, (INT32)pWatcher->sGridNo,
+		(INT32)( ( pMerc->usSoldierFlagMask & ( SOLDIER_COVERT_CIV | SOLDIER_COVERT_SOLDIER ) ) != 0 ), iMembers, iMembersInRooms );
+}
+
+// Sets off an explosive on a wall of a room: the wall tile that is farthest from every living soldier.
+static void BlowUpRoomWall( UINT16 usItem )
+{
+	INT32 sBest = NOWHERE;
+	INT32 iBestDistance = -1;
+	INT32 iWalls = 0;
+	UINT16 usRoom = 0;
+
+	for ( INT32 sTile = 0; sTile < WORLD_MAX; ++sTile )
+	{
+		if ( !InARoom( sTile, &usRoom ) || !FindStructure( sTile, STRUCTURE_WALL ) )
+			continue;
+		++iWalls;
+
+		INT32 iNearest = 999;
+		for ( UINT32 uiSlot = 0; uiSlot < guiNumMercSlots; ++uiSlot )
+		{
+			const SOLDIERTYPE* pSoldier = MercSlots[ uiSlot ];
+			if ( pSoldier && pSoldier->bActive && pSoldier->bInSector && pSoldier->stats.bLife > 0 )
+				iNearest = __min( iNearest, (INT32)PythSpacesAway( sTile, pSoldier->sGridNo ) );
+		}
+		if ( iNearest > iBestDistance )
+		{
+			iBestDistance = iNearest;
+			sBest = sTile;
+		}
+	}
+
+	if ( sBest == NOWHERE )
+	{
+		Log( "BLOWWALL no room tile with a wall on it in this sector" );
+		return;
+	}
+
+	INT16 sX = 0, sY = 0;
+	ConvertGridNoToCenterCellXY( sBest, &sX, &sY );
+	InARoom( sBest, &usRoom );
+	Log( "BLOWWALL item %d goes off at tile %d, a wall of room %d, %d tiles from the nearest soldier (%d wall tiles of rooms in the sector)",
+		(INT32)usItem, sBest, (INT32)usRoom, iBestDistance, iWalls );
+	IgniteExplosion( NOBODY, sX, sY, 0, sBest, usItem, 0 );
 }
 
 // One line per civilian group that has members in the sector: how many live, how many of them are
@@ -1888,6 +2258,51 @@ void VRTestTick( void )
 			fDone = TRUE;
 			break;
 		}
+
+		case VRSTEP_VOICES:
+			WriteVoices( step.text.c_str() );
+			fDone = TRUE;
+			break;
+
+		case VRSTEP_TAUNT:
+			TryVoiceTaunt( step.uiMilliseconds );
+			fDone = TRUE;
+			break;
+
+		case VRSTEP_INTOROOM:
+			PutIntoRoom( (ProfileID)step.uiMilliseconds, (UINT8)step.uiKey );
+			fDone = TRUE;
+			break;
+
+		case VRSTEP_COVERT:
+		case VRSTEP_DOORMESS:
+		{
+			SOLDIERTYPE* pMerc = FindSoldierByProfileID( (ProfileID)step.uiMilliseconds, FALSE );
+			UINT16 usRoom = 0;
+			if ( !pMerc )
+				Log( "  profile %d is not in the sector", (INT32)step.uiMilliseconds );
+			else if ( step.kind == VRSTEP_COVERT )
+			{
+				// the flag only: the game may take it away again when someone sees through the disguise
+				pMerc->usSoldierFlagMask |= SOLDIER_COVERT_CIV;
+				Log( "COVERT profile %d now counts as disguised as a civilian", (INT32)step.uiMilliseconds );
+			}
+			else
+			{
+				// what the game works out when a merc forces, picks or blows a lock where he stands
+				const BOOLEAN fInRoom = InARoom( pMerc->sGridNo, &usRoom );
+				Log( "DOORMESS profile %d at tile %d, in a room %d (room %d), disguised %d", (INT32)step.uiMilliseconds, (INT32)pMerc->sGridNo, (INT32)fInRoom,
+					(INT32)usRoom, (INT32)( ( pMerc->usSoldierFlagMask & ( SOLDIER_COVERT_CIV | SOLDIER_COVERT_SOLDIER ) ) != 0 ) );
+				ProcessImplicationsOfPCMessingWithDoor( pMerc );
+			}
+			fDone = TRUE;
+			break;
+		}
+
+		case VRSTEP_BLOWWALL:
+			BlowUpRoomWall( (UINT16)step.uiMilliseconds );
+			fDone = TRUE;
+			break;
 
 		case VRSTEP_TEAMTURN:
 			// V:R's part of the beginning of a team's turn (1.13's own part is not run)

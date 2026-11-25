@@ -1,4 +1,5 @@
 #include "connect.h"
+#include "VRKingpinFort.h"	// VR: the men of Kingpin's fort
 #include <stdio.h>
 #include <math.h>
 #include "WCheck.h"
@@ -3186,7 +3187,7 @@ BOOLEAN BulletHitMerc( BULLET * pBullet, STRUCTURE * pStructure, BOOLEAN fIntend
 	// check to see if someone was accidentally hit when no target was specified by the player
 	if ( pBullet->ubFirerID != NOBODY && pFirer->bTeam == gbPlayerNum && pFirer->ubTargetID == NOBODY && pTarget->aiData.bNeutral	)
 	{
-		if ( pTarget->ubCivilianGroup == KINGPIN_CIV_GROUP || pTarget->ubCivilianGroup == HICKS_CIV_GROUP )
+		if ( pTarget->ubCivilianGroup == KINGPIN_CIV_GROUP || pTarget->ubCivilianGroup == HICKS_CIV_GROUP || VRIsTouchyCivGroup( pTarget->ubCivilianGroup ) )	// VR: the men of Kingpin's fort too
 		{
 			// hicks and kingpin are touchy!
 			pFirer->ubTargetID = pTarget->ubID;

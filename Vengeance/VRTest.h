@@ -29,6 +29,16 @@
 //   civhostile <group> / civfriendly <group>     turn a civilian group hostile or neutral, as a quest would
 //   civmove <group> <tile>                       put the members of a civilian group on free tiles near a tile,
 //                                                to bring two groups within sight of each other
+//   voices <label>                               write the voices of the generated people in the sector to the log: per
+//                                                kind of person the battle sound sets, the folder of the voice taunts
+//                                                and the civilian quote file; per set how many recordings exist
+//   taunt army|militia|<group>                   one generated soldier of that kind shouts "alert" as a voice taunt;
+//                                                the log says whether a recording was found
+//   intoroom <profile> <group>                   put a merc on a room tile within sight of a member of a civilian
+//                                                group, who is turned to face him
+//   covert <profile>                             make a merc count as disguised as a civilian
+//   doormess <profile>                           let the game work out who minds a merc forcing a lock where he stands
+//   blowwall <item>                              set this explosive off on a wall of a room, far from everyone
 //   npcquests <profile>                          write the quest conditions of a profile's NPC script to the log, as
 //                                                the game reads them, and whether each holds now
 //   quest <number> start|end                     start or end a quest, as a script would

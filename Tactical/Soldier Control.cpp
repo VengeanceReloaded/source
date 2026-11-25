@@ -10702,7 +10702,7 @@ extern BOOLEAN IsMercSayingDialogue( ProfileID ubProfileID );
 
 // Flugente: store how many sounds we've found for each npc type
 #define BATTLESOUND_NPC_TYPES		3
-#define BATTLESOUND_NPC_SOUNDSETS	8
+#define BATTLESOUND_NPC_SOUNDSETS	256	// VR: was 8, fewer than the 12 sets 1.13 hands out itself and far fewer than V:R's (up to 112); now every set a soldier can have
 UINT32 numBattleSounds_Npc[BATTLESOUND_NPC_TYPES][BATTLESOUND_NPC_SOUNDSETS][NUM_MERC_BATTLE_SOUNDS];
 bool BattleSoundSearchDone_Npc[BATTLESOUND_NPC_TYPES][BATTLESOUND_NPC_SOUNDSETS][NUM_MERC_BATTLE_SOUNDS];
 
