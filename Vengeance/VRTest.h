@@ -27,6 +27,8 @@
 //   civs <label>                                 write the civilian groups in the sector to the log: members
 //                                                alive, how many are hostile, their side
 //   civhostile <group> / civfriendly <group>     turn a civilian group hostile or neutral, as a quest would
+//   civmove <group> <tile>                       put the members of a civilian group on free tiles near a tile,
+//                                                to bring two groups within sight of each other
 //   quit                                         close the game
 //
 // <state> is one of

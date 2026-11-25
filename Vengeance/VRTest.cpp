@@ -3,6 +3,9 @@
 #include "VRCivSides.h"
 #include "strategicmap.h"
 #include "Soldier Profile.h"
+#include "Soldier Add.h"
+#include "soldier tile.h"
+#include "Isometric Utils.h"
 #include "Overhead.h"
 #include "Soldier Control.h"
 #include "sgp.h"
@@ -35,7 +38,7 @@ extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that 
 #define VR_TEST_FAIL_HOLD_MS		4000	// how long the game stays open after a failed step
 #define VR_TEST_SHOT_HOLD_MS		1500	// how long a shot step waits for the outside script to take the picture
 
-enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_QUIT };
+enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_QUIT };
 enum VRTestStateKind { VRSTATE_SCREEN, VRSTATE_MSGBOX, VRSTATE_NOMSGBOX, VRSTATE_FLYING, VRSTATE_LANDED, VRSTATE_SAVEABLE, VRSTATE_COMPRESSING, VRSTATE_COMBAT, VRSTATE_OURTURN };
 enum VRTestMode { VRMODE_UNCHECKED, VRMODE_OFF, VRMODE_RUNNING, VRMODE_FAILED, VRMODE_DONE };
 
@@ -353,6 +356,16 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );	// the group number
 		return( pStep->uiMilliseconds > 0 && pStep->uiMilliseconds < NUM_CIV_GROUPS );
 	}
+	if ( Same( words[0], "civmove" ) )
+	{
+		// civmove <group> <tile>: the group number goes into uiMilliseconds, the tile into uiKey
+		pStep->kind = VRSTEP_CIVMOVE;
+		if ( words.size() != 3 )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		pStep->uiKey = (UINT32)atoi( words[2].c_str() );
+		return( pStep->uiMilliseconds < NUM_CIV_GROUPS && pStep->uiKey > 0 );
+	}
 	if ( Same( words[0], "quit" ) )
 	{
 		pStep->kind = VRSTEP_QUIT;
@@ -469,6 +482,33 @@ static void WriteReport( const char* pLabel )
 		pLabel, ScreenName( guiCurrentScreen ).c_str(), GetWorldDay(), uiMinutes / 60, uiMinutes % 60,
 		LaptopSaveInfo.iCurrentBalance, (UINT32)NumberOfMercsOnPlayerTeam(), (INT32)gVRGameOptions.fDieHardMode,
 		(INT32)fAimBookmark, (INT32)fMercIntro, iEmails, (INT32)CanGameBeSaved(), giTimeCompressMode, (INT32)gfInMsgBox );
+}
+
+static std::string Describe( const SOLDIERTYPE* pSoldier );
+
+// Puts every member of a civilian group on a free tile near the given one. For tests that need two
+// groups within sight of each other; the game itself never does this.
+static void MoveCivGroup( UINT8 ubCivilianGroup, INT32 sGridNo )
+{
+	INT32 iMoved = 0;
+
+	for ( SoldierID id = gTacticalStatus.Team[ CIV_TEAM ].bFirstID; id <= gTacticalStatus.Team[ CIV_TEAM ].bLastID; ++id )
+	{
+		SOLDIERTYPE* pSoldier = id;
+		if ( !pSoldier->bActive || !pSoldier->bInSector || pSoldier->stats.bLife <= 0 || pSoldier->ubCivilianGroup != ubCivilianGroup )
+			continue;
+
+		UINT8 ubDirection = 0;
+		INT32 sSpot = FindGridNoFromSweetSpot( pSoldier, sGridNo, 6, &ubDirection );
+		if ( sSpot != NOWHERE && TeleportSoldier( pSoldier, sSpot, TRUE ) )
+		{
+			Log( "  moved %s from tile %d to %d", Describe( pSoldier ).c_str(), (INT32)pSoldier->sOldGridNo, sSpot );
+			++iMoved;
+		}
+		else
+			Log( "  could not move %s near tile %d", Describe( pSoldier ).c_str(), sGridNo );
+	}
+	Log( "  %d of group %d moved", iMoved, (INT32)ubCivilianGroup );
 }
 
 // One line per civilian group that has members in the sector: how many live, how many of them are
@@ -816,6 +856,11 @@ void VRTestTick( void )
 
 		case VRSTEP_CIVFRIENDLY:
 			VRMakeCivGroupFriendly( (UINT8)step.uiMilliseconds );
+			fDone = TRUE;
+			break;
+
+		case VRSTEP_CIVMOVE:
+			MoveCivGroup( (UINT8)step.uiMilliseconds, (INT32)step.uiKey );
 			fDone = TRUE;
 			break;
 
