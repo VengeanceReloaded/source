@@ -19,6 +19,12 @@ static const VRTextRow gVRText[ VR_TEXT_COUNT ] =
 {
 	// VR_TEXT_DIE_HARD_TITLE
 	{ L"Die Hard Mode", NULL, NULL, NULL, L"Tryb Szklanej Pułapki", NULL, NULL, L"绝地模式" },
+	// VR_TEXT_DIE_HARD_WARNING
+	{ L"You have chosen DIE HARD mode. With this setting AIM and MERC no longer offer their services - forcing you to rely on yourself and whomever you'll manage to recruit in Arulco. Needless to say, this setting will heavily affect the difficulty of the game. Are you sure you want to play in DIE HARD mode?",
+	  NULL, NULL, NULL,
+	  L"Wybrałeś tryb SZKLANEJ PUŁAPKI. Z tą opcją AIM i MERC nie będą oferować swoich usług - zmuszony będziesz polegać na sobie i kimkolwiek kogo zdołasz zrekrutować na miejscu. Opcja ta znacząco podnosi poziom trudności. Czy na pewno chcesz grać w trybie SZKLANEJ PUŁAPKI?",
+	  NULL, NULL,
+	  L"你选择了“绝地模式”。在这个设置下，AIM 和 MERC 将不再提供服务——这迫使你依靠自己以及你在阿鲁尔科招募到的任何人。无需多言，这个设置将大大增加游戏的难度。你确定要在“绝地模式”中游玩吗？" },
 	// VR_TEXT_QUEST_ESCORT_CONMAN
 	{ L"Escort the Conman", NULL, NULL, NULL, NULL, NULL, NULL, NULL },
 	// VR_TEXT_QUEST_RETURN_BUYER_MONEY

@@ -6,6 +6,8 @@
 #include "WordWrap.h"
 #include "Render Dirty.h"
 #include "Text.h"
+#include "MessageBoxScreen.h"
+#include "ScreenIds.h"
 #include <vfs/Core/vfs.h>
 #include <vfs/Tools/vfs_property_container.h>
 
@@ -13,6 +15,9 @@
 extern BOOLEAN	gfReRenderGIOScreen;
 extern void		RenderGIOSmallSelectionFrame( INT16 sX, INT16 sY );
 extern BOOLEAN	SpIniExists();
+extern BOOLEAN	DoGioMessageBox( UINT8 ubStyle, const STR16 zString, UINT32 uiExitScreen, UINT16 usFlags, MSGBOX_CALLBACK ReturnCallback );
+extern BOOLEAN	DisplayMessageToUserAboutIronManMode();
+extern void		DisplayMessageToUserAboutGameDifficulty();
 
 // The same file, section and layout numbers the screen uses for its own selectors.
 #define VR_SP_INI_FILENAME		"ja2_sp.ini"
@@ -27,6 +32,7 @@ extern BOOLEAN	SpIniExists();
 
 static BOOLEAN	gfVRDieHardChoice = FALSE;		// survives a visit to the Features screen
 static BOOLEAN	gfVRButtonsCreated = FALSE;
+static BOOLEAN	gfVRDieHardConfirmed = FALSE;	// "yes" to the Die Hard question; the screen's own questions follow on its next frame
 static INT16	gsVRDieHardX = 0;
 static INT16	gsVRDieHardY = 0;
 static INT32	giVRDieHardButtonImage[ 2 ];
@@ -59,6 +65,7 @@ void VRStartScreenInit( void )
 		props.initFromIniFile( VR_SP_INI_FILENAME );
 
 	gfVRDieHardChoice = ( props.getIntProperty( VR_SP_INI_SECTION, VR_SP_INI_DIE_HARD, 0 ) != 0 );
+	gfVRDieHardConfirmed = FALSE;
 
 	// a new game starts from a clean set of V:R options until the player confirms the screen
 	VRResetGameOptions();
@@ -116,6 +123,42 @@ void VRStartScreenRender( void )
 
 	DisplayWrappedString( (UINT16)( gsVRDieHardX + VR_SELECTOR_TEXT_X ), (UINT16)( gsVRDieHardY + 6 ), VR_SELECTOR_WIDTH, 2,
 		VR_SELECTOR_FONT, VR_SELECTOR_COLOR, gzGIOScreenText[ gfVRDieHardChoice ? GIO_DROPALL_ON_TEXT : GIO_DROPALL_OFF_TEXT ], FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+}
+
+static void VRDieHardConfirmCallback( UINT8 bExitValue )
+{
+	if ( bExitValue == MSG_BOX_RETURN_YES )
+	{
+		// a message box cannot be opened from inside another one's callback
+		gfVRDieHardConfirmed = TRUE;
+	}
+	else
+	{
+		// "no" switches the mode off, as it does for 1.13's Iron Man
+		gfVRDieHardChoice = FALSE;
+		gfReRenderGIOScreen = TRUE;
+	}
+}
+
+BOOLEAN VRStartScreenAsksBeforeStart( void )
+{
+	if ( !gfVRDieHardChoice )
+		return( FALSE );
+
+	DoGioMessageBox( MSG_BOX_BASIC_STYLE, (STR16)VRText( VR_TEXT_DIE_HARD_WARNING ), GAME_INIT_OPTIONS_SCREEN, MSG_BOX_FLAG_YESNO, VRDieHardConfirmCallback );
+	return( TRUE );
+}
+
+void VRStartScreenHandle( void )
+{
+	if ( !gfVRDieHardConfirmed )
+		return;
+
+	gfVRDieHardConfirmed = FALSE;
+
+	// what the start button does when V:R has nothing to ask
+	if ( !DisplayMessageToUserAboutIronManMode() )
+		DisplayMessageToUserAboutGameDifficulty();
 }
 
 void VRStartScreenApply( void )

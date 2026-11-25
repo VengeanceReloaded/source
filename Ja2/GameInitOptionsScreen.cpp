@@ -4306,6 +4306,8 @@ BOOLEAN		ExitGIOScreen()
 
 void HandleGIOScreen()
 {
+	VRStartScreenHandle();	// VR: carries on after V:R's own question
+
 	if( gubGameOptionScreenHandler != GIO_NOTHING )
 	{
 		switch( gubGameOptionScreenHandler )
@@ -4506,6 +4508,7 @@ void BtnGIODoneCallback(GUI_BUTTON *btn,INT32 reason)
 	{
 		btn->uiFlags &= (~BUTTON_CLICKED_ON );
 
+		if ( !VRStartScreenAsksBeforeStart() )	// VR: Die Hard mode is confirmed first; after a "yes" VRStartScreenHandle asks the questions below
 		//if the user doesnt have IRON MAN mode selected
 		if( !DisplayMessageToUserAboutIronManMode() )
 		{
