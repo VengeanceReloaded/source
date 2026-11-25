@@ -58,6 +58,8 @@
 //                                                with a number, set it first
 //   place <profile> <column> <row> <tile>        before the sector is entered: have a character stand there at that
 //                                                tile, as one who has walked over from another sector does
+//   progress <percent>                           let V:R's rules for a level of progress act as if progress had just
+//                                                risen to it (1.13's own rules for that level do not run)
 //   npcevents                                    write what the NPC system has asked to happen later to the log
 //   owners                                       write the sector's ownership markers to the log: tile, owner, group
 //   armyelite                                    let the game create an elite soldier's entry as for a fight, and write

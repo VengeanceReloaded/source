@@ -69,13 +69,13 @@
 //     when he reaches Manuel, the town's loyalty for the rescue, the quest's
 //     reward points.
 //
-//   Hired local who changes sides (Ilya; 1.13's hireable Iggy). If he leaves the
-//     team while the player owes him money, the army may take him on (fact 623):
-//     he then replaces one elite soldier in a later fight, once, and has a line for
-//     the squad when he sees it (his record 9). Not rebuilt: 1.13 also moves its
-//     Iggy to a sector of the settings when progress reaches 70%. The old V:R did
-//     that to Ilya too, to a sector where no map has him, so an unhired Ilya
-//     vanished from his home.
+//   Hired local who changes sides (Ilya; 1.13's hireable Iggy). When the player's
+//     progress first reaches the level the options have for 1.13's Iggy
+//     (GAME_PROGRESS_IGGY_AVAILABLE), his profile is put in the sector the settings
+//     name ([San Mona] ADD_IGGY_SECTOR_...), unless the army has him. If he leaves
+//     the team while the player owes him money, the army may take him on (fact
+//     623): he then replaces one elite soldier in a later fight, once, and has a
+//     line for the squad when he sees it (his record 9).
 //
 //   The car for sale (the Pickup; 1.13: the Hummer). Dave, who is 1.13's own
 //     character with 1.13's own script in V:R, sells it: until his sale has gone
@@ -170,6 +170,8 @@ SOLDIERTYPE* VRVehicleToRefuel( void );
 
 // HandleUniqueEventWhenPlayerLeavesTeam (Strategic/Merc Contract.cpp).
 void VRRolesPlayerLeavesTeam( SOLDIERTYPE* pSoldier );
+// The player's progress has risen above the highest it has been (through VRStory.h).
+void VRRolesProgressRises( UINT8 ubCurrentProgress, UINT8 ubHighestBefore );
 // OkayToUpgradeEliteToSpecialProfiledEnemy (Tactical/Soldier Create.cpp): an elite
 // soldier is being created for a fight. TRUE if a character of V:R's takes his
 // place; *pProfile is then that character.

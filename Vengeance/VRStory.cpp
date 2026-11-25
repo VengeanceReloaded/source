@@ -57,6 +57,11 @@ void VRSoldierDied( const SOLDIERTYPE* pSoldier )
 	VRConmanSoldierDied( pSoldier );
 }
 
+void VRProgressRises( UINT8 ubCurrentProgress, UINT8 ubHighestBefore )
+{
+	VRRolesProgressRises( ubCurrentProgress, ubHighestBefore );
+}
+
 void VRPlayerLeavesTeam( SOLDIERTYPE* pSoldier )
 {
 	VRRolesPlayerLeavesTeam( pSoldier );
