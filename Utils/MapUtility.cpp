@@ -22,6 +22,7 @@
 #include "Text Input.h"
 #include "Cursor Control.h"//dnl ch78 271113
 #include "lighting.h"//dnl ch79 301113
+#include "Sys Globals.h"	// VR: gfEditMode
 
 #define MINIMAP_X_SIZE	88//RADAR_WINDOW_WIDTH
 #define MINIMAP_Y_SIZE	44//RADAR_WINDOW_HEIGHT
@@ -173,12 +174,19 @@ UINT32 MapUtilScreenHandle(void)
 		}
 		sprintf(zFilename, "%s", FListNode->FileInfo.zFileName);
 		// OK, load maps and do overhead shrinkage of them... //dnl ch79 301113
+		// VR: a map being converted is loaded and saved in edit mode, as the editor does. Outside it the loaders apply the
+		// game's rules (each item's chance not to exist is rolled, absent characters' placements and lights of another time
+		// of day are left out), and the converted map lost all of that for good
+		BOOLEAN fVRWasEditMode = gfEditMode;
+		if(strcmp(gzCommandLine, "-DOMAPSCNV") == 0)
+			gfEditMode = TRUE;
 		if(!LoadWorld(zFilename, &dMajorMapVersion, &ubMinorMapVersion))
 			return(ERROR_SCREEN);
 		if(strcmp(gzCommandLine, "-DOMAPSCNV") == 0)
 			if(!(dMajorMapVersion == MAJOR_MAP_VERSION && ubMinorMapVersion == MINOR_MAP_VERSION && gMapInformation.ubMapVersion == MINOR_MAP_VERSION))
 				if(!SaveWorld(zFilename))
 					return(ERROR_SCREEN);
+		gfEditMode = fVRWasEditMode;
 		LightReset();
 		LightSpriteRenderAll();
 	}
