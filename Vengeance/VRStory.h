@@ -92,4 +92,8 @@ BOOLEAN VRHistoryText( UINT8 ubCode, STR16 pString );
 // Once an hour of game time (HandleHourlyUpdate, Strategic/Hourly Update.cpp).
 void VRHourlyUpdate( void );
 
+// InternalStartQuest (Strategic/Quests.cpp), before the quest's state changes: what
+// V:R adds when a quest starts for the first time.
+void VRQuestIsStarting( UINT8 ubQuest );
+
 #endif

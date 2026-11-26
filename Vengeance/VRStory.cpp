@@ -3,6 +3,7 @@
 #include "VRConman.h"
 #include "VRExec.h"
 #include "VRFacts.h"
+#include "VRFiles.h"
 #include "VRGordon.h"
 #include "VRKingpinFort.h"
 #include "VRMendax.h"
@@ -11,6 +12,7 @@
 #include "VRSpecialEnemies.h"
 #include "VRStoryNumbers.h"
 #include "history.h"
+#include "Quests.h"
 #include <wchar.h>
 
 void VRUpdateComputedFact( UINT16 usFact, ProfileID ubProfileID )
@@ -115,6 +117,17 @@ BOOLEAN VRHistoryText( UINT8 ubCode, STR16 pString )
 
 	wcscpy( pString, HistoryName[ ubCode ].sHistory );
 	return( TRUE );
+}
+
+void VRQuestIsStarting( UINT8 ubQuest )
+{
+	// a quest that is under way or over can be "started" again; only the first time counts
+	if ( gubQuest[ ubQuest ] != QUESTNOTSTARTED )
+		return;
+
+	// the Agency's reports on the missing come with the first job
+	if ( ubQuest == QUEST_FOOD_ROUTE )
+		VRAddMIAFiles();
 }
 
 void VRHourlyUpdate( void )

@@ -13,6 +13,9 @@
 #include "VRForemen.h"
 #include "VRDriving.h"
 #include "VRPilot.h"
+#include "VRFiles.h"
+#include "files.h"
+#include "Encrypted File.h"
 #include "VRTraits.h"
 #include "Strategic Movement.h"
 #include "Map Screen Helicopter.h"
@@ -109,7 +112,7 @@ extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that 
 #define VR_TEST_NO_VALUE			0xFFFF	// a step's optional number was left out
 #define VR_TEST_NO_RECORD			255		// givemoney: the game named no record
 
-enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_PROGRESS, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_TALKNEAR, VRSTEP_PLACEMENTS, VRSTEP_HISTORYTEXT, VRSTEP_MERGE, VRSTEP_TEAMTURN, VRSTEP_DRINK, VRSTEP_DRINKHOURS, VRSTEP_SWAPSTATE, VRSTEP_CONSUME, VRSTEP_VOICES, VRSTEP_TAUNT, VRSTEP_INTOROOM, VRSTEP_COVERT, VRSTEP_DOORMESS, VRSTEP_BLOWWALL, VRSTEP_MINES, VRSTEP_BACKGROUND, VRSTEP_STAFF, VRSTEP_TAKEMINE, VRSTEP_VEHICLES, VRSTEP_BOARD, VRSTEP_UNBOARD, VRSTEP_TRAIT, VRSTEP_ASLEEP, VRSTEP_HELI, VRSTEP_HELISETUP, VRSTEP_HELIAIR, VRSTEP_HELIENTER, VRSTEP_HELIBILL, VRSTEP_PILOTLINE, VRSTEP_PILOTRULES, VRSTEP_HELIHOME, VRSTEP_SECTOROWNER, VRSTEP_QUIT };
+enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_PROGRESS, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_TALKNEAR, VRSTEP_PLACEMENTS, VRSTEP_HISTORYTEXT, VRSTEP_MERGE, VRSTEP_TEAMTURN, VRSTEP_DRINK, VRSTEP_DRINKHOURS, VRSTEP_SWAPSTATE, VRSTEP_CONSUME, VRSTEP_VOICES, VRSTEP_TAUNT, VRSTEP_INTOROOM, VRSTEP_COVERT, VRSTEP_DOORMESS, VRSTEP_BLOWWALL, VRSTEP_MINES, VRSTEP_BACKGROUND, VRSTEP_STAFF, VRSTEP_TAKEMINE, VRSTEP_VEHICLES, VRSTEP_BOARD, VRSTEP_UNBOARD, VRSTEP_TRAIT, VRSTEP_ASLEEP, VRSTEP_HELI, VRSTEP_HELISETUP, VRSTEP_HELIAIR, VRSTEP_HELIENTER, VRSTEP_HELIBILL, VRSTEP_PILOTLINE, VRSTEP_PILOTRULES, VRSTEP_HELIHOME, VRSTEP_SECTOROWNER, VRSTEP_FILES, VRSTEP_QUIT };
 enum VRTestStateKind { VRSTATE_SCREEN, VRSTATE_MSGBOX, VRSTATE_NOMSGBOX, VRSTATE_FLYING, VRSTATE_LANDED, VRSTATE_SAVEABLE, VRSTATE_COMPRESSING, VRSTATE_COMBAT, VRSTATE_OURTURN, VRSTATE_THEIRTURN, VRSTATE_NOTALK };
 enum VRTestMode { VRMODE_UNCHECKED, VRMODE_OFF, VRMODE_RUNNING, VRMODE_FAILED, VRMODE_DONE };
 
@@ -474,6 +477,12 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	{
 		pStep->kind = VRSTEP_HELISETUP;
 		return( words.size() == 1 );
+	}
+	if ( Same( words[0], "files" ) )
+	{
+		pStep->kind = VRSTEP_FILES;
+		pStep->text = ( words.size() > 1 ) ? words[1] : "";
+		return( words.size() <= 2 );
 	}
 	if ( Same( words[0], "helihome" ) )
 	{
@@ -1272,6 +1281,65 @@ static void WriteDealers( void )
 		line += part;
 	}
 	Log( "DEALERS dealer:shopkeeper%s", line.c_str() );
+}
+
+// Laptop/files.cpp
+extern BOOLEAN fInFilesMode;
+extern UINT16 usProfileIdsForTerroristFiles[];
+void OpenAndReadFilesFile( void );
+void ClearFilesList( void );
+
+// A game text as plain letters for the log: its layout marks and anything else outside ASCII become spaces.
+static std::string PlainText( const CHAR16* pText, size_t uiMax )
+{
+	std::string plain;
+	for ( size_t i = 0; pText[ i ] != 0 && i < uiMax; ++i )
+		plain += ( pText[ i ] >= 32 && pText[ i ] < 127 ) ? (char)pText[ i ] : ' ';
+	return( plain );
+}
+
+// The laptop's files: which are in the list; then, for every file with a picture (the six about wanted men
+// and V:R's seven MIA files, in the laptop or not), what the list calls it, where its text starts and what
+// its name line says, whose picture it shows and whether that picture is there.
+static void WriteFiles( const char* pLabel )
+{
+	const BOOLEAN fLoadedHere = !fInFilesMode;
+	if ( fLoadedHere )
+		OpenAndReadFilesFile();
+
+	std::string list;
+	char part[ 80 ];
+	INT32 iCount = 0;
+	for ( FilesUnitPtr pFile = pFilesListHead; pFile; pFile = pFile->Next )
+	{
+		sprintf( part, " %d(format %d, read %d)", (INT32)pFile->ubCode, (INT32)pFile->ubFormat, (INT32)pFile->fRead );
+		list += part;
+		++iCount;
+	}
+	if ( fLoadedHere )
+		ClearFilesList();
+
+	Log( "FILES %s: %d in the laptop:%s; food route quest is %d", pLabel, iCount, list.empty() ? " none" : list.c_str(), (INT32)gubQuest[ QUEST_FOOD_ROUTE ] );
+
+	for ( INT32 iCode = 1; iCode < VR_FILE_MIA_FIRST + VR_FILE_MIA_COUNT; ++iCode )
+	{
+		const UINT32 uiFirst = VRFileFirstRecord( iCode );
+		const UINT16 usProfile = VRFilePictureProfile( iCode, usProfileIdsForTerroristFiles );
+		CHAR16 sLine[ 400 + 1 ];
+		char szSti[ 64 ], szPacked[ 64 ];
+
+		memset( sLine, 0, sizeof( sLine ) );
+		LoadEncryptedDataFromFile( "BINARYDATA\\files.EDT", sLine, 400 * 2 * ( uiFirst + 4 ), 400 * 2 );
+
+		const INT32 iFace = ( usProfile < NUM_PROFILES ) ? (INT32)gMercProfiles[ usProfile ].ubFaceIndex : -1;
+		sprintf( szSti, "FACES\\BIGFACES\\%02d.sti", iFace );
+		sprintf( szPacked, "FACES\\BIGFACES\\%02d.jpc.7z", iFace );
+
+		Log( "  file %d \"%s\": text from record %d, name line \"%s\"; picture of profile %d \"%ls\", face %d, .sti there %d, packed picture there %d",
+			iCode, PlainText( VRIsOwnFile( iCode ) ? VRFileSender( iCode ) : pFilesSenderList[ iCode ], 40 ).c_str(), (INT32)uiFirst,
+			PlainText( sLine, 60 ).c_str(), (INT32)usProfile, ( usProfile < NUM_PROFILES ) ? gMercProfiles[ usProfile ].zNickname : L"?", iFace,
+			(INT32)FileExists( szSti ), (INT32)FileExists( szPacked ) );
+	}
 }
 
 // The helicopter: whether it exists and may fly, where it is, how damaged, who is aboard and who of them
@@ -2590,6 +2658,11 @@ void VRTestTick( void )
 			fDone = TRUE;
 			break;
 		}
+
+		case VRSTEP_FILES:
+			WriteFiles( step.text.c_str() );
+			fDone = TRUE;
+			break;
 
 		case VRSTEP_HELIHOME:
 		{

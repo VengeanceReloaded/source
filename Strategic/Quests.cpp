@@ -1388,6 +1388,7 @@ void StartQuest( UINT8 ubQuest, INT16 sSectorX, INT16 sSectorY )
 
 void InternalStartQuest( UINT8 ubQuest, INT16 sSectorX, INT16 sSectorY, BOOLEAN fUpdateHistory )
 {
+	VRQuestIsStarting( ubQuest );	// VR: what V:R adds when a quest starts (the MIA files)
 #ifdef LUA_QUESTS
 		LuaInternalQuest( ubQuest, sSectorX, sSectorY, fUpdateHistory, 1);
 #else

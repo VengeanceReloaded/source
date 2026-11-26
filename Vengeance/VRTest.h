@@ -37,6 +37,9 @@
 //   heli <label>                                 write the helicopter to the log: where it is, whether it may fly, who is
 //                                                aboard, who flies it, what the pilot is owed
 //   helisetup                                    start the helicopter service in the first merc's sector
+//   files <label>                                write the laptop's files to the log, and for each file with a picture
+//                                                its name in the list, where its text starts, whose picture it shows
+//                                                and whether that picture exists
 //   helihome <label>                             write to the log the sector the helicopter stands in at first, who holds
 //                                                it, and whether the helicopter has become the player's
 //   sectorowner <column> <row> player|enemy|flag a sector changes hands as the game does it ("player" is refused while
