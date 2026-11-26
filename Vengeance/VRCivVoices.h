@@ -39,9 +39,9 @@
 //   renamed by the data conversion and need no code. The guards of the prison
 //   are in a group 1.13 has a name for and no quotes; V:R gives them files 88
 //   and 89 (VRCivQuoteFile).
-//   Not ported: the quotes of oil rig workers (files 86 and 87). They need the
-//   oil rig as a facility with a job of its own, which is part of V:R's mine
-//   foremen and comes with them.
+//   The workers of an oil rig speak from files 86 and 87 where miners speak from
+//   1.13's two files (VRMinersQuoteFile). A sector is an oil rig if one of its
+//   facilities has a rig manager's job (VRForemen.h).
 
 #include "types.h"
 
@@ -60,5 +60,9 @@ BOOLEAN VRVoiceTauntFolder( SOLDIERTYPE* pCiv, CHAR8* szFolder );
 // DetermineCivQuoteEntry (Tactical/Civ Quotes.cpp): TRUE if V:R has a quote file
 // for this civilian where 1.13 has none; its number is written to pusQuoteFile.
 BOOLEAN VRCivQuoteFile( SOLDIERTYPE* pCiv, UINT16* pusQuoteFile );
+
+// The same function: the quote file of a miner in the loaded sector, given the one
+// 1.13 has chosen.
+UINT16 VRMinersQuoteFile( UINT16 usQuoteFile );
 
 #endif

@@ -1,4 +1,5 @@
 #include "Assignments.h"
+#include "VRForemen.h"	// VR: mine foremen and oil rig managers
 #include "strategic.h"
 #include "Items.h"
 #include "Overhead.h"
@@ -20436,7 +20437,7 @@ BOOLEAN DisplayFacilityAssignmentMenu( SOLDIERTYPE *pSoldier, UINT8 ubFacilityTy
 			}
 			else
 			{
-				AddMonoString((UINT32 *)&hStringHandle, gzFacilityAssignmentStrings[ iCounter ]);
+				AddMonoString((UINT32 *)&hStringHandle, VRFacilityJobName( ubFacilityType, iCounter, gzFacilityAssignmentStrings[ iCounter ] ));	// VR: a manager's job has a name of its own
 			}
 
 			fAssignmentsFound = TRUE;
@@ -20740,8 +20741,11 @@ BOOLEAN CanCharacterFacility( SOLDIERTYPE *pSoldier, UINT8 ubFacilityType, UINT8
 		return( FALSE );
 	}
 
+	if ( VRManagerJobIsTaken( pSoldier, ubFacilityType, ubAssignmentType, FALSE ) ) return( FALSE );	// VR: a mine's head miner runs it himself while he can
+
 	//////////////////////////////////////////
 	// Does character have sufficient skill?
+	if ( !VRBornManager( pSoldier, ubFacilityType, ubAssignmentType ) )	// VR: a merc with the background for a manager's job needs none of this
 	if (pSoldier->stats.bStrength < gFacilityTypes[ubFacilityType].AssignmentData[ubAssignmentType].ubMinimumStrength ||
 		pSoldier->stats.bLife < gFacilityTypes[ubFacilityType].AssignmentData[ubAssignmentType].ubMinimumHealth ||
 		pSoldier->stats.bWisdom < gFacilityTypes[ubFacilityType].AssignmentData[ubAssignmentType].ubMinimumWisdom ||
@@ -20766,7 +20770,7 @@ BOOLEAN CanCharacterFacility( SOLDIERTYPE *pSoldier, UINT8 ubFacilityType, UINT8
 	// Check town loyalty
 
 	UINT8 ubTownID = GetTownIdForSector( pSoldier->sSectorX, pSoldier->sSectorY );
-	if (ubTownID != BLANK_SECTOR)
+	if (ubTownID != BLANK_SECTOR && !VRBornManager( pSoldier, ubFacilityType, ubAssignmentType ))	// VR: nor the town's loyalty
 	{
 		if (gTownLoyalty[ ubTownID ].ubRating < gFacilityTypes[ubFacilityType].AssignmentData[ubAssignmentType].ubMinimumLoyaltyHere )
 		{
@@ -21045,9 +21049,12 @@ BOOLEAN CanCharacterFacilityWithErrorReport( SOLDIERTYPE *pSoldier, UINT8 ubFaci
 		return( FALSE );
 	}
 
+	if ( VRManagerJobIsTaken( pSoldier, ubFacilityType, ubAssignmentType, TRUE ) ) return( FALSE );	// VR: a mine's head miner runs it himself while he can
+
 	//////////////////////////////////////////
 	// Skill/Condition check
 
+	if ( !VRBornManager( pSoldier, ubFacilityType, ubAssignmentType ) ) {	// VR: a merc with the background for a manager's job needs none of this, down to the closing bracket
 	if (pSoldier->stats.bStrength < gFacilityTypes[ubFacilityType].AssignmentData[ubAssignmentType].ubMinimumStrength)
 	{
 		swprintf(sString, gzFacilityErrorMessage[0], pSoldier->GetName());
@@ -21126,12 +21133,13 @@ BOOLEAN CanCharacterFacilityWithErrorReport( SOLDIERTYPE *pSoldier, UINT8 ubFaci
 		DoScreenIndependantMessageBox( sString, MSG_BOX_FLAG_OK, NULL );
 		return( FALSE );
 	}
+	}	// VR: end of the conditions a born manager is spared
 	
 	////////////////////////////////////////
 	// Check town loyalty
 
 	UINT8 ubTownID = GetTownIdForSector( pSoldier->sSectorX, pSoldier->sSectorY );
-	if (ubTownID != BLANK_SECTOR)
+	if (ubTownID != BLANK_SECTOR && !VRBornManager( pSoldier, ubFacilityType, ubAssignmentType ))	// VR: nor the town's loyalty
 	{
 		if (gTownLoyalty[ ubTownID ].ubRating < gFacilityTypes[ubFacilityType].AssignmentData[ubAssignmentType].ubMinimumLoyaltyHere )
 		{

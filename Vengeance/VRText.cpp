@@ -41,6 +41,18 @@ static const VRTextRow gVRText[ VR_TEXT_COUNT ] =
 	{ L"Cockeye", NULL, NULL, NULL, NULL, NULL, NULL, NULL },
 	// VR_TEXT_SPARE_MENDAX
 	{ L"Spare Mendax?", NULL, NULL, NULL, L"Oszczędzić Mendaksa?", NULL, NULL, NULL },
+	// VR_TEXT_FOREMAN
+	{ L"Foreman", NULL, NULL, NULL, NULL, NULL, NULL, L"领班" },
+	// VR_TEXT_MINING_FOREMAN
+	{ L"Mining Foreman", NULL, NULL, NULL, NULL, NULL, NULL, L"矿长" },
+	// VR_TEXT_DRILLING_FOREMAN
+	{ L"Drilling Foreman", NULL, NULL, NULL, NULL, NULL, NULL, L"钻井领班" },
+	// VR_TEXT_ALREADY_HAS_FOREMAN
+	{ L"%s already has a foreman.", NULL, NULL, NULL, NULL, NULL, NULL, L"%s已经有一个领班。" },
+	// VR_TEXT_BACKGROUND_MINE_INCOME
+	{ L" %s%d%% to mine income when assigned as mining foreman\n", NULL, NULL, NULL, NULL, NULL, NULL, L" %s%d%%分配给采矿领班时对我的收入\n" },
+	// VR_TEXT_BACKGROUND_OIL_RIG_INCOME
+	{ L" %s%d%% to oil rig income when assigned as drilling foreman\n", NULL, NULL, NULL, NULL, NULL, NULL, L" %s%d%%分配给钻井领班时对石油钻塔收入的增加\n" },
 };
 
 const CHAR16* VRText( VRTextId id )

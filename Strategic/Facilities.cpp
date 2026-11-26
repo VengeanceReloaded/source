@@ -9,6 +9,7 @@
 
 	#include "Campaign Types.h"
 #include "VRFacilities.h"	// VR: where V:R's facilities part from 1.13
+#include "VRForemen.h"	// VR: mine foremen and oil rig managers
 	#include "Facilities.h"
 	#include "Soldier Control.h"
 	#include "Map Screen Interface.h"
@@ -695,7 +696,7 @@ INT32 MineIncomeModifierFromFacility( UINT8 ubMine )
 	Assert (ubMine >= 0 && ubMine < MAX_NUMBER_OF_MINES);
 
 	SOLDIERTYPE *pSoldier;
-	INT32 iModifier = 0;
+	INT32 iModifier = VRMineManagerModifier( ubMine );	// VR: was 0; what the lack of a manager costs the mine and what its manager adds
 
 	UINT8 ubCounter = 0;
 	while (gCharactersList[ubCounter].fValid)
@@ -722,7 +723,8 @@ INT32 MineIncomeModifierFromFacility( UINT8 ubMine )
 			if ( CanCharacterFacility( pSoldier, ubFacilityType, ubAssignmentType ) &&
 				GetWorldTotalMin() - pSoldier->uiLastAssignmentChangeMin >= (UINT32)gGameExternalOptions.ubMinutesForAssignmentToCount )
 			{
-				if (GetFacilityModifier( FACILITY_MINE_INCOME_MOD, ubFacilityType, ubAssignmentType ) && // Facility adjusts mine income
+				if (!VRIsManagerJob( ubFacilityType, ubAssignmentType ) &&	// VR: a manager counts by his background, above, not by the job's figure
+					GetFacilityModifier( FACILITY_MINE_INCOME_MOD, ubFacilityType, ubAssignmentType ) && // Facility adjusts mine income
 					(gFacilityTypes[ubFacilityType].AssignmentData[ubAssignmentType].fOnlyLocalMineAffected == 0 || // All mines affected
 					GetMineIndexForSector( pSoldier->sSectorX, pSoldier->sSectorY ) == ubMine ) ) // This mine is here
 				{

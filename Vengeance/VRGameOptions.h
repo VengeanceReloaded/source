@@ -32,6 +32,8 @@ struct VR_EXTERNAL_OPTIONS
 	UINT8	ubWeeklyLeaksFrequency;	// WEEKLY_LEAKS_FREQUENCY: an issue of Weekly Leaks can go out every this many days;
 									// 0 sends every issue that is due at once (VRMendax.h)
 	UINT8	ubWeeklyLeaksMaximumProgress;	// WEEKLY_LEAKS_MAXIMUM_PROGRESS: the progress at which the last issue goes out
+	UINT8	ubMineNoForemanPenalty;	// [Financial Settings] MINE_NO_FOREMAN_PENALTY: per cent of income every mine and oil rig
+									// loses, before what its manager adds (VRForemen.h)
 };
 extern VR_EXTERNAL_OPTIONS gVRExternalOptions;
 

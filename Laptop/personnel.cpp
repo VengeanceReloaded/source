@@ -1,4 +1,5 @@
 	#include "laptop.h"
+#include "VRForemen.h"	// VR: mine foremen and oil rig managers
 	#include "personnel.h"
 	#include "Utilities.h"
 	#include "WCheck.h"
@@ -1295,7 +1296,7 @@ void DisplayCharName( SoldierID Id, INT32 iSlot )
 	if ( gGameExternalOptions.fUseXMLSquadNames && pSoldier->bAssignment < min(ON_DUTY, gSquadNameVector.size() ) )
 		swprintf( sString, L"%s", gSquadNameVector[pSoldier->bAssignment].c_str() );
 	else
-		swprintf( sString, L"%s", pPersonnelAssignmentStrings[pSoldier->bAssignment]);
+		swprintf( sString, L"%s", VRAssignmentName( pSoldier, pPersonnelAssignmentStrings[pSoldier->bAssignment], TRUE ));	// VR: a mine's or rig's manager is a foreman
 
 	// nick name - assignment
 	FindFontCenterCoordinates(IMAGE_BOX_X-5,0,IMAGE_BOX_WIDTH + 90 , 0,sString,CHAR_NAME_FONT, &sX, &sY );

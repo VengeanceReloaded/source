@@ -844,11 +844,11 @@ UINT16 DetermineCivQuoteEntry( SOLDIERTYPE *pCiv, UINT16 *pubCivHintToUse, BOOLE
 
 			if ( PlayerControlsMine( bMineId ) )
 			{
-				return( CIV_QUOTE_MINERS_FOR_PLAYER );
+				return( VRMinersQuoteFile( CIV_QUOTE_MINERS_FOR_PLAYER ) );	// VR: the workers of an oil rig have files of their own
 			}
 			else
 			{
-				return( CIV_QUOTE_MINERS_NOT_FOR_PLAYER );
+				return( VRMinersQuoteFile( CIV_QUOTE_MINERS_NOT_FOR_PLAYER ) );	// VR: the same
 			}
 		}
 	}

@@ -1,6 +1,7 @@
 	#include <stdio.h>
 	#include <stdarg.h>
 	#include "sgp.h"
+#include "VRForemen.h"	// VR: mine foremen and oil rig managers
 	#include "himage.h"
 	#include "vobject.h"
 	#include "sysutil.h"
@@ -1949,7 +1950,7 @@ void DrawSelectedUIAboveGuy( SoldierID usSoldierID )
 		else if ( pSoldier->bAssignment >= ON_DUTY )
 		{
 			SetFontForeground( FONT_YELLOW );
-			swprintf( NameStr, L"(%s)", pAssignmentStrings[ pSoldier->bAssignment ] );
+			swprintf( NameStr, L"(%s)", VRAssignmentName( pSoldier, pAssignmentStrings[ pSoldier->bAssignment ], FALSE ) );	// VR: a mine's or rig's manager is a foreman
 			FindFontCenterCoordinates( sXPos, (INT16)(sYPos ), (INT16)(80 ), 1, NameStr, TINYFONT1, &sX, &sY );
 			gprintfdirty( sX, sY, NameStr );
 			mprintf( sX, sY, NameStr );

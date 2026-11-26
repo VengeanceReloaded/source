@@ -65,4 +65,5 @@ void VRLoadExternalOptions( void )
 	gVRExternalOptions.ubWeeklyLeaksCheckHour = (UINT8)iniReader.ReadInteger( "Strategic Progress Settings", "WEEKLY_LEAKS_CHECK_HOUR", 0, 0, 23 );
 	gVRExternalOptions.ubWeeklyLeaksFrequency = (UINT8)iniReader.ReadInteger( "Strategic Progress Settings", "WEEKLY_LEAKS_FREQUENCY", 3, 0, 100 );
 	gVRExternalOptions.ubWeeklyLeaksMaximumProgress = (UINT8)iniReader.ReadInteger( "Strategic Progress Settings", "WEEKLY_LEAKS_MAXIMUM_PROGRESS", 85, 0, 100 );
+	gVRExternalOptions.ubMineNoForemanPenalty = (UINT8)iniReader.ReadInteger( "Financial Settings", "MINE_NO_FOREMAN_PENALTY", 50, 0, 100 );
 }

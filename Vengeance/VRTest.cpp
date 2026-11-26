@@ -10,6 +10,14 @@
 #include "VRArtillery.h"
 #include "VRExec.h"
 #include "VRCivVoices.h"
+#include "VRForemen.h"
+#include "Interface.h"
+#include "Strategic Mines.h"
+#include "Facilities.h"
+#include "Assignments.h"
+#include "Squads.h"
+#include "Player Command.h"
+#include "Campaign Types.h"
 #include "VRCivGroups.h"
 #include "Civ Quotes.h"
 #include "Render Fun.h"
@@ -94,7 +102,7 @@ extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that 
 #define VR_TEST_NO_VALUE			0xFFFF	// a step's optional number was left out
 #define VR_TEST_NO_RECORD			255		// givemoney: the game named no record
 
-enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_PROGRESS, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_TALKNEAR, VRSTEP_PLACEMENTS, VRSTEP_HISTORYTEXT, VRSTEP_MERGE, VRSTEP_TEAMTURN, VRSTEP_DRINK, VRSTEP_DRINKHOURS, VRSTEP_SWAPSTATE, VRSTEP_CONSUME, VRSTEP_VOICES, VRSTEP_TAUNT, VRSTEP_INTOROOM, VRSTEP_COVERT, VRSTEP_DOORMESS, VRSTEP_BLOWWALL, VRSTEP_QUIT };
+enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_PROGRESS, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_TALKNEAR, VRSTEP_PLACEMENTS, VRSTEP_HISTORYTEXT, VRSTEP_MERGE, VRSTEP_TEAMTURN, VRSTEP_DRINK, VRSTEP_DRINKHOURS, VRSTEP_SWAPSTATE, VRSTEP_CONSUME, VRSTEP_VOICES, VRSTEP_TAUNT, VRSTEP_INTOROOM, VRSTEP_COVERT, VRSTEP_DOORMESS, VRSTEP_BLOWWALL, VRSTEP_MINES, VRSTEP_BACKGROUND, VRSTEP_STAFF, VRSTEP_TAKEMINE, VRSTEP_QUIT };
 enum VRTestStateKind { VRSTATE_SCREEN, VRSTATE_MSGBOX, VRSTATE_NOMSGBOX, VRSTATE_FLYING, VRSTATE_LANDED, VRSTATE_SAVEABLE, VRSTATE_COMPRESSING, VRSTATE_COMBAT, VRSTATE_OURTURN, VRSTATE_THEIRTURN, VRSTATE_NOTALK };
 enum VRTestMode { VRMODE_UNCHECKED, VRMODE_OFF, VRMODE_RUNNING, VRMODE_FAILED, VRMODE_DONE };
 
@@ -432,6 +440,37 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
 		pStep->uiKey = (UINT32)atoi( words[2].c_str() );
 		return( pStep->uiMilliseconds < NUM_CIV_GROUPS && pStep->uiKey > 0 );
+	}
+	if ( Same( words[0], "mines" ) )
+	{
+		pStep->kind = VRSTEP_MINES;
+		pStep->text = ( words.size() > 1 ) ? words[1] : "";
+		return( words.size() <= 2 );
+	}
+	if ( Same( words[0], "takemine" ) )
+	{
+		pStep->kind = VRSTEP_TAKEMINE;
+		return( words.size() == 1 );
+	}
+	if ( Same( words[0], "background" ) )
+	{
+		// background <profile> [<background>]: the profile goes into uiMilliseconds, the background into uiKey
+		pStep->kind = VRSTEP_BACKGROUND;
+		if ( words.size() != 2 && words.size() != 3 )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		pStep->uiKey = ( words.size() == 3 ) ? (UINT32)atoi( words[2].c_str() ) : VR_TEST_NO_VALUE;
+		return( pStep->uiMilliseconds < NUM_PROFILES && ( pStep->uiKey < NUM_BACKGROUND || pStep->uiKey == VR_TEST_NO_VALUE ) );
+	}
+	if ( Same( words[0], "staff" ) )
+	{
+		// staff <profile> <facility type>: the profile goes into uiMilliseconds, the facility type into uiKey
+		pStep->kind = VRSTEP_STAFF;
+		if ( words.size() != 3 )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		pStep->uiKey = (UINT32)atoi( words[2].c_str() );
+		return( pStep->uiMilliseconds < NUM_PROFILES && pStep->uiKey > 0 && pStep->uiKey < MAX_NUM_FACILITY_TYPES );
 	}
 	if ( Same( words[0], "voices" ) )
 	{
@@ -1125,6 +1164,78 @@ static void WriteDealers( void )
 		line += part;
 	}
 	Log( "DEALERS dealer:shopkeeper%s", line.c_str() );
+}
+
+// One line per mine: where it is, whether the player has it, its head miner and how he is, what V:R's
+// manager rule gives (VRForemen.h), the whole percentage 1.13 then applies, and the day's income
+// with and without it.
+static void WriteMines( const char* pLabel )
+{
+	Log( "MINES %s: penalty without a manager %d, %d mines, %d head miners", pLabel, (INT32)gVRExternalOptions.ubMineNoForemanPenalty,
+		(INT32)MAX_NUMBER_OF_MINES, (INT32)gHeadMinerData.size() );
+
+	for ( INT32 iMine = 0; iMine < MAX_NUMBER_OF_MINES && iMine < (INT32)gMineStatus.size(); ++iMine )
+	{
+		const MINE_STATUS_TYPE& mine = gMineStatus[ iMine ];
+		const UINT8 ubHeadMiner = GetHeadMinerIndexForMine( (INT8)iMine );
+		char miner[ 200 ];
+
+		if ( ubHeadMiner < gHeadMinerData.size() )
+		{
+			const ProfileID profile = (ProfileID)gHeadMinerData[ ubHeadMiner ].usProfileId;
+			INT16 sMine = 0, sRig = 0;
+			VRBackgroundManagerValues( gMercProfiles[ profile ].usBackground, &sMine, &sRig );
+			sprintf( miner, "head miner %d \"%ls\" life %d status %d in %d,%d,%d background %d (mine %d, rig %d)", (INT32)profile,
+				gMercProfiles[ profile ].zNickname, (INT32)gMercProfiles[ profile ].bLife, (INT32)gMercProfiles[ profile ].bMercStatus,
+				(INT32)gMercProfiles[ profile ].sSectorX, (INT32)gMercProfiles[ profile ].sSectorY, (INT32)gMercProfiles[ profile ].bSectorZ,
+				(INT32)gMercProfiles[ profile ].usBackground, (INT32)sMine, (INT32)sRig );
+		}
+		else
+			sprintf( miner, "no head miner" );
+
+		Log( "  mine %d in %c%d town %d: player has it %d (spoke to head miner %d), shut down %d, oil rig %d; %s; manager rule %d, whole percentage %d; a day brings %u with it, %u without",
+			iMine, (char)( 'A' + mine.sSectorY - 1 ), (INT32)mine.sSectorX, (INT32)mine.bAssociatedTown, (INT32)PlayerControlsMine( (INT8)iMine ),
+			(INT32)mine.fSpokeToHeadMiner, (INT32)mine.fShutDown, (INT32)VRSectorHasOilRig( (UINT8)SECTOR( mine.sSectorX, mine.sSectorY ) ), miner,
+			VRMineManagerModifier( (UINT8)iMine ), 100 + MineIncomeModifierFromFacility( (UINT8)iMine ),
+			PredictDailyIncomeFromAMine( (INT8)iMine, TRUE ), PredictDailyIncomeFromAMine( (INT8)iMine, FALSE ) );
+	}
+}
+
+// A merc takes the staff job of a facility in his sector, as choosing it in the facility menu does.
+// The log says what the facility's staff job is called, whether the game lets him, and what his
+// assignment is called afterwards.
+static void TakeStaffJob( ProfileID profile, UINT8 ubFacilityType )
+{
+	SOLDIERTYPE* pSoldier = FindSoldierByProfileID( profile, TRUE );
+	static CHAR16 szStaff[] = L"(1.13's staff job)";
+
+	if ( !pSoldier )
+	{
+		Log( "  profile %d is not on the team", (INT32)profile );
+		return;
+	}
+
+	const BOOLEAN fHere = gFacilityLocations[ SECTOR( pSoldier->sSectorX, pSoldier->sSectorY ) ][ ubFacilityType ].fFacilityHere;
+	const BOOLEAN fTaken = VRManagerJobIsTaken( pSoldier, ubFacilityType, FAC_STAFF, FALSE );
+	const BOOLEAN fBorn = VRBornManager( pSoldier, ubFacilityType, FAC_STAFF );
+	const BOOLEAN fMay = CanCharacterFacility( pSoldier, ubFacilityType, FAC_STAFF );
+
+	Log( "STAFF profile %d at facility %d \"%ls\" in %c%d: facility here %d, job \"%ls\" (manager's %d, staff limit %d), the head miner has it %d, born to it %d, the game allows it %d",
+		(INT32)profile, (INT32)ubFacilityType, gFacilityTypes[ ubFacilityType ].szFacilityName, (char)( 'A' + pSoldier->sSectorY - 1 ), (INT32)pSoldier->sSectorX,
+		(INT32)fHere, VRFacilityJobName( ubFacilityType, FAC_STAFF, szStaff ), (INT32)VRIsManagerJob( ubFacilityType, FAC_STAFF ),
+		(INT32)gFacilityTypes[ ubFacilityType ].AssignmentData[ FAC_STAFF ].ubStaffLimit, (INT32)fTaken, (INT32)fBorn, (INT32)fMay );
+
+	if ( !fMay )
+		return;
+
+	pSoldier->bOldAssignment = pSoldier->bAssignment;
+	RemoveCharacterFromSquads( pSoldier );
+	ChangeSoldiersAssignment( pSoldier, FACILITY_STAFF );
+	AssignMercToAMovementGroup( pSoldier );
+	pSoldier->sFacilityTypeOperated = ubFacilityType;
+
+	Log( "  he is now \"%ls\" (in full \"%ls\"); 1.13 alone would say \"%ls\"", VRAssignmentName( pSoldier, pAssignmentStrings[ pSoldier->bAssignment ], FALSE ),
+		VRAssignmentName( pSoldier, pPersonnelAssignmentStrings[ pSoldier->bAssignment ], TRUE ), pAssignmentStrings[ pSoldier->bAssignment ] );
 }
 
 // TRUE if a sound file of this name is there, with either of the two endings the game looks for.
@@ -2258,6 +2369,44 @@ void VRTestTick( void )
 			fDone = TRUE;
 			break;
 		}
+
+		case VRSTEP_MINES:
+			WriteMines( step.text.c_str() );
+			fDone = TRUE;
+			break;
+
+		case VRSTEP_TAKEMINE:
+		{
+			// the loaded sector becomes the player's, and its mine counts as arranged with the head miner
+			const INT8 bMine = GetMineIndexForSector( gWorldSectorX, gWorldSectorY );
+			SetThisSectorAsPlayerControlled( gWorldSectorX, gWorldSectorY, 0, TRUE );
+			if ( bMine >= 0 && bMine < (INT8)gMineStatus.size() )
+				gMineStatus[ bMine ].fSpokeToHeadMiner = TRUE;
+			Log( "TAKEMINE sector %c%d is the player's; its mine is %d and the player has it: %d", (char)( 'A' + gWorldSectorY - 1 ), (INT32)gWorldSectorX,
+				(INT32)bMine, ( bMine >= 0 ) ? (INT32)PlayerControlsMine( bMine ) : 0 );
+			fDone = TRUE;
+			break;
+		}
+
+		case VRSTEP_BACKGROUND:
+		{
+			// a character's background and what V:R's two values make of it; with a number, give him that background for this run
+			INT16 sMine = 0, sRig = 0;
+			if ( step.uiKey != VR_TEST_NO_VALUE )
+				gMercProfiles[ step.uiMilliseconds ].usBackground = (UINT16)step.uiKey;
+			const UINT16 usBackground = gMercProfiles[ step.uiMilliseconds ].usBackground;
+			VRBackgroundManagerValues( usBackground, &sMine, &sRig );
+			Log( "BACKGROUND profile %d has background %d \"%ls\": worth %d at a mine, %d at an oil rig; backgrounds in use %d", (INT32)step.uiMilliseconds,
+				(INT32)usBackground, ( usBackground < NUM_BACKGROUND ) ? zBackground[ usBackground ].szName : L"?", (INT32)sMine, (INT32)sRig,
+				(INT32)UsingBackGroundSystem() );
+			fDone = TRUE;
+			break;
+		}
+
+		case VRSTEP_STAFF:
+			TakeStaffJob( (ProfileID)step.uiMilliseconds, (UINT8)step.uiKey );
+			fDone = TRUE;
+			break;
 
 		case VRSTEP_VOICES:
 			WriteVoices( step.text.c_str() );

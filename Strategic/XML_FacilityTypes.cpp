@@ -10,6 +10,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 	#include "sgp.h"
+#include "VRForemen.h"	// VR: mine foremen and oil rig managers
 	#include "Debug Control.h"
 	#include "expat.h"
 	#include "GameSettings.h"
@@ -937,6 +938,7 @@ facilitytypeEndElementHandle(void *userData, const XML_Char *name)
 			{
 				pData->curAssignmentType = FAC_STRATEGIC_MILITIA_MOVEMENT;
 			}	
+			else if ( VRReadManagerJob( pData->szCharData, pData->curIndex ) ) pData->curAssignmentType = FAC_STAFF;	// VR: MANAGE_MINE and MANAGE_OIL_RIG are the facility's staff job, marked as a manager's
 			else
 			{
 				CHAR16 sErrorString[256];

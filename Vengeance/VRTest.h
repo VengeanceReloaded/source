@@ -29,6 +29,15 @@
 //   civhostile <group> / civfriendly <group>     turn a civilian group hostile or neutral, as a quest would
 //   civmove <group> <tile>                       put the members of a civilian group on free tiles near a tile,
 //                                                to bring two groups within sight of each other
+//   mines <label>                                write every mine to the log: sector, whether the player has it, its head
+//                                                miner, what V:R's manager rule gives, the whole income percentage and
+//                                                the day's income with and without it
+//   takemine                                     the loaded sector becomes the player's, and its mine counts as arranged
+//                                                with the head miner
+//   background <profile> [<background>]          write a character's background and its worth at a mine and at an oil rig
+//                                                to the log; with a number, give him that background for this run
+//   staff <profile> <facility type>              a merc takes the staff job of a facility in his sector (the manager's
+//                                                job at a mine or an oil rig), if the game lets him
 //   voices <label>                               write the voices of the generated people in the sector to the log: per
 //                                                kind of person the battle sound sets, the folder of the voice taunts
 //                                                and the civilian quote file; per set how many recordings exist

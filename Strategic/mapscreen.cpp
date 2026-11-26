@@ -1,4 +1,5 @@
 	#include "mapscreen.h"
+#include "VRForemen.h"	// VR: mine foremen and oil rig managers
 	#include <stdio.h>
 	#include <stdarg.h>
 	#include "gameloop.h"
@@ -2990,7 +2991,7 @@ void DrawCharacterInfo(INT16 sCharNumber)
 		if ( gGameExternalOptions.fUseXMLSquadNames && pSoldier->bAssignment < min(ON_DUTY, gSquadNameVector.size()) )
 			swprintf( sString, L"%s", gSquadNameVector[pSoldier->bAssignment].c_str() );
 		else
-			wcscpy( sString, pAssignmentStrings[ pSoldier->bAssignment ] );
+			wcscpy( sString, VRAssignmentName( pSoldier, pAssignmentStrings[ pSoldier->bAssignment ], FALSE ) );	// VR: a mine's or rig's manager is a foreman
 	}
 
 	{
@@ -16639,7 +16640,7 @@ void GetMapscreenMercAssignmentString( SOLDIERTYPE *pSoldier, CHAR16 sString[] )
 		else if(pSoldier->bVehicleID != 0 && pSoldier->bAssignment == ASSIGNMENT_DEAD)
 			wcscpy(sString, L"Wrecked");
 		else
-			wcscpy(sString, pAssignmentStrings[ pSoldier->bAssignment ] );
+			wcscpy(sString, VRAssignmentName( pSoldier, pAssignmentStrings[ pSoldier->bAssignment ], FALSE ) );	// VR: a mine's or rig's manager is a foreman
 	}
 	// If soldier is working at a facility, add an asterisk.
 	if (pSoldier->sFacilityTypeOperated != -1)

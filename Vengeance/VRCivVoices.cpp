@@ -1,5 +1,8 @@
 #include "VRCivVoices.h"
 #include "VRCivGroups.h"
+#include "VRForemen.h"
+#include "Civ Quotes.h"
+#include "strategicmap.h"
 #include "Soldier Control.h"
 #include "Animation Data.h"
 #include "Overhead.h"
@@ -199,6 +202,8 @@ BOOLEAN VRVoiceTauntFolder( SOLDIERTYPE* pCiv, CHAR8* szFolder )
 
 #define QUOTE_FILE_WARDEN_FRIENDLY	88
 #define QUOTE_FILE_WARDEN_ENEMIES	89
+#define QUOTE_FILE_RIG_WORKERS_NOT_FOR_PLAYER	86
+#define QUOTE_FILE_RIG_WORKERS_FOR_PLAYER		87
 
 BOOLEAN VRCivQuoteFile( SOLDIERTYPE* pCiv, UINT16* pusQuoteFile )
 {
@@ -210,4 +215,17 @@ BOOLEAN VRCivQuoteFile( SOLDIERTYPE* pCiv, UINT16* pusQuoteFile )
 	}
 
 	return( FALSE );
+}
+
+UINT16 VRMinersQuoteFile( UINT16 usQuoteFile )
+{
+	if ( !VRSectorHasOilRig( (UINT8)SECTOR( gWorldSectorX, gWorldSectorY ) ) )
+		return( usQuoteFile );
+
+	if ( usQuoteFile == CIV_QUOTE_MINERS_FOR_PLAYER )
+		return( QUOTE_FILE_RIG_WORKERS_FOR_PLAYER );
+	if ( usQuoteFile == CIV_QUOTE_MINERS_NOT_FOR_PLAYER )
+		return( QUOTE_FILE_RIG_WORKERS_NOT_FOR_PLAYER );
+
+	return( usQuoteFile );
 }

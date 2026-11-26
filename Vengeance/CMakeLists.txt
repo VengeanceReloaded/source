@@ -9,6 +9,7 @@ set(VengeanceSrc
 "${CMAKE_CURRENT_SOURCE_DIR}/VRFaces.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRFacilities.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRFacts.cpp"
+"${CMAKE_CURRENT_SOURCE_DIR}/VRForemen.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRGameOptions.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRGordon.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRKingpinFort.cpp"

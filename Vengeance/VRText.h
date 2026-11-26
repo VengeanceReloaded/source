@@ -23,6 +23,14 @@ enum VRTextId
 
 	VR_TEXT_SPARE_MENDAX,		// the question asked when Mendax pleads for his life
 
+	// mine foremen and oil rig managers (VRForemen.h)
+	VR_TEXT_FOREMAN,					// a manager's assignment, short
+	VR_TEXT_MINING_FOREMAN,				// the job at a mine, and the assignment in full
+	VR_TEXT_DRILLING_FOREMAN,			// the job at an oil rig, and the assignment in full
+	VR_TEXT_ALREADY_HAS_FOREMAN,		// the job cannot be taken; %s is the town
+	VR_TEXT_BACKGROUND_MINE_INCOME,		// a line of a background's help text; %s is the sign, %d the per cent
+	VR_TEXT_BACKGROUND_OIL_RIG_INCOME,
+
 	VR_TEXT_COUNT
 };
 

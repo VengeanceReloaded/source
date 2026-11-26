@@ -1,4 +1,5 @@
 	#include "IMP Background.h"
+#include "VRForemen.h"	// VR: what a background is worth at a mine or an oil rig
 	#include "IMP Skill Trait.h"
 	#include "Button System.h"
 	#include "Utilities.h"
@@ -528,6 +529,8 @@ void AssignBackgroundHelpText( UINT16 ubNumber, MOUSE_REGION* pMouseregion )
 			++strused;
 		}
 	}
+
+	VRAppendBackgroundHelp( ubNumber, apStr );	// VR: the lines for V:R's own values
 
 	// Set region help text
 	SetRegionFastHelpText( pMouseregion, apStr );

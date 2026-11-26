@@ -1,4 +1,5 @@
 	#include "sgp.h"
+#include "VRForemen.h"	// VR: what a background is worth at a mine or an oil rig
 	#include "Debug Control.h"
 	#include "expat.h"
 	#include "XML.h"
@@ -153,7 +154,7 @@ backgroundStartElementHandle(void *userData, const XML_Char *name, const XML_Cha
 				strcmp(name, "loyalitylossondeath" ) == 0  ||
 				strcmp(name, "animal_friend") == 0 || 
 				strcmp(name, "civgroup_loyal") == 0 ||
-				strcmp(name, "alt_impcreation") == 0 ))
+				strcmp(name, "alt_impcreation") == 0 || VRIsBackgroundTag( name ) ))	// VR: and V:R's own tags
 		{
 			pData->curElement = ELEMENT_PROPERTY;
 
@@ -213,6 +214,7 @@ backgroundEndElementHandle(void *userData, const XML_Char *name)
 		else if(strcmp(name, "BACKGROUND") == 0)
 		{
 			pData->curElement = ELEMENT_LIST;	
+			VRBackgroundRead( pData->curBackground.uiIndex, localizedTextOnly_BG );	// VR: files V:R's values under the background's number
 			
 			if(pData->curBackground.uiIndex < pData->maxArraySize)
 			{
@@ -639,6 +641,7 @@ backgroundEndElementHandle(void *userData, const XML_Char *name)
 			pData->curElement = ELEMENT;
 			pData->curBackground.value[BG_EXPLORATION_ASSIGNMENT] = min( 1000, max( -100, (INT16)atol( pData->szCharData ) ) );
 		}
+		else if ( VRReadBackgroundTag( name, pData->szCharData ) ) pData->curElement = ELEMENT;	// VR: mine_income, oil_rig_income
 		else if(strcmp(name, "druguse") == 0)
 		{
 			pData->curElement = ELEMENT;
