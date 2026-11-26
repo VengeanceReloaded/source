@@ -22,6 +22,7 @@
 #include "Assignments.h"
 #include "Squads.h"
 #include "Player Command.h"
+#include "Queen Command.h"
 #include "Campaign Types.h"
 #include "VRCivGroups.h"
 #include "Civ Quotes.h"
@@ -108,7 +109,7 @@ extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that 
 #define VR_TEST_NO_VALUE			0xFFFF	// a step's optional number was left out
 #define VR_TEST_NO_RECORD			255		// givemoney: the game named no record
 
-enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_PROGRESS, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_TALKNEAR, VRSTEP_PLACEMENTS, VRSTEP_HISTORYTEXT, VRSTEP_MERGE, VRSTEP_TEAMTURN, VRSTEP_DRINK, VRSTEP_DRINKHOURS, VRSTEP_SWAPSTATE, VRSTEP_CONSUME, VRSTEP_VOICES, VRSTEP_TAUNT, VRSTEP_INTOROOM, VRSTEP_COVERT, VRSTEP_DOORMESS, VRSTEP_BLOWWALL, VRSTEP_MINES, VRSTEP_BACKGROUND, VRSTEP_STAFF, VRSTEP_TAKEMINE, VRSTEP_VEHICLES, VRSTEP_BOARD, VRSTEP_UNBOARD, VRSTEP_TRAIT, VRSTEP_ASLEEP, VRSTEP_HELI, VRSTEP_HELISETUP, VRSTEP_HELIAIR, VRSTEP_HELIENTER, VRSTEP_HELIBILL, VRSTEP_PILOTLINE, VRSTEP_PILOTRULES, VRSTEP_QUIT };
+enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_PROGRESS, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_TALKNEAR, VRSTEP_PLACEMENTS, VRSTEP_HISTORYTEXT, VRSTEP_MERGE, VRSTEP_TEAMTURN, VRSTEP_DRINK, VRSTEP_DRINKHOURS, VRSTEP_SWAPSTATE, VRSTEP_CONSUME, VRSTEP_VOICES, VRSTEP_TAUNT, VRSTEP_INTOROOM, VRSTEP_COVERT, VRSTEP_DOORMESS, VRSTEP_BLOWWALL, VRSTEP_MINES, VRSTEP_BACKGROUND, VRSTEP_STAFF, VRSTEP_TAKEMINE, VRSTEP_VEHICLES, VRSTEP_BOARD, VRSTEP_UNBOARD, VRSTEP_TRAIT, VRSTEP_ASLEEP, VRSTEP_HELI, VRSTEP_HELISETUP, VRSTEP_HELIAIR, VRSTEP_HELIENTER, VRSTEP_HELIBILL, VRSTEP_PILOTLINE, VRSTEP_PILOTRULES, VRSTEP_HELIHOME, VRSTEP_SECTOROWNER, VRSTEP_QUIT };
 enum VRTestStateKind { VRSTATE_SCREEN, VRSTATE_MSGBOX, VRSTATE_NOMSGBOX, VRSTATE_FLYING, VRSTATE_LANDED, VRSTATE_SAVEABLE, VRSTATE_COMPRESSING, VRSTATE_COMBAT, VRSTATE_OURTURN, VRSTATE_THEIRTURN, VRSTATE_NOTALK };
 enum VRTestMode { VRMODE_UNCHECKED, VRMODE_OFF, VRMODE_RUNNING, VRMODE_FAILED, VRMODE_DONE };
 
@@ -473,6 +474,39 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	{
 		pStep->kind = VRSTEP_HELISETUP;
 		return( words.size() == 1 );
+	}
+	if ( Same( words[0], "helihome" ) )
+	{
+		pStep->kind = VRSTEP_HELIHOME;
+		pStep->text = ( words.size() > 1 ) ? words[1] : "";
+		return( words.size() <= 2 );
+	}
+	if ( Same( words[0], "sectorowner" ) )
+	{
+		// sectorowner <column> <row> <how> / sectorowner helihome <how>: column and row go into the two low bytes
+		// of uiModifier (0 for the helicopter's first sector), how into uiKey: 0 player, 1 enemy, 2 flag
+		pStep->kind = VRSTEP_SECTOROWNER;
+		const BOOLEAN fHome = ( words.size() == 3 && Same( words[1], "helihome" ) );
+		if ( !fHome && words.size() != 4 )
+			return( FALSE );
+		const std::string& how = words[ fHome ? 2 : 3 ];
+		if ( Same( how, "player" ) )
+			pStep->uiKey = 0;
+		else if ( Same( how, "enemy" ) )
+			pStep->uiKey = 1;
+		else if ( Same( how, "flag" ) )
+			pStep->uiKey = 2;
+		else
+			return( FALSE );
+		if ( fHome )
+		{
+			pStep->uiModifier = 0;
+			return( TRUE );
+		}
+		UINT32 uiColumn = (UINT32)atoi( words[1].c_str() );
+		UINT32 uiRow = (UINT32)atoi( words[2].c_str() );
+		pStep->uiModifier = uiColumn | ( uiRow << 8 );
+		return( uiColumn >= 1 && uiColumn <= 16 && uiRow >= 1 && uiRow <= 16 );
 	}
 	if ( Same( words[0], "heliair" ) || Same( words[0], "helibill" ) || Same( words[0], "pilotline" ) || Same( words[0], "pilotrules" ) )
 	{
@@ -2553,6 +2587,57 @@ void VRTestTick( void )
 			}
 			else
 				Log( "  no merc in the sector" );
+			fDone = TRUE;
+			break;
+		}
+
+		case VRSTEP_HELIHOME:
+		{
+			// the sector the helicopter stands in before it is the player's, and whether it has been taken over
+			INT16 sX = 0, sY = 0;
+			VRHelicopterHomeSector( &sX, &sY );
+			const BOOLEAN fValid = ( sX >= 1 && sX <= 16 && sY >= 1 && sY <= 16 );
+			Log( "HELIHOME %s: the helicopter's first sector is %c%d; enemy controlled %d, hostiles there %d; taken over %d, destroyed %d, helicopter number %d, may fly %d",
+				step.text.c_str(), fValid ? (char)( 'A' + sY - 1 ) : '?', (INT32)sX,
+				fValid ? (INT32)StrategicMap[ CALCULATE_STRATEGIC_INDEX( sX, sY ) ].fEnemyControlled : -1,
+				fValid ? (INT32)NumHostilesInSector( sX, sY, 0 ) : -1,
+				(INT32)fSkyRiderSetUp, (INT32)fHelicopterDestroyed, iHelicopterVehicleId, (INT32)CanHelicopterFly() );
+			fDone = TRUE;
+			break;
+		}
+
+		case VRSTEP_SECTOROWNER:
+		{
+			INT16 sX = (INT16)( step.uiModifier & 0xFF ), sY = (INT16)( ( step.uiModifier >> 8 ) & 0xFF );
+			if ( step.uiModifier == 0 )
+				VRHelicopterHomeSector( &sX, &sY );
+			if ( sX < 1 || sX > 16 || sY < 1 || sY > 16 )
+			{
+				Log( "SECTOROWNER: no such sector (%d, %d)", (INT32)sX, (INT32)sY );
+				fDone = TRUE;
+				break;
+			}
+
+			const UINT16 usIndex = CALCULATE_STRATEGIC_INDEX( sX, sY );
+			INT32 iAnswer = -1;
+			if ( step.uiKey == 0 )
+			{
+				// what the game does when the player has won the sector; it refuses while enemies are in it
+				iAnswer = (INT32)SetThisSectorAsPlayerControlled( sX, sY, 0, TRUE );
+			}
+			else if ( step.uiKey == 1 )
+			{
+				iAnswer = (INT32)SetThisSectorAsEnemyControlled( sX, sY, 0, TRUE );
+			}
+			else
+			{
+				// for a test only: the sector counts as the player's although nothing else has happened in it
+				StrategicMap[ usIndex ].fEnemyControlled = FALSE;
+				SectorInfo[ SECTOR( sX, sY ) ].fPlayer[ 0 ] = TRUE;
+			}
+			Log( "SECTOROWNER %c%d %s: the game answered %d; enemy controlled %d, hostiles there %d", (char)( 'A' + sY - 1 ), (INT32)sX,
+				( step.uiKey == 0 ) ? "to the player" : ( ( step.uiKey == 1 ) ? "to the enemy" : "marked as the player's" ), iAnswer,
+				(INT32)StrategicMap[ usIndex ].fEnemyControlled, (INT32)NumHostilesInSector( sX, sY, 0 ) );
 			fDone = TRUE;
 			break;
 		}

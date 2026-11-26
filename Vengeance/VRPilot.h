@@ -9,7 +9,18 @@
 // a merc with the Pilot trait (level 1 a "flyboy", level 2 an "ace"). The best
 // pilot aboard is the pilot (VRDriving.h); the helicopter has no driver's seat.
 //
-// What follows from that:
+// Whose helicopter it is (Andrzej, 26 November 2026):
+//   - The helicopter stands at the first refuelling site of HeliSites.xml. It is
+//     the player's from the moment that sector is the player's: no escort, no deal
+//     with Skyrider. 1.13 starts the service when Skyrider has been walked to it.
+//   - After that it can take off from any sector that is not the enemy's, which is
+//     1.13's own rule.
+//   - Skyrider is a character like any other: he stands where the story puts him
+//     until he is hired, and is a merc afterwards. 1.13 moves him to wherever the
+//     helicopter lands and takes him off the map when it leaves; V:R does not.
+//   - The loyalty of Skyrider's town does not ground the helicopter.
+//
+// What follows from the pilot being aboard:
 //   - No pilot aboard, no destination. A pilot who is owed money takes none either,
 //     and says so. Giving a destination wakes the pilot.
 //   - While the helicopter is in the air its pilot cannot be given another
@@ -68,6 +79,16 @@ BOOLEAN VRHelicopterNeedsNoSkyrider( void );
 
 // mapscreen.cpp: TRUE if Skyrider is there to speak his monologues.
 BOOLEAN VRSkyriderCanTalk( void );
+
+// --- whose helicopter it is ---------------------------------------------------------------
+
+// The sector the helicopter stands in before anyone has flown it.
+void VRHelicopterHomeSector( INT16* psX, INT16* psY );
+
+// SetThisSectorAsPlayerControlled (Strategic/Player Command.cpp), and once an hour
+// (VRStory): the helicopter becomes the player's if the sector it stands in is, and
+// it has not become so before.
+void VRTakeOverHelicopter( void );
 
 // --- what the pilot may not do in the air -------------------------------------------------
 

@@ -1238,7 +1238,7 @@ BOOLEAN IsHelicopterPilotAvailable( void )
 	}
 
 	// Drassen too disloyal to wanna help player?
-	if ( CheckFact( FACT_LOYALTY_LOW, SKYRIDER ) )
+	if ( !VRHelicopterNeedsNoSkyrider() && CheckFact( FACT_LOYALTY_LOW, SKYRIDER ) )	// VR: the helicopter is the player's own
 	{
 		return ( FALSE );
 	}
@@ -2267,7 +2267,7 @@ void HandleHelicopterOnGroundGraphic( void )
 				AddHelicopterToMaps( TRUE, ubSite );
 				// ATE: Add skyridder too
 				// ATE: only if hired......
-				if ( fHelicopterAvailable	)
+				if ( fHelicopterAvailable && !VRHelicopterNeedsNoSkyrider() )	// VR: Skyrider does not come and go with the helicopter
 				{
 					gMercProfiles[ SKYRIDER ].sSectorX = gWorldSectorX;
 					gMercProfiles[ SKYRIDER ].sSectorY = gWorldSectorY;
@@ -2280,7 +2280,7 @@ void HandleHelicopterOnGroundGraphic( void )
 			{
 				AddHelicopterToMaps( FALSE, ubSite );
 				// ATE: Remove skyridder....
-				if ( fHelicopterAvailable	)
+				if ( fHelicopterAvailable && !VRHelicopterNeedsNoSkyrider() )	// VR: Skyrider does not come and go with the helicopter
 				{
 					gMercProfiles[ SKYRIDER ].sSectorX = 0;
 					gMercProfiles[ SKYRIDER ].sSectorY = 0;
@@ -2327,7 +2327,7 @@ void HandleHelicopterOnGroundSkyriderProfile( void )
 			{
 				// ATE: Add skyridder too
 				// ATE: only if hired......
-				if ( fHelicopterAvailable	)
+				if ( fHelicopterAvailable && !VRHelicopterNeedsNoSkyrider() )	// VR: Skyrider does not come and go with the helicopter
 				{
 					gMercProfiles[ SKYRIDER ].sSectorX = gWorldSectorX;
 					gMercProfiles[ SKYRIDER ].sSectorY = gWorldSectorY;
@@ -2336,7 +2336,7 @@ void HandleHelicopterOnGroundSkyriderProfile( void )
 			else
 			{
 				// ATE: Remove skyridder....
-				if ( fHelicopterAvailable	)
+				if ( fHelicopterAvailable && !VRHelicopterNeedsNoSkyrider() )	// VR: Skyrider does not come and go with the helicopter
 				{
 					gMercProfiles[ SKYRIDER ].sSectorX = 0;
 					gMercProfiles[ SKYRIDER ].sSectorY = 0;

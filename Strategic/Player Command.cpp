@@ -24,6 +24,7 @@
 	#include "CampaignStats.h"	// added by Flugente
 	#include "Town Militia.h"	// added by Flugente
 	#include "LuaInitNPCs.h"	// added by Flugente
+	#include "VRPilot.h"	// VR: the helicopter is the player's once its sector is
 
 #include "PostalService.h"
 
@@ -360,6 +361,8 @@ BOOLEAN SetThisSectorAsPlayerControlled( INT16 sMapX, INT16 sMapY, INT8 bMapZ, B
 			{
 				UpdateRefuelSiteAvailability( );
 			}
+
+			VRTakeOverHelicopter();	// VR: the helicopter is the player's once the sector it stands in is
 
 //			SetSectorFlag( sMapX, sMapY, bMapZ, SF_SECTOR_HAS_BEEN_LIBERATED_ONCE );
 			if ( bMapZ == 0 && ( ( ( sMapX >= gModSettings.ubMeanwhileMedunaOutskirtsRowMinX && sMapX <= gModSettings.ubMeanwhileMedunaOutskirtsRowMaxX ) && //row x range

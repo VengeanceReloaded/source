@@ -10,6 +10,7 @@
 #include "Assignments.h"
 #include "Overhead.h"
 #include "strategicmap.h"
+#include "strategic.h"
 #include "Strategic Movement.h"
 #include "Campaign Types.h"
 #include "Dialogue Control.h"
@@ -143,6 +144,39 @@ STR16 VRHelicopterText( UINT32 uiSkyriderTextIndex, STR16 szDefault )
 		case 6:		return( const_cast<STR16>( VRText( VR_TEXT_HELI_NO_PASSENGERS ) ) );
 	}
 	return( szDefault );
+}
+
+// ---------------------------------------------------------------------------------------
+// Whose helicopter it is
+
+void VRHelicopterHomeSector( INT16* psX, INT16* psY )
+{
+	// where 1.13 draws the helicopter before the service has started
+	*psX = sRefuelSectorX[ DRASSEN_REFUELING_SITE ];
+	*psY = sRefuelSectorY[ DRASSEN_REFUELING_SITE ];
+}
+
+void VRTakeOverHelicopter( void )
+{
+	// taken over already (also if it has been shot down since)
+	if ( fSkyRiderSetUp || fHelicopterDestroyed )
+		return;
+
+	INT16 sX = 0, sY = 0;
+	VRHelicopterHomeSector( &sX, &sY );
+	if ( sX < 1 || sX > 16 || sY < 1 || sY > 16 )
+		return;
+	if ( StrategicMap[ CALCULATE_STRATEGIC_INDEX( sX, sY ) ].fEnemyControlled )
+		return;
+
+	// 1.13's own start of the service; the profile is the one its leftover code keeps for "the pilot"
+	SetUpHelicopterForPlayer( sX, sY, SKYRIDER, HELICOPTER );
+
+	CHAR16 sSector[ 16 ];
+	CHAR16 sString[ 320 ];
+	GetShortSectorString( sX, sY, sSector );
+	swprintf( sString, 320, VRText( VR_TEXT_HELI_TAKEN_OVER ), sSector );
+	ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, L"%s", sString );
 }
 
 // ---------------------------------------------------------------------------------------

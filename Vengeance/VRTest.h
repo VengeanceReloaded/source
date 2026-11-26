@@ -37,6 +37,11 @@
 //   heli <label>                                 write the helicopter to the log: where it is, whether it may fly, who is
 //                                                aboard, who flies it, what the pilot is owed
 //   helisetup                                    start the helicopter service in the first merc's sector
+//   helihome <label>                             write to the log the sector the helicopter stands in at first, who holds
+//                                                it, and whether the helicopter has become the player's
+//   sectorowner <column> <row> player|enemy|flag a sector changes hands as the game does it ("player" is refused while
+//   sectorowner helihome player|enemy|flag       enemies are in it), or with "flag" only counts as the player's, for a
+//                                                test; "helihome" stands for the helicopter's first sector
 //   heliair <0|1>                                for a test: the helicopter counts as on the ground, or as in the air
 //   helienter <column> <row> <times>             let the game work out the helicopter flying into a sector, that many
 //                                                times (missiles, and V:R's rules for its pilot)

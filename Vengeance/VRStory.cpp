@@ -6,6 +6,7 @@
 #include "VRGordon.h"
 #include "VRKingpinFort.h"
 #include "VRMendax.h"
+#include "VRPilot.h"
 #include "VRRoles.h"
 #include "VRSpecialEnemies.h"
 #include "VRStoryNumbers.h"
@@ -121,4 +122,7 @@ void VRHourlyUpdate( void )
 	// one email an hour, as in the old executable: Weekly Leaks waits when Rajeev has just written
 	if ( !VRConmanHourlyUpdate() )
 		VRMendaxHourlyUpdate();
+
+	// a sector can become the player's without the game saying so in the one place that is hooked
+	VRTakeOverHelicopter();
 }

@@ -107,6 +107,9 @@ static const VRTextRow gVRText[ VR_TEXT_COUNT ] =
 	// VR_TEXT_ACCIDENT_SAM
 	{ L"%s was flying over SAM launcher and caught the end of a missile with helicopter skid!", NULL, NULL, NULL,
 	  L"%s przelatywał nad wyrzutnią SAM i zahaczył płozą o czubek rakiety!", NULL, NULL, NULL },
+	// VR_TEXT_HELI_TAKEN_OVER (new in this version; the Polish is new too)
+	{ L"The helicopter in sector %s is yours now. Assign a pilot to Vehicle/Helicopter to fly it.", NULL, NULL, NULL,
+	  L"Helikopter w sektorze %s jest teraz twój. Przydziel pilota poprzez POJAZD/HELIKOPTER, aby nim latać.", NULL, NULL, NULL },
 };
 
 const CHAR16* VRText( VRTextId id )

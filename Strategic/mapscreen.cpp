@@ -16178,7 +16178,7 @@ void ExplainWhySkyriderCantFly( void )
 	}
 
 	// Drassen too disloyal to wanna help player?
-	if ( CheckFact( FACT_LOYALTY_LOW, SKYRIDER ) )
+	if ( !VRHelicopterNeedsNoSkyrider() && CheckFact( FACT_LOYALTY_LOW, SKYRIDER ) )	// VR: the helicopter is the player's own
 	{
 		SkyRiderTalk( DOESNT_WANT_TO_FLY );
 		return;
