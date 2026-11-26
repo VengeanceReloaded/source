@@ -11,6 +11,10 @@
 #include "VRExec.h"
 #include "VRCivVoices.h"
 #include "VRForemen.h"
+#include "VRDriving.h"
+#include "VRTraits.h"
+#include "Strategic Movement.h"
+#include "Map Screen Helicopter.h"
 #include "Interface.h"
 #include "Strategic Mines.h"
 #include "Facilities.h"
@@ -102,7 +106,7 @@ extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that 
 #define VR_TEST_NO_VALUE			0xFFFF	// a step's optional number was left out
 #define VR_TEST_NO_RECORD			255		// givemoney: the game named no record
 
-enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_PROGRESS, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_TALKNEAR, VRSTEP_PLACEMENTS, VRSTEP_HISTORYTEXT, VRSTEP_MERGE, VRSTEP_TEAMTURN, VRSTEP_DRINK, VRSTEP_DRINKHOURS, VRSTEP_SWAPSTATE, VRSTEP_CONSUME, VRSTEP_VOICES, VRSTEP_TAUNT, VRSTEP_INTOROOM, VRSTEP_COVERT, VRSTEP_DOORMESS, VRSTEP_BLOWWALL, VRSTEP_MINES, VRSTEP_BACKGROUND, VRSTEP_STAFF, VRSTEP_TAKEMINE, VRSTEP_QUIT };
+enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_PROGRESS, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_TALKNEAR, VRSTEP_PLACEMENTS, VRSTEP_HISTORYTEXT, VRSTEP_MERGE, VRSTEP_TEAMTURN, VRSTEP_DRINK, VRSTEP_DRINKHOURS, VRSTEP_SWAPSTATE, VRSTEP_CONSUME, VRSTEP_VOICES, VRSTEP_TAUNT, VRSTEP_INTOROOM, VRSTEP_COVERT, VRSTEP_DOORMESS, VRSTEP_BLOWWALL, VRSTEP_MINES, VRSTEP_BACKGROUND, VRSTEP_STAFF, VRSTEP_TAKEMINE, VRSTEP_VEHICLES, VRSTEP_BOARD, VRSTEP_UNBOARD, VRSTEP_TRAIT, VRSTEP_ASLEEP, VRSTEP_QUIT };
 enum VRTestStateKind { VRSTATE_SCREEN, VRSTATE_MSGBOX, VRSTATE_NOMSGBOX, VRSTATE_FLYING, VRSTATE_LANDED, VRSTATE_SAVEABLE, VRSTATE_COMPRESSING, VRSTATE_COMBAT, VRSTATE_OURTURN, VRSTATE_THEIRTURN, VRSTATE_NOTALK };
 enum VRTestMode { VRMODE_UNCHECKED, VRMODE_OFF, VRMODE_RUNNING, VRMODE_FAILED, VRMODE_DONE };
 
@@ -440,6 +444,41 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
 		pStep->uiKey = (UINT32)atoi( words[2].c_str() );
 		return( pStep->uiMilliseconds < NUM_CIV_GROUPS && pStep->uiKey > 0 );
+	}
+	if ( Same( words[0], "vehicles" ) )
+	{
+		pStep->kind = VRSTEP_VEHICLES;
+		pStep->text = ( words.size() > 1 ) ? words[1] : "";
+		return( words.size() <= 2 );
+	}
+	if ( Same( words[0], "board" ) || Same( words[0], "asleep" ) )
+	{
+		// board <profile> <vehicle> / asleep <profile> <0|1>: the profile goes into uiMilliseconds, the second number into uiKey
+		pStep->kind = Same( words[0], "board" ) ? VRSTEP_BOARD : VRSTEP_ASLEEP;
+		if ( words.size() != 3 )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		pStep->uiKey = (UINT32)atoi( words[2].c_str() );
+		return( pStep->uiMilliseconds < NUM_PROFILES );
+	}
+	if ( Same( words[0], "unboard" ) )
+	{
+		pStep->kind = VRSTEP_UNBOARD;
+		if ( words.size() != 2 )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		return( pStep->uiMilliseconds < NUM_PROFILES );
+	}
+	if ( Same( words[0], "trait" ) )
+	{
+		// trait <profile> <trait> <level>: the profile goes into uiMilliseconds, the trait into uiKey, the level into uiModifier
+		pStep->kind = VRSTEP_TRAIT;
+		if ( words.size() != 4 )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		pStep->uiKey = (UINT32)atoi( words[2].c_str() );
+		pStep->uiModifier = (UINT32)atoi( words[3].c_str() );
+		return( pStep->uiMilliseconds < NUM_PROFILES && pStep->uiKey > 0 && pStep->uiKey < 64 && pStep->uiModifier <= 2 );
 	}
 	if ( Same( words[0], "mines" ) )
 	{
@@ -1164,6 +1203,62 @@ static void WriteDealers( void )
 		line += part;
 	}
 	Log( "DEALERS dealer:shopkeeper%s", line.c_str() );
+}
+
+// Every vehicle the game knows: where it is, who sits where (the driver's seat is marked), who is the
+// driver, how well each passenger drives and flies, the time its group needs to each neighbouring
+// sector, and the fuel it burns per minute of travel (1.13: 6).
+static void WriteVehicles( const char* pLabel )
+{
+	Log( "VEHICLES %s: %d in the list, the helicopter is number %d; screen %s; driver settings: time -%d%%, fuel -%d of 6, at most %d and %d drivers, stacking %d",
+		pLabel, (INT32)ubNumberOfVehicles, iHelicopterVehicleId, ScreenName( guiCurrentScreen ).c_str(),
+		(INT32)gVRSkillValues.ubDRGroupTimeSpentForTravellingVehicle, (INT32)gVRSkillValues.ubDRFuelSavedWhileTravellingVehicle,
+		(INT32)gVRSkillValues.ubDRMaxBonusesToTravelSpeed, (INT32)gVRSkillValues.ubDRMaxSavedFuel, (INT32)gVRSkillValues.ubDRStackableDriverAndRanger );
+
+	for ( INT32 iVehicle = 0; iVehicle < ubNumberOfVehicles; ++iVehicle )
+	{
+		VEHICLETYPE& vehicle = pVehicleList[ iVehicle ];
+		if ( !vehicle.fValid )
+			continue;
+
+		const INT32 iSeats = gNewVehicle[ vehicle.ubVehicleType ].iNewSeatingCapacities;
+		std::string seats;
+		char part[ 160 ];
+
+		for ( INT32 iSeat = 0; iSeat < iSeats; ++iSeat )
+		{
+			SOLDIERTYPE* pPassenger = vehicle.pPassengers[ iSeat ];
+			const BOOLEAN fDriversSeat = gNewVehicle[ vehicle.ubVehicleType ].VehicleSeats[ iSeat ].fDriver;
+			if ( !pPassenger && !fDriversSeat )
+				continue;
+			if ( pPassenger )
+				sprintf( part, " seat%d%s=%d(asleep %d, driver flag %d, drives %d, flies %d, may drive now %d)", iSeat, fDriversSeat ? "[wheel]" : "",
+					(INT32)pPassenger->ubProfile, (INT32)pPassenger->flags.fMercAsleep, (INT32)( ( pPassenger->flags.uiStatusFlags & SOLDIER_DRIVER ) != 0 ),
+					(INT32)NUM_SKILL_TRAITS( pPassenger, DRIVER_NT ), (INT32)VRPilotLevel( pPassenger ), (INT32)CanSoldierDriveVehicle( pPassenger, iVehicle, FALSE ) );
+			else
+				sprintf( part, " seat%d[wheel]=empty", iSeat );
+			seats += part;
+		}
+
+		GROUP* pGroup = GetGroup( vehicle.ubMovementGroup );
+		std::string times;
+		if ( pGroup )
+		{
+			static const char* directions[] = { "N", "E", "S", "W" };
+			for ( UINT8 ubDirection = 0; ubDirection < 4; ++ubDirection )
+			{
+				sprintf( part, " %s=%d", directions[ ubDirection ], GetSectorMvtTimeForGroup( (UINT8)SECTOR( vehicle.sSectorX, vehicle.sSectorY ), ubDirection, pGroup ) );
+				times += part;
+			}
+			sprintf( part, "; fuel per minute %d", VRFuelPerMinute( pGroup, 6 ) );
+			times += part;
+		}
+
+		Log( "  vehicle %d \"%ls\" in %c%d between sectors %d, group %d, %d seats:%s; minutes to the next sector%s", iVehicle,
+			gNewVehicle[ vehicle.ubVehicleType ].NewVehicleStrings, (char)( 'A' + vehicle.sSectorY - 1 ), (INT32)vehicle.sSectorX,
+			(INT32)vehicle.fBetweenSectors, (INT32)vehicle.ubMovementGroup, iSeats, seats.empty() ? " nobody" : seats.c_str(),
+			times.empty() ? " (no group)" : times.c_str() );
+	}
 }
 
 // One line per mine: where it is, whether the player has it, its head miner and how he is, what V:R's
@@ -2366,6 +2461,72 @@ void VRTestTick( void )
 			}
 			else
 				Log( "  no merc in the sector, or an item could not be made" );
+			fDone = TRUE;
+			break;
+		}
+
+		case VRSTEP_VEHICLES:
+			WriteVehicles( step.text.c_str() );
+			fDone = TRUE;
+			break;
+
+		case VRSTEP_BOARD:
+		case VRSTEP_UNBOARD:
+		case VRSTEP_ASLEEP:
+		{
+			SOLDIERTYPE* pMerc = FindSoldierByProfileID( (ProfileID)step.uiMilliseconds, TRUE );
+			if ( !pMerc )
+				Log( "  profile %d is not on the team", (INT32)step.uiMilliseconds );
+			else if ( step.kind == VRSTEP_BOARD )
+			{
+				// as assigning him to the vehicle on the map screen does: the first free seat
+				const BOOLEAN fIn = ( (INT32)step.uiKey < ubNumberOfVehicles ) ? AddSoldierToVehicle( pMerc, (INT32)step.uiKey ) : FALSE;
+				Log( "BOARD profile %d into vehicle %d: %s; he sits on seat %d", (INT32)step.uiMilliseconds, (INT32)step.uiKey, fIn ? "in" : "REFUSED",
+					(INT32)GetSeatIndexFromSoldier( pMerc ) );
+			}
+			else if ( step.kind == VRSTEP_UNBOARD )
+			{
+				const BOOLEAN fOut = TakeSoldierOutOfVehicle( pMerc );
+				Log( "UNBOARD profile %d: %s", (INT32)step.uiMilliseconds, fOut ? "out" : "REFUSED" );
+			}
+			else
+			{
+				const BOOLEAN fDone2 = step.uiKey ? SetMercAsleep( pMerc, FALSE ) : SetMercAwake( pMerc, FALSE, TRUE );
+				Log( "ASLEEP profile %d %s: %s; asleep now %d", (INT32)step.uiMilliseconds, step.uiKey ? "to sleep" : "woken", fDone2 ? "done" : "REFUSED",
+					(INT32)pMerc->flags.fMercAsleep );
+			}
+			fDone = TRUE;
+			break;
+		}
+
+		case VRSTEP_TRAIT:
+		{
+			// for this run: a character has a new-system trait at this level (0 takes it away); the profile and, if he is
+			// on the team, his soldier. Written into the first slots that are free.
+			MERCPROFILESTRUCT& profile = gMercProfiles[ step.uiMilliseconds ];
+			SOLDIERTYPE* pMerc = FindSoldierByProfileID( (ProfileID)step.uiMilliseconds, TRUE );
+			INT32 iLeft = (INT32)step.uiModifier;
+
+			for ( INT32 iSlot = 0; iSlot < 30; ++iSlot )
+			{
+				if ( profile.bSkillTraits[ iSlot ] == (INT8)step.uiKey )
+					profile.bSkillTraits[ iSlot ] = 0;
+			}
+			for ( INT32 iSlot = 0; iSlot < 30 && iLeft > 0; ++iSlot )
+			{
+				if ( profile.bSkillTraits[ iSlot ] == 0 )
+				{
+					profile.bSkillTraits[ iSlot ] = (INT8)step.uiKey;
+					--iLeft;
+				}
+			}
+			if ( pMerc )
+			{
+				for ( INT32 iSlot = 0; iSlot < 30; ++iSlot )
+					pMerc->stats.ubSkillTraits[ iSlot ] = (UINT8)profile.bSkillTraits[ iSlot ];
+			}
+			Log( "TRAIT profile %d, trait %d: the profile now counts %d, his soldier %d", (INT32)step.uiMilliseconds, (INT32)step.uiKey,
+				(INT32)ProfileHasSkillTrait( (INT32)step.uiMilliseconds, (INT8)step.uiKey ), pMerc ? (INT32)NUM_SKILL_TRAITS( pMerc, (UINT8)step.uiKey ) : -1 );
 			fDone = TRUE;
 			break;
 		}

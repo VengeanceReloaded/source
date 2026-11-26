@@ -29,6 +29,15 @@
 //   civhostile <group> / civfriendly <group>     turn a civilian group hostile or neutral, as a quest would
 //   civmove <group> <tile>                       put the members of a civilian group on free tiles near a tile,
 //                                                to bring two groups within sight of each other
+//   vehicles <label>                             write every vehicle to the log: sector, who sits where and who drives,
+//                                                how well each drives and flies, the minutes its group needs to each
+//                                                neighbouring sector, the fuel it burns per minute
+//   board <profile> <vehicle>                    a merc gets into a vehicle (its number from "vehicles"), as assigning
+//                                                him to it on the map screen does
+//   unboard <profile>                            a merc gets out of his vehicle
+//   asleep <profile> <0|1>                       wake a merc, or put him to sleep
+//   trait <profile> <trait> <level>              for this run: a character has a new-system trait at this level (0 to 2);
+//                                                Driver is 24, Pilot 25
 //   mines <label>                                write every mine to the log: sector, whether the player has it, its head
 //                                                miner, what V:R's manager rule gives, the whole income percentage and
 //                                                the day's income with and without it
