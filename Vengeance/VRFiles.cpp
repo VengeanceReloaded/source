@@ -53,7 +53,8 @@ UINT16 VRFilePictureProfile( INT32 iFileCode, const UINT16* pusUsualProfiles )
 
 	const UINT16 usUsual = pusUsualProfiles[ iFileCode + 1 ];
 
-	// V:R's wanted men who have left a 1.13 character's slot
+	// V:R's wanted men who have left a 1.13 character's slot. File 4 is about Morris (641), and its picture
+	// stays where it is: V:R's big face 110 is his portrait, and he has none under his own number.
 	if ( usUsual == T_REX )
 		return( VR_DENTIST );
 	if ( usUsual == DRUGGIST )
