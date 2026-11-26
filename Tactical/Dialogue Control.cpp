@@ -1,4 +1,5 @@
 	#include "sgp.h"
+#include "VRPilot.h"	// VR: a pilot's helicopter lines
 	#include "Encrypted File.h"
 	#include "faces.h"
 	#include "WCheck.h"
@@ -2012,6 +2013,8 @@ BOOLEAN ExecuteCharacterDialogue( ProfileID ubCharacterNum, UINT16 usQuoteNum, I
 	UINT32	uiSoundID;
 	SOLDIERTYPE *pSoldier;
 
+	VRDialogueStarts( ubCharacterNum, usQuoteNum, bUIHandlerID );	// VR: notes whether this line comes from the speaker's NPC-style set
+
 	// Check if we are dead now or not....( if from a soldier... )
 
 	// Try to find soldier...
@@ -2329,7 +2332,8 @@ static CHAR8 *GetDialogueDataFilename( ProfileID ubCharacterNum, UINT16 usQuoteN
 			sprintf( zFileName, "NPCDATA\\d_%03d.EDT", usVoiceSet );
 		}
 	}
-	else if ( ( gMercProfiles[ubCharacterNum].Type == PROFILETYPE_RPC || gMercProfiles[ubCharacterNum].Type == PROFILETYPE_NPC ) &&
+	else if ( VRSpeaksFromNPCSet( ubCharacterNum ) ||	// VR: a pilot's helicopter line, whatever kind of character he is
+			( gMercProfiles[ubCharacterNum].Type == PROFILETYPE_RPC || gMercProfiles[ubCharacterNum].Type == PROFILETYPE_NPC ) &&
 			( !( gMercProfiles[ ubCharacterNum ].ubMiscFlags & PROFILE_MISC_FLAG_RECRUITED )
 			|| ProfileCurrentlyTalkingInDialoguePanel( ubCharacterNum )
 			|| (gMercProfiles[ ubCharacterNum ].ubMiscFlags & PROFILE_MISC_FLAG_FORCENPCQUOTE) )

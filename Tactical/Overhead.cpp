@@ -2,6 +2,7 @@
 #include "VRStory.h"	// VR: V:R's quests
 #include "VRSpecialEnemies.h"	// VR: V:R's bosses
 #include "VRCivSides.h"	// VR: rival civilian groups on one team
+#include "VRPilot.h"	// VR: the helicopter needs a pilot
 #include <string.h>
 #include <random>
 #include <array>
@@ -3929,7 +3930,7 @@ void HandleNPCTeamMemberDeath( SOLDIERTYPE *pSoldierOld )
 
 			case SKYRIDER:
 				//shadooow: disables helicopter use if skyrider dies
-				fSkyRiderAvailable = FALSE;
+				if ( !VRHelicopterNeedsNoSkyrider() ) fSkyRiderAvailable = FALSE;	// VR: in V:R others can fly it
 				break;
         }
 #endif

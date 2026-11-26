@@ -67,6 +67,46 @@ static const VRTextRow gVRText[ VR_TEXT_COUNT ] =
 	{ L"+%d%s chance of accidently damaging piloted aircraft\n", NULL, NULL, NULL, NULL, NULL, NULL, L"+%d%s几率意外损坏载人飞机\n" },
 	// VR_TEXT_TRAIT_PILOT_NOTICE
 	{ L"+%d%s chance to notice enemies while flying over the sector\n", NULL, NULL, NULL, NULL, NULL, NULL, L"+%d%s几率在飞越区域时发现敌人\n" },
+	// VR_TEXT_PILOT_PAID
+	{ L"%s was paid $%d", NULL, NULL, NULL, L"%s otrzymał %d$", NULL, NULL, L"付给 %s $%d" },
+	// VR_TEXT_PILOT_OWED
+	{ L"%s is still owed $%d", NULL, NULL, NULL, L"%s jest wciąż winien %d$", NULL, NULL, L"还欠 %s $%d" },
+	// VR_TEXT_HELI_NO_PILOT
+	{ L"Helicopter ain't gonna fly itself. Assign pilot to Vehicle/Helicopter first.", NULL, NULL, NULL, L"Helikopter nie poleci bez pilota. Przydziel go poprzez POJAZD/HELIKOPTER.", NULL, NULL, NULL },
+	// VR_TEXT_HELI_PILOT_IN_AIR
+	{ L"Yeah, sure, and chopper will just float by itself. You can't reassign pilot while helicopter is in the air!", NULL, NULL, NULL,
+	  L"Tak, a helikopter będzie się unosił w powietrzu sam bez niczyjej pomocy. Nie możesz zmienić przydziału pilota, gdy ten jest w powietrzu!", NULL, NULL, NULL },
+	// VR_TEXT_HELI_READY
+	{ L"Helicopter is ready to fly once more.", NULL, NULL, NULL, L"Helikopter jest gotów do kolejnego lotu.", NULL, NULL, L"Helicopter 已作好再次飞行的准备。" },
+	// VR_TEXT_HELI_NO_PASSENGERS
+	{ L"Chopper has no passengers.  If it is your intention to transport mercs in this sector, assign them to Vehicle/Helicopter first.", NULL, NULL, NULL,
+	  L"Helikopter nie ma pasażerów. Jeśli chcesz przetransportować najemników, zmień ich przydział na POJAZD/HELIKOPTER.", NULL, NULL,
+	  L"Helicopter 没有乘客。如果你试图运送这个分区的佣兵，首先要分配他们进入“交通工具”－>“直升飞机”。" },
+	// VR_TEXT_PILOT_EXHAUSTED
+	{ L"Exhausted %s passed out and lost control of the chopper! Who could expect that to happen?", NULL, NULL, NULL,
+	  L"Wyczerpany %s stracił przytomność i kontrolę nad helikopterem. Któż by się spodziewał?", NULL, NULL, NULL },
+	// VR_TEXT_PILOT_DRUNK
+	{ L"Drunken %s lost control of the helicopter and crashed! Who could expect that to happen?", NULL, NULL, NULL,
+	  L"Schlany %s stracił kontrolę nad śmigłowcem! Któż by się spodziewał?", NULL, NULL, NULL },
+	// VR_TEXT_PILOT_SLEEP_IN_AIR
+	{ L"Putting pilot to sleep while in the air? Not the best idea.", NULL, NULL, NULL, L"Śpioch za sterami? Nie najlepszy pomysł.", NULL, NULL, NULL },
+	// VR_TEXT_ACCIDENT_ROOF
+	{ L"%s was flying too low, poked the building rooftop and damaged the helicopter.", NULL, NULL, NULL, L"%s leciał za nisko i zahaczył o dach, uszkadzając helikopter.", NULL, NULL, NULL },
+	// VR_TEXT_ACCIDENT_TREE
+	{ L"%s scratched the helicopter on a treetop!", NULL, NULL, NULL, L"%s zahaczył o czubek drzewa!", NULL, NULL, NULL },
+	// VR_TEXT_ACCIDENT_DUNE
+	{ L"%s was flying too low over a dune and sand got inside the engine.", NULL, NULL, NULL, L"%s przelatywał zbyt nisko nad wydmą i piach dostał się do silnika.", NULL, NULL, NULL },
+	// VR_TEXT_ACCIDENT_WATER
+	{ L"%s was flying too low over water and it got inside the engine.", NULL, NULL, NULL, L"%s przelatywał zbyt nisko nad wodą i zalał silnik.", NULL, NULL, NULL },
+	// VR_TEXT_ACCIDENT_PEAK
+	{ L"%s wasn't paying enough attention and scratched the mountain peak, damaging the chopper.", NULL, NULL, NULL,
+	  L"%s nie zachował należytej ostrożności i zahaczył o szczyt pagórka, uszkadzajac śmigłowiec.", NULL, NULL, NULL },
+	// VR_TEXT_ACCIDENT_WIND
+	{ L"Strong wind shear caught the helicopter, and %s nearly lost control.", NULL, NULL, NULL,
+	  L"Silny podmuch wiatru porwał helikopter i %s niemal stracił kontrolę nad sterami.", NULL, NULL, NULL },
+	// VR_TEXT_ACCIDENT_SAM
+	{ L"%s was flying over SAM launcher and caught the end of a missile with helicopter skid!", NULL, NULL, NULL,
+	  L"%s przelatywał nad wyrzutnią SAM i zahaczył płozą o czubek rakiety!", NULL, NULL, NULL },
 };
 
 const CHAR16* VRText( VRTextId id )

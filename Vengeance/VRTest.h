@@ -32,8 +32,17 @@
 //   vehicles <label>                             write every vehicle to the log: sector, who sits where and who drives,
 //                                                how well each drives and flies, the minutes its group needs to each
 //                                                neighbouring sector, the fuel it burns per minute
-//   board <profile> <vehicle>                    a merc gets into a vehicle (its number from "vehicles"), as assigning
-//                                                him to it on the map screen does
+//   board <profile> <vehicle>|heli               a merc gets into a vehicle (its number from "vehicles") or into the
+//                                                helicopter, as assigning him to it on the map screen does
+//   heli <label>                                 write the helicopter to the log: where it is, whether it may fly, who is
+//                                                aboard, who flies it, what the pilot is owed
+//   helisetup                                    start the helicopter service in the first merc's sector
+//   heliair <0|1>                                for a test: the helicopter counts as on the ground, or as in the air
+//   helienter <column> <row> <times>             let the game work out the helicopter flying into a sector, that many
+//                                                times (missiles, and V:R's rules for its pilot)
+//   helibill <sum>                               a flight that has cost this much is paid for
+//   pilotline <quote>                            ask for a helicopter line; the log says whether anyone spoke it
+//   pilotrules <profile>                         write to the log what a merc may not do while he flies
 //   unboard <profile>                            a merc gets out of his vehicle
 //   asleep <profile> <0|1>                       wake a merc, or put him to sleep
 //   trait <profile> <trait> <level>              for this run: a character has a new-system trait at this level (0 to 2);

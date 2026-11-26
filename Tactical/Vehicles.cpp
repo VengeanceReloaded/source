@@ -1,5 +1,6 @@
 	#include "Vehicles.h"
 #include "VRDriving.h"	// VR: who drives
+#include "VRPilot.h"	// VR: the helicopter needs a pilot
 #include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
 	#include "Strategic Pathing.h"
 	#include "Assignments.h"
@@ -2810,7 +2811,7 @@ BOOLEAN CanSoldierDriveVehicle( SOLDIERTYPE *pSoldier, INT32 iVehicleId, BOOLEAN
 	if ( iVehicleId == iHelicopterVehicleId )
 	{
 		// only Skyrider can pilot the helicopter
-		return( FALSE );
+		return( VRMayFlyHelicopter( pSoldier, fIgnoreAsleep ) );	// VR: was FALSE; a pilot aboard flies it, and it has no driver's seat
 	}
 
 	if( !fIgnoreAsleep && ( pSoldier->flags.fMercAsleep == TRUE ) )

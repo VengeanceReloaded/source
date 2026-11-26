@@ -1,5 +1,6 @@
 	#include "mapscreen.h"
 #include "VRForemen.h"	// VR: mine foremen and oil rig managers
+#include "VRPilot.h"	// VR: the helicopter needs a pilot
 	#include <stdio.h>
 	#include <stdarg.h>
 	#include "gameloop.h"
@@ -11478,6 +11479,8 @@ void TeamListAssignmentRegionBtnCallBack(MOUSE_REGION *pRegion, INT32 iReason )
 				return;
 			}
 
+			if ( VRPilotCannotBeReassigned( pSoldier, TRUE ) ) return;	// VR: the pilot of a helicopter in the air stays its pilot
+
 			bSelectedAssignChar = ( INT16 ) iValue + FIRSTmercTOdisplay;
 			RebuildAssignmentsBox( );
 
@@ -12385,7 +12388,7 @@ void RenderMapRegionBackground( void )
 	if( !fShowMapInventoryPool )
 	{
 		// if Skyrider can and wants to talk to us
-		if( IsHelicopterPilotAvailable( ) )
+		if( IsHelicopterPilotAvailable( ) && VRSkyriderCanTalk() )	// VR: only while Skyrider is alive and on the team
 		{
 			// see if Skyrider has anything new to tell us
 			CheckAndHandleSkyriderMonologues( );
@@ -16107,12 +16110,14 @@ BOOLEAN RequestGiveSkyriderNewDestination( void )
 	// should we allow it?
 	if( CanHelicopterFly( ) )
 	{
+		if ( !VRPilotTakesDestination() ) return( FALSE );	// VR: no pilot aboard, or one who is owed money
+
 		// if not warned already, and chopper empty, but mercs are in this sector
 		if ( !gfSkyriderEmptyHelpGiven &&
 			( GetNumberOfPassengersInHelicopter() == 0 ) &&
 			( PlayerMercsInHelicopterSector() > 0 ) )
 		{
-			DoMapMessageBox( MSG_BOX_BASIC_STYLE, pSkyriderText[ 6 ], MAP_SCREEN, MSG_BOX_FLAG_OK, MapScreenDefaultOkBoxCallback );
+			DoMapMessageBox( MSG_BOX_BASIC_STYLE, VRHelicopterText( 6, pSkyriderText[ 6 ] ), MAP_SCREEN, MSG_BOX_FLAG_OK, MapScreenDefaultOkBoxCallback );	// VR: "Chopper", not "Skyrider"
 			gfSkyriderEmptyHelpGiven = TRUE;
 			return( FALSE );
 		}
@@ -16149,7 +16154,7 @@ BOOLEAN RequestGiveSkyriderNewDestination( void )
 void ExplainWhySkyriderCantFly( void )
 {
 	// do we owe him money?
-	if( gMercProfiles[ SKYRIDER ].iBalance < 0 )
+	if( gMercProfiles[ VRPilotProfile() ].iBalance < 0 )	// VR: was SKYRIDER; whoever flies
 	{
 		// overdue cash
 		SkyRiderTalk( OWED_MONEY_TO_SKYRIDER );

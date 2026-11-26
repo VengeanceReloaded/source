@@ -12,6 +12,7 @@
 #include "VRCivVoices.h"
 #include "VRForemen.h"
 #include "VRDriving.h"
+#include "VRPilot.h"
 #include "VRTraits.h"
 #include "Strategic Movement.h"
 #include "Map Screen Helicopter.h"
@@ -95,6 +96,7 @@ extern SOLDIERTYPE* gpSrcSoldier;	// Tactical/Interface Dialogue.cpp: who is tal
 extern SOLDIERTYPE* gpDestSoldier;
 UINT16 DetermineCivQuoteEntry( SOLDIERTYPE *pCiv, UINT16 *pubCivHintToUse, BOOLEAN fCanUseHints );	// Tactical/Civ Quotes.cpp
 void ProcessImplicationsOfPCMessingWithDoor( SOLDIERTYPE * pSoldier );	// Tactical/Handle Doors.cpp
+void PaySkyriderBill( void );	// Strategic/Map Screen Helicopter.cpp
 extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that brings the squad is on screen
 
 #define VR_TEST_ARGUMENT			"-VRTEST:"
@@ -106,7 +108,7 @@ extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that 
 #define VR_TEST_NO_VALUE			0xFFFF	// a step's optional number was left out
 #define VR_TEST_NO_RECORD			255		// givemoney: the game named no record
 
-enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_PROGRESS, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_TALKNEAR, VRSTEP_PLACEMENTS, VRSTEP_HISTORYTEXT, VRSTEP_MERGE, VRSTEP_TEAMTURN, VRSTEP_DRINK, VRSTEP_DRINKHOURS, VRSTEP_SWAPSTATE, VRSTEP_CONSUME, VRSTEP_VOICES, VRSTEP_TAUNT, VRSTEP_INTOROOM, VRSTEP_COVERT, VRSTEP_DOORMESS, VRSTEP_BLOWWALL, VRSTEP_MINES, VRSTEP_BACKGROUND, VRSTEP_STAFF, VRSTEP_TAKEMINE, VRSTEP_VEHICLES, VRSTEP_BOARD, VRSTEP_UNBOARD, VRSTEP_TRAIT, VRSTEP_ASLEEP, VRSTEP_QUIT };
+enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_PROGRESS, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_TALKNEAR, VRSTEP_PLACEMENTS, VRSTEP_HISTORYTEXT, VRSTEP_MERGE, VRSTEP_TEAMTURN, VRSTEP_DRINK, VRSTEP_DRINKHOURS, VRSTEP_SWAPSTATE, VRSTEP_CONSUME, VRSTEP_VOICES, VRSTEP_TAUNT, VRSTEP_INTOROOM, VRSTEP_COVERT, VRSTEP_DOORMESS, VRSTEP_BLOWWALL, VRSTEP_MINES, VRSTEP_BACKGROUND, VRSTEP_STAFF, VRSTEP_TAKEMINE, VRSTEP_VEHICLES, VRSTEP_BOARD, VRSTEP_UNBOARD, VRSTEP_TRAIT, VRSTEP_ASLEEP, VRSTEP_HELI, VRSTEP_HELISETUP, VRSTEP_HELIAIR, VRSTEP_HELIENTER, VRSTEP_HELIBILL, VRSTEP_PILOTLINE, VRSTEP_PILOTRULES, VRSTEP_QUIT };
 enum VRTestStateKind { VRSTATE_SCREEN, VRSTATE_MSGBOX, VRSTATE_NOMSGBOX, VRSTATE_FLYING, VRSTATE_LANDED, VRSTATE_SAVEABLE, VRSTATE_COMPRESSING, VRSTATE_COMBAT, VRSTATE_OURTURN, VRSTATE_THEIRTURN, VRSTATE_NOTALK };
 enum VRTestMode { VRMODE_UNCHECKED, VRMODE_OFF, VRMODE_RUNNING, VRMODE_FAILED, VRMODE_DONE };
 
@@ -458,8 +460,41 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 		if ( words.size() != 3 )
 			return( FALSE );
 		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
-		pStep->uiKey = (UINT32)atoi( words[2].c_str() );
+		pStep->uiKey = Same( words[2], "heli" ) ? VR_TEST_NO_VALUE : (UINT32)atoi( words[2].c_str() );	// "board <profile> heli": the helicopter
 		return( pStep->uiMilliseconds < NUM_PROFILES );
+	}
+	if ( Same( words[0], "heli" ) )
+	{
+		pStep->kind = VRSTEP_HELI;
+		pStep->text = ( words.size() > 1 ) ? words[1] : "";
+		return( words.size() <= 2 );
+	}
+	if ( Same( words[0], "helisetup" ) )
+	{
+		pStep->kind = VRSTEP_HELISETUP;
+		return( words.size() == 1 );
+	}
+	if ( Same( words[0], "heliair" ) || Same( words[0], "helibill" ) || Same( words[0], "pilotline" ) || Same( words[0], "pilotrules" ) )
+	{
+		// one number, in uiMilliseconds
+		pStep->kind = Same( words[0], "heliair" ) ? VRSTEP_HELIAIR : ( Same( words[0], "helibill" ) ? VRSTEP_HELIBILL :
+					  ( Same( words[0], "pilotline" ) ? VRSTEP_PILOTLINE : VRSTEP_PILOTRULES ) );
+		if ( words.size() != 2 )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		return( TRUE );
+	}
+	if ( Same( words[0], "helienter" ) )
+	{
+		// helienter <column> <row> <times>: column and row go into the two low bytes of uiModifier, the count into uiKey
+		pStep->kind = VRSTEP_HELIENTER;
+		if ( words.size() != 4 )
+			return( FALSE );
+		UINT32 uiColumn = (UINT32)atoi( words[1].c_str() );
+		UINT32 uiRow = (UINT32)atoi( words[2].c_str() );
+		pStep->uiModifier = uiColumn | ( uiRow << 8 );
+		pStep->uiKey = (UINT32)atoi( words[3].c_str() );
+		return( uiColumn >= 1 && uiColumn <= 16 && uiRow >= 1 && uiRow <= 16 && pStep->uiKey >= 1 && pStep->uiKey <= 200 );
 	}
 	if ( Same( words[0], "unboard" ) )
 	{
@@ -1203,6 +1238,42 @@ static void WriteDealers( void )
 		line += part;
 	}
 	Log( "DEALERS dealer:shopkeeper%s", line.c_str() );
+}
+
+// The helicopter: whether it exists and may fly, where it is, how damaged, who is aboard and who of them
+// flies it, what its pilot is owed and what the flight has cost so far.
+static void WriteHelicopter( const char* pLabel )
+{
+	if ( iHelicopterVehicleId < 0 || iHelicopterVehicleId >= ubNumberOfVehicles || !pVehicleList[ iHelicopterVehicleId ].fValid )
+	{
+		Log( "HELI %s: no helicopter (number %d); available %d, service set up %d", pLabel, iHelicopterVehicleId, (INT32)fHelicopterAvailable, (INT32)fSkyRiderAvailable );
+		return;
+	}
+
+	VEHICLETYPE& heli = pVehicleList[ iHelicopterVehicleId ];
+	const INT32 iSeats = gNewVehicle[ heli.ubVehicleType ].iNewSeatingCapacities;
+	SOLDIERTYPE* pPilot = VRHelicopterPilot();
+	std::string aboard;
+	char part[ 120 ];
+
+	for ( INT32 iSeat = 0; iSeat < iSeats; ++iSeat )
+	{
+		SOLDIERTYPE* pPassenger = heli.pPassengers[ iSeat ];
+		if ( !pPassenger )
+			continue;
+		sprintf( part, " %d(flies %d, asleep %d, driver flag %d, may fly now %d)", (INT32)pPassenger->ubProfile, (INT32)VRPilotLevel( pPassenger ),
+			(INT32)pPassenger->flags.fMercAsleep, (INT32)( ( pPassenger->flags.uiStatusFlags & SOLDIER_DRIVER ) != 0 ),
+			(INT32)CanSoldierDriveVehicle( pPassenger, iHelicopterVehicleId, FALSE ) );
+		aboard += part;
+	}
+
+	const ProfileID usPaid = VRPilotProfile();
+	Log( "HELI %s: number %d in %c%d, %d places, available %d, service set up %d, in the air %d, hovering %d, straight to base %d, hits %d, may fly %d; aboard:%s; pilot %d; "
+		 "the flight is paid to %d, who is owed %d; cost so far %d; notices 5 enemies with %d in 100; Skyrider can talk %d; player's money %d",
+		pLabel, iHelicopterVehicleId, (char)( 'A' + heli.sSectorY - 1 ), (INT32)heli.sSectorX, iSeats, (INT32)fHelicopterAvailable, (INT32)fSkyRiderAvailable,
+		(INT32)fHelicopterIsAirBorne, (INT32)fHoveringHelicopter, (INT32)fHeliReturnStraightToBase, (INT32)gubHelicopterHitsTaken, (INT32)CanHelicopterFly(),
+		aboard.empty() ? " nobody" : aboard.c_str(), pPilot ? (INT32)pPilot->ubProfile : -1, (INT32)usPaid, -gMercProfiles[ usPaid ].iBalance,
+		iTotalAccumulatedCostByPlayer, (INT32)VRPilotNoticeChance( 5, 65 ), (INT32)VRSkyriderCanTalk(), LaptopSaveInfo.iCurrentBalance );
 }
 
 // Every vehicle the game knows: where it is, who sits where (the driver's seat is marked), who is the
@@ -2465,6 +2536,89 @@ void VRTestTick( void )
 			break;
 		}
 
+		case VRSTEP_HELI:
+			WriteHelicopter( step.text.c_str() );
+			fDone = TRUE;
+			break;
+
+		case VRSTEP_HELISETUP:
+		{
+			// the helicopter service starts, in the sector of the first merc, as Skyrider's deal starts it
+			SOLDIERTYPE* pMerc = FirstMerc();
+			if ( pMerc )
+			{
+				fSkyRiderSetUp = FALSE;
+				SetUpHelicopterForPlayer( pMerc->sSectorX, pMerc->sSectorY, SKYRIDER, HELICOPTER );
+				Log( "HELISETUP in %c%d: the helicopter is vehicle number %d", (char)( 'A' + pMerc->sSectorY - 1 ), (INT32)pMerc->sSectorX, iHelicopterVehicleId );
+			}
+			else
+				Log( "  no merc in the sector" );
+			fDone = TRUE;
+			break;
+		}
+
+		case VRSTEP_HELIAIR:
+			// for a test only: the helicopter counts as flying, or as landed, without going anywhere
+			fHelicopterIsAirBorne = ( step.uiMilliseconds != 0 );
+			Log( "  the helicopter now counts as %s", fHelicopterIsAirBorne ? "in the air" : "on the ground" );
+			fDone = TRUE;
+			break;
+
+		case VRSTEP_HELIENTER:
+		{
+			// what happens to the helicopter on flying into a sector, that many times over: enemy missiles, and V:R's
+			// rules for its pilot. Stops when it is destroyed.
+			const INT16 sX = (INT16)( step.uiModifier & 0xFF );
+			const INT16 sY = (INT16)( ( step.uiModifier >> 8 ) & 0xFF );
+			UINT32 uiDone = 0;
+			BOOLEAN fDestroyed = FALSE;
+			const UINT8 ubHitsBefore = gubHelicopterHitsTaken;
+			for ( ; uiDone < step.uiKey && !fDestroyed && iHelicopterVehicleId >= 0; ++uiDone )
+				fDestroyed = HandleHeliEnteringSector( sX, sY );
+			Log( "HELIENTER %c%d %u times: destroyed %d, hits %d before and %d now, helicopter number now %d", (char)( 'A' + sY - 1 ), (INT32)sX, uiDone,
+				(INT32)fDestroyed, (INT32)ubHitsBefore, (INT32)gubHelicopterHitsTaken, iHelicopterVehicleId );
+			fDone = TRUE;
+			break;
+		}
+
+		case VRSTEP_HELIBILL:
+		{
+			// a flight that has cost this much is paid for
+			const ProfileID usPaid = VRPilotProfile();
+			const INT32 iMoneyBefore = LaptopSaveInfo.iCurrentBalance;
+			iTotalAccumulatedCostByPlayer = (INT32)step.uiMilliseconds;
+			PaySkyriderBill();
+			Log( "HELIBILL %d to profile %d: the player had %d and has %d; the pilot is now owed %d", (INT32)step.uiMilliseconds, (INT32)usPaid, iMoneyBefore,
+				LaptopSaveInfo.iCurrentBalance, -gMercProfiles[ usPaid ].iBalance );
+			fDone = TRUE;
+			break;
+		}
+
+		case VRSTEP_PILOTLINE:
+		{
+			// a helicopter line is asked for, as the game asks for it; the log says whether anyone spoke it
+			BOOLEAN fSaid = FALSE;
+			SOLDIERTYPE* pPilot = VRHelicopterPilot();
+			VRPilotSpeaks( (UINT16)step.uiMilliseconds, &fSaid );
+			Log( "PILOTLINE %d: pilot %d, spoken %d", (INT32)step.uiMilliseconds, pPilot ? (INT32)pPilot->ubProfile : -1, (INT32)fSaid );
+			fDone = TRUE;
+			break;
+		}
+
+		case VRSTEP_PILOTRULES:
+		{
+			// what a merc may not do while he flies
+			SOLDIERTYPE* pMerc = FindSoldierByProfileID( (ProfileID)step.uiMilliseconds, TRUE );
+			if ( pMerc )
+				Log( "PILOTRULES profile %d: is flying %d, cannot be reassigned %d, may sleep %d, may get out %d, a destination is taken %d",
+					(INT32)step.uiMilliseconds, (INT32)VRPilotIsFlying( pMerc ), (INT32)VRPilotCannotBeReassigned( pMerc, FALSE ),
+					(INT32)CanCharacterSleep( pMerc, FALSE ), (INT32)!VRPilotCannotGetOut( pMerc ), (INT32)VRPilotTakesDestination() );
+			else
+				Log( "  profile %d is not on the team", (INT32)step.uiMilliseconds );
+			fDone = TRUE;
+			break;
+		}
+
 		case VRSTEP_VEHICLES:
 			WriteVehicles( step.text.c_str() );
 			fDone = TRUE;
@@ -2480,8 +2634,9 @@ void VRTestTick( void )
 			else if ( step.kind == VRSTEP_BOARD )
 			{
 				// as assigning him to the vehicle on the map screen does: the first free seat
-				const BOOLEAN fIn = ( (INT32)step.uiKey < ubNumberOfVehicles ) ? AddSoldierToVehicle( pMerc, (INT32)step.uiKey ) : FALSE;
-				Log( "BOARD profile %d into vehicle %d: %s; he sits on seat %d", (INT32)step.uiMilliseconds, (INT32)step.uiKey, fIn ? "in" : "REFUSED",
+				const INT32 iVehicle = ( step.uiKey == VR_TEST_NO_VALUE ) ? iHelicopterVehicleId : (INT32)step.uiKey;
+				const BOOLEAN fIn = ( iVehicle >= 0 && iVehicle < ubNumberOfVehicles ) ? AddSoldierToVehicle( pMerc, iVehicle ) : FALSE;
+				Log( "BOARD profile %d into vehicle %d: %s; he sits on seat %d", (INT32)step.uiMilliseconds, iVehicle, fIn ? "in" : "REFUSED",
 					(INT32)GetSeatIndexFromSoldier( pMerc ) );
 			}
 			else if ( step.kind == VRSTEP_UNBOARD )

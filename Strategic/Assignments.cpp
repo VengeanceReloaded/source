@@ -1,6 +1,7 @@
 #include "Assignments.h"
 #include "VRForemen.h"	// VR: mine foremen and oil rig managers
 #include "VRDriving.h"	// VR: who drives
+#include "VRPilot.h"	// VR: the helicopter needs a pilot
 #include "strategic.h"
 #include "Items.h"
 #include "Overhead.h"
@@ -772,6 +773,7 @@ void ChangeSoldiersAssignment( SOLDIERTYPE *pSoldier, INT8 bAssignment )
 static BOOLEAN BasicCanCharacterAssignment( SOLDIERTYPE * pSoldier, BOOLEAN fNotInCombat )
 {
 	AssertNotNIL(pSoldier);
+	if ( VRPilotCannotBeReassigned( pSoldier, FALSE ) ) return( FALSE );	// VR: the pilot of a helicopter in the air stays its pilot
 	// global conditions restricting all assignment changes
 	if ( SectorIsImpassable( (INT16) SECTOR( pSoldier->sSectorX, pSoldier->sSectorY ) ) )
 	{
@@ -2461,6 +2463,7 @@ BOOLEAN CanCharacterSleep( SOLDIERTYPE *pSoldier, BOOLEAN fExplainWhyNot )
 	CHAR16 sString[ 128 ];
 
 	AssertNotNIL(pSoldier);
+	if ( VRPilotCannotSleep( pSoldier, fExplainWhyNot ) ) return( FALSE );	// VR: not at the controls of a helicopter in the air
 
 	// dead or dying?
 	if( pSoldier->stats.bLife < OKLIFE )
@@ -2685,6 +2688,7 @@ INT8 CanCharacterSquad( SOLDIERTYPE *pSoldier, INT8 bSquadValue )
 	{
 		return( CHARACTER_CANT_JOIN_SQUAD_ALREADY_IN_IT );
 	}
+	if ( VRPilotCannotBeReassigned( pSoldier, FALSE ) ) return( CHARACTER_CANT_JOIN_SQUAD );	// VR: the pilot of a helicopter in the air stays its pilot
 
 	// is the character alive and well?
 	if( pSoldier->stats.bLife < OKLIFE )
@@ -12754,6 +12758,8 @@ static void BeginRemoveMercFromContract( SOLDIERTYPE *pSoldier )
 					TacticalCharacterDialogueWithSpecialEvent( pSoldier, 0, DIALOGUE_SPECIAL_EVENT_CONTRACT_ENDING, 1,0 );
 				}
 			}
+
+			VRPilotIsLeavingTheTeam( pSoldier );	// VR: dismissed in the air, he flies the helicopter back to base
 
 			if( ( GetWorldTotalMin() - pSoldier->uiTimeOfLastContractUpdate ) < 60 * 3 )
 			{

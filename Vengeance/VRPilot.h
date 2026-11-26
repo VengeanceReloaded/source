@@ -1,0 +1,143 @@
+#ifndef VR_PILOT_H
+#define VR_PILOT_H
+
+// The helicopter needs a pilot.
+//
+// In 1.13 the helicopter is flown by Skyrider, who is not on the team: a pilot who
+// is always there once the player has his deal with him. In V:R the helicopter is
+// flown by someone on the team who sits in it: Skyrider, hired like anyone else, or
+// a merc with the Pilot trait (level 1 a "flyboy", level 2 an "ace"). The best
+// pilot aboard is the pilot (VRDriving.h); the helicopter has no driver's seat.
+//
+// What follows from that:
+//   - No pilot aboard, no destination. A pilot who is owed money takes none either,
+//     and says so. Giving a destination wakes the pilot.
+//   - While the helicopter is in the air its pilot cannot be given another
+//     assignment, put to sleep, or taken out; when the others are set down he stays
+//     in. If he is dismissed in the air, the helicopter flies back to base.
+//   - On every sector flown into: a pilot may damage the helicopter by accident
+//     (the chance is his level's, in Skills_Settings.ini), a pilot too tired to
+//     stand flies it into the ground, a drunk one does so one time in three, and a
+//     helicopter left without a pilot comes down.
+//   - A pilot notices enemies below with his level's chance, and dodges an enemy
+//     missile with his level's chance.
+//   - The pilot says the helicopter lines himself, from his own NPC-style speech
+//     set (NPCData and NPC_Speech under his number), and it is he who is paid for
+//     the flight and to whom a debt is owed. Skyrider's own monologues are spoken
+//     only while Skyrider is alive and on the team.
+//   - Skyrider's death no longer ends the helicopter service.
+//
+// Different from the old executable:
+//   - Dodging a missile. The old code put the two "avoid SAM attack" settings into
+//     the function that decides whether the player's own SAM site stops an enemy
+//     air raid, so a pilot made air raids fail more often and a missile fired at
+//     the helicopter was never dodged. Here the setting does what its text says.
+//   - Which speech set a line comes from is decided for each line as it is spoken.
+//     The old code set a mark on the speaker's profile before a helicopter line and
+//     took it off when the sound file was looked up, which went wrong with two
+//     lines in a row or with speech switched off.
+//   - The message that the pilot cannot be reassigned appears where the player
+//     clicks, not every time the game asks itself what a merc may do.
+//   - The pilot is not locked into TakeSoldierOutOfVehicle itself: the game uses
+//     that function too when a merc dies or leaves, and must not be refused.
+
+#include "types.h"
+#include "VRProfileID.h"
+
+class SOLDIERTYPE;
+
+// --- who flies ---------------------------------------------------------------------------
+
+// The pilot aboard the helicopter, or NULL.
+SOLDIERTYPE* VRHelicopterPilot( void );
+
+// The profile the flight is paid to and a debt is owed to: the pilot's, or
+// Skyrider's when nobody is aboard.
+ProfileID VRPilotProfile( void );
+
+// CanSoldierDriveVehicle (Tactical/Vehicles.cpp), for a soldier aboard the
+// helicopter: TRUE if he can fly it now.
+BOOLEAN VRMayFlyHelicopter( SOLDIERTYPE* pSoldier, BOOLEAN fIgnoreAsleep );
+
+// TRUE if the helicopter is in the air and this soldier is flying it.
+BOOLEAN VRPilotIsFlying( SOLDIERTYPE* pSoldier );
+
+// TRUE: in V:R the helicopter does not depend on Skyrider (his death, what he is
+// owed). The places where 1.13 ties the two together ask this.
+BOOLEAN VRHelicopterNeedsNoSkyrider( void );
+
+// mapscreen.cpp: TRUE if Skyrider is there to speak his monologues.
+BOOLEAN VRSkyriderCanTalk( void );
+
+// --- what the pilot may not do in the air -------------------------------------------------
+
+// Strategic/Assignments.cpp, Strategic/mapscreen.cpp: TRUE if this soldier is
+// flying and so cannot be given another assignment; with fTellPlayer a message
+// says so.
+BOOLEAN VRPilotCannotBeReassigned( SOLDIERTYPE* pSoldier, BOOLEAN fTellPlayer );
+
+// CanCharacterSleep (Strategic/Assignments.cpp): the same for sleep.
+BOOLEAN VRPilotCannotSleep( SOLDIERTYPE* pSoldier, BOOLEAN fExplainWhyNot );
+
+// BeginRemoveMercFromContract (Strategic/Assignments.cpp): a merc is being
+// dismissed; if he is flying, the helicopter goes back to base.
+void VRPilotIsLeavingTheTeam( SOLDIERTYPE* pSoldier );
+
+// MoveAllInHelicopterToFootMovementGroup (Strategic/Map Screen Helicopter.cpp):
+// TRUE if this passenger is the pilot and stays in while the others get out.
+BOOLEAN VRPilotStaysAboard( SOLDIERTYPE* pSoldier );
+
+// RemoveSoldierFromHelicopter (the same file): TRUE if this soldier is flying and
+// may not get out now.
+BOOLEAN VRPilotCannotGetOut( SOLDIERTYPE* pSoldier );
+
+// The same function called so that the pilot gets out too (repairs, a landing
+// from which the helicopter cannot take off again).
+UINT8 VRMoveAllOutOfHelicopter( void );
+
+// --- flying ------------------------------------------------------------------------------
+
+// RequestGiveSkyriderNewDestination (Strategic/mapscreen.cpp): FALSE if there is
+// no pilot to give a destination to, or he will not take one.
+BOOLEAN VRPilotTakesDestination( void );
+
+// HandleHeliEnteringSector (Strategic/Map Screen Helicopter.cpp): what the pilot,
+// or the lack of one, does to the helicopter on entering a sector. TRUE if it has
+// been destroyed.
+BOOLEAN VRHelicopterCrashesOnTheWay( INT16 sX, INT16 sY );
+
+// DoesSkyriderNoticeEnemiesInSector (the same file): the chance in a hundred that
+// enemies below are noticed.
+UINT8 VRPilotNoticeChance( UINT8 ubNumEnemies, UINT8 ubUsual );
+
+// HandleSAMSiteAttackOfHelicopterInSector (the same file): a missile is about to
+// hit; TRUE if the pilot dodges it.
+BOOLEAN VRPilotDodgesMissile( void );
+
+// --- speech ------------------------------------------------------------------------------
+
+// HeliCharacterDialogue (the same file): the pilot says a helicopter line. Always
+// TRUE (the line is V:R's business); *pfSaid tells whether anyone spoke.
+BOOLEAN VRPilotSpeaks( UINT16 usQuoteNum, BOOLEAN* pfSaid );
+
+// ExecuteCharacterDialogue (Tactical/Dialogue Control.cpp): a line is about to be
+// spoken.
+void VRDialogueStarts( ProfileID usProfile, UINT16 usQuoteNum, UINT8 ubUIHandlerID );
+
+// GetDialogueDataFilename (the same file): TRUE if the line being spoken by this
+// character comes from his NPC-style speech set.
+BOOLEAN VRSpeaksFromNPCSet( ProfileID usProfile );
+
+// --- money -------------------------------------------------------------------------------
+
+// PaySkyriderBill and PayOffSkyriderDebtIfAny (Strategic/Map Screen
+// Helicopter.cpp): V:R's versions, paying whoever flew. Always TRUE.
+BOOLEAN VRPayPilotBill( void );
+BOOLEAN VRPayOffPilotDebts( void );
+
+// --- text --------------------------------------------------------------------------------
+
+// A message of 1.13's that names Skyrider where V:R means the helicopter.
+STR16 VRHelicopterText( UINT32 uiSkyriderTextIndex, STR16 szDefault );
+
+#endif

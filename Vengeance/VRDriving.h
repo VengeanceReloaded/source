@@ -7,10 +7,13 @@
 // drives. In the tactical view the player seats his people himself. On the map
 // screen there are no seats to click, so V:R keeps the best driver at the wheel
 // there: whenever someone gets in or out, falls asleep or wakes up, the passenger
-// who drives best changes places with whoever has the driver's seat. Best means
-// the Driver trait for a car and the Pilot trait (or being Skyrider) for the
-// helicopter; someone asleep drives only if nobody awake can. The old executable
-// had no seats and simply named the best one the driver.
+// with the Driver trait changes places with whoever has the driver's seat;
+// someone asleep drives only if nobody awake can. The old executable had no seats
+// and simply named the best one the driver.
+//
+// The helicopter has no driver's seat. Its driver is the best pilot aboard (the
+// Pilot trait, or being Skyrider), chosen at the same moments, on any screen. What
+// a pilot does is in VRPilot.h.
 //
 // The Driver trait (settings in Skills_Settings.ini, VRTraits.h):
 //   - A group in a vehicle travels faster while a driver with the trait is at the

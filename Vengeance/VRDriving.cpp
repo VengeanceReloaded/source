@@ -120,13 +120,57 @@ static INT32 SkillAtTheWheel( SOLDIERTYPE* pSoldier, INT32 iVehicleId )
 	return( ( iVehicleId == iHelicopterVehicleId ) ? VRPilotLevel( pSoldier ) : DriverLevel( pSoldier ) );
 }
 
+// The helicopter has no driver's seat: the best pilot aboard is simply its driver. Whoever flies now
+// keeps flying unless someone is better; someone asleep flies only if nobody awake can.
+static void ChooseHelicopterPilot( INT32 iVehicleId )
+{
+	VEHICLETYPE& vehicle = pVehicleList[ iVehicleId ];
+	const INT32 iSeats = gNewVehicle[ vehicle.ubVehicleType ].iNewSeatingCapacities;
+	SOLDIERTYPE* pCurrent = ( vehicle.ubDriver != NOBODY ) ? (SOLDIERTYPE*)vehicle.ubDriver : NULL;
+	SOLDIERTYPE* pBest = NULL;
+
+	for ( INT32 iPass = 0; iPass < 2 && !pBest; ++iPass )
+	{
+		INT32 iBestSkill = 0;
+
+		if ( pCurrent && CouldDrive( pCurrent, iVehicleId, iPass == 1 ) )
+		{
+			pBest = pCurrent;
+			iBestSkill = VRPilotLevel( pCurrent );
+		}
+		for ( INT32 iSeat = 0; iSeat < iSeats; ++iSeat )
+		{
+			SOLDIERTYPE* pSoldier = vehicle.pPassengers[ iSeat ];
+			if ( pSoldier && CouldDrive( pSoldier, iVehicleId, iPass == 1 ) && VRPilotLevel( pSoldier ) > iBestSkill )
+			{
+				pBest = pSoldier;
+				iBestSkill = VRPilotLevel( pSoldier );
+			}
+		}
+	}
+
+	if ( pBest != pCurrent )
+	{
+		if ( pBest )
+			SetDriver( iVehicleId, pBest->ubID );
+		else
+			SetDriver( iVehicleId, NOBODY );
+	}
+}
+
 void VRSeatBestDriver( INT32 iVehicleId )
 {
-	// in the tactical view the player seats his people himself
-	if ( guiCurrentScreen == GAME_SCREEN )
+	if ( iVehicleId < 0 || iVehicleId >= ubNumberOfVehicles || !pVehicleList[ iVehicleId ].fValid )
 		return;
 
-	if ( iVehicleId < 0 || iVehicleId >= ubNumberOfVehicles || !pVehicleList[ iVehicleId ].fValid )
+	if ( iVehicleId == iHelicopterVehicleId )
+	{
+		ChooseHelicopterPilot( iVehicleId );
+		return;
+	}
+
+	// in the tactical view the player seats his people himself
+	if ( guiCurrentScreen == GAME_SCREEN )
 		return;
 
 	VEHICLETYPE& vehicle = pVehicleList[ iVehicleId ];
@@ -188,7 +232,7 @@ void VRSeatBestDriver( INT32 iVehicleId )
 	}
 	else
 	{
-		// the helicopter has no soldier of its own, and nobody is placed inside it
+		// a vehicle without a soldier of its own: nobody is placed inside it
 		vehicle.pPassengers[ iDriversSeat ] = pBest;
 		vehicle.pPassengers[ iBestSeat ] = pOther;
 		SetDriver( iVehicleId, pBest->ubID );
