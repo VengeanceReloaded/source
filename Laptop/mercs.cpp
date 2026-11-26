@@ -471,7 +471,8 @@ BOOLEAN CanMercBeAvailableDuringInit( ProfileID ubMercToCheck )// anv: for all m
 
 #ifdef JA25
 #else
-	if( gConditionsForMercAvailability[ubMercToCheck].ProfilId == JOHN_MERC )
+	// VR: V:R lists John Kulba from the start (MercAvailability.xml; the escort that unlocks him in 1.13 is over in V:R): hold him back only where the data does
+	if( gConditionsForMercAvailability[ubMercToCheck].ProfilId == JOHN_MERC && !gConditionsForMercAvailability[ubMercToCheck].StartMercsAvailable )
 		return ( FALSE );
 #endif
 
