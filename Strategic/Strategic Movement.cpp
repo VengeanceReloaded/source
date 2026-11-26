@@ -1,4 +1,5 @@
 	#include <stdlib.h>
+#include "VRDriving.h"	// VR: what a driver is good for
 	#include "Strategic Movement.h"
 	#include "MemMan.h"
 	#include "DEBUG.H"
@@ -1961,7 +1962,7 @@ void GroupArrivedAtSector( UINT8 ubGroupID, BOOLEAN fCheckForBattle, BOOLEAN fNe
 				pSoldier = GetSoldierStructureForVehicle(iVehicleID);
 				AssertMsg(pSoldier, "GroupArrival for vehicle group. Invalid soldier pointer.");
 
-				SpendVehicleFuel(pSoldier, (INT16)(pGroup->uiTraverseTime * 6));
+				SpendVehicleFuel(pSoldier, (INT16)(pGroup->uiTraverseTime * VRFuelPerMinute( pGroup, 6 )));	// VR: was * 6; drivers aboard save fuel
 
 				if (!VehicleFuelRemaining(pSoldier))
 				{
@@ -3621,7 +3622,7 @@ INT32 GetSectorMvtTimeForGroup( UINT8 ubSector, UINT8 ubDirection, GROUP *pGroup
 	if ( pGroup->usGroupTeam == OUR_TEAM && gGameOptions.fNewTraitSystem )
 	{
 		// yes, we have...
-		if ( (fSurvivalistHere && !fAir) || (stravelbackground_foot && fFoot) || (stravelbackground_car && (fCar || fTruck || fTracked)) || (stravelbackground_air && fAir) )
+		if ( (fSurvivalistHere && !fAir) || (stravelbackground_foot && fFoot) || (stravelbackground_car && (fCar || fTruck || fTracked)) || (stravelbackground_air && fAir) || VRDriverAtTheWheel( pGroup ) )	// VR: or a driver at the wheel
 		{
 			// no more than certain number of simultaneous bonuses with diminishing returns
 			fSurvivalistHere = (min(gSkillTraitValues.ubSVMaxBonusesToTravelSpeed, fSurvivalistHere) * 2.5) / (1.0 + min(gSkillTraitValues.ubSVMaxBonusesToTravelSpeed, fSurvivalistHere) * 1.5);
@@ -3649,7 +3650,7 @@ INT32 GetSectorMvtTimeForGroup( UINT8 ubSector, UINT8 ubDirection, GROUP *pGroup
 			else
 			{
 				// however, we cannot be quicker than the helicopter
-				iBestTraverseTime = max( 10, (iBestTraverseTime * (100 - (fSurvivalistHere * gSkillTraitValues.ubSVGroupTimeSpentForTravellingVehicle)) / 100) );
+				iBestTraverseTime = max( 10, VRVehicleTraverseTime( pGroup, iBestTraverseTime, fSurvivalistHere * gSkillTraitValues.ubSVGroupTimeSpentForTravellingVehicle ) );	// VR: was the survivalists' reduction alone; a driver at the wheel counts too
 
 				iBestTraverseTime = max( 10, (iBestTraverseTime * (100 - stravelbackground_car) / 100));
 			}

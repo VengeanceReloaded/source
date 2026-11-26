@@ -1,0 +1,52 @@
+#ifndef VR_DRIVING_H
+#define VR_DRIVING_H
+
+// Who drives, and what a driver is good for.
+//
+// 1.13 gives every vehicle seats, one of them the driver's, and whoever sits there
+// drives. In the tactical view the player seats his people himself. On the map
+// screen there are no seats to click, so V:R keeps the best driver at the wheel
+// there: whenever someone gets in or out, falls asleep or wakes up, the passenger
+// who drives best changes places with whoever has the driver's seat. Best means
+// the Driver trait for a car and the Pilot trait (or being Skyrider) for the
+// helicopter; someone asleep drives only if nobody awake can. The old executable
+// had no seats and simply named the best one the driver.
+//
+// The Driver trait (settings in Skills_Settings.ini, VRTraits.h):
+//   - A group in a vehicle travels faster while a driver with the trait is at the
+//     wheel and awake. How that combines with 1.13's survivalists, who speed up
+//     any group, is a setting: the better of the two, both added, or both
+//     multiplied. (The old executable's partner for this was the ranger, which
+//     1.13 has since turned into the survivalist.)
+//   - A vehicle uses less fuel for every awake driver with the trait aboard,
+//     whether at the wheel or not.
+
+#include "types.h"
+
+class SOLDIERTYPE;
+struct GROUP;
+
+// GetSectorMvtTimeForGroup (Strategic/Strategic Movement.cpp): TRUE if an awake
+// driver with the trait is at the wheel of this group's vehicle.
+BOOLEAN VRDriverAtTheWheel( GROUP* pGroup );
+
+// The same function: the time a vehicle group needs for a sector, given the time
+// before any reduction and the survivalists' reduction in per cent.
+INT32 VRVehicleTraverseTime( GROUP* pGroup, INT32 iTime, FLOAT dSurvivalistsPercent );
+
+// GroupArrivedAtSector (the same file): how much fuel a vehicle burns per minute
+// of travel, given 1.13's figure.
+INT32 VRFuelPerMinute( GROUP* pGroup, INT32 iUsual );
+
+// Someone has got into or out of this vehicle (Tactical/Vehicles.cpp): on the map
+// screen, put the best driver at the wheel.
+void VRSeatBestDriver( INT32 iVehicleId );
+
+// A merc has fallen asleep or woken up (Strategic/Assignments.cpp): the same, for
+// the vehicle he is in.
+void VRDriverSleepsOrWakes( SOLDIERTYPE* pSoldier );
+
+// How well a soldier flies: 0 not at all, 1 flyboy, 2 ace. Skyrider is an ace.
+UINT8 VRPilotLevel( const SOLDIERTYPE* pSoldier );
+
+#endif

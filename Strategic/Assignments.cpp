@@ -1,5 +1,6 @@
 #include "Assignments.h"
 #include "VRForemen.h"	// VR: mine foremen and oil rig managers
+#include "VRDriving.h"	// VR: who drives
 #include "strategic.h"
 #include "Items.h"
 #include "Overhead.h"
@@ -18024,6 +18025,7 @@ BOOLEAN SetMercAsleep( SOLDIERTYPE *pSoldier, BOOLEAN fGiveWarning )
 	{
 		// put him to sleep
 		PutMercInAsleepState( pSoldier );
+		VRDriverSleepsOrWakes( pSoldier );	// VR: someone else takes the wheel
 
 		// successful
 		return( TRUE );
@@ -18074,6 +18076,7 @@ BOOLEAN SetMercAwake( SOLDIERTYPE *pSoldier, BOOLEAN fGiveWarning, BOOLEAN fForc
 	}
 
 	PutMercInAwakeState( pSoldier );
+	VRDriverSleepsOrWakes( pSoldier );	// VR: he may be the best driver aboard
 
 	return( TRUE );
 }

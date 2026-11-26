@@ -1,5 +1,6 @@
 	#include "laptop.h"
 #include "VRForemen.h"	// VR: mine foremen and oil rig managers
+#include "VRTraits.h"	// VR: the help texts of V:R's traits
 	#include "personnel.h"
 	#include "Utilities.h"
 	#include "WCheck.h"
@@ -7721,6 +7722,7 @@ void AssignPersonnelSkillTraitHelpText( UINT8 ubTraitNumber, BOOLEAN fExpertLeve
 
 				break;
 			}
+			case DRIVER_NT: case PILOT_NT: VRSkillTraitHelpText( ubTraitNumber, fExpertLevel, apStr ); break;	// VR: V:R's traits
 			case NO_SKILLTRAIT_NT:
 			{
 				swprintf( apStr, L"" );

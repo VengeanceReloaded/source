@@ -53,6 +53,20 @@ static const VRTextRow gVRText[ VR_TEXT_COUNT ] =
 	{ L" %s%d%% to mine income when assigned as mining foreman\n", NULL, NULL, NULL, NULL, NULL, NULL, L" %s%d%%分配给采矿领班时对我的收入\n" },
 	// VR_TEXT_BACKGROUND_OIL_RIG_INCOME
 	{ L" %s%d%% to oil rig income when assigned as drilling foreman\n", NULL, NULL, NULL, NULL, NULL, NULL, L" %s%d%%分配给钻井领班时对石油钻塔收入的增加\n" },
+	// VR_TEXT_TRAIT_DRIVER_SPEED
+	{ L"+%d%s group traveling speed between sectors if traveling in vehicle (except helicopter)\n", NULL, NULL, NULL, NULL, NULL, NULL, L"如果乘坐车辆（不包括直升机），则在区域之间的团队移动速度增加 %+d%s\n" },
+	// VR_TEXT_TRAIT_DRIVER_FUEL
+	{ L"-%d%s fuel consumption when traveling in vehicle (except helicopter)\n", NULL, NULL, NULL, NULL, NULL, NULL, L"乘坐车辆（不包括直升机）时，燃料消耗减少 %+d%s\n" },
+	// VR_TEXT_TRAIT_PILOT_FLYBOY
+	{ L"Can pilot aircraft\n", NULL, NULL, NULL, NULL, NULL, NULL, L"可以驾驶飞机\n" },
+	// VR_TEXT_TRAIT_PILOT_ACE
+	{ L"Can pilot aircraft like a pro\n", NULL, NULL, NULL, NULL, NULL, NULL, L"能像专业飞行员一样驾驶飞机\n" },
+	// VR_TEXT_TRAIT_PILOT_SAM
+	{ L"+%d%s chance to dodge incoming enemy AA missile\n", NULL, NULL, NULL, NULL, NULL, NULL, L"+%d%s几率躲避敌方来袭的AA导弹\n" },
+	// VR_TEXT_TRAIT_PILOT_ACCIDENT
+	{ L"+%d%s chance of accidently damaging piloted aircraft\n", NULL, NULL, NULL, NULL, NULL, NULL, L"+%d%s几率意外损坏载人飞机\n" },
+	// VR_TEXT_TRAIT_PILOT_NOTICE
+	{ L"+%d%s chance to notice enemies while flying over the sector\n", NULL, NULL, NULL, NULL, NULL, NULL, L"+%d%s几率在飞越区域时发现敌人\n" },
 };
 
 const CHAR16* VRText( VRTextId id )

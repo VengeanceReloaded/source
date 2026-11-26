@@ -31,6 +31,15 @@ enum VRTextId
 	VR_TEXT_BACKGROUND_MINE_INCOME,		// a line of a background's help text; %s is the sign, %d the per cent
 	VR_TEXT_BACKGROUND_OIL_RIG_INCOME,
 
+	// the help texts of V:R's traits (VRTraits.h); %d is a number, %s the per cent sign
+	VR_TEXT_TRAIT_DRIVER_SPEED,
+	VR_TEXT_TRAIT_DRIVER_FUEL,
+	VR_TEXT_TRAIT_PILOT_FLYBOY,
+	VR_TEXT_TRAIT_PILOT_ACE,
+	VR_TEXT_TRAIT_PILOT_SAM,
+	VR_TEXT_TRAIT_PILOT_ACCIDENT,
+	VR_TEXT_TRAIT_PILOT_NOTICE,
+
 	VR_TEXT_COUNT
 };
 

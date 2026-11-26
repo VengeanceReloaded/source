@@ -1,4 +1,5 @@
 	#include "Vehicles.h"
+#include "VRDriving.h"	// VR: who drives
 #include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
 	#include "Strategic Pathing.h"
 	#include "Assignments.h"
@@ -689,6 +690,7 @@ BOOLEAN AddSoldierToVehicle( SOLDIERTYPE *pSoldier, INT32 iId, UINT8 ubSeatIndex
 				}
 			}
 
+			VRSeatBestDriver( iId );	// VR: on the map screen the best driver takes the wheel
 			return( TRUE );
 		}
 	}
@@ -911,6 +913,8 @@ BOOLEAN RemoveSoldierFromVehicle( SOLDIERTYPE *pSoldier, INT32 iId )
 		}
 
 	}
+
+	VRSeatBestDriver( iId );	// VR: on the map screen the best driver takes the wheel
 
 	// soldier successfully removed
 	return( TRUE );
