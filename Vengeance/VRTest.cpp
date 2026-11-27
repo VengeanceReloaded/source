@@ -14,6 +14,7 @@
 #include "VRDriving.h"
 #include "VRPilot.h"
 #include "VRFiles.h"
+#include "VRItems.h"
 #include "files.h"
 #include "Encrypted File.h"
 #include "VRTraits.h"
@@ -112,7 +113,7 @@ extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that 
 #define VR_TEST_NO_VALUE			0xFFFF	// a step's optional number was left out
 #define VR_TEST_NO_RECORD			255		// givemoney: the game named no record
 
-enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_PROGRESS, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_TALKNEAR, VRSTEP_PLACEMENTS, VRSTEP_HISTORYTEXT, VRSTEP_MERGE, VRSTEP_TEAMTURN, VRSTEP_DRINK, VRSTEP_DRINKHOURS, VRSTEP_SWAPSTATE, VRSTEP_CONSUME, VRSTEP_VOICES, VRSTEP_TAUNT, VRSTEP_INTOROOM, VRSTEP_COVERT, VRSTEP_DOORMESS, VRSTEP_BLOWWALL, VRSTEP_MINES, VRSTEP_BACKGROUND, VRSTEP_STAFF, VRSTEP_TAKEMINE, VRSTEP_VEHICLES, VRSTEP_BOARD, VRSTEP_UNBOARD, VRSTEP_TRAIT, VRSTEP_ASLEEP, VRSTEP_HELI, VRSTEP_HELISETUP, VRSTEP_HELIAIR, VRSTEP_HELIENTER, VRSTEP_HELIBILL, VRSTEP_PILOTLINE, VRSTEP_PILOTRULES, VRSTEP_HELIHOME, VRSTEP_SECTOROWNER, VRSTEP_FILES, VRSTEP_CLEARENEMIES, VRSTEP_QUIT };
+enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_PROGRESS, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_TALKNEAR, VRSTEP_PLACEMENTS, VRSTEP_HISTORYTEXT, VRSTEP_MERGE, VRSTEP_TEAMTURN, VRSTEP_DRINK, VRSTEP_DRINKHOURS, VRSTEP_SWAPSTATE, VRSTEP_CONSUME, VRSTEP_VOICES, VRSTEP_TAUNT, VRSTEP_INTOROOM, VRSTEP_COVERT, VRSTEP_DOORMESS, VRSTEP_BLOWWALL, VRSTEP_MINES, VRSTEP_BACKGROUND, VRSTEP_STAFF, VRSTEP_TAKEMINE, VRSTEP_VEHICLES, VRSTEP_BOARD, VRSTEP_UNBOARD, VRSTEP_TRAIT, VRSTEP_ASLEEP, VRSTEP_HELI, VRSTEP_HELISETUP, VRSTEP_HELIAIR, VRSTEP_HELIENTER, VRSTEP_HELIBILL, VRSTEP_PILOTLINE, VRSTEP_PILOTRULES, VRSTEP_HELIHOME, VRSTEP_SECTOROWNER, VRSTEP_FILES, VRSTEP_CLEARENEMIES, VRSTEP_PHOSPHORUS, VRSTEP_BLASTAT, VRSTEP_QUIT };
 enum VRTestStateKind { VRSTATE_SCREEN, VRSTATE_MSGBOX, VRSTATE_NOMSGBOX, VRSTATE_FLYING, VRSTATE_LANDED, VRSTATE_SAVEABLE, VRSTATE_COMPRESSING, VRSTATE_COMBAT, VRSTATE_OURTURN, VRSTATE_THEIRTURN, VRSTATE_NOTALK };
 enum VRTestMode { VRMODE_UNCHECKED, VRMODE_OFF, VRMODE_RUNNING, VRMODE_FAILED, VRMODE_DONE };
 
@@ -563,6 +564,35 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 		pStep->kind = VRSTEP_MINES;
 		pStep->text = ( words.size() > 1 ) ? words[1] : "";
 		return( words.size() <= 2 );
+	}
+	if ( Same( words[0], "phosphorus" ) )
+	{
+		// phosphorus <item> [mark|unmark]: the item goes into uiMilliseconds; uiKey 1 to mark, 2 to unmark
+		pStep->kind = VRSTEP_PHOSPHORUS;
+		if ( words.size() != 2 && words.size() != 3 )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		pStep->uiKey = 0;
+		if ( words.size() == 3 )
+		{
+			if ( Same( words[2], "mark" ) )
+				pStep->uiKey = 1;
+			else if ( Same( words[2], "unmark" ) )
+				pStep->uiKey = 2;
+			else
+				return( FALSE );
+		}
+		return( pStep->uiMilliseconds > 0 && pStep->uiMilliseconds < MAXITEMS );
+	}
+	if ( Same( words[0], "blastat" ) )
+	{
+		// blastat <profile> <item>: the profile goes into uiMilliseconds, the item into uiKey
+		pStep->kind = VRSTEP_BLASTAT;
+		if ( words.size() != 3 )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		pStep->uiKey = (UINT32)atoi( words[2].c_str() );
+		return( pStep->uiMilliseconds < NUM_PROFILES && pStep->uiKey > 0 && pStep->uiKey < MAXITEMS );
 	}
 	if ( Same( words[0], "clearenemies" ) )
 	{
@@ -2872,6 +2902,57 @@ void VRTestTick( void )
 			WriteMines( step.text.c_str() );
 			fDone = TRUE;
 			break;
+
+		case VRSTEP_PHOSPHORUS:
+		{
+			// whether an item burns through armour, and what that makes of a blast of 40 for the first merc
+			const UINT16 usItem = (UINT16)step.uiMilliseconds;
+			if ( step.uiKey )
+				VRSetPhosphorus( usItem, step.uiKey == 1 );
+
+			INT32 iMarked = 0;
+			std::string marked;
+			char part[ 24 ];
+			for ( UINT32 uiItem = 1; uiItem < MAXITEMS; ++uiItem )
+			{
+				if ( !VRIsPhosphorus( (UINT16)uiItem ) )
+					continue;
+				++iMarked;
+				if ( iMarked <= 12 )
+				{
+					sprintf( part, " %u", uiItem );
+					marked += part;
+				}
+			}
+
+			SOLDIERTYPE* pMerc = FirstMerc();
+			const INT16 sBlast = 40;
+			const INT16 sUsual = pMerc ? (INT16)( sBlast - __min( sBlast, 35 ) * ArmourVersusExplosivesPercent( pMerc ) / 100 ) : sBlast;
+			Log( "PHOSPHORUS item %d \"%s\"%s: burns through armour %d; items so marked: %d (%s ); a blast of %d would wound profile %d (armour takes %d%%) for %d, as 1.13 has it %d",
+				(INT32)usItem, PlainText( Item[ usItem ].szItemName, 40 ).c_str(), step.uiKey == 1 ? ", marked for this run" : ( step.uiKey == 2 ? ", mark taken off" : "" ),
+				(INT32)VRIsPhosphorus( usItem ), iMarked, marked.empty() ? " none" : marked.c_str(), (INT32)sBlast, pMerc ? (INT32)pMerc->ubProfile : -1,
+				pMerc ? (INT32)ArmourVersusExplosivesPercent( pMerc ) : 0, pMerc ? (INT32)VRBlastWound( pMerc, usItem, sBlast, sUsual ) : 0, (INT32)sUsual );
+			fDone = TRUE;
+			break;
+		}
+
+		case VRSTEP_BLASTAT:
+		{
+			// the item goes off on the tile a character stands on
+			SOLDIERTYPE* pTarget = FindSoldierByProfileID( (ProfileID)step.uiMilliseconds, FALSE );
+			if ( !pTarget || !pTarget->bInSector )
+				Log( "  profile %d is not in the sector", (INT32)step.uiMilliseconds );
+			else
+			{
+				INT16 sX = 0, sY = 0;
+				ConvertGridNoToCenterCellXY( pTarget->sGridNo, &sX, &sY );
+				Log( "BLASTAT item %d goes off under profile %d at tile %d: life %d, burns through armour %d", (INT32)step.uiKey, (INT32)step.uiMilliseconds,
+					(INT32)pTarget->sGridNo, (INT32)pTarget->stats.bLife, (INT32)VRIsPhosphorus( (UINT16)step.uiKey ) );
+				IgniteExplosion( NOBODY, sX, sY, 0, pTarget->sGridNo, (UINT16)step.uiKey, pTarget->pathing.bLevel );
+			}
+			fDone = TRUE;
+			break;
+		}
 
 		case VRSTEP_CLEARENEMIES:
 		{

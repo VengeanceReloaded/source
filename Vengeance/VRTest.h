@@ -58,6 +58,10 @@
 //   mines <label>                                write every mine to the log: sector, whether the player has it, its head
 //                                                miner, what V:R's manager rule gives, the whole income percentage and
 //                                                the day's income with and without it
+//   phosphorus <item> [mark|unmark]              write to the log whether an item burns through armour (V:R's item tag),
+//                                                which items do, and what that makes of a blast for the first merc;
+//                                                "mark" gives the item the tag for this run
+//   blastat <profile> <item>                     the item goes off on the tile the character stands on
 //   clearenemies                                 for a test: the army's garrison of the loaded sector is gone, on the map
 //                                                and in the strategic numbers, so that the sector can become the player's
 //   takemine                                     the loaded sector becomes the player's, and its mine counts as arranged

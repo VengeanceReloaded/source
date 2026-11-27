@@ -1,3 +1,4 @@
+#include "VRItems.h"	// VR: V:R's item rules (phosphorus)
 #include "WorldDat.h"
 #include "VRArtillery.h"	// VR: allied artillery
 #include "VRKingpinFort.h"	// VR: the rooms of Kingpin's fort
@@ -1607,6 +1608,7 @@ BOOLEAN DamageSoldierFromBlast( SoldierID ubPerson, SoldierID ubOwner, INT32 sBo
 	DebugAttackBusy( String("Explosion dishing out damage to %d\n", pSoldier->ubID.i) );
 
 	sNewWoundAmt = sWoundAmt - __min( sWoundAmt, 35 ) * ArmourVersusExplosivesPercent( pSoldier ) / 100;
+	sNewWoundAmt = VRBlastWound( pSoldier, usItem, sWoundAmt, sNewWoundAmt );	// VR: phosphorus burns through armour
 	if ( sNewWoundAmt < 0 )
 	{
 		sNewWoundAmt = 0;

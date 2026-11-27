@@ -1,3 +1,4 @@
+	#include "VRItems.h"	// VR: V:R's item rules (phosphorus)
 	#include "sgp.h"
 	#include "Overhead Types.h"
 	#include "Soldier Control.h"
@@ -109,6 +110,7 @@ itemStartElementHandle(void *userData, const XML_Char *name, const XML_Char **at
 		}
 		else if(pData->curElement == ELEMENT &&
 				(strcmp(name, "uiIndex") == 0 ||
+				VRIsItemTag( name ) ||	// VR: V:R's own item tags
 				strcmp(name, "szItemName") == 0 ||
 				strcmp(name, "szLongItemName") == 0 ||
 				strcmp(name, "szItemDesc") == 0 ||
@@ -423,6 +425,7 @@ itemEndElementHandle(void *userData, const XML_Char *name)
 		else if(strcmp(name, "ITEM") == 0)
 		{
 			pData->curElement = ELEMENT_LIST;
+			VRItemRead( pData->curItem.uiIndex, localizedTextOnly || pData->curItem.usItemClass == 0 );	// VR: files V:R's values under the item's number
 
 			if(pData->curItem.uiIndex < pData->maxArraySize) 
 			{
@@ -446,6 +449,7 @@ itemEndElementHandle(void *userData, const XML_Char *name)
 				}
 			}
 		}
+		else if ( VRReadItemTag( name, pData->szCharData ) ) pData->curElement = ELEMENT;	// VR: PhosphorusGrenade
 		else if(strcmp(name, "uiIndex") == 0)
 		{
 			pData->curElement = ELEMENT;

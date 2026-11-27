@@ -1,3 +1,4 @@
+#include "VRItems.h"	// VR: V:R's item rules (phosphorus)
 #include "Soldier Functions.h"
 #include "VRCivSides.h"	// VR: rival civilian groups on one team
 #include "VRSpecialEnemies.h"	// VR: V:R's bosses
@@ -6640,6 +6641,7 @@ void SoldierGotHitExplosion( SOLDIERTYPE *pSoldier, UINT16 usWeaponIndex, INT16 
 
 	if ( gGameSettings.fOptions[TOPTION_BLOOD_N_GORE] )
 	{
+		if ( VRDiesBurning( pSoldier, usWeaponIndex ) ) return;	// VR: killed by phosphorus, he burns
 		if ( Explosive[Item[usWeaponIndex].ubClassIndex].ubRadius >= 3 && pSoldier->stats.bLife == 0 && gAnimControl[pSoldier->usAnimState].ubEndHeight != ANIM_PRONE )
 		{
 			if ( sRange >= 2 && sRange <= 4 )
