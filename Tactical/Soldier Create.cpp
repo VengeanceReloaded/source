@@ -2,6 +2,7 @@
 #include "VRSpecialEnemies.h"	// VR: V:R's bosses
 #include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
 #include "VRCivVoices.h"	// VR: the voices of V:R's generated people
+#include "VRDrugs.h"	// VR: several disabilities from drugs at a time
 	#include "Soldier Create.h"
 	#include "Overhead.h"
 	#include "WCheck.h"
@@ -1217,6 +1218,7 @@ SOLDIERTYPE* TacticalCreateSoldier( SOLDIERCREATE_STRUCT *pCreateStruct, Soldier
 		{
 			// Copy into merc struct
 			*MercPtrs[ Soldier.ubID ] = Soldier;
+			VRSoldierTakesSlot( Soldier.ubID );	// VR: nothing of the last one in this place is left
 			// Alrighty then, we are set to create the merc, stuff after here can fail!
 			CHECKF( Soldier.ubID->CreateSoldierCommon( Soldier.ubBodyType, Soldier.ubID, STANDING ) != FALSE );
 		}
@@ -1241,6 +1243,7 @@ SOLDIERTYPE* TacticalCreateSoldier( SOLDIERCREATE_STRUCT *pCreateStruct, Soldier
 
 		// Copy into merc struct
 		*MercPtrs[ Soldier.ubID ] = Soldier;
+		VRSoldierTakesSlot( Soldier.ubID );	// VR: nothing of the last one in this place is left
 
 		// Alrighty then, we are set to create the merc, stuff after here can fail!
 		CHECKF( MercPtrs[ Soldier.ubID ]->CreateSoldierCommon( Soldier.ubBodyType, Soldier.ubID, Menptr[ Soldier.ubID ].usAnimState ) != FALSE );

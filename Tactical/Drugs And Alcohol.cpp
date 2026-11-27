@@ -1,5 +1,6 @@
 	#include "sgp.h"
 #include "VRExec.h"	// VR: V:R's merc with two profiles
+#include "VRDrugs.h"	// VR: several disabilities from drugs at a time
 	#include "Soldier Control.h"
 	#include "Soldier Profile.h"
 	#include "Drugs And Alcohol.h"
@@ -115,6 +116,8 @@ BOOLEAN ApplyDrugs_New( SOLDIERTYPE *pSoldier, UINT16 usItem, UINT16 uStatusUsed
 	{
 		if ( !(*disability_effects_it).chance || Chance( (*disability_effects_it).chance ) )
 		{
+			if ( VRDrugDisabilityTaken( pSoldier, (*disability_effects_it).disability, (*disability_effects_it).duration * effectivepercentage ) ) continue;	// VR: it comes beside the one he has
+
 			if ( pSoldier->newdrugs.drugdisability == (*disability_effects_it).disability )
 			{
 				pSoldier->newdrugs.drugdisability_duration += (*disability_effects_it).duration * effectivepercentage;
@@ -286,6 +289,8 @@ void HandleEndTurnDrugAdjustments_New( SOLDIERTYPE *pSoldier )
 	else
 		fStillDrugged = TRUE;
 
+	if ( VRDrugDisabilitiesWearOff( pSoldier ) ) fStillDrugged = TRUE;	// VR: the disabilities he has beside that one
+
 	if ( !fStillDrugged )
 	{
 		pSoldier->usSoldierFlagMask &= ~SOLDIER_DRUGGED;
@@ -327,6 +332,8 @@ BOOLEAN DoesMercHaveDisability( const SOLDIERTYPE *pSoldier, UINT8 aVal )
 		
 		if ( pSoldier->newdrugs.drugdisability == aVal )
 			return TRUE;
+
+		if ( VRHasDrugDisability( pSoldier, aVal ) ) return TRUE;	// VR: or one of the others drugs have given him
 
 		// Flugente: if disease with severe limitations is active, we can have multiple disabilities
 		if ( gGameExternalOptions.fDisease

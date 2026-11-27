@@ -135,6 +135,10 @@
 //                                                do not run): 0 the player's, 1 the army's
 //   drink <profile>                              the merc with this profile drinks a bottle of alcohol
 //   consume <profile> <item>                     the merc with this profile takes an item (a drug, a drink)
+//   drugstate <profile>                          write to the log the disabilities drugs have given a merc: the one in
+//                                                1.13's place, V:R's list beside it, and for every disability whether
+//                                                the game says he has it
+//   drugturns <profile> <turns>                  let drugs wear off as that many turns of the merc's would
 //   drinkhours <hours>                           let 1.13's hourly look for drink and drugs run that many times
 //   swapstate <profile>                          for a merc with two profiles: which one the soldier has, his partner
 //                                                profile, the one the A.I.M. pages show, and how far gone he is
