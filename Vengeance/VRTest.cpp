@@ -2443,6 +2443,12 @@ void VRTestTick( void )
 				(INT32)( VRGrumpyListProfile( (ProfileID)step.uiMilliseconds ) != (ProfileID)step.uiMilliseconds ),
 				(INT32)VRRecruitIsCovertCivilian( (ProfileID)step.uiMilliseconds ), (INT32)VRRecruitIsCovertSoldier( (ProfileID)step.uiMilliseconds ),
 				(INT32)VRRecruitQuitsOverHate( (ProfileID)step.uiMilliseconds ) );
+
+			// the profile's life is what he had when he was last filed away; the man on the map has his own
+			SOLDIERTYPE* pThere = FindSoldierByProfileID( (ProfileID)step.uiMilliseconds, FALSE );
+			if ( pThere )
+				Log( "  his soldier: team %d, tile %d, life %d of %d, bleeding %d, breath %d, animation state %d", (INT32)pThere->bTeam, (INT32)pThere->sGridNo,
+					(INT32)pThere->stats.bLife, (INT32)pThere->stats.bLifeMax, (INT32)pThere->bBleeding, (INT32)pThere->bBreath, (INT32)pThere->usAnimState );
 			fDone = TRUE;
 			break;
 		}
