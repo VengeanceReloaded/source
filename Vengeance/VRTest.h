@@ -160,6 +160,9 @@
 //   startbutton                                  press the start button of the "Initial Game Settings" screen as a mouse
 //                                                click does (key ENTER starts the game without the screen's questions)
 //   move <profile> <tile>                        put a character on a free tile near a tile
+//   door <tile>                                  write to the log the door at this tile or beside it (as a scheduled
+//                                                character looks for it): where it is, open or closed, locked or not,
+//                                                which lock, and whether it is busy
 //   walk <profile> <tile>                        tell a character to walk to a tile, as a click sends a merc there
 //   npcrecord <profile> <record>                 trigger a record of a character's NPC script
 //   npcaction <profile> <action>                 carry out an NPC action code for a character

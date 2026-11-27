@@ -15,6 +15,9 @@
 #include "VRPilot.h"
 #include "Dialogue Control.h"
 #include "PATHAI.H"
+#include "Keys.h"
+#include "Structure Wrap.h"
+#include "Isometric Utils.h"
 #include "VRFiles.h"
 #include "VRItems.h"
 #include "VRExtendedPanels.h"
@@ -116,7 +119,7 @@ extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that 
 #define VR_TEST_NO_VALUE			0xFFFF	// a step's optional number was left out
 #define VR_TEST_NO_RECORD			255		// givemoney: the game named no record
 
-enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_PROGRESS, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_TALKNEAR, VRSTEP_PLACEMENTS, VRSTEP_HISTORYTEXT, VRSTEP_MERGE, VRSTEP_TEAMTURN, VRSTEP_DRINK, VRSTEP_DRINKHOURS, VRSTEP_SWAPSTATE, VRSTEP_CONSUME, VRSTEP_VOICES, VRSTEP_TAUNT, VRSTEP_INTOROOM, VRSTEP_COVERT, VRSTEP_DOORMESS, VRSTEP_BLOWWALL, VRSTEP_MINES, VRSTEP_BACKGROUND, VRSTEP_STAFF, VRSTEP_TAKEMINE, VRSTEP_VEHICLES, VRSTEP_BOARD, VRSTEP_UNBOARD, VRSTEP_TRAIT, VRSTEP_ASLEEP, VRSTEP_HELI, VRSTEP_HELISETUP, VRSTEP_HELIAIR, VRSTEP_HELIENTER, VRSTEP_HELIBILL, VRSTEP_PILOTLINE, VRSTEP_PILOTRULES, VRSTEP_HELIHOME, VRSTEP_SECTOROWNER, VRSTEP_FILES, VRSTEP_CLEARENEMIES, VRSTEP_PHOSPHORUS, VRSTEP_BLASTAT, VRSTEP_PANELS, VRSTEP_BOSSLISTS, VRSTEP_BOSSDIED, VRSTEP_WALK, VRSTEP_TEAMLINES, VRSTEP_TEAMTALK, VRSTEP_SPOKEN, VRSTEP_QUIT };
+enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_PROGRESS, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_TALKNEAR, VRSTEP_PLACEMENTS, VRSTEP_HISTORYTEXT, VRSTEP_MERGE, VRSTEP_TEAMTURN, VRSTEP_DRINK, VRSTEP_DRINKHOURS, VRSTEP_SWAPSTATE, VRSTEP_CONSUME, VRSTEP_VOICES, VRSTEP_TAUNT, VRSTEP_INTOROOM, VRSTEP_COVERT, VRSTEP_DOORMESS, VRSTEP_BLOWWALL, VRSTEP_MINES, VRSTEP_BACKGROUND, VRSTEP_STAFF, VRSTEP_TAKEMINE, VRSTEP_VEHICLES, VRSTEP_BOARD, VRSTEP_UNBOARD, VRSTEP_TRAIT, VRSTEP_ASLEEP, VRSTEP_HELI, VRSTEP_HELISETUP, VRSTEP_HELIAIR, VRSTEP_HELIENTER, VRSTEP_HELIBILL, VRSTEP_PILOTLINE, VRSTEP_PILOTRULES, VRSTEP_HELIHOME, VRSTEP_SECTOROWNER, VRSTEP_FILES, VRSTEP_CLEARENEMIES, VRSTEP_PHOSPHORUS, VRSTEP_BLASTAT, VRSTEP_PANELS, VRSTEP_BOSSLISTS, VRSTEP_BOSSDIED, VRSTEP_WALK, VRSTEP_TEAMLINES, VRSTEP_TEAMTALK, VRSTEP_SPOKEN, VRSTEP_DOOR, VRSTEP_QUIT };
 enum VRTestStateKind { VRSTATE_SCREEN, VRSTATE_MSGBOX, VRSTATE_NOMSGBOX, VRSTATE_FLYING, VRSTATE_LANDED, VRSTATE_SAVEABLE, VRSTATE_COMPRESSING, VRSTATE_COMBAT, VRSTATE_OURTURN, VRSTATE_THEIRTURN, VRSTATE_NOTALK, VRSTATE_NOSPEECH };
 enum VRTestMode { VRMODE_UNCHECKED, VRMODE_OFF, VRMODE_RUNNING, VRMODE_FAILED, VRMODE_DONE };
 
@@ -568,6 +571,15 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 		pStep->kind = VRSTEP_MINES;
 		pStep->text = ( words.size() > 1 ) ? words[1] : "";
 		return( words.size() <= 2 );
+	}
+	if ( Same( words[0], "door" ) )
+	{
+		// door <tile>: the tile goes into uiKey
+		pStep->kind = VRSTEP_DOOR;
+		if ( words.size() != 2 )
+			return( FALSE );
+		pStep->uiKey = (UINT32)atoi( words[1].c_str() );
+		return( TRUE );
 	}
 	if ( Same( words[0], "walk" ) )
 	{
@@ -2541,8 +2553,15 @@ void VRTestTick( void )
 			// the profile's life is what he had when he was last filed away; the man on the map has his own
 			SOLDIERTYPE* pThere = FindSoldierByProfileID( (ProfileID)step.uiMilliseconds, FALSE );
 			if ( pThere )
+			{
 				Log( "  his soldier: team %d, tile %d, life %d of %d, bleeding %d, breath %d, animation state %d", (INT32)pThere->bTeam, (INT32)pThere->sGridNo,
 					(INT32)pThere->stats.bLife, (INT32)pThere->stats.bLifeMax, (INT32)pThere->bBleeding, (INT32)pThere->bBreath, (INT32)pThere->usAnimState );
+				// what the AI has him doing: a character with a schedule stands still for a reason
+				if ( pThere->bTeam != gbPlayerNum )
+					Log( "  his AI: schedule %d at step %d, action %d on %d (in progress %d), next action %d, pending %d, final destination %d", (INT32)pThere->ubScheduleID,
+						(INT32)pThere->bAIScheduleProgress, (INT32)pThere->aiData.bAction, (INT32)pThere->aiData.usActionData, (INT32)pThere->aiData.bActionInProgress,
+						(INT32)pThere->aiData.bNextAction, (INT32)pThere->aiData.ubPendingAction, (INT32)pThere->sAbsoluteFinalDestination );
+			}
 			fDone = TRUE;
 			break;
 		}
@@ -2917,6 +2936,26 @@ void VRTestTick( void )
 			SOLDIERTYPE* pPilot = VRHelicopterPilot();
 			VRPilotSpeaks( (UINT16)step.uiMilliseconds, &fSaid );
 			Log( "PILOTLINE %d: pilot %d, spoken %d", (INT32)step.uiMilliseconds, pPilot ? (INT32)pPilot->ubProfile : -1, (INT32)fSaid );
+			fDone = TRUE;
+			break;
+		}
+
+		case VRSTEP_DOOR:
+		{
+			const INT32 iDoorGridNo = FindDoorAtGridNoOrAdjacent( (INT32)step.uiKey );
+			if ( TileIsOutOfBounds( iDoorGridNo ) )
+			{
+				Log( "DOOR %d: the game finds no door at that tile, north of it or west of it", (INT32)step.uiKey );
+			}
+			else
+			{
+				STRUCTURE* pStructure = FindStructure( iDoorGridNo, STRUCTURE_ANYDOOR );
+				DOOR* pDoor = FindDoorInfoAtGridNo( iDoorGridNo );
+				DOOR_STATUS* pStatus = GetDoorStatus( iDoorGridNo );
+				Log( "DOOR %d: door at tile %d, open %d; lock table entry %d (locked %d, lock %d, perceived locked %d); door status flags %d (busy %d)", (INT32)step.uiKey, iDoorGridNo,
+					( pStructure && ( pStructure->fFlags & STRUCTURE_OPEN ) ) ? 1 : 0, pDoor ? 1 : 0, pDoor ? (INT32)pDoor->fLocked : -1, pDoor ? (INT32)pDoor->ubLockID : -1,
+					pDoor ? (INT32)pDoor->bPerceivedLocked : -1, pStatus ? (INT32)pStatus->ubFlags : -1, ( pStatus && ( pStatus->ubFlags & DOOR_BUSY ) ) ? 1 : 0 );
+			}
 			fDone = TRUE;
 			break;
 		}
