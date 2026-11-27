@@ -19,6 +19,11 @@
 //     until he is hired, and is a merc afterwards. 1.13 moves him to wherever the
 //     helicopter lands and takes him off the map when it leaves; V:R does not.
 //   - The loyalty of Skyrider's town does not ground the helicopter.
+//   - The first time Skyrider, hired, comes near the helicopter standing on the
+//     ground he stops and says his arrival lines (15 to 19 of his NPC-style set),
+//     as he did when he was walked there under escort. His script cannot say them:
+//     once a local character is hired the game reads the script all hired
+//     characters share (NPCData\000.npc) in place of his own.
 //
 // What follows from the pilot being aboard:
 //   - No pilot aboard, no destination. A pilot who is owed money takes none either,
@@ -90,6 +95,10 @@ void VRHelicopterHomeSector( INT16* psX, INT16* psY );
 // it has not become so before.
 void VRTakeOverHelicopter( void );
 
+// HandleAtNewGridNo (Tactical/Overhead.cpp): a soldier has stepped onto a tile.
+// Skyrider's arrival at the helicopter is noticed here.
+void VRSoldierReachedTile( SOLDIERTYPE* pSoldier );
+
 // --- what the pilot may not do in the air -------------------------------------------------
 
 // Strategic/Assignments.cpp, Strategic/mapscreen.cpp: TRUE if this soldier is
@@ -148,6 +157,11 @@ void VRDialogueStarts( ProfileID usProfile, UINT16 usQuoteNum, UINT8 ubUIHandler
 // GetDialogueDataFilename (the same file): TRUE if the line being spoken by this
 // character comes from his NPC-style speech set.
 BOOLEAN VRSpeaksFromNPCSet( ProfileID usProfile );
+
+// For tests: the lines that have begun to be spoken from an NPC-style set by a
+// character on the team, oldest first (the last 16). Returns how many; with
+// iPlace below that number the line is written to *pusProfile and *pusQuote.
+INT32 VRSpokenTeamLines( INT32 iPlace, ProfileID* pusProfile, UINT16* pusQuote );
 
 // --- money -------------------------------------------------------------------------------
 

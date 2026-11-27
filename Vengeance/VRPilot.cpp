@@ -23,10 +23,13 @@
 #include "Sound Control.h"
 #include "random.h"
 #include "MessageBoxScreen.h"
+#include "Quests.h"
+#include "Isometric Utils.h"
 #include <vector>
 #include <wchar.h>
 
 void MakeHeliReturnToBase( UINT8 ubReturnReason );	// Strategic/Map Screen Helicopter.cpp
+extern INT32 iRefuelHeliGridNo[ MAX_NUMBER_OF_REFUEL_SITES ];	// the same file: where the helicopter is drawn
 
 // that file's reasons for flying back to base
 #define RETURN_REASON_NONE		0
@@ -34,6 +37,12 @@ void MakeHeliReturnToBase( UINT8 ubReturnReason );	// Strategic/Map Screen Helic
 
 // chance in a hundred that a drunk pilot flies into the ground, per sector
 #define DRUNK_PILOT_CRASH_CHANCE	33
+
+// Skyrider's arrival at the helicopter: how near he must come (the old game's figure), and the lines of
+// his NPC-style set that he says (record 15 of his script)
+#define SKYRIDER_ARRIVAL_DISTANCE		11
+#define SKYRIDER_ARRIVAL_FIRST_QUOTE	15
+#define SKYRIDER_ARRIVAL_QUOTES			5
 
 // ---------------------------------------------------------------------------------------
 // Who flies
@@ -244,6 +253,9 @@ static std::vector<PilotLine> gWaitingLines;
 // the character whose line, being spoken now, comes from his NPC-style set
 static ProfileID gusNPCSetSpeaker = NO_PROFILE;
 
+// for tests: the queued lines that have begun to be spoken
+static std::vector<PilotLine> gSpokenLines;
+
 static BOOLEAN Say( SOLDIERTYPE* pSpeaker, UINT16 usQuoteNum )
 {
 	// lines that never came up (a queue that was emptied) must not pile up
@@ -279,6 +291,10 @@ void VRDialogueStarts( ProfileID usProfile, UINT16 usQuoteNum, UINT8 ubUIHandler
 	{
 		if ( gWaitingLines[ i ].usProfile == usProfile && gWaitingLines[ i ].usQuote == usQuoteNum )
 		{
+			if ( gSpokenLines.size() >= 16 )
+				gSpokenLines.erase( gSpokenLines.begin() );
+			gSpokenLines.push_back( gWaitingLines[ i ] );
+
 			gWaitingLines.erase( gWaitingLines.begin() + i );
 			gusNPCSetSpeaker = usProfile;
 			return;
@@ -300,6 +316,75 @@ static void PilotSays( UINT16 usQuoteNum )
 {
 	BOOLEAN fSaid = FALSE;
 	VRPilotSpeaks( usQuoteNum, &fSaid );
+}
+
+INT32 VRSpokenTeamLines( INT32 iPlace, ProfileID* pusProfile, UINT16* pusQuote )
+{
+	if ( iPlace >= 0 && iPlace < (INT32)gSpokenLines.size() )
+	{
+		*pusProfile = gSpokenLines[ iPlace ].usProfile;
+		*pusQuote = gSpokenLines[ iPlace ].usQuote;
+	}
+	return( (INT32)gSpokenLines.size() );
+}
+
+// ---------------------------------------------------------------------------------------
+// Skyrider comes to his helicopter
+
+// The tile the helicopter is drawn on in the loaded sector, if it stands there on the ground.
+static BOOLEAN HelicopterStandsHere( INT32* piGridNo )
+{
+	if ( gbWorldSectorZ != 0 || fHelicopterDestroyed || fHelicopterIsAirBorne )
+		return( FALSE );
+
+	// taken over: where it has landed; before that: where it waits
+	INT16 sX = 0, sY = 0;
+	if ( fSkyRiderSetUp && HelicopterExists() )
+	{
+		sX = pVehicleList[ iHelicopterVehicleId ].sSectorX;
+		sY = pVehicleList[ iHelicopterVehicleId ].sSectorY;
+	}
+	else
+	{
+		VRHelicopterHomeSector( &sX, &sY );
+	}
+	if ( sX != gWorldSectorX || sY != gWorldSectorY )
+		return( FALSE );
+
+	// the game draws it only at a refuelling site
+	for ( UINT8 ubSite = 0; ubSite < NUMBER_OF_REFUEL_SITES; ++ubSite )
+	{
+		if ( sRefuelSectorX[ ubSite ] == sX && sRefuelSectorY[ ubSite ] == sY && iRefuelHeliGridNo[ ubSite ] > 0 )
+		{
+			*piGridNo = iRefuelHeliGridNo[ ubSite ];
+			return( TRUE );
+		}
+	}
+	return( FALSE );
+}
+
+void VRSoldierReachedTile( SOLDIERTYPE* pSoldier )
+{
+	// Skyrider, hired
+	if ( pSoldier->ubProfile != SKYRIDER || pSoldier->bTeam != gbPlayerNum || AM_AN_EPC( pSoldier ) )
+		return;
+	if ( CheckFact( FACT_SKYRIDER_CLOSE_TO_CHOPPER, SKYRIDER ) )
+		return;
+
+	INT32 iHelicopterGridNo = 0;
+	if ( !HelicopterStandsHere( &iHelicopterGridNo ) )
+		return;
+	if ( PythSpacesAway( pSoldier->sGridNo, iHelicopterGridNo ) >= SKYRIDER_ARRIVAL_DISTANCE )
+		return;
+
+	// once, whether or not he gets all of it out
+	SetFactTrue( FACT_SKYRIDER_CLOSE_TO_CHOPPER );
+	SetFactTrue( FACT_CONVO_SKYRIDER_1 );
+
+	pSoldier->EVENT_StopMerc( pSoldier->sGridNo, pSoldier->ubDirection );
+
+	for ( UINT16 usQuote = 0; usQuote < SKYRIDER_ARRIVAL_QUOTES; ++usQuote )
+		Say( pSoldier, (UINT16)( SKYRIDER_ARRIVAL_FIRST_QUOTE + usQuote ) );
 }
 
 // ---------------------------------------------------------------------------------------

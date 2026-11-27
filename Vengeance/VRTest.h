@@ -51,6 +51,8 @@
 //   helibill <sum>                               a flight that has cost this much is paid for
 //   pilotline <quote>                            ask for a helicopter line; the log says whether anyone spoke it
 //   pilotrules <profile>                         write to the log what a merc may not do while he flies
+//   teamlines                                    write to the log the lines that characters on the team have begun to
+//                                                speak from their NPC-style sets (helicopter lines, Skyrider's arrival)
 //   unboard <profile>                            a merc gets out of his vehicle
 //   asleep <profile> <0|1>                       wake a merc, or put him to sleep
 //   trait <profile> <trait> <level>              for this run: a character has a new-system trait at this level (0 to 2);
@@ -176,6 +178,8 @@
 //   ourturn                     turn-based combat is on and it is the player's turn (key d ends it)
 //   theirturn                   turn-based combat is on and it is another team's turn
 //   notalk                      no talk panel and no message box is open (key ESC closes a talk panel)
+//   nospeech                    nobody is speaking and no line waits to be spoken (a merc's own lines open no
+//                               talk panel, so "notalk" does not see them)
 //
 // <key> is a letter, a digit, or ENTER ESC SPACE TAB UP DOWN LEFT RIGHT PLUS MINUS F1..F12,
 // optionally with alt+ ctrl+ or shift+ in front (alt+s).

@@ -3104,6 +3104,8 @@ BOOLEAN HandleAtNewGridNo( SOLDIERTYPE *pSoldier, BOOLEAN *pfKeepMoving )
 		DisplayCover( TRUE );
 	}
 
+	VRSoldierReachedTile( pSoldier );	// VR: Skyrider comes to his helicopter
+
 #ifdef LUA_OVERHEAD
     LetLuaMyCustomHandleAtNewGridNo(0,pSoldier->ubProfile, 0);
 #else
