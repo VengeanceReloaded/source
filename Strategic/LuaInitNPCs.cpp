@@ -8669,31 +8669,39 @@ static int l_CheckMercPtrsInCivilianGroup(lua_State* L)
 
 static int l_TileIsOutOfBounds(lua_State* L)
 {
+	// VR: the answer is handed back. 1.13 asked and pushed nothing, so a script got nil
+	BOOLEAN fOutOfBounds = TRUE;
 	if (lua_gettop(L))
 	{
 		INT32 sGridNo = lua_tointeger(L, 1);
-		TileIsOutOfBounds(sGridNo);
+		fOutOfBounds = TileIsOutOfBounds(sGridNo);
 	}
 
-	return 0;
+	lua_pushboolean(L, fOutOfBounds);
+	return 1;
 }
 
 static int l_ClosestPC(lua_State* L)
 {
-	if (lua_gettop(L) >= 2)
+	// VR: two results, the tile of the nearest of the player's mercs and how far away he is; with nobody
+	// there the tile is NOWHERE. 1.13 pushed nothing, and a script cannot be handed the distance through
+	// its second argument as the C++ function is, so every script that used this stopped with an error
+	INT32 sGridNo = NOWHERE;
+	INT32 sDistance = 0;
+	if (lua_gettop(L) >= 1)
 	{
 		ProfileID ubTargetNPC = lua_tointeger(L, 1);
-		INT32 sDistance = lua_tointeger(L, 2);
 
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(ubTargetNPC, FALSE);
 		if (pSoldier)
 		{
-			INT32 psDistance = 0;
-			ClosestPC(pSoldier, &psDistance);
+			sGridNo = ClosestPC(pSoldier, &sDistance);
 		}
 	}
 
-	return 0;
+	lua_pushinteger(L, sGridNo);
+	lua_pushinteger(L, sDistance);
+	return 2;
 }
 
 static int l_TileIsOutOfBoundsClosestPC(lua_State* L)
@@ -11758,7 +11766,7 @@ static int l_AddArmsDealerAdditionalIntelDataItem(lua_State* L)
 	return 0;
 }
 
-void LuaAddPhotoData(INT16 sSectorX, INT16 sSectorY, INT8 bSectorZ, INT32 sGridNo, INT8 bLevel, ProfileID ubPhotographerProfile, UINT16 room, UINT8 usTargetProfile)
+void LuaAddPhotoData(INT16 sSectorX, INT16 sSectorY, INT8 bSectorZ, INT32 sGridNo, INT8 bLevel, ProfileID ubPhotographerProfile, UINT16 room, ProfileID usTargetProfile)	// VR: the photographed profile is not cut to one byte
 {
 	LuaState _LS(LuaState::GET(lua::LUA_STATE_OVERHEAD));
 

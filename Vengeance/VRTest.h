@@ -146,6 +146,10 @@
 //                                                ...) with a size, or a disability (size 0)
 //   drugdata <drug>                              write to the log what Drugs.xml gives a drug: every effect and
 //                                                disability with its delay
+//   lua <chunk>                                  run a piece of Lua in the state of 1.13's tactical script
+//                                                (Overhead.lua), as that script could, and write what it returns to
+//                                                the log; e.g. "lua return ClosestPC(640)". The state exists once a
+//                                                soldier has taken a step in the sector
 //   drugsenses <profile>                         write to the log what V:R's kinds of drug effect do to a merc now:
 //                                                sight range, tunnel vision (and the game's total), interrupts (and
 //                                                the game's total), stealth, and how many turns he is blind
