@@ -146,6 +146,9 @@
 //                                                ...) with a size, or a disability (size 0)
 //   drugdata <drug>                              write to the log what Drugs.xml gives a drug: every effect and
 //                                                disability with its delay
+//   drugsenses <profile>                         write to the log what V:R's kinds of drug effect do to a merc now:
+//                                                sight range, tunnel vision (and the game's total), interrupts (and
+//                                                the game's total), stealth, and how many turns he is blind
 //   drugturns <profile> <turns>                  let drugs wear off as that many turns of the merc's would
 //   drinkhours <hours>                           let 1.13's hourly look for drink and drugs run that many times
 //   swapstate <profile>                          for a merc with two profiles: which one the soldier has, his partner

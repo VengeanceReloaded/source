@@ -1,4 +1,5 @@
 #include "VRItems.h"	// VR: V:R's item rules (phosphorus)
+#include "VRDrugs.h"	// VR: V:R's kinds of drug effect
 #include "Soldier Functions.h"
 #include "VRCivSides.h"	// VR: rival civilian groups on one team
 #include "VRSpecialEnemies.h"	// VR: V:R's bosses
@@ -17778,6 +17779,8 @@ INT16	SOLDIERTYPE::GetInterruptModifier( UINT8 usDistance )
 		bonus += 2;
 	else if ( this->drugs.bDrugSideEffect[DRUG_TYPE_PERCEPTION] )
 		bonus -= 2;*/
+
+	bonus += VRDrugInterruptModifier( this );	// VR: a drug that makes him quicker or slower to react
 
 	// if we are listening on our radio, our mind will be somewhere else... we will be less focused
 	if ( this->IsRadioListening( ) )

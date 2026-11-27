@@ -58,11 +58,49 @@
 //     run out: as in the old game, the low begins when the high is over.
 //   - Waiting effects belong to a place in the soldier table like the list above,
 //     and are saved with the game (V:R save version 10).
+//
+// --- sight, tunnel vision, blindness, interrupts, stealth ----------------------------------
+//
+// The old V:R executable had kinds of drug that 1.13 has no effect for: one that
+// sharpens the eyes and dulls them afterwards (Occulin), one that narrows the
+// field of view, one that blinds for a few turns, one that makes a merc quicker
+// or slower to interrupt, and adrenaline made him easier to hear and see.
+//
+// 1.13 keeps a length and a size for twenty kinds of drug effect and uses nine
+// (DRUG_EFFECT_HP to DRUG_EFFECT_WIS, Tactical/Soldier Control.h). V:R takes five
+// of the unused ones, from the top down, so that 1.13 can add kinds of its own
+// for a long time before the two meet. They are written in Drugs.xml like any
+// other effect (<effect>19</effect>, with size, duration, chance and delay), and
+// 1.13's own code stores, merges, counts down and saves them. V:R's code only
+// says what they do:
+//   19  sight          size is added to the sight range bonus, in the same unit as
+//                      the bonus of an item (the old game: +10, then -10)
+//   18  tunnel vision  size is added to the percentage of tunnel vision (25)
+//   17  interrupts     size is added to the interrupt level (+2, then -2)
+//   16  blindness      blind while it runs, as after a flash; the size is not used.
+//                      It takes hold at the end of the soldier's turn.
+//   15  stealth        size is added to the stealth skill, in percent (the old
+//                      game: minus three for every AP adrenaline gave)
+// If 1.13 ever defines one of these numbers itself, the build stops at the check
+// in VRDrugs.cpp; V:R's numbers then move, with a new save version that renumbers
+// them in older saves and in Drugs.xml.
 
 #include "types.h"
 #include "FileMan.h"
 
 class SOLDIERTYPE;
+
+// V:R's kinds of drug effect, in 1.13's table of twenty (see above)
+enum
+{
+	VR_DRUG_EFFECT_STEALTH = 15,
+	VR_DRUG_EFFECT_BLIND = 16,
+	VR_DRUG_EFFECT_INTERRUPT = 17,
+	VR_DRUG_EFFECT_TUNNELVISION = 18,
+	VR_DRUG_EFFECT_SIGHT = 19,
+
+	VR_DRUG_EFFECT_FIRST = VR_DRUG_EFFECT_STEALTH
+};
 
 // ApplyDrugs_New (Tactical/Drugs And Alcohol.cpp): a drug brings this disability
 // for this many turns. TRUE if V:R's list has taken it; FALSE if 1.13's own place
@@ -80,6 +118,22 @@ BOOLEAN VRDrugDisabilityStartsLater( SOLDIERTYPE* pSoldier, UINT16 usDelay, UINT
 // come a turn nearer and start when they are due. TRUE if anything still lasts
 // or waits.
 BOOLEAN VRDrugsEndTurn( SOLDIERTYPE* pSoldier );
+
+// GetTotalVisionRangeBonus (Tactical/Items.cpp): what a drug adds to the sight
+// range bonus.
+INT16 VRDrugSightRangeBonus( const SOLDIERTYPE* pSoldier );
+
+// GetPercentTunnelVision (the same file): the percentage of tunnel vision with
+// what a drug adds to it.
+UINT8 VRDrugTunnelVision( const SOLDIERTYPE* pSoldier, UINT8 ubUsual );
+
+// SOLDIERTYPE::GetInterruptModifier (Tactical/Soldier Control.cpp): what a drug
+// adds to the interrupt level.
+INT16 VRDrugInterruptModifier( const SOLDIERTYPE* pSoldier );
+
+// The stealth of a moving soldier (Tactical/opplist.cpp): what a drug adds to the
+// stealth skill, in percent.
+INT32 VRDrugStealthModifier( const SOLDIERTYPE* pSoldier );
 
 // DoesMercHaveDisability (the same file): TRUE if the list holds this disability.
 BOOLEAN VRHasDrugDisability( const SOLDIERTYPE* pSoldier, UINT8 ubDisability );

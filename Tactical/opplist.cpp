@@ -1,5 +1,6 @@
 	#include "sgp.h"
 #include "VRStory.h"	// VR: V:R's quests
+#include "VRDrugs.h"	// VR: V:R's kinds of drug effect
 #include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
 	#include "Isometric Utils.h"
 	#include "Overhead.h"
@@ -5373,6 +5374,8 @@ UINT8 MovementNoise(SOLDIERTYPE *pSoldier)
 	{
 		iStealthSkill -= 20; // 20% penalty
 	}
+
+	iStealthSkill += VRDrugStealthModifier( pSoldier );	// VR: adrenaline makes him easier to notice
 
 	iStealthSkill = __max(iStealthSkill, 0);
 

@@ -5,8 +5,14 @@
 #include "Overhead Types.h"
 #include "SaveLoadGame.h"
 #include "BufferMan.h"
+#include "Dialogue Control.h"
+#include "Interface.h"
 #include <string.h>
 #include <vector>
+
+// V:R's kinds of drug effect lie above 1.13's own and inside its table
+static_assert( (int)VR_DRUG_EFFECT_FIRST > (int)DRUG_EFFECT_WIS, "1.13 has taken a kind of drug effect that V:R uses: move V:R's (Vengeance/VRDrugs.h)" );
+static_assert( (int)VR_DRUG_EFFECT_SIGHT < (int)DRUG_EFFECT_MAX, "1.13's table of drug effects has become smaller than V:R's kinds need" );
 
 // ---------------------------------------------------------------------------------------
 // Several disabilities from drugs at a time
@@ -185,6 +191,58 @@ static BOOLEAN WaitingEffectsComeNearer( SOLDIERTYPE* pSoldier )
 	return( fSomethingWaitsOrStarted );
 }
 
+// ---------------------------------------------------------------------------------------
+// Sight, tunnel vision, blindness, interrupts, stealth
+
+// The size of one of V:R's kinds of effect while it runs.
+static INT16 Running( const SOLDIERTYPE* pSoldier, UINT8 ubEffect )
+{
+	if ( pSoldier == NULL || pSoldier->newdrugs.duration[ ubEffect ] == 0 )
+		return( 0 );
+	return( pSoldier->newdrugs.size[ ubEffect ] );
+}
+
+INT16 VRDrugSightRangeBonus( const SOLDIERTYPE* pSoldier )
+{
+	return( Running( pSoldier, VR_DRUG_EFFECT_SIGHT ) );
+}
+
+UINT8 VRDrugTunnelVision( const SOLDIERTYPE* pSoldier, UINT8 ubUsual )
+{
+	const INT32 iTunnel = (INT32)ubUsual + Running( pSoldier, VR_DRUG_EFFECT_TUNNELVISION );
+	return( (UINT8)__max( 0, __min( 100, iTunnel ) ) );
+}
+
+INT16 VRDrugInterruptModifier( const SOLDIERTYPE* pSoldier )
+{
+	return( Running( pSoldier, VR_DRUG_EFFECT_INTERRUPT ) );
+}
+
+INT32 VRDrugStealthModifier( const SOLDIERTYPE* pSoldier )
+{
+	return( Running( pSoldier, VR_DRUG_EFFECT_STEALTH ) );
+}
+
+// Blind while the effect runs: the game's own blindness (after a flash) is kept at least as long as the effect
+// has turns left. The game takes one off after this in the same end of turn.
+static void DrugBlinds( SOLDIERTYPE* pSoldier )
+{
+	const UINT16 usTurns = pSoldier->newdrugs.duration[ VR_DRUG_EFFECT_BLIND ];
+	if ( usTurns == 0 )
+		return;
+
+	const INT8 bTurns = (INT8)__min( 127, usTurns );
+	if ( pSoldier->bBlindedCounter >= bTurns )
+		return;
+
+	// he has just lost his sight
+	if ( pSoldier->bBlindedCounter == 0 && ( pSoldier->flags.uiStatusFlags & SOLDIER_PC ) )
+		TacticalCharacterDialogue( pSoldier, QUOTE_BLINDED );
+
+	pSoldier->bBlindedCounter = bTurns;
+	fInterfacePanelDirty = DIRTYLEVEL2;
+}
+
 BOOLEAN VRDrugsEndTurn( SOLDIERTYPE* pSoldier )
 {
 	if ( pSoldier == NULL || pSoldier->ubID >= TOTAL_SOLDIERS )
@@ -192,6 +250,7 @@ BOOLEAN VRDrugsEndTurn( SOLDIERTYPE* pSoldier )
 
 	const BOOLEAN fDisabilities = DisabilitiesWearOff( pSoldier );
 	const BOOLEAN fWaiting = WaitingEffectsComeNearer( pSoldier );
+	DrugBlinds( pSoldier );
 	return( fDisabilities || fWaiting );
 }
 

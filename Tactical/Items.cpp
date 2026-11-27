@@ -1,5 +1,6 @@
 	#include "Items.h"
 #include "VRArtillery.h"	// VR: items whose making unlocks allied artillery
+#include "VRDrugs.h"	// VR: V:R's kinds of drug effect
 	#include "Action Items.h"
 	#include "Weapons.h"
 	#include "Soldier Control.h"
@@ -11880,6 +11881,7 @@ INT16 GetTotalVisionRangeBonus( SOLDIERTYPE * pSoldier, UINT8 bLightLevel )
 
 	// Flugente: add sight range bonus due to disabilities, traits etc. (not equipment)
 	bonus += pSoldier->GetSightRangeBonus();
+	bonus += VRDrugSightRangeBonus( pSoldier );	// VR: a drug that sharpens or dulls the eyes
 
 	// SANDRO - STOMP traits - Scouting bonus for sight range with binoculars and similar
 	if ( gGameOptions.fNewTraitSystem && HAS_SKILL_TRAIT( pSoldier, SCOUTING_NT ) && pSoldier->bSectorZ == 0 )
@@ -11986,6 +11988,7 @@ UINT8 GetPercentTunnelVision( SOLDIERTYPE * pSoldier )
 
 	// Flugente: it would be unreasonable to apply helmet penalties if we already look through a scope, so have those separated
 	bonus = max( bonus_body, bonus_gun );
+	bonus = VRDrugTunnelVision( pSoldier, bonus );	// VR: a drug that narrows the field of view
 
 	// SANDRO - STOMP traits - Scouting tunnel vision reduction with binoculars and similar
 	if ( gGameOptions.fNewTraitSystem && HAS_SKILL_TRAIT( pSoldier, SCOUTING_NT ) && pSoldier->bSectorZ == 0 )
