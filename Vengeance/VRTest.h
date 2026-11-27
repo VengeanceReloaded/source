@@ -163,6 +163,8 @@
 //   door <tile>                                  write to the log the door at this tile or beside it (as a scheduled
 //                                                character looks for it): where it is, open or closed, locked or not,
 //                                                which lock, and whether it is busy
+//   path <profile> <tile>                        write to the log whether the game has a path for a character to a
+//                                                tile, and its cost; nobody is moved
 //   walk <profile> <tile>                        tell a character to walk to a tile, as a click sends a merc there
 //   npcrecord <profile> <record>                 trigger a record of a character's NPC script
 //   npcaction <profile> <action>                 carry out an NPC action code for a character
