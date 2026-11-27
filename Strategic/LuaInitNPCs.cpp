@@ -3553,7 +3553,7 @@ static int l_GetusTotalDaysServed(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		INT8 ProfilID = lua_tointeger(L, 1);
+		ProfileID ProfilID = lua_tointeger(L, 1);	// VR: not cut to one byte
 		UINT32 val = gMercProfiles[ProfilID].usTotalDaysServed;
 		lua_pushinteger(L, val);
 	}
@@ -7142,7 +7142,7 @@ static int l_EVENT_SoldierGotHit(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 UID = lua_tointeger(L, 1);
+		ProfileID UID = lua_tointeger(L, 1);	// VR: not cut to one byte
 		SOLDIERTYPE* pTarget2;
 
 		if (gMercProfiles[UID].bMercStatus != MERC_IS_DEAD)
@@ -7201,7 +7201,7 @@ static int l_SetSoldierSide(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 UID = lua_tointeger(L, 1);
+		ProfileID UID = lua_tointeger(L, 1);	// VR: not cut to one byte
 		INT8 bNewSide = lua_tointeger(L, 2);
 
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(UID, FALSE);
@@ -7219,7 +7219,7 @@ static int l_CheckSoldierSide(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 UID = lua_tointeger(L, 1);
+		ProfileID UID = lua_tointeger(L, 1);	// VR: not cut to one byte
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(UID, FALSE);
 
 		INT8 bNewSide = -1;
@@ -7239,16 +7239,18 @@ static int l_CheckSoldierNeutral(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 UID = lua_tointeger(L, 1);
+		ProfileID UID = lua_tointeger(L, 1);	// VR: not cut to one byte
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(UID, FALSE);
 
 		if (pSoldier)
 		{
 			BOOLEAN Bool = (pSoldier->aiData.bNeutral);
 			lua_pushboolean(L, Bool);
+			return 1;	// VR: (see the next line)
 		}
 	}
 
+	lua_pushboolean(L, FALSE);	// VR: nobody with this profile here is not neutral; 1.13 pushed nothing, and the script got its own argument back
 	return 1;
 }
 
@@ -7258,7 +7260,7 @@ static int l_CheckSoldierCivilianGroup(lua_State* L)
 	{
 		INT8 bGroup;
 		SOLDIERTYPE* pSoldier = NULL;
-		UINT8 UID = lua_tointeger(L, 1);
+		ProfileID UID = lua_tointeger(L, 1);	// VR: not cut to one byte
 
 		pSoldier = FindSoldierByProfileID(UID, FALSE);
 		if (pSoldier)
@@ -7297,7 +7299,7 @@ static int l_SetSoldierOrders(lua_State* L)
 	if (lua_gettop(L) >= 2)
 	{
 		SOLDIERTYPE* pSoldier = NULL;
-		UINT8 UID = lua_tointeger(L, 1);
+		ProfileID UID = lua_tointeger(L, 1);	// VR: not cut to one byte
 		UINT8 Orders = lua_tointeger(L, 2);
 
 		pSoldier = FindSoldierByProfileID(UID, FALSE);
@@ -7314,7 +7316,7 @@ static int l_CheckForPotentialAddToBattleIncrement(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 UID = lua_tointeger(L, 1);
+		ProfileID UID = lua_tointeger(L, 1);	// VR: not cut to one byte
 
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(UID, FALSE);
 
@@ -7329,7 +7331,7 @@ static int l_RecalculateOppCntsDueToNoLongerNeutral(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 UID = lua_tointeger(L, 1);
+		ProfileID UID = lua_tointeger(L, 1);	// VR: not cut to one byte
 
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(UID, FALSE);
 
@@ -7347,7 +7349,7 @@ static int l_CheckSoldierActive(lua_State* L)
 
 	if (lua_gettop(L))
 	{
-		UINT8 UID = lua_tointeger(L, 1);
+		ProfileID UID = lua_tointeger(L, 1);	// VR: not cut to one byte
 
 		pSoldier = FindSoldierByProfileID(UID, FALSE);
 		if (pSoldier)
@@ -7385,7 +7387,7 @@ static int l_CheckSoldierAssignment(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 UID = lua_tointeger(L, 1);
+		ProfileID UID = lua_tointeger(L, 1);	// VR: not cut to one byte
 
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(UID, FALSE);
 
@@ -7403,7 +7405,7 @@ static int l_GetSoldierTeam(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 UID = lua_tointeger(L, 1);
+		ProfileID UID = lua_tointeger(L, 1);	// VR: not cut to one byte
 
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(UID, FALSE);
 
@@ -7421,7 +7423,7 @@ static int l_ChangeSoldierTeam(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 UID = lua_tointeger(L, 1);
+		ProfileID UID = lua_tointeger(L, 1);	// VR: not cut to one byte
 		INT8 Side = lua_tointeger(L, 2);
 
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(UID, FALSE);
@@ -10678,7 +10680,7 @@ static int l_SetSoldierbGroupID(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 UID = lua_tointeger(L, 1);
+		ProfileID UID = lua_tointeger(L, 1);	// VR: not cut to one byte
 		INT8 bGroupID = lua_tointeger(L, 2);
 
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(UID, FALSE);
@@ -10695,7 +10697,7 @@ static int l_CheckSoldierbGroupID(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 UID = lua_tointeger(L, 1);
+		ProfileID UID = lua_tointeger(L, 1);	// VR: not cut to one byte
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(UID, FALSE);
 
 		INT8 bGroupID = NUMBER_OF_SQUADS;
@@ -10714,7 +10716,7 @@ static int l_CheckSoldierSectorY(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 UID = lua_tointeger(L, 1);
+		ProfileID UID = lua_tointeger(L, 1);	// VR: not cut to one byte
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(UID, FALSE);
 
 		INT16 SectorY = 0;
@@ -10733,7 +10735,7 @@ static int l_CheckSoldierSectorX(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 UID = lua_tointeger(L, 1);
+		ProfileID UID = lua_tointeger(L, 1);	// VR: not cut to one byte
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(UID, FALSE);
 
 		INT16 SectorX = 0;
@@ -10752,7 +10754,7 @@ static int l_CheckSoldierSectorZ(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		UINT8 UID = lua_tointeger(L, 1);
+		ProfileID UID = lua_tointeger(L, 1);	// VR: not cut to one byte
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(UID, FALSE);
 
 		INT8 SectorZ = 0;
@@ -10771,7 +10773,7 @@ static int l_SetSoldierSectorY(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 UID = lua_tointeger(L, 1);
+		ProfileID UID = lua_tointeger(L, 1);	// VR: not cut to one byte
 		INT16 SectorY = lua_tointeger(L, 2);
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(UID, FALSE);
 
@@ -10788,7 +10790,7 @@ static int l_SetSoldierSectorX(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 UID = lua_tointeger(L, 1);
+		ProfileID UID = lua_tointeger(L, 1);	// VR: not cut to one byte
 		INT16 SectorX = lua_tointeger(L, 2);
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(UID, FALSE);
 
@@ -10805,7 +10807,7 @@ static int l_SetSoldierSectorZ(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		UINT8 UID = lua_tointeger(L, 1);
+		ProfileID UID = lua_tointeger(L, 1);	// VR: not cut to one byte
 		INT8 SectorZ = lua_tointeger(L, 2);
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(UID, FALSE);
 
