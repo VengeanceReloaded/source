@@ -7,6 +7,7 @@ set(VengeanceSrc
 "${CMAKE_CURRENT_SOURCE_DIR}/VRConman.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRDriving.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRExec.cpp"
+"${CMAKE_CURRENT_SOURCE_DIR}/VRExtendedPanels.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRFaces.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRFacilities.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRFacts.cpp"

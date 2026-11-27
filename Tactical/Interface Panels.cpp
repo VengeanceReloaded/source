@@ -1,5 +1,6 @@
 	#include <stdio.h>
 	#include "sgp.h"
+	#include "VRExtendedPanels.h"	// VR: more about the selected merc in the team panel
 	#include "himage.h"
 	#include "vobject.h"
 	#include "sysutil.h"
@@ -5500,6 +5501,7 @@ void RenderTEAMPanel( BOOLEAN fDirty )
 				VarFindFontCenterCoordinates( (INT16)(sTEAMNamesXY[ posIndex ] + 2 ), (INT16)(sTEAMNamesXY[ posIndex + 1 ] ), TM_NAME_WIDTH, TM_NAME_HEIGHT, BLOCKFONT2, &sFontX, &sFontY, L"%s", pSoldier->name );
 				mprintf( sFontX, sFontY, L"%s", pSoldier->name );
 				gprintfRestore( sFontX, sFontY, L"%s", pSoldier->name );
+				VRDrawExtendedPanels( pSoldier );	// VR: more about the selected merc in the free space of the panel
 				// reset to frame buffer!
 				SetFontDestBuffer( FRAME_BUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, FALSE );
 

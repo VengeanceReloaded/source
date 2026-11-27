@@ -58,6 +58,9 @@
 //   mines <label>                                write every mine to the log: sector, whether the player has it, its head
 //                                                miner, what V:R's manager rule gives, the whole income percentage and
 //                                                the day's income with and without it
+//   panels <profile>                             write the extended panels to the log: the layout as read, how many
+//                                                panels fit beside the squad, and every row with its label, value,
+//                                                colours and place for that merc
 //   phosphorus <item> [mark|unmark]              write to the log whether an item burns through armour (V:R's item tag),
 //                                                which items do, and what that makes of a blast for the first merc;
 //                                                "mark" gives the item the tag for this run

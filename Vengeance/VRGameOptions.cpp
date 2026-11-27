@@ -1,6 +1,7 @@
 #include "VRGameOptions.h"
 #include "VRText.h"
 #include "VRTraits.h"
+#include "VRExtendedPanels.h"
 #include "BufferMan.h"
 #include "GameSettings.h"
 #include "email.h"
@@ -70,4 +71,7 @@ void VRLoadExternalOptions( void )
 
 	// the sections of V:R's traits in Skills_Settings.ini
 	VRLoadSkillSettings();
+
+	// Extended_Panels.INI
+	VRLoadExtendedPanels();
 }
