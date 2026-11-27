@@ -138,6 +138,14 @@
 //   drugstate <profile>                          write to the log the disabilities drugs have given a merc: the one in
 //                                                1.13's place, V:R's list beside it, and for every disability whether
 //                                                the game says he has it
+//                                                (a second line: 1.13's effects that are running, as kind(turns, size),
+//                                                and the effects that wait to start)
+//   druglater <profile> effect|disability <which> <delay> <turns> <size>
+//                                                put an effect on a merc's waiting list as a drug with a <delay>
+//                                                would: one of 1.13's DRUG_EFFECT kinds (0 AP, 1 BP, 2 morale, 3 HP,
+//                                                ...) with a size, or a disability (size 0)
+//   drugdata <drug>                              write to the log what Drugs.xml gives a drug: every effect and
+//                                                disability with its delay
 //   drugturns <profile> <turns>                  let drugs wear off as that many turns of the merc's would
 //   drinkhours <hours>                           let 1.13's hourly look for drink and drugs run that many times
 //   swapstate <profile>                          for a merc with two profiles: which one the soldier has, his partner

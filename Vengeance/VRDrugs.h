@@ -30,6 +30,34 @@
 //
 // The data has to name all of a drug's disabilities for this to show: one
 // DISABILITY_EFFECT each in Drugs.xml, which 1.13 reads as a list already.
+//
+// --- effects that start later, and the crash after a boost ---------------------------------
+//
+// In the old V:R executable a drug's effect seeped in, wore off, and only then
+// did its side effect run: the low after adrenaline, the weakness after a
+// strength drug. Some things happened at the very end of that: blindness some
+// seventeen turns after Occulin, a collapse some sixty turns after the Flu
+// Vaccine, and cyanide began to hurt four turns after it was taken.
+//
+// 1.13 starts every effect of a drug at the moment it is taken, and two effects
+// of the same kind taken together are merged into one average, so a boost and its
+// crash cannot be written into one drug.
+//
+// V:R adds one thing to 1.13's Drugs.xml: a <delay> inside DRUG_EFFECT and
+// DISABILITY_EFFECT, the number of the soldier's turns before that effect starts
+// (none, or 0: at once, as in 1.13).
+//   - A delayed effect waits in V:R's list. Its chance is rolled, and its size or
+//     length scaled by how much of the item was used, when the drug is taken.
+//   - When its turns are up it starts as if a drug with just that effect had been
+//     taken then: through 1.13's own rules for an effect of that kind (set, or
+//     merged with one that is running), and through the rules above for a
+//     disability.
+//   - A crash is a second effect of the same kind with the opposite sign and a
+//     delay as long as the boost. If the boost is still running when the crash is
+//     due (a second dose has lengthened it), the crash waits until the boost has
+//     run out: as in the old game, the low begins when the high is over.
+//   - Waiting effects belong to a place in the soldier table like the list above,
+//     and are saved with the game (V:R save version 10).
 
 #include "types.h"
 #include "FileMan.h"
@@ -41,9 +69,17 @@ class SOLDIERTYPE;
 // is the one for it.
 BOOLEAN VRDrugDisabilityTaken( SOLDIERTYPE* pSoldier, UINT8 ubDisability, FLOAT dTurns );
 
-// HandleEndTurnDrugAdjustments_New (the same file): the list runs down by one.
-// TRUE if something in it still lasts.
-BOOLEAN VRDrugDisabilitiesWearOff( SOLDIERTYPE* pSoldier );
+// ApplyDrugs_New, before either of the two above: an effect or a disability of
+// the drug has a delay. TRUE if it has been put on the waiting list (dShare is how
+// much of the item was used, 1.0 for all of it).
+BOOLEAN VRDrugEffectStartsLater( SOLDIERTYPE* pSoldier, UINT16 usDelay, UINT8 ubEffect, UINT16 usDuration, INT16 sSize, FLOAT dShare );
+BOOLEAN VRDrugDisabilityStartsLater( SOLDIERTYPE* pSoldier, UINT16 usDelay, UINT8 ubDisability, UINT16 usDuration, FLOAT dShare );
+
+// HandleEndTurnDrugAdjustments_New (the same file), after 1.13's own effects have
+// run down by one: the list of disabilities runs down by one, and waiting effects
+// come a turn nearer and start when they are due. TRUE if anything still lasts
+// or waits.
+BOOLEAN VRDrugsEndTurn( SOLDIERTYPE* pSoldier );
 
 // DoesMercHaveDisability (the same file): TRUE if the list holds this disability.
 BOOLEAN VRHasDrugDisability( const SOLDIERTYPE* pSoldier, UINT8 ubDisability );
@@ -55,8 +91,15 @@ void VRSoldierTakesSlot( UINT16 usSoldierID );
 // Turns left of a disability in the list; 0 if it is not there.
 UINT16 VRDrugDisabilityTurns( const SOLDIERTYPE* pSoldier, UINT8 ubDisability );
 
-// V:R's own block of the save game (VRSaveGame.h).
+// For tests and the log: the waiting effects of a soldier, by place in his list.
+// Returns how many there are; with iPlace below that number the entry is written
+// out (fDisability: a disability, else one of 1.13's DRUG_EFFECT kinds).
+INT32 VRWaitingDrugEffects( const SOLDIERTYPE* pSoldier, INT32 iPlace, BOOLEAN* pfDisability, UINT8* pubWhich, UINT16* pusTurnsToGo, UINT16* pusDuration, INT16* psSize );
+
+// V:R's own blocks of the save game (VRSaveGame.h).
 BOOLEAN VRSaveDrugLists( HWFILE hFile );
 BOOLEAN VRLoadDrugLists( CHAR8** ppBuffer );
+BOOLEAN VRSaveWaitingDrugEffects( HWFILE hFile );
+BOOLEAN VRLoadWaitingDrugEffects( CHAR8** ppBuffer );
 
 #endif

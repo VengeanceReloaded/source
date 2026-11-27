@@ -68,6 +68,8 @@ BOOLEAN ApplyDrugs_New( SOLDIERTYPE *pSoldier, UINT16 usItem, UINT16 uStatusUsed
 	{
 		if ( !(*drug_effects_it).chance || Chance( (*drug_effects_it).chance ) )
 		{
+			if ( VRDrugEffectStartsLater( pSoldier, (*drug_effects_it).delay, (*drug_effects_it).effect, (*drug_effects_it).duration, (*drug_effects_it).size, effectivepercentage ) ) { complainworthyeffects = TRUE; continue; }	// VR: it waits for its turn
+
 			// if we are already under influence of this effect, merge them, otherwise just add effect
 			if ( pSoldier->newdrugs.duration[(*drug_effects_it).effect] )
 			{
@@ -116,6 +118,7 @@ BOOLEAN ApplyDrugs_New( SOLDIERTYPE *pSoldier, UINT16 usItem, UINT16 uStatusUsed
 	{
 		if ( !(*disability_effects_it).chance || Chance( (*disability_effects_it).chance ) )
 		{
+			if ( VRDrugDisabilityStartsLater( pSoldier, (*disability_effects_it).delay, (*disability_effects_it).disability, (*disability_effects_it).duration, effectivepercentage ) ) continue;	// VR: it waits for its turn
 			if ( VRDrugDisabilityTaken( pSoldier, (*disability_effects_it).disability, (*disability_effects_it).duration * effectivepercentage ) ) continue;	// VR: it comes beside the one he has
 
 			if ( pSoldier->newdrugs.drugdisability == (*disability_effects_it).disability )
@@ -289,7 +292,7 @@ void HandleEndTurnDrugAdjustments_New( SOLDIERTYPE *pSoldier )
 	else
 		fStillDrugged = TRUE;
 
-	if ( VRDrugDisabilitiesWearOff( pSoldier ) ) fStillDrugged = TRUE;	// VR: the disabilities he has beside that one
+	if ( VRDrugsEndTurn( pSoldier ) ) fStillDrugged = TRUE;	// VR: the disabilities he has beside that one, and effects that start later
 
 	if ( !fStillDrugged )
 	{

@@ -68,6 +68,7 @@ drugsStartElementHandle(void *userData, const XML_Char *name, const XML_Char **a
 			pData->drug_effects.duration = 0;
 			pData->drug_effects.size = 0;
 			pData->drug_effects.chance = 100;
+			pData->drug_effects.delay = 0;	// VR: at once, unless the data says otherwise
 				
 			pData->maxReadDepth++;
 		}
@@ -92,6 +93,7 @@ drugsStartElementHandle(void *userData, const XML_Char *name, const XML_Char **a
 			pData->disability_effects.disability = 0;
 			pData->disability_effects.duration = 0;
 			pData->disability_effects.chance = 100;
+			pData->disability_effects.delay = 0;	// VR: at once, unless the data says otherwise
 
 			pData->maxReadDepth++;
 		}
@@ -111,6 +113,7 @@ drugsStartElementHandle(void *userData, const XML_Char *name, const XML_Char **a
 				  (strcmp( name, "effect" ) == 0 ||
 				  strcmp( name, "duration" ) == 0 ||
 				  strcmp( name, "size" ) == 0 ||
+				  strcmp( name, "delay" ) == 0 ||	// VR: turns before it starts
 				  strcmp( name, "chance" ) == 0 ) )
 		{
 			pData->curElement = ELEMENT_DRUG_EFFECT_PROPERTY;
@@ -128,6 +131,7 @@ drugsStartElementHandle(void *userData, const XML_Char *name, const XML_Char **a
 		}
 		else if ( pData->curElement == ELEMENT_DISABILITY_EFFECT &&
 				  (strcmp( name, "disability" ) == 0 ||
+				  strcmp( name, "delay" ) == 0 ||	// VR: turns before it starts
 				  strcmp( name, "duration" ) == 0 ||
 				  strcmp( name, "chance" ) == 0) )
 		{
@@ -249,6 +253,7 @@ drugsEndElementHandle(void *userData, const XML_Char *name)
 			{
 				pData->drug_effects.chance = (UINT8)atol( pData->szCharData );
 			}
+			else if ( strcmp( name, "delay" ) == 0 ) pData->drug_effects.delay = (UINT16)atol( pData->szCharData );	// VR: turns before it starts
 
 			pData->curElement = ELEMENT_DRUG_EFFECT;
 		}
@@ -285,6 +290,7 @@ drugsEndElementHandle(void *userData, const XML_Char *name)
 			{
 				pData->disability_effects.chance = (UINT8)atol( pData->szCharData );
 			}
+			else if ( strcmp( name, "delay" ) == 0 ) pData->disability_effects.delay = (UINT16)atol( pData->szCharData );	// VR: turns before it starts
 
 			pData->curElement = ELEMENT_DISABILITY_EFFECT;
 		}

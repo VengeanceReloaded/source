@@ -22,12 +22,12 @@ BOOLEAN VRCanLoadSaveGameVersion( UINT8 ubVRSaveGameVersion )
 
 BOOLEAN VRSaveOwnBlocks( HWFILE hFile )
 {
-	return( VRSaveGameOptions( hFile ) && VRSaveSightingLists( hFile ) && VRSaveDrugLists( hFile ) );
+	return( VRSaveGameOptions( hFile ) && VRSaveSightingLists( hFile ) && VRSaveDrugLists( hFile ) && VRSaveWaitingDrugEffects( hFile ) );
 }
 
 BOOLEAN VRLoadOwnBlocks( CHAR8** ppBuffer )
 {
-	return( VRLoadGameOptions( ppBuffer ) && VRLoadSightingLists( ppBuffer ) && VRLoadDrugLists( ppBuffer ) );
+	return( VRLoadGameOptions( ppBuffer ) && VRLoadSightingLists( ppBuffer ) && VRLoadDrugLists( ppBuffer ) && VRLoadWaitingDrugEffects( ppBuffer ) );
 }
 
 UINT32 VRNumFactsInLoadingSaveGame( void )

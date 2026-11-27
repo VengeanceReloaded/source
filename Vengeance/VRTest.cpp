@@ -121,7 +121,7 @@ extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that 
 #define VR_TEST_NO_VALUE			0xFFFF	// a step's optional number was left out
 #define VR_TEST_NO_RECORD			255		// givemoney: the game named no record
 
-enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_PROGRESS, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_TALKNEAR, VRSTEP_PLACEMENTS, VRSTEP_HISTORYTEXT, VRSTEP_MERGE, VRSTEP_TEAMTURN, VRSTEP_DRINK, VRSTEP_DRINKHOURS, VRSTEP_SWAPSTATE, VRSTEP_CONSUME, VRSTEP_VOICES, VRSTEP_TAUNT, VRSTEP_INTOROOM, VRSTEP_COVERT, VRSTEP_DOORMESS, VRSTEP_BLOWWALL, VRSTEP_MINES, VRSTEP_BACKGROUND, VRSTEP_STAFF, VRSTEP_TAKEMINE, VRSTEP_VEHICLES, VRSTEP_BOARD, VRSTEP_UNBOARD, VRSTEP_TRAIT, VRSTEP_ASLEEP, VRSTEP_HELI, VRSTEP_HELISETUP, VRSTEP_HELIAIR, VRSTEP_HELIENTER, VRSTEP_HELIBILL, VRSTEP_PILOTLINE, VRSTEP_PILOTRULES, VRSTEP_HELIHOME, VRSTEP_SECTOROWNER, VRSTEP_FILES, VRSTEP_CLEARENEMIES, VRSTEP_PHOSPHORUS, VRSTEP_BLASTAT, VRSTEP_PANELS, VRSTEP_BOSSLISTS, VRSTEP_BOSSDIED, VRSTEP_WALK, VRSTEP_TEAMLINES, VRSTEP_TEAMTALK, VRSTEP_SPOKEN, VRSTEP_DOOR, VRSTEP_PATH, VRSTEP_DRUGSTATE, VRSTEP_DRUGTURNS, VRSTEP_QUIT };
+enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_PROGRESS, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_TALKNEAR, VRSTEP_PLACEMENTS, VRSTEP_HISTORYTEXT, VRSTEP_MERGE, VRSTEP_TEAMTURN, VRSTEP_DRINK, VRSTEP_DRINKHOURS, VRSTEP_SWAPSTATE, VRSTEP_CONSUME, VRSTEP_VOICES, VRSTEP_TAUNT, VRSTEP_INTOROOM, VRSTEP_COVERT, VRSTEP_DOORMESS, VRSTEP_BLOWWALL, VRSTEP_MINES, VRSTEP_BACKGROUND, VRSTEP_STAFF, VRSTEP_TAKEMINE, VRSTEP_VEHICLES, VRSTEP_BOARD, VRSTEP_UNBOARD, VRSTEP_TRAIT, VRSTEP_ASLEEP, VRSTEP_HELI, VRSTEP_HELISETUP, VRSTEP_HELIAIR, VRSTEP_HELIENTER, VRSTEP_HELIBILL, VRSTEP_PILOTLINE, VRSTEP_PILOTRULES, VRSTEP_HELIHOME, VRSTEP_SECTOROWNER, VRSTEP_FILES, VRSTEP_CLEARENEMIES, VRSTEP_PHOSPHORUS, VRSTEP_BLASTAT, VRSTEP_PANELS, VRSTEP_BOSSLISTS, VRSTEP_BOSSDIED, VRSTEP_WALK, VRSTEP_TEAMLINES, VRSTEP_TEAMTALK, VRSTEP_SPOKEN, VRSTEP_DOOR, VRSTEP_PATH, VRSTEP_DRUGSTATE, VRSTEP_DRUGTURNS, VRSTEP_DRUGLATER, VRSTEP_DRUGDATA, VRSTEP_QUIT };
 enum VRTestStateKind { VRSTATE_SCREEN, VRSTATE_MSGBOX, VRSTATE_NOMSGBOX, VRSTATE_FLYING, VRSTATE_LANDED, VRSTATE_SAVEABLE, VRSTATE_COMPRESSING, VRSTATE_COMBAT, VRSTATE_OURTURN, VRSTATE_THEIRTURN, VRSTATE_NOTALK, VRSTATE_NOSPEECH };
 enum VRTestMode { VRMODE_UNCHECKED, VRMODE_OFF, VRMODE_RUNNING, VRMODE_FAILED, VRMODE_DONE };
 
@@ -949,6 +949,23 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 			return( FALSE );
 		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
 		return( pStep->uiMilliseconds < NUM_PROFILES );
+	}
+	if ( Same( words[0], "druglater" ) )
+	{
+		// the profile goes into uiMilliseconds; the rest is read again from the text when the step runs
+		pStep->kind = VRSTEP_DRUGLATER;
+		if ( words.size() != 7 || ( !Same( words[2], "effect" ) && !Same( words[2], "disability" ) ) )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		return( pStep->uiMilliseconds < NUM_PROFILES );
+	}
+	if ( Same( words[0], "drugdata" ) )
+	{
+		pStep->kind = VRSTEP_DRUGDATA;
+		if ( words.size() != 2 )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		return( pStep->uiMilliseconds < NEW_DRUGS_MAX );
 	}
 	if ( Same( words[0], "drugturns" ) )
 	{
@@ -3433,7 +3450,94 @@ void VRTestTick( void )
 				Log( "DRUGSTATE profile %d: in 1.13's place disability %d (%d turns); beside it:%s; the game says he has:%s; his own by profile: %d", (INT32)step.uiMilliseconds,
 					(INT32)pMerc->newdrugs.drugdisability, (INT32)pMerc->newdrugs.drugdisability_duration, list.empty() ? " none" : list.c_str(),
 					has.empty() ? " none" : has.c_str(), (INT32)gMercProfiles[ pMerc->ubProfile ].bDisability );
+
+				std::string running, waiting;
+				for ( UINT32 uiEffect = 0; uiEffect < DRUG_EFFECT_MAX; ++uiEffect )
+				{
+					if ( pMerc->newdrugs.duration[ uiEffect ] || pMerc->newdrugs.size[ uiEffect ] )
+					{
+						sprintf( szOne, " %u(%d, %d)", uiEffect, (INT32)pMerc->newdrugs.duration[ uiEffect ], (INT32)pMerc->newdrugs.size[ uiEffect ] );
+						running += szOne;
+					}
+				}
+				BOOLEAN fDisability = FALSE;
+				UINT8 ubWhich = 0;
+				UINT16 usToGo = 0, usTurns = 0;
+				INT16 sSize = 0;
+				const INT32 iWaiting = VRWaitingDrugEffects( pMerc, -1, &fDisability, &ubWhich, &usToGo, &usTurns, &sSize );
+				for ( INT32 i = 0; i < iWaiting; ++i )
+				{
+					CHAR8 szWait[ 96 ];
+					VRWaitingDrugEffects( pMerc, i, &fDisability, &ubWhich, &usToGo, &usTurns, &sSize );
+					if ( fDisability )
+						sprintf( szWait, " [disability %d for %d turns, in %d]", (INT32)ubWhich, (INT32)usTurns, (INT32)usToGo );
+					else
+						sprintf( szWait, " [effect %d of %d for %d turns, in %d]", (INT32)ubWhich, (INT32)sSize, (INT32)usTurns, (INT32)usToGo );
+					waiting += szWait;
+				}
+				Log( "  effects running, kind(turns, size):%s; waiting to start:%s; drugged flag %d", running.empty() ? " none" : running.c_str(),
+					waiting.empty() ? " none" : waiting.c_str(), ( pMerc->usSoldierFlagMask & SOLDIER_DRUGGED ) ? 1 : 0 );
 			}
+			fDone = TRUE;
+			break;
+		}
+
+		case VRSTEP_DRUGLATER:
+		{
+			// druglater <profile> effect|disability <which> <delay> <turns> <size>
+			std::vector<std::string> words;
+			{
+				std::string word;
+				for ( size_t i = 0; i <= step.text.size(); ++i )
+				{
+					if ( i == step.text.size() || step.text[ i ] == ' ' || step.text[ i ] == '	' )
+					{
+						if ( !word.empty() )
+							words.push_back( word );
+						word.clear();
+					}
+					else
+						word += step.text[ i ];
+				}
+			}
+			SOLDIERTYPE* pMerc = FindSoldierByProfileID( (ProfileID)step.uiMilliseconds, FALSE );
+			if ( pMerc && words.size() == 7 )
+			{
+				const BOOLEAN fDisability = Same( words[2], "disability" );
+				const UINT8 ubWhich = (UINT8)atoi( words[3].c_str() );
+				const UINT16 usDelay = (UINT16)atoi( words[4].c_str() );
+				const UINT16 usTurns = (UINT16)atoi( words[5].c_str() );
+				const INT16 sSize = (INT16)atoi( words[6].c_str() );
+				const BOOLEAN fTaken = fDisability ? VRDrugDisabilityStartsLater( pMerc, usDelay, ubWhich, usTurns, 1.0f )
+												   : VRDrugEffectStartsLater( pMerc, usDelay, ubWhich, usTurns, sSize, 1.0f );
+				Log( "DRUGLATER profile %d: %s %d in %d turns for %d turns, size %d: %s", (INT32)step.uiMilliseconds, fDisability ? "disability" : "effect",
+					(INT32)ubWhich, (INT32)usDelay, (INT32)usTurns, (INT32)sSize, fTaken ? "put on the waiting list" : "not taken (no delay: it would start at once)" );
+			}
+			else
+				Log( "  profile %d is not in the sector", (INT32)step.uiMilliseconds );
+			fDone = TRUE;
+			break;
+		}
+
+		case VRSTEP_DRUGDATA:
+		{
+			const DRUG& drug = NewDrug[ step.uiMilliseconds ];
+			std::string effects, disabilities;
+			CHAR8 szOne[ 96 ];
+			for ( size_t i = 0; i < drug.drug_effects.size(); ++i )
+			{
+				sprintf( szOne, " [kind %d, size %d, %d turns, chance %d, delay %d]", (INT32)drug.drug_effects[ i ].effect, (INT32)drug.drug_effects[ i ].size,
+					(INT32)drug.drug_effects[ i ].duration, (INT32)drug.drug_effects[ i ].chance, (INT32)drug.drug_effects[ i ].delay );
+				effects += szOne;
+			}
+			for ( size_t i = 0; i < drug.disability_effects.size(); ++i )
+			{
+				sprintf( szOne, " [%d, %d turns, chance %d, delay %d]", (INT32)drug.disability_effects[ i ].disability, (INT32)drug.disability_effects[ i ].duration,
+					(INT32)drug.disability_effects[ i ].chance, (INT32)drug.disability_effects[ i ].delay );
+				disabilities += szOne;
+			}
+			Log( "DRUGDATA drug %d \"%ls\": effects:%s; disabilities:%s", (INT32)step.uiMilliseconds, drug.szName, effects.empty() ? " none" : effects.c_str(),
+				disabilities.empty() ? " none" : disabilities.c_str() );
 			fDone = TRUE;
 			break;
 		}
