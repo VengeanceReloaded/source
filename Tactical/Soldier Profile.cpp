@@ -1,6 +1,7 @@
 	#include <string.h>
 #include "VRExec.h"	// VR: V:R's merc with two profiles
 #include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
+#include "VRSpecialEnemies.h"	// VR: the bosses' lists
 	#include "DEBUG.H"
 	#include "math.h"
 	#include "worlddef.h"
@@ -1174,6 +1175,8 @@ void DecideActiveTerrorists( void )
 
 void MakeRemainingTerroristsTougher( void )
 {
+	if ( VRMakeRemainingTerroristsTougher() ) return;	// VR: V:R's list of wanted men, with the Dentist and Mendax on it
+
 	UINT8					ubRemainingTerrorists = 0, ubLoop;
 	UINT16				usNewItem, usOldItem;
 	UINT8					ubRemainingDifficulty;
@@ -1281,6 +1284,8 @@ void MakeRemainingTerroristsTougher( void )
 
 void DecideOnAssassin( void )
 {
+	if ( VRDecideOnAssassin() ) return;	// VR: the same list
+
 	UINT8		ubAssassinPossibility[NUM_ASSASSINS] = { NO_PROFILE, NO_PROFILE, NO_PROFILE, NO_PROFILE, NO_PROFILE, NO_PROFILE };
 	UINT8		ubAssassinsPossible = 0;
 	UINT8 ubLoop2; ProfileID ubLoop;
@@ -1321,6 +1326,8 @@ void DecideOnAssassin( void )
 
 void MakeRemainingAssassinsTougher( void )
 {
+	if ( VRMakeRemainingAssassinsTougher() ) return;	// VR: V:R's list of hitmen, with Iggy, Morris and the Colonel on it
+
 	UINT8					ubRemainingAssassins = 0, ubLoop;
 	UINT16				usNewItem, usOldItem;
 	UINT8					ubRemainingDifficulty;

@@ -16511,6 +16511,8 @@ BOOLEAN		SOLDIERTYPE::UsesScubaGear( )
 // Flugente: are we an assassin?
 BOOLEAN		SOLDIERTYPE::IsAssassin( )
 {
+	if ( VRIsHitman( this->ubProfile ) ) return TRUE;	// VR: Iggy and Morris, who had two of the hitmen's slots
+
 	// kingpin's hitmen are assassins
 	if ( this->ubProfile >= JIM && this->ubProfile <= TYRONE )
 		return TRUE;

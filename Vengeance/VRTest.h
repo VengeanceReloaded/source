@@ -58,6 +58,11 @@
 //   mines <label>                                write every mine to the log: sector, whether the player has it, its head
 //                                                miner, what V:R's manager rule gives, the whole income percentage and
 //                                                the day's income with and without it
+//   bosslists <label>                            write V:R's two lists of bosses and their slot-mates to the log: alive or
+//                                                dead, home sector, whether one counts as a hitman and is disguised, and
+//                                                how many of the gear the survivors are given each has
+//   bossdied <profile>                           a character of one of the two lists is dead: the others of his list get
+//                                                tougher, as when he is killed in the game
 //   panels <profile>                             write the extended panels to the log: the layout as read, how many
 //                                                panels fit beside the squad, and every row with its label, value,
 //                                                colours and place for that merc

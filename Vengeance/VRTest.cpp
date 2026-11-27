@@ -114,7 +114,7 @@ extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that 
 #define VR_TEST_NO_VALUE			0xFFFF	// a step's optional number was left out
 #define VR_TEST_NO_RECORD			255		// givemoney: the game named no record
 
-enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_PROGRESS, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_TALKNEAR, VRSTEP_PLACEMENTS, VRSTEP_HISTORYTEXT, VRSTEP_MERGE, VRSTEP_TEAMTURN, VRSTEP_DRINK, VRSTEP_DRINKHOURS, VRSTEP_SWAPSTATE, VRSTEP_CONSUME, VRSTEP_VOICES, VRSTEP_TAUNT, VRSTEP_INTOROOM, VRSTEP_COVERT, VRSTEP_DOORMESS, VRSTEP_BLOWWALL, VRSTEP_MINES, VRSTEP_BACKGROUND, VRSTEP_STAFF, VRSTEP_TAKEMINE, VRSTEP_VEHICLES, VRSTEP_BOARD, VRSTEP_UNBOARD, VRSTEP_TRAIT, VRSTEP_ASLEEP, VRSTEP_HELI, VRSTEP_HELISETUP, VRSTEP_HELIAIR, VRSTEP_HELIENTER, VRSTEP_HELIBILL, VRSTEP_PILOTLINE, VRSTEP_PILOTRULES, VRSTEP_HELIHOME, VRSTEP_SECTOROWNER, VRSTEP_FILES, VRSTEP_CLEARENEMIES, VRSTEP_PHOSPHORUS, VRSTEP_BLASTAT, VRSTEP_PANELS, VRSTEP_QUIT };
+enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_PROGRESS, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_TALKNEAR, VRSTEP_PLACEMENTS, VRSTEP_HISTORYTEXT, VRSTEP_MERGE, VRSTEP_TEAMTURN, VRSTEP_DRINK, VRSTEP_DRINKHOURS, VRSTEP_SWAPSTATE, VRSTEP_CONSUME, VRSTEP_VOICES, VRSTEP_TAUNT, VRSTEP_INTOROOM, VRSTEP_COVERT, VRSTEP_DOORMESS, VRSTEP_BLOWWALL, VRSTEP_MINES, VRSTEP_BACKGROUND, VRSTEP_STAFF, VRSTEP_TAKEMINE, VRSTEP_VEHICLES, VRSTEP_BOARD, VRSTEP_UNBOARD, VRSTEP_TRAIT, VRSTEP_ASLEEP, VRSTEP_HELI, VRSTEP_HELISETUP, VRSTEP_HELIAIR, VRSTEP_HELIENTER, VRSTEP_HELIBILL, VRSTEP_PILOTLINE, VRSTEP_PILOTRULES, VRSTEP_HELIHOME, VRSTEP_SECTOROWNER, VRSTEP_FILES, VRSTEP_CLEARENEMIES, VRSTEP_PHOSPHORUS, VRSTEP_BLASTAT, VRSTEP_PANELS, VRSTEP_BOSSLISTS, VRSTEP_BOSSDIED, VRSTEP_QUIT };
 enum VRTestStateKind { VRSTATE_SCREEN, VRSTATE_MSGBOX, VRSTATE_NOMSGBOX, VRSTATE_FLYING, VRSTATE_LANDED, VRSTATE_SAVEABLE, VRSTATE_COMPRESSING, VRSTATE_COMBAT, VRSTATE_OURTURN, VRSTATE_THEIRTURN, VRSTATE_NOTALK };
 enum VRTestMode { VRMODE_UNCHECKED, VRMODE_OFF, VRMODE_RUNNING, VRMODE_FAILED, VRMODE_DONE };
 
@@ -565,6 +565,21 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 		pStep->kind = VRSTEP_MINES;
 		pStep->text = ( words.size() > 1 ) ? words[1] : "";
 		return( words.size() <= 2 );
+	}
+	if ( Same( words[0], "bosslists" ) )
+	{
+		pStep->kind = VRSTEP_BOSSLISTS;
+		pStep->text = ( words.size() > 1 ) ? words[1] : "";
+		return( words.size() <= 2 );
+	}
+	if ( Same( words[0], "bossdied" ) )
+	{
+		// bossdied <profile>: the profile goes into uiMilliseconds
+		pStep->kind = VRSTEP_BOSSDIED;
+		if ( words.size() != 2 )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		return( pStep->uiMilliseconds < NUM_PROFILES );
 	}
 	if ( Same( words[0], "panels" ) )
 	{
@@ -1384,6 +1399,48 @@ static void WriteFiles( const char* pLabel )
 			iCode, PlainText( VRIsOwnFile( iCode ) ? VRFileSender( iCode ) : pFilesSenderList[ iCode ], 40 ).c_str(), (INT32)uiFirst,
 			PlainText( sLine, 60 ).c_str(), (INT32)usProfile, ( usProfile < NUM_PROFILES ) ? gMercProfiles[ usProfile ].zNickname : L"?", iFace,
 			(INT32)FileExists( szSti ), (INT32)FileExists( szPacked ) );
+	}
+}
+
+// V:R's two lists of bosses and their slot-mates: who is on them, alive or dead, where, whether he counts as a
+// hitman and is disguised (if he is in the sector), and how many of the four things the survivors are given
+// each has in his profile.
+static void WriteBossLists( const char* pLabel )
+{
+	static const UINT16 gear[ 4 ] = { MINI_GRENADE, HAND_GRENADE, MUSTARD_GRENADE, ROCKET_LAUNCHER };
+
+	Log( "BOSSLISTS %s: %d wanted men were chosen at the start; difficulty level %d; hitmen come disguised %d, new traits %d", pLabel, (INT32)gubNumTerrorists,
+		(INT32)gGameOptions.ubDifficultyLevel, (INT32)gGameExternalOptions.fAssassinsAreDisguised, (INT32)gGameOptions.fNewTraitSystem );
+
+	for ( INT32 iList = 0; iList < 2; ++iList )
+	{
+		ProfileID profile = NO_PROFILE;
+		for ( INT32 iPlace = 0; VRBossListEntry( iList, iPlace, &profile ); ++iPlace )
+		{
+			const MERCPROFILESTRUCT& character = gMercProfiles[ profile ];
+			INT32 iGear[ 4 ] = { 0, 0, 0, 0 };
+
+			for ( size_t uiSlot = 0; uiSlot < character.inv.size(); ++uiSlot )
+			{
+				for ( INT32 i = 0; i < 4; ++i )
+				{
+					if ( character.inv[ uiSlot ] == gear[ i ] )
+						iGear[ i ] += ( uiSlot < character.bInvNumber.size() ) ? character.bInvNumber[ uiSlot ] : 1;
+				}
+			}
+
+			SOLDIERTYPE* pThere = FindSoldierByProfileID( profile, FALSE );
+			char szThere[ 160 ] = "not in the sector";
+			if ( pThere )
+				sprintf( szThere, "here: team %d, neutral %d, counts as a hitman %d, disguised as a soldier %d, new vest %d", (INT32)pThere->bTeam,
+					(INT32)pThere->aiData.bNeutral, (INT32)pThere->IsAssassin(), (INT32)( ( pThere->usSoldierFlagMask & SOLDIER_COVERT_SOLDIER ) != 0 ),
+					(INT32)( ( pThere->usSoldierFlagMask & SOLDIER_NEW_VEST ) != 0 ) );
+
+			Log( "  %s %d: profile %d \"%ls\", %s, home %c%d, V:R's boss %d, hitman by V:R's list %d; mini grenades %d, hand grenades %d, mustard gas %d, rocket launchers %d; %s",
+				iList == 0 ? "wanted man" : "hitman", iPlace, (INT32)profile, character.zNickname, character.bMercStatus == MERC_IS_DEAD ? "dead" : "alive",
+				( character.sSectorY >= 1 && character.sSectorY <= 16 ) ? (char)( 'A' + character.sSectorY - 1 ) : '-', (INT32)character.sSectorX,
+				(INT32)VRIsSpecialEnemy( profile ), (INT32)VRIsHitman( profile ), iGear[ 0 ], iGear[ 1 ], iGear[ 2 ], iGear[ 3 ], szThere );
+		}
 	}
 }
 
@@ -2918,6 +2975,42 @@ void VRTestTick( void )
 			WriteMines( step.text.c_str() );
 			fDone = TRUE;
 			break;
+
+		case VRSTEP_BOSSLISTS:
+			WriteBossLists( step.text.c_str() );
+			fDone = TRUE;
+			break;
+
+		case VRSTEP_BOSSDIED:
+		{
+			// as the game does when a character of one of the two lists dies: his profile is dead, and the others of
+			// his list get tougher. For one of 1.13's own on a list, 1.13's own function is called, as its code does.
+			const ProfileID dead = (ProfileID)step.uiMilliseconds;
+			ProfileID listed = NO_PROFILE;
+			INT32 iOnList = -1;
+
+			for ( INT32 iList = 0; iList < 2 && iOnList < 0; ++iList )
+			{
+				for ( INT32 iPlace = 0; VRBossListEntry( iList, iPlace, &listed ); ++iPlace )
+				{
+					if ( listed == dead )
+						iOnList = iList;
+				}
+			}
+
+			gMercProfiles[ dead ].bMercStatus = MERC_IS_DEAD;
+			if ( VRIsSpecialEnemy( dead ) )
+				VRBossDied( dead );
+			else if ( iOnList == 0 )
+				MakeRemainingTerroristsTougher();
+			else if ( iOnList == 1 )
+				MakeRemainingAssassinsTougher();
+
+			Log( "BOSSDIED profile %d \"%ls\": on list %d (0 the wanted men, 1 the hitmen, -1 neither), one of V:R's bosses %d", (INT32)dead,
+				gMercProfiles[ dead ].zNickname, iOnList, (INT32)VRIsSpecialEnemy( dead ) );
+			fDone = TRUE;
+			break;
+		}
 
 		case VRSTEP_PANELS:
 		{
