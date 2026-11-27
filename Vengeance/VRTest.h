@@ -107,8 +107,8 @@
 //   profiledead <profile>                        mark a character who is not in the sector as dead (the profile only)
 //   givemoney <profile> <sum>                    let the game work out a merc handing a character this much money,
 //                                                and play the record of his script that answers
-//   converse <profile> <approach>                the first merc talks to a character: 1 friendly, 2 direct, 3 threaten,
-//                                                4 recruit
+//   converse <profile> <approach> [<merc>]       a merc talks to a character: 1 friendly, 2 direct, 3 threaten,
+//                                                4 recruit; the first merc in the sector unless one is named
 //   handover <profile> <sum>                     the first merc hands a character this much money, as giving it by hand
 //                                                does: the game looks for a record of his script that takes it
 //   patient <profile> <life>                     put the first merc next to a character and set his life to that, so

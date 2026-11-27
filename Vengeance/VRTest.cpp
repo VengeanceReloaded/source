@@ -757,11 +757,14 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	{
 		// two numbers: the profile goes into uiMilliseconds; the sum or the approach into uiKey
 		pStep->kind = Same( words[0], "givemoney" ) ? VRSTEP_GIVEMONEY : VRSTEP_CONVERSE;
-		if ( words.size() != 3 )
+		// converse may name the merc who talks as a third number, which goes into uiModifier
+		const BOOLEAN fNamesTalker = ( pStep->kind == VRSTEP_CONVERSE && words.size() == 4 );
+		if ( words.size() != 3 && !fNamesTalker )
 			return( FALSE );
 		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
 		pStep->uiKey = (UINT32)atoi( words[2].c_str() );
-		return( pStep->uiMilliseconds < NUM_PROFILES );
+		pStep->uiModifier = fNamesTalker ? (UINT32)atoi( words[3].c_str() ) : VR_TEST_NO_VALUE;
+		return( pStep->uiMilliseconds < NUM_PROFILES && ( !fNamesTalker || pStep->uiModifier < NUM_PROFILES ) );
 	}
 	if ( Same( words[0], "victory" ) || Same( words[0], "dealervalue" ) || Same( words[0], "setfact" ) )
 	{
@@ -2476,7 +2479,8 @@ void VRTestTick( void )
 			for ( SoldierID id = gTacticalStatus.Team[ OUR_TEAM ].bFirstID; id <= gTacticalStatus.Team[ OUR_TEAM ].bLastID && !pMerc; ++id )
 			{
 				SOLDIERTYPE* pCandidate = id;
-				if ( pCandidate->bActive && pCandidate->bInSector && pCandidate->stats.bLife >= OKLIFE )
+				if ( pCandidate->bActive && pCandidate->bInSector && pCandidate->stats.bLife >= OKLIFE &&
+					 ( step.uiModifier == VR_TEST_NO_VALUE || pCandidate->ubProfile == (ProfileID)step.uiModifier ) )
 					pMerc = pCandidate;
 			}
 			if ( pNPC && pMerc )
