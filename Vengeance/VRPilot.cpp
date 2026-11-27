@@ -259,6 +259,15 @@ static ProfileID gusNPCSetSpeaker = NO_PROFILE;
 // for tests: the queued lines that have begun to be spoken
 static std::vector<PilotLine> gSpokenLines;
 
+// for tests: every line that has begun to be spoken, by anyone
+struct AnyLine
+{
+	ProfileID	usProfile;
+	UINT16		usQuote;
+	UINT8		ubUIHandlerID;
+};
+static std::vector<AnyLine> gAllLines;
+
 static BOOLEAN Say( SOLDIERTYPE* pSpeaker, UINT16 usQuoteNum )
 {
 	// lines that never came up (a queue that was emptied) must not pile up
@@ -289,6 +298,11 @@ BOOLEAN VRPilotSpeaks( UINT16 usQuoteNum, BOOLEAN* pfSaid )
 void VRDialogueStarts( ProfileID usProfile, UINT16 usQuoteNum, UINT8 ubUIHandlerID )
 {
 	gusNPCSetSpeaker = NO_PROFILE;
+
+	if ( gAllLines.size() >= 32 )
+		gAllLines.erase( gAllLines.begin() );
+	const AnyLine any = { usProfile, usQuoteNum, ubUIHandlerID };
+	gAllLines.push_back( any );
 
 	for ( size_t i = 0; i < gWaitingLines.size(); ++i )
 	{
@@ -329,6 +343,17 @@ INT32 VRSpokenTeamLines( INT32 iPlace, ProfileID* pusProfile, UINT16* pusQuote )
 		*pusQuote = gSpokenLines[ iPlace ].usQuote;
 	}
 	return( (INT32)gSpokenLines.size() );
+}
+
+INT32 VRSpokenLines( INT32 iPlace, ProfileID* pusProfile, UINT16* pusQuote, UINT8* pubUIHandlerID )
+{
+	if ( iPlace >= 0 && iPlace < (INT32)gAllLines.size() )
+	{
+		*pusProfile = gAllLines[ iPlace ].usProfile;
+		*pusQuote = gAllLines[ iPlace ].usQuote;
+		*pubUIHandlerID = gAllLines[ iPlace ].ubUIHandlerID;
+	}
+	return( (INT32)gAllLines.size() );
 }
 
 // ---------------------------------------------------------------------------------------

@@ -53,6 +53,9 @@
 //   pilotrules <profile>                         write to the log what a merc may not do while he flies
 //   teamtalk <profile>                           the player talks to a character of his own team: V:R's answer only
 //                                                (Skyrider beside his helicopter); the click itself is not made
+//   spoken                                       write to the log every line anyone has begun to speak (the last 32), as
+//                                                profile/line/how shown: a character's own script records that are not
+//                                                marked as said leave no other trace
 //   teamlines                                    write to the log the lines that characters on the team have begun to
 //                                                speak from their NPC-style sets (helicopter lines, Skyrider's arrival)
 //   unboard <profile>                            a merc gets out of his vehicle

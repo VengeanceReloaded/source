@@ -171,6 +171,10 @@ BOOLEAN VRSpeaksFromNPCSet( ProfileID usProfile );
 // iPlace below that number the line is written to *pusProfile and *pusQuote.
 INT32 VRSpokenTeamLines( INT32 iPlace, ProfileID* pusProfile, UINT16* pusQuote );
 
+// For tests: every line anyone has begun to speak, oldest first (the last 32),
+// in the same way; *pubUIHandlerID is how the game shows it (Dialogue Control.h).
+INT32 VRSpokenLines( INT32 iPlace, ProfileID* pusProfile, UINT16* pusQuote, UINT8* pubUIHandlerID );
+
 // --- money -------------------------------------------------------------------------------
 
 // PaySkyriderBill and PayOffSkyriderDebtIfAny (Strategic/Map Screen
