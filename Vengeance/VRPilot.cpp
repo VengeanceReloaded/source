@@ -44,6 +44,9 @@ extern INT32 iRefuelHeliGridNo[ MAX_NUMBER_OF_REFUEL_SITES ];	// the same file: 
 #define SKYRIDER_ARRIVAL_FIRST_QUOTE	15
 #define SKYRIDER_ARRIVAL_QUOTES			5
 
+// what he says when talked to afterwards with the helicopter there (record 17 of his script)
+#define SKYRIDER_SHOW_ME_QUOTE			37
+
 // ---------------------------------------------------------------------------------------
 // Who flies
 
@@ -385,6 +388,21 @@ void VRSoldierReachedTile( SOLDIERTYPE* pSoldier )
 
 	for ( UINT16 usQuote = 0; usQuote < SKYRIDER_ARRIVAL_QUOTES; ++usQuote )
 		Say( pSoldier, (UINT16)( SKYRIDER_ARRIVAL_FIRST_QUOTE + usQuote ) );
+}
+
+BOOLEAN VRTeammateTalkedTo( SOLDIERTYPE* pSoldier )
+{
+	if ( pSoldier->ubProfile != SKYRIDER )
+		return( FALSE );
+
+	// he has seen his helicopter, and it is here
+	INT32 iHelicopterGridNo = 0;
+	if ( !CheckFact( FACT_CONVO_SKYRIDER_1, SKYRIDER ) || !HelicopterStandsHere( &iHelicopterGridNo ) )
+		return( FALSE );
+
+	// (the game does not repeat the line it played last, so asking twice in a row gets one answer)
+	Say( pSoldier, SKYRIDER_SHOW_ME_QUOTE );
+	return( TRUE );
 }
 
 // ---------------------------------------------------------------------------------------

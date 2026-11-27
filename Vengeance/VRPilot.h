@@ -24,6 +24,10 @@
 //     as he did when he was walked there under escort. His script cannot say them:
 //     once a local character is hired the game reads the script all hired
 //     characters share (NPCData\000.npc) in place of his own.
+//   - After that, talked to with the helicopter on the ground in the sector, he says
+//     where to give him a destination (line 37, "Just show me on the map where ya
+//     wanna go"), as his script made him say beside the helicopter (Andrzej, 27
+//     November 2026).
 //
 // What follows from the pilot being aboard:
 //   - No pilot aboard, no destination. A pilot who is owed money takes none either,
@@ -98,6 +102,10 @@ void VRTakeOverHelicopter( void );
 // HandleAtNewGridNo (Tactical/Overhead.cpp): a soldier has stepped onto a tile.
 // Skyrider's arrival at the helicopter is noticed here.
 void VRSoldierReachedTile( SOLDIERTYPE* pSoldier );
+
+// HandleTalkInit (Tactical/Handle UI.cpp): the player talks to someone on his own
+// team. TRUE if V:R has answered: Skyrider beside his helicopter.
+BOOLEAN VRTeammateTalkedTo( SOLDIERTYPE* pSoldier );
 
 // --- what the pilot may not do in the air -------------------------------------------------
 

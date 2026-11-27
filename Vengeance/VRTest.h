@@ -51,6 +51,8 @@
 //   helibill <sum>                               a flight that has cost this much is paid for
 //   pilotline <quote>                            ask for a helicopter line; the log says whether anyone spoke it
 //   pilotrules <profile>                         write to the log what a merc may not do while he flies
+//   teamtalk <profile>                           the player talks to a character of his own team: V:R's answer only
+//                                                (Skyrider beside his helicopter); the click itself is not made
 //   teamlines                                    write to the log the lines that characters on the team have begun to
 //                                                speak from their NPC-style sets (helicopter lines, Skyrider's arrival)
 //   unboard <profile>                            a merc gets out of his vehicle

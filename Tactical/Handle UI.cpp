@@ -1,4 +1,5 @@
 #include "connect.h"
+#include "VRPilot.h"	// VR: Skyrider beside his helicopter
 #include <wchar.h>
 #include <cmath>
 #include <cstdio>
@@ -6506,6 +6507,9 @@ BOOLEAN HandleTalkInit(	)
 			// ATE: if our own guy...
 			if ( pTSoldier->bTeam == gbPlayerNum && !AM_AN_EPC( pTSoldier ) )
 			{
+				if ( VRTeammateTalkedTo( pTSoldier ) )	// VR: Skyrider beside his helicopter
+					return( FALSE );
+
 				if ( pTSoldier->ubProfile == DIMITRI )
 				{
 					ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_UI_FEEDBACK, gzLateLocalizedString[ 32 ], pTSoldier->GetName() );
