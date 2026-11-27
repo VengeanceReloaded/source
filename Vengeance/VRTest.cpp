@@ -112,7 +112,7 @@ extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that 
 #define VR_TEST_NO_VALUE			0xFFFF	// a step's optional number was left out
 #define VR_TEST_NO_RECORD			255		// givemoney: the game named no record
 
-enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_PROGRESS, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_TALKNEAR, VRSTEP_PLACEMENTS, VRSTEP_HISTORYTEXT, VRSTEP_MERGE, VRSTEP_TEAMTURN, VRSTEP_DRINK, VRSTEP_DRINKHOURS, VRSTEP_SWAPSTATE, VRSTEP_CONSUME, VRSTEP_VOICES, VRSTEP_TAUNT, VRSTEP_INTOROOM, VRSTEP_COVERT, VRSTEP_DOORMESS, VRSTEP_BLOWWALL, VRSTEP_MINES, VRSTEP_BACKGROUND, VRSTEP_STAFF, VRSTEP_TAKEMINE, VRSTEP_VEHICLES, VRSTEP_BOARD, VRSTEP_UNBOARD, VRSTEP_TRAIT, VRSTEP_ASLEEP, VRSTEP_HELI, VRSTEP_HELISETUP, VRSTEP_HELIAIR, VRSTEP_HELIENTER, VRSTEP_HELIBILL, VRSTEP_PILOTLINE, VRSTEP_PILOTRULES, VRSTEP_HELIHOME, VRSTEP_SECTOROWNER, VRSTEP_FILES, VRSTEP_QUIT };
+enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_PROGRESS, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_TALKNEAR, VRSTEP_PLACEMENTS, VRSTEP_HISTORYTEXT, VRSTEP_MERGE, VRSTEP_TEAMTURN, VRSTEP_DRINK, VRSTEP_DRINKHOURS, VRSTEP_SWAPSTATE, VRSTEP_CONSUME, VRSTEP_VOICES, VRSTEP_TAUNT, VRSTEP_INTOROOM, VRSTEP_COVERT, VRSTEP_DOORMESS, VRSTEP_BLOWWALL, VRSTEP_MINES, VRSTEP_BACKGROUND, VRSTEP_STAFF, VRSTEP_TAKEMINE, VRSTEP_VEHICLES, VRSTEP_BOARD, VRSTEP_UNBOARD, VRSTEP_TRAIT, VRSTEP_ASLEEP, VRSTEP_HELI, VRSTEP_HELISETUP, VRSTEP_HELIAIR, VRSTEP_HELIENTER, VRSTEP_HELIBILL, VRSTEP_PILOTLINE, VRSTEP_PILOTRULES, VRSTEP_HELIHOME, VRSTEP_SECTOROWNER, VRSTEP_FILES, VRSTEP_CLEARENEMIES, VRSTEP_QUIT };
 enum VRTestStateKind { VRSTATE_SCREEN, VRSTATE_MSGBOX, VRSTATE_NOMSGBOX, VRSTATE_FLYING, VRSTATE_LANDED, VRSTATE_SAVEABLE, VRSTATE_COMPRESSING, VRSTATE_COMBAT, VRSTATE_OURTURN, VRSTATE_THEIRTURN, VRSTATE_NOTALK };
 enum VRTestMode { VRMODE_UNCHECKED, VRMODE_OFF, VRMODE_RUNNING, VRMODE_FAILED, VRMODE_DONE };
 
@@ -563,6 +563,11 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 		pStep->kind = VRSTEP_MINES;
 		pStep->text = ( words.size() > 1 ) ? words[1] : "";
 		return( words.size() <= 2 );
+	}
+	if ( Same( words[0], "clearenemies" ) )
+	{
+		pStep->kind = VRSTEP_CLEARENEMIES;
+		return( words.size() == 1 );
 	}
 	if ( Same( words[0], "takemine" ) )
 	{
@@ -1422,6 +1427,19 @@ static void WriteVehicles( const char* pLabel )
 			{
 				sprintf( part, " %s=%d", directions[ ubDirection ], GetSectorMvtTimeForGroup( (UINT8)SECTOR( vehicle.sSectorX, vehicle.sSectorY ), ubDirection, pGroup ) );
 				times += part;
+			}
+			// inside a town every exit takes five minutes whatever travels; show the first road outside one as well
+			for ( INT32 iSector = 0, iFound = 0; iSector < 256 && !iFound; ++iSector )
+			{
+				for ( UINT8 ubDirection = 0; ubDirection < 4 && !iFound; ++ubDirection )
+				{
+					if ( SectorInfo[ iSector ].ubTraversability[ ubDirection ] != ROAD )
+						continue;
+					sprintf( part, "; on the road out of %c%d to the %s=%d", (char)( 'A' + SECTORY( iSector ) - 1 ), (INT32)SECTORX( iSector ),
+						directions[ ubDirection ], GetSectorMvtTimeForGroup( (UINT8)iSector, ubDirection, pGroup ) );
+					times += part;
+					iFound = 1;
+				}
 			}
 			sprintf( part, "; fuel per minute %d", VRFuelPerMinute( pGroup, 6 ) );
 			times += part;
@@ -2799,11 +2817,17 @@ void VRTestTick( void )
 			}
 			else if ( step.kind == VRSTEP_UNBOARD )
 			{
-				const BOOLEAN fOut = TakeSoldierOutOfVehicle( pMerc );
-				Log( "UNBOARD profile %d: %s", (INT32)step.uiMilliseconds, fOut ? "out" : "REFUSED" );
+				// as the map screen does it: he is put onto a squad, and that takes him out of the vehicle. (Taking him
+				// out alone leaves him assigned to the vehicle, and the game then throws him out again when he boards.)
+				const BOOLEAN fWasIn = ( pMerc->bAssignment == VEHICLE );
+				const BOOLEAN fOut = fWasIn ? AddCharacterToAnySquad( pMerc ) : FALSE;
+				Log( "UNBOARD profile %d: %s; his assignment is now %d", (INT32)step.uiMilliseconds, fOut ? "out" : "REFUSED", (INT32)pMerc->bAssignment );
 			}
 			else
 			{
+				// the game lets nobody sleep who is fully rested: for the test he is tired
+				if ( step.uiKey && pMerc->bBreathMax > 60 )
+					pMerc->bBreathMax = 60;
 				const BOOLEAN fDone2 = step.uiKey ? SetMercAsleep( pMerc, FALSE ) : SetMercAwake( pMerc, FALSE, TRUE );
 				Log( "ASLEEP profile %d %s: %s; asleep now %d", (INT32)step.uiMilliseconds, step.uiKey ? "to sleep" : "woken", fDone2 ? "done" : "REFUSED",
 					(INT32)pMerc->flags.fMercAsleep );
@@ -2848,6 +2872,60 @@ void VRTestTick( void )
 			WriteMines( step.text.c_str() );
 			fDone = TRUE;
 			break;
+
+		case VRSTEP_CLEARENEMIES:
+		{
+			// for a test only: the army's garrison of the loaded sector is gone, its soldiers on the map and its numbers
+			// on the strategic map, so that the sector can become the player's without a fight
+			INT32 iRemoved = 0;
+			for ( SoldierID id = gTacticalStatus.Team[ ENEMY_TEAM ].bFirstID; id <= gTacticalStatus.Team[ ENEMY_TEAM ].bLastID; ++id )
+			{
+				SOLDIERTYPE* pEnemy = id;
+				if ( !pEnemy->bActive || !pEnemy->bInSector )
+					continue;
+				TacticalRemoveSoldier( id );
+				++iRemoved;
+			}
+
+			if ( gbWorldSectorZ == 0 && gWorldSectorX >= 1 && gWorldSectorX <= 16 && gWorldSectorY >= 1 && gWorldSectorY <= 16 )
+			{
+				SECTORINFO& sector = SectorInfo[ SECTOR( gWorldSectorX, gWorldSectorY ) ];
+				sector.ubNumAdmins = sector.ubNumTroops = sector.ubNumElites = 0;
+				sector.ubNumTanks = sector.ubNumJeeps = sector.ubNumRobots = 0;
+				sector.ubAdminsInBattle = sector.ubTroopsInBattle = sector.ubElitesInBattle = 0;
+				sector.ubTanksInBattle = sector.ubJeepsInBattle = sector.ubRobotsInBattle = 0;
+			}
+			gTacticalStatus.fEnemyInSector = FALSE;
+			if ( gTacticalStatus.uiFlags & INCOMBAT )
+				ExitCombatMode();
+
+			// civilians who took cover from them stand up again (a cowering civilian has only his cowering lines)
+			for ( SoldierID id = gTacticalStatus.Team[ CIV_TEAM ].bFirstID; id <= gTacticalStatus.Team[ CIV_TEAM ].bLastID; ++id )
+			{
+				SOLDIERTYPE* pCiv = id;
+				if ( pCiv->bActive && pCiv->bInSector )
+					pCiv->flags.uiStatusFlags &= ~SOLDIER_COWERING;
+			}
+
+			// the soldiers may belong to a group that stands in the sector rather than to its garrison
+			INT32 iGroups = 0;
+			for ( GROUP* pGroup = gpGroupList; pGroup; )
+			{
+				GROUP* pNext = pGroup->next;
+				if ( pGroup->usGroupTeam == ENEMY_TEAM && !pGroup->fVehicle && gbWorldSectorZ == 0 &&
+					 pGroup->ubSectorX == gWorldSectorX && pGroup->ubSectorY == gWorldSectorY )
+				{
+					RemovePGroup( pGroup );
+					++iGroups;
+				}
+				pGroup = pNext;
+			}
+
+			Log( "CLEARENEMIES sector %c%d: %d soldiers taken off the map, %d groups removed; hostiles the game still counts here: %d", (char)( 'A' + gWorldSectorY - 1 ),
+				(INT32)gWorldSectorX, iRemoved, iGroups, (INT32)NumHostilesInSector( gWorldSectorX, gWorldSectorY, gbWorldSectorZ ) );
+			fDone = TRUE;
+			break;
+		}
 
 		case VRSTEP_TAKEMINE:
 		{

@@ -58,6 +58,8 @@
 //   mines <label>                                write every mine to the log: sector, whether the player has it, its head
 //                                                miner, what V:R's manager rule gives, the whole income percentage and
 //                                                the day's income with and without it
+//   clearenemies                                 for a test: the army's garrison of the loaded sector is gone, on the map
+//                                                and in the strategic numbers, so that the sector can become the player's
 //   takemine                                     the loaded sector becomes the player's, and its mine counts as arranged
 //                                                with the head miner
 //   background <profile> [<background>]          write a character's background and its worth at a mine and at an oil rig
