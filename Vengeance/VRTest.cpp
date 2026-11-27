@@ -24,6 +24,12 @@
 #include "Drugs And Alcohol.h"
 #include "Lua Interpreter.h"
 #include "lua_state.h"
+#include "ASD.h"
+#include "Handle Items.h"
+
+// two of the flags of an enemy helicopter, which Strategic/ASD.cpp keeps to itself (copied from there)
+#define VR_TEST_ENEMYHELI_DESTROYED		0x00000001
+#define VR_TEST_ENEMYHELI_KNOWNTOPLAYER	0x00000008
 #include "VRExtendedPanels.h"
 #include "files.h"
 #include "Encrypted File.h"
@@ -123,7 +129,7 @@ extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that 
 #define VR_TEST_NO_VALUE			0xFFFF	// a step's optional number was left out
 #define VR_TEST_NO_RECORD			255		// givemoney: the game named no record
 
-enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_PROGRESS, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_TALKNEAR, VRSTEP_PLACEMENTS, VRSTEP_HISTORYTEXT, VRSTEP_MERGE, VRSTEP_TEAMTURN, VRSTEP_DRINK, VRSTEP_DRINKHOURS, VRSTEP_SWAPSTATE, VRSTEP_CONSUME, VRSTEP_VOICES, VRSTEP_TAUNT, VRSTEP_INTOROOM, VRSTEP_COVERT, VRSTEP_DOORMESS, VRSTEP_BLOWWALL, VRSTEP_MINES, VRSTEP_BACKGROUND, VRSTEP_STAFF, VRSTEP_TAKEMINE, VRSTEP_VEHICLES, VRSTEP_BOARD, VRSTEP_UNBOARD, VRSTEP_TRAIT, VRSTEP_ASLEEP, VRSTEP_HELI, VRSTEP_HELISETUP, VRSTEP_HELIAIR, VRSTEP_HELIENTER, VRSTEP_HELIBILL, VRSTEP_PILOTLINE, VRSTEP_PILOTRULES, VRSTEP_HELIHOME, VRSTEP_SECTOROWNER, VRSTEP_FILES, VRSTEP_CLEARENEMIES, VRSTEP_PHOSPHORUS, VRSTEP_BLASTAT, VRSTEP_PANELS, VRSTEP_BOSSLISTS, VRSTEP_BOSSDIED, VRSTEP_WALK, VRSTEP_TEAMLINES, VRSTEP_TEAMTALK, VRSTEP_SPOKEN, VRSTEP_DOOR, VRSTEP_PATH, VRSTEP_DRUGSTATE, VRSTEP_DRUGTURNS, VRSTEP_DRUGLATER, VRSTEP_DRUGDATA, VRSTEP_DRUGSENSES, VRSTEP_LUA, VRSTEP_QUIT };
+enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_PROGRESS, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_TALKNEAR, VRSTEP_PLACEMENTS, VRSTEP_HISTORYTEXT, VRSTEP_MERGE, VRSTEP_TEAMTURN, VRSTEP_DRINK, VRSTEP_DRINKHOURS, VRSTEP_SWAPSTATE, VRSTEP_CONSUME, VRSTEP_VOICES, VRSTEP_TAUNT, VRSTEP_INTOROOM, VRSTEP_COVERT, VRSTEP_DOORMESS, VRSTEP_BLOWWALL, VRSTEP_MINES, VRSTEP_BACKGROUND, VRSTEP_STAFF, VRSTEP_TAKEMINE, VRSTEP_VEHICLES, VRSTEP_BOARD, VRSTEP_UNBOARD, VRSTEP_TRAIT, VRSTEP_ASLEEP, VRSTEP_HELI, VRSTEP_HELISETUP, VRSTEP_HELIAIR, VRSTEP_HELIENTER, VRSTEP_HELIBILL, VRSTEP_PILOTLINE, VRSTEP_PILOTRULES, VRSTEP_HELIHOME, VRSTEP_SECTOROWNER, VRSTEP_FILES, VRSTEP_CLEARENEMIES, VRSTEP_PHOSPHORUS, VRSTEP_BLASTAT, VRSTEP_PANELS, VRSTEP_BOSSLISTS, VRSTEP_BOSSDIED, VRSTEP_WALK, VRSTEP_TEAMLINES, VRSTEP_TEAMTALK, VRSTEP_SPOKEN, VRSTEP_DOOR, VRSTEP_PATH, VRSTEP_DRUGSTATE, VRSTEP_DRUGTURNS, VRSTEP_DRUGLATER, VRSTEP_DRUGDATA, VRSTEP_DRUGSENSES, VRSTEP_LUA, VRSTEP_HAND, VRSTEP_PHOTO, VRSTEP_ENEMYHELI, VRSTEP_ENEMYHELIS, VRSTEP_MANPADS, VRSTEP_QUIT };
 enum VRTestStateKind { VRSTATE_SCREEN, VRSTATE_MSGBOX, VRSTATE_NOMSGBOX, VRSTATE_FLYING, VRSTATE_LANDED, VRSTATE_SAVEABLE, VRSTATE_COMPRESSING, VRSTATE_COMBAT, VRSTATE_OURTURN, VRSTATE_THEIRTURN, VRSTATE_NOTALK, VRSTATE_NOSPEECH };
 enum VRTestMode { VRMODE_UNCHECKED, VRMODE_OFF, VRMODE_RUNNING, VRMODE_FAILED, VRMODE_DONE };
 
@@ -943,6 +949,50 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 			return( FALSE );
 		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
 		return( pStep->uiMilliseconds <= 255 );
+	}
+	if ( Same( words[0], "hand" ) )
+	{
+		// the profile goes into uiMilliseconds, the item into uiKey, the attached item into uiModifier
+		pStep->kind = VRSTEP_HAND;
+		if ( words.size() != 3 && words.size() != 4 )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		pStep->uiKey = (UINT32)atoi( words[2].c_str() );
+		pStep->uiModifier = ( words.size() == 4 ) ? (UINT32)atoi( words[3].c_str() ) : 0;
+		return( pStep->uiMilliseconds < NUM_PROFILES && pStep->uiKey > 0 && pStep->uiKey < MAXITEMS && pStep->uiModifier < MAXITEMS );
+	}
+	if ( Same( words[0], "photo" ) )
+	{
+		// the profile goes into uiMilliseconds, the tile into uiKey
+		pStep->kind = VRSTEP_PHOTO;
+		if ( words.size() != 3 )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		pStep->uiKey = (UINT32)atoi( words[2].c_str() );
+		return( pStep->uiMilliseconds < NUM_PROFILES );
+	}
+	if ( Same( words[0], "enemyheli" ) )
+	{
+		// the column goes into uiMilliseconds, the row into uiKey
+		pStep->kind = VRSTEP_ENEMYHELI;
+		if ( words.size() != 3 )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		pStep->uiKey = (UINT32)atoi( words[2].c_str() );
+		return( pStep->uiMilliseconds >= 1 && pStep->uiMilliseconds <= 16 && pStep->uiKey >= 1 && pStep->uiKey <= 16 );
+	}
+	if ( Same( words[0], "enemyhelis" ) )
+	{
+		pStep->kind = VRSTEP_ENEMYHELIS;
+		return( words.size() == 1 );
+	}
+	if ( Same( words[0], "manpads" ) )
+	{
+		pStep->kind = VRSTEP_MANPADS;
+		if ( words.size() != 2 )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		return( TRUE );
 	}
 	if ( Same( words[0], "lua" ) )
 	{
@@ -3494,6 +3544,105 @@ void VRTestTick( void )
 				Log( "  effects running, kind(turns, size):%s; waiting to start:%s; drugged flag %d", running.empty() ? " none" : running.c_str(),
 					waiting.empty() ? " none" : waiting.c_str(), ( pMerc->usSoldierFlagMask & SOLDIER_DRUGGED ) ? 1 : 0 );
 			}
+			fDone = TRUE;
+			break;
+		}
+
+		case VRSTEP_HAND:
+		{
+			SOLDIERTYPE* pMerc = FindSoldierByProfileID( (ProfileID)step.uiMilliseconds, FALSE );
+			OBJECTTYPE held;
+			if ( pMerc && CreateItem( (UINT16)step.uiKey, 100, &held ) )
+			{
+				BOOLEAN fAttached = FALSE;
+				if ( step.uiModifier > 0 )
+				{
+					OBJECTTYPE attachment;
+					if ( CreateItem( (UINT16)step.uiModifier, 100, &attachment ) )
+						fAttached = held.AttachObject( pMerc, &attachment, FALSE );
+				}
+
+				// what he held goes elsewhere on him, or to the ground at his feet
+				if ( pMerc->inv[ HANDPOS ].exists() )
+				{
+					OBJECTTYPE old = pMerc->inv[ HANDPOS ];
+					DeleteObj( &pMerc->inv[ HANDPOS ] );
+					if ( !AutoPlaceObject( pMerc, &old, FALSE ) )
+						AutoPlaceObjectToWorld( pMerc, &old );
+				}
+				pMerc->inv[ HANDPOS ] = held;
+				Log( "HAND profile %d holds item %d \"%ls\" (camera %d, shoulder-launched missile %d)%s", (INT32)step.uiMilliseconds, (INT32)step.uiKey,
+					Item[ step.uiKey ].szItemName, HasItemFlag( (UINT16)step.uiKey, CAMERA ) ? 1 : 0, HasItemFlag( (UINT16)step.uiKey, MANPAD ) ? 1 : 0,
+					( step.uiModifier > 0 ) ? ( fAttached ? ", the second item attached" : ", the second item did NOT attach" ) : "" );
+			}
+			else
+				Log( "  profile %d is not in the sector, or item %d cannot be made", (INT32)step.uiMilliseconds, (INT32)step.uiKey );
+			fDone = TRUE;
+			break;
+		}
+
+		case VRSTEP_PHOTO:
+		{
+			SOLDIERTYPE* pMerc = FindSoldierByProfileID( (ProfileID)step.uiMilliseconds, FALSE );
+			if ( pMerc )
+			{
+				const BOOLEAN fCamera = HasItemFlag( pMerc->inv[ HANDPOS ].usItem, CAMERA );
+				if ( fCamera )
+					TakePhoto( pMerc, (INT32)step.uiKey, 0 );
+				Log( "PHOTO profile %d at tile %d: %s (he holds item %d)", (INT32)step.uiMilliseconds, (INT32)step.uiKey,
+					fCamera ? "taken" : "NOT taken, what he holds is no camera", (INT32)pMerc->inv[ HANDPOS ].usItem );
+			}
+			else
+				Log( "  profile %d is not in the sector", (INT32)step.uiMilliseconds );
+			fDone = TRUE;
+			break;
+		}
+
+		case VRSTEP_ENEMYHELI:
+		{
+			ENEMY_HELI heli;
+			heli.flagmask = VR_TEST_ENEMYHELI_KNOWNTOPLAYER;
+			heli.sector_home = SECTOR( gModSettings.usEnemyHeliBaseSectorX, gModSettings.usEnemyHeliBaseSectorY );
+			heli.sector_current = (UINT8)SECTOR( step.uiMilliseconds, step.uiKey );
+			heli.sector_destination = heli.sector_current;
+			heli.sector_waypoint = heli.sector_current;
+			heli.troopcount = 0;
+			heli.hp = (UINT8)gGameExternalOptions.gEnemyHeliMaxHP;
+			heli.fuel = 100;
+			gEnemyHeliVector.push_back( heli );
+			Log( "ENEMYHELI number %d put over %c%d with %d hit points, known to the player", (INT32)gEnemyHeliVector.size() - 1, (char)( 'A' + step.uiKey - 1 ),
+				(INT32)step.uiMilliseconds, (INT32)heli.hp );
+			fDone = TRUE;
+			break;
+		}
+
+		case VRSTEP_ENEMYHELIS:
+		{
+			if ( gEnemyHeliVector.empty() )
+				Log( "ENEMYHELIS none" );
+			for ( size_t i = 0; i < gEnemyHeliVector.size(); ++i )
+			{
+				const ENEMY_HELI& heli = gEnemyHeliVector[ i ];
+				Log( "ENEMYHELIS number %d: over %c%d, home %c%d, %d hit points, troops %d, flags 0x%X (destroyed %d)", (INT32)i,
+					(char)( 'A' + SECTORY( heli.sector_current ) - 1 ), (INT32)SECTORX( heli.sector_current ),
+					(char)( 'A' + SECTORY( heli.sector_home ) - 1 ), (INT32)SECTORX( heli.sector_home ), (INT32)heli.hp, (INT32)heli.troopcount,
+					(UINT32)heli.flagmask, ( heli.flagmask & VR_TEST_ENEMYHELI_DESTROYED ) ? 1 : 0 );
+			}
+			fDone = TRUE;
+			break;
+		}
+
+		case VRSTEP_MANPADS:
+		{
+			if ( step.uiMilliseconds < gEnemyHeliVector.size() )
+			{
+				const INT32 iBefore = gEnemyHeliVector[ step.uiMilliseconds ].hp;
+				EnemyHeliMANPADSCheck( (INT16)step.uiMilliseconds );
+				Log( "MANPADS at helicopter %d: hit points %d -> %d, destroyed %d", (INT32)step.uiMilliseconds, iBefore, (INT32)gEnemyHeliVector[ step.uiMilliseconds ].hp,
+					( gEnemyHeliVector[ step.uiMilliseconds ].flagmask & VR_TEST_ENEMYHELI_DESTROYED ) ? 1 : 0 );
+			}
+			else
+				Log( "MANPADS: there is no enemy helicopter %d", (INT32)step.uiMilliseconds );
 			fDone = TRUE;
 			break;
 		}

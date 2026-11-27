@@ -146,6 +146,16 @@
 //                                                ...) with a size, or a disability (size 0)
 //   drugdata <drug>                              write to the log what Drugs.xml gives a drug: every effect and
 //                                                disability with its delay
+//   hand <profile> <item> [<attached item>]      put a new item into a merc's hand, with another attached to it if
+//                                                one is named (a launcher with its missile); what he held goes
+//                                                elsewhere on him or to the ground
+//   photo <profile> <tile>                       the merc takes a photo of a tile with what he holds, as a click with a
+//                                                camera does
+//   enemyheli <column> <row>                     for a test: an enemy helicopter that the player knows of is over a
+//                                                sector (the army's own ones are bought by its strategic AI)
+//   enemyhelis                                   write the enemy's helicopters to the log: sector, hit points, flags
+//   manpads <helicopter>                         let the mercs near an enemy helicopter fire their shoulder-launched
+//                                                missiles at it, as the game does when it moves
 //   lua <chunk>                                  run a piece of Lua in the state of 1.13's tactical script
 //                                                (Overhead.lua), as that script could, and write what it returns to
 //                                                the log; e.g. "lua return ClosestPC(640)". The state exists once a
