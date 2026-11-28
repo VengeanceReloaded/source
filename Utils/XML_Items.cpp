@@ -288,6 +288,7 @@ itemStartElementHandle(void *userData, const XML_Char *name, const XML_Char **at
 				strcmp(name, "sBackpackWeightModifier") == 0 ||
 				strcmp(name, "AllowClimbing") == 0 ||
 				strcmp(name, "cigarette" ) == 0 ||
+				strcmp(name, "Cigarette" ) == 0 ||	// VR: the spelling 1.13's own Items.xml uses, which this reader skipped
 				strcmp(name, "usPortionSize" ) == 0 ||
 				strcmp(name, "DiseaseprotectionFace" ) == 0 ||
 				strcmp(name, "DiseaseprotectionHand" ) == 0||
@@ -1469,7 +1470,7 @@ itemEndElementHandle(void *userData, const XML_Char *name)
 			if ((BOOLEAN)atol(pData->szCharData))
 				pData->curItem.usItemFlag2 |= ITEM_fAllowClimbing;
 		}
-		else if ( strcmp( name, "cigarette" ) == 0 )
+		else if ( strcmp( name, "cigarette" ) == 0 || strcmp( name, "Cigarette" ) == 0 )	// VR: both spellings
 		{
 			pData->curElement = ELEMENT;
 			if ((BOOLEAN)atol(pData->szCharData))
