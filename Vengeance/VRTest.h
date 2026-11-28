@@ -156,6 +156,10 @@
 //   enemyhelis                                   write the enemy's helicopters to the log: sector, hit points, flags
 //   manpads <helicopter>                         let the mercs near an enemy helicopter fire their shoulder-launched
 //                                                missiles at it, as the game does when it moves
+//   movesee <profile> <other profile>            put the first within sight of the second: on the nearest free tile,
+//                                                two to five tiles away, from which each tile sees the other; both
+//                                                are turned to face each other and look. (`move` puts a character
+//                                                near a tile whatever stands between.)
 //   itemfeatures <item>                          write to the log what an item has of the features 1.13 added after
 //                                                V:R's branch: what it gives the robot, fire resistance, climbing with
 //                                                it on the back, an explosion-proof pouch, a bloodied version,

@@ -129,7 +129,7 @@ extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that 
 #define VR_TEST_NO_VALUE			0xFFFF	// a step's optional number was left out
 #define VR_TEST_NO_RECORD			255		// givemoney: the game named no record
 
-enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_PROGRESS, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_TALKNEAR, VRSTEP_PLACEMENTS, VRSTEP_HISTORYTEXT, VRSTEP_MERGE, VRSTEP_TEAMTURN, VRSTEP_DRINK, VRSTEP_DRINKHOURS, VRSTEP_SWAPSTATE, VRSTEP_CONSUME, VRSTEP_VOICES, VRSTEP_TAUNT, VRSTEP_INTOROOM, VRSTEP_COVERT, VRSTEP_DOORMESS, VRSTEP_BLOWWALL, VRSTEP_MINES, VRSTEP_BACKGROUND, VRSTEP_STAFF, VRSTEP_TAKEMINE, VRSTEP_VEHICLES, VRSTEP_BOARD, VRSTEP_UNBOARD, VRSTEP_TRAIT, VRSTEP_ASLEEP, VRSTEP_HELI, VRSTEP_HELISETUP, VRSTEP_HELIAIR, VRSTEP_HELIENTER, VRSTEP_HELIBILL, VRSTEP_PILOTLINE, VRSTEP_PILOTRULES, VRSTEP_HELIHOME, VRSTEP_SECTOROWNER, VRSTEP_FILES, VRSTEP_CLEARENEMIES, VRSTEP_PHOSPHORUS, VRSTEP_BLASTAT, VRSTEP_PANELS, VRSTEP_BOSSLISTS, VRSTEP_BOSSDIED, VRSTEP_WALK, VRSTEP_TEAMLINES, VRSTEP_TEAMTALK, VRSTEP_SPOKEN, VRSTEP_DOOR, VRSTEP_PATH, VRSTEP_DRUGSTATE, VRSTEP_DRUGTURNS, VRSTEP_DRUGLATER, VRSTEP_DRUGDATA, VRSTEP_DRUGSENSES, VRSTEP_LUA, VRSTEP_HAND, VRSTEP_PHOTO, VRSTEP_ENEMYHELI, VRSTEP_ENEMYHELIS, VRSTEP_MANPADS, VRSTEP_ITEMFEATURES, VRSTEP_QUIT };
+enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_PROGRESS, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_TALKNEAR, VRSTEP_PLACEMENTS, VRSTEP_HISTORYTEXT, VRSTEP_MERGE, VRSTEP_TEAMTURN, VRSTEP_DRINK, VRSTEP_DRINKHOURS, VRSTEP_SWAPSTATE, VRSTEP_CONSUME, VRSTEP_VOICES, VRSTEP_TAUNT, VRSTEP_INTOROOM, VRSTEP_COVERT, VRSTEP_DOORMESS, VRSTEP_BLOWWALL, VRSTEP_MINES, VRSTEP_BACKGROUND, VRSTEP_STAFF, VRSTEP_TAKEMINE, VRSTEP_VEHICLES, VRSTEP_BOARD, VRSTEP_UNBOARD, VRSTEP_TRAIT, VRSTEP_ASLEEP, VRSTEP_HELI, VRSTEP_HELISETUP, VRSTEP_HELIAIR, VRSTEP_HELIENTER, VRSTEP_HELIBILL, VRSTEP_PILOTLINE, VRSTEP_PILOTRULES, VRSTEP_HELIHOME, VRSTEP_SECTOROWNER, VRSTEP_FILES, VRSTEP_CLEARENEMIES, VRSTEP_PHOSPHORUS, VRSTEP_BLASTAT, VRSTEP_PANELS, VRSTEP_BOSSLISTS, VRSTEP_BOSSDIED, VRSTEP_WALK, VRSTEP_TEAMLINES, VRSTEP_TEAMTALK, VRSTEP_SPOKEN, VRSTEP_DOOR, VRSTEP_PATH, VRSTEP_DRUGSTATE, VRSTEP_DRUGTURNS, VRSTEP_DRUGLATER, VRSTEP_DRUGDATA, VRSTEP_DRUGSENSES, VRSTEP_LUA, VRSTEP_HAND, VRSTEP_PHOTO, VRSTEP_ENEMYHELI, VRSTEP_ENEMYHELIS, VRSTEP_MANPADS, VRSTEP_ITEMFEATURES, VRSTEP_MOVESEE, VRSTEP_QUIT };
 enum VRTestStateKind { VRSTATE_SCREEN, VRSTATE_MSGBOX, VRSTATE_NOMSGBOX, VRSTATE_FLYING, VRSTATE_LANDED, VRSTATE_SAVEABLE, VRSTATE_COMPRESSING, VRSTATE_COMBAT, VRSTATE_OURTURN, VRSTATE_THEIRTURN, VRSTATE_NOTALK, VRSTATE_NOSPEECH };
 enum VRTestMode { VRMODE_UNCHECKED, VRMODE_OFF, VRMODE_RUNNING, VRMODE_FAILED, VRMODE_DONE };
 
@@ -981,6 +981,16 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 		pStep->uiKey = (UINT32)atoi( words[2].c_str() );
 		return( pStep->uiMilliseconds >= 1 && pStep->uiMilliseconds <= 16 && pStep->uiKey >= 1 && pStep->uiKey <= 16 );
 	}
+	if ( Same( words[0], "movesee" ) )
+	{
+		// two profiles: who is moved goes into uiMilliseconds, whom he is to see into uiKey
+		pStep->kind = VRSTEP_MOVESEE;
+		if ( words.size() != 3 )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		pStep->uiKey = (UINT32)atoi( words[2].c_str() );
+		return( pStep->uiMilliseconds < NUM_PROFILES && pStep->uiKey < NUM_PROFILES );
+	}
 	if ( Same( words[0], "itemfeatures" ) )
 	{
 		pStep->kind = VRSTEP_ITEMFEATURES;
@@ -1467,6 +1477,64 @@ static void MoveProfile( ProfileID profile, INT32 sGridNo )
 		Log( "  moved %s to tile %d", Describe( pSoldier ).c_str(), sSpot );
 	else
 		Log( "  could not move profile %d near tile %d", (INT32)profile, sGridNo );
+}
+
+// Puts one character where he and another can see each other: `move` only looks for a free tile near a tile,
+// and a wall between the two went unnoticed (the photo of Iggy and the hitmen's rule, 28 November).
+static void MoveProfileInSightOf( ProfileID profile, ProfileID other )
+{
+	SOLDIERTYPE* pSoldier = FindSoldierByProfileID( profile, FALSE );
+	SOLDIERTYPE* pOther = FindSoldierByProfileID( other, FALSE );
+
+	if ( !pSoldier || !pOther )
+	{
+		Log( "MOVESEE profile %d or profile %d is not in the sector", (INT32)profile, (INT32)other );
+		return;
+	}
+
+	INT16 sX = 0, sY = 0;
+	ConvertGridNoToXY( pOther->sGridNo, &sX, &sY );
+
+	INT32 sBest = NOWHERE;
+	INT32 iBestDistance = 1000;
+	for ( INT16 dy = -5; dy <= 5; ++dy )
+	{
+		for ( INT16 dx = -5; dx <= 5; ++dx )
+		{
+			if ( sX + dx < 0 || sY + dy < 0 || sX + dx >= WORLD_COLS || sY + dy >= WORLD_ROWS )
+				continue;
+			const INT32 sSpot = MAPROWCOLTOPOS( ( sY + dy ), ( sX + dx ) );
+			const INT32 iDistance = PythSpacesAway( sSpot, pOther->sGridNo );
+			if ( iDistance < 2 || iDistance > 5 || iDistance >= iBestDistance )
+				continue;
+			if ( TileIsOutOfBounds( sSpot ) || !NewOKDestination( pSoldier, sSpot, TRUE, 0 ) )
+				continue;
+			if ( !LocationToLocationLineOfSightTest( sSpot, 0, pOther->sGridNo, 0, TRUE, CALC_FROM_ALL_DIRS ) ||
+				 !LocationToLocationLineOfSightTest( pOther->sGridNo, 0, sSpot, 0, TRUE, CALC_FROM_ALL_DIRS ) )
+				continue;
+			sBest = sSpot;
+			iBestDistance = iDistance;
+		}
+	}
+
+	if ( sBest == NOWHERE || !TeleportSoldier( pSoldier, sBest, TRUE ) )
+	{
+		Log( "MOVESEE no free tile within five tiles of profile %d (tile %d) sees him", (INT32)other, pOther->sGridNo );
+		return;
+	}
+
+	const UINT8 ubToOther = GetDirectionFromGridNo( pOther->sGridNo, pSoldier );
+	pSoldier->EVENT_SetSoldierDesiredDirection( ubToOther );
+	pSoldier->EVENT_SetSoldierDirection( ubToOther );
+	const UINT8 ubToSoldier = GetDirectionFromGridNo( pSoldier->sGridNo, pOther );
+	pOther->EVENT_SetSoldierDesiredDirection( ubToSoldier );
+	pOther->EVENT_SetSoldierDirection( ubToSoldier );
+	HandleSight( pSoldier, SIGHT_LOOK | SIGHT_RADIO );
+	HandleSight( pOther, SIGHT_LOOK | SIGHT_RADIO );
+
+	Log( "MOVESEE profile %d is on tile %d, %d tiles from profile %d on tile %d; what each knows of the other (1 = sees him now): %d and %d",
+		(INT32)profile, sBest, iBestDistance, (INT32)other, pOther->sGridNo,
+		(INT32)pSoldier->aiData.bOppList[ pOther->ubID ], (INT32)pOther->aiData.bOppList[ pSoldier->ubID ] );
 }
 
 // The first merc in the sector who is on his feet.
@@ -2489,6 +2557,11 @@ void VRTestTick( void )
 
 		case VRSTEP_MOVE:
 			MoveProfile( (ProfileID)step.uiMilliseconds, (INT32)step.uiKey );
+			fDone = TRUE;
+			break;
+
+		case VRSTEP_MOVESEE:
+			MoveProfileInSightOf( (ProfileID)step.uiMilliseconds, (ProfileID)step.uiKey );
 			fDone = TRUE;
 			break;
 
