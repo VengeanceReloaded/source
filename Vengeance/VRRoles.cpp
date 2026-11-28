@@ -491,18 +491,9 @@ static void PacosDied( SOLDIERTYPE* pPacos )
 #define ILYA_ARMY_MAY_TAKE_HIM			1
 #define ILYA_ARMY_HAS_TAKEN_HIM			2
 
-void VRRolesProgressRises( UINT8 ubCurrentProgress, UINT8 ubHighestBefore )
-{
-	// the level and the sector are those 1.13's options and settings have for its Iggy
-	UINT8 ubLevel = gGameExternalOptions.ubGameProgressIggyAvaliable;
-
-	if ( ubCurrentProgress >= ubLevel && ubHighestBefore < ubLevel && gubFact[ VR_FACT_ILYA_AVAILABLE_TO_ARMY ] < ILYA_ARMY_HAS_TAKEN_HIM )
-	{
-		gMercProfiles[ VR_ILYA ].sSectorX = gModSettings.ubAddIggySectorX;
-		gMercProfiles[ VR_ILYA ].sSectorY = gModSettings.ubAddIggySectorY;
-		gMercProfiles[ VR_ILYA ].bSectorZ = (INT8)gModSettings.ubAddIggySectorZ;
-	}
-}
+// 1.13 also moves its Iggy to the sector of the settings when progress reaches 70%.
+// Ilya had a copy of that until 28 November 2026 (Andrzej, asked whether it stays now
+// that Iggy's own is gone: "Remove."): he is at home in H10 from the start.
 
 void VRRolesPlayerLeavesTeam( SOLDIERTYPE* pSoldier )
 {

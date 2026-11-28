@@ -179,8 +179,6 @@
 //   drinkhours <hours>                           let 1.13's hourly look for drink and drugs run that many times
 //   swapstate <profile>                          for a merc with two profiles: which one the soldier has, his partner
 //                                                profile, the one the A.I.M. pages show, and how far gone he is
-//   progress <percent>                           let V:R's rules for a level of progress act as if progress had just
-//                                                risen to it (1.13's own rules for that level do not run)
 //   npcevents                                    write what the NPC system has asked to happen later to the log
 //   placements                                   write the loaded map's placements that name a character to the log, with
 //                                                whether a soldier stands for each and where the character's profile is

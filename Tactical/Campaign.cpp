@@ -1690,7 +1690,6 @@ void HourlyProgressUpdate(void)
 			}
 		}
 
-		VRProgressRises( ubCurrentProgress, gStrategicStatus.ubHighestProgress );	// VR: what V:R starts at fixed levels of progress
 		// at 70% add Iggy to the world
 		if ( ubCurrentProgress >= gGameExternalOptions.ubGameProgressIggyAvaliable && gStrategicStatus.ubHighestProgress < gGameExternalOptions.ubGameProgressIggyAvaliable )
 		{

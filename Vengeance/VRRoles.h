@@ -177,8 +177,6 @@ SOLDIERTYPE* VRVehicleToRefuel( void );
 
 // HandleUniqueEventWhenPlayerLeavesTeam (Strategic/Merc Contract.cpp).
 void VRRolesPlayerLeavesTeam( SOLDIERTYPE* pSoldier );
-// The player's progress has risen above the highest it has been (through VRStory.h).
-void VRRolesProgressRises( UINT8 ubCurrentProgress, UINT8 ubHighestBefore );
 // OkayToUpgradeEliteToSpecialProfiledEnemy (Tactical/Soldier Create.cpp): an elite
 // soldier is being created for a fight. TRUE if a character of V:R's takes his
 // place; *pProfile is then that character.
