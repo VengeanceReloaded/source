@@ -1,4 +1,5 @@
 #include "VRSpecialEnemies.h"
+#include "VRIggy.h"
 #include "VRProfiles.h"
 #include "VRStoryNumbers.h"
 #include "Item Types.h"
@@ -293,6 +294,16 @@ BOOLEAN VRDecideOnAssassin( void )
 	}
 
 	return( TRUE );
+}
+
+BOOLEAN VRHitmanWalksUpToTalk( SOLDIERTYPE* pSoldier )
+{
+	return( VRIggyWalksUpToTalk( pSoldier ) );
+}
+
+BOOLEAN VRHitmanTalksWhenAddressed( SOLDIERTYPE* pSoldier )
+{
+	return( VRIggyTalksWhenAddressed( pSoldier ) );
 }
 
 void VRBossDied( ProfileID profile )

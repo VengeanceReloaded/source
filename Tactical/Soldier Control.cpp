@@ -23317,7 +23317,7 @@ BOOLEAN SOLDIERTYPE::PlayerSoldierStartTalking( SoldierID ubTargetID, BOOLEAN fV
 	}
 	else if ( pTSoldier->aiData.bNeutral )
 	{
-		if ( pTSoldier->IsAssassin( ) )
+		if ( pTSoldier->IsAssassin( ) && !VRHitmanTalksWhenAddressed( pTSoldier ) )	// VR: Iggy can be talked to
 		{
 			// Start combat etc
 			DeleteTalkingMenu( );

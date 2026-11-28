@@ -10,8 +10,11 @@
 //
 //   - He opens the talk himself with the merc nearest him, as 1.13's Mike does: an
 //     ordinary first conversation, so his script's opening lines are its records
-//     for a first talk (with Ivan, with Igor) and otherwise his line 0. A player who
-//     talks to him first gets the same conversation.
+//     for a first talk. A player who talks to him first gets the same conversation.
+//     1.13 would do neither: its hitmen go on the hostile-or-say-quote list when
+//     they have walked up and when they are addressed, and Iggy counts as one. He
+//     is taken out of both for as long as the meeting can still happen. The panel
+//     that shows his answer to an item handed to him is not the meeting.
 //   - Recruit leads to 1.13's hire prompt. Yes: he joins for free, and Miguel and
 //     Carlos, if near as Ivan must be for fact 510, say their line about him. If the team is full he
 //     waits, and can be asked again.
@@ -50,6 +53,12 @@ class SOLDIERTYPE;
 
 // Every tactical tick, beside 1.13's check of its hostile-or-say-quote list.
 void VRIggyCheckMeeting( void );
+
+// A hitman has walked up to a merc (DecideActionNamedNPC) / the player addresses a
+// neutral hitman (SOLDIERTYPE::PlayerSoldierStartTalking). TRUE: it is Iggy and he
+// talks; 1.13 must not put him on its list. (Through VRSpecialEnemies.h.)
+BOOLEAN VRIggyWalksUpToTalk( SOLDIERTYPE* pSoldier );
+BOOLEAN VRIggyTalksWhenAddressed( SOLDIERTYPE* pSoldier );
 
 // The player closes a talk panel. TRUE: the panel stays open, the character has a
 // last word to say and closes it himself.

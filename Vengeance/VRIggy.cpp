@@ -84,23 +84,17 @@ void VRIggyCheckMeeting( void )
 
 	if ( ubMeeting == MEETING_OVER || ubMeeting == MEETING_ON_HOLD )
 		return;
-	if ( ubMeeting == MEETING_NOT_HELD && !gubFact[ VR_FACT_IGGY_WANTS_TO_TALK ] && !gfInTalkPanel )
+	if ( ubMeeting == MEETING_NOT_HELD && !gubFact[ VR_FACT_IGGY_WANTS_TO_TALK ] )
+		return;
+
+	// a talk is open (his, or a panel for something else, such as his answer to an item handed
+	// to him), something is being said or about to be (1.13's own list waits for the same), or
+	// the hire prompt is up
+	if ( gfInTalkPanel || !DialogueQueueIsEmpty() || gfWaitingForTriggerTimer || gfInMsgBox )
 		return;
 
 	SOLDIERTYPE* pIggy = IggyStillNeutral();
 	if ( !pIggy )
-		return;
-
-	if ( gfInTalkPanel )
-	{
-		// a talk with him is open, whoever opened it: it is the one he grants
-		if ( gpDestSoldier == pIggy && ubMeeting == MEETING_NOT_HELD )
-			ubMeeting = MEETING_TALKING;
-		return;
-	}
-
-	// something is being said or about to be (1.13's own list waits for the same), or the hire prompt is up
-	if ( !DialogueQueueIsEmpty() || gfWaitingForTriggerTimer || gfInMsgBox )
 		return;
 
 	switch ( ubMeeting )
@@ -142,8 +136,10 @@ BOOLEAN VRIggyTalkEndsWithAWord( SOLDIERTYPE* pNPC )
 	if ( !pNPC || pNPC->ubProfile != VR_IGGY || pNPC != IggyStillNeutral() )
 		return( FALSE );
 
+	// only the meeting ends this way: not the panel for his answer to an item, nor a talk while
+	// he waits for room on the team
 	UINT8& ubMeeting = gubFact[ VR_FACT_IGGY_MEETING ];
-	if ( ubMeeting != MEETING_NOT_HELD && ubMeeting != MEETING_TALKING )
+	if ( ubMeeting != MEETING_TALKING )
 		return( FALSE );
 
 	ubMeeting = MEETING_ENDING;
@@ -151,6 +147,49 @@ BOOLEAN VRIggyTalkEndsWithAWord( SOLDIERTYPE* pNPC )
 
 	// if the record cannot be said nothing is waiting, and the panel may close as usual
 	return( !DialogueQueueIsEmpty() );
+}
+
+BOOLEAN VRIggyWalksUpToTalk( SOLDIERTYPE* pSoldier )
+{
+	if ( !pSoldier || pSoldier->ubProfile != VR_IGGY || pSoldier != IggyStillNeutral() )
+		return( FALSE );
+
+	switch ( gubFact[ VR_FACT_IGGY_MEETING ] )
+	{
+		case MEETING_NOT_HELD:
+			// VRIggyCheckMeeting opens the talk as soon as nothing else is being said
+			gubFact[ VR_FACT_IGGY_WANTS_TO_TALK ] = TRUE;
+			return( TRUE );
+
+		case MEETING_TALKING:
+		case MEETING_ENDING:
+		case MEETING_ON_HOLD:
+			return( TRUE );
+	}
+
+	return( FALSE );
+}
+
+BOOLEAN VRIggyTalksWhenAddressed( SOLDIERTYPE* pSoldier )
+{
+	if ( !pSoldier || pSoldier->ubProfile != VR_IGGY || pSoldier != IggyStillNeutral() )
+		return( FALSE );
+
+	switch ( gubFact[ VR_FACT_IGGY_MEETING ] )
+	{
+		case MEETING_NOT_HELD:
+			// the player was quicker than he: the same one conversation. The fact is set as when he
+			// walks up, because his script goes by it once he has turned on the squad.
+			gubFact[ VR_FACT_IGGY_WANTS_TO_TALK ] = TRUE;
+			gubFact[ VR_FACT_IGGY_MEETING ] = MEETING_TALKING;
+			return( TRUE );
+
+		case MEETING_TALKING:
+		case MEETING_ON_HOLD:
+			return( TRUE );
+	}
+
+	return( FALSE );
 }
 
 // One of the two who cannot stand him says so, if he is on the team and near. Near as

@@ -104,4 +104,11 @@ void VRBossDied( ProfileID profile );
 // when iPlace is past the end.
 BOOLEAN VRBossListEntry( INT32 iList, INT32 iPlace, ProfileID* pProfile );
 
+// One of them walks up to talk, not to turn on the squad: Iggy (VRIggy.h).
+// DecideActionNamedNPC (TacticalAI/DecideAction.cpp), where 1.13 puts a hitman who has
+// come near on its hostile-or-say-quote list, and SOLDIERTYPE::PlayerSoldierStartTalking
+// (Tactical/Soldier Control.cpp), where it does the same to one the player addresses.
+BOOLEAN VRHitmanWalksUpToTalk( SOLDIERTYPE* pSoldier );
+BOOLEAN VRHitmanTalksWhenAddressed( SOLDIERTYPE* pSoldier );
+
 #endif

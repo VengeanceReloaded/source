@@ -51,6 +51,20 @@ BOOLEAN VRIsVRProfile( ProfileID profile )
 	return( FALSE );
 }
 
+ProfileID VROldSlot( ProfileID profile )
+{
+	for ( UINT32 i = 0; i < sizeof( gMergedWith113 ) / sizeof( gMergedWith113[0] ); ++i )
+	{
+		if ( gMergedWith113[i].now == profile )
+			return( gMergedWith113[i].oldSlot );
+	}
+
+	if ( profile >= VR_PROFILE_SHIFT )
+		return( (ProfileID)( profile - VR_PROFILE_SHIFT ) );
+
+	return( profile );
+}
+
 ProfileID VRProfileFromOldMap( ProfileID profile, FLOAT dMajorMapVersion )
 {
 	// maps of format 8.0 and later were saved by this code base and use the new numbers

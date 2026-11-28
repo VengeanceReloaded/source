@@ -668,6 +668,7 @@ INT8 DecideActionNamedNPC( SOLDIERTYPE * pSoldier )
 		{
 			if ( sDesiredMercDist <= NPC_TALK_RADIUS * 2 )
 			{
+				if ( !VRHitmanWalksUpToTalk( pSoldier ) )	// VR: Iggy has come to talk
 				AddToShouldBecomeHostileOrSayQuoteList( pSoldier->ubID );
 				// now wait a bit!
 				pSoldier->aiData.usActionData = 5000;

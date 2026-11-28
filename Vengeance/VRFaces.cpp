@@ -4,11 +4,10 @@
 
 UINT16 VRFaceGearFrame( UINT16 usFaceIndex )
 {
-	// V:R's faces are numbered like its profiles, and its gear art was drawn for the old numbers
-	if ( usFaceIndex >= VR_PROFILE_SHIFT )
-		return( (UINT16)( usFaceIndex - VR_PROFILE_SHIFT ) );
-
-	return( usFaceIndex );
+	// V:R's faces are numbered like its profiles, and its gear art was drawn for the old numbers:
+	// also those of the six who now have 1.13's numbers (found by the data session, 28 Nov 2026:
+	// Iggy on 68 would have worn the frame drawn for Ilya, who had that slot)
+	return( (UINT16)VROldSlot( (ProfileID)usFaceIndex ) );
 }
 
 BOOLEAN VRVideoObjectHasFrame( UINT32 uiVideoObject, UINT16 usFrame )

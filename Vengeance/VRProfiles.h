@@ -129,4 +129,9 @@ BOOLEAN VRIsVRProfile( ProfileID profile );
 // means 1.13's helicopter or tank.
 ProfileID VRProfileFromOldMap( ProfileID profile, FLOAT dMajorMapVersion );
 
+// The slot a character of V:R's had in the old executable, for art that is numbered
+// by it: the number minus the shift, or for one merged with 1.13's the slot in the
+// table above. Any other number is returned as it is.
+ProfileID VROldSlot( ProfileID profile );
+
 #endif
