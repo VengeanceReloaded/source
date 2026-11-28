@@ -116,7 +116,10 @@ void VRIggyCheckMeeting( void )
 			if ( ubMerc == NOBODY )
 				return;
 
-			if ( InitiateConversation( pIggy, MercPtrs[ ubMerc ], NPC_INITIAL_QUOTE, 0 ) )
+			// while a merc is still speaking 1.13 puts the conversation off and answers FALSE; it is
+			// his talk all the same, and opens when the merc has finished (seen on 28 November 2026:
+			// left at "not held", the talk ran untracked and closing it did nothing)
+			if ( InitiateConversation( pIggy, MercPtrs[ ubMerc ], NPC_INITIAL_QUOTE, 0 ) || gfConversationPending )
 				ubMeeting = MEETING_TALKING;
 			break;
 		}
