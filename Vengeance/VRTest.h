@@ -156,6 +156,11 @@
 //   enemyhelis                                   write the enemy's helicopters to the log: sector, hit points, flags
 //   manpads <helicopter>                         let the mercs near an enemy helicopter fire their shoulder-launched
 //                                                missiles at it, as the game does when it moves
+//   itemfeatures <item>                          write to the log what an item has of the features 1.13 added after
+//                                                V:R's branch: what it gives the robot, fire resistance, climbing with
+//                                                it on the back, an explosion-proof pouch, a bloodied version,
+//                                                cigarette, burial, hacking and administration modifiers, riot shield,
+//                                                disease gear, traps, blood bags, the splint, soda, camera, missile
 //   lua <chunk>                                  run a piece of Lua in the state of 1.13's tactical script
 //                                                (Overhead.lua), as that script could, and write what it returns to
 //                                                the log; e.g. "lua return ClosestPC(640)". The state exists once a
