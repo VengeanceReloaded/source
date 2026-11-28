@@ -137,11 +137,6 @@ void VRIggyCheckMeeting( void )
 	}
 }
 
-BOOLEAN VRIggyStaysAtHome( void )
-{
-	return( TRUE );
-}
-
 BOOLEAN VRIggyTalkEndsWithAWord( SOLDIERTYPE* pNPC )
 {
 	if ( !pNPC || pNPC->ubProfile != VR_IGGY || pNPC != IggyStillNeutral() )

@@ -1,5 +1,6 @@
 #include <cstdio>
 #include "VRStory.h"	// VR: V:R's quests
+#include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
 #include "VRSpecialEnemies.h"	// VR: V:R's bosses
 #include "VRCivSides.h"	// VR: rival civilian groups on one team
 #include "VRPilot.h"	// VR: the helicopter needs a pilot
@@ -3843,6 +3844,7 @@ void HandleNPCTeamMemberDeath( SOLDIERTYPE *pSoldierOld )
                 DecrementTownLoyalty( BALIME, LOYALTY_PENALTY_ELDIN_KILLED );
                 break;
             case JOEY:
+                if ( VRPlaysAnotherPart( JOEY ) ) break;	// VR: 90 is a grown rebel; the runaway boy is Pacos, with rules of his own
                 // check to see if Martha can see this
                 pOther = FindSoldierByProfileID( MARTHA, FALSE );
                 if ( pOther && (PythSpacesAway( pOther->sGridNo, pSoldierOld->sGridNo ) < 10 || SoldierToSoldierLineOfSightTest( pOther, pSoldierOld, TRUE ) != 0 ) )
@@ -7844,7 +7846,7 @@ BOOLEAN CheckForEndOfBattle( BOOLEAN fAnEnemyRetreated )
             if ( CheckFact( FACT_FIRST_BATTLE_BEING_FOUGHT, 0 ) )
             {
                 // ATE: Need to trigger record for this event .... for NPC scripting
-                TriggerNPCRecord( PACOS, 20 );
+                if ( !VRPlaysAnotherPart( PACOS ) ) TriggerNPCRecord( PACOS, 20 );	// VR: 114 is the runaway boy, who has no part in the first battle
 
                 // this is our first battle... and we won!
                 SetFactTrue( FACT_FIRST_BATTLE_FOUGHT );

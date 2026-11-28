@@ -59,10 +59,6 @@ BOOLEAN VRTakesItemsWhileHostile( ProfileID ubNPC );
 // (HandleNPCTeamMemberDeath), both in Tactical/Overhead.cpp.
 void VRSoldierDied( const SOLDIERTYPE* pSoldier );
 
-// HourlyProgressUpdate (Tactical/Campaign.cpp): 1.13 moves profile 68 to the sector of
-// the settings at 70% progress. TRUE: not in V:R, where 68 is the boss in Burton.
-BOOLEAN VRProfile68StaysAtHome( void );
-
 // The player's progress has risen above the highest it has been so far (HourlyProgressUpdate,
 // Tactical/Campaign.cpp), before the new record is stored: 1.13 starts things at fixed levels there.
 void VRProgressRises( UINT8 ubCurrentProgress, UINT8 ubHighestBefore );

@@ -13,19 +13,31 @@
 // to place that character. docs/cast-triage.md lists, per character, what the old
 // slot gave it and what has to be rebuilt for it.
 //
-// Several of these are, by the plot, people 1.13 also has (Pacos, Gordon, Darrel,
-// Joey; Sparky, Doc and Manuel among 1.13's added mercs). V:R's version is a
-// profile of its own all the same, because its stats, script and role differ.
-// V:R's campaign does not use the 1.13 profile of the same person.
+// Three of these are, by the plot, people 1.13 also has among its added mercs
+// (Sparky, Doc and Manuel). V:R's version is a profile of its own all the same,
+// because its stats, script and role differ, and V:R's campaign does not use the
+// 1.13 profile of the same person.
 //
-// Iggy and Bubba are the exceptions since 28 November 2026 (Andrzej: "I think
-// it's fine for these two to be merged, and use 1.13/vanilla id.", and "Same with
-// Bubba."). V:R's Iggy, who sat in the hitman Jim's slot 140 and then had number
-// 640, is 1.13's profile 68 with V:R's values; Ilya, who sat in 68, stays 568 and
-// keeps the part 1.13's Iggy plays. V:R's Bubba, who sat in Fatima's slot 101 and
-// then had 601, is 1.13's profile 50 with V:R's values: the prison boss, not a
-// merc for hire (the M.E.R.C. roster must not list 50). Conrad always was 1.13's
-// profile 70.
+// Six others were like that until 28 November 2026 and are now one character with
+// 1.13's, on 1.13's number and with V:R's values (Andrzej: "I think it's fine for
+// these two to be merged, and use 1.13/vanilla id.", "Same with Bubba.", and for
+// Pacos, Gordon, Darrel and Joey "Merge all four"):
+//
+//                 old slot   number until 28 Nov   now
+//   Iggy            140            640              68
+//   Bubba           101            601              50
+//   Joey Graham      71            571              90
+//   Gordon           72            572             103
+//   Darrel Jr.       84            584              73
+//   Pacos            90            590             114
+//
+// A 1.13 number brings what 1.13's code does for it. Where that is a part another
+// character plays in V:R it is switched off for the number (VRPlaysAnotherPart,
+// VRRoles.h): the runaway boy on 90 (V:R's boy is Pacos), the wedding on 73
+// (Babyface's and Dick's), the boy's cue after the first battle on 114, and the
+// appearance at 70% progress on 68 (Ilya's; he stays 568). Bubba is the prison
+// boss, not a merc for hire: the M.E.R.C. roster must not list 50. Conrad always
+// was 1.13's profile 70.
 //
 // New V:R characters take numbers from VR_FIRST_FREE_PROFILE up.
 //
@@ -39,9 +51,6 @@
 
 #define VR_PROFILE_SHIFT	500
 
-// The slots V:R's Iggy and Bubba had in the old executable and in V:R's maps.
-#define VR_IGGY_OLD_SLOT	140
-#define VR_BUBBA_OLD_SLOT	101
 
 enum VRProfile
 {
@@ -54,12 +63,12 @@ enum VRProfile
 	VR_EAGLE		= 565,	//  65 unused in 1.13
 	VR_ILYA			= 568,	//  68 Iggy
 	VR_FISH			= 569,	//  69 Vince
-	VR_JOEY			= 571,	//  71 a vehicle slot (1.13's Joey is 90)
-	VR_GORDON		= 572,	//  72 Maddog (1.13's Gordon is 103)
+	VR_JOEY			= 90,	//  71 a vehicle slot; merged with 1.13's Joey, whose number this is (see above)
+	VR_GORDON		= 103,	//  72 Maddog; merged with 1.13's Gordon
 	VR_BABYFACE		= 573,	//  73 Darrel
 	VR_DOC			= 580,	//  80 Dr. Steven Willis
-	VR_DARREL		= 584,	//  84 Bob (1.13's Darrel is 73)
-	VR_PACOS		= 590,	//  90 Joey (1.13's Pacos is 114)
+	VR_DARREL		= 73,	//  84 Bob; merged with 1.13's Darrel
+	VR_PACOS		= 114,	//  90 Joey; merged with 1.13's Pacos
 	VR_NATSUKO		= 600,	// 100 Father Walker
 	VR_BUBBA		= 50,	// 101 Fatima; merged with 1.13's Bubba, whose number this is (see above)
 	VR_BULLET		= 603,	// 103 Gordon

@@ -2463,7 +2463,7 @@ void ManSeesMan(SOLDIERTYPE *pSoldier, SOLDIERTYPE *pOpponent, INT32 sOppGridNo,
 				pSoldier->usQuoteSaidExtFlags |= SOLDIER_QUOTE_SAID_EXT_MIKE;
 			}
 #endif
-			else if ( ( pOpponent->ubProfile == JOEY || VRIsRunawayBoy( pOpponent->ubProfile ) ) && gfPlayerTeamSawJoey == FALSE )	// VR: V:R's runaway boy too
+			else if ( ( ( pOpponent->ubProfile == JOEY && !VRPlaysAnotherPart( JOEY ) ) || VRIsRunawayBoy( pOpponent->ubProfile ) ) && gfPlayerTeamSawJoey == FALSE )	// VR: V:R's runaway boy, and not its Joey
 			{
 				TacticalCharacterDialogue( pSoldier, QUOTE_SPOTTED_JOEY );
 				gfPlayerTeamSawJoey = TRUE;

@@ -455,6 +455,11 @@ BOOLEAN VRIsRunawayBoy( ProfileID profile )
 	return( profile == VR_PACOS );
 }
 
+BOOLEAN VRPlaysAnotherPart( ProfileID ub113Profile )
+{
+	return( ub113Profile == JOEY || ub113Profile == DARREL || ub113Profile == PACOS || ub113Profile == IGGY );
+}
+
 // Only while he is a civilian, as in 1.13: an escorted boy is on the player's team.
 static void PacosDied( SOLDIERTYPE* pPacos )
 {

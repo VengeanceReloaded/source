@@ -40,15 +40,13 @@
 // 1.13 has rules of its own for profile 68: at 70% progress it is moved to the sector
 // of the settings, and one who leaves the team unpaid goes over to the army. In V:R
 // that part is Ilya's (VRRoles). The move would take V:R's Iggy out of Burton, so it
-// is switched off; the other cannot happen to a man who works for free. 1.13 also
-// disguises a hired profile 68 as a soldier, which suits him and stays.
+// is switched off (VRPlaysAnotherPart; Andrzej: "In V:R we should remove 70 progress
+// gating."); the other cannot happen to a man who works for free. 1.13 also disguises
+// a hired profile 68 as a soldier, which suits him and stays.
 
 #include "types.h"
 
 class SOLDIERTYPE;
-
-// HourlyProgressUpdate (Tactical/Campaign.cpp): 1.13 is about to move its Iggy.
-BOOLEAN VRIggyStaysAtHome( void );
 
 // Every tactical tick, beside 1.13's check of its hostile-or-say-quote list.
 void VRIggyCheckMeeting( void );

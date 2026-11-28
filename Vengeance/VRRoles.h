@@ -153,6 +153,13 @@ BOOLEAN VRIsHospitalDoctor( ProfileID profile );
 // Tactical/opplist.cpp: the first merc to see the runaway boy says so.
 BOOLEAN VRIsRunawayBoy( ProfileID profile );
 
+// One of 1.13's numbers whose character plays another part in V:R than 1.13's code
+// gives the number (VRProfiles.h): 90 Joey (1.13's runaway boy; V:R's is Pacos),
+// 73 Darrel (1.13's wedding; V:R's is Babyface's), 114 Pacos (1.13's cue after the
+// first battle), 68 Iggy (1.13 brings him in at 70% progress; in V:R that is Ilya).
+// 1.13's rule for the number then stays out.
+BOOLEAN VRPlaysAnotherPart( ProfileID ub113Profile );
+
 // CalcValueOfItemToDealer (Tactical/Arms Dealer Init.cpp).
 // TRUE if the shop is run by one of V:R's characters; 1.13's rule for the 1.13
 // character who had the shop then does not apply.
