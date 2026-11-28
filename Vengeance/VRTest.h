@@ -160,7 +160,10 @@
 //                                                V:R's branch: what it gives the robot, fire resistance, climbing with
 //                                                it on the back, an explosion-proof pouch, a bloodied version,
 //                                                cigarette, burial, hacking and administration modifiers, riot shield,
-//                                                disease gear, traps, blood bags, the splint, soda, camera, missile
+//                                                disease gear, traps, blood bags, the splint, soda, camera, missile;
+//                                                also every default attachment and whether the attachment table lets
+//                                                it on the item, what the item turns into (a folded stock), and the
+//                                                values a built-in stock, foregrip or bipod carries
 //   lua <chunk>                                  run a piece of Lua in the state of 1.13's tactical script
 //                                                (Overhead.lua), as that script could, and write what it returns to
 //                                                the log; e.g. "lua return ClosestPC(640)". The state exists once a

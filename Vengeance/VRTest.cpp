@@ -3666,6 +3666,38 @@ void VRTestTick( void )
 			}
 			Log( "  item %d: disarm modifier %d, lock-pick modifier %d, enemy use by time of day %d (0 always), first default attachment %d", (INT32)usItem,
 				(INT32)item.DisarmModifier, (INT32)item.LockPickModifier, (INT32)item.usItemChoiceTimeSetting, (INT32)item.defaultattachments[ 0 ] );
+			{
+				// the built-in parts (28 November): every default attachment, and whether the attachment table lets it on this
+				// item at all: without that row the game leaves it off without a word
+				std::string defaults;
+				for ( UINT8 cnt = 0; cnt < MAX_DEFAULT_ATTACHMENTS && item.defaultattachments[ cnt ] != 0; ++cnt )
+				{
+					CHAR8 szOne[ 64 ];
+					sprintf( szOne, " %d(%s)", (INT32)item.defaultattachments[ cnt ],
+						ValidAttachment( item.defaultattachments[ cnt ], usItem ) ? "fits" : "NO ROW IN THE ATTACHMENT TABLE" );
+					defaults += szOne;
+				}
+				// what the item turns into on the gun (a folded stock)
+				std::string turnsInto;
+				for ( INT32 x = 0; x < MAXITEMS && Transform[ x ].usItem != (UINT16)-1; ++x )
+				{
+					if ( Transform[ x ].usItem != usItem )
+						continue;
+					for ( INT32 r = 0; r < MAX_NUM_TRANSFORMATION_RESULTS && Transform[ x ].usResult[ r ] != 0; ++r )
+					{
+						CHAR8 szOne[ 48 ];
+						sprintf( szOne, " %d(%d AP)", (INT32)Transform[ x ].usResult[ r ], (INT32)Transform[ x ].usAPCost );
+						turnsInto += szOne;
+					}
+				}
+				Log( "  item %d: default attachments:%s; cannot be taken off %d (1 never, 2 only replaced); turns into:%s", (INT32)usItem,
+					defaults.empty() ? " none" : defaults.c_str(), (INT32)item.inseparable, turnsInto.empty() ? " nothing" : turnsInto.c_str() );
+				Log( "  item %d: to-hit %d, burst to-hit %d, auto to-hit %d, bipod %d, raised faster by %d%%, size %d, size change %d; standing: handling %d%%, counter-force %d%%/%d%%, aim levels %d; prone: handling %d%%, counter-force %d%%/%d%%",
+					(INT32)usItem, (INT32)item.tohitbonus, (INT32)item.bursttohitbonus, (INT32)item.autofiretohitbonus, (INT32)item.bipod,
+					(INT32)item.percentreadytimeapreduction, (INT32)item.ItemSize, (INT32)item.itemsizebonus,
+					(INT32)item.percenthandlingmodifier[ 0 ], (INT32)item.maxcounterforcemodifier[ 0 ], (INT32)item.counterforceaccuracymodifier[ 0 ], (INT32)item.aimlevelsmodifier[ 0 ],
+					(INT32)item.percenthandlingmodifier[ 2 ], (INT32)item.maxcounterforcemodifier[ 2 ], (INT32)item.counterforceaccuracymodifier[ 2 ] );
+			}
 			Log( "ITEMFEATURES %d \"%ls\":%s; fire resistance %d, backpack weight modifier %d, bloodied version %d, burial %d, hacking %d, administration %d, riot shield %d, robot damage reduction %d/1000, robot strength bonus %d",
 				(INT32)usItem, item.szItemName, has.empty() ? " (no flag of these)" : has.c_str(), (INT32)item.sFireResistance, (INT32)item.sBackpackWeightModifier,
 				(INT32)item.bloodieditem, (INT32)item.usBurialModifier, (INT32)item.usHackingModifier, (INT32)item.usAdministrationModifier,
