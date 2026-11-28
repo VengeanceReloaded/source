@@ -1,5 +1,6 @@
 #include "VRIggy.h"
 #include "VRProfiles.h"
+#include "VRFacts.h"
 #include "VRStoryNumbers.h"
 #include "Soldier Control.h"
 #include "Soldier Profile.h"
@@ -34,10 +35,6 @@ enum
 
 // 1.13's hire prompt triggers these two records of a character's script, whoever he is.
 #define RECORD_REFUSED		0
-
-// How near Miguel or Carlos must stand to Iggy to say his line when Iggy is hired.
-// Not decided by Andrzej; the distance V:R's "is near" facts use.
-#define MATE_NEAR_TILES		10
 
 // Iggy while the meeting can still happen: in the sector, on his feet, a civilian who
 // has not turned on the player and is not about to.
@@ -156,14 +153,17 @@ BOOLEAN VRIggyTalkEndsWithAWord( SOLDIERTYPE* pNPC )
 	return( !DialogueQueueIsEmpty() );
 }
 
-// One of the two who cannot stand him says so, if he is on the team and stands near.
-static void MateSpeaksOfIggy( ProfileID ubMate, const SOLDIERTYPE* pIggy )
+// One of the two who cannot stand him says so, if he is on the team and near. Near as
+// Ivan and Igor are for the hire ("Miguel and Carlos - same distance as Ivan and Igor.",
+// Andrzej, 28 November 2026): he did the talking, or the one who did has him within ten
+// tiles and in sight (the rule of fact 510, VRFacts).
+static void MateSpeaksOfIggy( ProfileID ubMate )
 {
 	SOLDIERTYPE* pMate = FindSoldierByProfileID( ubMate, TRUE );
 
 	if ( !pMate || !pMate->bActive || !pMate->bInSector || pMate->stats.bLife < OKLIFE )
 		return;
-	if ( PythSpacesAway( pMate->sGridNo, pIggy->sGridNo ) > MATE_NEAR_TILES )
+	if ( !VRTalkerIsOrHasNear( ubMate ) )
 		return;
 
 	const BOOLEAN fAIM = ( pMate->ubWhatKindOfMercAmI == MERC_TYPE__AIM_MERC );
@@ -223,12 +223,8 @@ BOOLEAN VRIggyDoAction( ProfileID ubTargetNPC, UINT16 usActionCode )
 	gubFact[ VR_FACT_IGGY_MEETING ] = MEETING_OVER;
 	ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, TacticalStr[ HAS_BEEN_RECRUITED_STR ], gMercProfiles[ VR_IGGY ].zNickname );
 
-	const SOLDIERTYPE* pIggy = FindSoldierByProfileID( VR_IGGY, TRUE );
-	if ( pIggy )
-	{
-		MateSpeaksOfIggy( MIGUEL, pIggy );
-		MateSpeaksOfIggy( CARLOS, pIggy );
-	}
+	MateSpeaksOfIggy( MIGUEL );
+	MateSpeaksOfIggy( CARLOS );
 
 	return( TRUE );
 }

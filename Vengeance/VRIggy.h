@@ -13,7 +13,7 @@
 //     for a first talk (with Ivan, with Igor) and otherwise his line 0. A player who
 //     talks to him first gets the same conversation.
 //   - Recruit leads to 1.13's hire prompt. Yes: he joins for free, and Miguel and
-//     Carlos, if they stand near, say their line about him. If the team is full he
+//     Carlos, if near as Ivan must be for fact 510, say their line about him. If the team is full he
 //     waits, and can be asked again.
 //   - When the talk is closed without a hire (Done, or No on the prompt), his script
 //     record 0 is triggered: his apology, and with it he turns hostile. Closing with
