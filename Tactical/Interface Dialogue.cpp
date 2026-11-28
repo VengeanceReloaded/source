@@ -4787,7 +4787,7 @@ void DialogueMessageBoxCallBack( UINT8 ubExitValue )
 			{
 				TriggerNPCRecord( ubProfile, 1 );
 			}
-			else
+			else if ( !VRDeclinedHireWaits( ubProfile ) )	// VR: one who takes "no" without the answer his script has for it
 			{
 				TriggerNPCRecord( ubProfile, 0 );
 			}

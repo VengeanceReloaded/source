@@ -30,7 +30,7 @@ enum
 	MEETING_NOT_HELD = 0,
 	MEETING_TALKING,		// the one conversation is open, or was and has not been settled
 	MEETING_ENDING,			// his script has been told to end it (record 0)
-	MEETING_ON_HOLD,		// he agreed to join and the team had no room
+	MEETING_ON_HOLD,		// he agreed to join and waits: the team had no room, or the player said No with a Dolvich there
 	MEETING_OVER
 };
 
@@ -196,6 +196,19 @@ BOOLEAN VRIggyTalksWhenAddressed( SOLDIERTYPE* pSoldier )
 	}
 
 	return( FALSE );
+}
+
+BOOLEAN VRIggyDeclinedHireWaits( ProfileID ubProfile )
+{
+	if ( ubProfile != VR_IGGY || !IggyStillNeutral() )
+		return( FALSE );
+
+	// without Ivan, Igor or Ilya the No has its answer in his script: the apology, and the fight
+	if ( !CheckFact( VR_FACT_A_DOLVICH_SPEAKING_OR_NEARBY, VR_IGGY ) )
+		return( FALSE );
+
+	gubFact[ VR_FACT_IGGY_MEETING ] = MEETING_ON_HOLD;
+	return( TRUE );
 }
 
 // One of the two who cannot stand him says so, if he is on the team and near. Near as

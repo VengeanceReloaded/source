@@ -42,6 +42,11 @@ BOOLEAN VRTalkEndsWithAWord( SOLDIERTYPE* pNPC )
 	return( VRIggyTalkEndsWithAWord( pNPC ) );
 }
 
+BOOLEAN VRDeclinedHireWaits( ProfileID ubProfile )
+{
+	return( VRIggyDeclinedHireWaits( ubProfile ) );
+}
+
 void VRBeforeEscortStarts( ProfileID ubProfile )
 {
 	VRConmanBeforeEscortStarts( ubProfile );

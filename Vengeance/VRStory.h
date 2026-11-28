@@ -33,6 +33,11 @@ void VRCheckMeetings( void );
 // Dialogue.cpp). TRUE: it stays open, the character has a last word to say.
 BOOLEAN VRTalkEndsWithAWord( SOLDIERTYPE* pNPC );
 
+// The player has answered No to 1.13's hire prompt (DialogueMessageBoxCallBack,
+// Tactical/Interface Dialogue.cpp), which then triggers record 0 of the character's
+// script. TRUE: not this time, he simply waits.
+BOOLEAN VRDeclinedHireWaits( ProfileID ubProfile );
+
 // The player has agreed to escort this character; called just before it joins the
 // squad (Tactical/Interface Dialogue.cpp).
 void VRBeforeEscortStarts( ProfileID ubProfile );
