@@ -1693,7 +1693,7 @@ void HourlyProgressUpdate(void)
 		// at 70% add Iggy to the world
 		if ( ubCurrentProgress >= gGameExternalOptions.ubGameProgressIggyAvaliable && gStrategicStatus.ubHighestProgress < gGameExternalOptions.ubGameProgressIggyAvaliable )
 		{
-			if ( gubFact[ FACT_IGGY_AVAILABLE_TO_ARMY ] < 2 )
+			if ( gubFact[ FACT_IGGY_AVAILABLE_TO_ARMY ] < 2 && !VRProfile68StaysAtHome() )	// VR: 68 is V:R's boss in Burton; Ilya has this part
 			{
 				gMercProfiles[ IGGY ].sSectorX = gModSettings.ubAddIggySectorX; //5
 				gMercProfiles[ IGGY ].sSectorY = gModSettings.ubAddIggySectorY; //MAP_ROW_C

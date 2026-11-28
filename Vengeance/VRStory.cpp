@@ -32,6 +32,11 @@ BOOLEAN VRHandleNPCDoAction( ProfileID ubTargetNPC, UINT16 usActionCode, UINT8 u
 			VRIggyDoAction( ubTargetNPC, usActionCode ) );
 }
 
+BOOLEAN VRProfile68StaysAtHome( void )
+{
+	return( VRIggyStaysAtHome() );
+}
+
 void VRCheckMeetings( void )
 {
 	VRIggyCheckMeeting();

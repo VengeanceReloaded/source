@@ -25,7 +25,7 @@ static const VR_SPECIAL_ENEMY gVRSpecialEnemies[] =
 {
 	{ VR_DENTIST,	0,								HEAD_3 },				// was in T-Rex's slot; the item is "The Dentist's Head" in V:R's data
 	{ VR_MENDAX,	0,								VR_ITEM_MENDAX_HEAD },	// was in the Druggist's slot
-	{ VR_IGGY,		VR_SPECIAL_HUNTS_THE_PLAYER | VR_SPECIAL_IS_HITMAN,	0 },					// was in the slot of the hitman Jim
+	{ VR_IGGY,		VR_SPECIAL_HUNTS_THE_PLAYER | VR_SPECIAL_IS_HITMAN,	0 },					// was in the slot of the hitman Jim; now 1.13's profile for Iggy
 	{ VR_MORRIS,	VR_SPECIAL_HUNTS_THE_PLAYER | VR_SPECIAL_IS_HITMAN,	VR_ITEM_MORRIS_HEAD },	// was in the slot of the hitman Jack
 	{ VR_AYALA,		VR_SPECIAL_HOSTILE_FROM_START,	0 },					// was in the slot of the hitman Ray, with the hitman's behaviour switched off
 };

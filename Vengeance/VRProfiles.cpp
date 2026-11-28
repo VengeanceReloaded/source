@@ -6,7 +6,7 @@ static const ProfileID gVRProfiles[] =
 {
 	VR_SANDMAN, VR_SPARKY, VR_FRAZZLER, VR_TNT, VR_COBRA, VR_EAGLE, VR_ILYA, VR_FISH, VR_JOEY, VR_GORDON,
 	VR_BABYFACE, VR_DOC, VR_DARREL, VR_PACOS, VR_NATSUKO, VR_BUBBA, VR_BULLET, VR_MANUEL, VR_DENTIST, VR_MENDAX,
-	VR_AGATHA, VR_JAIME, VR_CALU, VR_LARISSA, VR_TYRA, VR_COCKEYE, VR_IGGY, VR_MORRIS, VR_AYALA, VR_HANK, VR_DICK,
+	VR_AGATHA, VR_JAIME, VR_CALU, VR_LARISSA, VR_TYRA, VR_COCKEYE, VR_MORRIS, VR_AYALA, VR_HANK, VR_DICK,
 	VR_DWIGHT, VR_RAJEEV, VR_STANLEY, VR_DRAGON, VR_WILDCAT, VR_GRANDEE, VR_ARSENAL, VR_ASH, VR_EXEC, VR_EXEC_DRUNK,
 	VR_COWBOY, VR_JACK_CYGAN, VR_SIOUX, VR_JERRY, VR_CALAVERA, VR_DISCO, VR_ESKIMO, VR_HUSTLER,
 	VR_PICKUP, VR_JEEP,
@@ -25,6 +25,7 @@ static_assert( VR_TNT == DEVIN + VR_PROFILE_SHIFT, "V:R's TNT is not at Devin's 
 static_assert( VR_NATSUKO == FATHER + VR_PROFILE_SHIFT, "V:R's Natsuko is not at Father Walker's old slot plus the shift" );
 static_assert( VR_PACOS == JOEY + VR_PROFILE_SHIFT, "V:R's Pacos is not at Joey's old slot plus the shift" );
 static_assert( VR_DICK == DARYL + VR_PROFILE_SHIFT, "V:R's Dick is not at Daryl's old slot plus the shift" );
+static_assert( VR_IGGY == IGGY, "V:R's Iggy is not 1.13's Iggy" );
 static_assert( VR_FIRST_FREE_PROFILE <= NUM_PROFILES, "NUM_PROFILES is too small for V:R's characters" );
 static_assert( VR_NUM_PROFILES == NUM_PROFILES, "VR_NUM_PROFILES (Vengeance/VRProfileID.h) and NUM_PROFILES disagree" );
 
@@ -43,6 +44,10 @@ ProfileID VRProfileFromOldMap( ProfileID profile, FLOAT dMajorMapVersion )
 	// maps of format 8.0 and later were saved by this code base and use the new numbers
 	if ( dMajorMapVersion >= 8.0f )
 		return( profile );
+
+	// Iggy went from the hitman's slot to 1.13's number for him, not to a number of V:R's
+	if ( profile == VR_IGGY_OLD_SLOT )
+		return( VR_IGGY );
 
 	// an old map names a V:R character or vehicle by its old slot
 	if ( profile < VR_PROFILE_SHIFT )

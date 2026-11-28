@@ -13,10 +13,16 @@
 // to place that character. docs/cast-triage.md lists, per character, what the old
 // slot gave it and what has to be rebuilt for it.
 //
-// Several of these are, by the plot, people 1.13 also has (Bubba, Iggy, Pacos,
-// Gordon, Darrel, Joey; Sparky, Doc and Manuel among 1.13's added mercs). V:R's
+// Several of these are, by the plot, people 1.13 also has (Bubba, Pacos, Gordon,
+// Darrel, Joey; Sparky, Doc and Manuel among 1.13's added mercs). V:R's
 // version is a profile of its own all the same, because its stats, script and
 // role differ. V:R's campaign does not use the 1.13 profile of the same person.
+//
+// Iggy is the exception since 28 November 2026 (Andrzej: "I think it's fine for
+// these two to be merged, and use 1.13/vanilla id."): V:R's Iggy, who sat in the
+// hitman Jim's slot 140 and then had number 640, is 1.13's profile 68 with V:R's
+// values. Ilya, who sat in 68, stays 568 and keeps the part 1.13's Iggy plays.
+// Conrad always was 1.13's profile 70.
 //
 // New V:R characters take numbers from VR_FIRST_FREE_PROFILE up.
 //
@@ -29,6 +35,9 @@
 #include "types.h"
 
 #define VR_PROFILE_SHIFT	500
+
+// The slot V:R's Iggy had in the old executable and in V:R's maps.
+#define VR_IGGY_OLD_SLOT	140
 
 enum VRProfile
 {
@@ -59,7 +68,7 @@ enum VRProfile
 	VR_LARISSA		= 632,	// 132 Jenny
 	VR_TYRA			= 634,	// 134 Brewster
 	VR_COCKEYE		= 639,	// 139 Doreen
-	VR_IGGY			= 640,	// 140 Jim (1.13's Iggy is 68)
+	VR_IGGY			= 68,	// 140 Jim; merged with 1.13's Iggy, whose number this is (see above)
 	VR_MORRIS		= 641,	// 141 Jack
 	VR_AYALA		= 643,	// 143 Ray
 	VR_HANK			= 647,	// 147 Keith

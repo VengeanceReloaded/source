@@ -1,7 +1,7 @@
 #ifndef VR_IGGY_H
 #define VR_IGGY_H
 
-// The meeting with Iggy (profile 640), as Andrzej designed it on 28 November 2026.
+// The meeting with Iggy (profile 68), as Andrzej designed it on 28 November 2026.
 //
 // Iggy is one of V:R's hitmen: he walks up to the squad. Before, he then declared
 // himself an enemy through 1.13's list for that (a silent talk panel, one line, the
@@ -24,7 +24,7 @@
 // What is script and what is code:
 //
 //   Overhead.lua (the hitmen's rule)   sets fact 626 when he has walked up to a merc
-//   640.npc                            every line, the Recruit bar, the hire prompt
+//   068.npc                            every line, the Recruit bar, the hire prompt
 //                                      (1.13's action 120), record 0 (refused: apology,
 //                                      action 834), record 1 (hired: action 833)
 //   this file                          opening the talk, noticing its end, the two
@@ -37,9 +37,18 @@
 // If he is attacked before or instead of talking, 1.13's own rules apply: he goes on
 // its list, says the line of his "declaration of hostility" record and fights.
 
+// 1.13 has rules of its own for profile 68: at 70% progress it is moved to the sector
+// of the settings, and one who leaves the team unpaid goes over to the army. In V:R
+// that part is Ilya's (VRRoles). The move would take V:R's Iggy out of Burton, so it
+// is switched off; the other cannot happen to a man who works for free. 1.13 also
+// disguises a hired profile 68 as a soldier, which suits him and stays.
+
 #include "types.h"
 
 class SOLDIERTYPE;
+
+// HourlyProgressUpdate (Tactical/Campaign.cpp): 1.13 is about to move its Iggy.
+BOOLEAN VRIggyStaysAtHome( void );
 
 // Every tactical tick, beside 1.13's check of its hostile-or-say-quote list.
 void VRIggyCheckMeeting( void );
