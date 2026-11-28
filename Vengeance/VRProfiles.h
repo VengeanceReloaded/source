@@ -13,16 +13,19 @@
 // to place that character. docs/cast-triage.md lists, per character, what the old
 // slot gave it and what has to be rebuilt for it.
 //
-// Several of these are, by the plot, people 1.13 also has (Bubba, Pacos, Gordon,
-// Darrel, Joey; Sparky, Doc and Manuel among 1.13's added mercs). V:R's
-// version is a profile of its own all the same, because its stats, script and
-// role differ. V:R's campaign does not use the 1.13 profile of the same person.
+// Several of these are, by the plot, people 1.13 also has (Pacos, Gordon, Darrel,
+// Joey; Sparky, Doc and Manuel among 1.13's added mercs). V:R's version is a
+// profile of its own all the same, because its stats, script and role differ.
+// V:R's campaign does not use the 1.13 profile of the same person.
 //
-// Iggy is the exception since 28 November 2026 (Andrzej: "I think it's fine for
-// these two to be merged, and use 1.13/vanilla id."): V:R's Iggy, who sat in the
-// hitman Jim's slot 140 and then had number 640, is 1.13's profile 68 with V:R's
-// values. Ilya, who sat in 68, stays 568 and keeps the part 1.13's Iggy plays.
-// Conrad always was 1.13's profile 70.
+// Iggy and Bubba are the exceptions since 28 November 2026 (Andrzej: "I think
+// it's fine for these two to be merged, and use 1.13/vanilla id.", and "Same with
+// Bubba."). V:R's Iggy, who sat in the hitman Jim's slot 140 and then had number
+// 640, is 1.13's profile 68 with V:R's values; Ilya, who sat in 68, stays 568 and
+// keeps the part 1.13's Iggy plays. V:R's Bubba, who sat in Fatima's slot 101 and
+// then had 601, is 1.13's profile 50 with V:R's values: the prison boss, not a
+// merc for hire (the M.E.R.C. roster must not list 50). Conrad always was 1.13's
+// profile 70.
 //
 // New V:R characters take numbers from VR_FIRST_FREE_PROFILE up.
 //
@@ -36,8 +39,9 @@
 
 #define VR_PROFILE_SHIFT	500
 
-// The slot V:R's Iggy had in the old executable and in V:R's maps.
+// The slots V:R's Iggy and Bubba had in the old executable and in V:R's maps.
 #define VR_IGGY_OLD_SLOT	140
+#define VR_BUBBA_OLD_SLOT	101
 
 enum VRProfile
 {
@@ -57,7 +61,7 @@ enum VRProfile
 	VR_DARREL		= 584,	//  84 Bob (1.13's Darrel is 73)
 	VR_PACOS		= 590,	//  90 Joey (1.13's Pacos is 114)
 	VR_NATSUKO		= 600,	// 100 Father Walker
-	VR_BUBBA		= 601,	// 101 Fatima (1.13's Bubba is 50)
+	VR_BUBBA		= 50,	// 101 Fatima; merged with 1.13's Bubba, whose number this is (see above)
 	VR_BULLET		= 603,	// 103 Gordon
 	VR_MANUEL		= 609,	// 109 Martha
 	VR_DENTIST		= 611,	// 111 T-Rex
