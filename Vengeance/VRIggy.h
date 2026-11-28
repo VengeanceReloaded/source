@@ -18,9 +18,11 @@
 //   - Recruit leads to 1.13's hire prompt. Yes: he joins for free, and Miguel and
 //     Carlos, if near as Ivan must be for fact 510, say their line about him. If the team is full he
 //     waits, and can be asked again.
-//   - With Ivan, Igor or Ilya there, a No on the prompt leaves him waiting: he has
-//     just said he is happy not to fight, and can be asked again (Andrzej, 28 November
-//     2026, on seeing him shoot Igor after that line: "No, he waits").
+//   - With Ivan, Igor or Ilya there he never ends the talk in a fight himself: a No
+//     on the prompt, or the talk closed without a hire, leaves him waiting, and he can
+//     be asked again (Andrzej, 28 November 2026, on seeing him shoot Igor after "I
+//     happy not to fight you": "No, he waits", and "Dolviches defuse him."). Threaten
+//     still ends as his script has it.
 //   - When the talk is closed without a hire (Done, or No on the prompt), his script
 //     record 0 is triggered: his apology, and with it he turns hostile. Closing with
 //     Done keeps the panel open for that line. Nothing is said twice: he is never on
@@ -37,8 +39,8 @@
 //                                      actions
 //
 // Facts: 626 he has walked up and wants to talk (set by the script); 627 where the
-// meeting stands (0 not held, 1 talking, 2 told to end it, 3 he agreed and waits: for
-// room on the team, or after a No with a Dolvich there; 4 over). 624 and 625 are in VRFacts: Igor or Ilya near, for whom he
+// meeting stands (0 not held, 1 talking, 2 told to end it, 3 he waits: for room on the
+// team, or because a Dolvich was there when the talk ended without a hire; 4 over). 624 and 625 are in VRFacts: Igor or Ilya near, for whom he
 // has the line "Dolvich? You are blood of Ivan Dolvich!", and any of the three
 // Dolviches near, with whom Recruit hires whatever the talker's score.
 //

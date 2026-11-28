@@ -30,7 +30,7 @@ enum
 	MEETING_NOT_HELD = 0,
 	MEETING_TALKING,		// the one conversation is open, or was and has not been settled
 	MEETING_ENDING,			// his script has been told to end it (record 0)
-	MEETING_ON_HOLD,		// he agreed to join and waits: the team had no room, or the player said No with a Dolvich there
+	MEETING_ON_HOLD,		// he waits and can be asked again: the team had no room, or a Dolvich was there when the talk ended without a hire
 	MEETING_OVER
 };
 
@@ -53,6 +53,13 @@ static SOLDIERTYPE* IggyStillNeutral( void )
 		return( NULL );
 
 	return( pIggy );
+}
+
+// "Dolviches defuse him" (Andrzej, 28 November 2026): with Ivan, Igor or Ilya the talker
+// or near the talker, a talk that ends without a hire does not end in the fight. He waits.
+static BOOLEAN DefusedByADolvich( void )
+{
+	return( CheckFact( VR_FACT_A_DOLVICH_SPEAKING_OR_NEARBY, VR_IGGY ) );
 }
 
 // V:R's copy of what 1.13 does with a character on its hostile-or-say-quote list who
@@ -125,7 +132,13 @@ void VRIggyCheckMeeting( void )
 		}
 
 		case MEETING_TALKING:
-			// the talk is closed and he was not hired: his script's last word, which turns him hostile
+			// the talk is closed and he was not hired: he waits if a Dolvich is there; if not, his
+			// script's last word, which turns him hostile
+			if ( DefusedByADolvich() )
+			{
+				ubMeeting = MEETING_ON_HOLD;
+				break;
+			}
 			ubMeeting = MEETING_ENDING;
 			TriggerNPCRecord( VR_IGGY, RECORD_REFUSED );
 			break;
@@ -147,6 +160,13 @@ BOOLEAN VRIggyTalkEndsWithAWord( SOLDIERTYPE* pNPC )
 	UINT8& ubMeeting = gubFact[ VR_FACT_IGGY_MEETING ];
 	if ( ubMeeting != MEETING_TALKING )
 		return( FALSE );
+
+	// with a Dolvich there the panel simply closes, and he waits
+	if ( DefusedByADolvich() )
+	{
+		ubMeeting = MEETING_ON_HOLD;
+		return( FALSE );
+	}
 
 	ubMeeting = MEETING_ENDING;
 	TriggerNPCRecord( VR_IGGY, RECORD_REFUSED );
@@ -204,7 +224,8 @@ BOOLEAN VRIggyDeclinedHireWaits( ProfileID ubProfile )
 		return( FALSE );
 
 	// without Ivan, Igor or Ilya the No has its answer in his script: the apology, and the fight
-	if ( !CheckFact( VR_FACT_A_DOLVICH_SPEAKING_OR_NEARBY, VR_IGGY ) )
+	// (also after a strong talker's Recruit; Andrzej, 28 November 2026: "Yes, he should attack then.")
+	if ( !DefusedByADolvich() )
 		return( FALSE );
 
 	gubFact[ VR_FACT_IGGY_MEETING ] = MEETING_ON_HOLD;
