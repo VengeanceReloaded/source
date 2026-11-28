@@ -65,11 +65,67 @@ ProfileID VROldSlot( ProfileID profile )
 	return( profile );
 }
 
+// The sector of the map being read, from its file name ("O3.dat", "i10_b1.dat"); 0 when unknown.
+static INT32 giMapColumn = 0;
+static INT32 giMapRow = 0;
+
+void VRMapBeingLoaded( const char* szFileName )
+{
+	giMapColumn = 0;
+	giMapRow = 0;
+
+	if ( !szFileName )
+		return;
+
+	// the name without its folders
+	const char* szName = szFileName;
+	for ( const char* sz = szFileName; *sz; ++sz )
+	{
+		if ( *sz == '\\' || *sz == '/' )
+			szName = sz + 1;
+	}
+
+	const char cRow = (char)( ( szName[0] >= 'a' && szName[0] <= 'z' ) ? szName[0] - 'a' + 'A' : szName[0] );
+	if ( cRow < 'A' || cRow > 'P' )
+		return;
+
+	INT32 iColumn = 0;
+	const char* sz = szName + 1;
+	while ( *sz >= '0' && *sz <= '9' )
+		iColumn = iColumn * 10 + ( *sz++ - '0' );
+
+	// "O3.dat" and "O3_a.dat" are O3; a name that goes on otherwise is not a sector's map
+	if ( iColumn < 1 || iColumn > 16 || ( *sz != '.' && *sz != '_' && *sz != '\0' ) )
+		return;
+
+	giMapColumn = iColumn;
+	giMapRow = cRow - 'A' + 1;
+}
+
+// The three old slots that mean a boss of V:R's in his home map and one of Kingpin's hitmen elsewhere.
+static const struct { ProfileID oldSlot; ProfileID boss; INT32 iHomeColumn; INT32 iHomeRow; } gBossOrHitman[] =
+{
+	{ 140, VR_IGGY,   3, 15 },	// O3; elsewhere Jim
+	{ 141, VR_MORRIS, 10, 9 },	// I10; elsewhere Jack
+	{ 143, VR_AYALA,  9, 1 },	// A9; elsewhere Ray
+};
+
 ProfileID VRProfileFromOldMap( ProfileID profile, FLOAT dMajorMapVersion )
 {
 	// maps of format 8.0 and later were saved by this code base and use the new numbers
 	if ( dMajorMapVersion >= 8.0f )
 		return( profile );
+
+	for ( UINT32 i = 0; i < sizeof( gBossOrHitman ) / sizeof( gBossOrHitman[0] ); ++i )
+	{
+		if ( gBossOrHitman[i].oldSlot == profile )
+		{
+			// a map whose sector is not known is read as before: the boss
+			if ( giMapColumn == 0 || ( giMapColumn == gBossOrHitman[i].iHomeColumn && giMapRow == gBossOrHitman[i].iHomeRow ) )
+				return( gBossOrHitman[i].boss );
+			return( profile );
+		}
+	}
 
 	// six went from their old slots to 1.13's numbers for them, not to numbers of V:R's
 	for ( UINT32 i = 0; i < sizeof( gMergedWith113 ) / sizeof( gMergedWith113[0] ); ++i )

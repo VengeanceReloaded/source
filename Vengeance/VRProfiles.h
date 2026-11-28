@@ -129,6 +129,14 @@ BOOLEAN VRIsVRProfile( ProfileID profile );
 // means 1.13's helicopter or tank.
 ProfileID VRProfileFromOldMap( ProfileID profile, FLOAT dMajorMapVersion );
 
+// LoadWorld (TileEngine/worlddef.cpp): the map file that is about to be read. Three
+// old slots mean two characters each, and which one depends on the map: 140, 141
+// and 143 are V:R's Iggy, Morris and Colonel Ayala in the map of that boss's home
+// sector (O3, I10, A9), and 1.13's Jim, Jack and Ray, Kingpin's hitmen, in every
+// other map, where V:R's maps still have the original game's town placements for
+// them. (Andrzej, 29 November 2026: "Jim, Jack and Ray back.")
+void VRMapBeingLoaded( const char* szFileName );
+
 // The slot a character of V:R's had in the old executable, for art that is numbered
 // by it: the number minus the shift, or for one merged with 1.13's the slot in the
 // table above. Any other number is returned as it is.

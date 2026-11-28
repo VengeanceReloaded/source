@@ -1,4 +1,5 @@
 
+	#include "VRProfiles.h"	// VR: old profile numbers in maps
 	#include "worlddef.h"
 	#include "WorldDat.h"
 	#include "WCheck.h"
@@ -2807,6 +2808,7 @@ extern UINT8 GetCurrentSummaryVersion();
 extern void LoadShadeTablesFromTextFile();
 BOOLEAN LoadWorld(const STR8 puiFilename, FLOAT* pMajorMapVersion, UINT8* pMinorMapVersion)//dnl ch44 290909
 {
+	VRMapBeingLoaded( puiFilename );	// VR: three old profile numbers mean a boss in his home map and a hitman elsewhere
 	HWFILE					hfile;
 	FLOAT					dMajorMapVersion;
 	UINT32					uiFlags;
