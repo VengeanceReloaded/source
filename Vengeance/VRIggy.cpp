@@ -40,7 +40,7 @@ enum
 #define MATE_NEAR_TILES		10
 
 // Iggy while the meeting can still happen: in the sector, on his feet, a civilian who
-// has not turned on the player.
+// has not turned on the player and is not about to.
 static SOLDIERTYPE* IggyStillNeutral( void )
 {
 	SOLDIERTYPE* pIggy = FindSoldierByProfileID( VR_IGGY, FALSE );
@@ -48,6 +48,10 @@ static SOLDIERTYPE* IggyStillNeutral( void )
 	if ( !pIggy || !pIggy->bActive || !pIggy->bInSector || pIggy->stats.bLife < OKLIFE )
 		return( NULL );
 	if ( pIggy->bTeam != CIV_TEAM || !pIggy->aiData.bNeutral )
+		return( NULL );
+
+	// attacked, he is on 1.13's list of those about to turn hostile, which then has the word
+	if ( gMercProfiles[ VR_IGGY ].ubMiscFlags2 & PROFILE_MISC_FLAG2_NEEDS_TO_SAY_HOSTILE_QUOTE )
 		return( NULL );
 
 	return( pIggy );
