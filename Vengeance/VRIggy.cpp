@@ -20,6 +20,7 @@
 // Tactical/Interface Dialogue.cpp
 extern SOLDIERTYPE* gpDestSoldier;
 extern BOOLEAN gfWaitingForTriggerTimer;
+extern BOOLEAN gfConversationPending;
 // Ja2/MessageBoxScreen.cpp
 extern BOOLEAN gfInMsgBox;
 
@@ -88,9 +89,11 @@ void VRIggyCheckMeeting( void )
 		return;
 
 	// a talk is open (his, or a panel for something else, such as his answer to an item handed
-	// to him), something is being said or about to be (1.13's own list waits for the same), or
-	// the hire prompt is up
-	if ( gfInTalkPanel || !DialogueQueueIsEmpty() || gfWaitingForTriggerTimer || gfInMsgBox )
+	// to him), something is being said or about to be (1.13's own list waits for the same), a
+	// talk waits for someone to finish speaking before it opens (seen on 28 November 2026: the
+	// player addressed him while a merc was speaking, and the wait was taken for the talk's
+	// end), or the hire prompt is up
+	if ( gfInTalkPanel || !DialogueQueueIsEmpty() || gfWaitingForTriggerTimer || gfConversationPending || gfInMsgBox )
 		return;
 
 	SOLDIERTYPE* pIggy = IggyStillNeutral();
