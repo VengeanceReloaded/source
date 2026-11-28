@@ -3634,6 +3634,7 @@ void VRTestTick( void )
 				{ CAMERA, " camera" }, { MANPAD, " shoulder-launched-missile" }, { BLOOD_BAG, " blood-bag" }, { EMPTY_BLOOD_BAG, " empty-blood-bag" },
 				{ BEARTRAP, " bear-trap" }, { SODA, " soda" }, { MEDICAL_SPLINT, " splint" }, { LBE_EXPLOSIONPROOF, " explosion-proof-pouch" },
 				{ DISEASEPROTECTION_1, " disease-protection-face" }, { DISEASEPROTECTION_2, " disease-protection-hand" },
+				{ AMMO_BELT, " ammo-belt" }, { BELT_FED, " belt-fed" },
 			};
 			for ( size_t i = 0; i < sizeof( firstFlags ) / sizeof( firstFlags[0] ); ++i )
 			{
@@ -3651,6 +3652,20 @@ void VRTestTick( void )
 				if ( item.usItemFlag2 & secondFlags[ i ].flag )
 					has += secondFlags[ i ].name;
 			}
+			if ( ItemIsCigarette( usItem ) )
+				has += " cigarette";
+			if ( ItemIsDirectional( usItem ) )
+				has += " directional-fragments";
+			if ( HasSeveralBarrelConfigurations( usItem ) )
+				has += " several-barrel-modes";
+			if ( ( item.usItemClass & IC_GUN ) && Weapon[ item.ubClassIndex ].fBurstOnlyByFanTheHammer )
+			{
+				CHAR8 szFan[ 48 ];
+				sprintf( szFan, " fan-the-hammer(%d shots)", (INT32)Weapon[ item.ubClassIndex ].ubShotsPerBurst );
+				has += szFan;
+			}
+			Log( "  item %d: disarm modifier %d, lock-pick modifier %d, enemy use by time of day %d (0 always), first default attachment %d", (INT32)usItem,
+				(INT32)item.DisarmModifier, (INT32)item.LockPickModifier, (INT32)item.usItemChoiceTimeSetting, (INT32)item.defaultattachments[ 0 ] );
 			Log( "ITEMFEATURES %d \"%ls\":%s; fire resistance %d, backpack weight modifier %d, bloodied version %d, burial %d, hacking %d, administration %d, riot shield %d, robot damage reduction %d/1000, robot strength bonus %d",
 				(INT32)usItem, item.szItemName, has.empty() ? " (no flag of these)" : has.c_str(), (INT32)item.sFireResistance, (INT32)item.sBackpackWeightModifier,
 				(INT32)item.bloodieditem, (INT32)item.usBurialModifier, (INT32)item.usHackingModifier, (INT32)item.usAdministrationModifier,
