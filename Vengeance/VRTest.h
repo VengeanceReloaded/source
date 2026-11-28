@@ -102,6 +102,10 @@
 //   dealers                                      write the shopkeeper profile of every arms dealer to the log
 //   escort <profile>                             take a character along as an escort, as answering "yes" does
 //   kill <profile>                               deal a character a deadly wound
+//   address <profile> <merc>                     the merc addresses a character, as a click on him with the talk cursor
+//                                                does once the merc stands near enough (eight tiles)
+//   recruit <profile>                            a character who stands in the sector joins the team as one hired in
+//                                                conversation does (1.13's RecruitRPC), so that he speaks his merc lines
 //   sightings <label>                            write the civilians' sighting lists to the log: the team's own and
 //                                                one per civilian side of its own, each with its members and whom it knows
 //   attack <profile>                             let the game work out what follows when a merc attacks a character
