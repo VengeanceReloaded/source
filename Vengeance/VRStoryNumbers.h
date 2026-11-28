@@ -10,6 +10,7 @@
 //   quests           0 to 27        130 to 133, 140 up     254 (one byte in NPC scripts)
 //   facts            0 to 430       510 to 609, 610 up     NUM_FACTS - 1
 //   NPC actions      0 to 701       800 to 816, 820 up     32767
+//                                   (facts from 624 and actions from 833 are V:R's newer own, not copies)
 //   history entries  0 to 80        200 to 202             255 (one byte)
 //   email records    0 to 269       1233 to 1485           65535 (BINARYDATA\Email.edt)
 //   email senders    0 to 52        400 to 402             499 (EmailSenderNameList.xml)
@@ -115,8 +116,14 @@ enum VRFact
 	VR_FACT_DOC_GIVES_DISCOUNT				= 622,	// copy of 272; set by Doc's script
 	VR_FACT_ILYA_AVAILABLE_TO_ARMY			= 623,	// copy of 283: 1 he may turn up in the enemy army, 2 he has
 
+	// Iggy's meeting (VRIggy.h, VRFacts.h), from 624.
+	VR_FACT_IGOR_SPEAKING_OR_NEARBY			= 624,	// as 510, for Igor; worked out when asked
+	VR_FACT_IVAN_OR_IGOR_SPEAKING_OR_NEARBY	= 625,	// 510 or 624; worked out when asked
+	VR_FACT_IGGY_WANTS_TO_TALK				= 626,	// set by the hitmen's rule in Overhead.lua when he has walked up
+	VR_FACT_IGGY_MEETING					= 627,	// where the meeting stands, 0 to 4 (VRIggy.cpp)
+
 	VR_FACT_FIRST = VR_FACT_IVAN_SPEAKING_OR_NEARBY,
-	VR_FACT_LAST = VR_FACT_ILYA_AVAILABLE_TO_ARMY,
+	VR_FACT_LAST = VR_FACT_IGGY_MEETING,
 	VR_FACT_FIRST_CLONED = VR_FACT_HANK_NEIGHBOURS_KILLED
 };
 
@@ -154,6 +161,10 @@ enum VRNPCAction
 	VR_NPC_ACTION_CALU_GIVEN_MONEY_INITIALLY                 = 830,	// copy of 195
 	VR_NPC_ACTION_CALU_GIVEN_MONEY                           = 831,	// copy of 196
 	VR_NPC_ACTION_HISTORY_CALU                               = 832,	// copy of 288
+
+	// Iggy's meeting (VRIggy.h).
+	VR_NPC_ACTION_IGGY_JOINS                                 = 833,	// hired for free; Miguel and Carlos speak their mind
+	VR_NPC_ACTION_IGGY_ATTACKS                               = 834,	// the talk is over: he turns hostile, the fight starts
 
 	VR_NPC_ACTION_FIRST_CLONED = VR_NPC_ACTION_HISTORY_TNT
 };

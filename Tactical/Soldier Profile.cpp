@@ -2,6 +2,7 @@
 #include "VRExec.h"	// VR: V:R's merc with two profiles
 #include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
 #include "VRSpecialEnemies.h"	// VR: the bosses' lists
+#include "VRTalkValues.h"	// VR: talk values from MercProfiles.xml
 	#include "DEBUG.H"
 	#include "math.h"
 	#include "worlddef.h"
@@ -2669,6 +2670,7 @@ void OverwriteMercProfileWithXMLData( UINT32 uiLoop )
 		gMercProfiles[ uiLoop ].bMainGunAttractiveness = tempProfiles[ uiLoop ].bMainGunAttractiveness ;
 
 		memcpy( &(gMercProfiles[ uiLoop ].usApproachFactor), &(tempProfiles[ uiLoop ].usApproachFactor), 4 * sizeof (UINT16));
+		VRApplyTalkValues( uiLoop );	// VR: 1.13 reads these from Prof.dat alone, which stops at profile 170
 		if (tempProfiles[ uiLoop ].fGoodGuy)
 		{
 			gMercProfiles[ uiLoop ].ubMiscFlags3 |= PROFILE_MISC_FLAG3_GOODGUY;

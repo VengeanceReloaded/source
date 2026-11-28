@@ -1,0 +1,230 @@
+#include "VRIggy.h"
+#include "VRProfiles.h"
+#include "VRStoryNumbers.h"
+#include "Soldier Control.h"
+#include "Soldier Profile.h"
+#include "Overhead.h"
+#include "Quests.h"
+#include "NPC.h"
+#include "interface Dialogue.h"
+#include "Dialogue Control.h"
+#include "ai.h"
+#include "worldman.h"
+#include "Isometric Utils.h"
+#include "opplist.h"
+#include "message.h"
+#include "Text.h"
+#include "Font Control.h"
+
+// Tactical/Interface Dialogue.cpp
+extern SOLDIERTYPE* gpDestSoldier;
+extern BOOLEAN gfWaitingForTriggerTimer;
+// Ja2/MessageBoxScreen.cpp
+extern BOOLEAN gfInMsgBox;
+
+// Fact 627.
+enum
+{
+	MEETING_NOT_HELD = 0,
+	MEETING_TALKING,		// the one conversation is open, or was and has not been settled
+	MEETING_ENDING,			// his script has been told to end it (record 0)
+	MEETING_ON_HOLD,		// he agreed to join and the team had no room
+	MEETING_OVER
+};
+
+// 1.13's hire prompt triggers these two records of a character's script, whoever he is.
+#define RECORD_REFUSED		0
+
+// How near Miguel or Carlos must stand to Iggy to say his line when Iggy is hired.
+// Not decided by Andrzej; the distance V:R's "is near" facts use.
+#define MATE_NEAR_TILES		10
+
+// Iggy while the meeting can still happen: in the sector, on his feet, a civilian who
+// has not turned on the player.
+static SOLDIERTYPE* IggyStillNeutral( void )
+{
+	SOLDIERTYPE* pIggy = FindSoldierByProfileID( VR_IGGY, FALSE );
+
+	if ( !pIggy || !pIggy->bActive || !pIggy->bInSector || pIggy->stats.bLife < OKLIFE )
+		return( NULL );
+	if ( pIggy->bTeam != CIV_TEAM || !pIggy->aiData.bNeutral )
+		return( NULL );
+
+	return( pIggy );
+}
+
+// V:R's copy of what 1.13 does with a character on its hostile-or-say-quote list who
+// has nothing left to say (CheckHostileOrSayQuoteList, Tactical/opplist.cpp).
+static void TurnHostile( SOLDIERTYPE* pIggy )
+{
+	gubFact[ VR_FACT_IGGY_MEETING ] = MEETING_OVER;
+
+	if ( !pIggy->aiData.bNeutral )
+		return;
+
+	MakeCivHostile( pIggy );
+	if ( pIggy->bTeam == CIV_TEAM && pIggy->ubCivilianGroup != NON_CIV_GROUP &&
+		 gTacticalStatus.fCivGroupHostile[ pIggy->ubCivilianGroup ] == CIV_GROUP_WILL_BECOME_HOSTILE )
+	{
+		gTacticalStatus.fCivGroupHostile[ pIggy->ubCivilianGroup ] = CIV_GROUP_HOSTILE;
+	}
+
+	// he may already see people who were no enemies until now
+	ManLooksForOtherTeams( pIggy );
+	pIggy->aiData.bAlertStatus = STATUS_RED;
+
+	if ( !( gTacticalStatus.uiFlags & INCOMBAT ) )
+		EnterCombatMode( CIV_TEAM );
+}
+
+void VRIggyCheckMeeting( void )
+{
+	UINT8& ubMeeting = gubFact[ VR_FACT_IGGY_MEETING ];
+
+	if ( ubMeeting == MEETING_OVER || ubMeeting == MEETING_ON_HOLD )
+		return;
+	if ( ubMeeting == MEETING_NOT_HELD && !gubFact[ VR_FACT_IGGY_WANTS_TO_TALK ] && !gfInTalkPanel )
+		return;
+
+	SOLDIERTYPE* pIggy = IggyStillNeutral();
+	if ( !pIggy )
+		return;
+
+	if ( gfInTalkPanel )
+	{
+		// a talk with him is open, whoever opened it: it is the one he grants
+		if ( gpDestSoldier == pIggy && ubMeeting == MEETING_NOT_HELD )
+			ubMeeting = MEETING_TALKING;
+		return;
+	}
+
+	// something is being said or about to be (1.13's own list waits for the same), or the hire prompt is up
+	if ( !DialogueQueueIsEmpty() || gfWaitingForTriggerTimer || gfInMsgBox )
+		return;
+
+	switch ( ubMeeting )
+	{
+		case MEETING_NOT_HELD:
+		{
+			// he has walked up: he opens the talk with the merc nearest him, once no fight is on
+			if ( gTacticalStatus.uiFlags & INCOMBAT )
+				return;
+
+			const INT32 sMercGridNo = ClosestPC( pIggy, NULL );
+			if ( TileIsOutOfBounds( sMercGridNo ) )
+				return;
+
+			const SoldierID ubMerc = WhoIsThere2( sMercGridNo, 0 );
+			if ( ubMerc == NOBODY )
+				return;
+
+			if ( InitiateConversation( pIggy, MercPtrs[ ubMerc ], NPC_INITIAL_QUOTE, 0 ) )
+				ubMeeting = MEETING_TALKING;
+			break;
+		}
+
+		case MEETING_TALKING:
+			// the talk is closed and he was not hired: his script's last word, which turns him hostile
+			ubMeeting = MEETING_ENDING;
+			TriggerNPCRecord( VR_IGGY, RECORD_REFUSED );
+			break;
+
+		case MEETING_ENDING:
+			// the script's record could not be said (missing, or used already)
+			TurnHostile( pIggy );
+			break;
+	}
+}
+
+BOOLEAN VRIggyTalkEndsWithAWord( SOLDIERTYPE* pNPC )
+{
+	if ( !pNPC || pNPC->ubProfile != VR_IGGY || pNPC != IggyStillNeutral() )
+		return( FALSE );
+
+	UINT8& ubMeeting = gubFact[ VR_FACT_IGGY_MEETING ];
+	if ( ubMeeting != MEETING_NOT_HELD && ubMeeting != MEETING_TALKING )
+		return( FALSE );
+
+	ubMeeting = MEETING_ENDING;
+	TriggerNPCRecord( VR_IGGY, RECORD_REFUSED );
+
+	// if the record cannot be said nothing is waiting, and the panel may close as usual
+	return( !DialogueQueueIsEmpty() );
+}
+
+// One of the two who cannot stand him says so, if he is on the team and stands near.
+static void MateSpeaksOfIggy( ProfileID ubMate, const SOLDIERTYPE* pIggy )
+{
+	SOLDIERTYPE* pMate = FindSoldierByProfileID( ubMate, TRUE );
+
+	if ( !pMate || !pMate->bActive || !pMate->bInSector || pMate->stats.bLife < OKLIFE )
+		return;
+	if ( PythSpacesAway( pMate->sGridNo, pIggy->sGridNo ) > MATE_NEAR_TILES )
+		return;
+
+	const BOOLEAN fAIM = ( pMate->ubWhatKindOfMercAmI == MERC_TYPE__AIM_MERC );
+
+	// the line that goes with Iggy's place on his list, as when 1.13 has him complain
+	switch ( WhichHated( ubMate, VR_IGGY ) )
+	{
+		case 0:		TacticalCharacterDialogue( pMate, QUOTE_HATED_1 );	break;
+		case 1:		TacticalCharacterDialogue( pMate, QUOTE_HATED_2 );	break;
+		case 2:		TacticalCharacterDialogue( pMate, (UINT16)( fAIM ? QUOTE_AIM_HATED_3 : QUOTE_NON_AIM_HATED_3 ) );	break;
+		case 3:		TacticalCharacterDialogue( pMate, (UINT16)( fAIM ? QUOTE_AIM_HATED_4 : QUOTE_NON_AIM_HATED_4 ) );	break;
+		case 4:		TacticalCharacterDialogue( pMate, (UINT16)( fAIM ? QUOTE_AIM_HATED_5 : QUOTE_NON_AIM_HATED_5 ) );	break;
+		default:
+			if ( gMercProfiles[ ubMate ].bLearnToHate == VR_IGGY )
+				TacticalCharacterDialogue( pMate, QUOTE_LEARNED_TO_HATE_MERC );
+			break;
+	}
+}
+
+BOOLEAN VRIggyDoAction( ProfileID ubTargetNPC, UINT16 usActionCode )
+{
+	if ( usActionCode != VR_NPC_ACTION_IGGY_JOINS && usActionCode != VR_NPC_ACTION_IGGY_ATTACKS )
+		return( FALSE );
+
+	DeleteTalkingMenu();
+
+	// the two actions are his alone
+	if ( ubTargetNPC != VR_IGGY )
+		return( TRUE );
+
+	if ( usActionCode == VR_NPC_ACTION_IGGY_ATTACKS )
+	{
+		SOLDIERTYPE* pIggy = FindSoldierByProfileID( VR_IGGY, FALSE );
+		if ( pIggy && pIggy->bActive && pIggy->bInSector && pIggy->bTeam == CIV_TEAM && pIggy->stats.bLife >= OKLIFE )
+			TurnHostile( pIggy );
+		return( TRUE );
+	}
+
+	// VR_NPC_ACTION_IGGY_JOINS: V:R's copy of 1.13's "recruit" action, which hires for free
+	if ( PlayerTeamFull() )
+	{
+		ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_UI_FEEDBACK, TacticalStr[ CANNOT_RECRUIT_TEAM_FULL ] );
+		// he has agreed: he waits, and can be asked again when there is room
+		gubFact[ VR_FACT_IGGY_MEETING ] = MEETING_ON_HOLD;
+		return( TRUE );
+	}
+
+	gMercProfiles[ VR_IGGY ].sTrueSalary = gMercProfiles[ VR_IGGY ].sSalary;
+	gMercProfiles[ VR_IGGY ].sSalary = 0;
+
+	if ( !RecruitRPC( VR_IGGY ) )
+	{
+		gubFact[ VR_FACT_IGGY_MEETING ] = MEETING_ON_HOLD;
+		return( TRUE );
+	}
+
+	gubFact[ VR_FACT_IGGY_MEETING ] = MEETING_OVER;
+	ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, TacticalStr[ HAS_BEEN_RECRUITED_STR ], gMercProfiles[ VR_IGGY ].zNickname );
+
+	const SOLDIERTYPE* pIggy = FindSoldierByProfileID( VR_IGGY, TRUE );
+	if ( pIggy )
+	{
+		MateSpeaksOfIggy( MIGUEL, pIggy );
+		MateSpeaksOfIggy( CARLOS, pIggy );
+	}
+
+	return( TRUE );
+}

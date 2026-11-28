@@ -25,6 +25,14 @@ void VRUpdateComputedFact( UINT16 usFact, ProfileID ubProfileID );
 // know. TRUE if one of V:R's quests carried it out.
 BOOLEAN VRHandleNPCDoAction( ProfileID ubTargetNPC, UINT16 usActionCode, UINT8 ubQuoteNum );
 
+// Every tactical tick, beside 1.13's check of its hostile-or-say-quote list
+// (ExecuteOverhead, Tactical/Overhead.cpp): characters who open a talk of their own.
+void VRCheckMeetings( void );
+
+// The player closes the talk panel (HandleTalkingMenuEscape, Tactical/Interface
+// Dialogue.cpp). TRUE: it stays open, the character has a last word to say.
+BOOLEAN VRTalkEndsWithAWord( SOLDIERTYPE* pNPC );
+
 // The player has agreed to escort this character; called just before it joins the
 // squad (Tactical/Interface Dialogue.cpp).
 void VRBeforeEscortStarts( ProfileID ubProfile );

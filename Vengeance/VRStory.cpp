@@ -5,6 +5,7 @@
 #include "VRFacts.h"
 #include "VRFiles.h"
 #include "VRGordon.h"
+#include "VRIggy.h"
 #include "VRKingpinFort.h"
 #include "VRMendax.h"
 #include "VRPilot.h"
@@ -27,7 +28,18 @@ BOOLEAN VRHandleNPCDoAction( ProfileID ubTargetNPC, UINT16 usActionCode, UINT8 u
 	(void)ubQuoteNum;
 
 	return( VRConmanDoAction( ubTargetNPC, usActionCode ) || VRMendaxDoAction( ubTargetNPC, usActionCode ) ||
-			VRRolesDoAction( ubTargetNPC, usActionCode ) || VRArtilleryDoAction( ubTargetNPC, usActionCode ) );
+			VRRolesDoAction( ubTargetNPC, usActionCode ) || VRArtilleryDoAction( ubTargetNPC, usActionCode ) ||
+			VRIggyDoAction( ubTargetNPC, usActionCode ) );
+}
+
+void VRCheckMeetings( void )
+{
+	VRIggyCheckMeeting();
+}
+
+BOOLEAN VRTalkEndsWithAWord( SOLDIERTYPE* pNPC )
+{
+	return( VRIggyTalkEndsWithAWord( pNPC ) );
 }
 
 void VRBeforeEscortStarts( ProfileID ubProfile )

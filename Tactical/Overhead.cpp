@@ -962,6 +962,7 @@ BOOLEAN ExecuteOverhead( )
     HandleExplosionQueue(); // BOMBS!!!
     HandleCreatureTenseQuote( );
     CheckHostileOrSayQuoteList();
+    VRCheckMeetings();	// VR: characters who walk up and open a talk of their own
 
     if ( gfPauseAllAI && giPauseAllAITimer && ( iTimerVal - giPauseAllAITimer > PAUSE_ALL_AI_DELAY ) )
     {

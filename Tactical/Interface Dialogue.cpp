@@ -1209,6 +1209,7 @@ BOOLEAN HandleTalkingMenuEscape( BOOLEAN fCanDelete , BOOLEAN fFromEscKey )
 		{
 			if ( DialogueQueueIsEmpty( ) && fCanDelete )
 			{
+				if ( VRTalkEndsWithAWord( gpDestSoldier ) ) return( FALSE );	// VR: a character who has a last word to say
 				// Delete panel
 				DeleteTalkingMenu( );
 				// reset records which are on a can-say-once-per-convo basis
@@ -1221,6 +1222,7 @@ BOOLEAN HandleTalkingMenuEscape( BOOLEAN fCanDelete , BOOLEAN fFromEscKey )
 	{
 		if ( DialogueQueueIsEmpty( ) && fCanDelete )
 		{
+			if ( VRTalkEndsWithAWord( gpDestSoldier ) ) return( FALSE );	// VR: as above
 			// Delete panel
 			DeleteTalkingMenu( );
 			// reset records which are on a can-say-once-per-convo basis

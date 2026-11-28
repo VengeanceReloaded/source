@@ -1,0 +1,54 @@
+#ifndef VR_IGGY_H
+#define VR_IGGY_H
+
+// The meeting with Iggy (profile 640), as Andrzej designed it on 28 November 2026.
+//
+// Iggy is one of V:R's hitmen: he walks up to the squad. Before, he then declared
+// himself an enemy through 1.13's list for that (a silent talk panel, one line, the
+// fight), and only Ivan could talk him round. Now he grants one conversation, with
+// any merc:
+//
+//   - He opens the talk himself with the merc nearest him, as 1.13's Mike does: an
+//     ordinary first conversation, so his script's opening lines are its records
+//     for a first talk (with Ivan, with Igor) and otherwise his line 0. A player who
+//     talks to him first gets the same conversation.
+//   - Recruit leads to 1.13's hire prompt. Yes: he joins for free, and Miguel and
+//     Carlos, if they stand near, say their line about him. If the team is full he
+//     waits, and can be asked again.
+//   - When the talk is closed without a hire (Done, or No on the prompt), his script
+//     record 0 is triggered: his apology, and with it he turns hostile. Closing with
+//     Done keeps the panel open for that line. Nothing is said twice: he is never on
+//     1.13's list during the meeting.
+//   - Threaten ends it at once through his script (two lines, then the action below).
+//
+// What is script and what is code:
+//
+//   Overhead.lua (the hitmen's rule)   sets fact 626 when he has walked up to a merc
+//   640.npc                            every line, the Recruit bar, the hire prompt
+//                                      (1.13's action 120), record 0 (refused: apology,
+//                                      action 834), record 1 (hired: action 833)
+//   this file                          opening the talk, noticing its end, the two
+//                                      actions
+//
+// Facts: 626 he has walked up and wants to talk (set by the script); 627 where the
+// meeting stands (0 not held, 1 talking, 2 told to end it, 3 he agreed and waits for
+// room on the team, 4 over). 624 and 625 (Igor near; Ivan or Igor near) are in VRFacts.
+//
+// If he is attacked before or instead of talking, 1.13's own rules apply: he goes on
+// its list, says the line of his "declaration of hostility" record and fights.
+
+#include "types.h"
+
+class SOLDIERTYPE;
+
+// Every tactical tick, beside 1.13's check of its hostile-or-say-quote list.
+void VRIggyCheckMeeting( void );
+
+// The player closes a talk panel. TRUE: the panel stays open, the character has a
+// last word to say and closes it himself.
+BOOLEAN VRIggyTalkEndsWithAWord( SOLDIERTYPE* pNPC );
+
+// V:R's NPC actions 833 and 834 (through VRStory.h).
+BOOLEAN VRIggyDoAction( ProfileID ubTargetNPC, UINT16 usActionCode );
+
+#endif
