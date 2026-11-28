@@ -1673,10 +1673,10 @@ static void WriteBossLists( const char* pLabel )
 					(INT32)pThere->aiData.bNeutral, (INT32)pThere->IsAssassin(), (INT32)( ( pThere->usSoldierFlagMask & SOLDIER_COVERT_SOLDIER ) != 0 ),
 					(INT32)( ( pThere->usSoldierFlagMask & SOLDIER_NEW_VEST ) != 0 ) );
 
-			Log( "  %s %d: profile %d \"%ls\", %s, home %c%d, V:R's boss %d, hitman by V:R's list %d; mini grenades %d, hand grenades %d, mustard gas %d, rocket launchers %d; %s",
+			Log( "  %s %d: profile %d \"%ls\", %s, home %c%d, V:R's boss %d; mini grenades %d, hand grenades %d, mustard gas %d, rocket launchers %d; %s",
 				iList == 0 ? "wanted man" : "hitman", iPlace, (INT32)profile, character.zNickname, character.bMercStatus == MERC_IS_DEAD ? "dead" : "alive",
 				( character.sSectorY >= 1 && character.sSectorY <= 16 ) ? (char)( 'A' + character.sSectorY - 1 ) : '-', (INT32)character.sSectorX,
-				(INT32)VRIsSpecialEnemy( profile ), (INT32)VRIsHitman( profile ), iGear[ 0 ], iGear[ 1 ], iGear[ 2 ], iGear[ 3 ], szThere );
+				(INT32)VRIsSpecialEnemy( profile ), iGear[ 0 ], iGear[ 1 ], iGear[ 2 ], iGear[ 3 ], szThere );
 		}
 	}
 }

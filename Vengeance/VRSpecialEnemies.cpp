@@ -26,8 +26,8 @@ static const VR_SPECIAL_ENEMY gVRSpecialEnemies[] =
 {
 	{ VR_DENTIST,	0,								HEAD_3 },				// was in T-Rex's slot; the item is "The Dentist's Head" in V:R's data
 	{ VR_MENDAX,	0,								VR_ITEM_MENDAX_HEAD },	// was in the Druggist's slot
-	{ VR_IGGY,		VR_SPECIAL_HUNTS_THE_PLAYER | VR_SPECIAL_IS_HITMAN,	0 },					// was in the slot of the hitman Jim; now 1.13's profile for Iggy
-	{ VR_MORRIS,	VR_SPECIAL_HUNTS_THE_PLAYER | VR_SPECIAL_IS_HITMAN,	VR_ITEM_MORRIS_HEAD },	// was in the slot of the hitman Jack
+	{ VR_IGGY,		VR_SPECIAL_HUNTS_THE_PLAYER,	0 },					// was in the slot of the hitman Jim; now 1.13's profile for Iggy. He walks up to talk (VRIggy.h)
+	{ VR_MORRIS,	VR_SPECIAL_HUNTS_THE_PLAYER,	VR_ITEM_MORRIS_HEAD },	// was in the slot of the hitman Jack
 	{ VR_AYALA,		VR_SPECIAL_HOSTILE_FROM_START,	0 },					// was in the slot of the hitman Ray, with the hitman's behaviour switched off
 };
 
@@ -112,24 +112,15 @@ void VRSpecialEnemySeesPlayer( SOLDIERTYPE* pViewer )
 }
 
 // ---------------------------------------------------------------------------------------
-// What the bosses had from the two lists their old slots were on
-
-BOOLEAN VRIsHitman( ProfileID profile )
-{
-	BOOLEAN fListed = FALSE;
-
-	return( ( Rules( profile, &fListed ) & VR_SPECIAL_IS_HITMAN ) != 0 );
-}
+// What the Dentist and Mendax have from the list their old slots were on
 
 #define LIST_LENGTH		6
-#define HITMAN_TOWNS	5
 
-// 1.13's gubTerrorists and gubAssassins (Tactical/Soldier Profile.cpp), with V:R's numbers where the
-// bosses' old slots were. The order is 1.13's: the towns below go by it.
+// 1.13's gubTerrorists (Tactical/Soldier Profile.cpp), with V:R's numbers where the two bosses' old
+// slots were; the order is 1.13's. Kingpin's hitmen are 1.13's own six again since 29 November 2026
+// (the list below is only for the test that prints both).
 static const ProfileID gWantedMen[ LIST_LENGTH ] = { VR_MENDAX, SLAY, ANNIE, CHRIS, TIFFANY, VR_DENTIST };
-static const ProfileID gHitmen[ LIST_LENGTH ] = { VR_IGGY, VR_MORRIS, OLAF, VR_AYALA, OLGA, TYRONE };
-
-extern INT8 gbAssassinTown[ LIST_LENGTH ][ HITMAN_TOWNS ];	// Tactical/Soldier Profile.cpp: the towns a hitman may be sent to
+static const ProfileID gHitmen[ LIST_LENGTH ] = { JIM, JACK, OLAF, RAY, OLGA, TYRONE };
 
 BOOLEAN VRBossListEntry( INT32 iList, INT32 iPlace, ProfileID* pProfile )
 {
@@ -238,80 +229,20 @@ BOOLEAN VRMakeRemainingTerroristsTougher( void )
 	return( TRUE );
 }
 
-BOOLEAN VRMakeRemainingAssassinsTougher( void )
-{
-	// a copy of 1.13's MakeRemainingAssassinsTougher over V:R's list
-	INT32 iRemaining = 0;
-	UINT16 usOldItem = NOTHING, usNewItem = NOTHING;
-
-	for ( INT32 i = 0; i < LIST_LENGTH; ++i )
-	{
-		if ( gMercProfiles[ gHitmen[ i ] ].bMercStatus != MERC_IS_DEAD )
-			++iRemaining;
-	}
-
-	if ( !NextGear( ( 60 / LIST_LENGTH ) * ( LIST_LENGTH - iRemaining ), &usOldItem, &usNewItem ) )
-		return( TRUE );
-
-	for ( INT32 i = 0; i < LIST_LENGTH; ++i )
-	{
-		if ( gMercProfiles[ gHitmen[ i ] ].bMercStatus != MERC_IS_DEAD )
-			Equip( gHitmen[ i ], usOldItem, usNewItem );
-	}
-
-	return( TRUE );
-}
-
-BOOLEAN VRDecideOnAssassin( void )
-{
-	// a copy of 1.13's DecideOnAssassin over V:R's list
-	ProfileID possible[ LIST_LENGTH * HITMAN_TOWNS ];
-	INT32 iPossible = 0;
-	const UINT8 ubTown = GetTownIdForSector( gWorldSectorX, gWorldSectorY );
-
-	for ( INT32 i = 0; i < LIST_LENGTH; ++i )
-	{
-		const MERCPROFILESTRUCT& hitman = gMercProfiles[ gHitmen[ i ] ];
-
-		// alive and not placed already
-		if ( hitman.bMercStatus == MERC_IS_DEAD || hitman.sSectorX != 0 || hitman.sSectorY != 0 )
-			continue;
-
-		for ( INT32 iTown = 0; iTown < HITMAN_TOWNS; ++iTown )
-		{
-			if ( gbAssassinTown[ i ][ iTown ] == ubTown )
-				possible[ iPossible++ ] = gHitmen[ i ];
-		}
-	}
-
-	if ( iPossible != 0 )
-	{
-		const ProfileID chosen = possible[ Random( iPossible ) ];
-
-		gMercProfiles[ chosen ].sSectorX = gWorldSectorX;
-		gMercProfiles[ chosen ].sSectorY = gWorldSectorY;
-		AddStrategicEvent( EVENT_REMOVE_ASSASSIN, GetWorldTotalMin() + 60 * ( 3 + Random( 3 ) ), chosen );
-	}
-
-	return( TRUE );
-}
-
-BOOLEAN VRHitmanWalksUpToTalk( SOLDIERTYPE* pSoldier )
+BOOLEAN VRHunterWalksUpToTalk( SOLDIERTYPE* pSoldier )
 {
 	return( VRIggyWalksUpToTalk( pSoldier ) );
 }
 
-BOOLEAN VRHitmanTalksWhenAddressed( SOLDIERTYPE* pSoldier )
+void VRNeutralCharacterAddressed( SOLDIERTYPE* pSoldier )
 {
-	return( VRIggyTalksWhenAddressed( pSoldier ) );
+	VRIggyTalksWhenAddressed( pSoldier );
 }
 
 void VRBossDied( ProfileID profile )
 {
-	// 1.13 does this for the characters of its two lists by their numbers; these are the numbers V:R's
-	// bosses have now. The Colonel is left out: the old executable had taken his slot off the list.
+	// 1.13 does this for the characters of its list of wanted men by their numbers; these are the
+	// numbers V:R's two have now. Iggy, Morris and the Colonel are on no list any more.
 	if ( profile == VR_DENTIST || profile == VR_MENDAX )
 		MakeRemainingTerroristsTougher();
-	else if ( profile == VR_IGGY || profile == VR_MORRIS )
-		MakeRemainingAssassinsTougher();
 }

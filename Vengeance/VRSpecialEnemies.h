@@ -19,24 +19,21 @@
 // The bosses now have numbers of their own (VRProfiles.h), and the slots are 1.13's
 // characters again. This list gives each boss what he took from his old slot.
 //
-// Since 27 November 2026 that is all of it (Andrzej: "they should preserve their
-// functionality from before shift"):
-//   - Iggy and Morris are hitmen wherever 1.13 asks IsAssassin(), as they were in
-//     the slots of Jim and Jack: they come disguised (with ASSASSINS_DISGUISED and
-//     the new traits), and everything else 1.13 does for a hitman applies to them.
-//     The Colonel is not one; the old executable had excepted his slot.
-//   - Better gear when a slot-mate dies. 1.13 has two lists for that, its six
-//     wanted men and Kingpin's six hitmen; in V:R they read
-//       Mendax, Slay, Annie, Chris, Tiffany, the Dentist    and
-//       Iggy, Morris, Olaf, the Colonel, Olga, Tyrone,
-//     with V:R's numbers where the bosses' old slots were. When one of a list
-//     dies, the others of it get a grenade or, later, a rocket launcher. The
-//     Colonel's death does not count for it, as in the old executable.
-//   - Kingpin's contract: the hitman it sends to the town the player enters is
-//     chosen from the second list, so it can be Iggy or Morris, each for the
-//     towns of his old slot. Only a hitman without a home sector is sent, and
-//     Iggy and Morris have theirs, so this did not happen in the old game either
-//     unless one of them had lost it.
+// On 27 November 2026 Andrzej asked for all of it back ("they should preserve their
+// functionality from before shift"), and for two days Iggy and Morris were also
+// hitmen wherever 1.13 asks, with the hitmen's disguise, a place on Kingpin's list
+// and his contract. On 29 November he took the role away again: "Morris is not a
+// hitman then. He just occupied on of their slots, but not anymore. This applies to
+// all the other new characters", "Yes, Iggy also shouldn't be a hitman. Jim, Jack and
+// Ray back. Equipment means equipment they come with, in their inventory, not the
+// upgrade mechanic." So:
+//   - None of the three is one of Kingpin's hitmen. Kingpin's list is 1.13's six
+//     again (Jim, Jack, Olaf, Ray, Olga, Tyrone), with 1.13's own code for the
+//     better gear when one of them dies and for the contract.
+//   - Walking up to the squad is a rule of its own here ("hunts the player"), and
+//     Iggy and Morris keep it: Iggy's meeting begins that way (VRIggy.h).
+//   - The Dentist and Mendax stay on the list of wanted men, with the better gear
+//     when one of that list dies: Mendax, Slay, Annie, Chris, Tiffany, the Dentist.
 //
 // Three of them leave a head that can be handed in for a bounty, as 1.13's
 // terrorists do: the Dentist (the item that was T-Rex's head), Mendax and Morris
@@ -53,7 +50,6 @@ enum VRSpecialEnemyRule
 {
 	VR_SPECIAL_HOSTILE_FROM_START	= 0x01,	// never neutral, like 1.13's Warden
 	VR_SPECIAL_HUNTS_THE_PLAYER		= 0x02,	// walks up to the nearest merc and turns hostile there, like Kingpin's hitmen
-	VR_SPECIAL_IS_HITMAN			= 0x04,	// a hitman wherever 1.13 asks IsAssassin(): the disguise and the rest
 };
 
 BOOLEAN VRIsSpecialEnemy( ProfileID profile );
@@ -85,30 +81,26 @@ BOOLEAN VRIsBountyHead( UINT16 usItem );
 // A soldier has caught sight of the squad (through VRStory.h): a hunter goes after it.
 void VRSpecialEnemySeesPlayer( SOLDIERTYPE* pViewer );
 
-// SOLDIERTYPE::IsAssassin (Tactical/Soldier Control.cpp): TRUE for a boss who is a
-// hitman as the character in his old slot was.
-BOOLEAN VRIsHitman( ProfileID profile );
-
-// MakeRemainingTerroristsTougher, MakeRemainingAssassinsTougher and DecideOnAssassin
-// (Tactical/Soldier Profile.cpp): V:R's copies of them, over V:R's two lists.
-// Always TRUE: 1.13's own are not run.
+// MakeRemainingTerroristsTougher (Tactical/Soldier Profile.cpp): V:R's copy of it,
+// over V:R's list of wanted men. Always TRUE: 1.13's own is not run.
 BOOLEAN VRMakeRemainingTerroristsTougher( void );
-BOOLEAN VRMakeRemainingAssassinsTougher( void );
-BOOLEAN VRDecideOnAssassin( void );
 
 // A character has died (through VRStory.h): if he is a boss whose old slot made the
 // others of his list tougher, they are.
 void VRBossDied( ProfileID profile );
 
-// For a test: V:R's two lists. piList 0 is the wanted men, 1 the hitmen; FALSE
-// when iPlace is past the end.
+// For a test: the two lists. piList 0 is V:R's wanted men, 1 Kingpin's hitmen (1.13's
+// own); FALSE when iPlace is past the end.
 BOOLEAN VRBossListEntry( INT32 iList, INT32 iPlace, ProfileID* pProfile );
 
-// One of them walks up to talk, not to turn on the squad: Iggy (VRIggy.h).
-// DecideActionNamedNPC (TacticalAI/DecideAction.cpp), where 1.13 puts a hitman who has
-// come near on its hostile-or-say-quote list, and SOLDIERTYPE::PlayerSoldierStartTalking
-// (Tactical/Soldier Control.cpp), where it does the same to one the player addresses.
-BOOLEAN VRHitmanWalksUpToTalk( SOLDIERTYPE* pSoldier );
-BOOLEAN VRHitmanTalksWhenAddressed( SOLDIERTYPE* pSoldier );
+// One who hunts the player walks up to talk, not to turn on the squad: Iggy
+// (VRIggy.h). DecideActionNamedNPC (TacticalAI/DecideAction.cpp), where 1.13 puts a
+// hitman, and V:R a hunter, who has come near on its hostile-or-say-quote list.
+BOOLEAN VRHunterWalksUpToTalk( SOLDIERTYPE* pSoldier );
+
+// The player addresses a neutral character (SOLDIERTYPE::PlayerSoldierStartTalking,
+// Tactical/Soldier Control.cpp), just before the conversation opens: Iggy's one
+// conversation begins here if the player is quicker than he.
+void VRNeutralCharacterAddressed( SOLDIERTYPE* pSoldier );
 
 #endif

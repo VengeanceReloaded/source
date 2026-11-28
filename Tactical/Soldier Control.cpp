@@ -16512,8 +16512,6 @@ BOOLEAN		SOLDIERTYPE::UsesScubaGear( )
 // Flugente: are we an assassin?
 BOOLEAN		SOLDIERTYPE::IsAssassin( )
 {
-	if ( VRIsHitman( this->ubProfile ) ) return TRUE;	// VR: Iggy and Morris, who had two of the hitmen's slots
-
 	// kingpin's hitmen are assassins
 	if ( this->ubProfile >= JIM && this->ubProfile <= TYRONE )
 		return TRUE;
@@ -23317,7 +23315,8 @@ BOOLEAN SOLDIERTYPE::PlayerSoldierStartTalking( SoldierID ubTargetID, BOOLEAN fV
 	}
 	else if ( pTSoldier->aiData.bNeutral )
 	{
-		if ( pTSoldier->IsAssassin( ) && !VRHitmanTalksWhenAddressed( pTSoldier ) )	// VR: Iggy can be talked to
+		VRNeutralCharacterAddressed( pTSoldier );	// VR: Iggy's one conversation begins when the player speaks first
+		if ( pTSoldier->IsAssassin( ) )
 		{
 			// Start combat etc
 			DeleteTalkingMenu( );
