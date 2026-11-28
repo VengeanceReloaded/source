@@ -117,8 +117,8 @@ enum VRFact
 	VR_FACT_ILYA_AVAILABLE_TO_ARMY			= 623,	// copy of 283: 1 he may turn up in the enemy army, 2 he has
 
 	// Iggy's meeting (VRIggy.h, VRFacts.h), from 624.
-	VR_FACT_IGOR_SPEAKING_OR_NEARBY			= 624,	// as 510, for Igor; worked out when asked
-	VR_FACT_IVAN_OR_IGOR_SPEAKING_OR_NEARBY	= 625,	// 510 or 624; worked out when asked
+	VR_FACT_IGOR_OR_ILYA_SPEAKING_OR_NEARBY	= 624,	// as 510, for Ivan's nephew Igor or his brother Ilya; worked out when asked
+	VR_FACT_A_DOLVICH_SPEAKING_OR_NEARBY	= 625,	// 510 or 624: Ivan, Igor or Ilya; worked out when asked
 	VR_FACT_IGGY_WANTS_TO_TALK				= 626,	// set by the hitmen's rule in Overhead.lua when he has walked up
 	VR_FACT_IGGY_MEETING					= 627,	// where the meeting stands, 0 to 4 (VRIggy.cpp)
 

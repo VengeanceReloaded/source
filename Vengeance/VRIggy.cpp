@@ -265,6 +265,13 @@ BOOLEAN VRIggyDoAction( ProfileID ubTargetNPC, UINT16 usActionCode )
 	gubFact[ VR_FACT_IGGY_MEETING ] = MEETING_OVER;
 	ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, TacticalStr[ HAS_BEEN_RECRUITED_STR ], gMercProfiles[ VR_IGGY ].zNickname );
 
+	// he has left the army: its civilian group is no longer his (1.13 would turn the group on the
+	// player if a merc attacked him). The disguise 1.13 gives a hired profile 68 is a flag of its
+	// own and stays.
+	SOLDIERTYPE* pHired = FindSoldierByProfileID( VR_IGGY, TRUE );
+	if ( pHired )
+		pHired->ubCivilianGroup = NON_CIV_GROUP;
+
 	MateSpeaksOfIggy( MIGUEL );
 	MateSpeaksOfIggy( CARLOS );
 

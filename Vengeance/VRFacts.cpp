@@ -94,12 +94,12 @@ void VRFactsUpdateComputedFact( UINT16 usFact, ProfileID ubProfileID )
 			gubFact[ usFact ] = VRTalkerIsOrHasNear( VR_IGGY );
 			break;
 
-		case VR_FACT_IGOR_SPEAKING_OR_NEARBY:
-			gubFact[ usFact ] = VRTalkerIsOrHasNear( VR_IGOR );
+		case VR_FACT_IGOR_OR_ILYA_SPEAKING_OR_NEARBY:
+			gubFact[ usFact ] = ( VRTalkerIsOrHasNear( VR_IGOR ) || VRTalkerIsOrHasNear( VR_ILYA ) );
 			break;
 
-		case VR_FACT_IVAN_OR_IGOR_SPEAKING_OR_NEARBY:
-			gubFact[ usFact ] = ( VRTalkerIsOrHasNear( VR_IVAN ) || VRTalkerIsOrHasNear( VR_IGOR ) );
+		case VR_FACT_A_DOLVICH_SPEAKING_OR_NEARBY:
+			gubFact[ usFact ] = ( VRTalkerIsOrHasNear( VR_IVAN ) || VRTalkerIsOrHasNear( VR_IGOR ) || VRTalkerIsOrHasNear( VR_ILYA ) );
 			break;
 
 		case VR_FACT_BUDDY_SPEAKING:

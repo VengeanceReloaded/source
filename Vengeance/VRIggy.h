@@ -35,7 +35,13 @@
 //
 // Facts: 626 he has walked up and wants to talk (set by the script); 627 where the
 // meeting stands (0 not held, 1 talking, 2 told to end it, 3 he agreed and waits for
-// room on the team, 4 over). 624 and 625 (Igor near; Ivan or Igor near) are in VRFacts.
+// room on the team, 4 over). 624 and 625 are in VRFacts: Igor or Ilya near, for whom he
+// has the line "Dolvich? You are blood of Ivan Dolvich!", and any of the three
+// Dolviches near, with whom Recruit hires whatever the talker's score.
+//
+// Hired, he leaves his civilian group, the Traconian Army (Andrzej, 28 November 2026:
+// "Iggy should be removed from civilian faction"). 1.13 lets a hired character keep
+// his group, and turns the whole group on the player when a merc attacks him.
 //
 // If he is attacked before or instead of talking, 1.13's own rules apply: he goes on
 // its list, says the line of his "declaration of hostility" record and fights.

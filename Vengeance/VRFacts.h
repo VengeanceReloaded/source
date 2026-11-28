@@ -12,13 +12,14 @@
 //   514  ... the second on his list
 //   515  as 510, for V:R's Iggy
 //   517  Gordon is dead
-//   624  as 510, for Igor
-//   625  510 or 624: Ivan or Igor
+//   624  as 510, for Igor or Ilya
+//   625  510 or 624: Ivan, Igor or Ilya
 //
 // Iggy's script uses 510: with Ivan talking to him he can be talked round and
 // hired, without Ivan he turns on the squad. Larissa's script uses 517. No script
 // of V:R's uses the others today. 624 and 625 are new with Iggy's meeting of
-// 28 November 2026 (VRIggy.h): Igor counts like Ivan there, with a line of his own.
+// 28 November 2026 (VRIggy.h): Igor and Ilya, the other two Dolviches, count like
+// Ivan there, and Iggy has a line for meeting one of them without Ivan.
 //
 // Copied from the old executable, with one correction. "Near" in 510 and 515 asks
 // for Ivan (or Iggy) within ten tiles of the one talking and in his sight. The old
