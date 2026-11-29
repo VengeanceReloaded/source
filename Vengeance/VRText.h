@@ -59,6 +59,8 @@ enum VRTextId
 	VR_TEXT_ACCIDENT_SAM,
 	VR_TEXT_HELI_TAKEN_OVER,
 
+	VR_TEXT_PRISONERS_SAVED,	// the execution in I10: the sector is won with prisoners alive; %d is how many
+
 	VR_TEXT_COUNT
 };
 

@@ -8,6 +8,7 @@
 #include "VRIggy.h"
 #include "VRKingpinFort.h"
 #include "VRMendax.h"
+#include "VRMorris.h"
 #include "VRPilot.h"
 #include "VRRoles.h"
 #include "VRSpecialEnemies.h"
@@ -35,6 +36,32 @@ BOOLEAN VRHandleNPCDoAction( ProfileID ubTargetNPC, UINT16 usActionCode, UINT8 u
 void VRCheckMeetings( void )
 {
 	VRIggyCheckMeeting();
+	VRMorrisTick();
+}
+
+BOOLEAN VRAIActsOnOrders( SOLDIERTYPE* pSoldier )
+{
+	return( VRMorrisAIOrders( pSoldier ) );
+}
+
+BOOLEAN VRNoiseIsMuted( SoldierID ubNoiseMaker )
+{
+	return( VRMorrisMutesNoise( ubNoiseMaker ) );
+}
+
+INT16 VRLifeLoss( SOLDIERTYPE* pVictim, INT16 sLifeDeduct, UINT8 ubReason )
+{
+	return( VRMorrisLifeLoss( pVictim, sLifeDeduct, ubReason ) );
+}
+
+UINT8 VRMapMilitia( UINT8 ubMaxNum )
+{
+	return( VRMorrisMapMilitia( ubMaxNum ) );
+}
+
+BOOLEAN VRCharacterTaunts( SOLDIERTYPE* pSoldier, INT32 iTauntType, SoldierID ubTarget )
+{
+	return( VRMorrisTaunts( pSoldier, iTauntType, ubTarget ) );
 }
 
 BOOLEAN VRTalkEndsWithAWord( SOLDIERTYPE* pNPC )
@@ -63,6 +90,7 @@ void VRSoldierFirstSeesPlayerSide( SOLDIERTYPE* pViewer, SOLDIERTYPE* pSeen )
 	VRSpecialEnemySeesPlayer( pViewer );
 	VRRolesSeesPlayer( pViewer );
 	VRFortManSeesPlayer( pViewer, pSeen );
+	VRMorrisSeesPlayer( pViewer );
 }
 
 void VRTeamTurnBegins( UINT8 ubTeam )
@@ -115,6 +143,7 @@ void VREarlyMorning( void )
 void VRVictoryInSector( INT16 sSectorX, INT16 sSectorY, INT16 sSectorZ )
 {
 	VRRolesVictoryInSector( sSectorX, sSectorY, sSectorZ );
+	VRMorrisVictoryInSector( sSectorX, sSectorY, sSectorZ );
 }
 
 void VRPenalizeTownLoyalty( ProfileID ubTargetNPC )

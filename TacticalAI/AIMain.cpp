@@ -1,5 +1,6 @@
 #include "sgp.h"
 #include "VRCivSides.h"	// VR: rival civilian groups on one team
+#include "VRStory.h"	// VR: V:R's quests and scenes
 #include "ai.h"
 #include "Isometric Utils.h"
 #include "Overhead.h"
@@ -1709,7 +1710,7 @@ void TurnBasedHandleNPCAI(SOLDIERTYPE *pSoldier)
 			pSoldier->aiData.bNextTargetLevel = 0;
 			pSoldier->iNextActionSpecialData = 0;
 
-			if (!(gTacticalStatus.uiFlags & ENGAGED_IN_CONV))
+			if (!(gTacticalStatus.uiFlags & ENGAGED_IN_CONV) && !VRAIActsOnOrders( pSoldier ))	// VR: a scene of V:R's may have decided for him
 			{
 				if(!pSoldier->ai_masterplan_) // if the Soldier has no plan, create one
 				{

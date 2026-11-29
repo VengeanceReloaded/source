@@ -17,6 +17,8 @@
 
 class SOLDIERTYPE;
 
+#include "Overhead Types.h"	// SoldierID; after the line above, which is how V:R's files name the class
+
 // CheckFact (Strategic/Quests.cpp): some facts are worked out when they are asked for.
 // Updates gubFact[] if the fact is one of V:R's computed ones.
 void VRUpdateComputedFact( UINT16 usFact, ProfileID ubProfileID );
@@ -26,8 +28,29 @@ void VRUpdateComputedFact( UINT16 usFact, ProfileID ubProfileID );
 BOOLEAN VRHandleNPCDoAction( ProfileID ubTargetNPC, UINT16 usActionCode, UINT8 ubQuoteNum );
 
 // Every tactical tick, beside 1.13's check of its hostile-or-say-quote list
-// (ExecuteOverhead, Tactical/Overhead.cpp): characters who open a talk of their own.
+// (ExecuteOverhead, Tactical/Overhead.cpp): characters who open a talk of their own,
+// and scenes that run by the clock.
 void VRCheckMeetings( void );
+
+// A character other than the player's is about to decide what to do (RTHandleAI,
+// TacticalAI/Realtime.cpp, and TurnBasedHandleNPCAI, TacticalAI/AIMain.cpp). TRUE: a
+// scene of V:R's has decided for him, and 1.13's AI is not asked.
+BOOLEAN VRAIActsOnOrders( SOLDIERTYPE* pSoldier );
+
+// MakeNoise (Tactical/opplist.cpp). TRUE: nobody hears this noise.
+BOOLEAN VRNoiseIsMuted( SoldierID ubNoiseMaker );
+
+// SOLDIERTYPE::SoldierTakeDamage (Tactical/Soldier Control.cpp): the life a wound is
+// about to take. Comes back unchanged unless a scene of V:R's has its own idea.
+INT16 VRLifeLoss( SOLDIERTYPE* pVictim, INT16 sLifeDeduct, UINT8 ubReason );
+
+// Entering a sector (Strategic/strategicmap.cpp), where the game fills the militia
+// places of the map itself: how many of them it may fill.
+UINT8 VRMapMilitia( UINT8 ubMaxNum );
+
+// PossiblyStartEnemyTaunt (Tactical/Civ Quotes.cpp). TRUE: the character has lines
+// of his own for such moments, and 1.13's taunts are not looked at.
+BOOLEAN VRCharacterTaunts( SOLDIERTYPE* pSoldier, INT32 iTauntType, SoldierID ubTarget );
 
 // The player closes the talk panel (HandleTalkingMenuEscape, Tactical/Interface
 // Dialogue.cpp). TRUE: it stays open, the character has a last word to say.

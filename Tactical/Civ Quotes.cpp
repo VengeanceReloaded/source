@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
 #include "VRCivVoices.h"	// VR: the voices of V:R's generated people
+#include "VRStory.h"	// VR: V:R's quests and scenes
 #include "types.h"
 #include "Civ Quotes.h"
 #include "mousesystem.h"
@@ -1092,6 +1093,7 @@ BOOLEAN LoadCivQuotesFromSavedGame(CHAR8** ppBuffer)
 // anv: start enemy taunt with probabilty depending on taunt settings
 void PossiblyStartEnemyTaunt( SOLDIERTYPE *pCiv, TAUNTTYPE iTauntType, SoldierID uiTargetID )
 {
+	if ( VRCharacterTaunts( pCiv, iTauntType, uiTargetID ) ) return;	// VR: a character with lines of his own for the moment
 	SOLDIERTYPE *pTarget = NULL;
 	if( uiTargetID != NOBODY )
 	{

@@ -122,8 +122,13 @@ enum VRFact
 	VR_FACT_IGGY_WANTS_TO_TALK				= 626,	// set by the hitmen's rule in Overhead.lua when he has walked up
 	VR_FACT_IGGY_MEETING					= 627,	// where the meeting stands, 0 to 4 (VRIggy.cpp)
 
+	// Morris and the execution in I10 (VRMorris.h), from 628.
+	VR_FACT_MORRIS_EXECUTION				= 628,	// 0 not begun, 1 running, 2 over
+	VR_FACT_MORRIS_GREETED_SQUAD			= 629,	// he has said his greeting, the first time he saw a merc
+	VR_FACT_ILYA_SPOKE_TO_MORRIS			= 630,	// Ilya, on the team, has had his word with him
+
 	VR_FACT_FIRST = VR_FACT_IVAN_SPEAKING_OR_NEARBY,
-	VR_FACT_LAST = VR_FACT_IGGY_MEETING,
+	VR_FACT_LAST = VR_FACT_ILYA_SPOKE_TO_MORRIS,
 	VR_FACT_FIRST_CLONED = VR_FACT_HANK_NEIGHBOURS_KILLED
 };
 

@@ -20,6 +20,7 @@ set(VengeanceSrc
 "${CMAKE_CURRENT_SOURCE_DIR}/VRItems.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRKingpinFort.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRMendax.cpp"
+"${CMAKE_CURRENT_SOURCE_DIR}/VRMorris.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRPilot.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRProfileLists.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRProfileOpinions.cpp"

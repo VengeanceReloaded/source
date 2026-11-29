@@ -212,6 +212,10 @@
 //   npcrecord <profile> <record>                 trigger a record of a character's NPC script
 //   npcaction <profile> <action>                 carry out an NPC action code for a character
 //   fact <number>                                write a fact's value to the log
+//   morris                                       write Morris's scene in I10 to the log: its facts, Morris, and who stands
+//                                                on the squad's and the prisoners' places (VRMorris.h)
+//   hitat <tile> <life>                          whoever stands on the tile takes a gunshot wound of that size from the
+//                                                first merc, without a shot being fired (no noise, no fight over it)
 //   npcsaid <profile>                            write which records of a character's NPC script have been played
 //   checkhour                                    make the current hour the one at which V:R's daily checks run
 //   hourly                                       run V:R's hourly update once

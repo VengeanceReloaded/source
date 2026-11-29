@@ -1,5 +1,6 @@
 
 #include "strategicmap.h"
+#include "VRStory.h"	// VR: V:R's quests and scenes
 #include "strategic.h"
 #include "Strategic Mines.h"
 #include "types.h"
@@ -2513,7 +2514,7 @@ void PrepareLoadedSector( )
 		}
 		else
 		{
-			AddSoldierInitListTeamToWorld( MILITIA_TEAM, 255 );
+			AddSoldierInitListTeamToWorld( MILITIA_TEAM, VRMapMilitia( 255 ) );	// VR: none of the map's own where a scene of V:R's brings them in itself
 		}
 
 		if ( is_networked )
