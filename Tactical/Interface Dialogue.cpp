@@ -1,5 +1,6 @@
 	#include <stdio.h>
 #include "VRStory.h"	// VR: V:R's quests
+#include "VRFiles.h"	// VR: the wanted men's files
 #include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
 	#include "sgp.h"
 	#include "faces.h"
@@ -2961,7 +2962,7 @@ void HandleNPCDoAction( ProfileID ubTargetNPC, UINT16 usActionCode, UINT8 ubQuot
 					// determine how many more terrorists - 2 to 4 more
 
 					ubLoop = 0;
-					while ( gubTerrorists[ ubLoop ] != 0 )
+					while ( !VRAddWantedMenFiles() && gubTerrorists[ ubLoop ] != 0 )	// VR: the files of V:R's own wanted men, in place of all six
 					{
 						AddFileAboutTerrorist( gubTerrorists[ ubLoop ] );
 						ubLoop++;

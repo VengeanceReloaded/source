@@ -63,6 +63,19 @@ UINT16 VRFilePictureProfile( INT32 iFileCode, const UINT16* pusUsualProfiles )
 	return( usUsual );
 }
 
+BOOLEAN VRAddWantedMenFiles( void )
+{
+	// V:R's Files.edt has six files on wanted men, in 1.13's places: 1 Slay, 2 MOM, 3 the Impostor,
+	// 4 Rodrigo Morris (where 1.13 has Tiffany), 5 the Dentist (T-Rex), 6 Mendax (the Druggist).
+	// MOM and the Impostor are dead in V:R's story and are not handed over.
+	static const UINT8 ubFiles[] = { 1, 4, 5, 6 };
+
+	for ( UINT32 i = 0; i < sizeof( ubFiles ) / sizeof( ubFiles[0] ); ++i )
+		AddFilesToPlayersLog( ubFiles[ i ], 0, FILE_FORMAT_PICTURE_AND_TEXT, NULL, NULL );
+
+	return( TRUE );
+}
+
 void VRAddMIAFiles( void )
 {
 	// the game does not add a file that is in the laptop already
