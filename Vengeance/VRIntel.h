@@ -25,4 +25,21 @@
 // any place after them keeps 1.13's profile, who has no sector in V:R and is never offered.
 ProfileID VRWantedManForIntel( INT32 iPlace, ProfileID usProfile113 );
 
+// For tests (VRTest.h: the steps intel, upload and buyintel), with the test's log.
+typedef void ( *VRIntelLog )( const char* format, ... );
+
+// Write to the log: the intel pool, whether the R.I.S. bookmark is set, every photo fact that is
+// not 0, the laptop's lists of taken and verified photos with their texts (as the R.I.S. page reads
+// them from the script), every piece of information R.I.S. could offer now with its price (the site
+// shows two of them at a time, changing every eight hours), and which wanted men's hideouts are known.
+void VRIntelTestWrite( const char* pLabel, VRIntelLog pLog );
+
+// What the R.I.S. page's Upload button does for a taken photo: the fact becomes "uploaded" and its
+// verification is due in two to four hours (let the clock run with "warp").
+void VRIntelTestUpload( INT16 sFact, VRIntelLog pLog );
+
+// What a click on an offer of the R.I.S. page does, for any of the pieces "intel" lists by number
+// (not only the two the page shows): bought if the pool holds its price. -1: every one of them.
+void VRIntelTestBuy( INT32 iOffer, VRIntelLog pLog );
+
 #endif

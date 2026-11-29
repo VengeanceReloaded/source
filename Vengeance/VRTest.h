@@ -155,6 +155,12 @@
 //                                                elsewhere on him or to the ground
 //   photo <profile> <tile>                       the merc takes a photo of a tile with what he holds, as a click with a
 //                                                camera does
+//   intel [<label>]                              write the intel pool, the R.I.S. bookmark, the photo facts that are not
+//                                                0, the R.I.S. page's lists of photos to upload and paid for, everything
+//                                                R.I.S. could offer now (by number, with its price) and the wanted men's
+//                                                hideouts (VRIntel.h)
+//   upload <photo fact>                          what the R.I.S. page's Upload button does for a taken photo
+//   buyintel <offer>|all                         buy one of the offers "intel" lists, or all of them, as a click on it does
 //   enemyheli <column> <row>                     for a test: an enemy helicopter that the player knows of is over a
 //                                                sector (the army's own ones are bought by its strategic AI)
 //   enemyhelis                                   write the enemy's helicopters to the log: sector, hit points, flags
