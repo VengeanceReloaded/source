@@ -54,6 +54,11 @@ BOOLEAN VRFightIsHeld( void )
 	return( VRMorrisHoldsFight() );
 }
 
+BOOLEAN VRTurnEndIsHeld( UINT8 ubNextTeam )
+{
+	return( VRMorrisTurnEnds( ubNextTeam ) );
+}
+
 INT16 VRLifeLoss( SOLDIERTYPE* pVictim, INT16 sLifeDeduct, UINT8 ubReason, SoldierID ubAttacker )
 {
 	return( VRMorrisLifeLoss( pVictim, sLifeDeduct, ubReason, ubAttacker ) );

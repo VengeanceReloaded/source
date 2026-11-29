@@ -47,7 +47,8 @@ enum
 	EXECUTION_NOT_BEGUN = 0,	// the squad has never been in I10
 	EXECUTION_RUNNING,			// the camp knows of the squad: the execution is being carried out
 	EXECUTION_OVER,
-	EXECUTION_WAITING			// the prisoners stand at the wall, the firing squad has them in its sights
+	EXECUTION_WAITING,			// the prisoners stand at the wall, the firing squad has them in its sights
+	EXECUTION_NOTICED			// the camp knows of the squad; the squad has one turn before the execution
 };
 
 #define SCENE_SECTOR_X			10
@@ -118,6 +119,8 @@ static UINT32		guiKnownSince = 0;									// since when the camp has known of th
 static INT32		giKnownTo = -1;										// for the test log: who knew first, and how
 static INT32		giKnownHow = 0;										//   (1 the army's alarm, 2 on alert, 3 sees a merc)
 static UINT32		guiAimCheckAt = 0;
+static UINT32		guiNoticedAt = 0;									// when the squad's one turn began
+static BOOLEAN		gfSquadHadItsTurn = FALSE;							// ... and it has ended: after the execution the army is next
 static BOOLEAN		gfViewLocked = FALSE;								// the player's controls are locked for the execution
 static UINT32		guiSceneUntil = 0;
 static BOOLEAN		gfRanOut = FALSE;									// for the test log: the execution was ended by the clock
@@ -346,6 +349,14 @@ static void StartTheFight( BOOLEAN fSquadStruck )
 {
 	if ( gTacticalStatus.uiFlags & INCOMBAT )
 		return;
+
+	// the squad had its turn before the execution: the army is next
+	if ( gfSquadHadItsTurn )
+	{
+		gfSquadHadItsTurn = FALSE;
+		EnterCombatMode( ENEMY_TEAM );
+		return;
+	}
 
 	BOOLEAN fSquadSees = FALSE;
 	BOOLEAN fCampSees = FALSE;
@@ -686,7 +697,8 @@ static BOOLEAN SetUp( void )
 	if ( fFirstTime || ( !Prisoner( 0 ) && !Prisoner( 1 ) && !Prisoner( 2 ) ) )
 		AddPrisoners();
 
-	gubFact[ VR_FACT_MORRIS_EXECUTION ] = EXECUTION_WAITING;
+	if ( fFirstTime )
+		gubFact[ VR_FACT_MORRIS_EXECUTION ] = EXECUTION_WAITING;
 	gfCalledOff = FALSE;
 	gfRanOut = FALSE;
 	guiKnownSince = 0;
@@ -698,14 +710,19 @@ static BOOLEAN SetUp( void )
 	return( TRUE );
 }
 
-// The camp knows of the squad: the execution is carried out, and nothing the player does can stop it now
-// (Andrzej, 29 November 2026: "if we get spotted, the execution begins, uninterruptable").
+// A firing squad that is not whole and on its feet (gassed, for one) does not fire.
+static BOOLEAN FiringSquadIsReady( void )
+{
+	return( Morris() != NULL && ShooterReady( 0 ) && ShooterReady( 1 ) && ShooterReady( 2 ) );
+}
+
+// The execution is carried out, and nothing the player does can stop it now (Andrzej, 29 November 2026:
+// "if we get spotted, the execution begins, uninterruptable").
 static void Begin( void )
 {
 	SOLDIERTYPE* pMorris = Morris();
 
-	// a firing squad that is not whole and on its feet (gassed, for one) does not fire
-	if ( !pMorris || !ShooterReady( 0 ) || !ShooterReady( 1 ) || !ShooterReady( 2 ) )
+	if ( !FiringSquadIsReady() )
 	{
 		CallOff();
 		return;
@@ -760,7 +777,72 @@ static void Wait( void )
 	if ( gTacticalStatus.ubAttackBusyCount > 0 && uiNow - guiKnownSince < SHOT_IN_THE_AIR )
 		return;
 
+	// the camp knows of the squad: the squad has one turn (Andrzej, 29 November 2026: "To consider: give one
+	// turn after being spotted before execution starts."). The hold is off from here, and the fight begins
+	// with the squad's turn; the end of that turn (VRMorrisTurnEnds) brings the execution.
+	gubFact[ VR_FACT_MORRIS_EXECUTION ] = EXECUTION_NOTICED;
+	guiNoticedAt = uiNow;
+	gfSquadHadItsTurn = FALSE;
+	EnterCombatMode( gbPlayerNum );
+}
+
+// The squad has its one turn.
+static void Noticed( void )
+{
+	const UINT32 uiNow = GetJA2Clock();
+
+	if ( !gfCastKnown )
+	{
+		// the game was loaded during that turn
+		FindCast();
+		guiNoticedAt = uiNow;
+	}
+
+	if ( uiNow >= guiAimCheckAt )
+	{
+		guiAimCheckAt = uiNow + AIM_CHECK_EVERY;
+		SquadTakesAim( TRUE );
+	}
+
+	if ( gTacticalStatus.uiFlags & INCOMBAT )
+	{
+		guiNoticedAt = uiNow;
+		return;
+	}
+
+	// no fight has come of it, or it has ended by itself: there is no turn to wait for
+	if ( uiNow - guiNoticedAt >= SHOT_IN_THE_AIR )
+		Begin();
+}
+
+BOOLEAN VRMorrisTurnEnds( UINT8 ubNextTeam )
+{
+	(void)ubNextTeam;
+
+	if ( !InSceneSector() || gubFact[ VR_FACT_MORRIS_EXECUTION ] != EXECUTION_NOTICED || gTacticalStatus.ubCurrentTeam != gbPlayerNum ||
+		 !( gTacticalStatus.uiFlags & INCOMBAT ) )
+	{
+		return( FALSE );
+	}
+
+	if ( !gfCastKnown )
+		FindCast();
+
+	// (the fight simply goes on)
+	if ( !FiringSquadIsReady() )
+	{
+		CallOff();
+		gfFightDue = FALSE;
+		return( FALSE );
+	}
+
+	// the squad's turn is over and nobody has hit the firing squad: the execution, outside the fight's turns,
+	// as the game itself leaves them when a fight dies down; the army has its turn when it is over
+	ExitCombatMode();
+	gfSquadHadItsTurn = TRUE;
 	Begin();
+
+	return( TRUE );
 }
 
 // Which shot is next: the first in the order whose prisoner stands and whose soldier may still fire.
@@ -867,8 +949,9 @@ BOOLEAN VRMorrisAIOrders( SOLDIERTYPE* pSoldier )
 		return( TRUE );
 	}
 
-	// they wait: Morris and the firing squad keep their places, the rest of the camp goes about its day
-	if ( ubState == EXECUTION_WAITING )
+	// they wait, or the squad has its one turn: Morris and the firing squad keep their places, the rest of
+	// the camp does what it would
+	if ( ubState == EXECUTION_WAITING || ubState == EXECUTION_NOTICED )
 	{
 		if ( ( pSoldier->ubProfile == VR_MORRIS && pSoldier->bTeam != gbPlayerNum ) || IsOfTheSquad( pSoldier ) )
 		{
@@ -944,8 +1027,9 @@ INT16 VRMorrisLifeLoss( SOLDIERTYPE* pVictim, INT16 sLifeDeduct, UINT8 ubReason,
 	const UINT8 ubState = gubFact[ VR_FACT_MORRIS_EXECUTION ];
 	SOLDIERTYPE* pAttacker = ( ubAttacker == NOBODY ) ? NULL : (SOLDIERTYPE*)ubAttacker;
 
-	// a merc's hit on Morris or a soldier of the firing squad, before the camp knows of the squad: no execution
-	if ( ubState == EXECUTION_WAITING && ubReason != TAKE_DAMAGE_BLOODLOSS && pAttacker && pAttacker->bTeam == gbPlayerNum &&
+	// a merc's hit on Morris or a soldier of the firing squad, before the camp knows of the squad or in the
+	// squad's one turn after: no execution
+	if ( ( ubState == EXECUTION_WAITING || ubState == EXECUTION_NOTICED ) && ubReason != TAKE_DAMAGE_BLOODLOSS && pAttacker && pAttacker->bTeam == gbPlayerNum &&
 		 ( ( pVictim->ubProfile == VR_MORRIS && pVictim->bTeam != gbPlayerNum ) || IsOfTheSquad( pVictim ) ) )
 	{
 		CallOff();
@@ -1137,6 +1221,7 @@ void VRMorrisTick( void )
 	{
 		gfCastKnown = FALSE;
 		gfFightDue = FALSE;
+		gfSquadHadItsTurn = FALSE;
 		guiKnownSince = 0;
 		LockTheView( FALSE );
 		return;
@@ -1154,6 +1239,10 @@ void VRMorrisTick( void )
 		case EXECUTION_NOT_BEGUN:
 		case EXECUTION_WAITING:
 			Wait();
+			break;
+
+		case EXECUTION_NOTICED:
+			Noticed();
 			break;
 
 		case EXECUTION_RUNNING:
@@ -1201,7 +1290,7 @@ void VRMorrisReport( CHAR8* pText, UINT32 uiSize )
 	if ( !pText || uiSize < 64 )
 		return;
 
-	// fact628: 0 not begun, 3 waiting, 1 the execution, 2 over. known_to/how: who of the camp knew of the squad
+	// fact628: 0 not begun, 3 waiting, 4 noticed (the squad's one turn), 1 the execution, 2 over. known_to/how: who of the camp knew of the squad
 	// first (-1 nobody or the army as a whole) and how (1 the army's alarm, 2 on alert, 3 sees a merc).
 	INT32 n = _snprintf( pText, uiSize, "MORRIS in_I10=%d fact628=%d fact629=%d fact630=%d combat=%d cast_known=%d called_off=%d known_to=%d how=%d locked=%d ran_out=%d step=%d fallen=%d saved=%d last_line=%d by=%d map=%d team_on_turn=%d",
 		(INT32)InSceneSector(), (INT32)gubFact[ VR_FACT_MORRIS_EXECUTION ], (INT32)gubFact[ VR_FACT_MORRIS_GREETED_SQUAD ],

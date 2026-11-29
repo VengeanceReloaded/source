@@ -24,11 +24,17 @@
 //   - This lasts for as long as the camp does not know of the squad, also when the
 //     squad leaves the sector and comes back.
 //
-// THE EXECUTION ("if we get spotted, the execution begins, uninterruptable"; asked
-// what spotted means: "Enemies alerted to your presence."): the moment a soldier of
-// the camp knows of the squad, by seeing a merc or by being put on alert (a shot or
-// an explosion heard, shot at, told by another), the execution is carried out, in
-// real time, once:
+// NOTICED ("if we get spotted, the execution begins, uninterruptable"; asked what
+// spotted means: "Enemies alerted to your presence."): the moment a soldier of the
+// camp knows of the squad, by seeing a merc or by being put on alert (a shot or an
+// explosion heard, shot at, told by another), the squad has one turn (Andrzej,
+// 29 November 2026: "To consider: give one turn after being spotted before execution
+// starts.", and to how it would be built: "Sounds good."): a turn-based fight begins
+// with the squad's turn; Morris and the firing squad keep their places through it;
+// a hit on one of them in that turn calls the execution off as before.
+//
+// THE EXECUTION: when that turn ends without such a hit, the execution is carried
+// out before the army has its turn, outside the fight's turns, in real time, once:
 //
 //   - The player's controls are locked ("Uninterruptable means watch timer active."),
 //     the mercs stop, the view goes to the wall and the cast is shown.
@@ -39,7 +45,7 @@
 //     each at the prisoner in front of him. A prisoner who is hit dies, whatever the
 //     wound ("Each hit prisoner dies automatically."). The last one only falls;
 //     Morris walks over and finishes him with his pistol.
-//   - Then the controls are free and the fight begins.
+//   - Then the fight goes on with the army's turn.
 //
 // CALLED OFF ("if we get spotted, but as a result of messing up a sequence (e.g. shot
 // Morris or one of the shooters) then, the execution doesn't begin - they enemies can
@@ -67,11 +73,13 @@
 // overlapping with other faced quotes being said"): his greeting the first time he
 // sees a merc once the execution is over (14), and his answer to Ilya (1). The
 // first time Ilya, on the team, sees him, Ilya says his line 25 through his own
-// face and Morris answers. Greeting and exchange wait until the scene is over.
+// face and Morris answers. Neither is said while the firing squad waits unseen or
+// while the execution is carried out.
 //
 // Facts: 628 where the execution stands (0 the squad has never been in I10, 3 the
-// firing squad waits, 1 the execution is being carried out, 2 over), 629 Morris has
-// greeted the squad, 630 Ilya has had his word.
+// firing squad waits, 4 the camp knows of the squad and the squad has its one turn,
+// 1 the execution is being carried out, 2 over), 629 Morris has greeted the squad,
+// 630 Ilya has had his word.
 //
 // The places are those of V:R's map of I10 and are written out in the .cpp as column
 // and row of the map at its first size, 160 by 160. An enlarged map has the old one
@@ -96,6 +104,10 @@ BOOLEAN VRMorrisMutesNoise( SoldierID ubNoiseMaker, UINT8 ubNoiseType );
 
 // EnterCombatMode (Tactical/Overhead.cpp) and three more places. TRUE: no turn-based fight starts now.
 BOOLEAN VRMorrisHoldsFight( void );
+
+// EndTurn (Tactical/TeamTurns.cpp). TRUE: the squad's one turn after being noticed is over and the
+// execution is carried out now, outside the fight's turns; the army has its turn afterwards.
+BOOLEAN VRMorrisTurnEnds( UINT8 ubNextTeam );
 
 // SOLDIERTYPE::SoldierTakeDamage (Tactical/Soldier Control.cpp): the life a wound is
 // about to take, as the scene has it. ubReason is one of TAKE_DAMAGE_...

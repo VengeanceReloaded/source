@@ -123,7 +123,7 @@ enum VRFact
 	VR_FACT_IGGY_MEETING					= 627,	// where the meeting stands, 0 to 4 (VRIggy.cpp)
 
 	// Morris and the execution in I10 (VRMorris.h), from 628.
-	VR_FACT_MORRIS_EXECUTION				= 628,	// 0 not begun, 3 the firing squad waits, 1 running, 2 over
+	VR_FACT_MORRIS_EXECUTION				= 628,	// 0 not begun, 3 the firing squad waits, 4 noticed (the squad has one turn), 1 running, 2 over
 	VR_FACT_MORRIS_GREETED_SQUAD			= 629,	// he has said his greeting, the first time he saw a merc
 	VR_FACT_ILYA_SPOKE_TO_MORRIS			= 630,	// Ilya, on the team, has had his word with him
 

@@ -321,6 +321,7 @@ void EndTurn( UINT8 ubNextTeam )
 	}
 	else
 	{
+		if ( VRTurnEndIsHeld( ubNextTeam ) ) return;	// VR: a scene of V:R's that is played before the next team has its turn
 		if(gGameExternalOptions.gfAllowReinforcements)//dnl ch68 100913 agree with Flugente, put all under one condition
 		{
 			guiTurnCnt++;

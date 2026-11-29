@@ -44,6 +44,11 @@ BOOLEAN VRNoiseIsMuted( SoldierID ubNoiseMaker, UINT8 ubNoiseType );
 // squad watches before anyone reacts, and no turn-based fight starts now.
 BOOLEAN VRFightIsHeld( void );
 
+// EndTurn (Tactical/TeamTurns.cpp), as a team's turn ends and no interrupt is being
+// ended. TRUE: a scene of V:R's is played first, and has taken the fight out of its
+// turns to do so; the next team gets its turn when the scene is over.
+BOOLEAN VRTurnEndIsHeld( UINT8 ubNextTeam );
+
 // SOLDIERTYPE::SoldierTakeDamage (Tactical/Soldier Control.cpp): the life a wound is
 // about to take. Comes back unchanged unless a scene of V:R's has its own idea.
 INT16 VRLifeLoss( SOLDIERTYPE* pVictim, INT16 sLifeDeduct, UINT8 ubReason, SoldierID ubAttacker );
