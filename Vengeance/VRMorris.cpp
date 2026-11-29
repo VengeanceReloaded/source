@@ -87,6 +87,7 @@ static const INT32 giShotOrder[ SQUAD ] = { 2, 1, 0 };
 #define PAUSE_BETWEEN_SHOTS		3000
 #define PAUSE_BEFORE_NUDGE		4000	// a soldier who has not got his shot off is reminded
 #define LIFE_OF_THE_FALLEN		8		// under OKLIFE: he lies where he stood
+#define LIFE_IN_A_FIGHT			100		// a prisoner's life once the execution is off: the most the game has (the number is this code's)
 #define TIME_TO_WALK_OVER		15000	// Morris has this long to reach the one who fell
 #define AIM_OF_THE_SQUAD		2		// the soldiers take a moment to aim
 #define EXECUTION_AT_MOST		60000	// the player's controls are never locked for longer than this
@@ -469,6 +470,15 @@ static void PrisonersAreFairGame( void )
 
 		pPrisoner->aiData.bNeutral = FALSE;
 		pPrisoner->bSide = gbPlayerNum;
+
+		// in an ordinary fight they are to last a little (Andrzej, 29 November 2026: "We might increase the
+		// prisoners health during normal combat, while still keeping one-shot/wound for the sequence."): the
+		// map gives them 20 to 60, and a rifle hit took about 50 in the first runs
+		if ( pPrisoner->stats.bLife >= OKLIFE )
+		{
+			pPrisoner->stats.bLifeMax = LIFE_IN_A_FIGHT;
+			pPrisoner->stats.bLife = LIFE_IN_A_FIGHT;
+		}
 		RecalculateOppCntsDueToNoLongerNeutral( pPrisoner );
 	}
 }
