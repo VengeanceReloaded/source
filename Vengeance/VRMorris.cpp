@@ -66,7 +66,7 @@ static const INT32 giShotOrder[ SQUAD ] = { 2, 1, 0 };
 #define LIFE_OF_THE_FALLEN		8		// under OKLIFE: he lies where he stood
 #define TIME_TO_WALK_OVER		15000	// Morris has this long to reach the one who fell
 #define AIM_OF_THE_SQUAD		2		// the soldiers take a moment to aim; in a fight they do not
-#define TRIES_IN_A_FIGHT		3		// shots a soldier is told to fire at his prisoner once a fight is on
+#define TRIES_IN_A_FIGHT		2		// shots a soldier is told to fire at his prisoner once a fight is on
 
 // His lines (NPCData\641.EDT).
 #define LINE_ILYA_ANSWER		1
@@ -470,6 +470,30 @@ static void ShowCast( BOOLEAN fShow )
 	}
 }
 
+// The firing squad stands as a firing squad: each soldier faces his prisoner with his weapon raised, from
+// the beginning, and keeps that place and facing until the scene is over or a fight has begun (Andrzej,
+// 29 November 2026: "face the prisoners without rotating around and stand in place, until sequence gets
+// interrupted or finished").
+static void SquadTakesAim( void )
+{
+	for ( INT32 i = 0; i < SQUAD; ++i )
+	{
+		SOLDIERTYPE* pSoldier = gpShooter[ i ];
+		if ( !OnHisFeet( pSoldier ) )
+			continue;
+
+		const UINT8 ubDirection = (UINT8)GetDirectionToGridNoFromGridNo( pSoldier->sGridNo, gsPrisonerTile[ i ] );
+		INT16 sX, sY;
+
+		// at once, without the turn being seen
+		pSoldier->EVENT_SetSoldierDirection( ubDirection );
+		pSoldier->EVENT_SetSoldierDesiredDirection( ubDirection );
+
+		ConvertGridNoToXY( gsPrisonerTile[ i ], &sX, &sY );
+		pSoldier->SoldierReadyWeapon( sX, sY, FALSE, FALSE );
+	}
+}
+
 static void EndScene( void )
 {
 	gubFact[ VR_FACT_MORRIS_EXECUTION ] = EXECUTION_OVER;
@@ -503,6 +527,7 @@ static void Begin( void )
 	}
 
 	AddPrisoners();
+	SquadTakesAim();
 
 	gubFact[ VR_FACT_MORRIS_EXECUTION ] = EXECUTION_RUNNING;
 	gfInterrupted = FALSE;
@@ -675,15 +700,38 @@ BOOLEAN VRMorrisAIOrders( SOLDIERTYPE* pSoldier )
 	// (the fight may be a moment older than the scene's knowledge of it)
 	if ( gfCastKnown && ( gfInterrupted || ( ubState == EXECUTION_RUNNING && ( gTacticalStatus.uiFlags & INCOMBAT ) ) ) )
 	{
+		INT32 iMine = -1;
+		BOOLEAN fOthersNotDone = FALSE;
+
 		for ( INT32 i = 0; i < SQUAD; ++i )
 		{
 			// so many tries and no more: a soldier who cannot get the shot off fights on like the others
-			if ( pSoldier == gpShooter[ i ] && ShooterReady( i ) && PrisonerStands( i ) && giTriesInAFight[ i ] < TRIES_IN_A_FIGHT )
+			const BOOLEAN fHasHisShot = ShooterReady( i ) && PrisonerStands( i ) && giTriesInAFight[ i ] < TRIES_IN_A_FIGHT;
+
+			if ( pSoldier == gpShooter[ i ] )
 			{
-				++giTriesInAFight[ i ];
-				Shoot( pSoldier, gsPrisonerTile[ i ], 0 );
-				return( TRUE );
+				iMine = i;
+				if ( fHasHisShot )
+				{
+					++giTriesInAFight[ i ];
+					Shoot( pSoldier, gsPrisonerTile[ i ], 0 );
+					return( TRUE );
+				}
 			}
+			else if ( fHasHisShot )
+			{
+				fOthersNotDone = TRUE;
+			}
+		}
+
+		// his own shot is behind him: he keeps his place and his facing until the others of the squad
+		// have had theirs, and does not run across their line of fire (Andrzej, 29 November 2026:
+		// "one of the shooters, after shooting, runs towards the fight, in front of the others. Not very
+		// cinematic."). A soldier who has been hit is free at once.
+		if ( iMine != -1 && fOthersNotDone && !gfShooterHit[ iMine ] && OnHisFeet( pSoldier ) )
+		{
+			pSoldier->aiData.bAction = AI_ACTION_NONE;
+			return( TRUE );
 		}
 	}
 
