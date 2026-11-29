@@ -726,6 +726,7 @@ void DisplayHiddenInterrupt( SOLDIERTYPE * pSoldier )
 
 void DisplayHiddenTurnbased( SOLDIERTYPE * pActingSoldier )
 {
+	if ( VRFightIsHeld() ) return;	// VR: a scene of V:R's that the squad watches before anyone reacts
 	DebugMsg (TOPIC_JA2INTERRUPT,DBG_LEVEL_3,"DisplayHiddenTurnBased");
 	// This code should put the game in turn-based and give control to the AI-controlled soldier
 	// whose pointer has been passed in as an argument (we were in non-combat and the AI is doing

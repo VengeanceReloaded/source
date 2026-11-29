@@ -678,6 +678,15 @@ INT16 VRMorrisLifeLoss( SOLDIERTYPE* pVictim, INT16 sLifeDeduct, UINT8 ubReason,
 			gfPlayerBrokeIn = TRUE;
 	}
 
+	// his own soldiers' stray bullets do not wound Morris here ("One of soldier wounded Morris trying to
+	// hit a prisoners" was what Andrzej saw in the old game)
+	if ( pVictim->ubProfile == VR_MORRIS && pVictim->bTeam != gbPlayerNum && ubAttacker != NOBODY && ubReason == TAKE_DAMAGE_GUNFIRE )
+	{
+		SOLDIERTYPE* pAttacker = ubAttacker;
+		if ( pAttacker->bTeam == ENEMY_TEAM )
+			return( 0 );
+	}
+
 	// bleeding is no hit; and the one who fell does not bleed to death while Morris is on his way
 	if ( ubReason == TAKE_DAMAGE_BLOODLOSS )
 	{
@@ -730,6 +739,10 @@ INT16 VRMorrisLifeLoss( SOLDIERTYPE* pVictim, INT16 sLifeDeduct, UINT8 ubReason,
 
 BOOLEAN VRMorrisTaunts( SOLDIERTYPE* pSoldier, INT32 iTauntType, SoldierID ubTarget )
 {
+	// nobody of the camp shouts while the execution runs: Morris's line is the only one
+	if ( pSoldier && pSoldier->bTeam != gbPlayerNum && Held() )
+		return( TRUE );
+
 	if ( !pSoldier || pSoldier->ubProfile != VR_MORRIS || pSoldier->bTeam == gbPlayerNum )
 		return( FALSE );
 
