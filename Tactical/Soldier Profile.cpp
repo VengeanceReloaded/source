@@ -1178,7 +1178,7 @@ void DecideActiveTerrorists( void )
 
 void MakeRemainingTerroristsTougher( void )
 {
-	if ( VRMakeRemainingTerroristsTougher() ) return;	// VR: V:R's list of wanted men, with the Dentist and Mendax on it
+	if ( VRMakeRemainingTerroristsTougher() ) return;	// VR: V:R's wanted men keep the gear they come with
 
 	UINT8					ubRemainingTerrorists = 0, ubLoop;
 	UINT16				usNewItem, usOldItem;

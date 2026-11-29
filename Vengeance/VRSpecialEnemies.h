@@ -32,12 +32,15 @@
 //     better gear when one of them dies and for the contract.
 //   - Walking up to the squad is a rule of its own here ("hunts the player"), and
 //     Iggy and Morris keep it: Iggy's meeting begins that way (VRIggy.h).
-//   - The Dentist and Mendax stay wanted men, with the better gear when one of that
-//     list dies. The list is V:R's own and has three on it: Mendax, Slay, the
-//     Dentist. 1.13's Annie, Chris and Tiffany are off it ("Canonically all the
-//     wanted men except Slay died in vanilla game, hence the replacements"), and
-//     with T-Rex and the Druggist they are given no sector at the start of a game,
-//     so they are nowhere in V:R's world.
+//   - V:R has a list of wanted men of its own: Mendax, Slay, the Dentist and
+//     Morris, the same four whose files the laptop gets ("it has to by synced with
+//     what the laptop says. Morris should be on both."). 1.13's Annie, Chris and
+//     Tiffany are off it ("Canonically all the wanted men except Slay died in
+//     vanilla game, hence the replacements"), and with T-Rex and the Druggist they
+//     are given no sector at the start of a game, so they are nowhere in V:R's
+//     world. Carmen counts four heads to come.
+//   - No better gear when a wanted man dies: "Gear upgrades should be disabled, and
+//     wanted men should always use their predefined equipment."
 //
 // Three of them leave a head that can be handed in for a bounty, as 1.13's
 // terrorists do: the Dentist (the item that was T-Rex's head), Mendax and Morris
@@ -85,18 +88,14 @@ BOOLEAN VRIsBountyHead( UINT16 usItem );
 // A soldier has caught sight of the squad (through VRStory.h): a hunter goes after it.
 void VRSpecialEnemySeesPlayer( SOLDIERTYPE* pViewer );
 
-// MakeRemainingTerroristsTougher (Tactical/Soldier Profile.cpp): V:R's copy of it,
-// over V:R's list of wanted men. Always TRUE: 1.13's own is not run.
+// MakeRemainingTerroristsTougher (Tactical/Soldier Profile.cpp): in V:R nobody gets
+// better gear when a wanted man dies. Always TRUE: 1.13's own is not run.
 BOOLEAN VRMakeRemainingTerroristsTougher( void );
 
 // DecideActiveTerrorists (Tactical/Soldier Profile.cpp), at the start of a game: V:R's
 // wanted men are all in it and have their homes; 1.13's others get no sector. Always
 // TRUE: 1.13's draw is not run.
 BOOLEAN VRDecideActiveWantedMen( void );
-
-// A character has died (through VRStory.h): if he is a boss whose old slot made the
-// others of his list tougher, they are.
-void VRBossDied( ProfileID profile );
 
 // For a test: the two lists. piList 0 is V:R's wanted men, 1 Kingpin's hitmen (1.13's
 // own); FALSE when iPlace is past the end.

@@ -47,9 +47,10 @@ UINT16 VRFilePictureProfile( INT32 iFileCode, const UINT16* pusUsualProfiles );
 // NPC_ACTION_DECIDE_ACTIVE_TERRORISTS (Tactical/Interface Dialogue.cpp), with which
 // Carmen hands over the files on the wanted men: 1.13 adds all six. V:R adds those
 // of its own wanted men, so that the laptop shows who is wanted and nobody else
-// (Andrzej, 29 November 2026: "they have to be synced"): Slay, the Dentist and
-// Mendax, and Morris, whose file it is though he is on no list. The files on MOM
-// and the Impostor stay in Files.edt, unused. Always TRUE: 1.13's loop is not run.
+// (Andrzej, 29 November 2026: "they have to be synced"): Slay, Morris, the Dentist
+// and Mendax, the four of V:R's list (VRSpecialEnemies.cpp; keep the two in step).
+// The files on MOM and the Impostor stay in Files.edt, unused. Always TRUE: 1.13's
+// loop is not run.
 BOOLEAN VRAddWantedMenFiles( void );
 
 // InternalStartQuest (Strategic/Quests.cpp), through VRStory: the MIA files are

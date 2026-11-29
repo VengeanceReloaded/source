@@ -95,10 +95,6 @@ void VRPlayerLeavesTeam( SOLDIERTYPE* pSoldier )
 void VRCivilianDied( SOLDIERTYPE* pSoldier )
 {
 	VRRolesCivilianDied( pSoldier );
-
-	// the others of a boss's old list get tougher
-	if ( pSoldier != NULL && pSoldier->ubProfile != NO_PROFILE )
-		VRBossDied( pSoldier->ubProfile );
 }
 
 BOOLEAN VRNPCSystemEvent( UINT32 uiEvent )

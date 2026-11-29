@@ -3380,9 +3380,7 @@ void VRTestTick( void )
 			}
 
 			gMercProfiles[ dead ].bMercStatus = MERC_IS_DEAD;
-			if ( VRIsSpecialEnemy( dead ) )
-				VRBossDied( dead );
-			else if ( iOnList == 0 )
+			if ( iOnList == 0 )
 				MakeRemainingTerroristsTougher();
 			else if ( iOnList == 1 )
 				MakeRemainingAssassinsTougher();

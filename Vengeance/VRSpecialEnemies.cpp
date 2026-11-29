@@ -114,16 +114,19 @@ void VRSpecialEnemySeesPlayer( SOLDIERTYPE* pViewer )
 // ---------------------------------------------------------------------------------------
 // V:R's wanted men
 
-#define WANTED_MEN		3
+#define WANTED_MEN		4
 #define HITMEN			6
 
 // 1.13's wanted men are six numbers in its code: the Druggist, Slay, Annie, Chris, Tiffany and T-Rex.
 // In V:R's story all of them but Slay died in the original game (Andrzej, 29 November 2026:
 // "Canonically all the wanted men except Slay died in vanilla game, hence the replacements"; on Annie,
-// Chris and Tiffany: "Yes, take them off"). V:R's are Slay and the two who took a dead one's place:
-// Mendax (the Druggist's old slot) and the Dentist (T-Rex's). Kingpin's hitmen are 1.13's own six
-// since the same day; that list is here only for the test that prints both.
-static const ProfileID gWantedMen[ WANTED_MEN ] = { VR_MENDAX, SLAY, VR_DENTIST };
+// Chris and Tiffany: "Yes, take them off"). V:R's are Slay and three of V:R's own: Mendax (the
+// Druggist's old slot), the Dentist (T-Rex's) and Morris, whose file the laptop has where the original
+// game has Tiffany's ("Whatever's the game list of wanted men, it has to by synced with what the
+// laptop says. Morris should be on both."). The files are handed over by VRAddWantedMenFiles
+// (VRFiles): keep the two in step. Kingpin's hitmen are 1.13's own six since the same day; that list
+// is here only for the test that prints both.
+static const ProfileID gWantedMen[ WANTED_MEN ] = { VR_MENDAX, SLAY, VR_DENTIST, VR_MORRIS };
 static const ProfileID gHitmen[ HITMEN ] = { JIM, JACK, OLAF, RAY, OLGA, TYRONE };
 
 // 1.13's wanted men who are dead in V:R's story. The game has their profiles, scripts and lines, and
@@ -160,101 +163,12 @@ BOOLEAN VRDecideActiveWantedMen( void )
 	return( TRUE );
 }
 
-// A copy of the ladder both of 1.13's functions climb: how far the list has been thinned decides what
-// the survivors get, and what it replaces. FALSE: nothing yet.
-static BOOLEAN NextGear( INT32 iDifficulty, UINT16* pusOldItem, UINT16* pusNewItem )
-{
-	switch ( gGameOptions.ubDifficultyLevel )
-	{
-		case DIF_LEVEL_MEDIUM:	iDifficulty = ( iDifficulty * 13 ) / 10;	break;
-		case DIF_LEVEL_HARD:	iDifficulty = ( iDifficulty * 16 ) / 10;	break;
-		case DIF_LEVEL_INSANE:	iDifficulty = ( iDifficulty * 19 ) / 10;	break;
-		default:															break;
-	}
-
-	if ( iDifficulty < 14 )
-		return( FALSE );
-
-	if ( iDifficulty < 28 )
-	{
-		*pusOldItem = NOTHING;
-		*pusNewItem = MINI_GRENADE;
-	}
-	else if ( iDifficulty < 42 )
-	{
-		*pusOldItem = MINI_GRENADE;
-		*pusNewItem = HAND_GRENADE;
-	}
-	else if ( iDifficulty < 56 )
-	{
-		*pusOldItem = HAND_GRENADE;
-		*pusNewItem = MUSTARD_GRENADE;
-	}
-	else if ( iDifficulty < 70 )
-	{
-		*pusOldItem = MUSTARD_GRENADE;
-		*pusNewItem = ROCKET_LAUNCHER;
-	}
-	else
-	{
-		// the launcher and a hand grenade
-		*pusOldItem = NOTHING;
-		*pusNewItem = HAND_GRENADE;
-	}
-
-	return( TRUE );
-}
-
-static void Equip( ProfileID profile, UINT16 usOldItem, UINT16 usNewItem )
-{
-	OBJECTTYPE object;
-
-	CreateItem( usNewItem, 100, &object );
-	if ( usOldItem != NOTHING )
-		RemoveObjectFromSoldierProfile( profile, usOldItem );
-	PlaceObjectInSoldierProfile( profile, &object );
-}
-
-// A wanted man who is still to be dealt with: alive and somewhere on the map. Slay on the player's
-// team is not.
-static BOOLEAN WantedManRemains( ProfileID profile )
-{
-	const MERCPROFILESTRUCT& character = gMercProfiles[ profile ];
-
-	if ( character.bMercStatus == MERC_IS_DEAD || character.sSectorX == 0 || character.sSectorY == 0 )
-		return( FALSE );
-	if ( profile == SLAY && FindSoldierByProfileID( SLAY, TRUE ) != NULL )
-		return( FALSE );
-
-	return( TRUE );
-}
-
 BOOLEAN VRMakeRemainingTerroristsTougher( void )
 {
-	// a copy of 1.13's MakeRemainingTerroristsTougher over V:R's list
-	const INT32 iWanted = gubNumTerrorists;
-	INT32 iRemaining = 0;
-	UINT16 usOldItem = NOTHING, usNewItem = NOTHING;
-
-	// nobody has been chosen yet (1.13 would divide by nothing)
-	if ( iWanted <= 0 )
-		return( TRUE );
-
-	for ( INT32 i = 0; i < WANTED_MEN; ++i )
-	{
-		if ( WantedManRemains( gWantedMen[ i ] ) )
-			++iRemaining;
-	}
-
-	if ( !NextGear( ( 60 / iWanted ) * __max( 0, iWanted - iRemaining ), &usOldItem, &usNewItem ) )
-		return( TRUE );
-
-	for ( INT32 i = 0; i < WANTED_MEN; ++i )
-	{
-		if ( WantedManRemains( gWantedMen[ i ] ) )
-			Equip( gWantedMen[ i ], usOldItem, usNewItem );
-	}
-
+	// 1.13 hands the wanted men who are left a grenade, and later a rocket launcher, each time one of
+	// them dies. V:R's keep what they come with (Andrzej, 29 November 2026: "Gear upgrades should be
+	// disabled, and wanted men should always use their predefined equipment."), and 1.13's own, over
+	// its six, is not run either. Kingpin's hitmen keep their upgrade; that is 1.13's own code.
 	return( TRUE );
 }
 
@@ -268,10 +182,3 @@ void VRNeutralCharacterAddressed( SOLDIERTYPE* pSoldier )
 	VRIggyTalksWhenAddressed( pSoldier );
 }
 
-void VRBossDied( ProfileID profile )
-{
-	// 1.13 does this for the characters of its list of wanted men by their numbers; these are the
-	// numbers V:R's two have now. Iggy, Morris and the Colonel are on no list any more.
-	if ( profile == VR_DENTIST || profile == VR_MENDAX )
-		MakeRemainingTerroristsTougher();
-}
