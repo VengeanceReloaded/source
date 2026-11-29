@@ -2116,6 +2116,7 @@ void DeleteFromIntList( UINT16 ubIndex, BOOLEAN fCommunicate)
 
 void AddToIntList( UINT16 ubID, BOOLEAN fGainControl, BOOLEAN fCommunicate )
 {
+	if ( VRFightIsHeld() ) return;	// VR: a scene of V:R's holds the fight, so nobody gains or loses an interrupt
 	DebugMsg (TOPIC_JA2INTERRUPT,DBG_LEVEL_3,"AddToIntList");
 	UINT16 ubLoop;
 
@@ -2286,6 +2287,7 @@ void VerifyOutOfTurnOrderArray()
 
 void DoneAddingToIntList( SOLDIERTYPE * pSoldier, BOOLEAN fChange, UINT8 ubInterruptType)
 {
+	if ( VRFightIsHeld() ) return;	// VR: a scene of V:R's holds the fight, so nobody gains or loses an interrupt
 	DebugMsg (TOPIC_JA2INTERRUPT,DBG_LEVEL_3,"DoneAddingToIntList");
 	if (fChange)
 	{
