@@ -112,22 +112,45 @@ void VRSpecialEnemySeesPlayer( SOLDIERTYPE* pViewer )
 }
 
 // ---------------------------------------------------------------------------------------
-// What the Dentist and Mendax have from the list their old slots were on
+// V:R's wanted men
 
-#define LIST_LENGTH		6
+#define WANTED_MEN		3
+#define HITMEN			6
 
-// 1.13's gubTerrorists (Tactical/Soldier Profile.cpp), with V:R's numbers where the two bosses' old
-// slots were; the order is 1.13's. Kingpin's hitmen are 1.13's own six again since 29 November 2026
-// (the list below is only for the test that prints both).
-static const ProfileID gWantedMen[ LIST_LENGTH ] = { VR_MENDAX, SLAY, ANNIE, CHRIS, TIFFANY, VR_DENTIST };
-static const ProfileID gHitmen[ LIST_LENGTH ] = { JIM, JACK, OLAF, RAY, OLGA, TYRONE };
+// 1.13's wanted men are six numbers in its code: the Druggist, Slay, Annie, Chris, Tiffany and T-Rex.
+// In V:R's story all of them but Slay died in the original game (Andrzej, 29 November 2026:
+// "Canonically all the wanted men except Slay died in vanilla game, hence the replacements"; on Annie,
+// Chris and Tiffany: "Yes, take them off"). V:R's are Slay and the two who took a dead one's place:
+// Mendax (the Druggist's old slot) and the Dentist (T-Rex's). Kingpin's hitmen are 1.13's own six
+// since the same day; that list is here only for the test that prints both.
+static const ProfileID gWantedMen[ WANTED_MEN ] = { VR_MENDAX, SLAY, VR_DENTIST };
+static const ProfileID gHitmen[ HITMEN ] = { JIM, JACK, OLAF, RAY, OLGA, TYRONE };
+
+// 1.13's wanted men who are dead in V:R's story. The game has their profiles, scripts and lines, and
+// V:R's maps still have the original game's placements for some; without a sector none of it shows.
+static const ProfileID gDeadWantedMen[] = { ANNIE, CHRIS, TIFFANY, T_REX, DRUGGIST };
 
 BOOLEAN VRBossListEntry( INT32 iList, INT32 iPlace, ProfileID* pProfile )
 {
-	if ( iPlace < 0 || iPlace >= LIST_LENGTH || iList < 0 || iList > 1 )
+	if ( iPlace < 0 || iList < 0 || iList > 1 || iPlace >= ( iList == 0 ? WANTED_MEN : HITMEN ) )
 		return( FALSE );
 
 	*pProfile = ( iList == 0 ) ? gWantedMen[ iPlace ] : gHitmen[ iPlace ];
+	return( TRUE );
+}
+
+BOOLEAN VRDecideActiveWantedMen( void )
+{
+	// 1.13 draws which of its six are in this game and where each of them hides. V:R's three are
+	// always in it, each at the home his profile gives him; the dead ones get no sector.
+	for ( UINT32 i = 0; i < sizeof( gDeadWantedMen ) / sizeof( gDeadWantedMen[0] ); ++i )
+	{
+		gMercProfiles[ gDeadWantedMen[ i ] ].sSectorX = 0;
+		gMercProfiles[ gDeadWantedMen[ i ] ].sSectorY = 0;
+		gMercProfiles[ gDeadWantedMen[ i ] ].bSectorZ = 0;
+	}
+
+	gubNumTerrorists = WANTED_MEN;
 	return( TRUE );
 }
 
@@ -211,7 +234,7 @@ BOOLEAN VRMakeRemainingTerroristsTougher( void )
 	if ( iWanted <= 0 )
 		return( TRUE );
 
-	for ( INT32 i = 0; i < LIST_LENGTH; ++i )
+	for ( INT32 i = 0; i < WANTED_MEN; ++i )
 	{
 		if ( WantedManRemains( gWantedMen[ i ] ) )
 			++iRemaining;
@@ -220,7 +243,7 @@ BOOLEAN VRMakeRemainingTerroristsTougher( void )
 	if ( !NextGear( ( 60 / iWanted ) * __max( 0, iWanted - iRemaining ), &usOldItem, &usNewItem ) )
 		return( TRUE );
 
-	for ( INT32 i = 0; i < LIST_LENGTH; ++i )
+	for ( INT32 i = 0; i < WANTED_MEN; ++i )
 	{
 		if ( WantedManRemains( gWantedMen[ i ] ) )
 			Equip( gWantedMen[ i ], usOldItem, usNewItem );

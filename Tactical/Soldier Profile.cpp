@@ -1044,6 +1044,8 @@ for( int i = 0; i < NUM_PROFILES; i++ )
 
 void DecideActiveTerrorists( void )
 {
+	if ( VRDecideActiveWantedMen() ) return;	// VR: V:R's own wanted men; the original game's are dead in its story
+
 	UINT8 ubLoop, ubLoop2;
 	ProfileID		ubTerrorist;
 	UINT8		ubNumAdditionalTerrorists, ubNumTerroristsAdded = 0;
