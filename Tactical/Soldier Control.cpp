@@ -2819,6 +2819,7 @@ BOOLEAN ReevaluateEnemyStance( SOLDIERTYPE *pSoldier, UINT16 usAnimState )
 	BOOLEAN		fReturnVal = FALSE;
 	INT16		sDist, sClosestDist = 10000;
 
+	if ( VRFightIsHeld() ) return( FALSE );	// VR: a scene of V:R's during which nobody turns to face the squad
 	// make the chosen one not turn to face us
 	if ( OK_ENEMY_MERC( pSoldier ) && pSoldier->ubID != gTacticalStatus.ubTheChosenOne && gAnimControl[usAnimState].ubEndHeight == ANIM_STAND && !(pSoldier->flags.uiStatusFlags & SOLDIER_UNDERAICONTROL) )
 	{
