@@ -399,11 +399,16 @@ static void AddPrisoners( void )
 // ---------------------------------------------------------------------------------------
 // The scene
 
-static void WakeUp( SOLDIERTYPE* pSoldier )
+static void WakeUp( SOLDIERTYPE* pSoldier, BOOLEAN fAgain )
 {
-	// he stops whatever wait he is in and decides again at once: VRMorrisAIOrders has his order
-	if ( pSoldier->aiData.bAction != AI_ACTION_NONE && pSoldier->aiData.bAction != AI_ACTION_WAIT )
+	// he stops whatever wait he is in and decides again at once: VRMorrisAIOrders has his order.
+	// fAgain: his shot was ordered a while ago and nothing has come of it (the game drops a shot for
+	// more than one reason); the order is given anew.
+	if ( pSoldier->aiData.bAction != AI_ACTION_NONE && pSoldier->aiData.bAction != AI_ACTION_WAIT &&
+		 !( fAgain && pSoldier->aiData.bAction == AI_ACTION_FIRE_GUN ) )
+	{
 		return;
+	}
 	CancelAIAction( pSoldier, TRUE );
 	ZEROTIMECOUNTER( pSoldier->timeCounters.AICounter );
 }
@@ -582,7 +587,7 @@ static void RunScene( void )
 
 		if ( uiNow >= guiStepAt && uiNow >= guiNudgeAt )
 		{
-			WakeUp( gpShooter[ iNext ] );
+			WakeUp( gpShooter[ iNext ], guiNudgeAt != 0 );
 			guiNudgeAt = uiNow + PAUSE_BEFORE_NUDGE;
 		}
 		return;
@@ -595,7 +600,7 @@ static void RunScene( void )
 		PistolOut( pMorris );
 		if ( uiNow >= guiNudgeAt )
 		{
-			WakeUp( pMorris );
+			WakeUp( pMorris, guiNudgeAt != 0 );
 			guiNudgeAt = uiNow + PAUSE_BEFORE_NUDGE;
 		}
 		return;
@@ -1001,6 +1006,10 @@ void VRMorrisReport( CHAR8* pText, UINT32 uiSize )
 				fShooter ? "soldier" : "prisoner", iPlace, sTile, (INT32)pSoldier->ubID, (INT32)pSoldier->bTeam, (INT32)pSoldier->stats.bLife,
 				(INT32)pSoldier->aiData.bNeutral, (INT32)pSoldier->bVisible, (INT32)pSoldier->ubBodyType, (INT32)pSoldier->ubProfile,
 				(INT32)pSoldier->aiData.bAction, ( fShooter && gfShooterHit[ iPlace ] ) ? " (hit before his shot)" : "" );
+			if ( fShooter && n > 0 && (UINT32)n < uiSize )
+				n += _snprintf( pText + n, uiSize - n, " [in progress %d, turning to shoot %d, facing %d wants %d, animation %d, sees %d]",
+					(INT32)pSoldier->aiData.bActionInProgress, (INT32)pSoldier->flags.fTurningToShoot, (INT32)pSoldier->ubDirection,
+					(INT32)pSoldier->pathing.bDesiredDirection, (INT32)pSoldier->usAnimState, (INT32)pSoldier->aiData.bOppCnt );
 		}
 	}
 

@@ -13815,6 +13815,7 @@ void SOLDIERTYPE::GivingSoldierCancelServices( void )
 
 void SOLDIERTYPE::HaultSoldierFromSighting( BOOLEAN fFromSightingEnemy )
 {
+	if ( this->bTeam != gbPlayerNum && VRFightIsHeld() ) return;	// VR: a scene of V:R's during which the camp does not stop for the sight of the squad
 	DebugMsg( TOPIC_JA2, DBG_LEVEL_3, String( "HaultSoldierFromSighting" ) );
 	// SEND HUALT EVENT!
 	EV_S_STOP_MERC				SStopMerc;
