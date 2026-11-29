@@ -8,40 +8,54 @@
 // Deputy Commander Morris (profile 641) is one of V:R's wanted men. He is hostile
 // from the start and fights beside his soldiers; he does not walk up to the squad.
 //
-// THE EXECUTION runs once, the first time the squad is in I10, in real time:
+// THE FIRING SQUAD WAITS, as Andrzej changed the scene on 29 November 2026 ("our
+// three civvies are awaiting execution, but are not instantly killed"; "Idea is that
+// we need to sneak up on the firing squad, or snipe them from afar."):
 //
 //   - The map of I10 has Morris, three soldiers in a line beside him and three places
-//     at the wall, nine tiles in front of the soldiers. The scene brings three
-//     prisoners in at those places: unarmed civilians who are nobody's enemy, so no
-//     fight starts over them. (The map has them as militia, the only militia it has;
-//     the game does not fill the map's own militia places in this sector, and the
-//     scene reads them for body and clothes.) The player is shown Morris, the
-//     soldiers and the prisoners.
-//   - While it runs the rest of the camp stands still, and the shots of the firing
-//     squad are heard by nobody: "guys from across the settlement were running
-//     towards execution" was what Andrzej did not want.
-//   - The squad comes into I10 in plain sight of the camp (seen in the game on 29
-//     November: the fight began before the first shot). So the fight is held while
-//     the scene runs: the camp is busy with the execution and nobody reacts to the
-//     squad, from the moment the sector is loaded until the scene is over. The hold
-//     ends at once when a merc fires or hurts someone (the squad then has the first
-//     turn) or comes within eight tiles of Morris, the soldiers or the prisoners
-//     (the camp has it). This hold is the code session's answer to what the game
-//     showed, not something Andrzej asked for in these words.
+//     at the wall, nine tiles in front of the soldiers. When the sector is loaded the
+//     scene brings three prisoners in at those places: unarmed civilians who are
+//     nobody's enemy, so no fight starts over them. (The map has them as militia, the
+//     only militia it has; the game does not fill the map's own militia places in this
+//     sector, and the scene reads them for body and clothes.) The three soldiers have
+//     their weapons raised at them from the start ("bonus if our 3 shooter are already
+//     aiming their guns at the civvies") and, like Morris, keep their places. The rest
+//     of the camp goes about its day. Nobody is shown to the player who is not seen.
+//   - This lasts for as long as the camp does not know of the squad, also when the
+//     squad leaves the sector and comes back.
+//
+// THE EXECUTION ("if we get spotted, the execution begins, uninterruptable"; asked
+// what spotted means: "Enemies alerted to your presence."): the moment a soldier of
+// the camp knows of the squad, by seeing a merc or by being put on alert (a shot or
+// an explosion heard, shot at, told by another), the execution is carried out, in
+// real time, once:
+//
+//   - The player's controls are locked ("Uninterruptable means watch timer active."),
+//     the mercs stop, the view goes to the wall and the cast is shown.
+//   - No turn-based fight starts, the rest of the camp stands still, and the shots of
+//     the firing squad are heard by nobody: "guys from across the settlement were
+//     running towards execution" was what Andrzej did not want.
 //   - Morris says "This is where you die." Then the soldiers fire one after another,
 //     each at the prisoner in front of him. A prisoner who is hit dies, whatever the
 //     wound ("Each hit prisoner dies automatically."). The last one only falls;
 //     Morris walks over and finishes him with his pistol.
-//   - Then everyone is on his own again.
+//   - Then the controls are free and the fight begins.
+//
+// CALLED OFF ("if we get spotted, but as a result of messing up a sequence (e.g. shot
+// Morris or one of the shooters) then, the execution doesn't begin - they enemies can
+// still target civvies, but not instakill them"): a merc's hit on Morris or on a
+// soldier of the firing squad, before the camp knows of the squad, ends the scene
+// without an execution. A hit on anyone else does not ("Yes, exactly."): if the camp
+// comes to know of the squad by it, the execution is carried out. A merc's shot is
+// judged when its bullet has landed, since the shot is heard first. From then on the
+// prisoners are on the player's side and the army's opponents like anyone else; a
+// wound is a wound; they stay at the wall. (That they stay, the judging of a shot
+// and the side are this code's choices, not Andrzej's words.)
 //
 // THE RESCUE ("we would like to be able to save the men, but only if it doesn't mess
-// with initial proposed flow. It needs to feel organic."): the player keeps control
-// throughout. A soldier of the firing squad who is hit or killed before his shot does
-// not fire it. When a fight starts before the end, the scene is over: every soldier
-// of the squad whose prisoner still stands shoots him first, on his own turn, unless
-// he has been hit; Morris no longer walks over. A prisoner who is alive when the
-// sector is won is saved: every town's loyalty rises a little for each, and they
-// leave.
+// with initial proposed flow. It needs to feel organic."): a prisoner who is alive
+// when the sector is won is saved: every town's loyalty rises a little for each, and
+// they leave.
 //
 // HIS LINES come from his own line file (NPCData\641.EDT, NPC_Speech\641_nnn),
 // without the talk panel, in two ways. Above his head, as soldiers' shouts are
@@ -53,14 +67,16 @@
 // overlapping with other faced quotes being said"): his greeting the first time he
 // sees a merc once the execution is over (14), and his answer to Ilya (1). The
 // first time Ilya, on the team, sees him, Ilya says his line 25 through his own
-// face and Morris answers. The scene itself waits, up to eight seconds, for the
-// squad's own lines on arriving to end.
+// face and Morris answers. Greeting and exchange wait until the scene is over.
 //
-// Facts: 628 where the execution stands (0 not begun, 1 running, 2 over), 629 Morris
-// has greeted the squad, 630 Ilya has had his word.
+// Facts: 628 where the execution stands (0 the squad has never been in I10, 3 the
+// firing squad waits, 1 the execution is being carried out, 2 over), 629 Morris has
+// greeted the squad, 630 Ilya has had his word.
 //
-// The places are those of V:R's map of I10 and are written out in the .cpp: if the
-// map changes there, the scene has to follow.
+// The places are those of V:R's map of I10 and are written out in the .cpp as column
+// and row of the map at its first size, 160 by 160. An enlarged map has the old one
+// in its centre, and the places follow the map's size; if the camp itself is moved
+// on the map, the scene has to follow.
 
 #include "types.h"
 
@@ -78,7 +94,7 @@ BOOLEAN VRMorrisAIOrders( SOLDIERTYPE* pSoldier );
 // MakeNoise (Tactical/opplist.cpp). TRUE: nobody hears this one.
 BOOLEAN VRMorrisMutesNoise( SoldierID ubNoiseMaker, UINT8 ubNoiseType );
 
-// EnterCombatMode (Tactical/Overhead.cpp). TRUE: no turn-based fight starts now.
+// EnterCombatMode (Tactical/Overhead.cpp) and three more places. TRUE: no turn-based fight starts now.
 BOOLEAN VRMorrisHoldsFight( void );
 
 // SOLDIERTYPE::SoldierTakeDamage (Tactical/Soldier Control.cpp): the life a wound is
