@@ -43,11 +43,18 @@
 // sector is won is saved: every town's loyalty rises a little for each, and they
 // leave.
 //
-// HIS LINES are spoken above his head, without the talk panel, from his own line
-// file (NPCData\641.EDT, NPC_Speech\641_nnn): the opening at the wall (15), a greeting
-// the first time he sees a merc once the execution is over (14), and in a fight a line for the moment: missed
-// (5, 7), when he hits a merc (11, 10, 6, 15, 9), when he kills one (13). The first
-// time Ilya, on the team, sees him, Ilya says his line 25 and Morris answers with 1.
+// HIS LINES come from his own line file (NPCData\641.EDT, NPC_Speech\641_nnn),
+// without the talk panel, in two ways. Above his head, as soldiers' shouts are
+// shown: the opening at the wall (15), and in a fight a line for the moment: missed
+// (5, 7), when he hits a merc (11, 10, 6, 15, 9), when he kills one (13); none of
+// these is said while somebody speaks with a face. With his portrait beside the
+// view, text and recording, in turn with whatever else is being said (Andrzej,
+// 29 November 2026: "it appeared without portraits for either one, and was
+// overlapping with other faced quotes being said"): his greeting the first time he
+// sees a merc once the execution is over (14), and his answer to Ilya (1). The
+// first time Ilya, on the team, sees him, Ilya says his line 25 through his own
+// face and Morris answers. The scene itself waits, up to eight seconds, for the
+// squad's own lines on arriving to end.
 //
 // Facts: 628 where the execution stands (0 not begun, 1 running, 2 over), 629 Morris
 // has greeted the squad, 630 Ilya has had his word.

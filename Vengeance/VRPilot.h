@@ -162,6 +162,11 @@ BOOLEAN VRPilotSpeaks( UINT16 usQuoteNum, BOOLEAN* pfSaid );
 // spoken.
 void VRDialogueStarts( ProfileID usProfile, UINT16 usQuoteNum, UINT8 ubUIHandlerID );
 
+// A character on the team says a line of his NPC-style set (NPCData\nnn.EDT,
+// NPC_Speech\nnn_lll), with his face, in turn with everything else that is being
+// said: what the pilot's helicopter lines use, for anyone. FALSE: he cannot speak now.
+BOOLEAN VRTeamMemberSaysNPCLine( SOLDIERTYPE* pSpeaker, UINT16 usQuoteNum );
+
 // GetDialogueDataFilename (the same file): TRUE if the line being spoken by this
 // character comes from his NPC-style speech set.
 BOOLEAN VRSpeaksFromNPCSet( ProfileID usProfile );

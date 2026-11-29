@@ -2,6 +2,8 @@
 #include "VRProfiles.h"
 #include "VRStoryNumbers.h"
 #include "VRText.h"
+#include "VRPilot.h"
+#include "Faces.h"
 #include "Soldier Control.h"
 #include "Soldier Profile.h"
 #include "Soldier Init List.h"
@@ -74,7 +76,8 @@ static const INT32 giShotOrder[ SQUAD ] = { 2, 1, 0 };
 #define LINE_ILYA_TO_MORRIS		25
 
 #define PAUSE_BETWEEN_LINES		9000	// in a fight he does not comment on every shot
-#define PAUSE_BEFORE_ANSWER		3500
+#define WAIT_FOR_QUIET			8000	// the scene waits this long, at most, for the squad's own lines to end
+#define KILL_LINE_KEEPS			10000	// his line over a merc he killed waits this long, at most, for quiet
 
 // What every town's loyalty gains for each prisoner alive when the sector is won. The size is not
 // Andrzej's ("maybe with loyalty bonus for each saved men after clearing the sector").
@@ -100,7 +103,8 @@ static UINT32		guiNextLineAt = 0;
 static INT32		giLastLine = -1;									// for the test log: the last line said aloud, and by whom
 static INT32		giLastSpeaker = -1;
 static INT32		giSaved = 0;										// for the test log: prisoners saved at the last victory
-static UINT32		guiAnswerAt = 0;
+static INT32		giHisFace = -1;										// the face his lines are shown with
+static UINT32		guiKillLineUntil = 0;								// his line over a merc he killed is due
 
 static BOOLEAN InSceneSector( void )
 {
@@ -219,6 +223,52 @@ static void SayAloud( SOLDIERTYPE* pSpeaker, UINT16 usLine )
 	guiNextLineAt = GetJA2Clock() + PAUSE_BETWEEN_LINES;
 	giLastLine = usLine;
 	giLastSpeaker = pSpeaker->ubProfile;
+}
+
+// Somebody is speaking with a face, or a line waits its turn.
+static BOOLEAN SomeoneSpeaks( void )
+{
+	return( DialogueActive() || !DialogueQueueIsEmpty() );
+}
+
+// A line said as the game says its lines: with the speaker's face, text and recording, in turn with
+// whatever else is being said (Andrzej, 29 November 2026, on the lines above heads: "it appeared
+// without portraits for either one, and was overlapping with other faced quotes being said").
+// A merc of the team speaks through his own face; Morris gets a face of his own beside the view.
+static void SayWithFace( SOLDIERTYPE* pSpeaker, UINT16 usLine )
+{
+	if ( !pSpeaker || pSpeaker->ubProfile == NO_PROFILE )
+		return;
+
+	BOOLEAN fQueued = FALSE;
+
+	if ( pSpeaker->bTeam == gbPlayerNum )
+	{
+		fQueued = VRTeamMemberSaysNPCLine( pSpeaker, usLine );
+	}
+	else
+	{
+		if ( giHisFace < 0 || giHisFace >= NUM_FACE_SLOTS || !gFacesData[ giHisFace ].fAllocated ||
+			 gFacesData[ giHisFace ].ubCharacterNum != pSpeaker->ubProfile )
+		{
+			giHisFace = InitFace( pSpeaker->ubProfile, NOBODY, 0 );
+		}
+
+		if ( giHisFace >= 0 )
+			fQueued = CharacterDialogue( pSpeaker->ubProfile, usLine, giHisFace, DIALOGUE_EXTERNAL_NPC_UI, FALSE, FALSE );
+	}
+
+	if ( fQueued )
+	{
+		guiNextLineAt = GetJA2Clock() + PAUSE_BETWEEN_LINES;
+		giLastLine = usLine;
+		giLastSpeaker = pSpeaker->ubProfile;
+	}
+	else
+	{
+		// no face to be had: above his head, as his remarks in a fight
+		SayAloud( pSpeaker, usLine );
+	}
 }
 
 // ---------------------------------------------------------------------------------------
@@ -760,10 +810,11 @@ BOOLEAN VRMorrisTaunts( SOLDIERTYPE* pSoldier, INT32 iTauntType, SoldierID ubTar
 
 	if ( iTauntType >= TAUNT_KILL && iTauntType <= TAUNT_HEAD_POP )
 	{
-		// "This is where your journey stops!": always, whatever he said a moment ago
-		SayAloud( pSoldier, 13 );
+		// "This is where your journey stops!": always, whatever he said a moment ago; but not over
+		// somebody else's line (the tick says it when there is quiet)
+		guiKillLineUntil = uiNow + KILL_LINE_KEEPS;
 	}
-	else if ( uiNow >= guiNextLineAt )
+	else if ( uiNow >= guiNextLineAt && !SomeoneSpeaks() )
 	{
 		if ( iTauntType >= TAUNT_GOT_MISSED && iTauntType <= TAUNT_GOT_MISSED_THROWING_KNIFE )
 			SayAloud( pSoldier, usMissed[ Random( sizeof( usMissed ) / sizeof( usMissed[0] ) ) ] );
@@ -790,7 +841,7 @@ static void Greeting( void )
 		if ( OnHisFeet( pMerc ) && pMorris->aiData.bOppList[ pMerc->ubID ] == SEEN_CURRENTLY )
 		{
 			gubFact[ VR_FACT_MORRIS_GREETED_SQUAD ] = TRUE;
-			SayAloud( pMorris, LINE_GREETING );
+			SayWithFace( pMorris, LINE_GREETING );
 			return;
 		}
 	}
@@ -802,17 +853,28 @@ void VRMorrisSeesPlayer( SOLDIERTYPE* pViewer )
 	(void)pViewer;
 }
 
-static void IlyaAndMorris( void )
+static void KillLine( void )
 {
-	const UINT32 uiNow = GetJA2Clock();
+	if ( guiKillLineUntil == 0 )
+		return;
 
-	if ( guiAnswerAt != 0 && uiNow >= guiAnswerAt && !CivQuoteActive() )
+	SOLDIERTYPE* pMorris = Morris();
+	if ( !pMorris || GetJA2Clock() > guiKillLineUntil )
 	{
-		guiAnswerAt = 0;
-		SayAloud( Morris(), LINE_ILYA_ANSWER );
+		guiKillLineUntil = 0;
+		return;
 	}
 
-	if ( gubFact[ VR_FACT_ILYA_SPOKE_TO_MORRIS ] || Held() || CivQuoteActive() )
+	if ( SomeoneSpeaks() )
+		return;
+
+	guiKillLineUntil = 0;
+	SayAloud( pMorris, 13 );
+}
+
+static void IlyaAndMorris( void )
+{
+	if ( gubFact[ VR_FACT_ILYA_SPOKE_TO_MORRIS ] || Held() )
 		return;
 
 	SOLDIERTYPE* pMorris = Morris();
@@ -821,9 +883,10 @@ static void IlyaAndMorris( void )
 	if ( !pMorris || !OnHisFeet( pIlya ) || pIlya->aiData.bOppList[ pMorris->ubID ] != SEEN_CURRENTLY )
 		return;
 
+	// both lines wait their turn one behind the other: Ilya's, then the answer
 	gubFact[ VR_FACT_ILYA_SPOKE_TO_MORRIS ] = TRUE;
-	SayAloud( pIlya, LINE_ILYA_TO_MORRIS );
-	guiAnswerAt = uiNow + PAUSE_BEFORE_ANSWER;
+	SayWithFace( pIlya, LINE_ILYA_TO_MORRIS );
+	SayWithFace( pMorris, LINE_ILYA_ANSWER );
 }
 
 // ---------------------------------------------------------------------------------------
@@ -833,6 +896,7 @@ void VRMorrisTick( void )
 	// wherever he is met
 	Greeting();
 	IlyaAndMorris();
+	KillLine();
 
 	if ( !InSceneSector() )
 	{
@@ -853,8 +917,12 @@ void VRMorrisTick( void )
 			}
 			if ( guiSquadHereSince == 0 )
 				guiSquadHereSince = GetJA2Clock();
-			if ( GetJA2Clock() - guiSquadHereSince >= PAUSE_BEFORE_START )
+			// his line at the wall is not said over the squad's own lines on arriving
+			if ( GetJA2Clock() - guiSquadHereSince >= PAUSE_BEFORE_START &&
+				 ( !SomeoneSpeaks() || GetJA2Clock() - guiSquadHereSince >= WAIT_FOR_QUIET ) )
+			{
 				Begin();
+			}
 			break;
 
 		case EXECUTION_RUNNING:

@@ -295,6 +295,11 @@ BOOLEAN VRPilotSpeaks( UINT16 usQuoteNum, BOOLEAN* pfSaid )
 	return( TRUE );
 }
 
+BOOLEAN VRTeamMemberSaysNPCLine( SOLDIERTYPE* pSpeaker, UINT16 usQuoteNum )
+{
+	return( pSpeaker != NULL && pSpeaker->ubProfile != NO_PROFILE && Say( pSpeaker, usQuoteNum ) );
+}
+
 void VRDialogueStarts( ProfileID usProfile, UINT16 usQuoteNum, UINT8 ubUIHandlerID )
 {
 	gusNPCSetSpeaker = NO_PROFILE;
