@@ -62,6 +62,8 @@ static const INT32 giShotOrder[ SQUAD ] = { 2, 1, 0 };
 #define PAUSE_BEFORE_NUDGE		4000	// a soldier who has not got his shot off is reminded
 #define LIFE_OF_THE_FALLEN		8		// under OKLIFE: he lies where he stood
 #define TIME_TO_WALK_OVER		15000	// Morris has this long to reach the one who fell
+#define AIM_OF_THE_SQUAD		2		// the soldiers take a moment to aim; in a fight they do not
+#define TRIES_IN_A_FIGHT		3		// shots a soldier is told to fire at his prisoner once a fight is on
 
 // His lines (NPCData\641.EDT).
 #define LINE_ILYA_ANSWER		1
@@ -82,6 +84,7 @@ static const INT32 giShotOrder[ SQUAD ] = { 2, 1, 0 };
 static BOOLEAN		gfCastKnown = FALSE;
 static SOLDIERTYPE*	gpShooter[ SQUAD ] = { NULL, NULL, NULL };
 static BOOLEAN		gfShooterHit[ SQUAD ] = { FALSE, FALSE, FALSE };	// hit before his shot: he does not fire it
+static INT32		giTriesInAFight[ SQUAD ] = { 0, 0, 0 };
 static BOOLEAN		gfInterrupted = FALSE;								// a fight began before the end
 static INT32		giFallen = -1;										// the prisoner who fell and lives
 static INT32		giStep = -1;
@@ -157,6 +160,7 @@ static void FindCast( void )
 
 		gpShooter[ i ] = ( OnHisFeet( pSoldier ) && pSoldier->bTeam == ENEMY_TEAM ) ? pSoldier : NULL;
 		gfShooterHit[ i ] = FALSE;
+		giTriesInAFight[ i ] = 0;
 	}
 
 	giFallen = -1;
@@ -458,12 +462,12 @@ static void RunScene( void )
 	EndScene();
 }
 
-static void Shoot( SOLDIERTYPE* pSoldier, INT32 sTile )
+static void Shoot( SOLDIERTYPE* pSoldier, INT32 sTile, INT8 bAimTime )
 {
 	pSoldier->aiData.bAction = AI_ACTION_FIRE_GUN;
 	pSoldier->aiData.usActionData = sTile;
 	pSoldier->bTargetLevel = 0;
-	pSoldier->aiData.bAimTime = 0;
+	pSoldier->aiData.bAimTime = bAimTime;
 	pSoldier->bDoBurst = 0;
 	pSoldier->bDoAutofire = 0;
 }
@@ -490,7 +494,7 @@ BOOLEAN VRMorrisAIOrders( SOLDIERTYPE* pSoldier )
 
 		if ( giStep >= 0 && pSoldier == gpShooter[ giStep ] && uiNow >= guiStepAt && PrisonerStands( giStep ) && ShooterReady( giStep ) )
 		{
-			Shoot( pSoldier, gsPrisonerTile[ giStep ] );
+			Shoot( pSoldier, gsPrisonerTile[ giStep ], AIM_OF_THE_SQUAD );
 		}
 		else if ( pSoldier->ubProfile == VR_MORRIS && NextShot() < 0 && giFallen >= 0 && Alive( Prisoner( giFallen ) ) )
 		{
@@ -505,7 +509,7 @@ BOOLEAN VRMorrisAIOrders( SOLDIERTYPE* pSoldier )
 			}
 			else
 			{
-				Shoot( pSoldier, gsPrisonerTile[ giFallen ] );
+				Shoot( pSoldier, gsPrisonerTile[ giFallen ], 0 );
 			}
 		}
 
@@ -514,13 +518,16 @@ BOOLEAN VRMorrisAIOrders( SOLDIERTYPE* pSoldier )
 
 	// the scene was cut short by a fight: a soldier of the squad whose prisoner still stands shoots him
 	// first, unless he has been hit
-	if ( gfInterrupted && gfCastKnown )
+	// (the fight may be a moment older than the scene's knowledge of it)
+	if ( gfCastKnown && ( gfInterrupted || ( ubState == EXECUTION_RUNNING && ( gTacticalStatus.uiFlags & INCOMBAT ) ) ) )
 	{
 		for ( INT32 i = 0; i < SQUAD; ++i )
 		{
-			if ( pSoldier == gpShooter[ i ] && ShooterReady( i ) && PrisonerStands( i ) )
+			// so many tries and no more: a soldier who cannot get the shot off fights on like the others
+			if ( pSoldier == gpShooter[ i ] && ShooterReady( i ) && PrisonerStands( i ) && giTriesInAFight[ i ] < TRIES_IN_A_FIGHT )
 			{
-				Shoot( pSoldier, gsPrisonerTile[ i ] );
+				++giTriesInAFight[ i ];
+				Shoot( pSoldier, gsPrisonerTile[ i ], 0 );
 				return( TRUE );
 			}
 		}
