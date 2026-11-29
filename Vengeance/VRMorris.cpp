@@ -1193,11 +1193,11 @@ void VRMorrisReport( CHAR8* pText, UINT32 uiSize )
 
 	// fact628: 0 not begun, 3 waiting, 1 the execution, 2 over. known_to/how: who of the camp knew of the squad
 	// first (-1 nobody or the army as a whole) and how (1 the army's alarm, 2 on alert, 3 sees a merc).
-	INT32 n = _snprintf( pText, uiSize, "MORRIS in_I10=%d fact628=%d fact629=%d fact630=%d combat=%d cast_known=%d called_off=%d known_to=%d how=%d locked=%d ran_out=%d step=%d fallen=%d saved=%d last_line=%d by=%d map=%d",
+	INT32 n = _snprintf( pText, uiSize, "MORRIS in_I10=%d fact628=%d fact629=%d fact630=%d combat=%d cast_known=%d called_off=%d known_to=%d how=%d locked=%d ran_out=%d step=%d fallen=%d saved=%d last_line=%d by=%d map=%d team_on_turn=%d",
 		(INT32)InSceneSector(), (INT32)gubFact[ VR_FACT_MORRIS_EXECUTION ], (INT32)gubFact[ VR_FACT_MORRIS_GREETED_SQUAD ],
 		(INT32)gubFact[ VR_FACT_ILYA_SPOKE_TO_MORRIS ], ( gTacticalStatus.uiFlags & INCOMBAT ) ? 1 : 0, (INT32)gfCastKnown,
 		(INT32)gfCalledOff, giKnownTo, giKnownHow, (INT32)gfDisableRegionActive, (INT32)gfRanOut, giStep, giFallen, giSaved, giLastLine,
-		giLastSpeaker, (INT32)WORLD_COLS );
+		giLastSpeaker, (INT32)WORLD_COLS, (INT32)gTacticalStatus.ubCurrentTeam );
 
 	SOLDIERTYPE* pMorris = FindSoldierByProfileID( VR_MORRIS, FALSE );
 	if ( n > 0 && (UINT32)n < uiSize )
@@ -1232,11 +1232,13 @@ void VRMorrisReport( CHAR8* pText, UINT32 uiSize )
 				(INT32)pSoldier->stats.bLife, (INT32)pSoldier->aiData.bNeutral, (INT32)pSoldier->bVisible, (INT32)pSoldier->ubBodyType,
 				(INT32)pSoldier->ubProfile, (INT32)pSoldier->aiData.bAction );
 			if ( fShooter && n > 0 && (UINT32)n < uiSize )
-				n += _snprintf( pText + n, uiSize - n, " [in progress %d, turning to shoot %d, facing %d wants %d, animation %d, weapon raised %d, alert %d, sees %d]",
+				n += _snprintf( pText + n, uiSize - n, " [in progress %d, turning to shoot %d, facing %d wants %d, animation %d, weapon raised %d, alert %d, sees %d, done this turn %d, action points %d, last action %d, AI has him %d]",
 					(INT32)pSoldier->aiData.bActionInProgress, (INT32)pSoldier->flags.fTurningToShoot, (INT32)pSoldier->ubDirection,
 					(INT32)pSoldier->pathing.bDesiredDirection, (INT32)pSoldier->usAnimState,
 					( gAnimControl[ pSoldier->usAnimState ].uiFlags & ANIM_FIREREADY ) ? 1 : 0,
-					(INT32)pSoldier->aiData.bAlertStatus, (INT32)pSoldier->aiData.bOppCnt );
+					(INT32)pSoldier->aiData.bAlertStatus, (INT32)pSoldier->aiData.bOppCnt, (INT32)pSoldier->aiData.bMoved,
+					(INT32)pSoldier->bActionPoints, (INT32)pSoldier->aiData.bLastAction,
+					( pSoldier->flags.uiStatusFlags & SOLDIER_UNDERAICONTROL ) ? 1 : 0 );
 		}
 	}
 
