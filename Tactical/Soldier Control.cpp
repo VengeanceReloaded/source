@@ -9966,7 +9966,7 @@ UINT8 SOLDIERTYPE::SoldierTakeDamage( INT8 bHeight, INT16 sLifeDeduct, INT16 sBr
 	UINT16		usItemFlags = 0; // Kaiden: Needed for the reveal all items after combat code from UB.
 
 	this->ubLastDamageReason = ubReason;
-	sLifeDeduct = VRLifeLoss( this, sLifeDeduct, ubReason );	// VR: a scene of V:R's in which any hit kills
+	sLifeDeduct = VRLifeLoss( this, sLifeDeduct, ubReason, ubAttacker );	// VR: a scene of V:R's in which any hit kills
 		
 	// Flugente: dynamic opinions
 	if (ubAttacker < NOBODY)

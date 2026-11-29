@@ -56,7 +56,8 @@ static const INT32 gsPrisonerTile[ SQUAD ] = { 7622, 7302, 6982 };
 // one who falls, the last, lies nearest him.
 static const INT32 giShotOrder[ SQUAD ] = { 2, 1, 0 };
 
-#define PAUSE_BEFORE_START		1500	// the squad is in the sector this long before anything happens
+#define PAUSE_BEFORE_START		1000	// the squad is in the sector this long before anything happens
+#define TOO_CLOSE				8		// a merc this near to Morris, a soldier of the squad or a prisoner is noticed
 #define PAUSE_AFTER_HIS_WORDS	3500
 #define PAUSE_BETWEEN_SHOTS		3000
 #define PAUSE_BEFORE_NUDGE		4000	// a soldier who has not got his shot off is reminded
@@ -85,6 +86,7 @@ static BOOLEAN		gfCastKnown = FALSE;
 static SOLDIERTYPE*	gpShooter[ SQUAD ] = { NULL, NULL, NULL };
 static BOOLEAN		gfShooterHit[ SQUAD ] = { FALSE, FALSE, FALSE };	// hit before his shot: he does not fire it
 static INT32		giTriesInAFight[ SQUAD ] = { 0, 0, 0 };
+static BOOLEAN		gfPlayerBrokeIn = FALSE;							// a merc has fired, or hurt someone: the fight is on
 static BOOLEAN		gfInterrupted = FALSE;								// a fight began before the end
 static INT32		giFallen = -1;										// the prisoner who fell and lives
 static INT32		giStep = -1;
@@ -220,6 +222,84 @@ static void SayAloud( SOLDIERTYPE* pSpeaker, UINT16 usLine )
 }
 
 // ---------------------------------------------------------------------------------------
+// The fight is held while the execution runs
+
+// The squad comes into I10 in plain sight of the camp. The camp is busy with the execution: until it is
+// over nobody reacts to the squad, and no turn-based fight starts, unless a merc fires, hurts someone or
+// comes close. (Sightings are worked out as always; only the start of the fight waits.)
+static BOOLEAN Held( void )
+{
+	if ( !InSceneSector() )
+		return( FALSE );
+
+	if ( gubFact[ VR_FACT_MORRIS_EXECUTION ] == EXECUTION_RUNNING )
+		return( TRUE );
+
+	// from the moment the sector is loaded: the scene begins as soon as the squad has arrived
+	return( gubFact[ VR_FACT_MORRIS_EXECUTION ] == EXECUTION_NOT_BEGUN && Morris() != NULL );
+}
+
+BOOLEAN VRMorrisHoldsFight( void )
+{
+	return( Held() );
+}
+
+// The hold is over (fact 628 says so by now): the fight starts if anyone sees an opponent.
+static void StartTheFight( BOOLEAN fArmyFirst )
+{
+	if ( gTacticalStatus.uiFlags & INCOMBAT )
+		return;
+
+	BOOLEAN fSquadSees = FALSE;
+	BOOLEAN fCampSees = FALSE;
+
+	for ( SoldierID id = 0; id < TOTAL_SOLDIERS; ++id )
+	{
+		SOLDIERTYPE* pSoldier = id;
+
+		if ( !OnHisFeet( pSoldier ) || pSoldier->aiData.bNeutral || pSoldier->aiData.bOppCnt <= 0 )
+			continue;
+
+		if ( pSoldier->bTeam == gbPlayerNum )
+			fSquadSees = TRUE;
+		else if ( pSoldier->bSide != gbPlayerNum )
+			fCampSees = TRUE;
+	}
+
+	if ( fArmyFirst && fCampSees )
+		EnterCombatMode( ENEMY_TEAM );
+	else if ( fSquadSees || gfPlayerBrokeIn )
+		EnterCombatMode( gbPlayerNum );
+	else if ( fCampSees )
+		EnterCombatMode( ENEMY_TEAM );
+}
+
+static BOOLEAN AMercIsTooClose( void )
+{
+	SOLDIERTYPE* pMorris = Morris();
+
+	for ( SoldierID id = gTacticalStatus.Team[ gbPlayerNum ].bFirstID; id <= gTacticalStatus.Team[ gbPlayerNum ].bLastID; ++id )
+	{
+		SOLDIERTYPE* pMerc = id;
+		if ( !OnHisFeet( pMerc ) )
+			continue;
+
+		if ( pMorris && PythSpacesAway( pMerc->sGridNo, pMorris->sGridNo ) <= TOO_CLOSE )
+			return( TRUE );
+
+		for ( INT32 i = 0; i < SQUAD; ++i )
+		{
+			if ( OnHisFeet( gpShooter[ i ] ) && PythSpacesAway( pMerc->sGridNo, gpShooter[ i ]->sGridNo ) <= TOO_CLOSE )
+				return( TRUE );
+			if ( PythSpacesAway( pMerc->sGridNo, gsPrisonerTile[ i ] ) <= TOO_CLOSE )
+				return( TRUE );
+		}
+	}
+
+	return( FALSE );
+}
+
+// ---------------------------------------------------------------------------------------
 // The prisoners
 
 UINT8 VRMorrisMapMilitia( UINT8 ubMaxNum )
@@ -340,6 +420,9 @@ static void EndScene( void )
 	gubFact[ VR_FACT_MORRIS_EXECUTION ] = EXECUTION_OVER;
 	PistolAway();
 	ShowCast( FALSE );
+
+	// the camp turns from the wall: whoever sees the squad now, the fight is on
+	StartTheFight( FALSE );
 }
 
 static void Interrupt( void )
@@ -424,6 +507,15 @@ static void RunScene( void )
 		return;
 	}
 
+	// a merc has fired or hurt someone: the squad has the first turn. A merc has come close: the camp has.
+	if ( gfPlayerBrokeIn || AMercIsTooClose() )
+	{
+		const BOOLEAN fArmyFirst = !gfPlayerBrokeIn;
+		Interrupt();
+		StartTheFight( fArmyFirst );
+		return;
+	}
+
 	ShowCast( TRUE );
 
 	const INT32 iNext = NextShot();
@@ -486,6 +578,13 @@ BOOLEAN VRMorrisAIOrders( SOLDIERTYPE* pSoldier )
 
 	const UINT8 ubState = gubFact[ VR_FACT_MORRIS_EXECUTION ];
 
+	// the moments between the sector's loading and the scene's beginning: the camp stands as it stood
+	if ( ubState == EXECUTION_NOT_BEGUN && Held() && !( gTacticalStatus.uiFlags & INCOMBAT ) )
+	{
+		pSoldier->aiData.bAction = AI_ACTION_NONE;
+		return( TRUE );
+	}
+
 	if ( ubState == EXECUTION_RUNNING && gfCastKnown && !( gTacticalStatus.uiFlags & INCOMBAT ) )
 	{
 		pSoldier->aiData.bAction = AI_ACTION_NONE;	// the camp stands still
@@ -536,13 +635,25 @@ BOOLEAN VRMorrisAIOrders( SOLDIERTYPE* pSoldier )
 	return( FALSE );
 }
 
-BOOLEAN VRMorrisMutesNoise( SoldierID ubNoiseMaker )
+BOOLEAN VRMorrisMutesNoise( SoldierID ubNoiseMaker, UINT8 ubNoiseType )
 {
-	if ( !InSceneSector() || gubFact[ VR_FACT_MORRIS_EXECUTION ] != EXECUTION_RUNNING || !gfCastKnown || ubNoiseMaker == NOBODY )
+	if ( !InSceneSector() || ubNoiseMaker == NOBODY || !Held() )
+		return( FALSE );
+
+	SOLDIERTYPE* pMaker = ubNoiseMaker;
+
+	// a merc's shot or explosion ends the watching
+	if ( pMaker->bTeam == gbPlayerNum )
+	{
+		if ( ubNoiseType == NOISE_GUNFIRE || ubNoiseType == NOISE_EXPLOSION )
+			gfPlayerBrokeIn = TRUE;
+		return( FALSE );
+	}
+
+	if ( gubFact[ VR_FACT_MORRIS_EXECUTION ] != EXECUTION_RUNNING || !gfCastKnown )
 		return( FALSE );
 
 	// the shots of the firing squad, and Morris's, bring nobody running
-	SOLDIERTYPE* pMaker = ubNoiseMaker;
 	if ( pMaker->ubProfile == VR_MORRIS )
 		return( TRUE );
 	for ( INT32 i = 0; i < SQUAD; ++i )
@@ -554,10 +665,18 @@ BOOLEAN VRMorrisMutesNoise( SoldierID ubNoiseMaker )
 	return( FALSE );
 }
 
-INT16 VRMorrisLifeLoss( SOLDIERTYPE* pVictim, INT16 sLifeDeduct, UINT8 ubReason )
+INT16 VRMorrisLifeLoss( SOLDIERTYPE* pVictim, INT16 sLifeDeduct, UINT8 ubReason, SoldierID ubAttacker )
 {
 	if ( !InSceneSector() || !pVictim || sLifeDeduct <= 0 )
 		return( sLifeDeduct );
+
+	// a merc who hurts anyone ends the watching
+	if ( ubAttacker != NOBODY && Held() )
+	{
+		SOLDIERTYPE* pAttacker = ubAttacker;
+		if ( pAttacker->bTeam == gbPlayerNum )
+			gfPlayerBrokeIn = TRUE;
+	}
 
 	// bleeding is no hit; and the one who fell does not bleed to death while Morris is on his way
 	if ( ubReason == TAKE_DAMAGE_BLOODLOSS )
@@ -642,26 +761,45 @@ BOOLEAN VRMorrisTaunts( SOLDIERTYPE* pSoldier, INT32 iTauntType, SoldierID ubTar
 	return( TRUE );
 }
 
-void VRMorrisSeesPlayer( SOLDIERTYPE* pViewer )
+// His greeting: the first time he sees a merc, but not before the execution is over.
+static void Greeting( void )
 {
-	if ( !pViewer || pViewer->ubProfile != VR_MORRIS || pViewer->bTeam == gbPlayerNum || gubFact[ VR_FACT_MORRIS_GREETED_SQUAD ] )
+	if ( gubFact[ VR_FACT_MORRIS_GREETED_SQUAD ] || Held() )
 		return;
 
-	gubFact[ VR_FACT_MORRIS_GREETED_SQUAD ] = TRUE;
-	SayAloud( pViewer, LINE_GREETING );
+	SOLDIERTYPE* pMorris = Morris();
+	if ( !pMorris )
+		return;
+
+	for ( SoldierID id = gTacticalStatus.Team[ gbPlayerNum ].bFirstID; id <= gTacticalStatus.Team[ gbPlayerNum ].bLastID; ++id )
+	{
+		SOLDIERTYPE* pMerc = id;
+		if ( OnHisFeet( pMerc ) && pMorris->aiData.bOppList[ pMerc->ubID ] == SEEN_CURRENTLY )
+		{
+			gubFact[ VR_FACT_MORRIS_GREETED_SQUAD ] = TRUE;
+			SayAloud( pMorris, LINE_GREETING );
+			return;
+		}
+	}
+}
+
+void VRMorrisSeesPlayer( SOLDIERTYPE* pViewer )
+{
+	// (the sighting itself is not on his list yet at this moment: the tick says the line)
+	(void)pViewer;
 }
 
 static void IlyaAndMorris( void )
 {
 	const UINT32 uiNow = GetJA2Clock();
 
-	if ( guiAnswerAt != 0 && uiNow >= guiAnswerAt )
+	if ( guiAnswerAt != 0 && uiNow >= guiAnswerAt && !CivQuoteActive() )
 	{
 		guiAnswerAt = 0;
 		SayAloud( Morris(), LINE_ILYA_ANSWER );
 	}
 
-	if ( gubFact[ VR_FACT_ILYA_SPOKE_TO_MORRIS ] )
+	if ( gubFact[ VR_FACT_ILYA_SPOKE_TO_MORRIS ] || Held() || CivQuoteActive() )
 		return;
 
 	SOLDIERTYPE* pMorris = Morris();
@@ -680,11 +818,13 @@ static void IlyaAndMorris( void )
 void VRMorrisTick( void )
 {
 	// wherever he is met
+	Greeting();
 	IlyaAndMorris();
 
 	if ( !InSceneSector() )
 	{
 		gfCastKnown = FALSE;
+		gfPlayerBrokeIn = FALSE;
 		guiSquadHereSince = 0;
 		return;
 	}

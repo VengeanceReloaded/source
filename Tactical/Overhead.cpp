@@ -6457,6 +6457,7 @@ void CommonEnterCombatModeCode( )
 
 void EnterCombatMode( UINT8 ubStartingTeam )
 {
+    if ( VRFightIsHeld() ) return;	// VR: a scene of V:R's that the squad watches before anyone reacts
     SOLDIERTYPE     *pTeamSoldier;
     DebugMsg (TOPIC_JA2,DBG_LEVEL_3,"EnterCombatMode");
 

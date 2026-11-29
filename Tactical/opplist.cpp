@@ -5538,7 +5538,7 @@ UINT8 DoorOpeningNoise( SOLDIERTYPE *pSoldier )
 
 void MakeNoise(SoldierID ubNoiseMaker, INT32 sGridNo, INT8 bLevel, UINT8 ubTerrType, UINT8 ubVolume, UINT8 ubNoiseType,  STR16 zNoiseMessage )
 {
-	if ( VRNoiseIsMuted( ubNoiseMaker ) ) return;	// VR: a scene of V:R's whose shots bring nobody running
+	if ( VRNoiseIsMuted( ubNoiseMaker, ubNoiseType ) ) return;	// VR: a scene of V:R's whose shots bring nobody running
 	EV_S_NOISE	SNoise;
 
 	SNoise.ubNoiseMaker = ubNoiseMaker;

@@ -20,6 +20,14 @@
 //   - While it runs the rest of the camp stands still, and the shots of the firing
 //     squad are heard by nobody: "guys from across the settlement were running
 //     towards execution" was what Andrzej did not want.
+//   - The squad comes into I10 in plain sight of the camp (seen in the game on 29
+//     November: the fight began before the first shot). So the fight is held while
+//     the scene runs: the camp is busy with the execution and nobody reacts to the
+//     squad, from the moment the sector is loaded until the scene is over. The hold
+//     ends at once when a merc fires or hurts someone (the squad then has the first
+//     turn) or comes within eight tiles of Morris, the soldiers or the prisoners
+//     (the camp has it). This hold is the code session's answer to what the game
+//     showed, not something Andrzej asked for in these words.
 //   - Morris says "This is where you die." Then the soldiers fire one after another,
 //     each at the prisoner in front of him. A prisoner who is hit dies, whatever the
 //     wound ("Each hit prisoner dies automatically."). The last one only falls;
@@ -37,7 +45,7 @@
 //
 // HIS LINES are spoken above his head, without the talk panel, from his own line
 // file (NPCData\641.EDT, NPC_Speech\641_nnn): the opening at the wall (15), a greeting
-// the first time he sees a merc (14), and in a fight a line for the moment: missed
+// the first time he sees a merc once the execution is over (14), and in a fight a line for the moment: missed
 // (5, 7), when he hits a merc (11, 10, 6, 15, 9), when he kills one (13). The first
 // time Ilya, on the team, sees him, Ilya says his line 25 and Morris answers with 1.
 //
@@ -61,11 +69,14 @@ void VRMorrisTick( void );
 BOOLEAN VRMorrisAIOrders( SOLDIERTYPE* pSoldier );
 
 // MakeNoise (Tactical/opplist.cpp). TRUE: nobody hears this one.
-BOOLEAN VRMorrisMutesNoise( SoldierID ubNoiseMaker );
+BOOLEAN VRMorrisMutesNoise( SoldierID ubNoiseMaker, UINT8 ubNoiseType );
+
+// EnterCombatMode (Tactical/Overhead.cpp). TRUE: no turn-based fight starts now.
+BOOLEAN VRMorrisHoldsFight( void );
 
 // SOLDIERTYPE::SoldierTakeDamage (Tactical/Soldier Control.cpp): the life a wound is
 // about to take, as the scene has it. ubReason is one of TAKE_DAMAGE_...
-INT16 VRMorrisLifeLoss( SOLDIERTYPE* pVictim, INT16 sLifeDeduct, UINT8 ubReason );
+INT16 VRMorrisLifeLoss( SOLDIERTYPE* pVictim, INT16 sLifeDeduct, UINT8 ubReason, SoldierID ubAttacker );
 
 // Entering a sector (Strategic/strategicmap.cpp), where the game fills the militia
 // places of the map itself: how many of them it may fill.

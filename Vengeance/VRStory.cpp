@@ -44,14 +44,19 @@ BOOLEAN VRAIActsOnOrders( SOLDIERTYPE* pSoldier )
 	return( VRMorrisAIOrders( pSoldier ) );
 }
 
-BOOLEAN VRNoiseIsMuted( SoldierID ubNoiseMaker )
+BOOLEAN VRNoiseIsMuted( SoldierID ubNoiseMaker, UINT8 ubNoiseType )
 {
-	return( VRMorrisMutesNoise( ubNoiseMaker ) );
+	return( VRMorrisMutesNoise( ubNoiseMaker, ubNoiseType ) );
 }
 
-INT16 VRLifeLoss( SOLDIERTYPE* pVictim, INT16 sLifeDeduct, UINT8 ubReason )
+BOOLEAN VRFightIsHeld( void )
 {
-	return( VRMorrisLifeLoss( pVictim, sLifeDeduct, ubReason ) );
+	return( VRMorrisHoldsFight() );
+}
+
+INT16 VRLifeLoss( SOLDIERTYPE* pVictim, INT16 sLifeDeduct, UINT8 ubReason, SoldierID ubAttacker )
+{
+	return( VRMorrisLifeLoss( pVictim, sLifeDeduct, ubReason, ubAttacker ) );
 }
 
 UINT8 VRMapMilitia( UINT8 ubMaxNum )

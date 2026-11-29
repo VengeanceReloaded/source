@@ -38,11 +38,15 @@ void VRCheckMeetings( void );
 BOOLEAN VRAIActsOnOrders( SOLDIERTYPE* pSoldier );
 
 // MakeNoise (Tactical/opplist.cpp). TRUE: nobody hears this noise.
-BOOLEAN VRNoiseIsMuted( SoldierID ubNoiseMaker );
+BOOLEAN VRNoiseIsMuted( SoldierID ubNoiseMaker, UINT8 ubNoiseType );
+
+// EnterCombatMode (Tactical/Overhead.cpp). TRUE: a scene of V:R's is running that the
+// squad watches before anyone reacts, and no turn-based fight starts now.
+BOOLEAN VRFightIsHeld( void );
 
 // SOLDIERTYPE::SoldierTakeDamage (Tactical/Soldier Control.cpp): the life a wound is
 // about to take. Comes back unchanged unless a scene of V:R's has its own idea.
-INT16 VRLifeLoss( SOLDIERTYPE* pVictim, INT16 sLifeDeduct, UINT8 ubReason );
+INT16 VRLifeLoss( SOLDIERTYPE* pVictim, INT16 sLifeDeduct, UINT8 ubReason, SoldierID ubAttacker );
 
 // Entering a sector (Strategic/strategicmap.cpp), where the game fills the militia
 // places of the map itself: how many of them it may fill.
