@@ -111,8 +111,8 @@ static const VRTextRow gVRText[ VR_TEXT_COUNT ] =
 	{ L"The helicopter in sector %s is yours now. Assign a pilot to Vehicle/Helicopter to fly it.", NULL, NULL, NULL,
 	  L"Helikopter w sektorze %s jest teraz twój. Przydziel pilota poprzez POJAZD/HELIKOPTER, aby nim latać.", NULL, NULL, NULL },
 	// VR_TEXT_PRISONERS_SAVED (new in this version; the Polish is new too)
-	{ L"Prisoners saved from the firing squad: %d. Word of it spreads through Arulco.", NULL, NULL, NULL,
-	  L"Więźniowie uratowani przed plutonem egzekucyjnym: %d. Wieść o tym rozchodzi się po Arulco.", NULL, NULL, NULL },
+	{ L"Prisoners saved from the firing squad: %d. Word of it spreads through the region.", NULL, NULL, NULL,
+	  L"Więźniowie uratowani przed plutonem egzekucyjnym: %d. Wieść o tym rozchodzi się po okolicy.", NULL, NULL, NULL },
 };
 
 const CHAR16* VRText( VRTextId id )
