@@ -104,8 +104,9 @@ static const INT32 giShotOrder[ SQUAD ] = { 2, 1, 0 };
 #define KILL_LINE_KEEPS			10000	// his line over a merc he killed waits this long, at most, for quiet
 #define ANSWER_KEEPS			30000	// his answer to Ilya waits this long, at most, for Ilya's line to begin
 
-// What every town's loyalty gains for each prisoner alive when the sector is won. The size is not
-// Andrzej's ("maybe with loyalty bonus for each saved men after clearing the sector").
+// What the nearest town's loyalty gains for each prisoner alive when the sector is won ("maybe with loyalty
+// bonus for each saved men after clearing the sector"). The size was this code's, put to Andrzej with "in
+// every town" on 29 November 2026: "Every town? That's a lot. Can we do it in the closest town only?"
 #define LOYALTY_FOR_A_SAVED_MAN	( 3 * GAIN_PTS_PER_LOYALTY_PT )
 
 // What this run of the game knows of the scene; none of it is saved. After a load the cast is
@@ -135,6 +136,7 @@ static UINT32		guiNextLineAt = 0;
 static INT32		giLastLine = -1;									// for the test log: the last line said aloud, and by whom
 static INT32		giLastSpeaker = -1;
 static INT32		giSaved = 0;										// for the test log: prisoners saved at the last victory
+static INT32		giSavedTown = -1;									//   ... and the town that heard of it
 static INT32		giHisFace = -1;										// the face his lines are shown with
 static UINT32		guiKillLineUntil = 0;								// his line over a merc he killed is due
 static UINT32		guiAnswerUntil = 0;									// his answer to Ilya is due, once Ilya's line has begun
@@ -431,11 +433,43 @@ UINT8 VRMorrisMapMilitia( UINT8 ubMaxNum )
 	return( InSceneSector() ? 0 : ubMaxNum );
 }
 
+// The map editor brings a map's militia places in itself, as militia, and they are still there when the map
+// is played from the editor: the army shoots at them, which Andrzej saw on 29 November 2026 ("some enemies
+// started shooting at civvies out of their own volition (not the firing squad)"; asked whether the scene
+// should take them over there: "OK, let's do that."). Not in the editor itself.
+static BOOLEAN IsEditorsMilitia( const SOLDIERTYPE* pSoldier )
+{
+	return( guiCurrentScreen == GAME_SCREEN && pSoldier && pSoldier->bActive && pSoldier->bInSector &&
+			pSoldier->bTeam == MILITIA_TEAM && pSoldier->ubProfile == NO_PROFILE );
+}
+
+static BOOLEAN EditorsMilitiaAtTheWall( void )
+{
+	for ( SOLDIERINITNODE* pNode = gSoldierInitHead; pNode; pNode = pNode->next )
+	{
+		if ( !pNode->pBasicPlacement || pNode->pBasicPlacement->bTeam != MILITIA_TEAM || !IsEditorsMilitia( pNode->pSoldier ) )
+			continue;
+
+		for ( INT32 i = 0; i < SQUAD; ++i )
+		{
+			if ( pNode->pBasicPlacement->usStartingGridNo == PrisonerTile( i ) )
+				return( TRUE );
+		}
+	}
+
+	return( FALSE );
+}
+
 static void AddPrisoners( void )
 {
 	for ( SOLDIERINITNODE* pNode = gSoldierInitHead; pNode; pNode = pNode->next )
 	{
-		if ( !pNode->pBasicPlacement || pNode->pSoldier || pNode->pBasicPlacement->bTeam != MILITIA_TEAM )
+		if ( !pNode->pBasicPlacement || pNode->pBasicPlacement->bTeam != MILITIA_TEAM )
+			continue;
+
+		// the editor's own soldier for this place goes, and the scene brings the prisoner in as in the game
+		const BOOLEAN fFromEditor = IsEditorsMilitia( pNode->pSoldier );
+		if ( pNode->pSoldier && !fFromEditor )
 			continue;
 
 		BOOLEAN fAtTheWall = FALSE;
@@ -446,6 +480,15 @@ static void AddPrisoners( void )
 		}
 		if ( !fAtTheWall )
 			continue;
+
+		if ( fFromEditor )
+		{
+			TacticalRemoveSoldier( pNode->pSoldier->ubID );
+			pNode->pSoldier = NULL;
+		}
+
+		const INT8 bMapsOrders = pNode->pBasicPlacement->bOrders;
+		const UINT8 ubMapsClass = pNode->pBasicPlacement->ubSoldierClass;
 
 		// civilians who are nobody's enemy: no fight starts over them, and nobody shoots at them on his own
 		pNode->pBasicPlacement->bTeam = CIV_TEAM;
@@ -464,6 +507,21 @@ static void AddPrisoners( void )
 			pNode->pSoldier->ubCivilianGroup = NON_CIV_GROUP;
 			pNode->pSoldier->ubSoldierClass = SOLDIER_CLASS_NONE;
 			pNode->pSoldier->aiData.bOrders = STATIONARY;
+		}
+
+		// played from the editor, the map's own places stay what the map says: a map saved from there
+		// afterwards must still have its three militia places
+		if ( fFromEditor )
+		{
+			pNode->pBasicPlacement->bTeam = MILITIA_TEAM;
+			pNode->pBasicPlacement->ubSoldierClass = ubMapsClass;
+			pNode->pBasicPlacement->bOrders = bMapsOrders;
+			if ( pNode->pDetailedPlacement )
+			{
+				pNode->pDetailedPlacement->bTeam = MILITIA_TEAM;
+				pNode->pDetailedPlacement->ubSoldierClass = ubMapsClass;
+				pNode->pDetailedPlacement->bOrders = bMapsOrders;
+			}
 		}
 	}
 }
@@ -675,6 +733,11 @@ static BOOLEAN SquadIsHere( void )
 static BOOLEAN SetUp( void )
 {
 	const BOOLEAN fFirstTime = ( gubFact[ VR_FACT_MORRIS_EXECUTION ] == EXECUTION_NOT_BEGUN );
+
+	// the map is being played from the map editor: its militia at the wall become the prisoners, whatever
+	// else is there or not
+	if ( EditorsMilitiaAtTheWall() )
+		AddPrisoners();
 
 	FindCast();
 
@@ -1255,12 +1318,41 @@ void VRMorrisTick( void )
 	}
 }
 
+// The town nearest to the camp, of those where loyalty counts: by the shortest way from one of its sectors,
+// as the crow flies. -1: there is none.
+static INT8 NearestTown( void )
+{
+	INT8 bNearest = -1;
+	INT32 iLeast = 0;
+
+	for ( INT16 sX = 1; sX <= 16; ++sX )
+	{
+		for ( INT16 sY = 1; sY <= 16; ++sY )
+		{
+			const INT8 bTown = (INT8)GetTownIdForSector( sX, sY );
+			if ( bTown <= BLANK_SECTOR || bTown >= NUM_TOWNS || !gfTownUsesLoyalty[ bTown ] )
+				continue;
+
+			const INT32 iDistance = ( sX - SCENE_SECTOR_X ) * ( sX - SCENE_SECTOR_X ) + ( sY - SCENE_SECTOR_Y ) * ( sY - SCENE_SECTOR_Y );
+			if ( bNearest == -1 || iDistance < iLeast )
+			{
+				bNearest = bTown;
+				iLeast = iDistance;
+			}
+		}
+	}
+
+	return( bNearest );
+}
+
 void VRMorrisVictoryInSector( INT16 sSectorX, INT16 sSectorY, INT16 sSectorZ )
 {
 	if ( sSectorX != SCENE_SECTOR_X || sSectorY != SCENE_SECTOR_Y || sSectorZ != 0 || !InSceneSector() )
 		return;
 
-	// whoever of the prisoners is alive is saved, and leaves
+	// whoever of the prisoners is alive is saved, and leaves; the nearest town hears of it (a town the
+	// player has not been to yet takes no notice: the game's own rule for loyalty)
+	const INT8 bTown = NearestTown();
 	INT32 iSaved = 0;
 	for ( INT32 i = 0; i < SQUAD; ++i )
 	{
@@ -1269,7 +1361,8 @@ void VRMorrisVictoryInSector( INT16 sSectorX, INT16 sSectorY, INT16 sSectorZ )
 			continue;
 
 		++iSaved;
-		IncrementTownLoyaltyEverywhere( LOYALTY_FOR_A_SAVED_MAN );
+		if ( bTown != -1 )
+			IncrementTownLoyalty( bTown, LOYALTY_FOR_A_SAVED_MAN );
 		TacticalRemoveSoldier( pPrisoner->ubID );
 	}
 
@@ -1277,6 +1370,7 @@ void VRMorrisVictoryInSector( INT16 sSectorX, INT16 sSectorY, INT16 sSectorZ )
 	gfFightDue = FALSE;
 	LockTheView( FALSE );
 	giSaved = iSaved;
+	giSavedTown = ( iSaved > 0 ) ? bTown : -1;
 
 	if ( iSaved > 0 )
 		ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, VRText( VR_TEXT_PRISONERS_SAVED ), iSaved );
@@ -1292,10 +1386,10 @@ void VRMorrisReport( CHAR8* pText, UINT32 uiSize )
 
 	// fact628: 0 not begun, 3 waiting, 4 noticed (the squad's one turn), 1 the execution, 2 over. known_to/how: who of the camp knew of the squad
 	// first (-1 nobody or the army as a whole) and how (1 the army's alarm, 2 on alert, 3 sees a merc).
-	INT32 n = _snprintf( pText, uiSize, "MORRIS in_I10=%d fact628=%d fact629=%d fact630=%d combat=%d cast_known=%d called_off=%d known_to=%d how=%d locked=%d ran_out=%d step=%d fallen=%d saved=%d last_line=%d by=%d map=%d team_on_turn=%d",
+	INT32 n = _snprintf( pText, uiSize, "MORRIS in_I10=%d fact628=%d fact629=%d fact630=%d combat=%d cast_known=%d called_off=%d known_to=%d how=%d locked=%d ran_out=%d step=%d fallen=%d saved=%d town=%d last_line=%d by=%d map=%d team_on_turn=%d",
 		(INT32)InSceneSector(), (INT32)gubFact[ VR_FACT_MORRIS_EXECUTION ], (INT32)gubFact[ VR_FACT_MORRIS_GREETED_SQUAD ],
 		(INT32)gubFact[ VR_FACT_ILYA_SPOKE_TO_MORRIS ], ( gTacticalStatus.uiFlags & INCOMBAT ) ? 1 : 0, (INT32)gfCastKnown,
-		(INT32)gfCalledOff, giKnownTo, giKnownHow, (INT32)gfDisableRegionActive, (INT32)gfRanOut, giStep, giFallen, giSaved, giLastLine,
+		(INT32)gfCalledOff, giKnownTo, giKnownHow, (INT32)gfDisableRegionActive, (INT32)gfRanOut, giStep, giFallen, giSaved, giSavedTown, giLastLine,
 		giLastSpeaker, (INT32)WORLD_COLS, (INT32)gTacticalStatus.ubCurrentTeam );
 
 	SOLDIERTYPE* pMorris = FindSoldierByProfileID( VR_MORRIS, FALSE );
