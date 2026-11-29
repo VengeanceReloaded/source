@@ -151,6 +151,12 @@ BOOLEAN VRDecideActiveWantedMen( void )
 	}
 
 	gubNumTerrorists = WANTED_MEN;
+
+	// Carmen counts the heads still to come in his profile, and 1.13 sets that count in the draw this
+	// replaces. Left at nothing, the first head handed to him ended the whole bounty (found by the
+	// data session, 29 November 2026).
+	gMercProfiles[ CARMEN ].bNPCData = WANTED_MEN;
+
 	return( TRUE );
 }
 
