@@ -1,4 +1,5 @@
 #include <set>
+#include "VRIntel.h"	// VR: V:R's wanted men on the map
 	#include "Font.h"
 	#include "Font Control.h"
 	#include "mapscreen.h"
@@ -8604,6 +8605,7 @@ void DetermineMapIntelData( INT32 asSectorZ )
 			else if ( cnt == 3 )	profile = TIFFANY;
 			else if ( cnt == 4 )	profile = T_REX;
 			else if ( cnt == 5 )	profile = DRUGGIST;
+			profile = VRWantedManForIntel( cnt, profile );	// VR: V:R's four wanted men, not 1.13's six
 			
 			if ( !(gMercProfiles[profile].ubMiscFlags & PROFILE_MISC_FLAG_RECRUITED) && 
 				gMercProfiles[profile].bMercStatus != MERC_IS_DEAD &&

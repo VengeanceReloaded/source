@@ -2,6 +2,7 @@
 #include "VRForemen.h"	// VR: mine foremen and oil rig managers
 #include "VRDriving.h"	// VR: who drives
 #include "VRPilot.h"	// VR: the helicopter needs a pilot
+#include "VRIntel.h"	// VR: V:R's wanted men at the R.I.S. website
 #include "strategic.h"
 #include "Items.h"
 #include "Overhead.h"
@@ -8443,6 +8444,7 @@ void BuildIntelInfoArray()
 			else if ( cnt == 3 )	profile = TIFFANY;
 			else if ( cnt == 4 )	profile = T_REX;
 			else if ( cnt == 5 )	profile = DRUGGIST;
+			profile = VRWantedManForIntel( cnt, profile );	// VR: V:R's four wanted men, not 1.13's six
 
 			if ( !( gMercProfiles[profile].ubMiscFlags & PROFILE_MISC_FLAG_RECRUITED ) &&
 				gMercProfiles[profile].bMercStatus != MERC_IS_DEAD &&
