@@ -78,6 +78,7 @@ static const INT32 giShotOrder[ SQUAD ] = { 2, 1, 0 };
 #define PAUSE_BETWEEN_LINES		9000	// in a fight he does not comment on every shot
 #define WAIT_FOR_QUIET			8000	// the scene waits this long, at most, for the squad's own lines to end
 #define KILL_LINE_KEEPS			10000	// his line over a merc he killed waits this long, at most, for quiet
+#define ANSWER_KEEPS			30000	// his answer to Ilya waits this long, at most, for Ilya's line to begin
 
 // What every town's loyalty gains for each prisoner alive when the sector is won. The size is not
 // Andrzej's ("maybe with loyalty bonus for each saved men after clearing the sector").
@@ -105,6 +106,7 @@ static INT32		giLastSpeaker = -1;
 static INT32		giSaved = 0;										// for the test log: prisoners saved at the last victory
 static INT32		giHisFace = -1;										// the face his lines are shown with
 static UINT32		guiKillLineUntil = 0;								// his line over a merc he killed is due
+static UINT32		guiAnswerUntil = 0;									// his answer to Ilya is due, once Ilya's line has begun
 
 static BOOLEAN InSceneSector( void )
 {
@@ -936,9 +938,29 @@ static void IlyaAndMorris( void )
 	if ( !pMorris || !OnHisFeet( pIlya ) || pIlya->aiData.bOppList[ pMorris->ubID ] != SEEN_CURRENTLY )
 		return;
 
-	// both lines wait their turn one behind the other: Ilya's, then the answer
+	// Ilya's line waits its turn; the answer is sent after it once it has begun (the game may put a
+	// merc's line back at the end of the queue, and the answer must not come first: seen on 29 November)
 	gubFact[ VR_FACT_ILYA_SPOKE_TO_MORRIS ] = TRUE;
 	SayWithFace( pIlya, LINE_ILYA_TO_MORRIS );
+	guiAnswerUntil = GetJA2Clock() + ANSWER_KEEPS;
+}
+
+static void AnswerToIlya( void )
+{
+	if ( guiAnswerUntil == 0 )
+		return;
+
+	SOLDIERTYPE* pMorris = Morris();
+	if ( !pMorris || GetJA2Clock() > guiAnswerUntil )
+	{
+		guiAnswerUntil = 0;
+		return;
+	}
+
+	if ( VRTeamNPCLineWaits( VR_ILYA, LINE_ILYA_TO_MORRIS ) )
+		return;
+
+	guiAnswerUntil = 0;
 	SayWithFace( pMorris, LINE_ILYA_ANSWER );
 }
 
@@ -949,6 +971,7 @@ void VRMorrisTick( void )
 	// wherever he is met
 	Greeting();
 	IlyaAndMorris();
+	AnswerToIlya();
 	KillLine();
 
 	if ( !InSceneSector() )

@@ -300,6 +300,16 @@ BOOLEAN VRTeamMemberSaysNPCLine( SOLDIERTYPE* pSpeaker, UINT16 usQuoteNum )
 	return( pSpeaker != NULL && pSpeaker->ubProfile != NO_PROFILE && Say( pSpeaker, usQuoteNum ) );
 }
 
+BOOLEAN VRTeamNPCLineWaits( ProfileID usProfile, UINT16 usQuoteNum )
+{
+	for ( size_t i = 0; i < gWaitingLines.size(); ++i )
+	{
+		if ( gWaitingLines[ i ].usProfile == usProfile && gWaitingLines[ i ].usQuote == usQuoteNum )
+			return( TRUE );
+	}
+	return( FALSE );
+}
+
 void VRDialogueStarts( ProfileID usProfile, UINT16 usQuoteNum, UINT8 ubUIHandlerID )
 {
 	gusNPCSetSpeaker = NO_PROFILE;

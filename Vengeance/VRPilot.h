@@ -167,6 +167,11 @@ void VRDialogueStarts( ProfileID usProfile, UINT16 usQuoteNum, UINT8 ubUIHandler
 // said: what the pilot's helicopter lines use, for anyone. FALSE: he cannot speak now.
 BOOLEAN VRTeamMemberSaysNPCLine( SOLDIERTYPE* pSpeaker, UINT16 usQuoteNum );
 
+// TRUE while such a line waits its turn and has not begun to be spoken. (The game
+// puts a merc's line back at the end of the queue while he makes a battle sound, so
+// whoever answers him has to wait for this.)
+BOOLEAN VRTeamNPCLineWaits( ProfileID usProfile, UINT16 usQuoteNum );
+
 // GetDialogueDataFilename (the same file): TRUE if the line being spoken by this
 // character comes from his NPC-style speech set.
 BOOLEAN VRSpeaksFromNPCSet( ProfileID usProfile );
