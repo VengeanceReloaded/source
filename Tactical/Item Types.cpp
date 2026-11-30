@@ -6,6 +6,7 @@
 #include "Action Items.h"	// added by Flugente for the ACTION_ITEM_BLOW_UP value
 #include "message.h"		// added by BOB for missing LBE info messages
 #include "Map Screen Interface.h" // added by BOB for missing LBE info messages
+#include "VRMapItems.h"	// VR: guns in maps older than 8.0
 
 
 int		BODYPOSFINAL		= GUNSLINGPOCKPOS;//RESET in initInventory
@@ -1200,6 +1201,7 @@ ObjectData& ObjectData::operator =(const ObjectData_PRE_ITS& src)
 		this->misc.ubBombOwner = static_cast<UINT16>(src.misc.ubBombOwner);
 		this->misc.bActionValue = src.misc.bActionValue;
 		this->misc.ubTolerance = src.misc.ubTolerance;
+		VRMapItemDataFromOldLayout( this, &src );	// VR: the lines above move a bomb's bytes; a gun's, money's and carrying gear's stay
 	}
 	return *this;
 }

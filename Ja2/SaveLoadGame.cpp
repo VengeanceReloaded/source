@@ -154,6 +154,7 @@ CHAR			gzNameOfMapTempFile[128];
 #include "VRProfileOpinions.h"	// VR: opinion tables are saved without their empty rows
 #include "VRCivGroups.h"	// VR: civilian group numbers of old maps
 #include "VRProfiles.h"	// VR: profile numbers of old maps
+#include "VRMapItems.h"	// VR: guns in maps older than 8.0
 
 extern		SOLDIERTYPE		*gpSMCurrentMerc;
 extern		INT32					giSortStateForMapScreenList;
@@ -4795,6 +4796,7 @@ BOOLEAN OBJECTTYPE::Load( INT8** hBuffer, float dMajorMapVersion, UINT8 ubMinorM
 		objectStack.resize(size);
 		int x = 0;
 		for (StackedObjects::iterator iter = objectStack.begin(); iter != objectStack.end(); ++iter, ++x) {
+			VRMapItemBeingRead( this->usItem );	// VR: a gun's data in a map older than 8.0 is not a bomb's
 			iter->Load(hBuffer, dMajorMapVersion, ubMinorMapVersion);
 			if (this->IsActiveLBE(x) == true) {
 				LBEArray.push_back(LBENODE());
