@@ -174,6 +174,7 @@ UINT32 MapUtilScreenHandle(void)
 			return(MAPUTILITY_SCREEN);
 		}
 		sprintf(zFilename, "%s", FListNode->FileInfo.zFileName);
+		if(VRMapBatchSkipsThisMap(zFilename)) { FListNode = FListNode->pNext; return(MAPUTILITY_SCREEN); }	// VR: done by an earlier start of V:R's batch
 		// OK, load maps and do overhead shrinkage of them... //dnl ch79 301113
 		// VR: a map being converted is loaded and saved in edit mode, as the editor does. Outside it the loaders apply the
 		// game's rules (each item's chance not to exist is rolled, absent characters' placements and lights of another time

@@ -19,8 +19,15 @@
 // not to exist is rolled, absent characters' placements and lights of another time
 // of day are left out), and a saved map would have lost all of that for good.
 //
-// Every map the batch handles gets a line in vr_map_batch.log beside the executable's
-// working folder: its name, the format it was read in and whether it was saved.
+// Every map the batch handles gets a line in vr_map_batch.log in the executable's
+// working folder: its name, the format it was read in, whether it was saved, and the
+// megabytes of address space the editor could still take at that moment.
+//
+// V:R's switch can be started again and goes on where it stopped: a map that has its
+// line in the log is passed over. The editor loses memory with every map it loads and
+// saves (on 30 November 2026 the first run died at its 212th map, K4, unable to get
+// 330 kilobytes for the file), so a run that is down to 700 megabytes writes a line
+// "RESTART" and closes; the script roundtrip_maps.ps1 in stock-test/tools starts it again.
 
 #include "types.h"
 
@@ -29,6 +36,10 @@ BOOLEAN VRMapBatchSavesEveryMap( void );
 
 // Utils/MapUtility.cpp: this run saves maps (1.13's converting switch or V:R's).
 BOOLEAN VRMapBatchSaves( void );
+
+// Utils/MapUtility.cpp, before a map is loaded: it was handled by an earlier start of
+// this run, or this start is closing for want of memory.
+BOOLEAN VRMapBatchSkipsThisMap( const char* szFileName );
 
 // Utils/MapUtility.cpp, after a map was loaded: whether it is to be saved.
 // fCurrentFormat: the map was read in the format this code base writes.
