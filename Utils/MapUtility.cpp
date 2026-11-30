@@ -23,6 +23,7 @@
 #include "Cursor Control.h"//dnl ch78 271113
 #include "lighting.h"//dnl ch79 301113
 #include "Sys Globals.h"	// VR: gfEditMode
+#include "VRMapBatch.h"	// VR: which maps the batch saves
 
 #define MINIMAP_X_SIZE	88//RADAR_WINDOW_WIDTH
 #define MINIMAP_Y_SIZE	44//RADAR_WINDOW_HEIGHT
@@ -178,14 +179,14 @@ UINT32 MapUtilScreenHandle(void)
 		// game's rules (each item's chance not to exist is rolled, absent characters' placements and lights of another time
 		// of day are left out), and the converted map lost all of that for good
 		BOOLEAN fVRWasEditMode = gfEditMode;
-		if(strcmp(gzCommandLine, "-DOMAPSCNV") == 0)
+		if(VRMapBatchSaves())	// VR: was the test for -DOMAPSCNV; V:R's switch saves too
 			gfEditMode = TRUE;
 		if(!LoadWorld(zFilename, &dMajorMapVersion, &ubMinorMapVersion))
 			return(ERROR_SCREEN);
-		if(strcmp(gzCommandLine, "-DOMAPSCNV") == 0)
-			if(!(dMajorMapVersion == MAJOR_MAP_VERSION && ubMinorMapVersion == MINOR_MAP_VERSION && gMapInformation.ubMapVersion == MINOR_MAP_VERSION))
-				if(!SaveWorld(zFilename))
-					return(ERROR_SCREEN);
+		// VR: was the test for -DOMAPSCNV and for a map not in the current format; V:R's switch saves every map
+		if(VRMapBatchSavesThisMap(zFilename, dMajorMapVersion, ubMinorMapVersion, dMajorMapVersion == MAJOR_MAP_VERSION && ubMinorMapVersion == MINOR_MAP_VERSION && gMapInformation.ubMapVersion == MINOR_MAP_VERSION))
+			if(!SaveWorld(zFilename))
+				return(ERROR_SCREEN);
 		gfEditMode = fVRWasEditMode;
 		LightReset();
 		LightSpriteRenderAll();
