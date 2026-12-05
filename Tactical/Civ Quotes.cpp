@@ -2350,6 +2350,7 @@ BOOLEAN PlayVoiceTaunt(SOLDIERTYPE *pCiv, TAUNTTYPE iTauntType, SOLDIERTYPE *pTa
 
 			return FALSE;
 		}
+		VRShowVoiceTauntWords( NULL, pCiv, filename );	// VR: the words of the recording, if it has any
 	}
 
 	return TRUE;

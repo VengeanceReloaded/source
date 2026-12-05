@@ -2191,6 +2191,8 @@ static void TryVoiceTaunt( UINT32 uiWho, const std::string& mode )
 	const BOOLEAN fOwnFolder = VRVoiceTauntFolder( pChosen, szFolder );
 	INT32 iHeardBefore = 0, iHeardAfter = 0;
 	VRLastHeardVoiceTaunt( &iHeardBefore );
+	INT32 iWordsBefore = 0, iWordsAfter = 0;
+	VRLastShownVoiceTauntWords( &iWordsBefore );
 	const BOOLEAN fPlayed = PlayVoiceTaunt( pChosen, TAUNT_ALERT, NULL );
 	const std::string heard = VRLastHeardVoiceTaunt( &iHeardAfter );
 	Log( "TAUNT %s rank %d body %d%s, %d tiles from the nearest merc: voice taunts are %s, battle sound set %d, V:R voice folder %s, "
@@ -2203,6 +2205,10 @@ static void TryVoiceTaunt( UINT32 uiWho, const std::string& mode )
 	if ( gTauntsSettings.fTauntMakeNoise )
 		Log( "TAUNT   heard by the team as a noise: %s%s", ( iHeardAfter > iHeardBefore ) ? "recording played, " :
 			"no recording played (nobody heard it, or its name is shown as text)", ( iHeardAfter > iHeardBefore ) ? heard.c_str() : "" );
+
+	// the words of the recording (VRShowVoiceTauntWords): shown with it, or none (a groan, or not written down)
+	const std::wstring words = VRLastShownVoiceTauntWords( &iWordsAfter );
+	Log( "TAUNT   words shown: %s", ( iWordsAfter > iWordsBefore ) ? std::string( words.begin(), words.end() ).c_str() : "none" );
 
 	if ( fWoman )
 	{

@@ -6801,6 +6801,7 @@ void TellPlayerAboutNoise( SOLDIERTYPE *pSoldier, SoldierID ubNoiseMaker, INT32 
 				VRHeardVoiceTaunt(filename))	// VR: V:R's recordings lie under Voice, not VoiceTaunts; without this the file's name is shown as the speech and nothing is heard
 			{
 				UINT32 playResult = PlayJA2SampleFromFile(filename, RATE_11025, SoundVolume(HIGHVOLUME, pSoldier->sGridNo), 1, SoundDir(pSoldier->sGridNo));
+				VRShowVoiceTauntWords( pSoldier, ubNoiseMaker, filename );	// VR: the words of the recording, if it has any, as a written taunt is shown
 				if (playResult == SOUND_ERROR && gTauntsSettings.fTauntVoiceShowInfo)
 					ScreenMsg(FONT_MCOLOR_LTRED, MSG_INTERFACE, L"Noise: Failed to play taunt");
 			}

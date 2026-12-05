@@ -9,8 +9,16 @@
 #include "FileMan.h"
 #include "random.h"
 #include "GameSettings.h"
+#include "opplist.h"
+#include "message.h"
+#include "Font Control.h"
+#include "Text.h"
+#include "INIReader.h"
 #include <stdio.h>
 #include <string.h>
+#include <ctype.h>
+#include <map>
+#include <string>
 
 // ---------------------------------------------------------------------------------------
 // Battle sounds
@@ -232,6 +240,115 @@ const CHAR8* VRLastHeardVoiceTaunt( INT32* piCount )
 {
 	*piCount = giHeardTaunts;
 	return( gszLastHeardTaunt );
+}
+
+// ---------------------------------------------------------------------------------------
+// The words of voice taunts
+
+#define VOICE_TAUNT_WORDS_FILE	"Voice\\VoiceTauntWords.txt"
+
+static std::map<std::string, std::wstring> gVoiceTauntWords;	// key: the file under Voice, lower case
+static BOOLEAN gfVoiceTauntWordsRead = FALSE;
+static BOOLEAN gfVoiceTauntSubtitles = TRUE;
+static std::wstring gLastShownWords;
+static INT32 giShownWords = 0;
+
+static std::string WordsKey( const CHAR8* szFile )
+{
+	// "Voice\Army\Male\Elite\01\ALERT 0.ogg" -> "army\male\elite\01\alert 0.ogg"
+	if ( _strnicmp( szFile, "Voice\\", 6 ) == 0 )
+		szFile += 6;
+	std::string key( szFile );
+	for ( size_t i = 0; i < key.size(); ++i )
+		key[i] = (char)tolower( (unsigned char)key[i] );
+	return( key );
+}
+
+// Reads the table once: a line is "<file under Voice><TAB><words>"; '#' starts a comment
+// line; a file without a line, or with no words after the tab, shows nothing.
+static void ReadVoiceTauntWords()
+{
+	if ( gfVoiceTauntWordsRead )
+		return;
+	gfVoiceTauntWordsRead = TRUE;
+
+	CIniReader iniReader( "Taunts_Settings.ini" );
+	gfVoiceTauntSubtitles = iniReader.ReadBoolean( "Taunts Settings", "TAUNT_VOICE_SUBTITLES", TRUE, false );
+
+	CHAR8 szWordsFile[] = VOICE_TAUNT_WORDS_FILE;
+	if ( !FileExists( szWordsFile ) )
+		return;
+	HWFILE hFile = FileOpen( szWordsFile, FILE_ACCESS_READ, FALSE );
+	if ( !hFile )
+		return;
+	const UINT32 uiSize = FileGetSize( hFile );
+	std::string text( uiSize, '\0' );
+	UINT32 uiRead = 0;
+	if ( uiSize > 0 )
+		FileRead( hFile, &text[0], uiSize, &uiRead );
+	FileClose( hFile );
+	text.resize( uiRead );
+
+	size_t pos = 0;
+	while ( pos < text.size() )
+	{
+		size_t end = text.find( '\n', pos );
+		if ( end == std::string::npos )
+			end = text.size();
+		std::string line = text.substr( pos, end - pos );
+		pos = end + 1;
+		if ( !line.empty() && line[ line.size() - 1 ] == '\r' )
+			line.resize( line.size() - 1 );
+		if ( line.empty() || line[0] == '#' )
+			continue;
+		const size_t tab = line.find( '\t' );
+		if ( tab == std::string::npos || tab + 1 >= line.size() )
+			continue;
+		const std::string words = line.substr( tab + 1 );
+		gVoiceTauntWords[ WordsKey( line.substr( 0, tab ).c_str() ) ] = std::wstring( words.begin(), words.end() );	// the file is plain ASCII
+	}
+}
+
+void VRShowVoiceTauntWords( SOLDIERTYPE* pListener, SOLDIERTYPE* pSpeaker, const CHAR8* szFile )
+{
+	ReadVoiceTauntWords();
+	if ( !gfVoiceTauntSubtitles || pSpeaker == NULL )
+		return;
+
+	std::map<std::string, std::wstring>::const_iterator it = gVoiceTauntWords.find( WordsKey( szFile ) );
+	if ( it == gVoiceTauntWords.end() || it->second.empty() )
+		return;	// no words: a groan, a cry, a cough, or not written down
+
+	CHAR16 zWords[ 320 ];
+	wcsncpy( zWords, it->second.c_str(), 319 );
+	zWords[ 319 ] = L'\0';
+	gLastShownWords = zWords;
+	++giShownWords;
+
+	// as 1.13 shows a written taunt (TellPlayerAboutNoise): who said it if he is seen, "unknown voice" if only heard
+	const BOOLEAN fSeen = ( gbPublicOpplist[ gbPlayerNum ][ pSpeaker->ubID ] == SEEN_CURRENTLY ) ||
+		( pListener != NULL && pListener->aiData.bOppList[ pSpeaker->ubID ] == SEEN_CURRENTLY ) ||
+		( pListener == NULL && pSpeaker->bVisible != -1 );
+	if ( fSeen )
+	{
+		if ( gTauntsSettings.fTauntShowPopupBox )
+			ShowTauntPopupBox( pSpeaker, zWords );
+		if ( gTauntsSettings.fTauntShowInLog )
+			ScreenMsg( FONT_GRAY2, MSG_INTERFACE, L"%s: %s", pSpeaker->GetName(), zWords );
+	}
+	else
+	{
+		if ( gTauntsSettings.fTauntShowPopupBox && gTauntsSettings.fTauntShowPopupBoxIfHeard )
+			ShowTauntPopupBox( pSpeaker, zWords );
+		if ( gTauntsSettings.fTauntShowInLog && gTauntsSettings.fTauntShowInLogIfHeard )
+			ScreenMsg( FONT_GRAY2, MSG_INTERFACE, L"%s: %s", pTauntUnknownVoice[0], zWords );
+	}
+}
+
+const CHAR16* VRLastShownVoiceTauntWords( INT32* piCount )
+{
+	*piCount = giShownWords;
+	return( gLastShownWords.c_str() );
 }
 
 // The groups whose members shout while still friendly: the old executable's list.

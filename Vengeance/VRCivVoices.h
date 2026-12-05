@@ -85,6 +85,21 @@ BOOLEAN VRHeardVoiceTaunt( const CHAR8* szName );
 // blast, blinded or deafened, reloading, out of ammunition).
 BOOLEAN VRFriendlyMemberTaunts( SOLDIERTYPE* pCiv, INT32 iTauntType, SOLDIERTYPE* pTarget );
 
+// TellPlayerAboutNoise (the merc who heard a voice taunt) and PlayVoiceTaunt (a taunt
+// played without a noise, pListener NULL): shows the words of the recording, if it
+// has any, as 1.13 shows a written taunt: speech bubble and message log, with the
+// speaker's name if he is seen. Neither 1.13 nor the old executable had words for a
+// voice taunt; Andrzej's choice of 5 Dec 2026, "lines without words, like groans or
+// hurt sounds should be left without text". The words are data:
+// Voice\VoiceTauntWords.txt, a line per recording, "<file under Voice><TAB><words>",
+// plain ASCII, written from a transcription of the recordings
+// (stock-test\tools\subtitle_voice_taunts.py). TAUNT_VOICE_SUBTITLES = FALSE in
+// Taunts_Settings.ini turns them off.
+void VRShowVoiceTauntWords( SOLDIERTYPE* pListener, SOLDIERTYPE* pSpeaker, const CHAR8* szFile );
+
+// The last words shown for a voice taunt and how many have been shown, for the tests.
+const CHAR16* VRLastShownVoiceTauntWords( INT32* piCount );
+
 // The last voice taunt a merc heard (VRHeardVoiceTaunt) and how many have been heard.
 const CHAR8* VRLastHeardVoiceTaunt( INT32* piCount );
 
