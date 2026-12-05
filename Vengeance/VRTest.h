@@ -155,6 +155,11 @@
 //                                                elsewhere on him or to the ground
 //   photo <profile> <tile>                       the merc takes a photo of a tile with what he holds, as a click with a
 //                                                camera does
+//   sandbag <profile> <0|1> <pile>               the merc gets <pile> empty sandbags in his main hand and a shovel (1) or
+//                                                nothing (0) in the other, and uses the bags on the tile east of him, as
+//                                                a click with them does (VRSandbags.h)
+//   sandbags <profile> [<label>]                 write what he holds, the empty and filled sandbags on him and the filled
+//                                                ones at his feet, his action points and the shovel setting
 //   arrival [<label>]                            write what kind of drop is set up (by parachute or by the helicopter's
 //                                                rope), and for every merc his animation, the picture it is drawn from
 //                                                and the used parachutes he carries (VRArrival.h)

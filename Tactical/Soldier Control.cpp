@@ -1,5 +1,6 @@
 #include "VRItems.h"	// VR: V:R's item rules (phosphorus)
 #include "VRDrugs.h"	// VR: V:R's kinds of drug effect
+#include "VRSandbags.h"	// VR: empty sandbags are filled before a wall is built of them
 #include "Soldier Functions.h"
 #include "VRCivSides.h"	// VR: rival civilian groups on one team
 #include "VRSpecialEnemies.h"	// VR: V:R's bosses
@@ -22495,7 +22496,11 @@ void SOLDIERTYPE::EVENT_SoldierBuildStructure( INT32 sGridNo, UINT8 ubDirection 
 		// if there is a structure, we will remove this fortification. If there isn't, then we will dig and create a earth pile
 		STRUCTURE* pStruct = FindStructure( sGridNo, STRUCTURE_GENERIC );
 
-		if ( !pStruct && IsStructureConstructItem( this->inv[HANDPOS].usItem, sGridNo, this ) )
+		if ( !pStruct && VRIsSandbagToFill( this->inv[HANDPOS].usItem ) )	// VR: an empty sandbag is filled, nothing is built with it
+		{
+			fSuccess = VRFillSandbag( this, sGridNo );
+		}
+		else if ( !pStruct && IsStructureConstructItem( this->inv[HANDPOS].usItem, sGridNo, this ) )
 		{
 			// Build the thing
 			this->StartMultiTurnAction( MTA_FORTIFY, sGridNo );

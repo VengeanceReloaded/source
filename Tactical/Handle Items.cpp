@@ -1,4 +1,5 @@
 #include "connect.h"
+#include "VRSandbags.h"	// VR: empty sandbags are filled before a wall is built of them
 #include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
 	#include "Items.h"
 	#include "Action Items.h"
@@ -7321,6 +7322,9 @@ BOOLEAN IsStructureConstructItem(UINT16 usItem, INT32 sGridNo, SOLDIERTYPE* pSol
 {
 	if ( !usItem || TileIsOutOfBounds( sGridNo ) )
 		return FALSE;
+
+	if ( VRIsSandbagToFill( usItem ) )	// VR: an empty sandbag is used on a tile like a building material, and filled there
+		return TRUE;
 
 	for ( UINT16 i = 0; i < STRUCTURE_CONSTRUCT_MAX; ++i )
 	{

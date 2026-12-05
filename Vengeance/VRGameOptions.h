@@ -34,6 +34,8 @@ struct VR_EXTERNAL_OPTIONS
 	UINT8	ubWeeklyLeaksMaximumProgress;	// WEEKLY_LEAKS_MAXIMUM_PROGRESS: the progress at which the last issue goes out
 	UINT8	ubMineNoForemanPenalty;	// [Financial Settings] MINE_NO_FOREMAN_PENALTY: per cent of income every mine and oil rig
 									// loses, before what its manager adds (VRForemen.h)
+	BOOLEAN	fSandbagFillingNeedsShovel;	// [Tactical Fortification Settings] SANDBAG_FILLING_NEEDS_SHOVEL: an empty sandbag is
+									// filled only with a shovel in the other hand; FALSE: with bare hands too (VRSandbags.h)
 };
 extern VR_EXTERNAL_OPTIONS gVRExternalOptions;
 

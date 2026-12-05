@@ -113,6 +113,15 @@ static const VRTextRow gVRText[ VR_TEXT_COUNT ] =
 	// VR_TEXT_PRISONERS_SAVED (new in this version; the Polish is new too)
 	{ L"Prisoners saved from the firing squad: %d. Word of it spreads through the region.", NULL, NULL, NULL,
 	  L"Więźniowie uratowani przed plutonem egzekucyjnym: %d. Wieść o tym rozchodzi się po okolicy.", NULL, NULL, NULL },
+	// VR_TEXT_SANDBAG_NEEDS_SHOVEL (new in this version; the Polish is new too)
+	{ L"%s needs a shovel in the other hand to fill sandbags.", NULL, NULL, NULL,
+	  L"%s potrzebuje łopaty w drugiej ręce, żeby napełniać worki.", NULL, NULL, NULL },
+	// VR_TEXT_SANDBAG_NO_EARTH
+	{ L"Sandbags can only be filled on bare ground, a dirt road or low grass.", NULL, NULL, NULL,
+	  L"Worki można napełniać tylko na gołej ziemi, drodze gruntowej albo niskiej trawie.", NULL, NULL, NULL },
+	// VR_TEXT_SANDBAG_FILLED
+	{ L"%s fills a sandbag.", NULL, NULL, NULL,
+	  L"%s napełnia worek.", NULL, NULL, NULL },
 };
 
 const CHAR16* VRText( VRTextId id )

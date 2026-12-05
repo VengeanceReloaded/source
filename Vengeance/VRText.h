@@ -61,6 +61,10 @@ enum VRTextId
 
 	VR_TEXT_PRISONERS_SAVED,	// the execution in I10: the sector is won with prisoners alive; %d is how many
 
+	VR_TEXT_SANDBAG_NEEDS_SHOVEL,	// filling a sandbag (VRSandbags.h); %s is the merc
+	VR_TEXT_SANDBAG_NO_EARTH,
+	VR_TEXT_SANDBAG_FILLED,			// %s is the merc
+
 	VR_TEXT_COUNT
 };
 
