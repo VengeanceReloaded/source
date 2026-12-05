@@ -14,6 +14,7 @@
 #include "Font Control.h"
 #include "Text.h"
 #include "INIReader.h"
+#include "Sound Control.h"
 #include <stdio.h>
 #include <string.h>
 #include <ctype.h>
@@ -349,6 +350,120 @@ const CHAR16* VRLastShownVoiceTauntWords( INT32* piCount )
 {
 	*piCount = giShownWords;
 	return( gLastShownWords.c_str() );
+}
+
+// ---------------------------------------------------------------------------------------
+// Written taunts spoken in new voices
+
+// The folder under Voice\Written of the new voices a soldier of this kind may have;
+// NULL for a kind without any.
+static const CHAR8* WrittenVoiceKind( SOLDIERTYPE* pSoldier )
+{
+	const BOOLEAN fWoman = ( pSoldier->ubBodyType == REGFEMALE );
+
+	if ( pSoldier->bTeam == ENEMY_TEAM )
+		return( fWoman ? "Army\\Female" : "Army\\Male" );
+	if ( pSoldier->bTeam == MILITIA_TEAM )
+		return( fWoman ? "Militia\\Female" : "Militia\\Male" );
+	if ( pSoldier->bTeam == CIV_TEAM && !fWoman )
+	{
+		switch ( pSoldier->ubCivilianGroup )
+		{
+			case VR_COCKEYE_THUGS_GROUP:	return( "Cockeye Thugs" );
+			case VR_TRACONIAN_ARMY_GROUP:	return( "Traconian Army" );
+		}
+	}
+	return( NULL );
+}
+
+// How many numbered voices a folder holds: 01, 02, ... as long as each has the marker file.
+static INT32 CountVoices( const CHAR8* szFolder, const CHAR8* szMarker )
+{
+	CHAR8 szFile[ 260 ];
+	INT32 iCount = 0;
+	for ( ; iCount < 99; ++iCount )
+	{
+		sprintf( szFile, "%s%02d\\%s", szFolder, iCount + 1, szMarker );
+		if ( !FileExists( szFile ) )
+			break;
+	}
+	return( iCount );
+}
+
+BOOLEAN VRWrittenTauntVoice( SOLDIERTYPE* pSoldier, CHAR8* szFolder )
+{
+	if ( pSoldier == NULL || pSoldier->ubProfile != NO_PROFILE )
+		return( FALSE );
+	const CHAR8* szKind = WrittenVoiceKind( pSoldier );
+	if ( szKind == NULL )
+		return( FALSE );
+
+	CHAR8 szWritten[ 200 ];
+	sprintf( szWritten, "Voice\\Written\\%s\\", szKind );
+	const INT32 iWritten = CountVoices( szWritten, "voice.txt" );
+	if ( iWritten == 0 )
+		return( FALSE );
+
+	// the recorded voices he could have otherwise; the new ones come after them
+	CHAR8 szRecorded[ 200 ];
+	const INT32 iRecorded = VRVoiceTauntFolder( pSoldier, szRecorded ) ? CountVoices( szRecorded, "alert.ogg" ) : 0;
+
+	const INT32 iSlot = (INT32)( (UINT32)pSoldier->ubID % (UINT32)( iRecorded + iWritten ) );
+	if ( iSlot < iRecorded )
+		return( FALSE );
+
+	sprintf( szFolder, "%s%02d\\", szWritten, iSlot - iRecorded + 1 );
+	return( TRUE );
+}
+
+BOOLEAN VRSpeaksWrittenTaunts( SOLDIERTYPE* pSoldier )
+{
+	CHAR8 szFolder[ 200 ];
+	return( gTauntsSettings.fTauntVoice && VRWrittenTauntVoice( pSoldier, szFolder ) );
+}
+
+UINT32 VRWrittenTauntKey( const CHAR16* szText )
+{
+	// FNV-1a over the letters and digits, in lower case: spacing, punctuation and case
+	// may change without losing the recording
+	UINT32 uiHash = 2166136261u;
+	for ( const CHAR16* p = szText; *p; ++p )
+	{
+		CHAR16 c = *p;
+		if ( c >= L'A' && c <= L'Z' )
+			c = c - L'A' + L'a';
+		if ( !( ( c >= L'a' && c <= L'z' ) || ( c >= L'0' && c <= L'9' ) ) )
+			continue;
+		uiHash ^= (UINT32)c;
+		uiHash *= 16777619u;
+	}
+	return( uiHash );
+}
+
+BOOLEAN VRSayWrittenTaunt( SOLDIERTYPE* pCiv, const CHAR16* szText )
+{
+	CHAR8 szFolder[ 200 ];
+	if ( !gTauntsSettings.fTauntVoice || !VRWrittenTauntVoice( pCiv, szFolder ) )
+		return( FALSE );
+
+	CHAR8 szFile[ 260 ];
+	sprintf( szFile, "%s%08x.ogg", szFolder, VRWrittenTauntKey( szText ) );
+	if ( !FileExists( szFile ) )
+		return( FALSE );	// not recorded: 1.13 shows the words alone
+
+	if ( gTauntsSettings.fTauntMakeNoise )
+	{
+		// as PlayVoiceTaunt: the noise carries the file's name, the merc who hears it plays it
+		CHAR16 zNoise[ 260 ];
+		mbstowcs( zNoise, szFile, strlen( szFile ) + 1 );
+		MakeNoise( pCiv->ubID, pCiv->sGridNo, pCiv->pathing.bLevel, pCiv->bOverTerrainType, (UINT8)gTauntsSettings.sVolume, NOISE_VOICE, zNoise );
+	}
+	else
+	{
+		PlayJA2SampleFromFile( szFile, RATE_11025, SoundVolume( HIGHVOLUME, pCiv->sGridNo ), 1, SoundDir( pCiv->sGridNo ) );
+		VRShowVoiceTauntWords( NULL, pCiv, szFile );
+	}
+	return( TRUE );
 }
 
 // The groups whose members shout while still friendly: the old executable's list.

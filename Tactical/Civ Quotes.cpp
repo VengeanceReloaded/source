@@ -1318,7 +1318,7 @@ void StartEnemyTaunt( SOLDIERTYPE *pCiv, TAUNTTYPE iTauntType, SOLDIERTYPE *pTar
 		return;
 
 	// sevenfm: play audio taunt if possible
-	if (gTauntsSettings.fTauntVoice)
+	if (gTauntsSettings.fTauntVoice && !VRSpeaksWrittenTaunts( pCiv ))	// VR: a soldier with one of V:R's new voices says written taunts aloud
 	{
 		// try to play voice taunt, use noise if gTauntsSettings.fTauntMakeNoise is TRUE
 		PlayVoiceTaunt(pCiv, iTauntType, pTarget);
@@ -1962,6 +1962,7 @@ void StartEnemyTaunt( SOLDIERTYPE *pCiv, TAUNTTYPE iTauntType, SOLDIERTYPE *pTar
 		// block this enemy from taunting for a time being
 		uiTauntFinishTimes[pCiv->ubID] = GetJA2Clock() + min( gTauntsSettings.sMaxDelay , max( gTauntsSettings.sMinDelay, FindDelayForString( gzTauntQuote ) + gTauntsSettings.sModDelay ) ); 
 
+		if ( VRSayWrittenTaunt( pCiv, zApplicableTaunts[ iChosenTaunt ].szText ) ) return;	// VR: said aloud in his new voice if it is recorded
 		if( gTauntsSettings.fTauntMakeNoise == TRUE )
 			MakeNoise( pCiv->ubID, pCiv->sGridNo, pCiv->pathing.bLevel, pCiv->bOverTerrainType, (UINT8)gTauntsSettings.sVolume, NOISE_VOICE, gzTauntQuote );
 		else

@@ -100,6 +100,35 @@ void VRShowVoiceTauntWords( SOLDIERTYPE* pListener, SOLDIERTYPE* pSpeaker, const
 // The last words shown for a voice taunt and how many have been shown, for the tests.
 const CHAR16* VRLastShownVoiceTauntWords( INT32* piCount );
 
+// Written taunts spoken in new voices (Andrzej, 5 Dec 2026: "giving voice to all
+// currently unvoiced text taunts"; a few new designed voices beside V:R's recorded
+// ones, a soldier keeping one voice for the whole fight). Besides V:R's recorded
+// voices of his kind, a soldier may have one of the new voices in
+// Voice\Written\<kind>\<NN>\ (kinds: Army\Male, Army\Female, Militia\Male,
+// Militia\Female, Cockeye Thugs, Traconian Army; a voice is a numbered folder with a
+// voice.txt in it). Which one is his follows from his number among all of them, as
+// 1.13 chooses a voice. A soldier with a new voice does not play V:R's recordings: he
+// picks a written taunt as 1.13 does (attitude, target, the merc he is aimed at, the
+// line he answers) and says it in his voice: <key>.ogg in his folder, the key being
+// VRWrittenTauntKey of the written text, as 8 hex digits. Its words are shown from
+// Voice\VoiceTauntWords.txt like any other recording's. A written taunt without a
+// recording in his voice is shown as words alone, as 1.13 does with voice taunts off.
+
+// TRUE, and his folder in szFolder, if this soldier speaks with one of the new voices.
+BOOLEAN VRWrittenTauntVoice( SOLDIERTYPE* pSoldier, CHAR8* szFolder );
+
+// StartEnemyTaunt: TRUE if the soldier says written taunts in a new voice, so 1.13's
+// written taunts are chosen for him although voice taunts are on.
+BOOLEAN VRSpeaksWrittenTaunts( SOLDIERTYPE* pSoldier );
+
+// The file key of a written taunt: FNV-1a over its letters and digits in lower case.
+UINT32 VRWrittenTauntKey( const CHAR16* szText );
+
+// StartEnemyTaunt, the written taunt chosen: says it in the soldier's new voice (as a
+// noise the squad hears, like any voice taunt). FALSE if he has no new voice or the
+// line is not recorded in it; 1.13 then shows the words.
+BOOLEAN VRSayWrittenTaunt( SOLDIERTYPE* pCiv, const CHAR16* szText );
+
 // The last voice taunt a merc heard (VRHeardVoiceTaunt) and how many have been heard.
 const CHAR8* VRLastHeardVoiceTaunt( INT32* piCount );
 
