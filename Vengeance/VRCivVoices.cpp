@@ -8,6 +8,7 @@
 #include "Overhead.h"
 #include "FileMan.h"
 #include "random.h"
+#include "GameSettings.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -104,6 +105,11 @@ void VRChooseBattleSoundSet( SOLDIERTYPE* pSoldier )
 				iWomen = SOUNDSET_WARDEN_WOMEN;
 				break;
 		}
+
+		// A group with men's recordings only: its women borrow those of the prison's
+		// women guards (Andrzej, 5 Dec 2026). The old executable gave them the men's.
+		if ( iMen != SOUNDSET_NONE && iWomen == SOUNDSET_NONE )
+			iWomen = SOUNDSET_WARDEN_WOMEN;
 	}
 
 	const INT32 iSet = ( sex == VOICE_WOMAN ) ? iWomen : iMen;
@@ -113,6 +119,10 @@ void VRChooseBattleSoundSet( SOLDIERTYPE* pSoldier )
 
 // ---------------------------------------------------------------------------------------
 // Voice taunts
+
+// Where a woman of a group with men's voices only takes her voice from: the prison's
+// women guards (Andrzej, 5 Dec 2026). The old executable gave her a man's voice.
+#define WOMEN_OF_MEN_ONLY_GROUPS	"Warden\\Female"
 
 // The folder of a civilian group under Voice, and whether it is split into Male and
 // Female below that. NULL for a group without a folder of its own.
@@ -178,7 +188,7 @@ BOOLEAN VRVoiceTauntFolder( SOLDIERTYPE* pCiv, CHAR8* szFolder )
 		else if ( fBySex )
 			sprintf( szChosen, "Voice\\%s\\%s\\", szGroup, szSex );
 		else if ( fWoman )
-			return( FALSE );	// men's voices only
+			sprintf( szChosen, "Voice\\%s\\", WOMEN_OF_MEN_ONLY_GROUPS );	// the group has men's voices only
 		else
 			sprintf( szChosen, "Voice\\%s\\", szGroup );
 	}
@@ -222,6 +232,64 @@ const CHAR8* VRLastHeardVoiceTaunt( INT32* piCount )
 {
 	*piCount = giHeardTaunts;
 	return( gszLastHeardTaunt );
+}
+
+// The groups whose members shout while still friendly: the old executable's list.
+static BOOLEAN ShoutsWhileFriendly( UINT8 ubCivilianGroup )
+{
+	switch ( ubCivilianGroup )
+	{
+		case KINGPIN_CIV_GROUP:
+		case VR_KINGPIN_FORT_GROUP:
+		case HICKS_CIV_GROUP:
+		case WARDEN_CIV_GROUP:
+		case VR_TRACONIAN_ARMY_GROUP:
+		case VR_CIA_OPERATIVES_GROUP:
+		case VR_CIA_STANLEY_GROUP:
+		case VR_TRACONA_OPERATIVES_GROUP:
+		case VR_TRACONA_DRAGON_GROUP:
+		case VR_COCKEYE_THUGS_GROUP:
+			return( TRUE );
+	}
+	return( FALSE );
+}
+
+BOOLEAN VRFriendlyMemberTaunts( SOLDIERTYPE* pCiv, INT32 iTauntType, SOLDIERTYPE* pTarget )
+{
+	// as in 1.13, civilians shout only where taunts are spoken
+	if ( !gTauntsSettings.fTauntVoice )
+		return( FALSE );
+	// a hostile member: 1.13's rule lets him shout already
+	if ( pCiv->bTeam != CIV_TEAM || !pCiv->aiData.bNeutral || !ShoutsWhileFriendly( pCiv->ubCivilianGroup ) )
+		return( FALSE );
+
+	if ( pTarget != NULL )
+	{
+		// never at the player's mercs or militia, nor at a bystander: only at his own enemies
+		if ( pTarget->bTeam == OUR_TEAM || pTarget->bTeam == MILITIA_TEAM || pTarget->bSide == gbPlayerNum )
+			return( FALSE );
+		if ( pTarget->bTeam == CIV_TEAM && pTarget->aiData.bNeutral )
+			return( FALSE );
+		return( TRUE );
+	}
+
+	// Nobody aimed at: only what happens to himself. A shout of alarm, a charge or a
+	// retreat without a target would be about the player's mercs as often as not.
+	switch ( iTauntType )
+	{
+		case TAUNT_GOT_HIT:
+		case TAUNT_GOT_HIT_BLOODLOSS:
+		case TAUNT_GOT_HIT_FALLROOF:
+		case TAUNT_GOT_HIT_GAS:
+		case TAUNT_GOT_HIT_EXPLOSION:
+		case TAUNT_GOT_HIT_STRUCTURE_EXPLOSION:
+		case TAUNT_GOT_BLINDED:
+		case TAUNT_GOT_DEAFENED:
+		case TAUNT_RELOAD:
+		case TAUNT_OUT_OF_AMMO:
+			return( TRUE );
+	}
+	return( FALSE );
 }
 
 // ---------------------------------------------------------------------------------------

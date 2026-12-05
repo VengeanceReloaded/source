@@ -1126,7 +1126,7 @@ void PossiblyStartEnemyTaunt( SOLDIERTYPE *pCiv, TAUNTTYPE iTauntType, SoldierID
 	// sevenfm: allow voice taunts for hostile civilians with group
 	if (pCiv->bTeam != ENEMY_TEAM &&
 		pCiv->bTeam != MILITIA_TEAM &&
-		!(pCiv->bTeam == CIV_TEAM && pCiv->ubCivilianGroup != NON_CIV_GROUP && !pCiv->aiData.bNeutral && gTauntsSettings.fTauntVoice))
+		!(pCiv->bTeam == CIV_TEAM && pCiv->ubCivilianGroup != NON_CIV_GROUP && !pCiv->aiData.bNeutral && gTauntsSettings.fTauntVoice) && !VRFriendlyMemberTaunts( pCiv, iTauntType, pTarget ))	// VR: friendly members of the groups the old executable listed shout too, at their own enemies only
 	{
 		return;
 	}

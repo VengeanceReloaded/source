@@ -717,7 +717,10 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	{
 		// taunt army | militia | <group>: 1000, 1001 or the group number goes into uiMilliseconds
 		pStep->kind = VRSTEP_TAUNT;
-		if ( words.size() != 2 )
+		if ( words.size() != 2 && words.size() != 3 )
+			return( FALSE );
+		pStep->text = ( words.size() == 3 ) ? words[2] : "";	// "woman" or "friendly"
+		if ( pStep->text != "" && !Same( pStep->text, "woman" ) && !Same( pStep->text, "friendly" ) )
 			return( FALSE );
 		if ( Same( words[1], "army" ) )
 			pStep->uiMilliseconds = 1000;
@@ -2090,12 +2093,36 @@ static void WriteVoices( const char* pLabel )
 	}
 }
 
+// The living merc of the player's team nearest to a soldier, and how far.
+static SOLDIERTYPE* NearestMerc( SOLDIERTYPE* pSoldier, INT32* piDistance )
+{
+	SOLDIERTYPE* pNearest = NULL;
+	*piDistance = 99998;
+	for ( SoldierID merc = gTacticalStatus.Team[ OUR_TEAM ].bFirstID; merc <= gTacticalStatus.Team[ OUR_TEAM ].bLastID; ++merc )
+	{
+		SOLDIERTYPE* pMerc = merc;
+		if ( !pMerc->bActive || !pMerc->bInSector || pMerc->stats.bLife < OKLIFE )
+			continue;
+		const INT32 iDistance = (INT32)PythSpacesAway( pMerc->sGridNo, pSoldier->sGridNo );
+		if ( iDistance < *piDistance )
+		{
+			pNearest = pMerc;
+			*piDistance = iDistance;
+		}
+	}
+	return( pNearest );
+}
+
 // Lets one generated soldier shout "alert" as a voice taunt: of a civilian group, of the army (1000) or of the
 // militia (1001); the one nearest to a merc of the player's team, so that the shout can be heard. Shows whether the
 // game finds a recording for him and, where a taunt travels as a noise, whether the team heard a recording played.
-static void TryVoiceTaunt( UINT32 uiWho )
+// "woman": a man of that kind is made a woman for the moment (body REGFEMALE) and given a battle sound set again,
+// to see what a woman of the kind gets. "friendly": no shout; the log says which taunts a friendly member may
+// shout (VRFriendlyMemberTaunts): at the nearest merc, at the nearest soldier of the army, and with nobody aimed at.
+static void TryVoiceTaunt( UINT32 uiWho, const std::string& mode )
 {
 	const UINT8 ubTeam = ( uiWho == 1000 ) ? ENEMY_TEAM : ( ( uiWho == 1001 ) ? MILITIA_TEAM : CIV_TEAM );
+	const BOOLEAN fWoman = Same( mode, "woman" );
 	SOLDIERTYPE* pChosen = NULL;
 	INT32 iChosenDistance = 99999;
 
@@ -2104,16 +2131,11 @@ static void TryVoiceTaunt( UINT32 uiWho )
 		SOLDIERTYPE* pSoldier = id;
 		if ( !pSoldier->bActive || !pSoldier->bInSector || pSoldier->stats.bLife < OKLIFE || pSoldier->ubProfile != NO_PROFILE )
 			continue;
-		if ( pSoldier->ubBodyType > REGFEMALE || ( ubTeam == CIV_TEAM && pSoldier->ubCivilianGroup != uiWho ) )
+		if ( pSoldier->ubBodyType > ( fWoman ? STOCKYMALE : REGFEMALE ) || ( ubTeam == CIV_TEAM && pSoldier->ubCivilianGroup != uiWho ) )
 			continue;
 
-		INT32 iDistance = 99998;
-		for ( SoldierID merc = gTacticalStatus.Team[ OUR_TEAM ].bFirstID; merc <= gTacticalStatus.Team[ OUR_TEAM ].bLastID; ++merc )
-		{
-			SOLDIERTYPE* pMerc = merc;
-			if ( pMerc->bActive && pMerc->bInSector && pMerc->stats.bLife >= OKLIFE )
-				iDistance = __min( iDistance, (INT32)PythSpacesAway( pMerc->sGridNo, pSoldier->sGridNo ) );
-		}
+		INT32 iDistance;
+		NearestMerc( pSoldier, &iDistance );
 		if ( iDistance < iChosenDistance )
 		{
 			pChosen = pSoldier;
@@ -2123,8 +2145,45 @@ static void TryVoiceTaunt( UINT32 uiWho )
 
 	if ( pChosen == NULL )
 	{
-		Log( "TAUNT nobody of that kind (%u) is in the sector with a body that taunts", uiWho );
+		Log( "TAUNT nobody of that kind (%u) is in the sector with a body that taunts%s", uiWho, fWoman ? " and is a man" : "" );
 		return;
+	}
+
+	if ( Same( mode, "friendly" ) )
+	{
+		const INT8 bWasNeutral = pChosen->aiData.bNeutral;
+		pChosen->aiData.bNeutral = TRUE;
+
+		INT32 iDistance;
+		SOLDIERTYPE* pMerc = NearestMerc( pChosen, &iDistance );
+		SOLDIERTYPE* pArmy = NULL;
+		for ( SoldierID id = gTacticalStatus.Team[ ENEMY_TEAM ].bFirstID; id <= gTacticalStatus.Team[ ENEMY_TEAM ].bLastID && !pArmy; ++id )
+		{
+			SOLDIERTYPE* pSoldier = id;
+			if ( pSoldier->bActive && pSoldier->bInSector && pSoldier->stats.bLife >= OKLIFE )
+				pArmy = pSoldier;
+		}
+
+		Log( "TAUNT %s (neutral %d in the game, counted as friendly here), voice taunts %s: a friendly member may shout "
+			"\"got missed by gunfire\" at the nearest merc: %s; at a soldier of the army: %s; \"bleeding\" with nobody aimed at: %s; "
+			"\"alert\" with nobody aimed at: %s",
+			Describe( pChosen ).c_str(), (INT32)bWasNeutral, gTauntsSettings.fTauntVoice ? "on" : "off",
+			pMerc ? ( VRFriendlyMemberTaunts( pChosen, TAUNT_GOT_MISSED_GUNFIRE, pMerc ) ? "yes" : "no" ) : "no merc in the sector",
+			pArmy ? ( VRFriendlyMemberTaunts( pChosen, TAUNT_GOT_MISSED_GUNFIRE, pArmy ) ? "yes" : "no" ) : "no soldier of the army in the sector",
+			VRFriendlyMemberTaunts( pChosen, TAUNT_GOT_HIT_BLOODLOSS, NULL ) ? "yes" : "no",
+			VRFriendlyMemberTaunts( pChosen, TAUNT_ALERT, NULL ) ? "yes" : "no" );
+
+		pChosen->aiData.bNeutral = bWasNeutral;
+		return;
+	}
+
+	const UINT8 ubOldBody = pChosen->ubBodyType;
+	const UINT8 ubOldSet = pChosen->ubBattleSoundID;
+	if ( fWoman )
+	{
+		pChosen->ubBodyType = REGFEMALE;
+		pChosen->ubBattleSoundID = 6;	// one of 1.13's women's sets, as the game gives a woman before V:R's choice
+		VRChooseBattleSoundSet( pChosen );
 	}
 
 	CHAR8 szFolder[ 256 ];
@@ -2134,14 +2193,22 @@ static void TryVoiceTaunt( UINT32 uiWho )
 	VRLastHeardVoiceTaunt( &iHeardBefore );
 	const BOOLEAN fPlayed = PlayVoiceTaunt( pChosen, TAUNT_ALERT, NULL );
 	const std::string heard = VRLastHeardVoiceTaunt( &iHeardAfter );
-	Log( "TAUNT %s rank %d body %d, %d tiles from the nearest merc: voice taunts are %s, V:R voice folder %s, the \"alert\" shout was %s",
-		Describe( pChosen ).c_str(), (INT32)pChosen->ubSoldierClass, (INT32)pChosen->ubBodyType, iChosenDistance,
-		gTauntsSettings.fTauntVoice ? "on" : "off", fOwnFolder ? szFolder : "none", fPlayed ? "played" : "NOT played" );
+	Log( "TAUNT %s rank %d body %d%s, %d tiles from the nearest merc: voice taunts are %s, battle sound set %d, V:R voice folder %s, "
+		"the \"alert\" shout was %s",
+		Describe( pChosen ).c_str(), (INT32)pChosen->ubSoldierClass, (INT32)pChosen->ubBodyType, fWoman ? " (a man made a woman for this step)" : "",
+		iChosenDistance, gTauntsSettings.fTauntVoice ? "on" : "off", (INT32)pChosen->ubBattleSoundID, fOwnFolder ? szFolder : "none",
+		fPlayed ? "played" : "NOT played" );
 	// With TAUNT_MAKE_NOISE the shout is a noise; the merc who hears it plays the recording, or, if the name is not
 	// taken for one, shows the name as the words in a speech bubble and the message log
 	if ( gTauntsSettings.fTauntMakeNoise )
 		Log( "TAUNT   heard by the team as a noise: %s%s", ( iHeardAfter > iHeardBefore ) ? "recording played, " :
 			"no recording played (nobody heard it, or its name is shown as text)", ( iHeardAfter > iHeardBefore ) ? heard.c_str() : "" );
+
+	if ( fWoman )
+	{
+		pChosen->ubBodyType = ubOldBody;
+		pChosen->ubBattleSoundID = ubOldSet;
+	}
 }
 
 // Puts a merc on a tile that lies inside a room, two to seven tiles from a member of a civilian group
@@ -3663,7 +3730,7 @@ void VRTestTick( void )
 			break;
 
 		case VRSTEP_TAUNT:
-			TryVoiceTaunt( step.uiMilliseconds );
+			TryVoiceTaunt( step.uiMilliseconds, step.text );
 			fDone = TRUE;
 			break;
 

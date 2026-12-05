@@ -10,8 +10,9 @@
 //   old executable handed them out when a soldier was created. So does
 //   VRChooseBattleSoundSet. Two things differ from the old executable: a child
 //   keeps 1.13's set (children's files are named kid<set>, so the old code left a
-//   child of these groups mute), and a woman keeps 1.13's set where V:R has
-//   recorded only men (the old code gave her the men's).
+//   child of these groups mute), and a woman of a group V:R has recorded only men
+//   for takes the set of the prison's women guards (111; the old code gave her
+//   the men's). Andrzej, 5 Dec 2026.
 //   1.13 counts the recordings of each set in a table that had room for 8 sets,
 //   fewer than the 12 it hands out itself; the table now holds every set a
 //   soldier can have (Tactical/Soldier Control.cpp).
@@ -27,9 +28,12 @@
 //   (Voice\Kingpin\01). VRVoiceTauntFolder names V:R's folder. Where V:R has no
 //   recording, 1.13's own layout is still looked at, so new recordings can follow
 //   1.13's rules. One thing differs from the old executable: a woman of a group
-//   that has men's voices only does not shout with a man's voice.
-//   Who taunts at all is 1.13's rule now: any member of a civilian group once he
-//   is hostile. The old executable had a list of groups.
+//   that has men's voices only shouts with the voice of the prison's women guards
+//   (Voice\Warden\Female), not with a man's voice.
+//   Who taunts: 1.13 lets any member of a civilian group shout once he is
+//   hostile. The old executable had a list of groups whose members shouted
+//   whether hostile or not; those groups shout while friendly too, but only at
+//   their own enemies (VRFriendlyMemberTaunts).
 //   A taunt has no written words: with voice taunts on, 1.13 (and the old
 //   executable) plays the recording instead of a written taunt. With
 //   TAUNT_MAKE_NOISE the recording travels as a noise named after its file, and the
@@ -70,6 +74,16 @@ BOOLEAN VRVoiceTauntFolder( SOLDIERTYPE* pCiv, CHAR8* szFolder );
 // and the recording was never heard. The old executable knew only V:R's.
 // Remembers the last name it said TRUE to, for the tests.
 BOOLEAN VRHeardVoiceTaunt( const CHAR8* szName );
+
+// PossiblyStartEnemyTaunt (Tactical/Civ Quotes.cpp): TRUE if a friendly member of a
+// civilian group may shout this taunt. 1.13 lets a member shout once he is hostile;
+// the old executable let the groups of a list shout whether hostile or not, also at
+// the player's mercs. Andrzej's choice of 5 Dec 2026 between the two: the groups of
+// the old list shout while friendly too, but only at their own enemies (the army, a
+// rival group, creatures), never at the player's mercs, militia or bystanders; with
+// nobody aimed at, only about what happens to themselves (hit, bleeding, gas, a
+// blast, blinded or deafened, reloading, out of ammunition).
+BOOLEAN VRFriendlyMemberTaunts( SOLDIERTYPE* pCiv, INT32 iTauntType, SOLDIERTYPE* pTarget );
 
 // The last voice taunt a merc heard (VRHeardVoiceTaunt) and how many have been heard.
 const CHAR8* VRLastHeardVoiceTaunt( INT32* piCount );
