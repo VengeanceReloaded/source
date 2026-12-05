@@ -197,6 +197,33 @@ BOOLEAN VRVoiceTauntFolder( SOLDIERTYPE* pCiv, CHAR8* szFolder )
 	return( TRUE );
 }
 
+static CHAR8 gszLastHeardTaunt[ 260 ] = "";
+static INT32 giHeardTaunts = 0;
+
+BOOLEAN VRHeardVoiceTaunt( const CHAR8* szName )
+{
+	const size_t len = strlen( szName );
+
+	// 1.13's layout anywhere in the name, as 1.13 asks; V:R's at its start:
+	// Voice\<folder>\...\<number>\<shout>.ogg
+	const BOOLEAN fTaunt = ( strstr( szName, "VoiceTaunts\\" ) != NULL ) ||
+		( _strnicmp( szName, "Voice\\", 6 ) == 0 && len > 4 && _stricmp( szName + len - 4, ".ogg" ) == 0 );
+
+	if ( fTaunt )
+	{
+		strncpy( gszLastHeardTaunt, szName, sizeof( gszLastHeardTaunt ) - 1 );
+		gszLastHeardTaunt[ sizeof( gszLastHeardTaunt ) - 1 ] = '\0';
+		++giHeardTaunts;
+	}
+	return( fTaunt );
+}
+
+const CHAR8* VRLastHeardVoiceTaunt( INT32* piCount )
+{
+	*piCount = giHeardTaunts;
+	return( gszLastHeardTaunt );
+}
+
 // ---------------------------------------------------------------------------------------
 // Civilian quotes
 

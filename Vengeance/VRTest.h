@@ -88,8 +88,9 @@
 //   voices <label>                               write the voices of the generated people in the sector to the log: per
 //                                                kind of person the battle sound sets, the folder of the voice taunts
 //                                                and the civilian quote file; per set how many recordings exist
-//   taunt army|militia|<group>                   one generated soldier of that kind shouts "alert" as a voice taunt;
-//                                                the log says whether a recording was found
+//   taunt army|militia|<group>                   the generated soldier of that kind nearest to a merc shouts "alert" as a
+//                                                voice taunt; the log says whether a recording was found and whether
+//                                                the team heard it played (rather than shown as text)
 //   intoroom <profile> <group>                   put a merc on a room tile within sight of a member of a civilian
 //                                                group, who is turned to face him
 //   covert <profile>                             make a merc count as disguised as a civilian

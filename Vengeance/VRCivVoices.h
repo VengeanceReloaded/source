@@ -30,6 +30,11 @@
 //   that has men's voices only does not shout with a man's voice.
 //   Who taunts at all is 1.13's rule now: any member of a civilian group once he
 //   is hostile. The old executable had a list of groups.
+//   A taunt has no written words: with voice taunts on, 1.13 (and the old
+//   executable) plays the recording instead of a written taunt. With
+//   TAUNT_MAKE_NOISE the recording travels as a noise named after its file, and the
+//   merc who hears it plays it; the name must be recognised as a file for that
+//   (VRHeardVoiceTaunt), or it is shown as the words.
 //
 // Civilian quotes (NPCData\CIV<number>.edt): what a civilian says when clicked on.
 //   For a group above the fourteen of the original game 1.13 takes the number
@@ -56,6 +61,18 @@ void VRChooseBattleSoundSet( SOLDIERTYPE* pSoldier );
 // one voice comes below it. FALSE, and szFolder untouched, if V:R has no
 // recordings for him.
 BOOLEAN VRVoiceTauntFolder( SOLDIERTYPE* pCiv, CHAR8* szFolder );
+
+// TellPlayerAboutNoise (Tactical/opplist.cpp): a voice taunt travels as a noise whose
+// text is the name of its sound file (TAUNT_MAKE_NOISE); the merc who hears it plays
+// the file. TRUE if the heard text is such a name, in 1.13's layout (VoiceTaunts\...)
+// or in V:R's (Voice\...); the game then plays it. 1.13 knew only its own layout, so
+// a name of V:R's was shown in the speech bubble and the log as if it were the words,
+// and the recording was never heard. The old executable knew only V:R's.
+// Remembers the last name it said TRUE to, for the tests.
+BOOLEAN VRHeardVoiceTaunt( const CHAR8* szName );
+
+// The last voice taunt a merc heard (VRHeardVoiceTaunt) and how many have been heard.
+const CHAR8* VRLastHeardVoiceTaunt( INT32* piCount );
 
 // DetermineCivQuoteEntry (Tactical/Civ Quotes.cpp): TRUE if V:R has a quote file
 // for this civilian where 1.13 has none; its number is written to pusQuoteFile.

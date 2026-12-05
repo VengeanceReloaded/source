@@ -2090,11 +2090,14 @@ static void WriteVoices( const char* pLabel )
 	}
 }
 
-// Lets one generated soldier shout "alert" as a voice taunt: the first of a civilian group, of the army
-// (1000) or of the militia (1001). Shows whether the game finds a recording for him.
+// Lets one generated soldier shout "alert" as a voice taunt: of a civilian group, of the army (1000) or of the
+// militia (1001); the one nearest to a merc of the player's team, so that the shout can be heard. Shows whether the
+// game finds a recording for him and, where a taunt travels as a noise, whether the team heard a recording played.
 static void TryVoiceTaunt( UINT32 uiWho )
 {
 	const UINT8 ubTeam = ( uiWho == 1000 ) ? ENEMY_TEAM : ( ( uiWho == 1001 ) ? MILITIA_TEAM : CIV_TEAM );
+	SOLDIERTYPE* pChosen = NULL;
+	INT32 iChosenDistance = 99999;
 
 	for ( SoldierID id = gTacticalStatus.Team[ ubTeam ].bFirstID; id <= gTacticalStatus.Team[ ubTeam ].bLastID; ++id )
 	{
@@ -2104,17 +2107,41 @@ static void TryVoiceTaunt( UINT32 uiWho )
 		if ( pSoldier->ubBodyType > REGFEMALE || ( ubTeam == CIV_TEAM && pSoldier->ubCivilianGroup != uiWho ) )
 			continue;
 
-		CHAR8 szFolder[ 256 ];
-		strcpy( szFolder, "" );
-		const BOOLEAN fOwnFolder = VRVoiceTauntFolder( pSoldier, szFolder );
-		const BOOLEAN fPlayed = PlayVoiceTaunt( pSoldier, TAUNT_ALERT, NULL );
-		Log( "TAUNT %s rank %d body %d: voice taunts are %s, V:R voice folder %s, the \"alert\" shout was %s", Describe( pSoldier ).c_str(),
-			(INT32)pSoldier->ubSoldierClass, (INT32)pSoldier->ubBodyType, gTauntsSettings.fTauntVoice ? "on" : "off",
-			fOwnFolder ? szFolder : "none", fPlayed ? "played" : "NOT played" );
+		INT32 iDistance = 99998;
+		for ( SoldierID merc = gTacticalStatus.Team[ OUR_TEAM ].bFirstID; merc <= gTacticalStatus.Team[ OUR_TEAM ].bLastID; ++merc )
+		{
+			SOLDIERTYPE* pMerc = merc;
+			if ( pMerc->bActive && pMerc->bInSector && pMerc->stats.bLife >= OKLIFE )
+				iDistance = __min( iDistance, (INT32)PythSpacesAway( pMerc->sGridNo, pSoldier->sGridNo ) );
+		}
+		if ( iDistance < iChosenDistance )
+		{
+			pChosen = pSoldier;
+			iChosenDistance = iDistance;
+		}
+	}
+
+	if ( pChosen == NULL )
+	{
+		Log( "TAUNT nobody of that kind (%u) is in the sector with a body that taunts", uiWho );
 		return;
 	}
 
-	Log( "TAUNT nobody of that kind (%u) is in the sector with a body that taunts", uiWho );
+	CHAR8 szFolder[ 256 ];
+	strcpy( szFolder, "" );
+	const BOOLEAN fOwnFolder = VRVoiceTauntFolder( pChosen, szFolder );
+	INT32 iHeardBefore = 0, iHeardAfter = 0;
+	VRLastHeardVoiceTaunt( &iHeardBefore );
+	const BOOLEAN fPlayed = PlayVoiceTaunt( pChosen, TAUNT_ALERT, NULL );
+	const std::string heard = VRLastHeardVoiceTaunt( &iHeardAfter );
+	Log( "TAUNT %s rank %d body %d, %d tiles from the nearest merc: voice taunts are %s, V:R voice folder %s, the \"alert\" shout was %s",
+		Describe( pChosen ).c_str(), (INT32)pChosen->ubSoldierClass, (INT32)pChosen->ubBodyType, iChosenDistance,
+		gTauntsSettings.fTauntVoice ? "on" : "off", fOwnFolder ? szFolder : "none", fPlayed ? "played" : "NOT played" );
+	// With TAUNT_MAKE_NOISE the shout is a noise; the merc who hears it plays the recording, or, if the name is not
+	// taken for one, shows the name as the words in a speech bubble and the message log
+	if ( gTauntsSettings.fTauntMakeNoise )
+		Log( "TAUNT   heard by the team as a noise: %s%s", ( iHeardAfter > iHeardBefore ) ? "recording played, " :
+			"no recording played (nobody heard it, or its name is shown as text)", ( iHeardAfter > iHeardBefore ) ? heard.c_str() : "" );
 }
 
 // Puts a merc on a tile that lies inside a room, two to seven tiles from a member of a civilian group

@@ -46,6 +46,7 @@
 #include "GameInitOptionsScreen.h"
 #include "connect.h"
 #include "VRCivSides.h"	// VR: rival civilian groups on one team
+#include "VRCivVoices.h"	// VR: the voices of V:R's generated people
 #include "../ModularizedTacticalAI/include/Plan.h"
 #include "../ModularizedTacticalAI/include/PlanFactoryLibrary.h"
 #include "../ModularizedTacticalAI/include/AbstractPlanFactory.h"
@@ -6797,7 +6798,7 @@ void TellPlayerAboutNoise( SOLDIERTYPE *pSoldier, SoldierID ubNoiseMaker, INT32 
 			// sevenfm: play voice taunt (check that noise string is a filename)
 			if (gTauntsSettings.fTauntVoice	 &&
 				strlen(filename) != 0 &&
-				strstr(filename, "VoiceTaunts\\") != NULL)
+				VRHeardVoiceTaunt(filename))	// VR: V:R's recordings lie under Voice, not VoiceTaunts; without this the file's name is shown as the speech and nothing is heard
 			{
 				UINT32 playResult = PlayJA2SampleFromFile(filename, RATE_11025, SoundVolume(HIGHVOLUME, pSoldier->sGridNo), 1, SoundDir(pSoldier->sGridNo));
 				if (playResult == SOUND_ERROR && gTauntsSettings.fTauntVoiceShowInfo)
