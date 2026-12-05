@@ -707,7 +707,7 @@ void HandleHeliDrop( BOOLEAN fPlayer )
 
 							// Change insertion code
 							gusHeliSeats[ gbCurDrop ]->ubStrategicInsertionCode = INSERTION_CODE_GRIDNO;
-							gusHeliSeats[ gbCurDrop ]->usStrategicInsertionData = gsGridNoSweetSpot;
+							gusHeliSeats[ gbCurDrop ]->usStrategicInsertionData = VRLandingTile( gusHeliSeats[ gbCurDrop ], gsGridNoSweetSpot );	// VR: parachutists come down scattered; was gsGridNoSweetSpot
 
 							// HEADROCK HAM 3.5: Externalized!
 							UpdateMercInSector( gusHeliSeats[ gbCurDrop ], gGameExternalOptions.ubDefaultArrivalSectorX, gGameExternalOptions.ubDefaultArrivalSectorY, startingZ );

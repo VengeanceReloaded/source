@@ -29,6 +29,14 @@
 // together for a merc (head, torso, legs, gear): those exist for the rope only.
 // If V:R's pictures are not in the data, everybody comes down the rope.
 //
+// Parachutists come down scattered (Andrzej, 5 December 2026, on seeing the first
+// drop: "Can we drop them around the sector? I think it's highly unlikely a whole
+// squad would be able to land in such a small radius when using parachutes?"). The
+// rope sets everyone down at the drop point. A parachutist gets a tile of his own,
+// picked at random within VR_DROP_SCATTER tiles of the drop point: one a person can
+// walk to from the drop point, on the ground, not in water, not under a roof or in a
+// room, and at least VR_DROP_APART tiles from every other landing of the same drop.
+//
 // Not kept in a saved game: a game loaded while mercs are in the air shows the rope
 // for the rest of that drop.
 
@@ -39,6 +47,10 @@ class SOLDIERTYPE;
 
 // AddMercToHeli (Tactical/Merc Entering.cpp): a soldier takes a seat for the next drop.
 void VRSeatedForDrop( SoldierID ubID );
+
+// HandleHeliDrop (Merc Entering.cpp), where a soldier leaving the aircraft is given
+// the tile he is put down at: a parachutist's own tile; the drop point for anyone else.
+INT32 VRLandingTile( SoldierID ubID, INT32 sDropPoint );
 
 // The drop being set up or running is a parachute drop.
 BOOLEAN VRDropIsByParachute( void );

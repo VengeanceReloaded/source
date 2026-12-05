@@ -281,7 +281,7 @@ static BOOLEAN ParseKey( const std::string& word, VRTestStep* pStep )
 	{
 		{ "ENTER", 0x0D }, { "ESC", 0x1B }, { "SPACE", 0x20 }, { "TAB", 0x09 },
 		{ "LEFT", 0x25 }, { "UP", 0x26 }, { "RIGHT", 0x27 }, { "DOWN", 0x28 },
-		{ "PLUS", 0xBB }, { "MINUS", 0xBD },
+		{ "PLUS", 0xBB }, { "MINUS", 0xBD }, { "INSERT", 0x2D },
 	};
 
 	for ( UINT32 i = 0; i < sizeof( named ) / sizeof( named[0] ); ++i )
