@@ -2145,7 +2145,7 @@ STR VoiceTauntFileName[] =
 	// miss_xxx
 	"MISS",
 	"MISS_GUNFIRE",
-	"TAUNT_MISS_BLADE",
+	"MISS_BLADE",	// VR: was "TAUNT_MISS_BLADE", a name no recording has (V:R's are MISS_BLADE), so a missed blade attack was never heard
 	"MISS_HTH",
 	"MISS_THROWING_KNIFE",
 
