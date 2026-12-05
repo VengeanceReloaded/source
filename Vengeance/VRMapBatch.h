@@ -24,10 +24,11 @@
 // megabytes of address space the editor could still take at that moment.
 //
 // V:R's switch can be started again and goes on where it stopped: a map that has its
-// line in the log is passed over. The editor loses memory with every map it loads and
-// saves (on 30 November 2026 the first run died at its 212th map, K4, unable to get
-// 330 kilobytes for the file), so a run that is down to 700 megabytes writes a line
-// "RESTART" and closes; the script roundtrip_maps.ps1 in stock-test/tools starts it again.
+// line in the log is passed over. A run that is down to 700 megabytes writes a line
+// "RESTART" and closes (until 5 December 2026 the editor lost 3.7 megabytes with
+// every map, to shade tables of the overview's colour variant that were never
+// freed, and the first run died at its 212th map; since the fix in
+// TileEngine/overhead map.cpp one start goes through all maps); the script roundtrip_maps.ps1 in stock-test/tools starts it again.
 
 #include "types.h"
 

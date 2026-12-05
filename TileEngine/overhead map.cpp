@@ -280,6 +280,8 @@ void InitNewOverheadDB( UINT8 ubTilesetID )
 }
 
 
+static void VRFreeSmTileVariantShades( void );	// VR: below, with the colour variants
+
 void DeleteOverheadDB( )
 {
 	INT32 cnt;
@@ -289,6 +291,7 @@ void DeleteOverheadDB( )
 		DeleteVideoObject( gSmTileSurf[ cnt ].vo );
 	}
 
+	VRFreeSmTileVariantShades();	// VR: the colour variants' shade tables go with the small tiles
 }
 
 
@@ -2453,6 +2456,37 @@ void CalculateRestrictedMapCoords(INT8 bDirection, INT16 *psX1, INT16 *psY1, INT
 	}
 }
 
+// VR: the overview's colour variants (OVERHEAD_MAP_MODE_DAY and _NIGHT) made 48 shade tables for every small tile
+// picture, all 48 alike, and none was ever freed: the picture is marked as sharing its tables with the tileset
+// (VOBJECT_FLAG_SHADETABLE_SHARED), so DeleteVideoObject leaves them alone. Every time the small tiles were loaded,
+// about 7400 tables of 512 bytes stayed behind (3.7 MB): in the game whenever the overview is opened in a newly
+// loaded sector, in the map editor for every radar map it makes. Now one table per picture, kept here, serves all 48
+// places and is freed with the small tiles (DeleteOverheadDB).
+static UINT16*	gpVRSmTileVariantShade[ NUMBEROFTILETYPES ];
+
+static UINT16* VRSmTileVariantShade( UINT32 uiType, UINT32 uiShade, UINT32 uiRed, UINT32 uiGreen, UINT32 uiBlue, BOOLEAN fMono )
+{
+	if ( uiShade == 0 )
+	{
+		if ( gpVRSmTileVariantShade[ uiType ] )
+			MemFree( gpVRSmTileVariantShade[ uiType ] );
+		gpVRSmTileVariantShade[ uiType ] = Create16BPPPaletteShaded( gSmTileSurf[ uiType ].vo->pPaletteEntry, uiRed, uiGreen, uiBlue, fMono );
+	}
+	return( gpVRSmTileVariantShade[ uiType ] );
+}
+
+static void VRFreeSmTileVariantShades( void )
+{
+	for ( UINT32 uiType = 0; uiType < NUMBEROFTILETYPES; ++uiType )
+	{
+		if ( gpVRSmTileVariantShade[ uiType ] )
+		{
+			MemFree( gpVRSmTileVariantShade[ uiType ] );
+			gpVRSmTileVariantShade[ uiType ] = NULL;
+		}
+	}
+}
+
 void CopyOverheadDBShadetablesFromTileset( )
 {
 	UINT32					uiLoop, uiLoop2;
@@ -2484,7 +2518,7 @@ void CopyOverheadDBShadetablesFromTileset( )
 				{
 					for (uiLoop2 = 0; uiLoop2 < HVOBJECT_SHADE_TABLES; uiLoop2++)
 					{
-						gSmTileSurf[uiLoop].vo->pShades[uiLoop2] = Create16BPPPaletteShaded(gSmTileSurf[uiLoop].vo->pPaletteEntry, 352, 352, 352, TRUE);
+						gSmTileSurf[uiLoop].vo->pShades[uiLoop2] = VRSmTileVariantShade(uiLoop, uiLoop2, 352, 352, 352, TRUE);	// VR: one table per picture, freed with it
 					}
 				}
 				break;
@@ -2493,7 +2527,7 @@ void CopyOverheadDBShadetablesFromTileset( )
 				{
 					for (uiLoop2 = 0; uiLoop2 < HVOBJECT_SHADE_TABLES; uiLoop2++)
 					{
-						gSmTileSurf[uiLoop].vo->pShades[uiLoop2] = Create16BPPPaletteShaded(gSmTileSurf[uiLoop].vo->pPaletteEntry, 160, 255, 160, TRUE);
+						gSmTileSurf[uiLoop].vo->pShades[uiLoop2] = VRSmTileVariantShade(uiLoop, uiLoop2, 160, 255, 160, TRUE);	// VR: one table per picture, freed with it
 					}
 				}
 				break;
@@ -2502,7 +2536,7 @@ void CopyOverheadDBShadetablesFromTileset( )
 				{
 					for (uiLoop2 = 0; uiLoop2 < HVOBJECT_SHADE_TABLES; uiLoop2++)
 					{
-						gSmTileSurf[uiLoop].vo->pShades[uiLoop2] = Create16BPPPaletteShaded(gSmTileSurf[uiLoop].vo->pPaletteEntry, 100, 100, 100, FALSE);
+						gSmTileSurf[uiLoop].vo->pShades[uiLoop2] = VRSmTileVariantShade(uiLoop, uiLoop2, 100, 100, 100, FALSE);	// VR: one table per picture, freed with it
 					}
 				}
 				break;
@@ -2519,7 +2553,7 @@ void CopyOverheadDBShadetablesFromTileset( )
 				{
 					for (uiLoop2 = 0; uiLoop2 < HVOBJECT_SHADE_TABLES; uiLoop2++)
 					{
-						gSmTileSurf[uiLoop].vo->pShades[uiLoop2] = Create16BPPPaletteShaded(gSmTileSurf[uiLoop].vo->pPaletteEntry, 352, 352, 352, TRUE);
+						gSmTileSurf[uiLoop].vo->pShades[uiLoop2] = VRSmTileVariantShade(uiLoop, uiLoop2, 352, 352, 352, TRUE);	// VR: one table per picture, freed with it
 					}
 				}
 				break;
@@ -2528,7 +2562,7 @@ void CopyOverheadDBShadetablesFromTileset( )
 				{
 					for (uiLoop2 = 0; uiLoop2 < HVOBJECT_SHADE_TABLES; uiLoop2++)
 					{
-						gSmTileSurf[uiLoop].vo->pShades[uiLoop2] = Create16BPPPaletteShaded(gSmTileSurf[uiLoop].vo->pPaletteEntry, 160, 255, 160, TRUE);
+						gSmTileSurf[uiLoop].vo->pShades[uiLoop2] = VRSmTileVariantShade(uiLoop, uiLoop2, 160, 255, 160, TRUE);	// VR: one table per picture, freed with it
 					}
 				}
 				break;

@@ -25,6 +25,8 @@
 #include "Sys Globals.h"	// VR: gfEditMode
 #include "VRMapBatch.h"	// VR: which maps the batch saves
 
+extern BOOLEAN gfSmTileLoaded;	// VR: TileEngine/overhead map.cpp: the overview's small tiles are in memory
+
 #define MINIMAP_X_SIZE	88//RADAR_WINDOW_WIDTH
 #define MINIMAP_Y_SIZE	44//RADAR_WINDOW_HEIGHT
 #define WINDOW_SIZE		2
@@ -198,7 +200,9 @@ UINT32 MapUtilScreenHandle(void)
 	iOffsetHorizontal = iOffsetVertical = 0;
 	MapUtilScreenInit();//dnl ch79 291113
 	//ColorFillVideoSurfaceArea(guiBigMap, 0, 0, (INT16)(640 * WORLD_COLS / OLD_WORLD_COLS), (INT16)(320 * WORLD_ROWS / OLD_WORLD_ROWS), Get16BPPColor(FROMRGB(0, 0, 0)));
+	TrashOverheadMap();	// VR: small tiles the overview has loaded itself are freed before they are loaded anew
 	InitNewOverheadDB((UINT8)giCurrentTilesetID);
+	gfSmTileLoaded = TRUE;	// VR: without this TrashOverheadMap() below frees nothing, and every map left its small tiles in memory
 	gfOverheadMapDirty = TRUE;
 	//Buggler: interim code for radar map sti creation <= 360x360 based on DBrot bigger overview code
 	RenderOverheadMap(0, (WORLD_COLS/2), iOffsetHorizontal, iOffsetVertical, iOffsetHorizontal + (640 * WORLD_COLS / OLD_WORLD_COLS), iOffsetVertical + (320 * WORLD_ROWS / OLD_WORLD_ROWS), guiBigMap);//dnl ch82 090114
