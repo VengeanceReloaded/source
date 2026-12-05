@@ -36,6 +36,7 @@
 	#include "GameSettings.h"
 	#include "DynamicDialogue.h"// added by Flugente
 #include "connect.h"
+#include "VRArrival.h"	// VR: the parachute of hired arrivals
 #include "Map Information.h"
 
 #ifdef JA2UB
@@ -218,6 +219,8 @@ INT8 HireMerc( MERC_HIRE_STRUCT *pHireMerc)
 		pHireMerc->ubInsertionCode				= INSERTION_CODE_CHOPPER;
 	}
 #endif
+
+	VRMercHired( iNewIndex );	// VR: every merc hired lands with his used parachute in his pack
 
 	//record how long the merc will be gone for
 	pMerc->bMercStatus = (UINT8)pHireMerc->iTotalContractLength;

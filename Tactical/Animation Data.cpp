@@ -597,6 +597,11 @@ AnimationSurfaceType	gAnimSurfaceDatabase[ NUMANIMATIONSURFACETYPES ] =
 	RGM_PFSHOT_AIM,		"ANIMS\\S_MERC\\S_N_SHOT.STI",	S_STRUCT,		0,			8, TO_INIT, NULL, NULL, 0, -1,
 	BGM_PFSHOT_AIM,		"ANIMS\\M_MERC\\M_N_SHOT.STI",	S_STRUCT,		0,			8, TO_INIT, NULL, NULL, 0, -1,
 	RGF_PFSHOT_AIM,		"ANIMS\\F_MERC\\1_HND_N.STI",	S_STRUCT,		0,			8, TO_INIT, NULL, NULL, 0, -1,		
+
+	// VR: the parachute descent of a hired merc's arrival, as the rows of the helicopter's rope
+	VR_RGMPARADROP,		"ANIMS\\S_MERC\\S_PARADRP.STI",	S_STRUCT,		0,			1, TO_INIT, NULL, NULL, 0, -1,
+	VR_BGMPARADROP,		"ANIMS\\M_MERC\\M_PARADRP.STI",	S_STRUCT,		0,			1, TO_INIT, NULL, NULL, 0, -1,
+	VR_RGFPARADROP,		"ANIMS\\F_MERC\\F_PARADRP.STI",	S_STRUCT,		0,			1, TO_INIT, NULL, NULL, 0, -1,
 };
 
 

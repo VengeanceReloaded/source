@@ -639,6 +639,12 @@ BGMWITHSTONE,
 	BGM_PFSHOT_AIM,
 	RGF_PFSHOT_AIM,
 		
+	// VR: the parachute descent of a hired merc's arrival (Vengeance/VRArrival.h); also in the tables of
+	// Animation Data.cpp and LogicalBodyTypes/BodyTypeDB.cpp
+	VR_RGMPARADROP,
+	VR_BGMPARADROP,
+	VR_RGFPARADROP,
+
 	NUMANIMATIONSURFACETYPES
 
 } AnimationSurfaceTypes;

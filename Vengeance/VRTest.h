@@ -155,6 +155,9 @@
 //                                                elsewhere on him or to the ground
 //   photo <profile> <tile>                       the merc takes a photo of a tile with what he holds, as a click with a
 //                                                camera does
+//   arrival [<label>]                            write what kind of drop is set up (by parachute or by the helicopter's
+//                                                rope), and for every merc his animation, the picture it is drawn from
+//                                                and the used parachutes he carries (VRArrival.h)
 //   intel [<label>]                              write the intel pool, the R.I.S. bookmark, the photo facts that are not
 //                                                0, the R.I.S. page's lists of photos to upload and paid for, everything
 //                                                R.I.S. could offer now (by number, with its price) and the wanted men's

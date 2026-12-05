@@ -14,6 +14,7 @@
 	#include "Animation Control.h"
 	#include "Game Clock.h"
 	#include "Soldier Create.h"
+#include "VRArrival.h"	// VR: the parachute of hired arrivals
 	#include "renderworld.h"
 	#include "Tile Animation.h"
 	#include "merc entering.h"
@@ -403,6 +404,7 @@ void AddMercToHeli( SoldierID ubID )
 
 		gusHeliSeats[ gbNumHeliSeatsOccupied ] = ubID;
 		++gbNumHeliSeatsOccupied;
+		VRSeatedForDrop( ubID );	// VR: a hired merc arriving comes by parachute, Skyrider's passengers by the rope
 	}
 }
 
@@ -463,6 +465,8 @@ void StartHelicopterRun()
 	guiHeliLastUpdate			= GetJA2Clock( );
 
 	// Start sound
+	uiSoundSample = VRDropAircraftSound();	// VR: the plane of a parachute drop
+	if ( uiSoundSample == NO_SAMPLE )	// VR
 	uiSoundSample = PlayJA2Sample( HELI_1, RATE_11025, 0, 10000, MIDDLEPAN );
 	fFadingHeliIn				= TRUE;
 
@@ -855,6 +859,7 @@ void HandleHeliDrop( BOOLEAN fPlayer )
 					{
 						strcpy( AniParams.zCachedFile, "TILECACHE\\HELI_SH.STI" );
 					}
+					if ( VRDropAircraftPicture() ) strcpy( AniParams.zCachedFile, VRDropAircraftPicture() );	// VR: the plane of a parachute drop
 
 					gpHeli = CreateAnimationTile( &AniParams );
 					break;
