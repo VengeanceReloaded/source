@@ -33,9 +33,12 @@
 // drop: "Can we drop them around the sector? I think it's highly unlikely a whole
 // squad would be able to land in such a small radius when using parachutes?"). The
 // rope sets everyone down at the drop point. A parachutist gets a tile of his own,
-// picked at random within VR_DROP_SCATTER tiles of the drop point: one a person can
+// picked at random within VR_DROP_SCATTER tiles of the drop point (a quarter of the
+// map's width; "Make it wider", he said of the first try's 20): one a person can
 // walk to from the drop point, on the ground, not in water, not under a roof or in a
 // room, and at least VR_DROP_APART tiles from every other landing of the same drop.
+// As most of them come down out of sight of the drop point, the view goes to the
+// first of every group of three that leaves the aircraft.
 //
 // Not kept in a saved game: a game loaded while mercs are in the air shows the rope
 // for the rest of that drop.

@@ -19,8 +19,13 @@
 #define VR_ITEM_USED_PARACHUTE		3001
 
 // how far from the drop point a parachutist may come down, and how far apart two of them at least, in tiles
-#define VR_DROP_SCATTER				20
-#define VR_DROP_APART				4
+// (a quarter of the map's width: 40 tiles on a map of 160, which puts most of a squad out of sight of the drop
+// point; it was 20 on the first try, and Andrzej on seeing it: "Make it wider")
+#define VR_DROP_SCATTER				( WORLD_COLS / 4 )
+#define VR_DROP_APART				6
+
+// parachutists leave the aircraft in groups of this many (Merc Entering.cpp lets three go at a time)
+#define VR_DROP_GROUP				3
 
 #define AIRCRAFT_PICTURE			"TILECACHE\\VR_PLANE.STI"
 #define AIRCRAFT_SOUND				"SOUNDS\\VR_PLANE.WAV"
@@ -139,7 +144,16 @@ INT32 VRLandingTile( SoldierID ubID, INT32 sDropPoint )
 		PickLandings( MercPtrs[ ubID.i ], sDropPoint );
 
 	if ( guiLandingsGiven < gLandings.size() )
-		return( gLandings[ guiLandingsGiven++ ] );
+	{
+		const INT32 sLanding = gLandings[ guiLandingsGiven ];
+
+		// most of them come down out of sight of the drop point: the view goes to the first of every group
+		if ( guiLandingsGiven % VR_DROP_GROUP == 0 )
+			LocateGridNo( sLanding );
+
+		++guiLandingsGiven;
+		return( sLanding );
+	}
 
 	// nowhere to scatter to: the drop point, as the rope does
 	return( sDropPoint );
