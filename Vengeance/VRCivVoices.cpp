@@ -15,6 +15,7 @@
 #include "Text.h"
 #include "INIReader.h"
 #include "Sound Control.h"
+#include "Timer Control.h"
 #include <stdio.h>
 #include <string.h>
 #include <ctype.h>
@@ -355,24 +356,159 @@ const CHAR16* VRLastShownVoiceTauntWords( INT32* piCount )
 // ---------------------------------------------------------------------------------------
 // Written taunts spoken in new voices
 
-// The folder under Voice\Written of the new voices a soldier of this kind may have;
-// NULL for a kind without any.
-static const CHAR8* WrittenVoiceKind( SOLDIERTYPE* pSoldier )
-{
-	const BOOLEAN fWoman = ( pSoldier->ubBodyType == REGFEMALE );
+// The personalities (Andrzej, 5 Dec 2026), as the names of their voices' folders
+static const CHAR8* gszPersonality[ VR_NUM_PERSONALITIES ] = { "Professional", "Smartmouth", "Brute", "Hotshot" };
 
+const CHAR8* VRPersonalityName( INT8 bPersonality )
+{
+	return( ( bPersonality >= 0 && bPersonality < VR_NUM_PERSONALITIES ) ? gszPersonality[ bPersonality ] : "none" );
+}
+
+// The army's written lines and voices go by personality, and three civilian groups borrow them: the Traconian
+// army and Cockeye's thugs the regular soldiers', Hale and Burton the elites' (Andrzej, 5 Dec 2026). Their women
+// keep the recordings they have (Voice\Warden\Female), so only the men of the groups.
+static BOOLEAN SpeaksAsArmy( SOLDIERTYPE* pSoldier, BOOLEAN* pfElite )
+{
+	if ( pSoldier == NULL || pSoldier->ubProfile != NO_PROFILE || !IS_MERC_BODY_TYPE( pSoldier ) )
+		return( FALSE );
 	if ( pSoldier->bTeam == ENEMY_TEAM )
-		return( fWoman ? "Army\\Female" : "Army\\Male" );
-	if ( pSoldier->bTeam == MILITIA_TEAM )
-		return( fWoman ? "Militia\\Female" : "Militia\\Male" );
-	if ( pSoldier->bTeam == CIV_TEAM && !fWoman )
+	{
+		*pfElite = ( pSoldier->ubSoldierClass == SOLDIER_CLASS_ELITE );
+		return( TRUE );
+	}
+	if ( pSoldier->bTeam == CIV_TEAM && pSoldier->ubBodyType != REGFEMALE )
 	{
 		switch ( pSoldier->ubCivilianGroup )
 		{
-			case VR_COCKEYE_THUGS_GROUP:	return( "Cockeye Thugs" );
-			case VR_TRACONIAN_ARMY_GROUP:	return( "Traconian Army" );
+			case VR_TRACONIAN_ARMY_GROUP:
+			case VR_COCKEYE_THUGS_GROUP:	*pfElite = FALSE;	return( TRUE );
+			case HICKS_CIV_GROUP:			*pfElite = TRUE;	return( TRUE );
 		}
 	}
+	return( FALSE );
+}
+
+// A number that follows from the soldier's slot but looks random, for choices that must stay the same while he lives
+static UINT32 SoldierDice( SOLDIERTYPE* pSoldier, UINT32 uiSalt )
+{
+	UINT32 x = (UINT32)pSoldier->ubID * 2654435761u + uiSalt;
+	x ^= x >> 16;	x *= 0x7feb352du;
+	x ^= x >> 15;	x *= 0x846ca68bu;
+	x ^= x >> 16;
+	return( x );
+}
+
+INT8 VRTauntPersonality( SOLDIERTYPE* pSoldier )
+{
+	BOOLEAN fElite;
+	if ( !SpeaksAsArmy( pSoldier, &fElite ) )
+		return( -1 );
+	// From the attitude the map or the game gave him, which also decides how he fights (Andrzej, 5 Dec 2026:
+	// "random personality connected to their attitude"; the Cunning ones split by Solo and Aid).
+	switch ( pSoldier->aiData.bAttitude )
+	{
+		case DEFENSIVE:
+		case CUNNINGAID:	return( VR_PROFESSIONAL );
+		case CUNNINGSOLO:	return( ( SoldierDice( pSoldier, 1 ) % 10 < 7 ) ? VR_SMARTMOUTH : VR_BRUTE );
+		case BRAVESOLO:
+		case BRAVEAID:		return( VR_HOTSHOT );
+		case AGGRESSIVE:
+		default:			return( VR_BRUTE );	// ATTACKSLAYONLY, Carmen's, is hyperaggressive
+	}
+}
+
+// Which lines each personality says, and in which voice: TableData\EnemyTaunts\VR_TauntPersonalities.txt, a
+// line per written taunt, "<key><TAB><P, S, B, H, or A for all><TAB><R regular, E elite, B both>", the key being
+// VRWrittenTauntKey of the text as 8 hex digits; '#' starts a comment line. A taunt not in it is chosen as 1.13
+// does, by attitude: the zombies' lines and the militia's, for instance.
+#define TAUNT_PERSONALITIES_FILE	"TableData\\EnemyTaunts\\VR_TauntPersonalities.txt"
+
+struct TauntCast { UINT8 ubWho; UINT8 ubVoice; };	// bits: one per personality; 1 regular, 2 elite
+static std::map<UINT32, TauntCast> gTauntCast;
+static BOOLEAN gfTauntCastRead = FALSE;
+static INT32 giWrittenVoiceShare = 50;
+
+static void ReadTauntCast()
+{
+	if ( gfTauntCastRead )
+		return;
+	gfTauntCastRead = TRUE;
+
+	CIniReader iniReader( "Taunts_Settings.ini" );
+	giWrittenVoiceShare = iniReader.ReadInteger( "Taunts Settings", "TAUNT_WRITTEN_VOICE_SHARE", 50, 0, 100 );
+
+	CHAR8 szFile[] = TAUNT_PERSONALITIES_FILE;
+	if ( !FileExists( szFile ) )
+		return;
+	HWFILE hFile = FileOpen( szFile, FILE_ACCESS_READ, FALSE );
+	if ( !hFile )
+		return;
+	const UINT32 uiSize = FileGetSize( hFile );
+	std::string text( uiSize, '\0' );
+	UINT32 uiRead = 0;
+	if ( uiSize > 0 )
+		FileRead( hFile, &text[0], uiSize, &uiRead );
+	FileClose( hFile );
+	text.resize( uiRead );
+
+	size_t pos = 0;
+	while ( pos < text.size() )
+	{
+		size_t end = text.find( '\n', pos );
+		if ( end == std::string::npos )
+			end = text.size();
+		const std::string line = text.substr( pos, end - pos );
+		pos = end + 1;
+		if ( line.empty() || line[0] == '#' )
+			continue;
+		unsigned int uiKey = 0;
+		char cWho = 0, cVoice = 0;
+		if ( sscanf( line.c_str(), "%x %c %c", &uiKey, &cWho, &cVoice ) != 3 )
+			continue;
+		TauntCast cast = { 0, 0 };
+		switch ( toupper( (unsigned char)cWho ) )
+		{
+			case 'P':	cast.ubWho = 1 << VR_PROFESSIONAL;	break;
+			case 'S':	cast.ubWho = 1 << VR_SMARTMOUTH;	break;
+			case 'B':	cast.ubWho = 1 << VR_BRUTE;			break;
+			case 'H':	cast.ubWho = 1 << VR_HOTSHOT;		break;
+			case 'A':	cast.ubWho = ( 1 << VR_NUM_PERSONALITIES ) - 1;	break;
+			default:	continue;
+		}
+		switch ( toupper( (unsigned char)cVoice ) )
+		{
+			case 'R':	cast.ubVoice = 1;	break;
+			case 'E':	cast.ubVoice = 2;	break;
+			case 'B':	cast.ubVoice = 3;	break;
+			default:	continue;
+		}
+		gTauntCast[ (UINT32)uiKey ] = cast;
+	}
+}
+
+INT32 VRTauntPersonalityLines()
+{
+	ReadTauntCast();
+	return( (INT32)gTauntCast.size() );
+}
+
+// The folder of the army voice of his personality and rank, whether it exists or not.
+static BOOLEAN ArmyVoiceFolder( SOLDIERTYPE* pSoldier, CHAR8* szFolder )
+{
+	BOOLEAN fElite;
+	if ( !SpeaksAsArmy( pSoldier, &fElite ) )
+		return( FALSE );
+	sprintf( szFolder, "Voice\\Written\\Army\\%s\\%s\\%s\\", ( pSoldier->ubBodyType == REGFEMALE ) ? "Female" : "Male",
+		fElite ? "Elite" : "Regular", VRPersonalityName( VRTauntPersonality( pSoldier ) ) );
+	return( TRUE );
+}
+
+// The folder under Voice\Written of the militia's new voices; NULL for anyone else. The militia have no
+// personalities: the player's orders switch their attitude between aggressive and defensive.
+static const CHAR8* MilitiaWrittenVoiceKind( SOLDIERTYPE* pSoldier )
+{
+	if ( pSoldier->bTeam == MILITIA_TEAM )
+		return( ( pSoldier->ubBodyType == REGFEMALE ) ? "Militia\\Female" : "Militia\\Male" );
 	return( NULL );
 }
 
@@ -394,24 +530,39 @@ BOOLEAN VRWrittenTauntVoice( SOLDIERTYPE* pSoldier, CHAR8* szFolder )
 {
 	if ( pSoldier == NULL || pSoldier->ubProfile != NO_PROFILE )
 		return( FALSE );
-	const CHAR8* szKind = WrittenVoiceKind( pSoldier );
+	ReadTauntCast();
+
+	// the recorded voices he could have otherwise
+	CHAR8 szRecorded[ 200 ];
+	const INT32 iRecorded = VRVoiceTauntFolder( pSoldier, szRecorded ) ? CountVoices( szRecorded, "alert.ogg" ) : 0;
+
+	// The army, and the groups that borrow its voices: the voice of his personality and rank, if it is recorded
+	// (a voice.txt in its folder). TAUNT_WRITTEN_VOICE_SHARE of those who also have recorded voices speak in it.
+	CHAR8 szArmy[ 200 ];
+	if ( ArmyVoiceFolder( pSoldier, szArmy ) )
+	{
+		CHAR8 szMarker[ 260 ];
+		sprintf( szMarker, "%svoice.txt", szArmy );
+		if ( !FileExists( szMarker ) )
+			return( FALSE );
+		if ( iRecorded > 0 && (INT32)( SoldierDice( pSoldier, 2 ) % 100 ) >= giWrittenVoiceShare )
+			return( FALSE );
+		strcpy( szFolder, szArmy );
+		return( TRUE );
+	}
+
+	// The militia: a numbered voice among the recorded ones, by his number, as 1.13 chooses a voice.
+	const CHAR8* szKind = MilitiaWrittenVoiceKind( pSoldier );
 	if ( szKind == NULL )
 		return( FALSE );
-
 	CHAR8 szWritten[ 200 ];
 	sprintf( szWritten, "Voice\\Written\\%s\\", szKind );
 	const INT32 iWritten = CountVoices( szWritten, "voice.txt" );
 	if ( iWritten == 0 )
 		return( FALSE );
-
-	// the recorded voices he could have otherwise; the new ones come after them
-	CHAR8 szRecorded[ 200 ];
-	const INT32 iRecorded = VRVoiceTauntFolder( pSoldier, szRecorded ) ? CountVoices( szRecorded, "alert.ogg" ) : 0;
-
 	const INT32 iSlot = (INT32)( (UINT32)pSoldier->ubID % (UINT32)( iRecorded + iWritten ) );
 	if ( iSlot < iRecorded )
 		return( FALSE );
-
 	sprintf( szFolder, "%s%02d\\", szWritten, iSlot - iRecorded + 1 );
 	return( TRUE );
 }
@@ -420,6 +571,40 @@ BOOLEAN VRSpeaksWrittenTaunts( SOLDIERTYPE* pSoldier )
 {
 	CHAR8 szFolder[ 200 ];
 	return( gTauntsSettings.fTauntVoice && VRWrittenTauntVoice( pSoldier, szFolder ) );
+}
+
+INT8 VRTauntFitsSpeaker( SOLDIERTYPE* pCiv, const CHAR16* szText )
+{
+	const INT8 bPersonality = VRTauntPersonality( pCiv );
+	if ( bPersonality < 0 )
+		return( -1 );
+	ReadTauntCast();
+	std::map<UINT32, TauntCast>::const_iterator it = gTauntCast.find( VRWrittenTauntKey( szText ) );
+	if ( it == gTauntCast.end() )
+		return( -1 );	// not a line of the personalities: 1.13's choice by attitude
+	if ( !( it->second.ubWho & ( 1 << bPersonality ) ) )
+		return( 0 );
+	// Speaking in his voice, he says only the lines recorded in it: each personality's lines are split between
+	// its regular and its elite voice (Andrzej, 5 Dec 2026: "Let's split elites for now."). Shown as words alone
+	// he may say all of his personality's.
+	// whether he speaks in his voice, worked out once for all the lines of one choice
+	static SOLDIERTYPE* pLastSpeaker = NULL;
+	static UINT32 uiLastClock = 0;
+	static BOOLEAN fLastSpeaks = FALSE;
+	if ( pCiv != pLastSpeaker || GetJA2Clock() != uiLastClock )
+	{
+		pLastSpeaker = pCiv;
+		uiLastClock = GetJA2Clock();
+		fLastSpeaks = VRSpeaksWrittenTaunts( pCiv );
+	}
+	if ( fLastSpeaks )
+	{
+		BOOLEAN fElite = FALSE;
+		SpeaksAsArmy( pCiv, &fElite );
+		if ( !( it->second.ubVoice & ( fElite ? 2 : 1 ) ) )
+			return( 0 );
+	}
+	return( 1 );
 }
 
 UINT32 VRWrittenTauntKey( const CHAR16* szText )

@@ -101,18 +101,48 @@ void VRShowVoiceTauntWords( SOLDIERTYPE* pListener, SOLDIERTYPE* pSpeaker, const
 const CHAR16* VRLastShownVoiceTauntWords( INT32* piCount );
 
 // Written taunts spoken in new voices (Andrzej, 5 Dec 2026: "giving voice to all
-// currently unvoiced text taunts"; a few new designed voices beside V:R's recorded
-// ones, a soldier keeping one voice for the whole fight). Besides V:R's recorded
-// voices of his kind, a soldier may have one of the new voices in
-// Voice\Written\<kind>\<NN>\ (kinds: Army\Male, Army\Female, Militia\Male,
-// Militia\Female, Cockeye Thugs, Traconian Army; a voice is a numbered folder with a
-// voice.txt in it). Which one is his follows from his number among all of them, as
-// 1.13 chooses a voice. A soldier with a new voice does not play V:R's recordings: he
-// picks a written taunt as 1.13 does (attitude, target, the merc he is aimed at, the
-// line he answers) and says it in his voice: <key>.ogg in his folder, the key being
-// VRWrittenTauntKey of the written text, as 8 hex digits. Its words are shown from
-// Voice\VoiceTauntWords.txt like any other recording's. A written taunt without a
+// currently unvoiced text taunts"; new designed voices beside V:R's recorded ones, a
+// soldier keeping one voice for the whole fight). A soldier with a new voice does not
+// play V:R's recordings: he picks a written taunt as 1.13 does (target, the merc he is
+// aimed at, the line he answers) and says it in his voice: <key>.ogg in his folder, the
+// key being VRWrittenTauntKey of the written text, as 8 hex digits. Its words are shown
+// from Voice\VoiceTauntWords.txt like any other recording's. A written taunt without a
 // recording in his voice is shown as words alone, as 1.13 does with voice taunts off.
+//
+// Personalities (Andrzej, 5 Dec 2026: "distinct personalities for enemies"): the army's
+//   soldiers are Professionals, Smartmouths, Brutes or Hotshots, each with a voice of its
+//   own and its own share of the written lines, so that the voices do not repeat each
+//   other. The personality follows from the attitude the soldier has for the AI, which
+//   stays as the map or the game gives it: Defensive and Cunning Aid make a Professional,
+//   Cunning Solo a Smartmouth seven times in ten and a Brute three, Aggressive a Brute,
+//   Brave Solo and Brave Aid a Hotshot. The choice follows from his slot, so it stays the
+//   same while he lives and needs nothing saved. Which lines each personality says is data
+//   (TableData\EnemyTaunts\VR_TauntPersonalities.txt); a line not in it is chosen by
+//   attitude as 1.13 does. Every personality has a regular and an elite voice, men's and
+//   women's: Voice\Written\Army\<Male|Female>\<Regular|Elite>\<personality>\, with a
+//   voice.txt in it once it is recorded; each line of a personality is recorded in one of
+//   the two (or both), and a soldier speaking in his voice says only those of his.
+//   The Traconian army and Cockeye's thugs speak in the regular soldiers' voices, Hale and
+//   Burton in the elites' (their men; their women keep the prison guards' recordings).
+//   Of the soldiers who also have V:R's recorded voices, TAUNT_WRITTEN_VOICE_SHARE percent
+//   (Taunts_Settings.ini, 50 if not set) speak in the new voice of their personality.
+// The militia have no personalities, as the player's orders switch their attitude: a new
+//   militia voice is a numbered folder in Voice\Written\Militia\<Male|Female>\ with a
+//   voice.txt, chosen by his number among the recorded and the new ones.
+
+enum { VR_PROFESSIONAL, VR_SMARTMOUTH, VR_BRUTE, VR_HOTSHOT, VR_NUM_PERSONALITIES };
+
+// The personality of a soldier whose written lines go by personality; -1 for anyone else.
+INT8 VRTauntPersonality( SOLDIERTYPE* pSoldier );
+const CHAR8* VRPersonalityName( INT8 bPersonality );
+
+// StartEnemyTaunt (Tactical/Civ Quotes.cpp), for each written taunt: 1 if the soldier may
+// say it, 0 if it belongs to another personality or voice, -1 if it is not a line of the
+// personalities (or he has none), and 1.13's choice by attitude decides.
+INT8 VRTauntFitsSpeaker( SOLDIERTYPE* pCiv, const CHAR16* szText );
+
+// How many lines the personalities table holds, for the tests.
+INT32 VRTauntPersonalityLines();
 
 // TRUE, and his folder in szFolder, if this soldier speaks with one of the new voices.
 BOOLEAN VRWrittenTauntVoice( SOLDIERTYPE* pSoldier, CHAR8* szFolder );

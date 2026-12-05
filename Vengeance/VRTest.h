@@ -88,11 +88,13 @@
 //   voices <label>                               write the voices of the generated people in the sector to the log: per
 //                                                kind of person the battle sound sets, the folder of the voice taunts
 //                                                and the civilian quote file; per set how many recordings exist
-//   taunt army|militia|<group> [woman|friendly]  the generated soldier of that kind nearest to a merc shouts "alert" as a
+//   taunt army|militia|<group> [woman|friendly|personalities]  the generated soldier of that kind nearest to a merc shouts "alert" as a
 //                                                voice taunt; the log says whether a recording was found and whether
 //                                                the team heard it played (rather than shown as text). "woman": a man
 //                                                of that kind is a woman for the step (battle sound set and voice);
-//                                                "friendly": no shout, the log says at whom a friendly member may shout
+//                                                "friendly": no shout, the log says at whom a friendly member may shout;
+//                                                "personalities": no shout, the log lists every one of that kind with
+//                                                attitude, personality, new voice and how many written lines are his
 //   intoroom <profile> <group>                   put a merc on a room tile within sight of a member of a civilian
 //                                                group, who is turned to face him
 //   covert <profile>                             make a merc count as disguised as a civilian

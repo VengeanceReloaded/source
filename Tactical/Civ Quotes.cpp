@@ -1330,7 +1330,12 @@ void StartEnemyTaunt( SOLDIERTYPE *pCiv, TAUNTTYPE iTauntType, SOLDIERTYPE *pTar
 	// anv: check all taunts, and remember those applicable
 	for(UINT16 i=0; i<num_found_taunt; ++i)
 	{
+		// VR: the army's lines go by personality, not by attitude (Vengeance/VRCivVoices.h)
+		const INT8 bVRFits = VRTauntFitsSpeaker( pCiv, zTaunt[ i ].szText );
+		if ( bVRFits == 0 )
+			continue;
 		// check if attitudes are ok
+		if ( bVRFits < 0 )	// VR
 		switch( pCiv->aiData.bAttitude )
 		{
 			case CUNNINGAID:
@@ -1344,6 +1349,7 @@ void StartEnemyTaunt( SOLDIERTYPE *pCiv, TAUNTTYPE iTauntType, SOLDIERTYPE *pTar
 			case BRAVEAID:
 				if( !(zTaunt[ i ].uiFlags & TAUNT_A_BRAVE_AID) )
 					continue;
+				break;	// VR: was missing, so a Brave Aid soldier needed the Brave Solo flag as well
 			case BRAVESOLO:
 				if( !(zTaunt[ i ].uiFlags & TAUNT_A_BRAVE_SOLO) )
 					continue;

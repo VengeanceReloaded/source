@@ -719,8 +719,8 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 		pStep->kind = VRSTEP_TAUNT;
 		if ( words.size() != 2 && words.size() != 3 )
 			return( FALSE );
-		pStep->text = ( words.size() == 3 ) ? words[2] : "";	// "woman" or "friendly"
-		if ( pStep->text != "" && !Same( pStep->text, "woman" ) && !Same( pStep->text, "friendly" ) )
+		pStep->text = ( words.size() == 3 ) ? words[2] : "";	// "woman", "friendly" or "personalities"
+		if ( pStep->text != "" && !Same( pStep->text, "woman" ) && !Same( pStep->text, "friendly" ) && !Same( pStep->text, "personalities" ) )
 			return( FALSE );
 		if ( Same( words[1], "army" ) )
 			pStep->uiMilliseconds = 1000;
@@ -2119,8 +2119,51 @@ static SOLDIERTYPE* NearestMerc( SOLDIERTYPE* pSoldier, INT32* piDistance )
 // "woman": a man of that kind is made a woman for the moment (body REGFEMALE) and given a battle sound set again,
 // to see what a woman of the kind gets. "friendly": no shout; the log says which taunts a friendly member may
 // shout (VRFriendlyMemberTaunts): at the nearest merc, at the nearest soldier of the army, and with nobody aimed at.
+// "personalities": no shout; for every generated man and woman of that kind in the sector, the log gives his
+// attitude, the personality it makes (VRTauntPersonality), whether he speaks in a new voice and its folder, and how
+// many of the loaded written taunts the personalities table gives him, takes from him, or leaves to 1.13's choice
+// by attitude (VRTauntFitsSpeaker).
+static void ListTauntPersonalities( UINT32 uiWho )
+{
+	const UINT8 ubTeam = ( uiWho == 1000 ) ? ENEMY_TEAM : ( ( uiWho == 1001 ) ? MILITIA_TEAM : CIV_TEAM );
+	static const char* szAttitude[] = { "defensive", "brave solo", "brave aid", "cunning solo", "cunning aid", "aggressive", "max", "attack slay only" };
+	INT32 iCount[ VR_NUM_PERSONALITIES + 1 ] = { 0 };
+	Log( "PERSONALITIES kind %u: the table holds %d lines, %d written taunts are loaded, voice taunts are %s",
+		uiWho, VRTauntPersonalityLines(), (INT32)num_found_taunt, gTauntsSettings.fTauntVoice ? "on" : "off" );
+	for ( SoldierID id = gTacticalStatus.Team[ ubTeam ].bFirstID; id <= gTacticalStatus.Team[ ubTeam ].bLastID; ++id )
+	{
+		SOLDIERTYPE* pSoldier = id;
+		if ( !pSoldier->bActive || !pSoldier->bInSector || pSoldier->ubProfile != NO_PROFILE )
+			continue;
+		if ( ubTeam == CIV_TEAM && pSoldier->ubCivilianGroup != uiWho )
+			continue;
+		const INT8 bPersonality = VRTauntPersonality( pSoldier );
+		++iCount[ ( bPersonality < 0 ) ? VR_NUM_PERSONALITIES : bPersonality ];
+		CHAR8 szFolder[ 200 ];
+		const BOOLEAN fWritten = VRWrittenTauntVoice( pSoldier, szFolder );
+		INT32 iYes = 0, iNo = 0, iAttitude = 0;
+		for ( UINT16 i = 0; i < num_found_taunt; ++i )
+		{
+			const INT8 bFits = VRTauntFitsSpeaker( pSoldier, zTaunt[ i ].szText );
+			if ( bFits > 0 ) ++iYes; else if ( bFits == 0 ) ++iNo; else ++iAttitude;
+		}
+		const INT32 iAtt = pSoldier->aiData.bAttitude;
+		Log( "PERSONALITIES   %s class %d body %d: attitude %s, personality %s, %s; lines: %d his, %d another's, %d by attitude",
+			Describe( pSoldier ).c_str(), (INT32)pSoldier->ubSoldierClass, (INT32)pSoldier->ubBodyType,
+			( iAtt >= 0 && iAtt <= 7 ) ? szAttitude[ iAtt ] : "?", VRPersonalityName( bPersonality ),
+			fWritten ? szFolder : "no new voice (recorded voice, or his voice not recorded yet)", iYes, iNo, iAttitude );
+	}
+	Log( "PERSONALITIES   in all: Professional %d, Smartmouth %d, Brute %d, Hotshot %d, none %d",
+		iCount[ VR_PROFESSIONAL ], iCount[ VR_SMARTMOUTH ], iCount[ VR_BRUTE ], iCount[ VR_HOTSHOT ], iCount[ VR_NUM_PERSONALITIES ] );
+}
+
 static void TryVoiceTaunt( UINT32 uiWho, const std::string& mode )
 {
+	if ( Same( mode, "personalities" ) )
+	{
+		ListTauntPersonalities( uiWho );
+		return;
+	}
 	const UINT8 ubTeam = ( uiWho == 1000 ) ? ENEMY_TEAM : ( ( uiWho == 1001 ) ? MILITIA_TEAM : CIV_TEAM );
 	const BOOLEAN fWoman = Same( mode, "woman" );
 	SOLDIERTYPE* pChosen = NULL;
