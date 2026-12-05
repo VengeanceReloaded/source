@@ -719,8 +719,9 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 		pStep->kind = VRSTEP_TAUNT;
 		if ( words.size() != 2 && words.size() != 3 )
 			return( FALSE );
-		pStep->text = ( words.size() == 3 ) ? words[2] : "";	// "woman", "friendly" or "personalities"
-		if ( pStep->text != "" && !Same( pStep->text, "woman" ) && !Same( pStep->text, "friendly" ) && !Same( pStep->text, "personalities" ) )
+		pStep->text = ( words.size() == 3 ) ? words[2] : "";	// "woman", "friendly", "personalities" or "written"
+		if ( pStep->text != "" && !Same( pStep->text, "woman" ) && !Same( pStep->text, "friendly" ) && !Same( pStep->text, "personalities" ) &&
+			!Same( pStep->text, "written" ) )
 			return( FALSE );
 		if ( Same( words[1], "army" ) )
 			pStep->uiMilliseconds = 1000;
@@ -2157,11 +2158,75 @@ static void ListTauntPersonalities( UINT32 uiWho )
 		iCount[ VR_PROFESSIONAL ], iCount[ VR_SMARTMOUTH ], iCount[ VR_BRUTE ], iCount[ VR_HOTSHOT ], iCount[ VR_NUM_PERSONALITIES ] );
 }
 
+// "written": for each new voice heard among the generated people of that kind in the sector (one soldier per voice
+// folder), the soldier says the first loaded written taunt that is his (VRTauntFitsSpeaker) and recorded in his voice,
+// played straight to the speakers rather than as a noise a merc must hear (VRSayWrittenTaunt); the log gives the
+// line, the recording and the words shown with it.
+static void SayWrittenTaunts( UINT32 uiWho )
+{
+	const UINT8 ubTeam = ( uiWho == 1000 ) ? ENEMY_TEAM : ( ( uiWho == 1001 ) ? MILITIA_TEAM : CIV_TEAM );
+	std::vector<std::string> done;
+	INT32 iSpeakers = 0;
+	const BOOLEAN fWasNoise = gTauntsSettings.fTauntMakeNoise;
+	gTauntsSettings.fTauntMakeNoise = FALSE;
+	for ( SoldierID id = gTacticalStatus.Team[ ubTeam ].bFirstID; id <= gTacticalStatus.Team[ ubTeam ].bLastID; ++id )
+	{
+		SOLDIERTYPE* pSoldier = id;
+		if ( !pSoldier->bActive || !pSoldier->bInSector || pSoldier->stats.bLife < OKLIFE || pSoldier->ubProfile != NO_PROFILE )
+			continue;
+		if ( ubTeam == CIV_TEAM && pSoldier->ubCivilianGroup != uiWho )
+			continue;
+		CHAR8 szFolder[ 200 ];
+		if ( !VRWrittenTauntVoice( pSoldier, szFolder ) )
+			continue;
+		if ( std::find( done.begin(), done.end(), std::string( szFolder ) ) != done.end() )
+			continue;
+		done.push_back( szFolder );
+		++iSpeakers;
+		INT32 iRecorded = 0;
+		INT32 iChosen = -1;
+		for ( UINT16 i = 0; i < num_found_taunt; ++i )
+		{
+			if ( VRTauntFitsSpeaker( pSoldier, zTaunt[ i ].szText ) <= 0 )
+				continue;
+			CHAR8 szFile[ 260 ];
+			sprintf( szFile, "%s%08x.ogg", szFolder, VRWrittenTauntKey( zTaunt[ i ].szText ) );
+			if ( !FileExists( szFile ) )
+				continue;
+			++iRecorded;
+			if ( iChosen < 0 )
+				iChosen = i;
+		}
+		if ( iChosen < 0 )
+		{
+			Log( "WRITTEN %s, personality %s, voice %s: none of his lines is recorded", Describe( pSoldier ).c_str(),
+				VRPersonalityName( VRTauntPersonality( pSoldier ) ), szFolder );
+			continue;
+		}
+		INT32 iWordsBefore = 0, iWordsAfter = 0;
+		VRLastShownVoiceTauntWords( &iWordsBefore );
+		const BOOLEAN fSaid = VRSayWrittenTaunt( pSoldier, zTaunt[ iChosen ].szText );
+		const std::wstring words = VRLastShownVoiceTauntWords( &iWordsAfter );
+		const std::wstring text = zTaunt[ iChosen ].szText;
+		Log( "WRITTEN %s, personality %s, voice %s: %d of his lines are recorded; line \"%s\", recording %08x.ogg %s; words shown: %s",
+			Describe( pSoldier ).c_str(), VRPersonalityName( VRTauntPersonality( pSoldier ) ), szFolder, iRecorded,
+			std::string( text.begin(), text.end() ).c_str(), VRWrittenTauntKey( zTaunt[ iChosen ].szText ),
+			fSaid ? "played" : "NOT played", ( iWordsAfter > iWordsBefore ) ? std::string( words.begin(), words.end() ).c_str() : "none" );
+	}
+	gTauntsSettings.fTauntMakeNoise = fWasNoise;
+	Log( "WRITTEN in all: %d voices heard", iSpeakers );
+}
+
 static void TryVoiceTaunt( UINT32 uiWho, const std::string& mode )
 {
 	if ( Same( mode, "personalities" ) )
 	{
 		ListTauntPersonalities( uiWho );
+		return;
+	}
+	if ( Same( mode, "written" ) )
+	{
+		SayWrittenTaunts( uiWho );
 		return;
 	}
 	const UINT8 ubTeam = ( uiWho == 1000 ) ? ENEMY_TEAM : ( ( uiWho == 1001 ) ? MILITIA_TEAM : CIV_TEAM );
