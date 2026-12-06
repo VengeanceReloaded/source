@@ -2,20 +2,24 @@
 #define VR_START_SCREEN_H
 
 // V:R's controls on the "Initial Game Settings" screen (Ja2/GameInitOptionsScreen.cpp).
-// So far there is one: Die Hard mode, an Off / On selector in the free slot under
-// "Available Arsenal", with a question before such a game starts. The screen calls
-// these functions at the matching points of
-// its own life cycle; everything else about the control lives here.
+// There are two, in the free slots at the bottom of the second and third columns:
+// Die Hard mode, an Off / On selector under "Available Arsenal", with a question
+// before such a game starts; and "Max IMP Characters", a number from 1 to the
+// I.M.P. slots of the profile data, under the Bobby Ray selectors. The screen calls
+// these functions at the matching points of its own life cycle; everything else
+// about the controls lives here.
 
 #include "types.h"
 
-// Once, when the screen is initialised: the default comes from ja2_sp.ini like the
-// screen's own defaults (key DIE_HARD in "JA2 Singleplayer Initial Settings").
+// Once, when the screen is initialised: the defaults come from ja2_sp.ini like the
+// screen's own defaults (keys DIE_HARD and MAX_IMP_CHARACTERS in "JA2 Singleplayer
+// Initial Settings"; without the keys Die Hard is off and the cap is 1).
 void VRStartScreenInit( void );
 
 // When the screen is entered and left (also when the player visits the 1.13
-// Features screen and comes back). sX, sY: where a selector of that screen goes.
-void VRStartScreenEnter( INT16 sX, INT16 sY );
+// Features screen and comes back). sX, sY: where a selector of that screen goes,
+// for Die Hard; sMaxIMPX: the column of the I.M.P. selector, in the same row.
+void VRStartScreenEnter( INT16 sX, INT16 sY, INT16 sMaxIMPX );
 void VRStartScreenExit( void );
 
 // While the screen draws itself.

@@ -293,6 +293,23 @@ BOOLEAN VRVoiceTauntFolder( SOLDIERTYPE* pCiv, CHAR8* szFolder )
 	return( TRUE );
 }
 
+const CHAR8* VRVoiceTauntName( const CHAR8* szVoiceFolder, INT32 iTauntType, SOLDIERTYPE* pTarget, const CHAR8* szName )
+{
+	if ( pTarget == NULL || iTauntType < TAUNT_KILL || iTauntType > TAUNT_KILL_THROWING_KNIFE )
+		return( szName );
+
+	if ( pTarget->ubLastDamageReason != TAKE_DAMAGE_EXPLOSION && pTarget->ubLastDamageReason != TAKE_DAMAGE_STRUCTURE_EXPLOSION )
+		return( szName );
+
+	CHAR8 szFile[ 1100 ];
+	sprintf( szFile, "%sKILL_EXPLOSION.ogg", szVoiceFolder );
+	if ( FileExists( szFile ) )
+		return( "KILL_EXPLOSION" );
+
+	sprintf( szFile, "%sKILL.ogg", szVoiceFolder );
+	return( FileExists( szFile ) ? "KILL" : szName );
+}
+
 static CHAR8 gszLastHeardTaunt[ 260 ] = "";
 static INT32 giHeardTaunts = 0;
 

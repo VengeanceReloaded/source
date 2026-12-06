@@ -8,10 +8,11 @@
 // Die Hard mode: you start with only the money for one I.M.P. profile, the
 // A.I.M. site is not bookmarked and Speck never writes about M.E.R.C.
 //
-// The old V:R start screen also had a cap on the number of I.M.P. characters.
-// It is gone: 1.13 now takes the number of I.M.P. slots from the profile data
-// (V:R's MercProfiles.xml has 15) and prices further characters with
-// DYNAMIC_IMP_PROFILE_COST.
+// Max I.M.P. characters: how many I.M.P. characters one game may have, from 1 to
+// the number of I.M.P. slots in the profile data. 1.13 once had this option and
+// dropped it: it lets a game fill every slot (and can price further characters
+// with DYNAMIC_IMP_PROFILE_COST). V:R keeps the choice per game. 0 means no cap,
+// which is what a game saved before the option existed has.
 
 #include "types.h"
 #include "FileMan.h"
@@ -19,7 +20,8 @@
 struct VR_GAME_OPTIONS
 {
 	BOOLEAN	fDieHardMode;
-	UINT8	ubFiller[31];			// take new one-byte options from here, so the block keeps its size
+	UINT8	ubMaxIMPCharacters;		// 0: no cap
+	UINT8	ubFiller[30];			// take new one-byte options from here, so the block keeps its size
 };
 
 extern VR_GAME_OPTIONS gVRGameOptions;
@@ -53,5 +55,7 @@ INT32	VRStartingCash( INT32 iStartingCashOfDifficulty );	// Die Hard: the price 
 BOOLEAN	VRBookmarkAIMAtStart( void );						// Die Hard: no
 BOOLEAN	VRBlocksEmail( INT32 iMessageOffset );				// Die Hard: the M.E.R.C. introduction
 void	VRDisplayGameSettings( void );						// lines for the settings summary shown when a game starts
+INT32	VRFreeIMPSlots( INT32 iEmptySlots, INT32 iFilledSlots );	// the empty I.M.P. slots the game's cap still lets the player use
+INT32	VRCountIMPSlots( void );							// I.M.P. slots in the profile data, as read at start-up
 
 #endif

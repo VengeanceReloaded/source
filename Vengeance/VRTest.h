@@ -90,6 +90,10 @@
 //                                                and the civilian quote file; per set how many recordings exist
 //   taunt militia place                          eight militia of each rank join the squad's sector (1.13's own
 //                                                StrategicAddMilitiaToSector and ResetMilitia); the log counts them
+//   taunt army|militia|<group> killexplosion     the shout for a kill by an explosion: per voice of that kind the name
+//                                                asked for; then a soldier whose voice has the recording and one whose
+//                                                voice has not shout over the nearest merc, last hurt by an explosion
+//                                                and then by gunfire
 //   taunt army|militia|<group> [woman|friendly|personalities|written]  the generated soldier of that kind nearest to a merc shouts "alert" as a
 //                                                voice taunt; the log says whether a recording was found and whether
 //                                                the team heard it played (rather than shown as text). "woman": a man

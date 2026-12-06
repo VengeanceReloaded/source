@@ -2281,7 +2281,7 @@ BOOLEAN PlayVoiceTaunt(SOLDIERTYPE *pCiv, TAUNTTYPE iTauntType, SOLDIERTYPE *pTa
 	strcat(filename, "\\");
 
 	// prepare base taunt filename
-	strcat(filename, VoiceTauntFileName[iTauntType]);
+	strcat(filename, VRVoiceTauntName( filename, iTauntType, pTarget, VoiceTauntFileName[iTauntType] ));	// VR: a kill by an explosion has a shout of its own where one is recorded
 
 	// count possible extra filenames
 	ubExtraTaunts = 0;

@@ -71,6 +71,16 @@ void VRChooseBattleSoundSet( SOLDIERTYPE* pSoldier );
 // recordings for him.
 BOOLEAN VRVoiceTauntFolder( SOLDIERTYPE* pCiv, CHAR8* szFolder );
 
+// PlayVoiceTaunt: the name of the shout to look for in the voice's folder
+// (szVoiceFolder, ending in a backslash). It is szName, 1.13's name for the taunt,
+// except after a kill by an explosion: 1.13 picks the shout for a kill by the class of
+// the weapon in the killer's hands and has none for an explosion, so a grenade, a shell
+// or a mine got the general "KILL" or even the gun's. If what last hurt the dead man
+// was an explosion (his own ubLastDamageReason), the shout is "KILL_EXPLOSION" where
+// the voice has that recording (V:R has four, all in one voice of the army's regular
+// men) and "KILL" where it has not. A head blown off keeps its own shout.
+const CHAR8* VRVoiceTauntName( const CHAR8* szVoiceFolder, INT32 iTauntType, SOLDIERTYPE* pTarget, const CHAR8* szName );
+
 // TellPlayerAboutNoise (Tactical/opplist.cpp): a voice taunt travels as a noise whose
 // text is the name of its sound file (TAUNT_MAKE_NOISE); the merc who hears it plays
 // the file. TRUE if the heard text is such a name, in 1.13's layout (VoiceTaunts\...)

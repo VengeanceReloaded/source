@@ -23,6 +23,7 @@ extern void		DisplayMessageToUserAboutGameDifficulty();
 #define VR_SP_INI_FILENAME		"ja2_sp.ini"
 #define VR_SP_INI_SECTION		"JA2 Singleplayer Initial Settings"
 #define VR_SP_INI_DIE_HARD		"DIE_HARD"
+#define VR_SP_INI_MAX_IMP		"MAX_IMP_CHARACTERS"	// the key 1.13 had for it, still in V:R's ja2_sp.ini
 
 #define VR_SELECTOR_FONT		FONT10ARIAL
 #define VR_SELECTOR_COLOR		FONT_MCOLOR_WHITE
@@ -37,6 +38,11 @@ static INT16	gsVRDieHardX = 0;
 static INT16	gsVRDieHardY = 0;
 static INT32	giVRDieHardButtonImage[ 2 ];
 static INT32	giVRDieHardButton[ 2 ];
+
+static INT32	giVRMaxIMPChoice = 1;			// survives a visit to the Features screen
+static INT16	gsVRMaxIMPX = 0;
+static INT32	giVRMaxIMPButtonImage[ 2 ];
+static INT32	giVRMaxIMPButton[ 2 ];
 
 static void VRDieHardArrowCallback( GUI_BUTTON *btn, INT32 reason )
 {
@@ -58,6 +64,42 @@ static void VRDieHardArrowCallback( GUI_BUTTON *btn, INT32 reason )
 	}
 }
 
+// the highest cap that can be chosen: every I.M.P. slot of the profile data (the saved option is one byte)
+static INT32 VRMaxIMPLimit( void )
+{
+	const INT32 iSlots = VRCountIMPSlots();
+	return( ( iSlots < 1 ) ? 1 : ( ( iSlots > 255 ) ? 255 : iSlots ) );
+}
+
+// both arrows; a held button keeps counting, as the screen's own selectors do
+static void VRMaxIMPArrowCallback( GUI_BUTTON *btn, INT32 reason )
+{
+	if ( !( btn->uiFlags & BUTTON_ENABLED ) )
+		return;
+
+	if ( reason & ( MSYS_CALLBACK_REASON_LBUTTON_DWN | MSYS_CALLBACK_REASON_LBUTTON_REPEAT ) )
+	{
+		if ( reason & MSYS_CALLBACK_REASON_LBUTTON_DWN )
+			btn->uiFlags |= BUTTON_CLICKED_ON;
+
+		const BOOLEAN fUp = ( btn->IDNum == giVRMaxIMPButton[ 1 ] );
+		if ( fUp ? ( giVRMaxIMPChoice < VRMaxIMPLimit() ) : ( giVRMaxIMPChoice > 1 ) )
+		{
+			giVRMaxIMPChoice += fUp ? 1 : -1;
+			PlayButtonSound( btn->IDNum, BUTTON_SOUND_CLICKED_ON );
+			gfReRenderGIOScreen = TRUE;
+		}
+		else
+		{
+			PlayButtonSound( btn->IDNum, BUTTON_SOUND_DISABLED_CLICK );
+		}
+	}
+	else if ( reason & MSYS_CALLBACK_REASON_LBUTTON_UP )
+	{
+		btn->uiFlags &= ~BUTTON_CLICKED_ON;
+	}
+}
+
 void VRStartScreenInit( void )
 {
 	vfs::PropertyContainer props;
@@ -67,11 +109,17 @@ void VRStartScreenInit( void )
 	gfVRDieHardChoice = ( props.getIntProperty( VR_SP_INI_SECTION, VR_SP_INI_DIE_HARD, 0 ) != 0 );
 	gfVRDieHardConfirmed = FALSE;
 
+	giVRMaxIMPChoice = (INT32)props.getIntProperty( VR_SP_INI_SECTION, VR_SP_INI_MAX_IMP, 1 );
+	if ( giVRMaxIMPChoice < 1 )
+		giVRMaxIMPChoice = 1;
+	// the screens are initialised before the profile data is read, so the number of I.M.P. slots is not known
+	// here: the choice is held to it when the screen is entered
+
 	// a new game starts from a clean set of V:R options until the player confirms the screen
 	VRResetGameOptions();
 }
 
-void VRStartScreenEnter( INT16 sX, INT16 sY )
+void VRStartScreenEnter( INT16 sX, INT16 sY, INT16 sMaxIMPX )
 {
 	if ( gfVRButtonsCreated )
 		return;
@@ -89,6 +137,20 @@ void VRStartScreenEnter( INT16 sX, INT16 sY )
 										BUTTON_TOGGLE, MSYS_PRIORITY_HIGHEST - 1,
 										BtnGenericMouseMoveButtonCallback, (GUI_CALLBACK)VRDieHardArrowCallback );
 
+	gsVRMaxIMPX = sMaxIMPX;
+	if ( giVRMaxIMPChoice > VRMaxIMPLimit() )
+		giVRMaxIMPChoice = VRMaxIMPLimit();
+
+	giVRMaxIMPButtonImage[ 0 ] = LoadButtonImage( "INTERFACE\\GIO_SELECTION_ARROWS.STI", -1, 0, -1, 1, -1 );
+	giVRMaxIMPButtonImage[ 1 ] = LoadButtonImage( "INTERFACE\\GIO_SELECTION_ARROWS.STI", -1, 2, -1, 3, -1 );
+
+	giVRMaxIMPButton[ 0 ] = QuickCreateButton( giVRMaxIMPButtonImage[ 0 ], sMaxIMPX + 39, sY,
+										BUTTON_TOGGLE, MSYS_PRIORITY_HIGHEST - 1,
+										BtnGenericMouseMoveButtonCallback, (GUI_CALLBACK)VRMaxIMPArrowCallback );
+	giVRMaxIMPButton[ 1 ] = QuickCreateButton( giVRMaxIMPButtonImage[ 1 ], sMaxIMPX + 158, sY,
+										BUTTON_TOGGLE, MSYS_PRIORITY_HIGHEST - 1,
+										BtnGenericMouseMoveButtonCallback, (GUI_CALLBACK)VRMaxIMPArrowCallback );
+
 	gfVRButtonsCreated = TRUE;
 }
 
@@ -102,13 +164,21 @@ void VRStartScreenExit( void )
 	UnloadButtonImage( giVRDieHardButtonImage[ 0 ] );
 	UnloadButtonImage( giVRDieHardButtonImage[ 1 ] );
 
+	RemoveButton( giVRMaxIMPButton[ 0 ] );
+	RemoveButton( giVRMaxIMPButton[ 1 ] );
+	UnloadButtonImage( giVRMaxIMPButtonImage[ 0 ] );
+	UnloadButtonImage( giVRMaxIMPButtonImage[ 1 ] );
+
 	gfVRButtonsCreated = FALSE;
 }
 
 void VRStartScreenRestoreBackground( void )
 {
 	if ( gfVRButtonsCreated )
+	{
 		RestoreExternBackgroundRect( gsVRDieHardX + 56, gsVRDieHardY - 3, 120, 20 );
+		RestoreExternBackgroundRect( gsVRMaxIMPX + 56, gsVRDieHardY - 3, 120, 20 );
+	}
 }
 
 void VRStartScreenRender( void )
@@ -123,6 +193,18 @@ void VRStartScreenRender( void )
 
 	DisplayWrappedString( (UINT16)( gsVRDieHardX + VR_SELECTOR_TEXT_X ), (UINT16)( gsVRDieHardY + 6 ), VR_SELECTOR_WIDTH, 2,
 		VR_SELECTOR_FONT, VR_SELECTOR_COLOR, gzGIOScreenText[ gfVRDieHardChoice ? GIO_DROPALL_ON_TEXT : GIO_DROPALL_OFF_TEXT ], FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+
+	// the cap on I.M.P. characters: the same kind of selector, one column to the right
+	CHAR16 zNumber[ 16 ];
+	swprintf( zNumber, 16, L"%d", giVRMaxIMPChoice );
+
+	RenderGIOSmallSelectionFrame( gsVRMaxIMPX + 36, gsVRDieHardY - 3 );
+
+	DisplayWrappedString( (UINT16)( gsVRMaxIMPX + VR_SELECTOR_TEXT_X ), (UINT16)( gsVRDieHardY + VR_SELECTOR_TITLE_Y ), VR_SELECTOR_WIDTH, 2,
+		VR_SELECTOR_FONT, VR_SELECTOR_COLOR, gzGIOScreenText[ GIO_IMP_NUMBER_TITLE_TEXT ], FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
+
+	DisplayWrappedString( (UINT16)( gsVRMaxIMPX + VR_SELECTOR_TEXT_X ), (UINT16)( gsVRDieHardY + 6 ), VR_SELECTOR_WIDTH, 2,
+		VR_SELECTOR_FONT, VR_SELECTOR_COLOR, zNumber, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
 }
 
 static void VRDieHardConfirmCallback( UINT8 bExitValue )
@@ -165,4 +247,5 @@ void VRStartScreenApply( void )
 {
 	VRResetGameOptions();
 	gVRGameOptions.fDieHardMode = gfVRDieHardChoice;
+	gVRGameOptions.ubMaxIMPCharacters = (UINT8)( ( giVRMaxIMPChoice > VRMaxIMPLimit() ) ? VRMaxIMPLimit() : giVRMaxIMPChoice );
 }

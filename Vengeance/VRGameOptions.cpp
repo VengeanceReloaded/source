@@ -9,6 +9,8 @@
 #include "Font Control.h"
 #include <string.h>
 #include "INIReader.h"
+#include "Soldier Profile.h"
+#include "Text.h"
 
 VR_GAME_OPTIONS gVRGameOptions;
 
@@ -56,6 +58,34 @@ void VRDisplayGameSettings( void )
 {
 	if ( gVRGameOptions.fDieHardMode )
 		ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, L"%s", VRText( VR_TEXT_DIE_HARD_TITLE ) );
+
+	if ( gVRGameOptions.ubMaxIMPCharacters != 0 )
+		ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, L"%s: %d", gzGIOScreenText[ GIO_IMP_NUMBER_TITLE_TEXT ], (INT32)gVRGameOptions.ubMaxIMPCharacters );
+}
+
+INT32 VRFreeIMPSlots( INT32 iEmptySlots, INT32 iFilledSlots )
+{
+	if ( gVRGameOptions.ubMaxIMPCharacters == 0 )
+		return( iEmptySlots );
+
+	// a filled slot is any that 1.13 does not count as free: a dead character still holds his
+	const INT32 iLeft = (INT32)gVRGameOptions.ubMaxIMPCharacters - iFilledSlots;
+	if ( iLeft <= 0 )
+		return( 0 );
+
+	return( ( iLeft < iEmptySlots ) ? iLeft : iEmptySlots );
+}
+
+INT32 VRCountIMPSlots( void )
+{
+	// gMercProfiles gets its types only when a game starts or is loaded; the start screen comes before that
+	INT32 iCount = 0;
+	for ( INT32 i = 0; i < NUM_PROFILES; ++i )
+	{
+		if ( tempProfiles[ i ].Type == PROFILETYPE_IMP )
+			++iCount;
+	}
+	return( iCount );
 }
 
 VR_EXTERNAL_OPTIONS gVRExternalOptions = { 0 };

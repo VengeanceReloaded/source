@@ -3422,8 +3422,8 @@ BOOLEAN		EnterGIOScreen()
 
 	BlitBufferToBuffer(guiRENDERBUFFER, guiSAVEBUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT );
 
-	// VR: V:R's own controls, in the free slot under "Available Arsenal"
-	VRStartScreenEnter( (INT16)(SECOND_COLUMN_X + COMBO_X_OFFSET), (INT16)(GIO_IRON_MAN_SETTING_Y) );
+	// VR: V:R's own controls, in the free slots at the bottom of the second and third columns
+	VRStartScreenEnter( (INT16)(SECOND_COLUMN_X + COMBO_X_OFFSET), (INT16)(GIO_IRON_MAN_SETTING_Y), (INT16)(THIRD_COLUMN_X + COMBO_X_OFFSET) );
 
 	gfGIOButtonsAllocated = TRUE;
 

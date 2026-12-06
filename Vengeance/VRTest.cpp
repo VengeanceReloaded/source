@@ -29,6 +29,7 @@
 #include "VRIntel.h"
 #include "VRArrival.h"
 #include "VRSandbags.h"
+#include "IMP MainPage.h"
 
 // two of the flags of an enemy helicopter, which Strategic/ASD.cpp keeps to itself (copied from there)
 #define VR_TEST_ENEMYHELI_DESTROYED		0x00000001
@@ -721,8 +722,9 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 		pStep->kind = VRSTEP_TAUNT;
 		if ( words.size() != 2 && words.size() != 3 )
 			return( FALSE );
-		pStep->text = ( words.size() == 3 ) ? words[2] : "";	// "woman", "friendly", "personalities", "written" or "place"
+		pStep->text = ( words.size() == 3 ) ? words[2] : "";	// "woman", "friendly", "personalities", "written", "killexplosion" or "place"
 		if ( pStep->text != "" && !Same( pStep->text, "woman" ) && !Same( pStep->text, "friendly" ) && !Same( pStep->text, "personalities" ) &&
+			!Same( pStep->text, "killexplosion" ) &&
 			!Same( pStep->text, "written" ) && !( Same( pStep->text, "place" ) && Same( words[1], "militia" ) ) )
 			return( FALSE );
 		if ( Same( words[1], "army" ) )
@@ -1323,6 +1325,24 @@ static void WriteReport( const char* pLabel )
 		LaptopSaveInfo.iCurrentBalance, (UINT32)NumberOfMercsOnPlayerTeam(), (INT32)gVRGameOptions.fDieHardMode,
 		(INT32)fAimBookmark, (INT32)fMercIntro, iEmails, (INT32)CanGameBeSaved(), giTimeCompressMode, (INT32)gfInMsgBox,
 		(INT32)gfPlayerTeamSawJoey, giHospitalTempBalance, giHospitalRefund );
+
+	// The game's cap on I.M.P. characters (VRGameOptions.h): the free slots as the I.M.P. site counts them, now and
+	// with one more character, who is given a name for the count only.
+	{
+		const INT32 iFilled = CountFilledIMPSlots();
+		const INT32 iFree = CountEmptyIMPSlots();
+		const INT32 iSlot = GetFreeIMPSlot( -1 );
+		INT32 iFreeWithOneMore = -1;
+		if ( iSlot != -1 && gMercProfiles[ iSlot ].zName[ 0 ] == 0 )
+		{
+			gMercProfiles[ iSlot ].zName[ 0 ] = L'T';
+			gMercProfiles[ iSlot ].zName[ 1 ] = 0;
+			iFreeWithOneMore = CountEmptyIMPSlots();
+			gMercProfiles[ iSlot ].zName[ 0 ] = 0;
+		}
+		Log( "  I.M.P. characters: cap=%d (0: none) slots_in_data=%d filled=%d free=%d free_with_one_more=%d (-1: no slot to try)",
+			(INT32)gVRGameOptions.ubMaxIMPCharacters, VRCountIMPSlots(), iFilled, iFree, iFreeWithOneMore );
+	}
 
 	UINT32 uiStrikes = 0, uiShells = 0;
 	VRArtilleryCounts( &uiStrikes, &uiShells );
@@ -2251,6 +2271,106 @@ static void PlaceTestMilitia()
 	Log( "MILITIA placed in the sector: %d green, %d regular, %d veteran in tactical, %d of them women", iCount[ 0 ], iCount[ 1 ], iCount[ 2 ], iWomen );
 }
 
+// "taunt <kind> killexplosion": the shout for a kill by an explosion (VRVoiceTauntName). Per voice of that kind the
+// name asked for after such a kill; then a soldier whose voice has the recording, and one whose voice has not,
+// shout over the nearest merc as if an explosion had just killed him.
+static void TryKillByExplosionTaunt( UINT8 ubTeam, UINT32 uiWho )
+{
+	SOLDIERTYPE* pWith = NULL;
+	SOLDIERTYPE* pWithout = NULL;
+	std::string folderListed;
+
+	for ( SoldierID id = gTacticalStatus.Team[ ubTeam ].bFirstID; id <= gTacticalStatus.Team[ ubTeam ].bLastID; ++id )
+	{
+		SOLDIERTYPE* pSoldier = id;
+		if ( !pSoldier->bActive || !pSoldier->bInSector || pSoldier->stats.bLife < OKLIFE || pSoldier->ubProfile != NO_PROFILE )
+			continue;
+		if ( pSoldier->ubBodyType > REGFEMALE || ( ubTeam == CIV_TEAM && pSoldier->ubCivilianGroup != uiWho ) )
+			continue;
+
+		CHAR8 szFolder[ 256 ] = "";
+		if ( !VRVoiceTauntFolder( pSoldier, szFolder ) )
+			continue;
+
+		// his voice as PlayVoiceTaunt chooses it: the numbered folders with an "alert" shout are counted
+		CHAR8 szFile[ 400 ];
+		INT32 iVoices = 0;
+		for ( INT32 i = 1; i < 100; ++i )
+		{
+			sprintf( szFile, "%s%02d\\alert.ogg", szFolder, i );
+			if ( !FileExists( szFile ) )
+				break;
+			iVoices = i;
+		}
+		if ( iVoices < 1 )
+			continue;
+
+		INT32 iToMerc = 0;
+		SOLDIERTYPE* pDead = NearestMerc( pSoldier, &iToMerc );
+		if ( folderListed != szFolder && pDead != NULL )
+		{
+			folderListed = szFolder;
+			const UINT8 ubOldReason = pDead->ubLastDamageReason;
+			pDead->ubLastDamageReason = TAKE_DAMAGE_EXPLOSION;
+			std::string line;
+			for ( INT32 i = 1; i <= iVoices; ++i )
+			{
+				CHAR8 szVoice[ 300 ];
+				sprintf( szVoice, "%s%02d\\", szFolder, i );
+				CHAR8 szPart[ 80 ];
+				sprintf( szPart, " %02d=%s", i, VRVoiceTauntName( szVoice, TAUNT_KILL_GUNFIRE, pDead, "KILL_GUNFIRE" ) );
+				line += szPart;
+			}
+			pDead->ubLastDamageReason = ubOldReason;
+			Log( "KILLEXPLOSION %s: %d voices; asked for after a kill by an explosion where 1.13 asks for KILL_GUNFIRE:%s", szFolder, iVoices, line.c_str() );
+		}
+
+		sprintf( szFile, "%s%02d\\KILL_EXPLOSION.ogg", szFolder, 1 + pSoldier->ubID % iVoices );
+		if ( FileExists( szFile ) )
+		{
+			if ( pWith == NULL )
+				pWith = pSoldier;
+		}
+		else if ( pWithout == NULL )
+		{
+			pWithout = pSoldier;
+		}
+	}
+
+	if ( pWith == NULL )
+		Log( "KILLEXPLOSION nobody of that kind (%u) in the sector has a voice with the recording", uiWho );
+
+	SOLDIERTYPE* pSpeakers[ 2 ] = { pWith, pWithout };
+	for ( INT32 i = 0; i < 2; ++i )
+	{
+		SOLDIERTYPE* pSpeaker = pSpeakers[ i ];
+		INT32 iDistance = 0;
+		SOLDIERTYPE* pMerc = pSpeaker ? NearestMerc( pSpeaker, &iDistance ) : NULL;
+		if ( pMerc == NULL )
+			continue;
+
+		const UINT8 ubOldReason = pMerc->ubLastDamageReason;
+		for ( INT32 iReason = 0; iReason < 2; ++iReason )
+		{
+			pMerc->ubLastDamageReason = iReason ? TAKE_DAMAGE_GUNFIRE : TAKE_DAMAGE_EXPLOSION;
+
+			INT32 iHeardBefore = 0, iHeardAfter = 0, iWordsBefore = 0, iWordsAfter = 0;
+			VRLastHeardVoiceTaunt( &iHeardBefore );
+			VRLastShownVoiceTauntWords( &iWordsBefore );
+			const BOOLEAN fPlayed = PlayVoiceTaunt( pSpeaker, TAUNT_KILL_GUNFIRE, pMerc );
+			const std::string heard = VRLastHeardVoiceTaunt( &iHeardAfter );
+			const std::wstring words = VRLastShownVoiceTauntWords( &iWordsAfter );
+
+			Log( "KILLEXPLOSION %s (voice %s the recording, says written lines instead in the game: %d) over a merc last hurt by %s: shout %s; heard as a noise: %s; words shown: %s",
+				Describe( pSpeaker ).c_str(), i ? "without" : "with", (INT32)VRSpeaksWrittenTaunts( pSpeaker ),
+				iReason ? "gunfire" : "an explosion", fPlayed ? "played" : "NOT played",
+				( iHeardAfter > iHeardBefore ) ? heard.c_str() : "nothing",
+				( iWordsAfter > iWordsBefore ) ? std::string( words.begin(), words.end() ).c_str() : "none" );
+		}
+		pMerc->ubLastDamageReason = ubOldReason;
+	}
+}
+
 static void TryVoiceTaunt( UINT32 uiWho, const std::string& mode )
 {
 	if ( Same( mode, "place" ) )
@@ -2269,6 +2389,11 @@ static void TryVoiceTaunt( UINT32 uiWho, const std::string& mode )
 		return;
 	}
 	const UINT8 ubTeam = ( uiWho == 1000 ) ? ENEMY_TEAM : ( ( uiWho == 1001 ) ? MILITIA_TEAM : CIV_TEAM );
+	if ( Same( mode, "killexplosion" ) )
+	{
+		TryKillByExplosionTaunt( ubTeam, uiWho );
+		return;
+	}
 	const BOOLEAN fWoman = Same( mode, "woman" );
 	SOLDIERTYPE* pChosen = NULL;
 	INT32 iChosenDistance = 99999;
