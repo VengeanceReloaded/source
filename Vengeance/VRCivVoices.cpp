@@ -68,57 +68,59 @@ static VoiceSex VoiceOf( UINT8 ubBodyType )
 	return( VOICE_NONE );
 }
 
-// The battle sounds that fit each new written-taunt voice, so that a soldier who taunts in one of them also grunts
+// The battle sounds of each personality and rank, so that a soldier who taunts in one of the new voices also grunts
 // and dies in a voice like it (Andrzej, 6 Dec 2026, by ear on the page "Battle Sounds For The New Voices": "Can we
 // first check if the battle sounds can be assigned to specific new voice sets"; every set he heard is one
-// performer). A soldier with that voice gets one of its sets, chosen by his slot.
-static const struct { const CHAR8* szVoice; UINT8 ubSets[ 4 ]; } gVoiceBattleSounds[] =	// 0 ends a list after the first
+// performer; then "The best would be for a single personality to always the same battle set", the Hotshots split by
+// rank "because one is suppose to be foreign", bad1 and bad2 "fit for very malicious people, 2 is slightly higher
+// pitched", bad106 "is moderate, fits any but brutes", and "maybe we could use bad2 for militia Confident"). One set
+// per voice, the same for every soldier of that personality, rank and sex, whether his taunts use the new voice or
+// V:R's recordings; no set is shared by the army's men and the militia's.
+static const struct { const CHAR8* szVoice; UINT8 ubSet; } gVoiceBattleSounds[] =
 {
-	{ "Army\\Male\\Regular\\Professional",		{ 101 } },
-	{ "Army\\Male\\Regular\\Smartmouth",		{ 3, 109 } },
-	{ "Army\\Male\\Regular\\Brute",				{ 103, 110, 109 } },
-	{ "Army\\Male\\Regular\\Hotshot",			{ 103, 110, 109 } },
-	{ "Army\\Male\\Elite\\Professional",		{ 110, 109, 103 } },
-	{ "Army\\Male\\Elite\\Smartmouth",			{ 103, 110, 109 } },
-	{ "Army\\Male\\Elite\\Brute",				{ 103, 110 } },
-	{ "Army\\Male\\Elite\\Hotshot",				{ 112, 110 } },
-	{ "Army\\Female\\Elite\\Professional",		{ 7, 8 } },
-	{ "Army\\Female\\Elite\\Smartmouth",		{ 7, 8 } },
-	{ "Army\\Female\\Elite\\Brute",				{ 111 } },
-	{ "Army\\Female\\Elite\\Hotshot",			{ 107 } },
-	{ "Militia\\Male\\Green\\OverTheirHead",	{ 3 } },
-	{ "Militia\\Male\\Green\\Vengeful",			{ 108 } },
-	{ "Militia\\Male\\Regular\\Confident",		{ 110, 103, 109 } },
-	{ "Militia\\Male\\Regular\\Vengeful",		{ 0 } },
-	{ "Militia\\Male\\Elite\\Confident",		{ 103, 110 } },
-	{ "Militia\\Male\\Elite\\Heroic",			{ 105 } },
-	{ "Militia\\Male\\Elite\\Vengeful",			{ 101 } },
-	{ "Militia\\Female\\Green\\OverTheirHead",	{ 6, 107 } },
-	{ "Militia\\Female\\Green\\Vengeful",		{ 8, 6, 7 } },
-	{ "Militia\\Female\\Regular\\Confident",	{ 7, 6, 8 } },
-	{ "Militia\\Female\\Regular\\Vengeful",		{ 111, 7 } },
-	{ "Militia\\Female\\Elite\\Confident",		{ 111, 7 } },
-	{ "Militia\\Female\\Elite\\Heroic",			{ 111, 7 } },
-	{ "Militia\\Female\\Elite\\Vengeful",		{ 111, 7 } },
+	{ "Army\\Male\\Regular\\Professional",		101 },
+	{ "Army\\Male\\Regular\\Smartmouth",		109 },
+	{ "Army\\Male\\Regular\\Brute",				103 },
+	{ "Army\\Male\\Regular\\Hotshot",			106 },
+	{ "Army\\Male\\Elite\\Professional",		110 },
+	{ "Army\\Male\\Elite\\Smartmouth",			109 },
+	{ "Army\\Male\\Elite\\Brute",				103 },
+	{ "Army\\Male\\Elite\\Hotshot",				112 },
+	{ "Army\\Female\\Elite\\Professional",		7 },
+	{ "Army\\Female\\Elite\\Smartmouth",		8 },
+	{ "Army\\Female\\Elite\\Brute",				111 },
+	{ "Army\\Female\\Elite\\Hotshot",			107 },
+	{ "Militia\\Male\\Green\\OverTheirHead",	3 },
+	{ "Militia\\Male\\Green\\Vengeful",			108 },
+	{ "Militia\\Male\\Regular\\Confident",		2 },
+	{ "Militia\\Male\\Regular\\Vengeful",		0 },
+	{ "Militia\\Male\\Elite\\Confident",		2 },
+	{ "Militia\\Male\\Elite\\Heroic",			105 },
+	{ "Militia\\Male\\Elite\\Vengeful",			1 },
+	{ "Militia\\Female\\Green\\OverTheirHead",	6 },
+	{ "Militia\\Female\\Green\\Vengeful",		7 },
+	{ "Militia\\Female\\Regular\\Confident",	8 },
+	{ "Militia\\Female\\Regular\\Vengeful",		7 },
+	{ "Militia\\Female\\Elite\\Confident",		111 },
+	{ "Militia\\Female\\Elite\\Heroic",			111 },
+	{ "Militia\\Female\\Elite\\Vengeful",		7 },
 };
 
-// The set that fits the soldier's new voice, or -1 if he has none or it has no set
+static BOOLEAN ArmyVoiceFolder( SOLDIERTYPE* pSoldier, CHAR8* szFolder );
+static BOOLEAN MilitiaVoiceFolder( SOLDIERTYPE* pSoldier, CHAR8* szFolder );
+
+// The set of the soldier's personality, rank and sex, or -1 if he has no personality or it has no set
 static INT32 VoiceBattleSoundSet( SOLDIERTYPE* pSoldier )
 {
 	CHAR8 szFolder[ 200 ];
-	if ( !VRWrittenTauntVoice( pSoldier, szFolder ) )
+	if ( !ArmyVoiceFolder( pSoldier, szFolder ) && !MilitiaVoiceFolder( pSoldier, szFolder ) )
 		return( -1 );
 	for ( size_t i = 0; i < sizeof( gVoiceBattleSounds ) / sizeof( gVoiceBattleSounds[ 0 ] ); ++i )
 	{
 		CHAR8 szWanted[ 200 ];
 		sprintf( szWanted, "Voice\\Written\\%s\\", gVoiceBattleSounds[ i ].szVoice );
-		if ( _stricmp( szWanted, szFolder ) != 0 )
-			continue;
-		INT32 iCount = 1;
-		while ( iCount < 4 && gVoiceBattleSounds[ i ].ubSets[ iCount ] != 0 )
-			++iCount;
-		const UINT32 x = (UINT32)pSoldier->ubID * 2246822519u + 7u;	// his slot, as the voice's own choice
-		return( gVoiceBattleSounds[ i ].ubSets[ ( ( x >> 7 ) ^ x ) % (UINT32)iCount ] );
+		if ( _stricmp( szWanted, szFolder ) == 0 )
+			return( gVoiceBattleSounds[ i ].ubSet );
 	}
 	return( -1 );
 }
@@ -133,7 +135,7 @@ void VRChooseBattleSoundSet( SOLDIERTYPE* pSoldier )
 	if ( sex == VOICE_NONE )
 		return;
 
-	// a soldier speaking in a new voice grunts and dies in a voice like it
+	// a soldier of the army or the militia grunts and dies in the voice of his personality
 	const INT32 iVoiceSet = VoiceBattleSoundSet( pSoldier );
 	if ( iVoiceSet >= 0 )
 	{

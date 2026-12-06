@@ -18,6 +18,11 @@
 //   soldier can have (Tactical/Soldier Control.cpp).
 //   1.13 has since named the death cry "dying" where the old executable looked
 //   for "die"; V:R's files are renamed by the data conversion.
+//   Since 6 Dec 2026 the army's and the militia's sets go by personality, rank
+//   and sex (Andrzej, by ear: "The best would be for a single personality to
+//   always the same battle set"), one set per voice of the written taunts, for
+//   every soldier of it; the rest keep their group's set, or 1.13's random one
+//   among the recorded sets (men 0-2, women 6-8; 9-11 do not exist).
 //
 // Voice taunts: what they shout in a fight. 1.13 looks for the recordings in
 //   VoiceTaunts\Army, VoiceTaunts\Militia or VoiceTaunts\Civgroup<number>, then in
