@@ -109,7 +109,8 @@ void VRStartScreenInit( void )
 	gfVRDieHardChoice = ( props.getIntProperty( VR_SP_INI_SECTION, VR_SP_INI_DIE_HARD, 0 ) != 0 );
 	gfVRDieHardConfirmed = FALSE;
 
-	giVRMaxIMPChoice = (INT32)props.getIntProperty( VR_SP_INI_SECTION, VR_SP_INI_MAX_IMP, 1 );
+	// without the key: every slot (the choice is held to their number when the screen is entered)
+	giVRMaxIMPChoice = (INT32)props.getIntProperty( VR_SP_INI_SECTION, VR_SP_INI_MAX_IMP, 255 );
 	if ( giVRMaxIMPChoice < 1 )
 		giVRMaxIMPChoice = 1;
 	// the screens are initialised before the profile data is read, so the number of I.M.P. slots is not known

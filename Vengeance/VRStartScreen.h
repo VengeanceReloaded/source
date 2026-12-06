@@ -13,7 +13,7 @@
 
 // Once, when the screen is initialised: the defaults come from ja2_sp.ini like the
 // screen's own defaults (keys DIE_HARD and MAX_IMP_CHARACTERS in "JA2 Singleplayer
-// Initial Settings"; without the keys Die Hard is off and the cap is 1).
+// Initial Settings"; without the keys Die Hard is off and the cap is every I.M.P. slot).
 void VRStartScreenInit( void );
 
 // When the screen is entered and left (also when the player visits the 1.13
