@@ -47,6 +47,8 @@
 #include "Player Command.h"
 #include "Queen Command.h"
 #include "Campaign Types.h"
+#include "Town Militia.h"
+#include "Militia Control.h"
 #include "VRCivGroups.h"
 #include "Civ Quotes.h"
 #include "Render Fun.h"
@@ -719,9 +721,9 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 		pStep->kind = VRSTEP_TAUNT;
 		if ( words.size() != 2 && words.size() != 3 )
 			return( FALSE );
-		pStep->text = ( words.size() == 3 ) ? words[2] : "";	// "woman", "friendly", "personalities" or "written"
+		pStep->text = ( words.size() == 3 ) ? words[2] : "";	// "woman", "friendly", "personalities", "written" or "place"
 		if ( pStep->text != "" && !Same( pStep->text, "woman" ) && !Same( pStep->text, "friendly" ) && !Same( pStep->text, "personalities" ) &&
-			!Same( pStep->text, "written" ) )
+			!Same( pStep->text, "written" ) && !( Same( pStep->text, "place" ) && Same( words[1], "militia" ) ) )
 			return( FALSE );
 		if ( Same( words[1], "army" ) )
 			pStep->uiMilliseconds = 1000;
@@ -2128,9 +2130,10 @@ static void ListTauntPersonalities( UINT32 uiWho )
 {
 	const UINT8 ubTeam = ( uiWho == 1000 ) ? ENEMY_TEAM : ( ( uiWho == 1001 ) ? MILITIA_TEAM : CIV_TEAM );
 	static const char* szAttitude[] = { "defensive", "brave solo", "brave aid", "cunning solo", "cunning aid", "aggressive", "max", "attack slay only" };
-	INT32 iCount[ VR_NUM_PERSONALITIES + 1 ] = { 0 };
+	const BOOLEAN fMilitia = ( ubTeam == MILITIA_TEAM );
+	INT32 iCount[ VR_NUM_PERSONALITIES + 1 ] = { 0 };	// the army's, or the militia's (fewer)
 	Log( "PERSONALITIES kind %u: the table holds %d lines, %d written taunts are loaded, voice taunts are %s",
-		uiWho, VRTauntPersonalityLines(), (INT32)num_found_taunt, gTauntsSettings.fTauntVoice ? "on" : "off" );
+		uiWho, fMilitia ? VRMilitiaTauntLines() : VRTauntPersonalityLines(), (INT32)num_found_taunt, gTauntsSettings.fTauntVoice ? "on" : "off" );
 	for ( SoldierID id = gTacticalStatus.Team[ ubTeam ].bFirstID; id <= gTacticalStatus.Team[ ubTeam ].bLastID; ++id )
 	{
 		SOLDIERTYPE* pSoldier = id;
@@ -2138,7 +2141,7 @@ static void ListTauntPersonalities( UINT32 uiWho )
 			continue;
 		if ( ubTeam == CIV_TEAM && pSoldier->ubCivilianGroup != uiWho )
 			continue;
-		const INT8 bPersonality = VRTauntPersonality( pSoldier );
+		const INT8 bPersonality = fMilitia ? VRMilitiaPersonality( pSoldier ) : VRTauntPersonality( pSoldier );
 		++iCount[ ( bPersonality < 0 ) ? VR_NUM_PERSONALITIES : bPersonality ];
 		CHAR8 szFolder[ 200 ];
 		const BOOLEAN fWritten = VRWrittenTauntVoice( pSoldier, szFolder );
@@ -2151,11 +2154,15 @@ static void ListTauntPersonalities( UINT32 uiWho )
 		const INT32 iAtt = pSoldier->aiData.bAttitude;
 		Log( "PERSONALITIES   %s class %d body %d: attitude %s, personality %s, %s; lines: %d his, %d another's, %d by attitude",
 			Describe( pSoldier ).c_str(), (INT32)pSoldier->ubSoldierClass, (INT32)pSoldier->ubBodyType,
-			( iAtt >= 0 && iAtt <= 7 ) ? szAttitude[ iAtt ] : "?", VRPersonalityName( bPersonality ),
+			( iAtt >= 0 && iAtt <= 7 ) ? szAttitude[ iAtt ] : "?", fMilitia ? VRMilitiaPersonalityName( bPersonality ) : VRPersonalityName( bPersonality ),
 			fWritten ? szFolder : "no new voice (recorded voice, or his voice not recorded yet)", iYes, iNo, iAttitude );
 	}
-	Log( "PERSONALITIES   in all: Professional %d, Smartmouth %d, Brute %d, Hotshot %d, none %d",
-		iCount[ VR_PROFESSIONAL ], iCount[ VR_SMARTMOUTH ], iCount[ VR_BRUTE ], iCount[ VR_HOTSHOT ], iCount[ VR_NUM_PERSONALITIES ] );
+	if ( fMilitia )
+		Log( "PERSONALITIES   in all: OverTheirHead %d, Confident %d, Heroic %d, Vengeful %d, none %d",
+			iCount[ VR_OVER_THEIR_HEAD ], iCount[ VR_CONFIDENT ], iCount[ VR_HEROIC ], iCount[ VR_VENGEFUL ], iCount[ VR_NUM_PERSONALITIES ] );
+	else
+		Log( "PERSONALITIES   in all: Professional %d, Smartmouth %d, Brute %d, Hotshot %d, none %d",
+			iCount[ VR_PROFESSIONAL ], iCount[ VR_SMARTMOUTH ], iCount[ VR_BRUTE ], iCount[ VR_HOTSHOT ], iCount[ VR_NUM_PERSONALITIES ] );
 }
 
 // "written": for each new voice heard among the generated people of that kind in the sector (one soldier per voice
@@ -2200,7 +2207,7 @@ static void SayWrittenTaunts( UINT32 uiWho )
 		if ( iChosen < 0 )
 		{
 			Log( "WRITTEN %s, personality %s, voice %s: none of his lines is recorded", Describe( pSoldier ).c_str(),
-				VRPersonalityName( VRTauntPersonality( pSoldier ) ), szFolder );
+				( ubTeam == MILITIA_TEAM ) ? VRMilitiaPersonalityName( VRMilitiaPersonality( pSoldier ) ) : VRPersonalityName( VRTauntPersonality( pSoldier ) ), szFolder );
 			continue;
 		}
 		INT32 iWordsBefore = 0, iWordsAfter = 0;
@@ -2209,7 +2216,7 @@ static void SayWrittenTaunts( UINT32 uiWho )
 		const std::wstring words = VRLastShownVoiceTauntWords( &iWordsAfter );
 		const std::wstring text = zTaunt[ iChosen ].szText;
 		Log( "WRITTEN %s, personality %s, voice %s: %d of his lines are recorded; line \"%s\", recording %08x.ogg %s; words shown: %s",
-			Describe( pSoldier ).c_str(), VRPersonalityName( VRTauntPersonality( pSoldier ) ), szFolder, iRecorded,
+			Describe( pSoldier ).c_str(), ( ubTeam == MILITIA_TEAM ) ? VRMilitiaPersonalityName( VRMilitiaPersonality( pSoldier ) ) : VRPersonalityName( VRTauntPersonality( pSoldier ) ), szFolder, iRecorded,
 			std::string( text.begin(), text.end() ).c_str(), VRWrittenTauntKey( zTaunt[ iChosen ].szText ),
 			fSaid ? "played" : "NOT played", ( iWordsAfter > iWordsBefore ) ? std::string( words.begin(), words.end() ).c_str() : "none" );
 	}
@@ -2217,8 +2224,40 @@ static void SayWrittenTaunts( UINT32 uiWho )
 	Log( "WRITTEN in all: %d voices heard", iSpeakers );
 }
 
+// "taunt militia place": eight militia of each rank join the sector the squad is in, through 1.13's own way of
+// bringing the sector's militia into the battle (StrategicAddMilitiaToSector, then ResetMilitia).
+static void PlaceTestMilitia()
+{
+	StrategicAddMilitiaToSector( gWorldSectorX, gWorldSectorY, GREEN_MILITIA, 8 );
+	StrategicAddMilitiaToSector( gWorldSectorX, gWorldSectorY, REGULAR_MILITIA, 8 );
+	StrategicAddMilitiaToSector( gWorldSectorX, gWorldSectorY, ELITE_MILITIA, 8 );
+	gfStrategicMilitiaChangesMade = TRUE;
+	ResetMilitia();
+	INT32 iCount[ 3 ] = { 0 }, iWomen = 0;
+	for ( SoldierID id = gTacticalStatus.Team[ MILITIA_TEAM ].bFirstID; id <= gTacticalStatus.Team[ MILITIA_TEAM ].bLastID; ++id )
+	{
+		SOLDIERTYPE* pSoldier = id;
+		if ( !pSoldier->bActive || !pSoldier->bInSector )
+			continue;
+		switch ( pSoldier->ubSoldierClass )
+		{
+			case SOLDIER_CLASS_GREEN_MILITIA:	++iCount[ 0 ];	break;
+			case SOLDIER_CLASS_REG_MILITIA:		++iCount[ 1 ];	break;
+			case SOLDIER_CLASS_ELITE_MILITIA:	++iCount[ 2 ];	break;
+		}
+		if ( pSoldier->ubBodyType == REGFEMALE )
+			++iWomen;
+	}
+	Log( "MILITIA placed in the sector: %d green, %d regular, %d veteran in tactical, %d of them women", iCount[ 0 ], iCount[ 1 ], iCount[ 2 ], iWomen );
+}
+
 static void TryVoiceTaunt( UINT32 uiWho, const std::string& mode )
 {
+	if ( Same( mode, "place" ) )
+	{
+		PlaceTestMilitia();
+		return;
+	}
 	if ( Same( mode, "personalities" ) )
 	{
 		ListTauntPersonalities( uiWho );

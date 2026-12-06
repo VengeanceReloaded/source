@@ -88,6 +88,8 @@
 //   voices <label>                               write the voices of the generated people in the sector to the log: per
 //                                                kind of person the battle sound sets, the folder of the voice taunts
 //                                                and the civilian quote file; per set how many recordings exist
+//   taunt militia place                          eight militia of each rank join the squad's sector (1.13's own
+//                                                StrategicAddMilitiaToSector and ResetMilitia); the log counts them
 //   taunt army|militia|<group> [woman|friendly|personalities|written]  the generated soldier of that kind nearest to a merc shouts "alert" as a
 //                                                voice taunt; the log says whether a recording was found and whether
 //                                                the team heard it played (rather than shown as text). "woman": a man

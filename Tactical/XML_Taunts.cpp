@@ -695,14 +695,16 @@ tauntEndElementHandle(void *userData, const XML_Char *name)
 		else if(strcmp(name, "militia") == 0)
 		{
 			pData->curElement = ELEMENT;
-			pData->curTaunt.uiFlags	|= (UINT16) atol(pData->szCharData) ? TAUNT_C_GREEN: 0;
-			pData->curTaunt.uiFlags	|= (UINT16) atol(pData->szCharData) ? TAUNT_C_REGULAR: 0;
-			pData->curTaunt.uiFlags	|= (UINT16) atol(pData->szCharData) ? TAUNT_C_VETERAN: 0;
+			// VR: the class flags are in uiFlags2, as every other class tag sets them and StartEnemyTaunt reads them;
+			// in uiFlags they made the line an army line with stray attitude flags (a 1.13 upstream fix)
+			pData->curTaunt.uiFlags2	|= (UINT16) atol(pData->szCharData) ? TAUNT_C_GREEN: 0;
+			pData->curTaunt.uiFlags2	|= (UINT16) atol(pData->szCharData) ? TAUNT_C_REGULAR: 0;
+			pData->curTaunt.uiFlags2	|= (UINT16) atol(pData->szCharData) ? TAUNT_C_VETERAN: 0;
 		}
 		else if(strcmp(name, "green") == 0)
 		{
 			pData->curElement = ELEMENT;
-			pData->curTaunt.uiFlags	|= (UINT16) atol(pData->szCharData) ? TAUNT_C_GREEN: 0;
+			pData->curTaunt.uiFlags2	|= (UINT16) atol(pData->szCharData) ? TAUNT_C_GREEN: 0;	// VR: was uiFlags, as for <militia>
 		}
 		else if(strcmp(name, "regular") == 0)
 		{

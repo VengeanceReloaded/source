@@ -126,23 +126,37 @@ const CHAR16* VRLastShownVoiceTauntWords( INT32* piCount );
 //   Burton in the elites' (their men; their women keep the prison guards' recordings).
 //   Of the soldiers who also have V:R's recorded voices, TAUNT_WRITTEN_VOICE_SHARE percent
 //   (Taunts_Settings.ini, 50 if not set) speak in the new voice of their personality.
-// The militia have no personalities, as the player's orders switch their attitude: a new
-//   militia voice is a numbered folder in Voice\Written\Militia\<Male|Female>\ with a
-//   voice.txt, chosen by his number among the recorded and the new ones.
+// The militia's personalities go by rank (Andrzej, 6 Dec 2026: "Green: Over their head,
+//   Vengeful. Blue: Confident, Vengeful. Veteran: Confident, Heroic, Vengeful. x2: men +
+//   women"): green militia are Over their head (60 in 100) or Vengeful, regulars Confident
+//   (40) or Vengeful, veterans Confident (35), Heroic (35) or Vengeful. Not from the
+//   attitude, which the player's militia orders switch mid-fight: from his slot, as the
+//   army's Cunning split. Every rank, personality and sex has lines of its own, written
+//   for the militia (TableData\EnemyTaunts\VR_MilitiaTaunts.txt); a militiaman says only
+//   his, and nobody else says the militia's. His new voice is
+//   Voice\Written\Militia\<Male|Female>\<Green|Regular|Elite>\<personality>\ with a
+//   voice.txt, spoken by TAUNT_WRITTEN_VOICE_SHARE percent of those who also have V:R's
+//   recorded militia voices.
 
 enum { VR_PROFESSIONAL, VR_SMARTMOUTH, VR_BRUTE, VR_HOTSHOT, VR_NUM_PERSONALITIES };
+enum { VR_OVER_THEIR_HEAD, VR_CONFIDENT, VR_HEROIC, VR_VENGEFUL, VR_NUM_MILITIA_PERSONALITIES };
 
 // The personality of a soldier whose written lines go by personality; -1 for anyone else.
 INT8 VRTauntPersonality( SOLDIERTYPE* pSoldier );
 const CHAR8* VRPersonalityName( INT8 bPersonality );
+
+// The personality of a generated militiaman; -1 for anyone else.
+INT8 VRMilitiaPersonality( SOLDIERTYPE* pSoldier );
+const CHAR8* VRMilitiaPersonalityName( INT8 bPersonality );
 
 // StartEnemyTaunt (Tactical/Civ Quotes.cpp), for each written taunt: 1 if the soldier may
 // say it, 0 if it belongs to another personality or voice, -1 if it is not a line of the
 // personalities (or he has none), and 1.13's choice by attitude decides.
 INT8 VRTauntFitsSpeaker( SOLDIERTYPE* pCiv, const CHAR16* szText );
 
-// How many lines the personalities table holds, for the tests.
+// How many lines the personalities table holds, and the militia's table, for the tests.
 INT32 VRTauntPersonalityLines();
+INT32 VRMilitiaTauntLines();
 
 // TRUE, and his folder in szFolder, if this soldier speaks with one of the new voices.
 BOOLEAN VRWrittenTauntVoice( SOLDIERTYPE* pSoldier, CHAR8* szFolder );

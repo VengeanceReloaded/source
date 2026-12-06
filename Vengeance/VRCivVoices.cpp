@@ -417,16 +417,125 @@ INT8 VRTauntPersonality( SOLDIERTYPE* pSoldier )
 	}
 }
 
+// The militia's personalities (Andrzej, 6 Dec 2026), as the names of their voices' folders
+static const CHAR8* gszMilitiaPersonality[ VR_NUM_MILITIA_PERSONALITIES ] = { "OverTheirHead", "Confident", "Heroic", "Vengeful" };
+
+const CHAR8* VRMilitiaPersonalityName( INT8 bPersonality )
+{
+	return( ( bPersonality >= 0 && bPersonality < VR_NUM_MILITIA_PERSONALITIES ) ? gszMilitiaPersonality[ bPersonality ] : "none" );
+}
+
+// A generated militiaman of a known rank: 0 green, 1 regular, 2 elite (veteran); -1 for anyone else.
+static INT8 MilitiaRank( SOLDIERTYPE* pSoldier )
+{
+	if ( pSoldier == NULL || pSoldier->bTeam != MILITIA_TEAM || pSoldier->ubProfile != NO_PROFILE || !IS_MERC_BODY_TYPE( pSoldier ) )
+		return( -1 );
+	switch ( pSoldier->ubSoldierClass )
+	{
+		case SOLDIER_CLASS_GREEN_MILITIA:	return( 0 );
+		case SOLDIER_CLASS_REG_MILITIA:		return( 1 );
+		case SOLDIER_CLASS_ELITE_MILITIA:	return( 2 );
+	}
+	return( -1 );
+}
+
+static const CHAR8* gszMilitiaRank[ 3 ] = { "Green", "Regular", "Elite" };
+
+INT8 VRMilitiaPersonality( SOLDIERTYPE* pSoldier )
+{
+	const INT8 bRank = MilitiaRank( pSoldier );
+	if ( bRank < 0 )
+		return( -1 );
+	// The shares by rank (Andrzej, 6 Dec 2026; for the blue: "invert proportions"), from his slot: the militia
+	// orders switch his attitude, so it cannot tell. A promotion gives him his new rank's personality.
+	const UINT32 uiDice = SoldierDice( pSoldier, 3 ) % 100;
+	switch ( bRank )
+	{
+		case 0:		return( ( uiDice < 60 ) ? VR_OVER_THEIR_HEAD : VR_VENGEFUL );
+		case 1:		return( ( uiDice < 40 ) ? VR_CONFIDENT : VR_VENGEFUL );
+		default:	return( ( uiDice < 35 ) ? VR_CONFIDENT : ( ( uiDice < 70 ) ? VR_HEROIC : VR_VENGEFUL ) );
+	}
+}
+
 // Which lines each personality says, and in which voice: TableData\EnemyTaunts\VR_TauntPersonalities.txt, a
 // line per written taunt, "<key><TAB><P, S, B, H, or A for all><TAB><R regular, E elite, B both>", the key being
 // VRWrittenTauntKey of the text as 8 hex digits; '#' starts a comment line. A taunt not in it is chosen as 1.13
-// does, by attitude: the zombies' lines and the militia's, for instance.
+// does, by attitude: the zombies' lines, for instance.
 #define TAUNT_PERSONALITIES_FILE	"TableData\\EnemyTaunts\\VR_TauntPersonalities.txt"
+// The militia's lines: TableData\EnemyTaunts\VR_MilitiaTaunts.txt, "<key><TAB><G green, R regular, E elite>
+// <TAB><O Over their head, C Confident, H Heroic, V Vengeful><TAB><M man, F woman>", each line written for one
+// rank, personality and sex (Andrzej, 6 Dec 2026: "Can we write separate sets for women after all?").
+#define TAUNT_MILITIA_FILE			"TableData\\EnemyTaunts\\VR_MilitiaTaunts.txt"
 
 struct TauntCast { UINT8 ubWho; UINT8 ubVoice; };	// bits: one per personality; 1 regular, 2 elite
 static std::map<UINT32, TauntCast> gTauntCast;
+struct MilitiaCast { INT8 bRank; INT8 bPersonality; BOOLEAN fWoman; };
+static std::map<UINT32, MilitiaCast> gMilitiaCast;
 static BOOLEAN gfTauntCastRead = FALSE;
 static INT32 giWrittenVoiceShare = 50;
+
+// A table file's text, empty if it is not there
+static std::string ReadTableText( const CHAR8* szName )
+{
+	CHAR8 szFile[ 260 ];
+	strcpy( szFile, szName );
+	if ( !FileExists( szFile ) )
+		return( "" );
+	HWFILE hFile = FileOpen( szFile, FILE_ACCESS_READ, FALSE );
+	if ( !hFile )
+		return( "" );
+	const UINT32 uiSize = FileGetSize( hFile );
+	std::string text( uiSize, '\0' );
+	UINT32 uiRead = 0;
+	if ( uiSize > 0 )
+		FileRead( hFile, &text[0], uiSize, &uiRead );
+	FileClose( hFile );
+	text.resize( uiRead );
+	return( text );
+}
+
+static void ReadMilitiaCast()
+{
+	const std::string text = ReadTableText( TAUNT_MILITIA_FILE );
+	size_t pos = 0;
+	while ( pos < text.size() )
+	{
+		size_t end = text.find( '\n', pos );
+		if ( end == std::string::npos )
+			end = text.size();
+		const std::string line = text.substr( pos, end - pos );
+		pos = end + 1;
+		if ( line.empty() || line[0] == '#' )
+			continue;
+		unsigned int uiKey = 0;
+		char cRank = 0, cWho = 0, cSex = 0;
+		if ( sscanf( line.c_str(), "%x %c %c %c", &uiKey, &cRank, &cWho, &cSex ) != 4 )
+			continue;
+		MilitiaCast cast = { -1, -1, FALSE };
+		switch ( toupper( (unsigned char)cRank ) )
+		{
+			case 'G':	cast.bRank = 0;	break;
+			case 'R':	cast.bRank = 1;	break;
+			case 'E':	cast.bRank = 2;	break;
+			default:	continue;
+		}
+		switch ( toupper( (unsigned char)cWho ) )
+		{
+			case 'O':	cast.bPersonality = VR_OVER_THEIR_HEAD;	break;
+			case 'C':	cast.bPersonality = VR_CONFIDENT;		break;
+			case 'H':	cast.bPersonality = VR_HEROIC;			break;
+			case 'V':	cast.bPersonality = VR_VENGEFUL;		break;
+			default:	continue;
+		}
+		switch ( toupper( (unsigned char)cSex ) )
+		{
+			case 'M':	cast.fWoman = FALSE;	break;
+			case 'F':	cast.fWoman = TRUE;		break;
+			default:	continue;
+		}
+		gMilitiaCast[ (UINT32)uiKey ] = cast;
+	}
+}
 
 static void ReadTauntCast()
 {
@@ -437,20 +546,9 @@ static void ReadTauntCast()
 	CIniReader iniReader( "Taunts_Settings.ini" );
 	giWrittenVoiceShare = iniReader.ReadInteger( "Taunts Settings", "TAUNT_WRITTEN_VOICE_SHARE", 50, 0, 100 );
 
-	CHAR8 szFile[] = TAUNT_PERSONALITIES_FILE;
-	if ( !FileExists( szFile ) )
-		return;
-	HWFILE hFile = FileOpen( szFile, FILE_ACCESS_READ, FALSE );
-	if ( !hFile )
-		return;
-	const UINT32 uiSize = FileGetSize( hFile );
-	std::string text( uiSize, '\0' );
-	UINT32 uiRead = 0;
-	if ( uiSize > 0 )
-		FileRead( hFile, &text[0], uiSize, &uiRead );
-	FileClose( hFile );
-	text.resize( uiRead );
+	ReadMilitiaCast();
 
+	const std::string text = ReadTableText( TAUNT_PERSONALITIES_FILE );
 	size_t pos = 0;
 	while ( pos < text.size() )
 	{
@@ -492,6 +590,12 @@ INT32 VRTauntPersonalityLines()
 	return( (INT32)gTauntCast.size() );
 }
 
+INT32 VRMilitiaTauntLines()
+{
+	ReadTauntCast();
+	return( (INT32)gMilitiaCast.size() );
+}
+
 // The folder of the army voice of his personality and rank, whether it exists or not.
 static BOOLEAN ArmyVoiceFolder( SOLDIERTYPE* pSoldier, CHAR8* szFolder )
 {
@@ -503,13 +607,15 @@ static BOOLEAN ArmyVoiceFolder( SOLDIERTYPE* pSoldier, CHAR8* szFolder )
 	return( TRUE );
 }
 
-// The folder under Voice\Written of the militia's new voices; NULL for anyone else. The militia have no
-// personalities: the player's orders switch their attitude between aggressive and defensive.
-static const CHAR8* MilitiaWrittenVoiceKind( SOLDIERTYPE* pSoldier )
+// The folder of the militia voice of his rank, personality and sex, whether it exists or not.
+static BOOLEAN MilitiaVoiceFolder( SOLDIERTYPE* pSoldier, CHAR8* szFolder )
 {
-	if ( pSoldier->bTeam == MILITIA_TEAM )
-		return( ( pSoldier->ubBodyType == REGFEMALE ) ? "Militia\\Female" : "Militia\\Male" );
-	return( NULL );
+	const INT8 bRank = MilitiaRank( pSoldier );
+	if ( bRank < 0 )
+		return( FALSE );
+	sprintf( szFolder, "Voice\\Written\\Militia\\%s\\%s\\%s\\", ( pSoldier->ubBodyType == REGFEMALE ) ? "Female" : "Male",
+		gszMilitiaRank[ bRank ], VRMilitiaPersonalityName( VRMilitiaPersonality( pSoldier ) ) );
+	return( TRUE );
 }
 
 // How many numbered voices a folder holds: 01, 02, ... as long as each has the marker file.
@@ -536,34 +642,19 @@ BOOLEAN VRWrittenTauntVoice( SOLDIERTYPE* pSoldier, CHAR8* szFolder )
 	CHAR8 szRecorded[ 200 ];
 	const INT32 iRecorded = VRVoiceTauntFolder( pSoldier, szRecorded ) ? CountVoices( szRecorded, "alert.ogg" ) : 0;
 
-	// The army, and the groups that borrow its voices: the voice of his personality and rank, if it is recorded
-	// (a voice.txt in its folder). TAUNT_WRITTEN_VOICE_SHARE of those who also have recorded voices speak in it.
-	CHAR8 szArmy[ 200 ];
-	if ( ArmyVoiceFolder( pSoldier, szArmy ) )
-	{
-		CHAR8 szMarker[ 260 ];
-		sprintf( szMarker, "%svoice.txt", szArmy );
-		if ( !FileExists( szMarker ) )
-			return( FALSE );
-		if ( iRecorded > 0 && (INT32)( SoldierDice( pSoldier, 2 ) % 100 ) >= giWrittenVoiceShare )
-			return( FALSE );
-		strcpy( szFolder, szArmy );
-		return( TRUE );
-	}
-
-	// The militia: a numbered voice among the recorded ones, by his number, as 1.13 chooses a voice.
-	const CHAR8* szKind = MilitiaWrittenVoiceKind( pSoldier );
-	if ( szKind == NULL )
+	// The army, and the groups that borrow its voices, and the militia: the voice of his personality and rank, if
+	// it is recorded (a voice.txt in its folder). TAUNT_WRITTEN_VOICE_SHARE of those who also have recorded voices
+	// speak in it.
+	CHAR8 szNew[ 200 ];
+	if ( !ArmyVoiceFolder( pSoldier, szNew ) && !MilitiaVoiceFolder( pSoldier, szNew ) )
 		return( FALSE );
-	CHAR8 szWritten[ 200 ];
-	sprintf( szWritten, "Voice\\Written\\%s\\", szKind );
-	const INT32 iWritten = CountVoices( szWritten, "voice.txt" );
-	if ( iWritten == 0 )
+	CHAR8 szMarker[ 260 ];
+	sprintf( szMarker, "%svoice.txt", szNew );
+	if ( !FileExists( szMarker ) )
 		return( FALSE );
-	const INT32 iSlot = (INT32)( (UINT32)pSoldier->ubID % (UINT32)( iRecorded + iWritten ) );
-	if ( iSlot < iRecorded )
+	if ( iRecorded > 0 && (INT32)( SoldierDice( pSoldier, 2 ) % 100 ) >= giWrittenVoiceShare )
 		return( FALSE );
-	sprintf( szFolder, "%s%02d\\", szWritten, iSlot - iRecorded + 1 );
+	strcpy( szFolder, szNew );
 	return( TRUE );
 }
 
@@ -575,11 +666,27 @@ BOOLEAN VRSpeaksWrittenTaunts( SOLDIERTYPE* pSoldier )
 
 INT8 VRTauntFitsSpeaker( SOLDIERTYPE* pCiv, const CHAR16* szText )
 {
+	ReadTauntCast();
+	const UINT32 uiKey = VRWrittenTauntKey( szText );
+
+	// The militia say their own lines only, each of his rank, personality and sex, and nobody else says them.
+	// Without the militia's table they choose as 1.13 does.
+	std::map<UINT32, MilitiaCast>::const_iterator mit = gMilitiaCast.find( uiKey );
+	const INT8 bMilitia = VRMilitiaPersonality( pCiv );
+	if ( bMilitia >= 0 && !gMilitiaCast.empty() )
+	{
+		if ( mit == gMilitiaCast.end() )
+			return( 0 );
+		return( ( mit->second.bRank == MilitiaRank( pCiv ) && mit->second.bPersonality == bMilitia &&
+			mit->second.fWoman == ( pCiv->ubBodyType == REGFEMALE ) ) ? 1 : 0 );
+	}
+	if ( mit != gMilitiaCast.end() )
+		return( 0 );
+
 	const INT8 bPersonality = VRTauntPersonality( pCiv );
 	if ( bPersonality < 0 )
 		return( -1 );
-	ReadTauntCast();
-	std::map<UINT32, TauntCast>::const_iterator it = gTauntCast.find( VRWrittenTauntKey( szText ) );
+	std::map<UINT32, TauntCast>::const_iterator it = gTauntCast.find( uiKey );
 	if ( it == gTauntCast.end() )
 		return( -1 );	// not a line of the personalities: 1.13's choice by attitude
 	if ( !( it->second.ubWho & ( 1 << bPersonality ) ) )
