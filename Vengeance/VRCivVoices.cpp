@@ -68,6 +68,61 @@ static VoiceSex VoiceOf( UINT8 ubBodyType )
 	return( VOICE_NONE );
 }
 
+// The battle sounds that fit each new written-taunt voice, so that a soldier who taunts in one of them also grunts
+// and dies in a voice like it (Andrzej, 6 Dec 2026, by ear on the page "Battle Sounds For The New Voices": "Can we
+// first check if the battle sounds can be assigned to specific new voice sets"; every set he heard is one
+// performer). A soldier with that voice gets one of its sets, chosen by his slot.
+static const struct { const CHAR8* szVoice; UINT8 ubSets[ 4 ]; } gVoiceBattleSounds[] =	// 0 ends a list after the first
+{
+	{ "Army\\Male\\Regular\\Professional",		{ 101 } },
+	{ "Army\\Male\\Regular\\Smartmouth",		{ 3, 109 } },
+	{ "Army\\Male\\Regular\\Brute",				{ 103, 110, 109 } },
+	{ "Army\\Male\\Regular\\Hotshot",			{ 103, 110, 109 } },
+	{ "Army\\Male\\Elite\\Professional",		{ 110, 109, 103 } },
+	{ "Army\\Male\\Elite\\Smartmouth",			{ 103, 110, 109 } },
+	{ "Army\\Male\\Elite\\Brute",				{ 103, 110 } },
+	{ "Army\\Male\\Elite\\Hotshot",				{ 112, 110 } },
+	{ "Army\\Female\\Elite\\Professional",		{ 7, 8 } },
+	{ "Army\\Female\\Elite\\Smartmouth",		{ 7, 8 } },
+	{ "Army\\Female\\Elite\\Brute",				{ 111 } },
+	{ "Army\\Female\\Elite\\Hotshot",			{ 107 } },
+	{ "Militia\\Male\\Green\\OverTheirHead",	{ 3 } },
+	{ "Militia\\Male\\Green\\Vengeful",			{ 108 } },
+	{ "Militia\\Male\\Regular\\Confident",		{ 110, 103, 109 } },
+	{ "Militia\\Male\\Regular\\Vengeful",		{ 0 } },
+	{ "Militia\\Male\\Elite\\Confident",		{ 103, 110 } },
+	{ "Militia\\Male\\Elite\\Heroic",			{ 105 } },
+	{ "Militia\\Male\\Elite\\Vengeful",			{ 101 } },
+	{ "Militia\\Female\\Green\\OverTheirHead",	{ 6, 107 } },
+	{ "Militia\\Female\\Green\\Vengeful",		{ 8, 6, 7 } },
+	{ "Militia\\Female\\Regular\\Confident",	{ 7, 6, 8 } },
+	{ "Militia\\Female\\Regular\\Vengeful",		{ 111, 7 } },
+	{ "Militia\\Female\\Elite\\Confident",		{ 111, 7 } },
+	{ "Militia\\Female\\Elite\\Heroic",			{ 111, 7 } },
+	{ "Militia\\Female\\Elite\\Vengeful",		{ 111, 7 } },
+};
+
+// The set that fits the soldier's new voice, or -1 if he has none or it has no set
+static INT32 VoiceBattleSoundSet( SOLDIERTYPE* pSoldier )
+{
+	CHAR8 szFolder[ 200 ];
+	if ( !VRWrittenTauntVoice( pSoldier, szFolder ) )
+		return( -1 );
+	for ( size_t i = 0; i < sizeof( gVoiceBattleSounds ) / sizeof( gVoiceBattleSounds[ 0 ] ); ++i )
+	{
+		CHAR8 szWanted[ 200 ];
+		sprintf( szWanted, "Voice\\Written\\%s\\", gVoiceBattleSounds[ i ].szVoice );
+		if ( _stricmp( szWanted, szFolder ) != 0 )
+			continue;
+		INT32 iCount = 1;
+		while ( iCount < 4 && gVoiceBattleSounds[ i ].ubSets[ iCount ] != 0 )
+			++iCount;
+		const UINT32 x = (UINT32)pSoldier->ubID * 2246822519u + 7u;	// his slot, as the voice's own choice
+		return( gVoiceBattleSounds[ i ].ubSets[ ( ( x >> 7 ) ^ x ) % (UINT32)iCount ] );
+	}
+	return( -1 );
+}
+
 void VRChooseBattleSoundSet( SOLDIERTYPE* pSoldier )
 {
 	// a character with a profile has his own voice
@@ -77,6 +132,14 @@ void VRChooseBattleSoundSet( SOLDIERTYPE* pSoldier )
 	const VoiceSex sex = VoiceOf( pSoldier->ubBodyType );
 	if ( sex == VOICE_NONE )
 		return;
+
+	// a soldier speaking in a new voice grunts and dies in a voice like it
+	const INT32 iVoiceSet = VoiceBattleSoundSet( pSoldier );
+	if ( iVoiceSet >= 0 )
+	{
+		pSoldier->ubBattleSoundID = (UINT8)iVoiceSet;
+		return;
+	}
 
 	INT32 iMen = SOUNDSET_NONE;
 	INT32 iWomen = SOUNDSET_NONE;
@@ -124,7 +187,18 @@ void VRChooseBattleSoundSet( SOLDIERTYPE* pSoldier )
 
 	const INT32 iSet = ( sex == VOICE_WOMAN ) ? iWomen : iMen;
 	if ( iSet != SOUNDSET_NONE )
+	{
 		pSoldier->ubBattleSoundID = (UINT8)iSet;
+		return;
+	}
+
+	// 1.13's own choice, among the sets that are recorded: it gives men bad0-bad5 and women bad6-bad11, but
+	// bad9-bad11 do not exist (a woman of those was silent when hit or dying) and bad3-bad5 hold a few sounds
+	// each. As the old executable did: men bad0-bad2, women bad6-bad8.
+	if ( sex == VOICE_MAN && pSoldier->ubBattleSoundID > 2 && pSoldier->ubBattleSoundID < 6 )
+		pSoldier->ubBattleSoundID = (UINT8)Random( 3 );
+	else if ( sex == VOICE_WOMAN && pSoldier->ubBattleSoundID > 8 && pSoldier->ubBattleSoundID < 12 )
+		pSoldier->ubBattleSoundID = (UINT8)( 6 + Random( 3 ) );
 }
 
 // ---------------------------------------------------------------------------------------
