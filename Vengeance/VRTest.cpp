@@ -30,6 +30,7 @@
 #include "VRArrival.h"
 #include "VRSandbags.h"
 #include "IMP MainPage.h"
+#include "IMP Confirm.h"
 
 // two of the flags of an enemy helicopter, which Strategic/ASD.cpp keeps to itself (copied from there)
 #define VR_TEST_ENEMYHELI_DESTROYED		0x00000001
@@ -1333,15 +1334,20 @@ static void WriteReport( const char* pLabel )
 		const INT32 iFree = CountEmptyIMPSlots();
 		const INT32 iSlot = GetFreeIMPSlot( -1 );
 		INT32 iFreeWithOneMore = -1;
+		const INT32 iPrice = GetProfileCost( FALSE, FALSE );
+		INT32 iPriceWithOneMore = -1;
 		if ( iSlot != -1 && gMercProfiles[ iSlot ].zName[ 0 ] == 0 )
 		{
 			gMercProfiles[ iSlot ].zName[ 0 ] = L'T';
 			gMercProfiles[ iSlot ].zName[ 1 ] = 0;
 			iFreeWithOneMore = CountEmptyIMPSlots();
+			iPriceWithOneMore = GetProfileCost( FALSE, FALSE );
 			gMercProfiles[ iSlot ].zName[ 0 ] = 0;
 		}
-		Log( "  I.M.P. characters: cap=%d (0: none) slots_in_data=%d filled=%d free=%d free_with_one_more=%d (-1: no slot to try)",
-			(INT32)gVRGameOptions.ubMaxIMPCharacters, VRCountIMPSlots(), iFilled, iFree, iFreeWithOneMore );
+		Log( "  I.M.P. characters: cap=%d (0: none) slots_in_data=%d filled=%d free=%d free_with_one_more=%d (-1: no slot to try); "
+			"price incremental=%d, of the next character=%d, with one more=%d",
+			(INT32)gVRGameOptions.ubMaxIMPCharacters, VRCountIMPSlots(), iFilled, iFree, iFreeWithOneMore,
+			(INT32)gVRGameOptions.fIncrementalIMPPrice, iPrice, iPriceWithOneMore );
 	}
 
 	UINT32 uiStrikes = 0, uiShells = 0;
@@ -2326,19 +2332,19 @@ static void TryKillByExplosionTaunt( UINT8 ubTeam, UINT32 uiWho )
 		}
 
 		sprintf( szFile, "%s%02d\\KILL_EXPLOSION.ogg", szFolder, 1 + pSoldier->ubID % iVoices );
-		if ( FileExists( szFile ) )
-		{
-			if ( pWith == NULL )
-				pWith = pSoldier;
-		}
-		else if ( pWithout == NULL )
-		{
-			pWithout = pSoldier;
-		}
+		// one who plays recordings in the game is wanted, not one of those who say written lines in a new voice
+		SOLDIERTYPE** ppKind = FileExists( szFile ) ? &pWith : &pWithout;
+		if ( *ppKind == NULL || ( VRSpeaksWrittenTaunts( *ppKind ) && !VRSpeaksWrittenTaunts( pSoldier ) ) )
+			*ppKind = pSoldier;
 	}
 
 	if ( pWith == NULL )
 		Log( "KILLEXPLOSION nobody of that kind (%u) in the sector has a voice with the recording", uiWho );
+
+	// played straight to the speakers for the step, so that the words shown tell which recording it was; as a noise
+	// (TAUNT_MAKE_NOISE) it would have to be heard by a merc first
+	const BOOLEAN fOldMakeNoise = gTauntsSettings.fTauntMakeNoise;
+	gTauntsSettings.fTauntMakeNoise = FALSE;
 
 	SOLDIERTYPE* pSpeakers[ 2 ] = { pWith, pWithout };
 	for ( INT32 i = 0; i < 2; ++i )
@@ -2354,21 +2360,19 @@ static void TryKillByExplosionTaunt( UINT8 ubTeam, UINT32 uiWho )
 		{
 			pMerc->ubLastDamageReason = iReason ? TAKE_DAMAGE_GUNFIRE : TAKE_DAMAGE_EXPLOSION;
 
-			INT32 iHeardBefore = 0, iHeardAfter = 0, iWordsBefore = 0, iWordsAfter = 0;
-			VRLastHeardVoiceTaunt( &iHeardBefore );
+			INT32 iWordsBefore = 0, iWordsAfter = 0;
 			VRLastShownVoiceTauntWords( &iWordsBefore );
 			const BOOLEAN fPlayed = PlayVoiceTaunt( pSpeaker, TAUNT_KILL_GUNFIRE, pMerc );
-			const std::string heard = VRLastHeardVoiceTaunt( &iHeardAfter );
 			const std::wstring words = VRLastShownVoiceTauntWords( &iWordsAfter );
 
-			Log( "KILLEXPLOSION %s (voice %s the recording, says written lines instead in the game: %d) over a merc last hurt by %s: shout %s; heard as a noise: %s; words shown: %s",
+			Log( "KILLEXPLOSION %s (voice %s the recording, says written lines instead in the game: %d) over a merc last hurt by %s: shout %s; words shown: %s",
 				Describe( pSpeaker ).c_str(), i ? "without" : "with", (INT32)VRSpeaksWrittenTaunts( pSpeaker ),
 				iReason ? "gunfire" : "an explosion", fPlayed ? "played" : "NOT played",
-				( iHeardAfter > iHeardBefore ) ? heard.c_str() : "nothing",
 				( iWordsAfter > iWordsBefore ) ? std::string( words.begin(), words.end() ).c_str() : "none" );
 		}
 		pMerc->ubLastDamageReason = ubOldReason;
 	}
+	gTauntsSettings.fTauntMakeNoise = fOldMakeNoise;
 }
 
 static void TryVoiceTaunt( UINT32 uiWho, const std::string& mode )

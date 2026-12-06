@@ -65,6 +65,10 @@ enum VRTextId
 	VR_TEXT_SANDBAG_NO_EARTH,
 	VR_TEXT_SANDBAG_FILLED,			// %s is the merc
 
+	VR_TEXT_IMP_PRICE_TITLE,		// start screen: title of the I.M.P. price setting; also in the lines shown when a game starts
+	VR_TEXT_IMP_PRICE_CONSTANT,		// its two values
+	VR_TEXT_IMP_PRICE_INCREMENTAL,
+
 	VR_TEXT_COUNT
 };
 

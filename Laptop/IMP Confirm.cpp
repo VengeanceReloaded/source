@@ -29,6 +29,7 @@
 	#include "random.h"
 	#include "GameVersion.h"
 	#include "GameSettings.h"
+	#include "VRGameOptions.h"	// VR: the game's choice of I.M.P. price
 	#include "IMP Gear.h"				// added by Flugente
 	#include "IMP Gear Entrance.h"		// added by Flugente
 
@@ -1754,7 +1755,7 @@ INT32 GetProfileCost( BOOLEAN aWithGearCost, BOOLEAN profileSlotAllocated )
 	INT32 impgearcost = aWithGearCost ? GetIMPGearCost() : 0;
 	INT32 impProfileCost = gGameExternalOptions.iIMPProfileCost;
 
-	if (gGameExternalOptions.fDynamicIMPProfileCost)
+	if ( VRIncrementalIMPPrice() )	// VR: the game's own choice, made on the start screen; was gGameExternalOptions.fDynamicIMPProfileCost
 	{
 		// sun_alf: if the IMP profile already occupies a slot, CountFilledIMPSlots() return the number we want to multiply on,
 		// but if a slot is not allocated still, we need to add 1 to get the correct price in advance.

@@ -13,6 +13,12 @@
 // dropped it: it lets a game fill every slot (and can price further characters
 // with DYNAMIC_IMP_PROFILE_COST). V:R keeps the choice per game. 0 means no cap,
 // which is what a game saved before the option existed has.
+//
+// I.M.P. price: constant, every character costs IMP_PROFILE_COST; or incremental,
+// the second costs twice that, the third three times, and so on. The arithmetic is
+// 1.13's (GetProfileCost, Laptop/IMP Confirm.cpp); 1.13 switches it for every game
+// with DYNAMIC_IMP_PROFILE_COST in Ja2_Options.ini, V:R per game on the start
+// screen, and no longer reads that key. A game saved before the option is constant.
 
 #include "types.h"
 #include "FileMan.h"
@@ -21,7 +27,8 @@ struct VR_GAME_OPTIONS
 {
 	BOOLEAN	fDieHardMode;
 	UINT8	ubMaxIMPCharacters;		// 0: no cap
-	UINT8	ubFiller[30];			// take new one-byte options from here, so the block keeps its size
+	BOOLEAN	fIncrementalIMPPrice;
+	UINT8	ubFiller[29];			// take new one-byte options from here, so the block keeps its size
 };
 
 extern VR_GAME_OPTIONS gVRGameOptions;
@@ -57,5 +64,6 @@ BOOLEAN	VRBlocksEmail( INT32 iMessageOffset );				// Die Hard: the M.E.R.C. intr
 void	VRDisplayGameSettings( void );						// lines for the settings summary shown when a game starts
 INT32	VRFreeIMPSlots( INT32 iEmptySlots, INT32 iFilledSlots );	// the empty I.M.P. slots the game's cap still lets the player use
 INT32	VRCountIMPSlots( void );							// I.M.P. slots in the profile data, as read at start-up
+BOOLEAN	VRIncrementalIMPPrice( void );						// each further I.M.P. character costs one base price more
 
 #endif

@@ -61,6 +61,14 @@ void VRDisplayGameSettings( void )
 
 	if ( gVRGameOptions.ubMaxIMPCharacters != 0 )
 		ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, L"%s: %d", gzGIOScreenText[ GIO_IMP_NUMBER_TITLE_TEXT ], (INT32)gVRGameOptions.ubMaxIMPCharacters );
+
+	ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, L"%s: %s", VRText( VR_TEXT_IMP_PRICE_TITLE ),
+		VRText( gVRGameOptions.fIncrementalIMPPrice ? VR_TEXT_IMP_PRICE_INCREMENTAL : VR_TEXT_IMP_PRICE_CONSTANT ) );
+}
+
+BOOLEAN VRIncrementalIMPPrice( void )
+{
+	return( gVRGameOptions.fIncrementalIMPPrice != FALSE );
 }
 
 INT32 VRFreeIMPSlots( INT32 iEmptySlots, INT32 iFilledSlots )

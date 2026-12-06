@@ -122,6 +122,12 @@ static const VRTextRow gVRText[ VR_TEXT_COUNT ] =
 	// VR_TEXT_SANDBAG_FILLED
 	{ L"%s fills a sandbag.", NULL, NULL, NULL,
 	  L"%s napełnia worek.", NULL, NULL, NULL },
+	// VR_TEXT_IMP_PRICE_TITLE
+	{ L"I.M.P. Price", NULL, NULL, NULL, L"Cena I.M.P.", NULL, NULL, NULL },
+	// VR_TEXT_IMP_PRICE_CONSTANT
+	{ L"Constant", NULL, NULL, NULL, L"Stała", NULL, NULL, NULL },
+	// VR_TEXT_IMP_PRICE_INCREMENTAL
+	{ L"Incremental", NULL, NULL, NULL, L"Rosnąca", NULL, NULL, NULL },
 };
 
 const CHAR16* VRText( VRTextId id )
