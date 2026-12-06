@@ -225,7 +225,10 @@ tauntEndElementHandle(void *userData, const XML_Char *name)
 			pData->curElement = ELEMENT_LIST;	
 			
 			//if(pData->curTaunt.uiIndex < pData->maxArraySize)
-			if(num_found_taunt < pData->maxArraySize)
+			// VR: maxArraySize is the room left when this file began (NUM_TAUNT less the taunts before it), so it bounds
+			// the taunt's place in this file, not the running total: compared with the total, a file starting after S
+			// taunts could only raise it to NUM_TAUNT - S, and past NUM_TAUNT / 2 a file loaded nothing (a 1.13 upstream fix)
+			if(pData->curTaunt.uiIndex < pData->maxArraySize && num_found_taunt < NUM_TAUNT)
 			{
 				if ( localizedTextOnly_Taunts )
 				{			
