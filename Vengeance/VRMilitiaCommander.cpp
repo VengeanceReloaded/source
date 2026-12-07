@@ -182,7 +182,7 @@ struct StanceRules
 {
 	INT32	iOddsTimesTwo;	// militia he wants for every two enemies before he attacks
 	INT32	iRange;			// how many sectors from a held town or SAM site he attacks; -1: only inside a town we hold part of
-	INT32	iKeeps;			// per cent of a full garrison he keeps in every town and SAM site
+	INT32	iKeeps;			// per cent of a full garrison he keeps in every sector we hold
 	INT32	iPatrols;
 };
 
@@ -385,10 +385,10 @@ static void PlaceTotals( INT32 iPlace, INT32* piSectors, INT32* piStanding, INT3
 	}
 }
 
-// What a behaviour keeps in a place: its share of the full garrison of the sectors held there.
-static INT32 PlaceKeeps( INT32 iSectors, INT32 iStance )
+// What a behaviour keeps in every sector we hold: its share of a full garrison.
+static INT32 SectorKeeps( INT32 iStance )
 {
-	return( ( iSectors * gGameExternalOptions.iMaxMilitiaPerSector * gRules[ iStance ].iKeeps + 99 ) / 100 );
+	return( ( gGameExternalOptions.iMaxMilitiaPerSector * gRules[ iStance ].iKeeps + 99 ) / 100 );
 }
 
 // Is the sector one where this behaviour keeps a picket?
@@ -422,13 +422,9 @@ static INT32 Gives( const AwakeCommander& commander, INT32 iX, INT32 iY, INT32 i
 	if ( iHalfOfPlace && view.iPlace == iHalfOfPlace )
 		return( view.iStanding / 2 );
 
+	// what stands there beyond what his behaviour keeps in a sector
 	if ( view.fHeld )
-	{
-		// what the town has beyond what his behaviour keeps there
-		INT32 iSectors = 0, iStanding = 0, iComing = 0;
-		PlaceTotals( view.iPlace, &iSectors, &iStanding, &iComing );
-		return( max( 0, min( view.iStanding, iStanding - PlaceKeeps( iSectors, commander.ubStance ) ) ) );
-	}
+		return( max( 0, view.iStanding - SectorKeeps( commander.ubStance ) ) );
 
 	// outside the towns: all of them but the picket he keeps there
 	return( max( 0, view.iStanding - ( IsPicket( iX, iY, commander.ubStance ) ? VR_MILITIA_PICKET : 0 ) ) );
@@ -572,15 +568,47 @@ static void Tell( const AwakeCommander& commander, VRTextId line, INT32 iMilitia
 // ---------------------------------------------------------------------------------------------------------
 // What he does, first things first
 
-// Garrison: inside a town, a sector with less than half the town's share is brought up to it from the
-// fullest one. A town or SAM site with less than his behaviour keeps there is topped up from spare militia
-// nearby.
+// Garrison: a sector of ours with less than his behaviour keeps there is topped up from spare militia
+// nearby. After that, inside a town, a sector with less than half the town's share is brought up to it
+// from the town's fullest sector, spare or not.
 static void Garrison( AwakeCommander& commander )
 {
 	const INT32 iMax = gGameExternalOptions.iMaxMilitiaPerSector;
-	const std::vector<INT32> nothingTried;
-	std::vector<INT32> seen;
+	const INT32 iKeeps = SectorKeeps( commander.ubStance );
 
+	for ( INT32 iY = 1; iY <= 16; ++iY )
+	{
+		for ( INT32 iX = 1; iX <= 16 && commander.iFree > 0; ++iX )
+		{
+			const SectorView& view = gView[ iY ][ iX ];
+			INT32 iNeeds = min( iKeeps, iMax ) - view.iStanding - view.iComing;
+			if ( !view.fHeld || view.fBusy || iNeeds <= 0 )
+				continue;
+
+			std::vector<INT32> tried;
+			INT32 iFromX = 0, iFromY = 0, iGives = 0;
+			BOOLEAN fFound = FALSE;
+			while ( iNeeds > 0 && commander.iFree > 0 && tried.size() < 3 &&
+				FindSource( commander, iX, iY, 1, 0, 0, FALSE, tried, &iFromX, &iFromY, &iGives ) )
+			{
+				INT32 iDelayHours = 0;
+				fFound = TRUE;
+				tried.push_back( SECTOR( iFromX, iFromY ) );
+				Note( "garrison: (%d, %d) has %d and %d coming, he keeps %d: (%d, %d) can give %d", iX, iY, view.iStanding, view.iComing, iKeeps, iFromX, iFromY, iGives );
+
+				const INT32 iSent = Send( commander, iFromX, iFromY, iX, iY, min( iNeeds, iGives ), FALSE, 0, 0, &iDelayHours );
+				if ( iSent > 0 )
+				{
+					Tell( commander, VR_TEXT_MILITIA_CMD_GARRISON, iSent, iFromX, iFromY, iX, iY, iDelayHours );
+					iNeeds -= iSent;
+				}
+			}
+			if ( !fFound )
+				Note( "garrison: (%d, %d) has %d and %d coming, he keeps %d: no spare militia nearby", iX, iY, view.iStanding, view.iComing, iKeeps );
+		}
+	}
+
+	std::vector<INT32> seen;
 	for ( INT32 iY = 1; iY <= 16; ++iY )
 	{
 		for ( INT32 iX = 1; iX <= 16 && commander.iFree > 0; ++iX )
@@ -590,7 +618,7 @@ static void Garrison( AwakeCommander& commander )
 				continue;
 			seen.push_back( iPlace );
 
-			// the sector of the place with the fewest militia, and the one he commands with the most
+			// the sector of the town with the fewest militia, and the one he commands with the most
 			INT32 iSectors = 0, iStanding = 0, iComing = 0;
 			INT32 iLowX = 0, iLowY = 0, iLow = 9999, iHighX = 0, iHighY = 0, iHigh = 0;
 			PlaceTotals( iPlace, &iSectors, &iStanding, &iComing );
@@ -617,38 +645,19 @@ static void Garrison( AwakeCommander& commander )
 					}
 				}
 			}
-			if ( iLow == 9999 )
+
+			const INT32 iShare = ( iStanding + iComing ) / iSectors;
+			if ( iLow == 9999 || iLow * 2 >= iShare || iHigh <= iLow || ( iHighX == iLowX && iHighY == iLowY ) )
 				continue;
 
-			INT32 iSent = 0, iDelayHours = 0;
-			const INT32 iShare = ( iStanding + iComing ) / iSectors;
-			const INT32 iKeeps = PlaceKeeps( iSectors, commander.ubStance );
+			INT32 iDelayHours = 0;
+			const INT32 iGive = min( iShare - iLow, ( iHigh - iLow ) / 2 );
+			Note( "garrison: place %d has %d in %d sectors; (%d, %d) has %d, under half the share of %d: %d from (%d, %d), which has %d",
+				iPlace, iStanding + iComing, iSectors, iLowX, iLowY, iLow, iShare, iGive, iHighX, iHighY, iHigh );
 
-			if ( iLow * 2 < iShare && iHigh > iLow && ( iHighX != iLowX || iHighY != iLowY ) )
-			{
-				const INT32 iGive = min( iShare - iLow, ( iHigh - iLow ) / 2 );
-				Note( "garrison: place %d has %d in %d sectors; (%d, %d) has %d, under half the share of %d: %d from (%d, %d), which has %d",
-					iPlace, iStanding + iComing, iSectors, iLowX, iLowY, iLow, iShare, iGive, iHighX, iHighY, iHigh );
-
-				iSent = Send( commander, iHighX, iHighY, iLowX, iLowY, iGive, FALSE, 0, 0, &iDelayHours );
-				if ( iSent > 0 )
-					Tell( commander, VR_TEXT_MILITIA_CMD_GARRISON, iSent, iHighX, iHighY, iLowX, iLowY, iDelayHours );
-			}
-			else if ( iStanding + iComing < iKeeps && iLow < iMax )
-			{
-				INT32 iFromX = 0, iFromY = 0, iGives = 0;
-				const INT32 iNeeds = min( iKeeps - iStanding - iComing, iMax - iLow );
-				const BOOLEAN fFound = FindSource( commander, iLowX, iLowY, 1, 0, iPlace, FALSE, nothingTried, &iFromX, &iFromY, &iGives );
-
-				Note( "garrison: place %d has %d in %d sectors, he keeps %d: (%d, %d) needs %d; spare militia nearby %d",
-					iPlace, iStanding + iComing, iSectors, iKeeps, iLowX, iLowY, iNeeds, fFound ? iGives : 0 );
-				if ( !fFound )
-					continue;
-
-				iSent = Send( commander, iFromX, iFromY, iLowX, iLowY, min( iNeeds, iGives ), FALSE, 0, 0, &iDelayHours );
-				if ( iSent > 0 )
-					Tell( commander, VR_TEXT_MILITIA_CMD_GARRISON, iSent, iFromX, iFromY, iLowX, iLowY, iDelayHours );
-			}
+			const INT32 iSent = Send( commander, iHighX, iHighY, iLowX, iLowY, iGive, FALSE, 0, 0, &iDelayHours );
+			if ( iSent > 0 )
+				Tell( commander, VR_TEXT_MILITIA_CMD_GARRISON, iSent, iHighX, iHighY, iLowX, iLowY, iDelayHours );
 		}
 	}
 }
@@ -676,6 +685,9 @@ static void Reinforce( AwakeCommander& commander )
 
 			std::vector<INT32> tried;
 			INT32 iFromX = 0, iFromY = 0, iGives = 0;
+			if ( iNeeds > 0 && !FindSource( commander, iX, iY, 1, view.iPlace, 0, FALSE, tried, &iFromX, &iFromY, &iGives ) )
+				Note( "reinforce: nobody nearby to send" );
+
 			while ( iNeeds > 0 && commander.iFree > 0 && tried.size() < 3 &&
 				FindSource( commander, iX, iY, 1, view.iPlace, 0, FALSE, tried, &iFromX, &iFromY, &iGives ) )
 			{
@@ -967,8 +979,8 @@ static void TestView( INT32 iX, INT32 iY, const char* szLabel, VRMilitiaLog Log 
 	{
 		INT32 iSectors = 0, iStanding = 0, iComing = 0;
 		PlaceTotals( view.iPlace, &iSectors, &iStanding, &iComing );
-		Log( "  its place: %d sectors held, %d standing, %d coming; kept there: defensive %d, balanced %d, aggressive %d", iSectors, iStanding, iComing,
-			PlaceKeeps( iSectors, VR_MILITIA_STANCE_DEFENSIVE ), PlaceKeeps( iSectors, VR_MILITIA_STANCE_BALANCED ), PlaceKeeps( iSectors, VR_MILITIA_STANCE_AGGRESSIVE ) );
+		Log( "  its place: %d sectors held, %d standing, %d coming; kept in a sector: defensive %d, balanced %d, aggressive %d", iSectors, iStanding, iComing,
+			SectorKeeps( VR_MILITIA_STANCE_DEFENSIVE ), SectorKeeps( VR_MILITIA_STANCE_BALANCED ), SectorKeeps( VR_MILITIA_STANCE_AGGRESSIVE ) );
 	}
 
 	if ( view.iCommander >= 0 )

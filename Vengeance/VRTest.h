@@ -180,7 +180,8 @@
 //                                                    the most per order, the delay, a refusal that holds), whether the
 //                                                    game lets the player order them, and every militia group there
 //       add <column> <row> <green> <regular> <elite> the sector gets militia
-//       enemies <column> <row> <count>               for this run: the sector's garrison is this many troops and nothing else, and the map shows it
+//       enemies <column> <row> <count>               for this run: the sector's garrison is this many troops and nothing else,
+//                                                    no enemy group stands in it, and the map shows it
 //       order <column> <row> <column> <row> <count>  the leader in control sends militia from the first sector to the
 //                                                    second, as an order on the map does; writes whether they obey
 //       lead <profile> <leadership>                  for this run: a merc's leadership

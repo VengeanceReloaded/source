@@ -33,15 +33,16 @@
 // by up to ( 100 - leadership ) / 2 per cent either way, and by 25 points more
 // where the map shows no count; the error is drawn once for every force he weighs.
 //
-// A town, or a SAM site outside the towns, is one place: the sectors of it that
-// are not in enemy hands and where militia may be trained. His behaviour keeps a
-// share of the full garrison of those sectors in the place; what stands there
-// beyond it is spare, and so are militia outside the towns, but for his pickets.
+// A sector is held if it is not in enemy hands and militia may be trained there:
+// the sectors of the towns that allow it, and the SAM sites. His behaviour keeps a
+// share of a full garrison in every sector we hold; what stands there beyond it is
+// spare, and so are militia outside the towns, but for his pickets.
 //
 // What he does at a look, first things first, as long as he has groups left:
-//   - Garrison. Inside a town, a sector with less than half the town's share is
-//     brought up to it from the town's fullest sector. A place with less than his
-//     behaviour keeps there is topped up from spare militia within three sectors.
+//   - Garrison. A held sector with less than his behaviour keeps there is topped
+//     up from spare militia within three sectors. After that, inside a town, a
+//     sector with less than half the town's share (its militia by its held
+//     sectors) is brought up to it from the town's fullest sector, spare or not.
 //   - Reinforce. A sector of ours that enemies are marching on, where the map
 //     shows where they go, gets militia until it has what his behaviour would
 //     attack that many with (no more than a sector holds): from the other sectors

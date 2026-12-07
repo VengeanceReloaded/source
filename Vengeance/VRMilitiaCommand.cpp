@@ -1141,6 +1141,9 @@ BOOLEAN VRLoadMilitiaCommand( CHAR8** ppBuffer )
 // ---------------------------------------------------------------------------------------------------------
 // The test step (VRTest.h)
 
+// 1.13's own, with no header that declares it (Strategic/Strategic AI.cpp; Auto Resolve.cpp declares it the same way)
+extern void ClearPreviousAIGroupAssignment( GROUP *pGroup );
+
 static const char* ReachName( UINT8 ubReach )
 {
 	switch ( ubReach )
@@ -1263,7 +1266,8 @@ void VRMilitiaTest( const char* szLine, VRMilitiaLog Log )
 	}
 	else if ( !strcmp( szWhat, "enemies" ) )
 	{
-		// for a test only: a garrison of plain troops that the player's map shows
+		// for a test only: a garrison of plain troops that the player's map shows, and no enemy group in the
+		// sector (taken away the way 1.13's own cheat does it, EliminateAllEnemies in Strategic/Auto Resolve.cpp)
 		if ( sscanf( szRest, "%d %d %d", &iA, &iB, &iC ) != 3 || !GoodSector( iA, iB ) || iC < 0 || iC > 255 )
 			Log( "MILITIA enemies: needs a column, a row and a count" );
 		else
@@ -1275,12 +1279,25 @@ void VRMilitiaTest( const char* szLine, VRMilitiaLog Log )
 			sector.ubNumJeeps = 0;
 			sector.ubNumTanks = 0;
 			sector.ubNumTroops = (UINT16)iC;
+
+			INT32 iGroupsGone = 0;
+			for ( GROUP* pGroup = gpGroupList; pGroup; )
+			{
+				GROUP* pNext = pGroup->next;
+				if ( pGroup->usGroupTeam == ENEMY_TEAM && pGroup->ubSectorX == iA && pGroup->ubSectorY == iB && pGroup->ubSectorZ == 0 )
+				{
+					ClearPreviousAIGroupAssignment( pGroup );
+					RemovePGroup( pGroup );
+					++iGroupsGone;
+				}
+				pGroup = pNext;
+			}
 			if ( iC > 0 )
 				sector.uiFlags |= SF_PLAYER_KNOWS_ENEMIES_ARE_HERE;
 			else
 				sector.uiFlags &= ~SF_PLAYER_KNOWS_ENEMIES_ARE_HERE;
-			Log( "MILITIA enemies: (%d, %d) now holds %d, the player knows %d", iA, iB, (INT32)NumNonPlayerTeamMembersInSector( (INT16)iA, (INT16)iB, ENEMY_TEAM ),
-				(INT32)WhatPlayerKnowsAboutEnemiesInSector( (INT16)iA, (INT16)iB ) );
+			Log( "MILITIA enemies: (%d, %d) now holds %d, %d enemy groups taken away; the player knows %d", iA, iB,
+				(INT32)NumNonPlayerTeamMembersInSector( (INT16)iA, (INT16)iB, ENEMY_TEAM ), iGroupsGone, (INT32)WhatPlayerKnowsAboutEnemiesInSector( (INT16)iA, (INT16)iB ) );
 		}
 	}
 	else if ( !strcmp( szWhat, "order" ) )
