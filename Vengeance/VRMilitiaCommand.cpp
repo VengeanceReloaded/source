@@ -73,6 +73,7 @@ static_assert( sizeof( MilitiaRefusal ) == 8, "the saved militia refusal changed
 static std::vector<MilitiaOrder>	gOrders;
 static std::vector<MilitiaRefusal>	gRefusals;
 static INT32						giTestRoll = -1;
+static BOOLEAN						gfPathAvoidsKnownEnemies = FALSE;	// while a commander's order is plotted
 
 // ---------------------------------------------------------------------------------------------------------
 // Who is in control
@@ -910,6 +911,19 @@ static INT32 FreePathSlot( void )
 	return( -1 );
 }
 
+BOOLEAN VRMilitiaPathAvoids( INT32 iStrategicIndex, INT32 iDestination )
+{
+	if ( !gfPathAvoidsKnownEnemies || iStrategicIndex == iDestination )
+		return( FALSE );
+
+	const INT16 sX = (INT16)GET_X_FROM_STRATEGIC_INDEX( iStrategicIndex );
+	const INT16 sY = (INT16)GET_Y_FROM_STRATEGIC_INDEX( iStrategicIndex );
+	if ( sX < 1 || sX > 16 || sY < 1 || sY > 16 )
+		return( FALSE );
+
+	return( NumNonPlayerTeamMembersInSector( sX, sY, ENEMY_TEAM ) > 0 && WhatPlayerKnowsAboutEnemiesInSector( sX, sY ) != KNOWS_NOTHING );
+}
+
 // The minute the group gets to the end of its path: the first sector as the game has it down, with every
 // wait, and the game's march time for each sector after it.
 static UINT32 MarchEndsAt( GROUP* pGroup, PathStPtr pPath )
@@ -1016,9 +1030,12 @@ UINT8 VRMilitiaIssueOrderBy( const VR_MILITIA_LEADER& leader, VR_MILITIA_ORDER* 
 
 	gMilitiaPath[ iSlot ].sGroupid = ubGroupID;
 
-	// the way there, as a click on the map plots it (PlotPathForMilitia, Strategic/Map Screen Interface Map.cpp)
+	// the way there, as a click on the map plots it (PlotPathForMilitia, Strategic/Map Screen Interface Map.cpp);
+	// the game's shortest way may lead through enemies, which a click of the player's can see and a commander must
+	gfPathAvoidsKnownEnemies = pOrder->fCommanders;
 	pPath = AppendStrategicPath( MoveToBeginningOfPathList( BuildAStrategicPath( NULL, (INT16)CALCULATE_STRATEGIC_INDEX( sFromX, sFromY ),
 		(INT16)CALCULATE_STRATEGIC_INDEX( sToX, sToY ), ubGroupID, TRUE ) ), pPath );
+	gfPathAvoidsKnownEnemies = FALSE;
 	pPath = MoveToBeginningOfPathList( pPath );
 	gMilitiaPath[ iSlot ].path = pPath;
 

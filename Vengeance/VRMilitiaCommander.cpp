@@ -491,7 +491,7 @@ static INT32 Estimate( const AwakeCommander& commander, INT32 iEnemies, BOOLEAN 
 // One group goes, by the commander's own leadership and reach: no more than he can send with one order, after
 // his delay, and the militia may refuse him. Returns how many went.
 static INT32 Send( AwakeCommander& commander, INT32 iFromX, INT32 iFromY, INT32 iToX, INT32 iToY, INT32 iCount, BOOLEAN fBestFirst,
-	INT32 iJudgeAs, UINT32 uiArriveBy, INT32* piDelayHours )
+	INT32 iJudgeAs, UINT32 uiArriveBy, INT32* piDelayHours, INT32* piResult = NULL )
 {
 	SectorView& from = gView[ iFromY ][ iFromX ];
 	VR_MILITIA_ORDER order;
@@ -533,6 +533,8 @@ static INT32 Send( AwakeCommander& commander, INT32 iFromX, INT32 iFromY, INT32 
 		min( iCount, commander.iCap ), iFromX, iFromY, iToX, iToY, VRMilitiaOrderResultName( order.iResult ), order.iChance,
 		(INT32)ubGroupID, order.iSent, order.iDelayHours, order.uiArrives );
 
+	if ( piResult )
+		*piResult = order.iResult;
 	if ( !ubGroupID )
 		return( 0 );
 
@@ -582,7 +584,7 @@ static void Garrison( AwakeCommander& commander )
 		{
 			const SectorView& view = gView[ iY ][ iX ];
 			INT32 iNeeds = min( iKeeps, iMax ) - view.iStanding - view.iComing;
-			if ( !view.fHeld || view.fBusy || iNeeds <= 0 )
+			if ( !view.fHeld || view.fBusy || view.iEnemies > 0 || iNeeds <= 0 )
 				continue;
 
 			std::vector<INT32> tried;
@@ -628,7 +630,7 @@ static void Garrison( AwakeCommander& commander )
 				for ( INT32 iInX = 1; iInX <= 16; ++iInX )
 				{
 					const SectorView& in = gView[ iInY ][ iInX ];
-					if ( in.iPlace != iPlace || in.fBusy )
+					if ( in.iPlace != iPlace || in.fBusy || in.iEnemies > 0 )
 						continue;
 
 					if ( in.iStanding + in.iComing < iLow )
@@ -674,7 +676,7 @@ static void Reinforce( AwakeCommander& commander )
 		for ( INT32 iX = 1; iX <= 16 && commander.iFree > 0; ++iX )
 		{
 			const SectorView& view = gView[ iY ][ iX ];
-			if ( !view.fHeld || view.iThreat <= 0 || view.fBusy )
+			if ( !view.fHeld || view.iThreat <= 0 || view.fBusy || view.iEnemies > 0 )
 				continue;
 
 			const INT32 iExpects = Estimate( commander, view.iThreat, view.fThreatCounted );
@@ -734,8 +736,6 @@ static BOOLEAN InAttackRange( const AwakeCommander& commander, INT32 iX, INT32 i
 // order of his cannot send it, and the militia judge the order as one.
 static void Attack( AwakeCommander& commander )
 {
-	const std::vector<INT32> nothingTried;
-
 	// the nearest to what we hold first
 	for ( INT32 iDistance = 0; iDistance <= VR_MILITIA_NEARBY; ++iDistance )
 	{
@@ -748,27 +748,34 @@ static void Attack( AwakeCommander& commander )
 					continue;
 
 				INT32 iFromX = 0, iFromY = 0, iGives = 0;
+				std::vector<INT32> tried;
 				const INT32 iExpects = Estimate( commander, view.iEnemies, view.fCounted );
 				const INT32 iNeeds = ( iExpects * gRules[ commander.ubStance ].iOddsTimesTwo + 1 ) / 2;
 				const INT32 iGroups = ( iNeeds + commander.iCap - 1 ) / commander.iCap;
-				const BOOLEAN fFound = ( iGroups <= commander.iFree ) &&
-					FindSource( commander, iX, iY, iNeeds, 0, 0, TRUE, nothingTried, &iFromX, &iFromY, &iGives );
+				BOOLEAN fFound = ( iGroups <= commander.iFree ) &&
+					FindSource( commander, iX, iY, iNeeds, 0, 0, TRUE, tried, &iFromX, &iFromY, &iGives );
 
 				Note( "attack: (%d, %d) shows %d enemies, counted %d; he takes them for %d and wants %d militia in %d groups; he has them %d",
 					iX, iY, view.iEnemies, (INT32)view.fCounted, iExpects, iNeeds, iGroups, (INT32)fFound );
-				if ( !fFound )
-					continue;
 
-				INT32 iWent = 0, iDelayHours = 0;
-				while ( iWent < iNeeds )
+				// from the nearest sector that has them; from the next one if there is no way from there but through other enemies
+				while ( fFound )
 				{
-					const INT32 iSent = Send( commander, iFromX, iFromY, iX, iY, iNeeds - iWent, TRUE, ( iWent == 0 ) ? iNeeds : -1, 0, &iDelayHours );
-					if ( iSent <= 0 )
-						break;
-					iWent += iSent;
+					INT32 iWent = 0, iDelayHours = 0, iResult = VR_MILITIA_ORDER_OBEYED;
+					while ( iWent < iNeeds )
+					{
+						const INT32 iSent = Send( commander, iFromX, iFromY, iX, iY, iNeeds - iWent, TRUE, ( iWent == 0 ) ? iNeeds : -1, 0, &iDelayHours, &iResult );
+						if ( iSent <= 0 )
+							break;
+						iWent += iSent;
+					}
+					if ( iWent > 0 )
+						Tell( commander, VR_TEXT_MILITIA_CMD_ATTACK, iWent, iFromX, iFromY, iX, iY, iDelayHours );
+
+					tried.push_back( SECTOR( iFromX, iFromY ) );
+					fFound = ( iWent == 0 && iResult == VR_MILITIA_ORDER_NO_PATH && tried.size() < 3 &&
+						FindSource( commander, iX, iY, iNeeds, 0, 0, TRUE, tried, &iFromX, &iFromY, &iGives ) );
 				}
-				if ( iWent > 0 )
-					Tell( commander, VR_TEXT_MILITIA_CMD_ATTACK, iWent, iFromX, iFromY, iX, iY, iDelayHours );
 			}
 		}
 	}
@@ -777,8 +784,6 @@ static void Attack( AwakeCommander& commander )
 // Patrol: a picket in every sector his behaviour watches, from spare militia nearby.
 static void Patrol( AwakeCommander& commander )
 {
-	const std::vector<INT32> nothingTried;
-
 	if ( gRules[ commander.ubStance ].iPatrols == PATROL_NONE )
 		return;
 
@@ -791,16 +796,22 @@ static void Patrol( AwakeCommander& commander )
 			if ( iNeeds <= 0 || view.fBusy || view.iEnemies > 0 || !IsPicket( iX, iY, commander.ubStance ) )
 				continue;
 
-			INT32 iFromX = 0, iFromY = 0, iGives = 0, iDelayHours = 0;
-			const BOOLEAN fFound = FindSource( commander, iX, iY, iNeeds, 0, 0, FALSE, nothingTried, &iFromX, &iFromY, &iGives );
+			INT32 iFromX = 0, iFromY = 0, iGives = 0, iDelayHours = 0, iSent = 0;
+			std::vector<INT32> tried;
+			BOOLEAN fFound = FindSource( commander, iX, iY, iNeeds, 0, 0, FALSE, tried, &iFromX, &iFromY, &iGives );
 
 			Note( "patrol: (%d, %d) wants a picket, %d more; spare militia nearby %d", iX, iY, iNeeds, fFound ? iGives : 0 );
-			if ( !fFound )
-				continue;
 
-			const INT32 iSent = Send( commander, iFromX, iFromY, iX, iY, iNeeds, FALSE, 0, 0, &iDelayHours );
-			if ( iSent > 0 )
-				Tell( commander, VR_TEXT_MILITIA_CMD_PATROL, iSent, iFromX, iFromY, iX, iY, iDelayHours );
+			// from the nearest sector that has them; from the next one if there is no way from there but through enemies
+			while ( fFound && iSent == 0 )
+			{
+				iSent = Send( commander, iFromX, iFromY, iX, iY, iNeeds, FALSE, 0, 0, &iDelayHours );
+				if ( iSent > 0 )
+					Tell( commander, VR_TEXT_MILITIA_CMD_PATROL, iSent, iFromX, iFromY, iX, iY, iDelayHours );
+
+				tried.push_back( SECTOR( iFromX, iFromY ) );
+				fFound = ( tried.size() < 3 && FindSource( commander, iX, iY, iNeeds, 0, 0, FALSE, tried, &iFromX, &iFromY, &iGives ) );
+			}
 		}
 	}
 }

@@ -63,6 +63,11 @@
 //   aggressive     1 to 1       3 sectors                     50 %     every sector next to what we hold,
 //                                                                      road sectors one further out
 //
+// The way of a group he sends goes round every sector where the map shows
+// enemies, but for the sector he sends it to attack; if there is no such way from
+// one sector he tries the next nearest that has the militia. He sends nobody to
+// garrison, reinforce or picket a sector where the map shows enemies.
+//
 // Every order of his leaves a line in the message log that says what it is for.
 
 #include "types.h"

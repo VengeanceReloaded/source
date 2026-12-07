@@ -136,8 +136,9 @@ struct VR_MILITIA_ORDER
 	INT16	sFromX, sFromY;		// the sector the militia stand in
 	INT16	sToX, sToY;			// where they are to go
 	UINT16	usGreens, usRegulars, usElites;
-	BOOLEAN	fCommanders;		// the commander's own order: the group is marked as his, and the order leaves
-								// no line in the message log (the commander says why he sends them)
+	BOOLEAN	fCommanders;		// the commander's own order: the group is marked as his, its way goes round
+								// sectors where the map shows enemies, and the order leaves no line in the
+								// message log (the commander says why he sends them)
 	INT32	iJudgeAs;			// the militia the refusal is judged for: 0 the group's own number, more when
 								// other groups go with it, -1 not judged (it was, with the first group)
 	UINT32	uiArriveBy;			// 0, or the minute they have to be there by: if they cannot, nobody goes
@@ -149,6 +150,12 @@ struct VR_MILITIA_ORDER
 	UINT32	uiArrives;			// the minute they get there, as far as the game can tell now
 };
 UINT8 VRMilitiaIssueOrderBy( const VR_MILITIA_LEADER& leader, VR_MILITIA_ORDER* pOrder );
+
+// FindStratPath (Strategic/Strategic Pathing.cpp): while a commander's order is
+// being plotted, TRUE for a sector on the way where the player's map shows
+// enemies; the path goes round it, or there is none. The sector the order is for
+// may hold enemies: that is an attack.
+BOOLEAN VRMilitiaPathAvoids( INT32 iStrategicIndex, INT32 iDestination );
 
 // The groups that are waiting or marching under an order the commander gave on
 // his own. An order of the player's for such a group makes it the player's.
