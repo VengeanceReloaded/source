@@ -1114,7 +1114,12 @@ void VRMilitiaTest( const char* szLine, VRMilitiaLog Log )
 		else
 		{
 			SECTORINFO& sector = SectorInfo[ SECTOR( iA, iB ) ];
-			sector.ubNumTroops = (UINT8)iC;
+			sector.ubNumAdmins = 0;
+			sector.ubNumElites = 0;
+			sector.ubNumRobots = 0;
+			sector.ubNumJeeps = 0;
+			sector.ubNumTanks = 0;
+			sector.ubNumTroops = (UINT16)iC;
 			if ( iC > 0 )
 				sector.uiFlags |= SF_PLAYER_KNOWS_ENEMIES_ARE_HERE;
 			else
