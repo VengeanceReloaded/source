@@ -1035,6 +1035,7 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	{
 		// what follows the word is read when the step runs (VRMilitiaTest)
 		pStep->kind = VRSTEP_MILITIA;
+		pStep->text.clear();
 		for ( size_t uiWord = 1; uiWord < words.size(); ++uiWord )
 			pStep->text += ( uiWord > 1 ? " " : "" ) + words[ uiWord ];
 		return( words.size() >= 2 );
