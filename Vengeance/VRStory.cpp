@@ -9,6 +9,7 @@
 #include "VRKingpinFort.h"
 #include "VRMendax.h"
 #include "VRMilitiaCommand.h"
+#include "VRMilitiaCommander.h"
 #include "VRMorris.h"
 #include "VRPilot.h"
 #include "VRRoles.h"
@@ -193,4 +194,7 @@ void VRHourlyUpdate( void )
 
 	// militia orders and refusals that no longer hold
 	VRMilitiaCommandHourly();
+
+	// the militia commanders whose hour has come look at the map
+	VRMilitiaCommandersHourly();
 }

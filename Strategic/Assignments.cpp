@@ -1,4 +1,5 @@
 #include "Assignments.h"
+#include "VRMilitiaCommander.h"	// VR: a merc can be told to command the militia
 #include "VRForemen.h"	// VR: mine foremen and oil rig managers
 #include "VRDriving.h"	// VR: who drives
 #include "VRPilot.h"	// VR: the helicopter needs a pilot
@@ -234,7 +235,7 @@ MOUSE_REGION	gRepairMenuRegion[ 20 ];
 MOUSE_REGION	gMoveItem[MOVEITEM_MAX_SECTORS_WITH_MODIFIER + 1];
 MOUSE_REGION	gDisease[DISEASE_MENU_CANCEL + 1];
 MOUSE_REGION	gSpy[INTEL_MENU_CANCEL + 1];
-MOUSE_REGION	gMilitia[MILITIA_MENU_MAX];
+MOUSE_REGION	gMilitia[MILITIA_MENU_MAX + VR_MILITIA_MENU_LINES];	// VR: room for the lines of the militia command
 
 UINT16			usMoveItemSectors[MOVEITEM_MAX_SECTORS_WITH_MODIFIER];
 
@@ -23304,6 +23305,7 @@ BOOLEAN DisplayMilitiaMenu( SOLDIERTYPE *pSoldier )
 		}
 	}
 
+	VRMilitiaMenuAddLines();	// VR: command the militia, and how
 	AddMonoString( (UINT32 *)&hStringHandle, szMilitiaText[MILITIA_MENU_CANCEL] );
 
 	SetBoxFont( ghMilitiaBox, MAP_SCREEN_FONT );
@@ -23377,6 +23379,8 @@ void HandleShadingOfLinesForMilitiaMenu( void )
 				ShadeStringInBox( ghMilitiaBox, MILITIA_MENU_DOCTOR );
 		}
 	}
+
+	VRMilitiaMenuShade( ghMilitiaBox, pSoldier );	// VR: marks how the merc commands the militia
 }
 
 void CreateDestroyMouseRegionForMilitiaMenu( void )
@@ -23447,6 +23451,8 @@ void CreateDestroyMouseRegionForMilitiaMenu( void )
 			}
 		}
 
+		iCount = VRMilitiaMenuRegions( gMilitia, iCount, iBoxXPosition, iBoxYPosition + GetTopMarginSize( ghAssignmentBox ), iBoxWidth, iFontHeight, MILITIA_MENU_MAX, MilitiaMenuMvtCallback, MilitiaMenuBtnCallback );	// VR: the lines of the militia command
+
 		// cancel
 		MSYS_DefineRegion( &gMilitia[iCount], (INT16)( iBoxXPosition ), (INT16)( iBoxYPosition + GetTopMarginSize( ghAssignmentBox ) + (iFontHeight)* iCount ), (INT16)( iBoxXPosition + iBoxWidth ), (INT16)( iBoxYPosition + GetTopMarginSize( ghAssignmentBox ) + ( iFontHeight )* ( iCount + 1 ) ), MSYS_PRIORITY_HIGHEST - 4,
 			MSYS_NO_CURSOR, MilitiaMenuMvtCallback, MilitiaMenuBtnCallback );
@@ -23497,6 +23503,7 @@ void MilitiaMenuBtnCallback( MOUSE_REGION * pRegion, INT32 iReason )
 
 	// WHAT is being repaired is stored in the second user data argument
 	INT32 iWhat = MSYS_GetRegionUserData( pRegion, 1 );
+	if ( iWhat >= MILITIA_MENU_MAX ) { VRMilitiaMenuClicked( GetSelectedAssignSoldier( FALSE ), iWhat - MILITIA_MENU_MAX, iReason ); return; }	// VR: one of the lines of the militia command
 
 	SOLDIERTYPE* pSoldier = GetSelectedAssignSoldier( FALSE );
 

@@ -82,6 +82,21 @@ enum VRTextId
 	VR_TEXT_MILITIA_LINE_LIMITS,		// the most per order, hours until a new order is carried out
 	VR_TEXT_MILITIA_LINE_LIMITS_AT_ONCE,	// the most per order
 	VR_TEXT_MILITIA_LINE_WAITING,		// group number, hours until it sets off
+	VR_TEXT_MILITIA_MENU_NONE,			// the "Militia" assignment menu: how the merc commands the militia (VRMilitiaCommander.h)
+	VR_TEXT_MILITIA_MENU_DEFENSIVE,
+	VR_TEXT_MILITIA_MENU_BALANCED,
+	VR_TEXT_MILITIA_MENU_AGGRESSIVE,
+	VR_TEXT_MILITIA_HELP_NONE,			// what the mouse shows over those lines
+	VR_TEXT_MILITIA_HELP_DEFENSIVE,
+	VR_TEXT_MILITIA_HELP_BALANCED,
+	VR_TEXT_MILITIA_HELP_AGGRESSIVE,
+	VR_TEXT_MILITIA_NOW_COMMANDS,		// %s is the merc
+	VR_TEXT_MILITIA_NO_LONGER_COMMANDS,
+	VR_TEXT_MILITIA_CMD_GARRISON,		// the commander's own orders: his name, how many, from, to
+	VR_TEXT_MILITIA_CMD_REINFORCE,
+	VR_TEXT_MILITIA_CMD_ATTACK,
+	VR_TEXT_MILITIA_CMD_PATROL,
+	VR_TEXT_MILITIA_CMD_SET_OFF,		// follows one of them: hours until they set off
 
 	VR_TEXT_COUNT
 };

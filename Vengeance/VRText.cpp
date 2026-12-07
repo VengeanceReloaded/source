@@ -155,6 +155,36 @@ static const VRTextRow gVRText[ VR_TEXT_COUNT ] =
 	{ L"Up to %d per order, sets off at once", NULL, NULL, NULL, L"Najwyżej %d na rozkaz, wymarsz od razu", NULL, NULL, NULL },
 	// VR_TEXT_MILITIA_LINE_WAITING
 	{ L"Group %d sets off in %d h", NULL, NULL, NULL, L"Grupa %d wyrusza za %d godz.", NULL, NULL, NULL },
+	// VR_TEXT_MILITIA_MENU_NONE
+	{ L"Command: none", NULL, NULL, NULL, L"Dowodzenie: brak", NULL, NULL, NULL },
+	// VR_TEXT_MILITIA_MENU_DEFENSIVE
+	{ L"Command: defensive", NULL, NULL, NULL, L"Dowodzenie: obronne", NULL, NULL, NULL },
+	// VR_TEXT_MILITIA_MENU_BALANCED
+	{ L"Command: balanced", NULL, NULL, NULL, L"Dowodzenie: wyważone", NULL, NULL, NULL },
+	// VR_TEXT_MILITIA_MENU_AGGRESSIVE
+	{ L"Command: aggressive", NULL, NULL, NULL, L"Dowodzenie: zaczepne", NULL, NULL, NULL },
+	// VR_TEXT_MILITIA_HELP_NONE
+	{ L"Gives the militia no orders of their own, but still passes on yours: in person, by the squad's radio, or anywhere from the headquarters.", NULL, NULL, NULL, L"Nie wydaje milicji własnych rozkazów, ale nadal przekazuje twoje: osobiście, przez radio oddziału albo wszędzie ze sztabu.", NULL, NULL, NULL },
+	// VR_TEXT_MILITIA_HELP_DEFENSIVE
+	{ L"Commands the militia in reach: keeps every garrison full, sends help where the enemy is heading, attacks only at two to one and never away from held towns.", NULL, NULL, NULL, L"Dowodzi milicją w zasięgu: utrzymuje pełne garnizony, wysyła pomoc tam, dokąd zmierza wróg, atakuje tylko przy przewadze dwa do jednego i nigdy poza utrzymywanymi miastami.", NULL, NULL, NULL },
+	// VR_TEXT_MILITIA_HELP_BALANCED
+	{ L"Commands the militia in reach: keeps three quarters of every garrison, attacks at three to two up to one sector from held towns, pickets the main roads.", NULL, NULL, NULL, L"Dowodzi milicją w zasięgu: zostawia trzy czwarte każdego garnizonu, atakuje przy przewadze trzy do dwóch do jednego sektora od utrzymywanych miast, obsadza główne drogi.", NULL, NULL, NULL },
+	// VR_TEXT_MILITIA_HELP_AGGRESSIVE
+	{ L"Commands the militia in reach: keeps half of every garrison, attacks at even numbers up to three sectors from held towns, pickets widely.", NULL, NULL, NULL, L"Dowodzi milicją w zasięgu: zostawia połowę każdego garnizonu, atakuje przy równych siłach do trzech sektorów od utrzymywanych miast, szeroko rozstawia posterunki.", NULL, NULL, NULL },
+	// VR_TEXT_MILITIA_NOW_COMMANDS
+	{ L"%s now commands the militia.", NULL, NULL, NULL, L"%s dowodzi teraz milicją.", NULL, NULL, NULL },
+	// VR_TEXT_MILITIA_NO_LONGER_COMMANDS
+	{ L"%s no longer commands the militia.", NULL, NULL, NULL, L"%s nie dowodzi już milicją.", NULL, NULL, NULL },
+	// VR_TEXT_MILITIA_CMD_GARRISON
+	{ L"%s sends %d militia from %s to %s to strengthen the garrison.", NULL, NULL, NULL, L"%s wysyła milicję (%d) z %s do %s, by wzmocnić garnizon.", NULL, NULL, NULL },
+	// VR_TEXT_MILITIA_CMD_REINFORCE
+	{ L"%s sends %d militia from %s to %s: the enemy is heading there.", NULL, NULL, NULL, L"%s wysyła milicję (%d) z %s do %s: zmierza tam wróg.", NULL, NULL, NULL },
+	// VR_TEXT_MILITIA_CMD_ATTACK
+	{ L"%s sends %d militia from %s to attack the enemy in %s.", NULL, NULL, NULL, L"%s wysyła milicję (%d) z %s do ataku na wroga w %s.", NULL, NULL, NULL },
+	// VR_TEXT_MILITIA_CMD_PATROL
+	{ L"%s sends %d militia from %s to keep watch in %s.", NULL, NULL, NULL, L"%s wysyła milicję (%d) z %s na posterunek w %s.", NULL, NULL, NULL },
+	// VR_TEXT_MILITIA_CMD_SET_OFF
+	{ L"They set off in %d h.", NULL, NULL, NULL, L"Wyruszą za %d godz.", NULL, NULL, NULL },
 };
 
 const CHAR16* VRText( VRTextId id )

@@ -3,6 +3,7 @@
 #include "VRSightingLists.h"
 #include "VRDrugs.h"
 #include "VRMilitiaCommand.h"
+#include "VRMilitiaCommander.h"
 #include "Quests.h"
 #include "SaveLoadGame.h"
 #include <cstddef>
@@ -24,13 +25,13 @@ BOOLEAN VRCanLoadSaveGameVersion( UINT8 ubVRSaveGameVersion )
 BOOLEAN VRSaveOwnBlocks( HWFILE hFile )
 {
 	return( VRSaveGameOptions( hFile ) && VRSaveSightingLists( hFile ) && VRSaveDrugLists( hFile ) && VRSaveWaitingDrugEffects( hFile )
-		&& VRSaveMilitiaCommand( hFile ) );
+		&& VRSaveMilitiaCommand( hFile ) && VRSaveMilitiaCommanders( hFile ) );
 }
 
 BOOLEAN VRLoadOwnBlocks( CHAR8** ppBuffer )
 {
 	return( VRLoadGameOptions( ppBuffer ) && VRLoadSightingLists( ppBuffer ) && VRLoadDrugLists( ppBuffer ) && VRLoadWaitingDrugEffects( ppBuffer )
-		&& VRLoadMilitiaCommand( ppBuffer ) );
+		&& VRLoadMilitiaCommand( ppBuffer ) && VRLoadMilitiaCommanders( ppBuffer ) );
 }
 
 UINT32 VRNumFactsInLoadingSaveGame( void )

@@ -1,4 +1,5 @@
 	#include "sgp.h"
+#include "VRMilitiaCommander.h"	// VR: nobody commands the militia in a new game
 	#include "jascreens.h"
 	#include "laptop.h"
 	#include "worlddef.h"
@@ -541,6 +542,8 @@ BOOLEAN InitNewGame( BOOLEAN fReset )
 		IniLuaGlobal();//Lua
 	}
 	
+	VRMilitiaNewGame();	// VR: nobody commands the militia yet
+
 	//reset autosave
 	AutoSaveToSlot[0] = FALSE;
 	AutoSaveToSlot[1] = FALSE;

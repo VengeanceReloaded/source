@@ -75,6 +75,7 @@ enum VRMilitiaOrderResult
 	VR_MILITIA_ORDER_NO_LEADER,			// nobody can reach the sector
 	VR_MILITIA_ORDER_NO_MILITIA,
 	VR_MILITIA_ORDER_NO_PATH,			// no free group, or no way there
+	VR_MILITIA_ORDER_TOO_LATE,			// they would not be there by the time they were to be
 };
 
 // The merc in control of the militia of a sector. FALSE if nobody is: nobody awake
@@ -117,11 +118,46 @@ void VRDrawMilitiaOrderLines( INT32 iX, INT32 iY, INT32 iWidth, INT16 sMapX, INT
 
 // Sends militia of a sector to another by the shortest way, as an order plotted on
 // the map does (group, path, refusal, delay, the line in the message log). For the
-// test driver now; the militia commander will give his orders through it. Counts
+// test driver. The order is the leader's who is in control of the sector. Counts
 // above what stands in the sector or what the leader can send are cut down.
 // Returns the group, 0 if none set off; *piResult says why, *piChance gives the
 // chance of refusal that applied.
 UINT8 VRMilitiaIssueOrder( INT16 sFromX, INT16 sFromY, INT16 sToX, INT16 sToY, UINT16 usGreens, UINT16 usRegulars, UINT16 usElites, INT32* piResult, INT32* piChance );
+
+// How this one merc reaches the militia of a sector right now, whoever else could:
+// FALSE if he does not, or cannot lead (asleep, away, no merc needed for orders).
+BOOLEAN VRMilitiaReachOf( SOLDIERTYPE* pSoldier, INT16 sMapX, INT16 sMapY, VR_MILITIA_LEADER* pLeader );
+
+// An order by a merc who is named, not looked for: the militia commander's
+// (VRMilitiaCommander.h). The first block is filled in by the caller, the second
+// by VRMilitiaIssueOrderBy.
+struct VR_MILITIA_ORDER
+{
+	INT16	sFromX, sFromY;		// the sector the militia stand in
+	INT16	sToX, sToY;			// where they are to go
+	UINT16	usGreens, usRegulars, usElites;
+	BOOLEAN	fCommanders;		// the commander's own order: the group is marked as his, and the order leaves
+								// no line in the message log (the commander says why he sends them)
+	INT32	iJudgeAs;			// the militia the refusal is judged for: 0 the group's own number, more when
+								// other groups go with it, -1 not judged (it was, with the first group)
+	UINT32	uiArriveBy;			// 0, or the minute they have to be there by: if they cannot, nobody goes
+
+	INT32	iResult;			// a VRMilitiaOrderResult
+	INT32	iChance;			// the chance of refusal that applied
+	INT32	iSent;				// militia in the group that went
+	INT32	iDelayHours;		// they set off after this many hours
+	UINT32	uiArrives;			// the minute they get there, as far as the game can tell now
+};
+UINT8 VRMilitiaIssueOrderBy( const VR_MILITIA_LEADER& leader, VR_MILITIA_ORDER* pOrder );
+
+// The groups that are waiting or marching under an order the commander gave on
+// his own. An order of the player's for such a group makes it the player's.
+INT32 VRMilitiaCommanderGroups( ProfileID usLeader );
+BOOLEAN VRMilitiaGroupIsCommanders( GROUP* pGroup );
+
+// Militia in groups whose way ends in this sector, the groups that stand in it
+// with nowhere to go included.
+INT32 VRMilitiaHeadingFor( INT16 sMapX, INT16 sMapY );
 
 // What V:R knows about a militia group: FALSE if it is under no order of V:R's.
 // *puiSetsOffAt is the minute its wait ends (in the past once it marches),
@@ -144,6 +180,9 @@ void VRMilitiaCommandHourly( void );
 // the refusals that still hold.
 BOOLEAN VRSaveMilitiaCommand( HWFILE hFile );
 BOOLEAN VRLoadMilitiaCommand( CHAR8** ppBuffer );
+
+// What became of an order, as a word for a test's log.
+const char* VRMilitiaOrderResultName( INT32 iResult );
 
 // The test step "militia ..." (VRTest.h): szLine is what follows the word.
 typedef void ( *VRMilitiaLog )( const char* format, ... );

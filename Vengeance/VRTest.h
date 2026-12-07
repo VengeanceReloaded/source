@@ -189,6 +189,22 @@
 //       hq <profile> <0|1>                           for this run: the merc has (1) or leaves (0) the headquarters job
 //       roll <0..99|-1>                              the next refusals are decided by this roll; -1 gives the dice back
 //       numbers <leadership> <enemies> <militia>     write what the three rules give for these numbers
+//     the militia commander (VRMilitiaCommander.h):
+//       stance <profile> [<0..3>]                    set how the merc commands the militia (0 not at all, 1 defensive,
+//                                                    2 balanced, 3 aggressive) and write it, with his next look
+//       look <profile>                               the commander looks at the map now, whatever the hour; writes
+//                                                    what he weighs and every order he gives
+//       view <column> <row> [<label>]                write what a commander sees of the sector: held or not, its town
+//                                                    and what each behaviour keeps there, militia standing and coming,
+//                                                    the enemies the map shows there and marching on it, whether it is
+//                                                    a picket, who decides for its militia and how many he can send away
+//       hold <column> <row> <0|1>                    for this run: the sector is in our hands (1) or the enemy's (0),
+//                                                    on paper only
+//       error <-100..100|off>                        the commanders misjudge enemies by this many per cent (held to what
+//                                                    their leadership allows) instead of the dice; off gives the dice back
+//       commanders                                   write who commands, how, his next look and his groups on the move
+//       march <column> <row> <column> <row> <count>  for this run: an enemy group sets off from the first sector to the
+//                                                    one next to it, and the map shows its number and where it goes
 //   arrival [<label>]                            write what kind of drop is set up (by parachute or by the helicopter's
 //                                                rope), and for every merc his animation, the picture it is drawn from
 //                                                and the used parachutes he carries (VRArrival.h)
