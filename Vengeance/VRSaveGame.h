@@ -39,6 +39,8 @@ enum VRSaveGameVersion : UINT8
 	VR_SAVE_DRUG_DISABILITY_LISTS,		// 9: the disabilities from drugs that a soldier has beside 1.13's one follow the sighting
 										//    lists (Vengeance/VRDrugs.h)
 	VR_SAVE_WAITING_DRUG_EFFECTS,		// 10: the drug effects that have not started yet follow those (Vengeance/VRDrugs.h)
+	VR_SAVE_MILITIA_COMMAND,			// 11: the orders militia groups are under and the refusals that still hold follow those
+										//     (Vengeance/VRMilitiaCommand.h)
 
 	VR_SAVE_VERSION_COUNT
 };
@@ -69,8 +71,8 @@ UINT32 VRNumFactsInLoadingSaveGame( void );
 // V:R's own data, written after everything 1.13 saves (Ja2/SaveLoadGame.cpp): the game
 // options (VRGameOptions.h), then the sighting lists of the civilian sides
 // (VRSightingLists.h), then the lists of drug disabilities and the drug effects
-// that have not started yet (VRDrugs.h). A new block goes at the end, with a new
-// save version.
+// that have not started yet (VRDrugs.h), then the militia's orders and refusals
+// (VRMilitiaCommand.h). A new block goes at the end, with a new save version.
 BOOLEAN VRSaveOwnBlocks( HWFILE hFile );
 BOOLEAN VRLoadOwnBlocks( CHAR8** ppBuffer );
 

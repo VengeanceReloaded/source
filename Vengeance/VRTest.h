@@ -174,6 +174,21 @@
 //                                                a click with them does (VRSandbags.h)
 //   sandbags <profile> [<label>]                 write what he holds, the empty and filled sandbags on him and the filled
 //                                                ones at his feet, his action points and the shovel setting
+//   militia <what> ...                           militia command (VRMilitiaCommand.h):
+//       report <column> <row> [<label>]              write the militia standing in the sector, the enemies there and
+//                                                    what the player knows of them, who is in control (how, leadership,
+//                                                    the most per order, the delay, a refusal that holds), whether the
+//                                                    game lets the player order them, and every militia group there
+//       add <column> <row> <green> <regular> <elite> the sector gets militia
+//       enemies <column> <row> <count>               for this run: the sector holds this garrison and the map shows it
+//       order <column> <row> <column> <row> <count>  the leader in control sends militia from the first sector to the
+//                                                    second, as an order on the map does; writes whether they obey
+//       lead <profile> <leadership>                  for this run: a merc's leadership
+//       radio <profile>                              the merc carries a radio set where 1.13 looks for it (he needs the
+//                                                    radio operator trait as well: trait <profile> 21 1)
+//       hq <profile> <0|1>                           for this run: the merc has (1) or leaves (0) the headquarters job
+//       roll <0..99|-1>                              the next refusals are decided by this roll; -1 gives the dice back
+//       numbers <leadership> <enemies> <militia>     write what the three rules give for these numbers
 //   arrival [<label>]                            write what kind of drop is set up (by parachute or by the helicopter's
 //                                                rope), and for every merc his animation, the picture it is drawn from
 //                                                and the used parachutes he carries (VRArrival.h)

@@ -8,6 +8,7 @@
 #include "VRIggy.h"
 #include "VRKingpinFort.h"
 #include "VRMendax.h"
+#include "VRMilitiaCommand.h"
 #include "VRMorris.h"
 #include "VRPilot.h"
 #include "VRRoles.h"
@@ -189,4 +190,7 @@ void VRHourlyUpdate( void )
 
 	// a sector can become the player's without the game saying so in the one place that is hooked
 	VRTakeOverHelicopter();
+
+	// militia orders and refusals that no longer hold
+	VRMilitiaCommandHourly();
 }

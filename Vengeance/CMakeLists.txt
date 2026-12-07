@@ -24,6 +24,7 @@ set(VengeanceSrc
 "${CMAKE_CURRENT_SOURCE_DIR}/VRMapBatch.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRMapItems.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRMendax.cpp"
+"${CMAKE_CURRENT_SOURCE_DIR}/VRMilitiaCommand.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRMorris.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRPilot.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRProfileLists.cpp"

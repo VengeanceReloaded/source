@@ -128,6 +128,33 @@ static const VRTextRow gVRText[ VR_TEXT_COUNT ] =
 	{ L"Constant", NULL, NULL, NULL, L"Stała", NULL, NULL, NULL },
 	// VR_TEXT_IMP_PRICE_INCREMENTAL
 	{ L"Incremental", NULL, NULL, NULL, L"Rosnąca", NULL, NULL, NULL },
+
+	// VR_TEXT_MILITIA_NO_REACH
+	{ L"No one can reach the militia in %s: no merc there, no radio operator in range, no one at the headquarters.", NULL, NULL, NULL, L"Nikt nie ma łączności z milicją w %s: nie ma tam najemnika, w zasięgu nie ma radiooperatora, nikogo nie ma w sztabie.", NULL, NULL, NULL },
+	// VR_TEXT_MILITIA_NO_REACH_ASLEEP
+	{ L"No one awake can reach the militia in %s.", NULL, NULL, NULL, L"Nikt z czuwających nie ma łączności z milicją w %s.", NULL, NULL, NULL },
+	// VR_TEXT_MILITIA_ORDER
+	{ L"%s orders %d militia from %s to %s.", NULL, NULL, NULL, L"%s wysyła milicję (%d) z %s do %s.", NULL, NULL, NULL },
+	// VR_TEXT_MILITIA_ORDER_DELAYED
+	{ L"%s orders %d militia from %s to %s. They set off in %d h.", NULL, NULL, NULL, L"%s wysyła milicję (%d) z %s do %s. Wyruszą za %d godz.", NULL, NULL, NULL },
+	// VR_TEXT_MILITIA_REFUSE
+	{ L"Militia in %s refuse %s's order: too many enemies.", NULL, NULL, NULL, L"Milicja w %s odmawia wykonania rozkazu, który wydaje %s: zbyt wielu wrogów.", NULL, NULL, NULL },
+	// VR_TEXT_MILITIA_REFUSE_AGAIN
+	{ L"Militia in %s will not go against the enemy on %s's word for another %d h.", NULL, NULL, NULL, L"Milicja w %s nie pójdzie na wroga, gdy rozkazuje %s, jeszcze przez %d godz.", NULL, NULL, NULL },
+	// VR_TEXT_MILITIA_TOO_MANY
+	{ L"%s can send no more than %d militia with one order.", NULL, NULL, NULL, L"%s może wysłać jednym rozkazem najwyżej tylu milicjantów: %d.", NULL, NULL, NULL },
+	// VR_TEXT_MILITIA_LINE_IN_PERSON
+	{ L"%s (%d), in person", NULL, NULL, NULL, L"%s (%d), osobiście", NULL, NULL, NULL },
+	// VR_TEXT_MILITIA_LINE_RADIO
+	{ L"%s (%d), by radio from %s", NULL, NULL, NULL, L"%s (%d), przez radio z %s", NULL, NULL, NULL },
+	// VR_TEXT_MILITIA_LINE_HQ
+	{ L"%s (%d), from the headquarters", NULL, NULL, NULL, L"%s (%d), ze sztabu", NULL, NULL, NULL },
+	// VR_TEXT_MILITIA_LINE_LIMITS
+	{ L"Up to %d per order, sets off in %d h", NULL, NULL, NULL, L"Najwyżej %d na rozkaz, wymarsz za %d godz.", NULL, NULL, NULL },
+	// VR_TEXT_MILITIA_LINE_LIMITS_AT_ONCE
+	{ L"Up to %d per order, sets off at once", NULL, NULL, NULL, L"Najwyżej %d na rozkaz, wymarsz od razu", NULL, NULL, NULL },
+	// VR_TEXT_MILITIA_LINE_WAITING
+	{ L"Group %d sets off in %d h", NULL, NULL, NULL, L"Grupa %d wyrusza za %d godz.", NULL, NULL, NULL },
 };
 
 const CHAR16* VRText( VRTextId id )

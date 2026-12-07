@@ -69,6 +69,20 @@ enum VRTextId
 	VR_TEXT_IMP_PRICE_CONSTANT,		// its two values
 	VR_TEXT_IMP_PRICE_INCREMENTAL,
 
+	VR_TEXT_MILITIA_NO_REACH,			// militia command (VRMilitiaCommand.h); %s is the sector
+	VR_TEXT_MILITIA_NO_REACH_ASLEEP,	// %s is the sector
+	VR_TEXT_MILITIA_ORDER,				// leader, how many, from, to
+	VR_TEXT_MILITIA_ORDER_DELAYED,		// the same, then the hours until they set off
+	VR_TEXT_MILITIA_REFUSE,				// sector, leader
+	VR_TEXT_MILITIA_REFUSE_AGAIN,		// sector, leader, hours left
+	VR_TEXT_MILITIA_TOO_MANY,			// leader, the most he can send
+	VR_TEXT_MILITIA_LINE_IN_PERSON,		// under the order table: leader, his leadership
+	VR_TEXT_MILITIA_LINE_RADIO,			// leader, his leadership, the radio operator's sector
+	VR_TEXT_MILITIA_LINE_HQ,			// leader, his leadership
+	VR_TEXT_MILITIA_LINE_LIMITS,		// the most per order, hours until a new order is carried out
+	VR_TEXT_MILITIA_LINE_LIMITS_AT_ONCE,	// the most per order
+	VR_TEXT_MILITIA_LINE_WAITING,		// group number, hours until it sets off
+
 	VR_TEXT_COUNT
 };
 

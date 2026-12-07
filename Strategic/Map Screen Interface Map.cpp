@@ -1,5 +1,6 @@
 #include <set>
 #include "VRIntel.h"	// VR: V:R's wanted men on the map
+#include "VRMilitiaCommand.h"	// VR: a merc gives the militia their orders, as well as his leadership allows
 	#include "Font.h"
 	#include "Font Control.h"
 	#include "mapscreen.h"
@@ -8113,6 +8114,8 @@ void MilitiaGroupBoxButtonCallback( GUI_BUTTON *btn, INT32 reason )
 						return;
 					}
 
+					if ( !VRMilitiaGroupMayGrow( pGroup, (UINT16)howmany ) ) return;	// VR: no more than the leader can send with one order
+
 					// remove one militia from the sector garrison
 					StrategicRemoveMilitiaFromSector( pGroup->ubSectorX, pGroup->ubSectorY, militiatype, howmany );
 
@@ -8526,6 +8529,8 @@ void DisplayMilitiaGroupBox()
 		}
 		pGroup = pGroup->next;
 	}
+
+	VRDrawMilitiaOrderLines( gMilitiaGroupBoxX, dispY, MILITIAGROUPBOX_WIDTH, usMapX, usMapY );	// VR: who gives the orders here, and what his orders allow
 }
 
 // Flugente: intel display

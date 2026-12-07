@@ -1,6 +1,7 @@
 	#include "mapscreen.h"
 #include "VRForemen.h"	// VR: mine foremen and oil rig managers
 #include "VRPilot.h"	// VR: the helicopter needs a pilot
+#include "VRMilitiaCommand.h"	// VR: a merc gives the militia their orders, as well as his leadership allows
 	#include <stdio.h>
 	#include <stdarg.h>
 	#include "gameloop.h"
@@ -13245,7 +13246,7 @@ BOOLEAN CheckIfClickOnLastSectorInPath( INT16 sX, INT16 sY )
 				*ppMovePath = ClearStrategicPathListBeforeThisSector( *ppMovePath, pGroup->ubSectorX, pGroup->ubSectorY, gMilitiaPath[gMilitiaGroupId].sGroupid );
 			}
 			
-			RebuildWayPointsForGroupPath( *ppMovePath, (UINT8)gMilitiaPath[gMilitiaGroupId].sGroupid );
+			VRMilitiaOrderConfirmed( (UINT8)gMilitiaPath[gMilitiaGroupId].sGroupid, ppMovePath );	// VR: was RebuildWayPointsForGroupPath( *ppMovePath, ... ); the militia may refuse, and set off after the leader's delay
 
 			// pointer to previous path
 			pPreviousMercPath = gpMilitiaPreviousMercPath;
@@ -17375,7 +17376,7 @@ BOOLEAN RequestGiveMilitiaNewDestination( void )
 	// are we even allowed to give militia orders in this sector?
 	if ( !CanGiveStrategicMilitiaMoveOrder( sSelMapX, sSelMapY ) )
 	{
-		ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_UI_FEEDBACK, szMilitiaStrategicMovementText[0] );
+		ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_UI_FEEDBACK, VRMilitiaNoOrderText( sSelMapX, sSelMapY, szMilitiaStrategicMovementText[0] ) );	// VR: says who cannot reach them
 
 		return FALSE;
 	}
@@ -17524,6 +17525,7 @@ BOOLEAN MilitiaPlotStart( )
 	UINT16 greens	= pSector->ubNumberOfCivsAtLevel[0];
 	UINT16 regulars  = pSector->ubNumberOfCivsAtLevel[1];
 	UINT16 elites	= pSector->ubNumberOfCivsAtLevel[2];
+	VRMilitiaTrimNewGroup( sSelMapX, sSelMapY, greens, regulars, elites );	// VR: no more than the leader can send with one order
 
 	// when we start plotting, the group is still empty - we add militia later
 	GROUP* pGroup = CreateNewMilitiaGroupDepartingFromSector( SECTOR( sSelMapX, sSelMapY ), greens, regulars, elites );
@@ -17631,6 +17633,8 @@ BOOLEAN CanGiveStrategicMilitiaMoveOrder( INT16 sMapX, INT16 sMapY )
 	// not allowed if setting says so
 	if ( !gGameExternalOptions.fMilitiaStrategicCommand )
 		return FALSE;
+
+	if ( gGameExternalOptions.fMilitiaStrategicCommand_MercRequired ) return VRMilitiaCanBeReached( sMapX, sMapY );	// VR: only an awake merc orders militia about: there, by radio, or from the headquarters
 
 	// if we posess and staff the militia HQ, we can command militia everywhere
 	if ( MercStaffsMilitaryHQ( ) )
