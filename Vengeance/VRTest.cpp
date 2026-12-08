@@ -12,6 +12,7 @@
 #include "VRCivVoices.h"
 #include "VRForemen.h"
 #include "VRDriving.h"
+#include "VRGrowth.h"
 #include "VRPilot.h"
 #include "Dialogue Control.h"
 #include "PATHAI.H"
@@ -140,7 +141,7 @@ extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that 
 #define VR_TEST_NO_VALUE			0xFFFF	// a step's optional number was left out
 #define VR_TEST_NO_RECORD			255		// givemoney: the game named no record
 
-enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_TALKNEAR, VRSTEP_PLACEMENTS, VRSTEP_HISTORYTEXT, VRSTEP_MERGE, VRSTEP_TEAMTURN, VRSTEP_DRINK, VRSTEP_DRINKHOURS, VRSTEP_SWAPSTATE, VRSTEP_CONSUME, VRSTEP_VOICES, VRSTEP_TAUNT, VRSTEP_INTOROOM, VRSTEP_COVERT, VRSTEP_DOORMESS, VRSTEP_BLOWWALL, VRSTEP_MINES, VRSTEP_BACKGROUND, VRSTEP_STAFF, VRSTEP_TAKEMINE, VRSTEP_VEHICLES, VRSTEP_BOARD, VRSTEP_UNBOARD, VRSTEP_TRAIT, VRSTEP_ASLEEP, VRSTEP_HELI, VRSTEP_HELISETUP, VRSTEP_HELIAIR, VRSTEP_HELIENTER, VRSTEP_HELIBILL, VRSTEP_PILOTLINE, VRSTEP_PILOTRULES, VRSTEP_HELIHOME, VRSTEP_SECTOROWNER, VRSTEP_FILES, VRSTEP_CLEARENEMIES, VRSTEP_PHOSPHORUS, VRSTEP_BLASTAT, VRSTEP_PANELS, VRSTEP_BOSSLISTS, VRSTEP_BOSSDIED, VRSTEP_WALK, VRSTEP_TEAMLINES, VRSTEP_TEAMTALK, VRSTEP_SPOKEN, VRSTEP_DOOR, VRSTEP_PATH, VRSTEP_DRUGSTATE, VRSTEP_DRUGTURNS, VRSTEP_DRUGLATER, VRSTEP_DRUGDATA, VRSTEP_DRUGSENSES, VRSTEP_LUA, VRSTEP_HAND, VRSTEP_PHOTO, VRSTEP_ENEMYHELI, VRSTEP_ENEMYHELIS, VRSTEP_MANPADS, VRSTEP_ITEMFEATURES, VRSTEP_MOVESEE, VRSTEP_RECRUIT, VRSTEP_ADDRESS, VRSTEP_MORRIS, VRSTEP_HITAT, VRSTEP_INTEL, VRSTEP_UPLOAD, VRSTEP_BUYINTEL, VRSTEP_ARRIVAL, VRSTEP_SANDBAG, VRSTEP_SANDBAGS, VRSTEP_MILITIA, VRSTEP_OVERVIEW, VRSTEP_QUIT };
+enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_TALKNEAR, VRSTEP_PLACEMENTS, VRSTEP_HISTORYTEXT, VRSTEP_MERGE, VRSTEP_TEAMTURN, VRSTEP_DRINK, VRSTEP_DRINKHOURS, VRSTEP_SWAPSTATE, VRSTEP_CONSUME, VRSTEP_VOICES, VRSTEP_TAUNT, VRSTEP_INTOROOM, VRSTEP_COVERT, VRSTEP_DOORMESS, VRSTEP_BLOWWALL, VRSTEP_MINES, VRSTEP_BACKGROUND, VRSTEP_STAFF, VRSTEP_TAKEMINE, VRSTEP_VEHICLES, VRSTEP_BOARD, VRSTEP_UNBOARD, VRSTEP_TRAIT, VRSTEP_ASLEEP, VRSTEP_HELI, VRSTEP_HELISETUP, VRSTEP_HELIAIR, VRSTEP_HELIENTER, VRSTEP_HELIBILL, VRSTEP_PILOTLINE, VRSTEP_PILOTRULES, VRSTEP_HELIHOME, VRSTEP_SECTOROWNER, VRSTEP_FILES, VRSTEP_CLEARENEMIES, VRSTEP_PHOSPHORUS, VRSTEP_BLASTAT, VRSTEP_PANELS, VRSTEP_BOSSLISTS, VRSTEP_BOSSDIED, VRSTEP_WALK, VRSTEP_TEAMLINES, VRSTEP_TEAMTALK, VRSTEP_SPOKEN, VRSTEP_DOOR, VRSTEP_PATH, VRSTEP_DRUGSTATE, VRSTEP_DRUGTURNS, VRSTEP_DRUGLATER, VRSTEP_DRUGDATA, VRSTEP_DRUGSENSES, VRSTEP_LUA, VRSTEP_HAND, VRSTEP_PHOTO, VRSTEP_ENEMYHELI, VRSTEP_ENEMYHELIS, VRSTEP_MANPADS, VRSTEP_ITEMFEATURES, VRSTEP_MOVESEE, VRSTEP_RECRUIT, VRSTEP_ADDRESS, VRSTEP_MORRIS, VRSTEP_HITAT, VRSTEP_INTEL, VRSTEP_UPLOAD, VRSTEP_BUYINTEL, VRSTEP_ARRIVAL, VRSTEP_SANDBAG, VRSTEP_SANDBAGS, VRSTEP_MILITIA, VRSTEP_OVERVIEW, VRSTEP_GROWTH, VRSTEP_TRAITVALUES, VRSTEP_QUIT };
 enum VRTestStateKind { VRSTATE_SCREEN, VRSTATE_MSGBOX, VRSTATE_NOMSGBOX, VRSTATE_FLYING, VRSTATE_LANDED, VRSTATE_SAVEABLE, VRSTATE_COMPRESSING, VRSTATE_COMBAT, VRSTATE_OURTURN, VRSTATE_THEIRTURN, VRSTATE_NOTALK, VRSTATE_NOSPEECH };
 enum VRTestMode { VRMODE_UNCHECKED, VRMODE_OFF, VRMODE_RUNNING, VRMODE_FAILED, VRMODE_DONE };
 
@@ -1099,6 +1100,21 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
 		pStep->uiKey = (UINT32)atoi( words[2].c_str() );
 		return( pStep->uiMilliseconds < NUM_PROFILES && pStep->uiKey < NUM_PROFILES );
+	}
+	if ( Same( words[0], "growth" ) )
+	{
+		// growth <profile> [<rolls>]: the profile goes into uiMilliseconds, the rolls into uiKey
+		pStep->kind = VRSTEP_GROWTH;
+		if ( words.size() != 2 && words.size() != 3 )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		pStep->uiKey = ( words.size() == 3 ) ? (UINT32)atoi( words[2].c_str() ) : 20000;
+		return( pStep->uiMilliseconds < NUM_PROFILES && pStep->uiKey > 0 && pStep->uiKey <= 1000000 );
+	}
+	if ( Same( words[0], "traitvalues" ) )
+	{
+		pStep->kind = VRSTEP_TRAITVALUES;
+		return( words.size() == 1 );
 	}
 	if ( Same( words[0], "itemfeatures" ) )
 	{
@@ -4273,6 +4289,109 @@ void VRTestTick( void )
 			gEnemyHeliVector.push_back( heli );
 			Log( "ENEMYHELI number %d put over %c%d with %d hit points, known to the player", (INT32)gEnemyHeliVector.size() - 1, (char)( 'A' + step.uiKey - 1 ),
 				(INT32)step.uiMilliseconds, (INT32)heli.hp );
+			fDone = TRUE;
+			break;
+		}
+
+		case VRSTEP_GROWTH:
+		{
+			// what the profile needs for a point of each stat and for its next level; then, for one attribute, one
+			// skill and the level, many single rolls with the gain put back after each, so that every roll has the
+			// same chance: how often one succeeds, and what that makes a point cost in rolls, now and in the old game
+			MERCPROFILESTRUCT& profile = gMercProfiles[ step.uiMilliseconds ];
+			const UINT8 ubLevelPercent = VRLevelGrowthPercent( step.uiMilliseconds );
+			struct GrowthStat { UINT8 ubStat; const char* name; INT32 iRating; INT32 iModifier; INT16* psGain; UINT16 usUsual; };
+			const UINT16 usLevelUsual = (UINT16)( gGameExternalOptions.usLevelSubpointsToImprove * profile.bExpLevel );
+			GrowthStat stats[] =
+			{
+				{ HEALTHAMT, "health", profile.bLifeMax, profile.bGrowthModifierLife, &profile.sLifeGain, gGameExternalOptions.usHealthSubpointsToImprove },
+				{ STRAMT, "strength", profile.bStrength, profile.bGrowthModifierStrength, &profile.sStrengthGain, gGameExternalOptions.usStrengthSubpointsToImprove },
+				{ AGILAMT, "agility", profile.bAgility, profile.bGrowthModifierAgility, &profile.sAgilityGain, gGameExternalOptions.usAgilitySubpointsToImprove },
+				{ DEXTAMT, "dexterity", profile.bDexterity, profile.bGrowthModifierDexterity, &profile.sDexterityGain, gGameExternalOptions.usDexteritySubpointsToImprove },
+				{ WISDOMAMT, "wisdom", profile.bWisdom, profile.bGrowthModifierWisdom, &profile.sWisdomGain, gGameExternalOptions.usWisdomSubpointsToImprove },
+				{ MARKAMT, "marksmanship", profile.bMarksmanship, profile.bGrowthModifierMarksmanship, &profile.sMarksmanshipGain, gGameExternalOptions.usMarksmanshipSubpointsToImprove },
+				{ EXPLODEAMT, "explosives", profile.bExplosive, profile.bGrowthModifierExplosive, &profile.sExplosivesGain, gGameExternalOptions.usExplosivesSubpointsToImprove },
+				{ LDRAMT, "leadership", profile.bLeadership, profile.bGrowthModifierLeadership, &profile.sLeadershipGain, gGameExternalOptions.usLeadershipSubpointsToImprove },
+				{ MEDICALAMT, "medical", profile.bMedical, profile.bGrowthModifierMedical, &profile.sMedicalGain, gGameExternalOptions.usMedicalSubpointsToImprove },
+				{ MECHANAMT, "mechanical", profile.bMechanical, profile.bGrowthModifierMechanical, &profile.sMechanicGain, gGameExternalOptions.usMechanicalSubpointsToImprove },
+				{ EXPERAMT, "level", profile.bExpLevel, profile.bGrowthModifierExpLevel, &profile.sExpLevelGain, usLevelUsual },
+			};
+			std::string needs;
+			char part[ 200 ];
+
+			for ( UINT32 uiStat = 0; uiStat < sizeof( stats ) / sizeof( stats[ 0 ] ); ++uiStat )
+			{
+				sprintf( part, " %s %d (usual %d, modifier %d)", stats[ uiStat ].name, (INT32)SubpointsPerPoint( stats[ uiStat ].ubStat, &profile ),
+					(INT32)stats[ uiStat ].usUsual, stats[ uiStat ].iModifier );
+				needs += part;
+			}
+			Log( "GROWTH profile %u \"%ls\": growth modifiers %s, level growth %d%%; subpoints for a point:%s", step.uiMilliseconds,
+				profile.zNickname, gGameExternalOptions.fMercGrowthModifiersEnabled ? "on" : "off", (INT32)ubLevelPercent, needs.c_str() );
+
+			// the counters the rolls change, to be put back
+			const INT16 sExpLevelGain = profile.sExpLevelGain;
+			UINT16 usChances[ 12 ], usSuccesses[ 12 ];
+			memcpy( usChances, profile.usStatChangeChances, sizeof( usChances ) );
+			memcpy( usSuccesses, profile.usStatChangeSuccesses, sizeof( usSuccesses ) );
+
+			const UINT8 aubMeasured[] = { STRAMT, MARKAMT, EXPERAMT };
+			for ( UINT32 uiMeasured = 0; uiMeasured < sizeof( aubMeasured ) / sizeof( aubMeasured[ 0 ] ); ++uiMeasured )
+			{
+				GrowthStat* pStat = NULL;
+				for ( UINT32 uiStat = 0; uiStat < sizeof( stats ) / sizeof( stats[ 0 ] ); ++uiStat )
+				{
+					if ( stats[ uiStat ].ubStat == aubMeasured[ uiMeasured ] )
+						pStat = &stats[ uiStat ];
+				}
+				if ( !pStat )
+					continue;
+
+				const INT16 sGain = *pStat->psGain;
+				UINT32 uiSucceeded = 0;
+				for ( UINT32 uiRoll = 0; uiRoll < step.uiKey; ++uiRoll )
+				{
+					ProcessStatChange( &profile, pStat->ubStat, 1, FROM_SUCCESS );
+					if ( *pStat->psGain != sGain )
+						++uiSucceeded;
+					*pStat->psGain = sGain;
+					profile.sExpLevelGain = sExpLevelGain;
+				}
+
+				const UINT16 usNeeded = SubpointsPerPoint( pStat->ubStat, &profile );
+				const DOUBLE dRate = (DOUBLE)uiSucceeded / (DOUBLE)step.uiKey;
+				// the old game: the subpoints of the INI, each roll's chance times the slow learner's share
+				const DOUBLE dOldRate = dRate * ubLevelPercent / 100.0;
+				Log( "  %s %d: %u rolls, %u succeeded (%.2f%%); %d subpoints a %s, so about %.0f rolls a %s; the old game: %d subpoints at %.2f%% a roll, about %.0f",
+					pStat->name, pStat->iRating, step.uiKey, uiSucceeded, dRate * 100.0, (INT32)usNeeded, pStat->ubStat == EXPERAMT ? "level" : "point",
+					dRate > 0 ? usNeeded / dRate : 0.0, pStat->ubStat == EXPERAMT ? "level" : "point", (INT32)pStat->usUsual, dOldRate * 100.0,
+					dOldRate > 0 ? pStat->usUsual / dOldRate : 0.0 );
+			}
+
+			profile.sExpLevelGain = sExpLevelGain;
+			memcpy( profile.usStatChangeChances, usChances, sizeof( usChances ) );
+			memcpy( profile.usStatChangeSuccesses, usSuccesses, sizeof( usSuccesses ) );
+			fDone = TRUE;
+			break;
+		}
+
+		case VRSTEP_TRAITVALUES:
+		{
+			const SKILL_TRAIT_VALUES& v = gSkillTraitValues;
+			Log( "TRAITVALUES [Ranger] rifles CtH +%d, shotguns CtH +%d, pump shotgun APs -%d%%, shotgun firing APs -%d%%, aim clicks +%d, "
+				"shotgun range +%d%%, manual shotgun reload -%d%%", (INT32)v.ubRABonusCtHRifles, (INT32)v.ubRABonusCtHShotguns,
+				(INT32)v.ubRAPumpShotgunsAPsReduction, (INT32)v.ubRAFiringSpeedBonusShotguns, (INT32)v.ubRAAimClicksAdded,
+				(INT32)v.ubRAEffectiveRangeBonusShotguns, (INT32)v.ubRAReloadSpeedShotgunsManual );
+			Log( "  [Survival] travel on foot -%d%%, in a vehicle -%d%%, at most %d count, travel energy -%d%%, weather -%.2f, camo wear -%d%%, "
+				"camo +%d%%", (INT32)v.ubSVGroupTimeSpentForTravellingFoot, (INT32)v.ubSVGroupTimeSpentForTravellingVehicle,
+				(INT32)v.ubSVMaxBonusesToTravelSpeed, (INT32)v.ubSVBreathForTravellingReduction, (DOUBLE)v.dSVWeatherPenaltiesReduction,
+				(INT32)v.ubSVCamoWornountSpeedReduction, (INT32)v.ubSVCamoEffectivenessBonus );
+			Log( "  [Throwing] grenade APs -%d%%, grenade range +%d%%, grenade CtH +%d", (INT32)v.ubTHAPsNeededToThrowGrenadesReduction,
+				(INT32)v.ubTHMaxRangeToThrowGrenades, (INT32)v.ubTHCtHWhenThrowingGrenades );
+			Log( "  [Demolitions] bombs and mines damage +%d%%, detonator +%d, plant and remove +%d, detection difficulty +%d, shaped charge x%d",
+				(INT32)v.ubDEDamageOfBombsAndMines, (INT32)v.ubDEAttachDetonatorCheckBonus, (INT32)v.ubDEPlantAndRemoveBombCheckBonus,
+				(INT32)v.ubDEPlacedBombLevelBonus, (INT32)v.ubDEShapedChargeDamageMultiplier );
+			Log( "  [Driver] travel in a vehicle -%d%%, at most %d count, stacking with survivalists %d", (INT32)gVRSkillValues.ubDRGroupTimeSpentForTravellingVehicle,
+				(INT32)gVRSkillValues.ubDRMaxBonusesToTravelSpeed, (INT32)gVRSkillValues.ubDRStackableDriverAndRanger );
 			fDone = TRUE;
 			break;
 		}

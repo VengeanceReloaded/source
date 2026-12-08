@@ -235,6 +235,14 @@
 //                                                also every default attachment and whether the attachment table lets
 //                                                it on the item, what the item turns into (a folded stock), and the
 //                                                values a built-in stock, foregrip or bipod carries
+//   growth <profile> [<rolls>]                   write what the profile needs for a point of each stat and for its
+//                                                next level (with 1.13's growth modifiers and V:R's level growth,
+//                                                VRGrowth.h), then roll one chance at a time, 20000 times unless told
+//                                                otherwise, for strength, marksmanship and the level, putting the gain
+//                                                back after each roll: how often a roll succeeds, the rolls a point
+//                                                costs now, and what it cost in the old game at the same chance
+//   traitvalues                                  write the trait settings that V:R's Ranger and Demolitions numbers
+//                                                went to: [Ranger], [Survival], [Throwing], [Demolitions], [Driver]
 //   lua <chunk>                                  run a piece of Lua in the state of 1.13's tactical script
 //                                                (Overhead.lua), as that script could, and write what it returns to
 //                                                the log; e.g. "lua return ClosestPC(640)". The state exists once a

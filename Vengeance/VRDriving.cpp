@@ -10,6 +10,7 @@
 #include "Overhead.h"
 #include "ScreenIds.h"
 #include "jascreens.h"
+#include "GameSettings.h"
 
 void SetDriver( INT32 iID, SoldierID ubID );	// Tactical/Vehicles.cpp
 
@@ -55,8 +56,36 @@ BOOLEAN VRDriverAtTheWheel( GROUP* pGroup )
 	return( DriversPercent( pGroup ) > 0 );
 }
 
-INT32 VRVehicleTraverseTime( GROUP* pGroup, INT32 iTime, FLOAT dSurvivalistsPercent )
+// The survivalists' part of a faster journey in a vehicle, in per cent, counted among
+// the group's own passengers by 1.13's rule for a group on foot (GetSectorMvtTimeForGroup):
+// everyone with the trait, awake or not, at most so many, with diminishing returns.
+static FLOAT SurvivalistsPercent( GROUP* pGroup )
 {
+	FLOAT dSurvivalists = 0;
+
+	if ( !pGroup || pGroup->usGroupTeam != OUR_TEAM || !gGameOptions.fNewTraitSystem )
+		return( 0 );
+
+	for ( PLAYERGROUP* pPlayer = pGroup->pPlayerList; pPlayer; pPlayer = pPlayer->next )
+	{
+		if ( pPlayer->pSoldier )
+			dSurvivalists += NUM_SKILL_TRAITS( pPlayer->pSoldier, SURVIVAL_NT );
+	}
+
+	dSurvivalists = __min( (FLOAT)gSkillTraitValues.ubSVMaxBonusesToTravelSpeed, dSurvivalists );
+	dSurvivalists = ( dSurvivalists * 2.5f ) / ( 1.0f + dSurvivalists * 1.5f );
+
+	return( dSurvivalists * gSkillTraitValues.ubSVGroupTimeSpentForTravellingVehicle );
+}
+
+BOOLEAN VRVehicleBonusAboard( GROUP* pGroup )
+{
+	return( DriversPercent( pGroup ) > 0 || SurvivalistsPercent( pGroup ) > 0 );
+}
+
+INT32 VRVehicleTraverseTime( GROUP* pGroup, INT32 iTime )
+{
+	const FLOAT dSurvivalistsPercent = SurvivalistsPercent( pGroup );
 	const FLOAT dDriversPercent = (FLOAT)DriversPercent( pGroup );
 	const FLOAT dTime = (FLOAT)iTime;
 

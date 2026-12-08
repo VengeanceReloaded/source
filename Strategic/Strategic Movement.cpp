@@ -3622,7 +3622,7 @@ INT32 GetSectorMvtTimeForGroup( UINT8 ubSector, UINT8 ubDirection, GROUP *pGroup
 	if ( pGroup->usGroupTeam == OUR_TEAM && gGameOptions.fNewTraitSystem )
 	{
 		// yes, we have...
-		if ( (fSurvivalistHere && !fAir) || (stravelbackground_foot && fFoot) || (stravelbackground_car && (fCar || fTruck || fTracked)) || (stravelbackground_air && fAir) || VRDriverAtTheWheel( pGroup ) )	// VR: or a driver at the wheel
+		if ( (fSurvivalistHere && !fAir) || (stravelbackground_foot && fFoot) || (stravelbackground_car && (fCar || fTruck || fTracked)) || (stravelbackground_air && fAir) || VRVehicleBonusAboard( pGroup ) )	// VR: or a driver at the wheel, or a survivalist in the vehicle
 		{
 			// no more than certain number of simultaneous bonuses with diminishing returns
 			fSurvivalistHere = (min(gSkillTraitValues.ubSVMaxBonusesToTravelSpeed, fSurvivalistHere) * 2.5) / (1.0 + min(gSkillTraitValues.ubSVMaxBonusesToTravelSpeed, fSurvivalistHere) * 1.5);
@@ -3650,7 +3650,7 @@ INT32 GetSectorMvtTimeForGroup( UINT8 ubSector, UINT8 ubDirection, GROUP *pGroup
 			else
 			{
 				// however, we cannot be quicker than the helicopter
-				iBestTraverseTime = max( 10, VRVehicleTraverseTime( pGroup, iBestTraverseTime, fSurvivalistHere * gSkillTraitValues.ubSVGroupTimeSpentForTravellingVehicle ) );	// VR: was the survivalists' reduction alone; a driver at the wheel counts too
+				iBestTraverseTime = max( 10, VRVehicleTraverseTime( pGroup, iBestTraverseTime ) );	// VR: was the survivalists' reduction alone, by a count made for some group on foot; now the vehicle's own survivalists, and a driver at the wheel
 
 				iBestTraverseTime = max( 10, (iBestTraverseTime * (100 - stravelbackground_car) / 100));
 			}

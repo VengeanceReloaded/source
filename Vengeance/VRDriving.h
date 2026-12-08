@@ -29,13 +29,21 @@
 class SOLDIERTYPE;
 struct GROUP;
 
-// GetSectorMvtTimeForGroup (Strategic/Strategic Movement.cpp): TRUE if an awake
-// driver with the trait is at the wheel of this group's vehicle.
+// TRUE if an awake driver with the trait is at the wheel of this group's vehicle.
 BOOLEAN VRDriverAtTheWheel( GROUP* pGroup );
 
+// GetSectorMvtTimeForGroup (Strategic/Strategic Movement.cpp): TRUE if this group has
+// a reason to travel faster that V:R looks after: a driver at the wheel, or a
+// survivalist aboard (see VRVehicleTraverseTime).
+BOOLEAN VRVehicleBonusAboard( GROUP* pGroup );
+
 // The same function: the time a vehicle group needs for a sector, given the time
-// before any reduction and the survivalists' reduction in per cent.
-INT32 VRVehicleTraverseTime( GROUP* pGroup, INT32 iTime, FLOAT dSurvivalistsPercent );
+// before any reduction. The survivalists counted are the vehicle's own passengers,
+// by 1.13's rule (every one aboard, at most MAX_STACKABLE_LESS_TRAVEL_TIME_BONUSES of
+// [Survival], with 1.13's diminishing returns). 1.13 itself counts survivalists only
+// for groups on foot and hands a vehicle whatever it last counted for some group on
+// foot, its own passengers left out.
+INT32 VRVehicleTraverseTime( GROUP* pGroup, INT32 iTime );
 
 // GroupArrivedAtSector (the same file): how much fuel a vehicle burns per minute
 // of travel, given 1.13's figure.

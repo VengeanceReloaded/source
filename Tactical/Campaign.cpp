@@ -1,6 +1,7 @@
 	#include <stdio.h>
 #include "VRStory.h"	// VR: V:R's quests
 #include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
+#include "VRGrowth.h"	// VR: slow learners' levels
 	#include "DEBUG.H"
 	#include "Overhead Types.h"
 
@@ -1206,6 +1207,7 @@ UINT16 SubpointsPerPoint(UINT8 ubStat, MERCPROFILESTRUCT* pProfile)
 		usSubpointsPerPoint = LEVEL_SUBPOINTS_TO_IMPROVE * pProfile->bExpLevel;
 		if (gGameExternalOptions.fMercGrowthModifiersEnabled) usSubpointsPerPoint += pProfile->bGrowthModifierExpLevel;
 		usSubpointsPerPoint = max(usSubpointsPerPoint, LEVEL_SUBPOINTS_TO_IMPROVE * pProfile->bExpLevel / 2);
+		usSubpointsPerPoint = VRLevelSubpointsPerPoint( pProfile, usSubpointsPerPoint );	// VR: a slow learner's level needs more, by his <VRLevelGrowth>
 		break;
 
     default:

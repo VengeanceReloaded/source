@@ -13,6 +13,7 @@
 	#include "sgp.h"
 #include "VRProfileLists.h"	// VR: buddy and hated lists
 #include "VRTalkValues.h"	// VR: talk values, which 1.13 reads from Prof.dat alone
+#include "VRGrowth.h"	// VR: slow learners' levels
 	#include "Debug Control.h"
 	#include "expat.h"
 	#include "GameSettings.h"
@@ -192,6 +193,7 @@ profileStartElementHandle(void *userData, const XML_Char *name, const XML_Char *
 				strcmp(name, "usApproachFactorThreaten") == 0 ||
 				strcmp(name, "usApproachFactorRecruit") == 0 ||
 				VRIsTalkValuesTag( name ) ||	// VR: talk values
+				VRIsGrowthTag( name ) ||	// VR: level growth
 				
 				//new tag
 				strcmp(name, "Type")  == 0 ||				
@@ -238,6 +240,7 @@ profileEndElementHandle(void *userData, const XML_Char *name)
 	if(pData->currentDepth <= pData->maxReadDepth) //we're at the end of an element that we've been reading
 	{
 		if ( VRReadTalkValuesTag( name, pData->szCharData ) ) pData->curElement = ELEMENT;	// VR: talk values; apart from the chain below, which is as long as the compiler allows
+		if ( VRReadGrowthTag( name, pData->szCharData ) ) pData->curElement = ELEMENT;	// VR: level growth, the same way
 
 		if(strcmp(name, "MERCPROFILES") == 0)
 		{
@@ -247,6 +250,7 @@ profileEndElementHandle(void *userData, const XML_Char *name)
 		{
 			pData->curElement = ELEMENT_LIST;
 			VRTalkValuesEndOfProfile( pData->curIndex, MercProfiles_TextOnly );	// VR: talk values
+			VRGrowthEndOfProfile( pData->curIndex, MercProfiles_TextOnly );	// VR: level growth
 
 			if(pData->curIndex < pData->maxArraySize)
 			{
@@ -1763,6 +1767,7 @@ BOOLEAN WriteMercProfiles()
 			FilePrintf(hFile,"\t\t<usApproachFactorThreaten>%d</usApproachFactorThreaten>\r\n", gMercProfiles[ cnt ].usApproachFactor[2]);
 			FilePrintf(hFile,"\t\t<usApproachFactorRecruit>%d</usApproachFactorRecruit>\r\n", gMercProfiles[ cnt ].usApproachFactor[3]);
 			VRWriteTalkValues( hFile, cnt );	// VR: talk values
+			VRWriteGrowth( hFile, cnt );	// VR: level growth
 			
 			FilePrintf(hFile,"\t\t<sSectorX>%d</sSectorX>\r\n", gMercProfiles[ cnt ].sSectorX);
 			FilePrintf(hFile,"\t\t<sSectorY>%d</sSectorY>\r\n", gMercProfiles[ cnt ].sSectorY);
