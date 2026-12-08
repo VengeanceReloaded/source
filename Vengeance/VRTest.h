@@ -206,6 +206,9 @@
 //       commanders                                   write who commands, how, his next look and his groups on the move
 //       march <column> <row> <column> <row> <count>  for this run: an enemy group sets off from the first sector to the
 //                                                    one next to it, and the map shows its number and where it goes
+//   overview on|off                              open the sector's overview as the Insert key does in the tactical
+//                                                view, or leave it; writes whether it is open and how much address
+//                                                space is free (the figure is from before the step acts)
 //   arrival [<label>]                            write what kind of drop is set up (by parachute or by the helicopter's
 //                                                rope), and for every merc his animation, the picture it is drawn from
 //                                                and the used parachutes he carries (VRArrival.h)

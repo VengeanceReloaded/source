@@ -158,7 +158,7 @@ void VRSandbagTestUse( UINT16 usProfile, BOOLEAN fShovel, INT32 iPile, VRSandbag
 	const INT32 sTile = pSoldier->sGridNo + 1;	// the tile east of him
 	const INT32 iResult = HandleItem( pSoldier, sTile, pSoldier->pathing.bLevel, VR_ITEM_EMPTY_SANDBAG, FALSE );
 
-	Log( "SANDBAG: profile %d at tile %d uses %d empty sandbag(s) on tile %d (ground type %d; flat ground %d, dirt road %d, low grass %d), shovel in the other hand %d: the game answers %d (0 means it took the order)",
-		 (int)usProfile, (int)pSoldier->sGridNo, (int)pSoldier->inv[ HANDPOS ].ubNumberOfObjects, (int)sTile, (int)GetTerrainType( sTile ),
+	Log( "SANDBAG: profile %d at tile %d uses %d empty sandbag(s) on tile %d (ground type %d; flat ground %d, dirt road %d, low grass %d), shovel in the other hand %d: the game answers %d (1 means it took the order; whether a bag was filled is in the next line)",
+		 (int)usProfile, (int)pSoldier->sGridNo, (int)( iPile < 1 ? 1 : iPile ), (int)sTile, (int)GetTerrainType( sTile ),
 		 (int)FLAT_GROUND, (int)DIRT_ROAD, (int)LOW_GRASS, (int)fShovel, (int)iResult );
 }
