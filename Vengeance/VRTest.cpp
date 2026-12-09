@@ -4906,7 +4906,8 @@ void VRTestTick( void )
 						iNearest = iRange;
 					}
 				}
-				const INT32 iPath = pNearest ? FindBestPath( pUnit, pNearest->sGridNo, pUnit->pathing.bLevel, WALKING, NO_COPYROUTE, 0 ) : 0;
+				// the merc stands on the tile, so the path finder is told to ignore him there (without it the cost came back 0)
+				const INT32 iPath = pNearest ? FindBestPath( pUnit, pNearest->sGridNo, pUnit->pathing.bLevel, WALKING, NO_COPYROUTE, PATH_IGNORE_PERSON_AT_DEST ) : 0;
 				const OBJECTTYPE& hand = pUnit->inv[ HANDPOS ];
 				std::string fits;
 				if ( ARMED_VEHICLE( pUnit ) )
