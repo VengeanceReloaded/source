@@ -1494,7 +1494,7 @@ UINT32 InitializeJA2(void)
 #ifdef JA2BETAVERSION
 #ifdef JA2EDITOR
 	// CHECK COMMANDLINE FOR SPECIAL UTILITY
-	if(strcmp(gzCommandLine, "-DOMAPS") == 0 || strcmp(gzCommandLine, "-DOMAPSCNV") == 0 || VRMapBatchSavesEveryMap())//dnl ch79 291113	// VR: or V:R's switch
+	if(strcmp(gzCommandLine, "-DOMAPS") == 0 || strcmp(gzCommandLine, "-DOMAPSCNV") == 0 || VRMapBatchRuns())//dnl ch79 291113	// VR: or one of V:R's switches
 	{
 		GenerateAllMapsInit();//dnl ch49 061009
 		return(MAPUTILITY_SCREEN);

@@ -9,7 +9,8 @@
 #include "Isometric Utils.h"
 #include "PATHAI.H"
 
-#define VR_VEHICLE_ARRIVAL_RADIUS	12
+// the search widens to the next radius only when no tile fits within the one before (1.13 searches 12)
+static const INT8 gbVRVehicleArrivalRadii[] = { 12, 24, 40 };
 
 // the identifier the vehicle's own structure carries, so that it does not stand in its own way
 static UINT16 VRVehicleOwnStructureID( SOLDIERTYPE* pSoldier )
@@ -33,32 +34,25 @@ BOOLEAN VRVehicleFitsFacing( SOLDIERTYPE* pSoldier, INT32 sGridNo, UINT8 ubDirec
 		VRVehicleOwnStructureID( pSoldier ) ) );
 }
 
-BOOLEAN VRVehicleArrivalSpot( SOLDIERTYPE* pSoldier, INT32* psGridNo, UINT8* pubDirection )
+// the nearest tile within the radius of the edge point that is reachable from it and where the vehicle fits facing
+// inward and still fits one and two tiles further in; NOWHERE if there is none
+static INT32 VRVehicleArrivalSearch( SOLDIERTYPE* pSoldier, INT32 sSweetGridNo, UINT8 ubInward, INT8 bRadius )
 {
-	// only an enemy tank or jeep of an arriving group; a map's own placements (no group yet) keep 1.13's way
-	if ( !pSoldier || pSoldier->bTeam != ENEMY_TEAM || !ARMED_VEHICLE( pSoldier ) || pSoldier->ubGroupID == 0 )
-		return( FALSE );
-
-	const INT32 sSweetGridNo = pSoldier->sInsertionGridNo;
-	const UINT8 ubInward = pSoldier->ubInsertionDirection;
-	if ( TileIsOutOfBounds( sSweetGridNo ) || ubInward >= NUM_WORLD_DIRECTIONS )
-		return( FALSE );
-
 	// which tiles near the edge point can be reached from it, as 1.13's search finds them: a one-tile walker's pathing
 	const INT16 sSaveNPCAPBudget = gubNPCAPBudget;
 	const UINT8 ubSaveNPCDistLimit = gubNPCDistLimit;
 	gubNPCAPBudget = 0;
-	gubNPCDistLimit = VR_VEHICLE_ARRIVAL_RADIUS;
+	gubNPCDistLimit = (UINT8)bRadius;
 
 	SOLDIERTYPE walker;
 	walker.pathing.bLevel = 0;
 	walker.bTeam = ENEMY_TEAM;
 	walker.sGridNo = sSweetGridNo;
 
-	for ( INT32 iRow = -VR_VEHICLE_ARRIVAL_RADIUS; iRow <= VR_VEHICLE_ARRIVAL_RADIUS; ++iRow )
+	for ( INT32 iRow = -bRadius; iRow <= bRadius; ++iRow )
 	{
 		const INT32 leftmost = ( ( sSweetGridNo + WORLD_COLS * iRow ) / WORLD_COLS ) * WORLD_COLS;
-		for ( INT32 iCol = -VR_VEHICLE_ARRIVAL_RADIUS; iCol <= VR_VEHICLE_ARRIVAL_RADIUS; ++iCol )
+		for ( INT32 iCol = -bRadius; iCol <= bRadius; ++iCol )
 		{
 			const INT32 sGridNo = sSweetGridNo + WORLD_COLS * iRow + iCol;
 			if ( sGridNo >= 0 && sGridNo < WORLD_MAX && sGridNo >= leftmost && sGridNo < leftmost + WORLD_COLS )
@@ -73,10 +67,10 @@ BOOLEAN VRVehicleArrivalSpot( SOLDIERTYPE* pSoldier, INT32* psGridNo, UINT8* pub
 	const INT16 sStep = DirectionInc( ubInward );
 	INT32 sBest = NOWHERE;
 	INT32 iBestRange = 999999;
-	for ( INT32 iRow = -VR_VEHICLE_ARRIVAL_RADIUS; iRow <= VR_VEHICLE_ARRIVAL_RADIUS; ++iRow )
+	for ( INT32 iRow = -bRadius; iRow <= bRadius; ++iRow )
 	{
 		const INT32 leftmost = ( ( sSweetGridNo + WORLD_COLS * iRow ) / WORLD_COLS ) * WORLD_COLS;
-		for ( INT32 iCol = -VR_VEHICLE_ARRIVAL_RADIUS; iCol <= VR_VEHICLE_ARRIVAL_RADIUS; ++iCol )
+		for ( INT32 iCol = -bRadius; iCol <= bRadius; ++iCol )
 		{
 			const INT32 sGridNo = sSweetGridNo + WORLD_COLS * iRow + iCol;
 			if ( sGridNo < 0 || sGridNo >= WORLD_MAX || sGridNo < leftmost || sGridNo >= leftmost + WORLD_COLS )
@@ -101,11 +95,29 @@ BOOLEAN VRVehicleArrivalSpot( SOLDIERTYPE* pSoldier, INT32* psGridNo, UINT8* pub
 			}
 		}
 	}
+	return( sBest );
+}
 
-	if ( TileIsOutOfBounds( sBest ) )
+BOOLEAN VRVehicleArrivalSpot( SOLDIERTYPE* pSoldier, INT32* psGridNo, UINT8* pubDirection )
+{
+	// only an enemy tank or jeep of an arriving group; a map's own placements (no group yet) keep 1.13's way
+	if ( !pSoldier || pSoldier->bTeam != ENEMY_TEAM || !ARMED_VEHICLE( pSoldier ) || pSoldier->ubGroupID == 0 )
 		return( FALSE );
 
-	*psGridNo = sBest;
-	*pubDirection = ubInward;
-	return( TRUE );
+	const INT32 sSweetGridNo = pSoldier->sInsertionGridNo;
+	const UINT8 ubInward = pSoldier->ubInsertionDirection;
+	if ( TileIsOutOfBounds( sSweetGridNo ) || ubInward >= NUM_WORLD_DIRECTIONS )
+		return( FALSE );
+
+	for ( size_t i = 0; i < sizeof( gbVRVehicleArrivalRadii ) / sizeof( gbVRVehicleArrivalRadii[ 0 ] ); ++i )
+	{
+		const INT32 sBest = VRVehicleArrivalSearch( pSoldier, sSweetGridNo, ubInward, gbVRVehicleArrivalRadii[ i ] );
+		if ( !TileIsOutOfBounds( sBest ) )
+		{
+			*psGridNo = sBest;
+			*pubDirection = ubInward;
+			return( TRUE );
+		}
+	}
+	return( FALSE );
 }

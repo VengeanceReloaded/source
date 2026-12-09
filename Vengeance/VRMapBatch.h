@@ -30,10 +30,19 @@
 // freed, and the first run died at its 212th map; since the fix in
 // TileEngine/overhead map.cpp one start goes through all maps); the script roundtrip_maps.ps1 in stock-test/tools starts it again.
 
+// V:R's -VREDGEPOINTS loads every map and saves none. For each side it spreads out from that side's entry point (the
+// map's centre where the side has none) as a walker would, and writes to vr_edgepoints.log every edge point of the
+// side that cannot be reached: the editor makes the edge points by spreading out from the entry points, so such a point
+// is left from an older state of the map, and a soldier or vehicle of a group that arrives there has no way into the
+// map (9 December 2026: an enemy robot stood on such a point of A9's east edge, tile 1203, through a whole fight).
+// It skips maps already in vr_map_batch.log and restarts as the saving switch does.
+
 #include "types.h"
 
-// Ja2/Init.cpp: the editor was started with V:R's switch.
-BOOLEAN VRMapBatchSavesEveryMap( void );
+// Ja2/Init.cpp: the editor was started with one of V:R's switches.
+BOOLEAN VRMapBatchRuns( void );
+BOOLEAN VRMapBatchSavesEveryMap( void );		// -VRRESAVEALL
+BOOLEAN VRMapBatchChecksEdgepoints( void );	// -VREDGEPOINTS
 
 // Utils/MapUtility.cpp: this run saves maps (1.13's converting switch or V:R's).
 BOOLEAN VRMapBatchSaves( void );

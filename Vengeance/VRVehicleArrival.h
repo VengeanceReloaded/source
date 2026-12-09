@@ -15,7 +15,9 @@
 // Here, for an enemy tank or jeep of an arriving group (not one of a map's own placements), the nearest tile within 12
 // of the edge point is taken where it is reachable from there, the vehicle fits facing into the map (the direction the
 // game gave it), and it still fits one and two tiles further in that direction, so it can drive into the map, and
-// turn its weapon where it stands. Only if no such tile exists does 1.13's own choice stand.
+// turn its weapon where it stands. If no tile within 12 fits, the search goes
+// on within 24, then 40 (a second run the same day saw a tank left on an edge tile of A9 that fitted no direction,
+// where 1.13 had found nothing within 12 either). Only if none of these finds a tile does 1.13's own choice stand.
 
 #include "types.h"
 
