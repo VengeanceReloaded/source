@@ -46,6 +46,7 @@
 #include "Strategic AI.h"
 #include "Soldier macros.h"
 #include "VRVehicleArrival.h"
+#include "AIInternals.h"
 #include "PreBattle Interface.h"
 #include "Auto Resolve.h"
 #include "Map Screen Helicopter.h"
@@ -4969,6 +4970,19 @@ void VRTestTick( void )
 					Log( "ENEMYUNITS   %s id %d at tile %d (column %d, row %d) fits facing:%s; tank shells %d", TANK( pUnit ) ? "tank" : "jeep", (INT32)pUnit->ubID,
 						(INT32)pUnit->sGridNo, (INT32)( pUnit->sGridNo % WORLD_COLS ), (INT32)( pUnit->sGridNo / WORLD_COLS ), fits.empty() ? " none" : fits.c_str(),
 						iShells );
+					if ( TANK( pUnit ) )
+					{
+						// what 1.13's armed-vehicle AI (TacticalAI/DecideAction.cpp ArmedVehicleDecideActionBlack) sees: it attacks at all only
+						// if OKToAttack is TRUE (with the cannon in hand: a shell for it is found, FindLaunchable), and fires the cannon
+						// only when its throw planning (CheckIfTossPossible) finds a target worth it
+						ATTACKTYPE plan;
+						CheckIfTossPossible( pUnit, &plan );
+						Log( "ENEMYUNITS   tank id %d: in hand %d; shell for the cannon in slot %d; may attack (OKToAttack, 1 yes) %d; action points %d; cannon plan: "
+							"possible %d, target tile %d, value %d, chance %d, weapon slot %d", (INT32)pUnit->ubID, (INT32)pUnit->inv[ HANDPOS ].usItem,
+							(INT32)FindLaunchable( pUnit, TANK_CANNON ), (INT32)OKToAttack( pUnit, NOWHERE ), (INT32)pUnit->bActionPoints, (INT32)plan.ubPossible,
+							(INT32)plan.sTarget, (INT32)plan.iAttackValue, (INT32)plan.ubChanceToReallyHit, (INT32)plan.bWeaponIn );
+
+					}
 				}
 				Log( "ENEMYUNITS %s id %d: class %d body %d group %d; tile %d facing %d; life %d/%d; in hand item %d with %d shots; attacking weapon %d, "
 					"last target tile %d; visible %d; nearest merc %d tiles away, path cost %d",
