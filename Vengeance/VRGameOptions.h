@@ -45,6 +45,9 @@ struct VR_EXTERNAL_OPTIONS
 									// loses, before what its manager adds (VRForemen.h)
 	BOOLEAN	fSandbagFillingNeedsShovel;	// [Tactical Fortification Settings] SANDBAG_FILLING_NEEDS_SHOVEL: an empty sandbag is
 									// filled only with a shovel in the other hand; FALSE: with bare hands too (VRSandbags.h)
+	BOOLEAN	fASDBuysJeepsBesideTanks;	// [Strategic Additional Enemy AI Settings] ASD_BUYS_JEEPS_BESIDE_TANKS: the enemy's strategic
+									// deployment keeps buying jeeps once it has tanks, so a group can bring both (Andrzej, 9 December
+									// 2026: "I'd prefer both for more varied encounters"); FALSE: 1.13's rule, tanks replace jeeps
 };
 extern VR_EXTERNAL_OPTIONS gVRExternalOptions;
 

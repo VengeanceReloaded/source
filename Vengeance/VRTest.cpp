@@ -43,6 +43,8 @@
 #include "Encrypted File.h"
 #include "VRTraits.h"
 #include "Strategic Movement.h"
+#include "Strategic AI.h"
+#include "Soldier macros.h"
 #include "Map Screen Helicopter.h"
 #include "Interface.h"
 #include "Strategic Mines.h"
@@ -131,6 +133,9 @@ UINT16 DetermineCivQuoteEntry( SOLDIERTYPE *pCiv, UINT16 *pubCivHintToUse, BOOLE
 void ProcessImplicationsOfPCMessingWithDoor( SOLDIERTYPE * pSoldier );	// Tactical/Handle Doors.cpp
 void PaySkyriderBill( void );	// Strategic/Map Screen Helicopter.cpp
 extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that brings the squad is on screen
+extern INT32 gASDResource[ ASD_RESOURCE_MAX ];			// Strategic/ASD.cpp: what the enemy's deployment has
+extern INT32 gASDResource_Ordered[ ASD_RESOURCE_MAX ];	// and what it has ordered
+extern UINT32 gASD_Flags;
 
 #define VR_TEST_ARGUMENT			"-VRTEST:"
 #define VR_TEST_STABLE_FRAMES		5		// a state must hold this many frames in a row to count
@@ -141,7 +146,7 @@ extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that 
 #define VR_TEST_NO_VALUE			0xFFFF	// a step's optional number was left out
 #define VR_TEST_NO_RECORD			255		// givemoney: the game named no record
 
-enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_TALKNEAR, VRSTEP_PLACEMENTS, VRSTEP_HISTORYTEXT, VRSTEP_MERGE, VRSTEP_TEAMTURN, VRSTEP_DRINK, VRSTEP_DRINKHOURS, VRSTEP_SWAPSTATE, VRSTEP_CONSUME, VRSTEP_VOICES, VRSTEP_TAUNT, VRSTEP_INTOROOM, VRSTEP_COVERT, VRSTEP_DOORMESS, VRSTEP_BLOWWALL, VRSTEP_MINES, VRSTEP_BACKGROUND, VRSTEP_STAFF, VRSTEP_TAKEMINE, VRSTEP_VEHICLES, VRSTEP_BOARD, VRSTEP_UNBOARD, VRSTEP_TRAIT, VRSTEP_ASLEEP, VRSTEP_HELI, VRSTEP_HELISETUP, VRSTEP_HELIAIR, VRSTEP_HELIENTER, VRSTEP_HELIBILL, VRSTEP_PILOTLINE, VRSTEP_PILOTRULES, VRSTEP_HELIHOME, VRSTEP_SECTOROWNER, VRSTEP_FILES, VRSTEP_CLEARENEMIES, VRSTEP_PHOSPHORUS, VRSTEP_BLASTAT, VRSTEP_PANELS, VRSTEP_BOSSLISTS, VRSTEP_BOSSDIED, VRSTEP_WALK, VRSTEP_TEAMLINES, VRSTEP_TEAMTALK, VRSTEP_SPOKEN, VRSTEP_DOOR, VRSTEP_PATH, VRSTEP_DRUGSTATE, VRSTEP_DRUGTURNS, VRSTEP_DRUGLATER, VRSTEP_DRUGDATA, VRSTEP_DRUGSENSES, VRSTEP_LUA, VRSTEP_HAND, VRSTEP_PHOTO, VRSTEP_ENEMYHELI, VRSTEP_ENEMYHELIS, VRSTEP_MANPADS, VRSTEP_ITEMFEATURES, VRSTEP_MOVESEE, VRSTEP_RECRUIT, VRSTEP_ADDRESS, VRSTEP_MORRIS, VRSTEP_HITAT, VRSTEP_INTEL, VRSTEP_UPLOAD, VRSTEP_BUYINTEL, VRSTEP_ARRIVAL, VRSTEP_SANDBAG, VRSTEP_SANDBAGS, VRSTEP_MILITIA, VRSTEP_OVERVIEW, VRSTEP_GROWTH, VRSTEP_TRAITVALUES, VRSTEP_QUIT };
+enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_TALKNEAR, VRSTEP_PLACEMENTS, VRSTEP_HISTORYTEXT, VRSTEP_MERGE, VRSTEP_TEAMTURN, VRSTEP_DRINK, VRSTEP_DRINKHOURS, VRSTEP_SWAPSTATE, VRSTEP_CONSUME, VRSTEP_VOICES, VRSTEP_TAUNT, VRSTEP_INTOROOM, VRSTEP_COVERT, VRSTEP_DOORMESS, VRSTEP_BLOWWALL, VRSTEP_MINES, VRSTEP_BACKGROUND, VRSTEP_STAFF, VRSTEP_TAKEMINE, VRSTEP_VEHICLES, VRSTEP_BOARD, VRSTEP_UNBOARD, VRSTEP_TRAIT, VRSTEP_ASLEEP, VRSTEP_HELI, VRSTEP_HELISETUP, VRSTEP_HELIAIR, VRSTEP_HELIENTER, VRSTEP_HELIBILL, VRSTEP_PILOTLINE, VRSTEP_PILOTRULES, VRSTEP_HELIHOME, VRSTEP_SECTOROWNER, VRSTEP_FILES, VRSTEP_CLEARENEMIES, VRSTEP_PHOSPHORUS, VRSTEP_BLASTAT, VRSTEP_PANELS, VRSTEP_BOSSLISTS, VRSTEP_BOSSDIED, VRSTEP_WALK, VRSTEP_TEAMLINES, VRSTEP_TEAMTALK, VRSTEP_SPOKEN, VRSTEP_DOOR, VRSTEP_PATH, VRSTEP_DRUGSTATE, VRSTEP_DRUGTURNS, VRSTEP_DRUGLATER, VRSTEP_DRUGDATA, VRSTEP_DRUGSENSES, VRSTEP_LUA, VRSTEP_HAND, VRSTEP_PHOTO, VRSTEP_ENEMYHELI, VRSTEP_ENEMYHELIS, VRSTEP_MANPADS, VRSTEP_ITEMFEATURES, VRSTEP_MOVESEE, VRSTEP_RECRUIT, VRSTEP_ADDRESS, VRSTEP_MORRIS, VRSTEP_HITAT, VRSTEP_INTEL, VRSTEP_UPLOAD, VRSTEP_BUYINTEL, VRSTEP_ARRIVAL, VRSTEP_SANDBAG, VRSTEP_SANDBAGS, VRSTEP_MILITIA, VRSTEP_OVERVIEW, VRSTEP_GROWTH, VRSTEP_TRAITVALUES, VRSTEP_ASD, VRSTEP_ASDGROUP, VRSTEP_ASDARRIVE, VRSTEP_ENEMYUNITS, VRSTEP_QUIT };
 enum VRTestStateKind { VRSTATE_SCREEN, VRSTATE_MSGBOX, VRSTATE_NOMSGBOX, VRSTATE_FLYING, VRSTATE_LANDED, VRSTATE_SAVEABLE, VRSTATE_COMPRESSING, VRSTATE_COMBAT, VRSTATE_OURTURN, VRSTATE_THEIRTURN, VRSTATE_NOTALK, VRSTATE_NOSPEECH };
 enum VRTestMode { VRMODE_UNCHECKED, VRMODE_OFF, VRMODE_RUNNING, VRMODE_FAILED, VRMODE_DONE };
 
@@ -1235,6 +1240,62 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 		if ( pStep->kind == VRSTEP_PATIENT && ( pStep->uiKey < OKLIFE || pStep->uiKey > 100 ) )
 			return( FALSE );
 		return( pStep->uiMilliseconds < NUM_PROFILES );
+	}
+	if ( Same( words[0], "asd" ) )
+	{
+		// the enemy's strategic deployment (Strategic/ASD.cpp): in uiKey what to do (0 report, 1 unlock, 2 stock,
+		// 3 buy, 4 drive); for "stock" the jeeps, tanks and robots go into uiMilliseconds as jeeps * 10000 +
+		// tanks * 100 + robots, for "drive" on or off as 1 or 0
+		pStep->kind = VRSTEP_ASD;
+		if ( words.size() == 1 || ( words.size() == 2 && Same( words[1], "report" ) ) )
+			pStep->uiKey = 0;
+		else if ( words.size() == 2 && Same( words[1], "unlock" ) )
+			pStep->uiKey = 1;
+		else if ( words.size() == 5 && Same( words[1], "stock" ) )
+		{
+			const INT32 iJeeps = atoi( words[2].c_str() ), iTanks = atoi( words[3].c_str() ), iRobots = atoi( words[4].c_str() );
+			if ( iJeeps < 0 || iJeeps > 99 || iTanks < 0 || iTanks > 99 || iRobots < 0 || iRobots > 99 )
+				return( FALSE );
+			pStep->uiKey = 2;
+			pStep->uiMilliseconds = (UINT32)( iJeeps * 10000 + iTanks * 100 + iRobots );
+		}
+		else if ( words.size() == 2 && Same( words[1], "buy" ) )
+			pStep->uiKey = 3;
+		else if ( words.size() == 3 && Same( words[1], "drive" ) && ( Same( words[2], "on" ) || Same( words[2], "off" ) ) )
+		{
+			pStep->uiKey = 4;
+			pStep->uiMilliseconds = Same( words[2], "on" ) ? 1 : 0;
+		}
+		else
+			return( FALSE );
+		return( TRUE );
+	}
+	if ( Same( words[0], "asdgroup" ) )
+	{
+		// the sector the group leaves from: column in uiMilliseconds; its row * 100 + the group's size in uiKey
+		pStep->kind = VRSTEP_ASDGROUP;
+		if ( words.size() != 4 )
+			return( FALSE );
+		const INT32 iColumn = atoi( words[1].c_str() ), iRow = atoi( words[2].c_str() ), iSize = atoi( words[3].c_str() );
+		if ( iColumn < 1 || iColumn > 16 || iRow < 1 || iRow > 16 || iSize < 1 || iSize > 32 )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)iColumn;
+		pStep->uiKey = (UINT32)( iRow * 100 + iSize );
+		return( TRUE );
+	}
+	if ( Same( words[0], "asdarrive" ) )
+	{
+		// one number, in uiMilliseconds: the most game minutes to wait
+		pStep->kind = VRSTEP_ASDARRIVE;
+		if ( words.size() != 2 )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		return( pStep->uiMilliseconds >= 5 && pStep->uiMilliseconds <= 24 * 60 );
+	}
+	if ( Same( words[0], "enemyunits" ) )
+	{
+		pStep->kind = VRSTEP_ENEMYUNITS;
+		return( words.size() == 1 );
 	}
 	if ( Same( words[0], "quit" ) )
 	{
@@ -4708,6 +4769,157 @@ void VRTestTick( void )
 			}
 			else
 				Log( "  profile %d or a merc to hand him the money is not in the sector", (INT32)step.uiMilliseconds );
+			fDone = TRUE;
+			break;
+		}
+
+		case VRSTEP_ASD:
+		{
+			const UINT32 uiAll = ASDFACT_JEEP_UNLOCKED | ASDFACT_TANK_UNLOCKED | ASDFACT_ROBOT_UNLOCKED;
+			switch ( step.uiKey )
+			{
+				case 1:
+					// for a test: as if the player's progress had reached the minimum of all three
+					SetASDFlag( uiAll );
+					Log( "ASD jeeps, tanks and robots unlocked" );
+					break;
+				case 2:
+					gASDResource[ ASD_JEEP ] = (INT32)( step.uiMilliseconds / 10000 );
+					gASDResource[ ASD_TANK ] = (INT32)( ( step.uiMilliseconds / 100 ) % 100 );
+					gASDResource[ ASD_ROBOT ] = (INT32)( step.uiMilliseconds % 100 );
+					Log( "ASD stock set" );
+					break;
+				case 3:
+				{
+					// what the deployment orders now, as its 90-minute update would
+					const INT32 iJeeps = gASDResource_Ordered[ ASD_JEEP ], iTanks = gASDResource_Ordered[ ASD_TANK ], iRobots = gASDResource_Ordered[ ASD_ROBOT ];
+					ASDDecideOnPurchases();
+					Log( "ASD buy: newly ordered %d jeeps, %d tanks, %d robots", gASDResource_Ordered[ ASD_JEEP ] - iJeeps,
+						gASDResource_Ordered[ ASD_TANK ] - iTanks, gASDResource_Ordered[ ASD_ROBOT ] - iRobots );
+					break;
+				}
+				case 4:
+					// 1.13's setting for the whole game (FF_ENEMY_VEHICLES_CAN_MOVE, ENEMY_TANKS_CAN_MOVE_IN_TACTICAL)
+					gGameExternalOptions.fEnemyTanksCanMoveInTactical = step.uiMilliseconds ? TRUE : FALSE;
+					Log( "ASD enemy tanks and jeeps %s drive in tactical", step.uiMilliseconds ? "may" : "may not" );
+					break;
+			}
+			Log( "ASD active %d; unlocked jeeps %d tanks %d robots %d; assigned to groups: jeeps %d tanks %d robots %d; jeeps beside tanks %d; "
+				"vehicles drive %d; money %d, fuel %d; stock: jeeps %d tanks %d robots %d; ordered: jeeps %d tanks %d robots %d fuel %d; "
+				"highest progress %d; supply sector %c%d is the enemy's %d",
+				(INT32)gGameExternalOptions.fASDActive, ( gASD_Flags & ASDFACT_JEEP_UNLOCKED ) ? 1 : 0, ( gASD_Flags & ASDFACT_TANK_UNLOCKED ) ? 1 : 0,
+				( gASD_Flags & ASDFACT_ROBOT_UNLOCKED ) ? 1 : 0, (INT32)gGameExternalOptions.fASDAssignsJeeps, (INT32)gGameExternalOptions.fASDAssignsTanks,
+				(INT32)gGameExternalOptions.fASDAssignsRobots, (INT32)gVRExternalOptions.fASDBuysJeepsBesideTanks,
+				(INT32)gGameExternalOptions.fEnemyTanksCanMoveInTactical, gASDResource[ ASD_MONEY ], gASDResource[ ASD_FUEL ],
+				gASDResource[ ASD_JEEP ], gASDResource[ ASD_TANK ], gASDResource[ ASD_ROBOT ], gASDResource_Ordered[ ASD_JEEP ],
+				gASDResource_Ordered[ ASD_TANK ], gASDResource_Ordered[ ASD_ROBOT ], gASDResource_Ordered[ ASD_FUEL ],
+				(INT32)HighestPlayerProgressPercentage(), (char)( 'A' + gModSettings.usASDSupplyArrivalSectorY - 1 ), (INT32)gModSettings.usASDSupplyArrivalSectorX,
+				(INT32)IsSectorEnemyControlled( gModSettings.usASDSupplyArrivalSectorX, gModSettings.usASDSupplyArrivalSectorY, 0 ) );
+			fDone = TRUE;
+			break;
+		}
+
+		case VRSTEP_ASDGROUP:
+		{
+			// an attack group made up as the strategic AI makes one, its vehicles taken from the deployment's stock
+			// (InitializeGroup with the upgrade), sent from a sector to the one that is loaded
+			const UINT8 ubFromX = (UINT8)step.uiMilliseconds, ubFromY = (UINT8)( step.uiKey / 100 );
+			const UINT16 usSize = (UINT16)( step.uiKey % 100 );
+			UINT16 usTroops = 0, usElites = 0, usRobots = 0, usJeeps = 0, usTanks = 0;
+			InitializeGroup( GROUP_TYPE_ATTACK, usSize, usTroops, usElites, usRobots, usJeeps, usTanks, TRUE );
+			GROUP* pGroup = CreateNewEnemyGroupDepartingFromSector( SECTOR( ubFromX, ubFromY ), 0, (UINT8)usTroops, (UINT8)usElites, (UINT8)usRobots,
+				(UINT8)usTanks, (UINT8)usJeeps );
+			if ( !pGroup )
+			{
+				Log( "ASDGROUP: the game made no group" );
+				fDone = TRUE;
+				break;
+			}
+			MoveSAIGroupToSector( &pGroup, (UINT8)SECTOR( gWorldSectorX, gWorldSectorY ), DIRECT, ASSAULT );
+			Log( "ASDGROUP group %d from %c%d to %c%d: troops %d, elites %d, robots %d, jeeps %d, tanks %d (size %d); next sector %c%d at minute %u (now %u); "
+				"stock left: jeeps %d tanks %d robots %d", (INT32)pGroup->ubGroupID, (char)( 'A' + ubFromY - 1 ), (INT32)ubFromX,
+				(char)( 'A' + gWorldSectorY - 1 ), (INT32)gWorldSectorX, (INT32)pGroup->pEnemyGroup->ubNumTroops, (INT32)pGroup->pEnemyGroup->ubNumElites,
+				(INT32)pGroup->pEnemyGroup->ubNumRobots, (INT32)pGroup->pEnemyGroup->ubNumJeeps, (INT32)pGroup->pEnemyGroup->ubNumTanks,
+				(INT32)pGroup->ubGroupSize, (char)( 'A' + pGroup->ubNextY - 1 ), (INT32)pGroup->ubNextX, pGroup->uiArrivalTime, GetWorldTotalMin(),
+				gASDResource[ ASD_JEEP ], gASDResource[ ASD_TANK ], gASDResource[ ASD_ROBOT ] );
+			fDone = TRUE;
+			break;
+		}
+
+		case VRSTEP_ASDARRIVE:
+		{
+			// the clock runs on five minutes at a time until enemies stand on the loaded map, so that it never jumps
+			// through the fight that follows
+			UINT32 uiWaited = 0;
+			INT32 iOnMap = 0;
+			while ( uiWaited < step.uiMilliseconds )
+			{
+				WarpGameTime( 5 * 60, WARPTIME_PROCESS_EVENTS_NORMALLY );
+				uiWaited += 5;
+				iOnMap = 0;
+				for ( SoldierID id = gTacticalStatus.Team[ ENEMY_TEAM ].bFirstID; id <= gTacticalStatus.Team[ ENEMY_TEAM ].bLastID; ++id )
+				{
+					SOLDIERTYPE* pEnemy = id;
+					if ( pEnemy->bActive && pEnemy->bInSector )
+						++iOnMap;
+				}
+				if ( iOnMap > 0 )
+					break;
+			}
+			Log( "ASDARRIVE after %u minutes: %d enemies on the map (day %d %02d:%02d)", uiWaited, iOnMap, (INT32)GetWorldDay(), (INT32)GetWorldHour(), (INT32)guiMin );
+			fDone = TRUE;
+			break;
+		}
+
+		case VRSTEP_ENEMYUNITS:
+		{
+			// every enemy tank, jeep and robot on the map: where, facing, life, weapon, what it last aimed at, and the
+			// game's path cost to the nearest merc (0: none); then the squad's life, which shows what the shots did
+			INT32 iUnits = 0;
+			for ( SoldierID id = gTacticalStatus.Team[ ENEMY_TEAM ].bFirstID; id <= gTacticalStatus.Team[ ENEMY_TEAM ].bLastID; ++id )
+			{
+				SOLDIERTYPE* pUnit = id;
+				if ( !pUnit->bActive || !pUnit->bInSector || !( ARMED_VEHICLE( pUnit ) || ENEMYROBOT( pUnit ) ) )
+					continue;
+				++iUnits;
+
+				SOLDIERTYPE* pNearest = NULL;
+				INT32 iNearest = 0;
+				for ( SoldierID m = gTacticalStatus.Team[ OUR_TEAM ].bFirstID; m <= gTacticalStatus.Team[ OUR_TEAM ].bLastID; ++m )
+				{
+					SOLDIERTYPE* pMerc = m;
+					if ( !pMerc->bActive || !pMerc->bInSector || pMerc->stats.bLife <= 0 )
+						continue;
+					const INT32 iRange = PythSpacesAway( pUnit->sGridNo, pMerc->sGridNo );
+					if ( !pNearest || iRange < iNearest )
+					{
+						pNearest = pMerc;
+						iNearest = iRange;
+					}
+				}
+				const INT32 iPath = pNearest ? FindBestPath( pUnit, pNearest->sGridNo, pUnit->pathing.bLevel, WALKING, NO_COPYROUTE, 0 ) : 0;
+				const OBJECTTYPE& hand = pUnit->inv[ HANDPOS ];
+				Log( "ENEMYUNITS %s id %d: class %d body %d group %d; tile %d facing %d; life %d/%d; in hand item %d with %d shots; attacking weapon %d, "
+					"last target tile %d; visible %d; nearest merc %d tiles away, path cost %d",
+					TANK( pUnit ) ? "tank" : ( COMBAT_JEEP( pUnit ) ? "jeep" : "robot" ), (INT32)pUnit->ubID, (INT32)pUnit->ubSoldierClass,
+					(INT32)pUnit->ubBodyType, (INT32)pUnit->ubGroupID, (INT32)pUnit->sGridNo, (INT32)pUnit->ubDirection, (INT32)pUnit->stats.bLife,
+					(INT32)pUnit->stats.bLifeMax, hand.exists() ? (INT32)hand.usItem : 0, hand.exists() ? (INT32)hand[ 0 ]->data.gun.ubGunShotsLeft : 0,
+					(INT32)pUnit->usAttackingWeapon, (INT32)pUnit->sLastTarget, (INT32)pUnit->bVisible, iNearest, iPath );
+			}
+			std::string squad;
+			for ( SoldierID m = gTacticalStatus.Team[ OUR_TEAM ].bFirstID; m <= gTacticalStatus.Team[ OUR_TEAM ].bLastID; ++m )
+			{
+				SOLDIERTYPE* pMerc = m;
+				if ( !pMerc->bActive || !pMerc->bInSector )
+					continue;
+				CHAR8 szOne[ 48 ];
+				sprintf( szOne, " %d:%d/%d", (INT32)pMerc->ubProfile, (INT32)pMerc->stats.bLife, (INT32)pMerc->stats.bLifeMax );
+				squad += szOne;
+			}
+			const SECTORINFO& here = SectorInfo[ SECTOR( gWorldSectorX, gWorldSectorY ) ];
+			Log( "ENEMYUNITS %d on the map; the sector counts tanks %d (in battle %d), jeeps %d (%d), robots %d (%d); squad life:%s", iUnits,
+				(INT32)here.ubNumTanks, (INT32)here.ubTanksInBattle, (INT32)here.ubNumJeeps, (INT32)here.ubJeepsInBattle, (INT32)here.ubNumRobots,
+				(INT32)here.ubRobotsInBattle, squad.c_str() );
 			fDone = TRUE;
 			break;
 		}

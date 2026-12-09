@@ -223,6 +223,25 @@
 //   enemyhelis                                   write the enemy's helicopters to the log: sector, hit points, flags
 //   manpads <helicopter>                         let the mercs near an enemy helicopter fire their shoulder-launched
 //                                                missiles at it, as the game does when it moves
+//   asd [report]                                 write the enemy's strategic deployment (Strategic/ASD.cpp) to the log:
+//                                                what is unlocked and handed to groups, money, fuel, its stock of jeeps,
+//                                                tanks and robots and what it has ordered, the highest progress, and
+//                                                whether the supply sector is the enemy's
+//   asd unlock                                   for a test: jeeps, tanks and robots unlocked, as if the progress had
+//                                                reached their minimum
+//   asd stock <jeeps> <tanks> <robots>           for a test: the deployment's stock set to these numbers (0 to 99)
+//   asd buy                                      let the deployment order what it wants now, as its 90-minute update
+//                                                does, and write what it ordered
+//   asd drive on|off                             let enemy tanks and jeeps drive in tactical, or not (1.13's
+//                                                FF_ENEMY_VEHICLES_CAN_MOVE, for the whole game)
+//   asdgroup <column> <row> <size>               an attack group made up as the strategic AI makes one, with the
+//                                                vehicles it takes from the deployment's stock, leaves that sector for
+//                                                the loaded one
+//   asdarrive <minutes>                          run the clock on five minutes at a time, at most this long, until
+//                                                enemies stand on the loaded map
+//   enemyunits                                   write every enemy tank, jeep and robot on the map: tile, facing, life,
+//                                                weapon and its shots, what it last aimed at, the path cost to the
+//                                                nearest merc; then the sector's counts and the squad's life
 //   movesee <profile> <other profile>            put the first within sight of the second: on the nearest free tile,
 //                                                two to five tiles away, from which each tile sees the other; both
 //                                                are turned to face each other and look. (`move` puts a character

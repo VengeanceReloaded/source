@@ -17,6 +17,7 @@
 #include "message.h"
 #include "Game Event Hook.h"
 #include "Town Militia.h"
+#include "VRGameOptions.h"	// VR: jeeps beside tanks
 
 #include "Campaign.h"
 #include "Strategic AI.h"
@@ -240,7 +241,7 @@ void ASDDecideOnPurchases()
 		needed_jeep = min( 10, 2 + highestplayerprogress / 10 );
 
 		// if we already unlocked tanks, we no longer want jeeps - they are replaced by tanks
-		if ( (gASD_Flags & ASDFACT_TANK_UNLOCKED) && gGameExternalOptions.fASDAssignsTanks )
+		if ( (gASD_Flags & ASDFACT_TANK_UNLOCKED) && gGameExternalOptions.fASDAssignsTanks && !gVRExternalOptions.fASDBuysJeepsBesideTanks )	// VR: unless V:R keeps buying jeeps
 		{
 			needed_jeep = 0;
 		}

@@ -107,6 +107,7 @@ void VRLoadExternalOptions( void )
 	gVRExternalOptions.ubWeeklyLeaksMaximumProgress = (UINT8)iniReader.ReadInteger( "Strategic Progress Settings", "WEEKLY_LEAKS_MAXIMUM_PROGRESS", 85, 0, 100 );
 	gVRExternalOptions.ubMineNoForemanPenalty = (UINT8)iniReader.ReadInteger( "Financial Settings", "MINE_NO_FOREMAN_PENALTY", 50, 0, 100 );
 	gVRExternalOptions.fSandbagFillingNeedsShovel = iniReader.ReadBoolean( "Tactical Fortification Settings", "SANDBAG_FILLING_NEEDS_SHOVEL", TRUE );
+	gVRExternalOptions.fASDBuysJeepsBesideTanks = iniReader.ReadBoolean( "Strategic Additional Enemy AI Settings", "ASD_BUYS_JEEPS_BESIDE_TANKS", TRUE );
 
 	// the sections of V:R's traits in Skills_Settings.ini
 	VRLoadSkillSettings();
