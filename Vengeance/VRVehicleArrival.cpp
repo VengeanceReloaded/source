@@ -8,6 +8,9 @@
 #include "worlddef.h"
 #include "Isometric Utils.h"
 #include "PATHAI.H"
+#include "Strategic Movement.h"
+#include "Soldier Init List.h"
+#include "Animation Data.h"
 
 // the search widens to the next radius only when no tile fits within the one before (1.13 searches 12)
 static const INT8 gbVRVehicleArrivalRadii[] = { 12, 24, 40 };
@@ -120,4 +123,48 @@ BOOLEAN VRVehicleArrivalSpot( SOLDIERTYPE* pSoldier, INT32* psGridNo, UINT8* pub
 		}
 	}
 	return( FALSE );
+}
+
+BOOLEAN AddPlacementToWorld( SOLDIERINITNODE* curr, GROUP* pGroup );	// Tactical/Soldier Init List.cpp
+
+static BOOLEAN VRIsMappedTankPlace( const SOLDIERINITNODE* curr )
+{
+	if ( curr->pSoldier || curr->pBasicPlacement->bTeam != ENEMY_TEAM )
+		return( FALSE );
+	const UINT8 ubBody = curr->pDetailedPlacement ? curr->pDetailedPlacement->ubBodyType : curr->pBasicPlacement->ubBodyType;
+	return( ubBody == TANK_NW || ubBody == TANK_NE );
+}
+
+void VRPlaceVehiclesOnMappedTankPlaces( UINT16& usTanks, UINT16& usJeeps, UINT16& usMaxNum )
+{
+	for ( SOLDIERINITNODE* curr = gSoldierInitHead; curr && usMaxNum && ( usTanks || usJeeps ); curr = curr->next )
+	{
+		if ( !VRIsMappedTankPlace( curr ) )
+			continue;
+
+		if ( usTanks )
+		{
+			// the place's own hull stays
+			curr->pBasicPlacement->ubSoldierClass = SOLDIER_CLASS_TANK;
+			if ( curr->pDetailedPlacement )
+				curr->pDetailedPlacement->ubSoldierClass = SOLDIER_CLASS_TANK;
+			if ( !AddPlacementToWorld( curr, NULL ) )
+				return;
+			--usTanks;
+		}
+		else
+		{
+			curr->pBasicPlacement->ubSoldierClass = SOLDIER_CLASS_JEEP;
+			curr->pBasicPlacement->ubBodyType = COMBAT_JEEP;
+			if ( curr->pDetailedPlacement )
+			{
+				curr->pDetailedPlacement->ubSoldierClass = SOLDIER_CLASS_JEEP;
+				curr->pDetailedPlacement->ubBodyType = COMBAT_JEEP;
+			}
+			if ( !AddPlacementToWorld( curr, NULL ) )
+				return;
+			--usJeeps;
+		}
+		--usMaxNum;
+	}
 }

@@ -239,6 +239,8 @@
 //                                                the loaded one
 //   asdarrive <minutes>                          run the clock on five minutes at a time, at most this long, until
 //                                                enemies stand on the loaded map
+//   autoresolvedone                              what the auto-resolve screen's Done button does (give the battle
+//                                                time to end first)
 //   enemyunits                                   write every enemy tank, jeep and robot on the map: tile, facing, life,
 //                                                weapon and its shots, what it last aimed at, the path cost to the
 //                                                nearest merc; then the sector's counts and the squad's life

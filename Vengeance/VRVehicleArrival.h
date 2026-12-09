@@ -26,6 +26,17 @@ struct SOLDIERTYPE;
 // The hook in Tactical/Soldier Add.cpp: TRUE when it chose the tile and the direction, so that 1.13's search is skipped.
 BOOLEAN VRVehicleArrivalSpot( SOLDIERTYPE* pSoldier, INT32* psGridNo, UINT8* pubDirection );
 
+// A garrison's bought tanks (and jeeps) on the map's tank places. When the enemies of a sector are put on the map
+// (AddSoldierInitListEnemyDefenceSoldiers in Tactical/Soldier Init List.cpp), 1.13 puts a tank on a placement of the
+// class tank, and V:R's maps have none: their 58 tanks are placements of army or elite soldiers drawn as tanks, which
+// the garrison's soldiers fill. A bought tank went to any free outdoor place. Andrzej, 9 December: "yes, they should
+// prioritse what mappers gave them". So before any other placement is filled, each tank the sector has takes a free
+// enemy placement drawn as a tank (keeping its hull, north-west or north-east), and each jeep a free one left after the
+// tanks (my choice: the mapper made room for a vehicle there). What is left of those places is filled as before.
+// The hook: called after the placements are counted and before the first of them is filled; the numbers go down by
+// what was placed.
+void VRPlaceVehiclesOnMappedTankPlaces( UINT16& usTanks, UINT16& usJeeps, UINT16& usMaxNum );
+
 // Whether the vehicle's shape fits on a tile facing a direction (for the test driver).
 BOOLEAN VRVehicleFitsFacing( SOLDIERTYPE* pSoldier, INT32 sGridNo, UINT8 ubDirection );
 

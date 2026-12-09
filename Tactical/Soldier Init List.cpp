@@ -51,6 +51,7 @@
 #include "Strategic AI.h"
 #include "VRCivGroups.h"	// VR: civilian group numbers of old maps
 #include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
+#include "VRVehicleArrival.h"	// VR: bought tanks and jeeps on the map's tank places
 #endif // JA2UB
 
 
@@ -1164,6 +1165,8 @@ void AddSoldierInitListEnemyDefenceSoldiers( UINT16 ubTotalAdmin, UINT16 ubTotal
 		}
 		curr = curr->next;
 	}
+
+	VRPlaceVehiclesOnMappedTankPlaces( ubTotalTanks, ubTotalJeeps, ubMaxNum );	// VR: bought tanks and jeeps take the map's tank places first
 
 	//ADD PLACEMENTS WITH PRIORITY EXISTANCE WITH DETAILED PLACEMENT INFORMATION FIRST
 	//we now have the numbers of available slots for each soldier class, so loop through three times
