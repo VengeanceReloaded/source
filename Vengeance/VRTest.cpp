@@ -45,6 +45,7 @@
 #include "Strategic Movement.h"
 #include "Strategic AI.h"
 #include "Soldier macros.h"
+#include "PreBattle Interface.h"
 #include "Map Screen Helicopter.h"
 #include "Interface.h"
 #include "Strategic Mines.h"
@@ -136,6 +137,7 @@ extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that 
 extern INT32 gASDResource[ ASD_RESOURCE_MAX ];			// Strategic/ASD.cpp: what the enemy's deployment has
 extern INT32 gASDResource_Ordered[ ASD_RESOURCE_MAX ];	// and what it has ordered
 extern UINT32 gASD_Flags;
+static UINT8 gubVRTestASDGroup = 0;	// the group the last "asdgroup" step made
 
 #define VR_TEST_ARGUMENT			"-VRTEST:"
 #define VR_TEST_STABLE_FRAMES		5		// a state must hold this many frames in a row to count
@@ -4836,6 +4838,7 @@ void VRTestTick( void )
 				break;
 			}
 			MoveSAIGroupToSector( &pGroup, (UINT8)SECTOR( gWorldSectorX, gWorldSectorY ), DIRECT, ASSAULT );
+			gubVRTestASDGroup = pGroup->ubGroupID;
 			Log( "ASDGROUP group %d from %c%d to %c%d: troops %d, elites %d, robots %d, jeeps %d, tanks %d (size %d); next sector %c%d at minute %u (now %u); "
 				"stock left: jeeps %d tanks %d robots %d", (INT32)pGroup->ubGroupID, (char)( 'A' + ubFromY - 1 ), (INT32)ubFromX,
 				(char)( 'A' + gWorldSectorY - 1 ), (INT32)gWorldSectorX, (INT32)pGroup->pEnemyGroup->ubNumTroops, (INT32)pGroup->pEnemyGroup->ubNumElites,
@@ -4848,10 +4851,12 @@ void VRTestTick( void )
 
 		case VRSTEP_ASDARRIVE:
 		{
-			// the clock runs on five minutes at a time until enemies stand on the loaded map, so that it never jumps
-			// through the fight that follows
+			// the clock runs on five minutes at a time until enemies stand on the loaded map or the group of the last
+			// "asdgroup" has reached the loaded sector (the game then opens its pre-battle panel on the strategic map,
+			// where "e" enters the sector), so that it never jumps through the fight that follows
 			UINT32 uiWaited = 0;
 			INT32 iOnMap = 0;
+			BOOLEAN fGroupHere = FALSE;
 			while ( uiWaited < step.uiMilliseconds )
 			{
 				WarpGameTime( 5 * 60, WARPTIME_PROCESS_EVENTS_NORMALLY );
@@ -4863,10 +4868,13 @@ void VRTestTick( void )
 					if ( pEnemy->bActive && pEnemy->bInSector )
 						++iOnMap;
 				}
-				if ( iOnMap > 0 )
+				GROUP* pGroup = gubVRTestASDGroup ? GetGroup( gubVRTestASDGroup ) : NULL;
+				fGroupHere = pGroup && !pGroup->fBetweenSectors && pGroup->ubSectorX == gWorldSectorX && pGroup->ubSectorY == gWorldSectorY;
+				if ( iOnMap > 0 || fGroupHere )
 					break;
 			}
-			Log( "ASDARRIVE after %u minutes: %d enemies on the map (day %d %02d:%02d)", uiWaited, iOnMap, (INT32)GetWorldDay(), (INT32)GetWorldHour(), (INT32)guiMin );
+			Log( "ASDARRIVE after %u minutes: %d enemies on the map, the group in the sector %d (day %d %02d:%02d)", uiWaited, iOnMap, (INT32)fGroupHere,
+				(INT32)GetWorldDay(), (INT32)GetWorldHour(), (INT32)guiMin );
 			fDone = TRUE;
 			break;
 		}
@@ -4920,6 +4928,30 @@ void VRTestTick( void )
 			Log( "ENEMYUNITS %d on the map; the sector counts tanks %d (in battle %d), jeeps %d (%d), robots %d (%d); squad life:%s", iUnits,
 				(INT32)here.ubNumTanks, (INT32)here.ubTanksInBattle, (INT32)here.ubNumJeeps, (INT32)here.ubJeepsInBattle, (INT32)here.ubNumRobots,
 				(INT32)here.ubRobotsInBattle, squad.c_str() );
+			// who the game counts as hostile on the map (Overhead.cpp NumEnemyInSector: alive, not neutral, not on side 0);
+			// going to the loaded sector from the pre-battle panel places the arriving enemies only when it counts none
+			std::string hostile;
+			for ( INT32 i = 0; i < TOTAL_SOLDIERS; ++i )
+			{
+				SOLDIERTYPE* pOne = MercPtrs[ i ];
+				if ( !pOne || !pOne->bActive || !pOne->bInSector || pOne->stats.bLife <= 0 || pOne->aiData.bNeutral || pOne->bSide == 0 )
+					continue;
+				CHAR8 szOne[ 64 ];
+				sprintf( szOne, " id %d team %d side %d profile %d body %d;", i, (INT32)pOne->bTeam, (INT32)pOne->bSide, (INT32)pOne->ubProfile, (INT32)pOne->ubBodyType );
+				hostile += szOne;
+			}
+			Log( "ENEMYUNITS the game counts %d hostile on the map:%s", (INT32)NumEnemyInSector(), hostile.empty() ? " none" : hostile.c_str() );
+			// why enemies of the sector might not be on the map yet: the clock, the waiting queue, the battle group
+			GROUP* pAsd = gubVRTestASDGroup ? GetGroup( gubVRTestASDGroup ) : NULL;
+			Log( "ENEMYUNITS state: game paused %d, enemies waiting to enter %d, enemy in sector %d, enemies the sector counts %d, battle group %d, "
+				"pre-battle panel %d; the asdgroup group %d: %s sector %c%d between sectors %d size %d, in battle troops %d elites %d robots %d jeeps %d tanks %d",
+				(INT32)GamePaused(), (INT32)gfPendingNonPlayerTeam[ ENEMY_TEAM ], (INT32)gTacticalStatus.fEnemyInSector,
+				(INT32)NumNonPlayerTeamMembersInSector( gWorldSectorX, gWorldSectorY, ENEMY_TEAM ), gpBattleGroup ? (INT32)gpBattleGroup->ubGroupID : -1,
+				(INT32)IsPreBattleInterfaceActive(), (INT32)gubVRTestASDGroup, pAsd ? "in" : "gone",
+				pAsd ? (char)( 'A' + pAsd->ubSectorY - 1 ) : '-', pAsd ? (INT32)pAsd->ubSectorX : 0, pAsd ? (INT32)pAsd->fBetweenSectors : 0,
+				pAsd ? (INT32)pAsd->ubGroupSize : 0, pAsd ? (INT32)pAsd->pEnemyGroup->ubTroopsInBattle : 0, pAsd ? (INT32)pAsd->pEnemyGroup->ubElitesInBattle : 0,
+				pAsd ? (INT32)pAsd->pEnemyGroup->ubRobotsInBattle : 0, pAsd ? (INT32)pAsd->pEnemyGroup->ubJeepsInBattle : 0,
+				pAsd ? (INT32)pAsd->pEnemyGroup->ubTanksInBattle : 0 );
 			fDone = TRUE;
 			break;
 		}
