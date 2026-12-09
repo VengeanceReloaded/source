@@ -2807,8 +2807,8 @@ static void WriteProfileReport( const char* pLabel )
 	Log( "PROFILES %s: %d with a profile", pLabel, iCount );
 }
 
-// Logs every hit and every death in which a civilian is the victim or the attacker, so the log shows
-// who fights whom.
+// Logs every hit and every death in which a civilian, or an enemy tank, jeep or robot, is the victim or the
+// attacker, so the log shows who fights whom (for a vehicle or robot also the attacker's weapon).
 static void WatchFights( void )
 {
 	static std::vector<INT16> lastLife;
@@ -2831,10 +2831,16 @@ static void WatchFights( void )
 		if ( sBefore > 0 && sNow < sBefore )
 		{
 			const SOLDIERTYPE* pAttacker = ( pSoldier->ubAttackerID != NOBODY ) ? (const SOLDIERTYPE*)MercPtrs[ pSoldier->ubAttackerID ] : NULL;
+			const BOOLEAN fMachine = ARMED_VEHICLE( pSoldier ) || ENEMYROBOT( pSoldier ) || ( pAttacker && ( ARMED_VEHICLE( pAttacker ) || ENEMYROBOT( pAttacker ) ) );
 			if ( pSoldier->bTeam == CIV_TEAM || ( pAttacker && pAttacker->bTeam == CIV_TEAM ) )
 			{
 				Log( "  %s %s life %d->%d by %s", ( sNow <= 0 ) ? "DEATH" : "HIT", Describe( pSoldier ).c_str(), (INT32)sBefore, (INT32)sNow,
 					pAttacker ? Describe( pAttacker ).c_str() : "nobody" );
+			}
+			else if ( fMachine )
+			{
+				Log( "  %s %s body %d life %d->%d by %s with weapon %d", ( sNow <= 0 ) ? "DEATH" : "HIT", Describe( pSoldier ).c_str(), (INT32)pSoldier->ubBodyType,
+					(INT32)sBefore, (INT32)sNow, pAttacker ? Describe( pAttacker ).c_str() : "nobody", pAttacker ? (INT32)pAttacker->usAttackingWeapon : 0 );
 			}
 		}
 		sBefore = sNow;
@@ -3422,8 +3428,10 @@ void VRTestTick( void )
 		{
 			// a wound nobody inflicted, large enough to kill
 			SOLDIERTYPE* pVictim = FindSoldierByProfileID( (ProfileID)step.uiMilliseconds, FALSE );
+			// a vehicle takes no damage from a bleeding wound (Tactical/Vehicles.cpp VehicleTakeDamage), so it is dealt as a blast
 			if ( pVictim )
-				pVictim->SoldierTakeDamage( ANIM_STAND, 500, 0, TAKE_DAMAGE_BLOODLOSS, NOBODY, NOWHERE, 0, TRUE );
+				pVictim->SoldierTakeDamage( ANIM_STAND, 500, 0, ( pVictim->flags.uiStatusFlags & SOLDIER_VEHICLE ) ? TAKE_DAMAGE_EXPLOSION : TAKE_DAMAGE_BLOODLOSS,
+					NOBODY, NOWHERE, 0, TRUE );
 			else
 				Log( "  profile %d is not in the sector", (INT32)step.uiMilliseconds );
 			fDone = TRUE;
