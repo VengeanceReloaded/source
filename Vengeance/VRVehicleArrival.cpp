@@ -1,0 +1,111 @@
+#include "VRVehicleArrival.h"
+#include "Soldier Control.h"
+#include "Soldier macros.h"
+#include "Overhead.h"
+#include "Animation Control.h"
+#include "Animation Data.h"
+#include "structure.h"
+#include "worlddef.h"
+#include "Isometric Utils.h"
+#include "PATHAI.H"
+
+#define VR_VEHICLE_ARRIVAL_RADIUS	12
+
+// the identifier the vehicle's own structure carries, so that it does not stand in its own way
+static UINT16 VRVehicleOwnStructureID( SOLDIERTYPE* pSoldier )
+{
+	if ( pSoldier->pLevelNode != NULL && pSoldier->pLevelNode->pStructureData != NULL )
+		return( pSoldier->pLevelNode->pStructureData->usStructureID );
+	return( INVALID_STRUCTURE_ID );
+}
+
+BOOLEAN VRVehicleFitsFacing( SOLDIERTYPE* pSoldier, INT32 sGridNo, UINT8 ubDirection )
+{
+	if ( TileIsOutOfBounds( sGridNo ) || ubDirection >= NUM_WORLD_DIRECTIONS )
+		return( FALSE );
+
+	const UINT16 usAnimSurface = DetermineSoldierAnimationSurface( pSoldier, STANDING );
+	STRUCTURE_FILE_REF* pStructureFileRef = GetAnimationStructureRef( pSoldier->ubID, usAnimSurface, STANDING );
+	if ( !pStructureFileRef )
+		return( FALSE );
+
+	return( OkayToAddStructureToWorld( sGridNo, pSoldier->pathing.bLevel, &( pStructureFileRef->pDBStructureRef[ gOneCDirection[ ubDirection ] ] ),
+		VRVehicleOwnStructureID( pSoldier ) ) );
+}
+
+BOOLEAN VRVehicleArrivalSpot( SOLDIERTYPE* pSoldier, INT32* psGridNo, UINT8* pubDirection )
+{
+	// only an enemy tank or jeep of an arriving group; a map's own placements (no group yet) keep 1.13's way
+	if ( !pSoldier || pSoldier->bTeam != ENEMY_TEAM || !ARMED_VEHICLE( pSoldier ) || pSoldier->ubGroupID == 0 )
+		return( FALSE );
+
+	const INT32 sSweetGridNo = pSoldier->sInsertionGridNo;
+	const UINT8 ubInward = pSoldier->ubInsertionDirection;
+	if ( TileIsOutOfBounds( sSweetGridNo ) || ubInward >= NUM_WORLD_DIRECTIONS )
+		return( FALSE );
+
+	// which tiles near the edge point can be reached from it, as 1.13's search finds them: a one-tile walker's pathing
+	const INT16 sSaveNPCAPBudget = gubNPCAPBudget;
+	const UINT8 ubSaveNPCDistLimit = gubNPCDistLimit;
+	gubNPCAPBudget = 0;
+	gubNPCDistLimit = VR_VEHICLE_ARRIVAL_RADIUS;
+
+	SOLDIERTYPE walker;
+	walker.pathing.bLevel = 0;
+	walker.bTeam = ENEMY_TEAM;
+	walker.sGridNo = sSweetGridNo;
+
+	for ( INT32 iRow = -VR_VEHICLE_ARRIVAL_RADIUS; iRow <= VR_VEHICLE_ARRIVAL_RADIUS; ++iRow )
+	{
+		const INT32 leftmost = ( ( sSweetGridNo + WORLD_COLS * iRow ) / WORLD_COLS ) * WORLD_COLS;
+		for ( INT32 iCol = -VR_VEHICLE_ARRIVAL_RADIUS; iCol <= VR_VEHICLE_ARRIVAL_RADIUS; ++iCol )
+		{
+			const INT32 sGridNo = sSweetGridNo + WORLD_COLS * iRow + iCol;
+			if ( sGridNo >= 0 && sGridNo < WORLD_MAX && sGridNo >= leftmost && sGridNo < leftmost + WORLD_COLS )
+				gpWorldLevelData[ sGridNo ].uiFlags &= ~MAPELEMENT_REACHABLE;
+		}
+	}
+	FindBestPath( &walker, GRIDSIZE, 0, WALKING, COPYREACHABLE, ( PATH_IGNORE_PERSON_AT_DEST | PATH_THROUGH_PEOPLE ) );
+
+	gubNPCAPBudget = sSaveNPCAPBudget;
+	gubNPCDistLimit = ubSaveNPCDistLimit;
+
+	const INT16 sStep = DirectionInc( ubInward );
+	INT32 sBest = NOWHERE;
+	INT32 iBestRange = 999999;
+	for ( INT32 iRow = -VR_VEHICLE_ARRIVAL_RADIUS; iRow <= VR_VEHICLE_ARRIVAL_RADIUS; ++iRow )
+	{
+		const INT32 leftmost = ( ( sSweetGridNo + WORLD_COLS * iRow ) / WORLD_COLS ) * WORLD_COLS;
+		for ( INT32 iCol = -VR_VEHICLE_ARRIVAL_RADIUS; iCol <= VR_VEHICLE_ARRIVAL_RADIUS; ++iCol )
+		{
+			const INT32 sGridNo = sSweetGridNo + WORLD_COLS * iRow + iCol;
+			if ( sGridNo < 0 || sGridNo >= WORLD_MAX || sGridNo < leftmost || sGridNo >= leftmost + WORLD_COLS )
+				continue;
+			if ( !( gpWorldLevelData[ sGridNo ].uiFlags & MAPELEMENT_REACHABLE ) || !NewOKDestination( pSoldier, sGridNo, TRUE, pSoldier->pathing.bLevel ) )
+				continue;
+
+			// it fits here facing into the map, and one and two tiles further in
+			const INT32 sNext = NewGridNo( sGridNo, sStep );
+			const INT32 sAfter = NewGridNo( sNext, sStep );
+			if ( sNext == sGridNo || sAfter == sNext )
+				continue;
+			if ( !VRVehicleFitsFacing( pSoldier, sGridNo, ubInward ) || !VRVehicleFitsFacing( pSoldier, sNext, ubInward ) ||
+				 !VRVehicleFitsFacing( pSoldier, sAfter, ubInward ) )
+				continue;
+
+			const INT32 iRange = GetRangeInCellCoordsFromGridNoDiff( sSweetGridNo, sGridNo );
+			if ( iRange < iBestRange )
+			{
+				iBestRange = iRange;
+				sBest = sGridNo;
+			}
+		}
+	}
+
+	if ( TileIsOutOfBounds( sBest ) )
+		return( FALSE );
+
+	*psGridNo = sBest;
+	*pubDirection = ubInward;
+	return( TRUE );
+}

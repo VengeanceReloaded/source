@@ -45,6 +45,7 @@
 #include "Strategic Movement.h"
 #include "Strategic AI.h"
 #include "Soldier macros.h"
+#include "VRVehicleArrival.h"
 #include "PreBattle Interface.h"
 #include "Map Screen Helicopter.h"
 #include "Interface.h"
@@ -4907,6 +4908,22 @@ void VRTestTick( void )
 				}
 				const INT32 iPath = pNearest ? FindBestPath( pUnit, pNearest->sGridNo, pUnit->pathing.bLevel, WALKING, NO_COPYROUTE, 0 ) : 0;
 				const OBJECTTYPE& hand = pUnit->inv[ HANDPOS ];
+				std::string fits;
+				if ( ARMED_VEHICLE( pUnit ) )
+				{
+					// the directions its shape fits in where it stands (it must fit to turn there)
+					for ( UINT8 ubDir = 0; ubDir < NUM_WORLD_DIRECTIONS; ++ubDir )
+					{
+						if ( VRVehicleFitsFacing( pUnit, pUnit->sGridNo, ubDir ) )
+						{
+							CHAR8 szDir[ 8 ];
+							sprintf( szDir, " %d", (INT32)ubDir );
+							fits += szDir;
+						}
+					}
+					Log( "ENEMYUNITS   %s id %d at tile %d (column %d, row %d) fits facing:%s", TANK( pUnit ) ? "tank" : "jeep", (INT32)pUnit->ubID,
+						(INT32)pUnit->sGridNo, (INT32)( pUnit->sGridNo % WORLD_COLS ), (INT32)( pUnit->sGridNo / WORLD_COLS ), fits.empty() ? " none" : fits.c_str() );
+				}
 				Log( "ENEMYUNITS %s id %d: class %d body %d group %d; tile %d facing %d; life %d/%d; in hand item %d with %d shots; attacking weapon %d, "
 					"last target tile %d; visible %d; nearest merc %d tiles away, path cost %d",
 					TANK( pUnit ) ? "tank" : ( COMBAT_JEEP( pUnit ) ? "jeep" : "robot" ), (INT32)pUnit->ubID, (INT32)pUnit->ubSoldierClass,
