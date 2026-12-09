@@ -244,8 +244,8 @@
 //   enemyunits                                   write every enemy tank, jeep and robot on the map: tile, facing, life,
 //                                                weapon and its shots, what it last aimed at, the path cost to the
 //                                                nearest merc; then the sector's counts and the squad's life
-//   movesee <profile> <other profile>            put the first within sight of the second: on the nearest free tile,
-//                                                two to five tiles away, from which each tile sees the other; both
+//   movesee <profile> <other profile> [<near> <far>] put the first within sight of the second: on the nearest free
+//                                                tile, two to five tiles away unless <near> and <far> are given, from which each tile sees the other; both
 //                                                are turned to face each other and look. (`move` puts a character
 //                                                near a tile whatever stands between.)
 //   itemfeatures <item>                          write to the log what an item has of the features 1.13 added after

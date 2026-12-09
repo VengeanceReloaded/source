@@ -1103,12 +1103,22 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "movesee" ) )
 	{
-		// two profiles: who is moved goes into uiMilliseconds, whom he is to see into uiKey
+		// two profiles: who is moved goes into uiMilliseconds, whom he is to see into uiKey; the nearest and farthest
+		// distance (2 and 5 unless given) into uiModifier as nearest * 100 + farthest
 		pStep->kind = VRSTEP_MOVESEE;
-		if ( words.size() != 3 )
+		if ( words.size() != 3 && words.size() != 5 )
 			return( FALSE );
 		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
 		pStep->uiKey = (UINT32)atoi( words[2].c_str() );
+		INT32 iNearest = 2, iFarthest = 5;
+		if ( words.size() == 5 )
+		{
+			iNearest = atoi( words[3].c_str() );
+			iFarthest = atoi( words[4].c_str() );
+		}
+		if ( iNearest < 1 || iFarthest < iNearest || iFarthest > 30 )
+			return( FALSE );
+		pStep->uiModifier = (UINT32)( iNearest * 100 + iFarthest );
 		return( pStep->uiMilliseconds < NUM_PROFILES && pStep->uiKey < NUM_PROFILES );
 	}
 	if ( Same( words[0], "growth" ) )
@@ -1691,7 +1701,7 @@ static void MoveProfile( ProfileID profile, INT32 sGridNo )
 
 // Puts one character where he and another can see each other: `move` only looks for a free tile near a tile,
 // and a wall between the two went unnoticed (the photo of Iggy and the hitmen's rule, 28 November).
-static void MoveProfileInSightOf( ProfileID profile, ProfileID other )
+static void MoveProfileInSightOf( ProfileID profile, ProfileID other, INT16 sNearest, INT16 sFarthest )
 {
 	SOLDIERTYPE* pSoldier = FindSoldierByProfileID( profile, FALSE );
 	SOLDIERTYPE* pOther = FindSoldierByProfileID( other, FALSE );
@@ -1707,15 +1717,15 @@ static void MoveProfileInSightOf( ProfileID profile, ProfileID other )
 
 	INT32 sBest = NOWHERE;
 	INT32 iBestDistance = 1000;
-	for ( INT16 dy = -5; dy <= 5; ++dy )
+	for ( INT16 dy = -sFarthest; dy <= sFarthest; ++dy )
 	{
-		for ( INT16 dx = -5; dx <= 5; ++dx )
+		for ( INT16 dx = -sFarthest; dx <= sFarthest; ++dx )
 		{
 			if ( sX + dx < 0 || sY + dy < 0 || sX + dx >= WORLD_COLS || sY + dy >= WORLD_ROWS )
 				continue;
 			const INT32 sSpot = MAPROWCOLTOPOS( ( sY + dy ), ( sX + dx ) );
 			const INT32 iDistance = PythSpacesAway( sSpot, pOther->sGridNo );
-			if ( iDistance < 2 || iDistance > 5 || iDistance >= iBestDistance )
+			if ( iDistance < sNearest || iDistance > sFarthest || iDistance >= iBestDistance )
 				continue;
 			if ( TileIsOutOfBounds( sSpot ) || !NewOKDestination( pSoldier, sSpot, TRUE, 0 ) )
 				continue;
@@ -1729,7 +1739,7 @@ static void MoveProfileInSightOf( ProfileID profile, ProfileID other )
 
 	if ( sBest == NOWHERE || !TeleportSoldier( pSoldier, sBest, TRUE ) )
 	{
-		Log( "MOVESEE no free tile within five tiles of profile %d (tile %d) sees him", (INT32)other, pOther->sGridNo );
+		Log( "MOVESEE no free tile %d to %d tiles from profile %d (tile %d) sees him", (INT32)sNearest, (INT32)sFarthest, (INT32)other, pOther->sGridNo );
 		return;
 	}
 
@@ -3121,7 +3131,7 @@ void VRTestTick( void )
 			break;
 
 		case VRSTEP_MOVESEE:
-			MoveProfileInSightOf( (ProfileID)step.uiMilliseconds, (ProfileID)step.uiKey );
+			MoveProfileInSightOf( (ProfileID)step.uiMilliseconds, (ProfileID)step.uiKey, (INT16)( step.uiModifier / 100 ), (INT16)( step.uiModifier % 100 ) );
 			fDone = TRUE;
 			break;
 
