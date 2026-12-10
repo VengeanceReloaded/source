@@ -57,6 +57,9 @@
 // and a line that differs means the map is drawn or built differently. After a "|" the line has what is not part of
 // the fingerprint: milliseconds since the map before, tiles in the list, megabytes of address space still free.
 // A map named in vr_tiledump_detail.txt (a file name a line) also gets vr_tiledump_<map>.txt with every tile in words.
+// The map named in vr_tiledump_place.txt (one file name) also gets the first tile of each common structure slot put on
+// free tiles, as the editor's paste does, is saved as VRCOMMON_<map> into the write profile, read back and dumped in
+// words: the common slots through a save and a load of a map file.
 // Compare two runs with Vengeance\tools\tile_dump_compare.py; runner: Vengeance\tools\tile_dump.ps1.
 
 #include "types.h"

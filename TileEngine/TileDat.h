@@ -1,5 +1,6 @@
 #ifndef __TILEDAT_H
 #define __TILEDAT_H
+#include "VRCommonTileList.h"	// VR: the list of the common tile slots (sandbags and wire on every map)
 
 enum TileDefines
 {
@@ -2229,6 +2230,7 @@ enum TileDefines
 	FIRSTSWITCHES19,
 	FIRSTSWITCHES20,
 	FIRSTSWITCHES21,
+	VR_COMMON_TILE_DEFINES	// VR: the tiles of the common slots, the same on every map (VRCommonTiles.h)
 
 	/// NO SAVED WORLD STUFF AFTER THIS!
 	// CANNOT SAVE ITEMS BEYOND THIS
@@ -3378,6 +3380,7 @@ enum TileTypeDefines
 	CREATUREBLOOD,
 
 	FIRSTSWITCHES,
+	VR_COMMON_TILE_TYPES	// VR: the common slots, the same on every map; a map can hold them (VRCommonTiles.h)
 
 	// ABSOLUTELY NO STUFF PAST HERE!
 	// CAN BE SAVED IN THE MAP DIRECTLY!

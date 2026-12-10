@@ -172,6 +172,11 @@
 //   sandbag <profile> <0|1> <pile>               the merc gets <pile> empty sandbags in his main hand and a shovel (1) or
 //                                                nothing (0) in the other, and uses the bags on the tile east of him, as
 //                                                a click with them does (VRSandbags.h)
+//   commontiles <profile> [keep]                 for the sandbags and the wire of the common tile slots: where the loaded
+//                                                map's tileset has the picture, which slot the game's search finds, then
+//                                                the merc builds each on a free tile near him and takes it down again
+//                                                through the game's own building (VRCommonTiles.h); with "keep" he
+//                                                leaves them standing
 //   sandbags <profile> [<label>]                 write what he holds, the empty and filled sandbags on him and the filled
 //                                                ones at his feet, his action points and the shovel setting
 //   militia <what> ...                           militia command (VRMilitiaCommand.h):

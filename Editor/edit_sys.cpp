@@ -9,6 +9,7 @@
 	#include "edit_sys.h"
 	#include "editscreen.h"
 	#include "selectwin.h"
+	#include "VRCommonTiles.h"	// VR: the common tile slots and the eraser
 	#include "EditorTerrain.h"
 	#include "EditorBuildings.h"
 	#include "EditorMercs.h"
@@ -148,6 +149,7 @@ void EraseMapTile( INT32 iMapIndex )
 			RemoveAllStructsOfTypeRange( iMapIndex, FIRSTOSTRUCT, LASTOSTRUCT );
 			RemoveAllStructsOfTypeRange( iMapIndex, FIRSTVEHICLE, SECONDVEHICLE );
 			RemoveAllStructsOfTypeRange( iMapIndex, FIRSTDEBRISSTRUCT, SECONDDEBRISSTRUCT );
+			VRRemoveCommonStructs( iMapIndex );	// VR: and the common slots' structures (sandbags, wire)
 			RemoveAllStructsOfTypeRange( iMapIndex, NINTHOSTRUCT, TENTHOSTRUCT );
 			RemoveAllStructsOfTypeRange( iMapIndex, FIRSTLARGEEXPDEBRIS, SECONDLARGEEXPDEBRIS );
 			RemoveAllObjectsOfTypeRange( iMapIndex, DEBRIS2MISC, DEBRIS2MISC );

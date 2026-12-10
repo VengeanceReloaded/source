@@ -3,6 +3,7 @@
 
 #include "XML_auto_parse.h"
 #include "WorldDat.h"
+#include "VRCommonTiles.h"	// VR: the common tile slots
 #include <vfs/Tools/vfs_tools.h>
 
 class CTilesetStates
@@ -98,6 +99,7 @@ public:
 			SGP_THROW_IFFALSE(lindex < giNumberOfTileTypes,
 				_BS(L"tileset file index is too large : ") << lindex << _BS::wget );
 			T_DATA.index = lindex;
+			T_DATA.index = VRTilesetTableSlot( T_DATA.index );	// VR: the table counts in 1.13's numbers; V:R's common slots stand before 1.13's slots for items
 		}
 		else SGP_THROW(L"Attribute 'index' not found");
 	}

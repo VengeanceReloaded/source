@@ -1,5 +1,6 @@
 
 	#include "VRProfiles.h"	// VR: old profile numbers in maps
+	#include "VRCommonTiles.h"	// VR: the common tile slots in map files
 	#include "worlddef.h"
 	#include "WorldDat.h"
 	#include "WCheck.h"
@@ -2114,7 +2115,7 @@ BOOLEAN SaveWorld(const STR8 puiFilename, FLOAT dMajorMapVersion, UINT8 ubMinorM
 			{
 				// Write out object type and sub-index
 				GetTileType( pTailLand->usIndex, &uiType );
-				ubType = (UINT8)uiType;
+				ubType = VRTileTypeToMapFile( uiType );	// VR: was (UINT8)uiType; a map file keeps 1.13's numbers, V:R's common slots are 240 and up
 				GetTypeSubIndexFromTileIndexChar( uiType, pTailLand->usIndex, &ubTypeSubIndex );
 				FileWrite( hfile, &ubType, sizeof( UINT8 ), &uiBytesWritten );
 				FileWrite( hfile, &ubTypeSubIndex, sizeof( UINT8 ), &uiBytesWritten );
@@ -2141,7 +2142,7 @@ BOOLEAN SaveWorld(const STR8 puiFilename, FLOAT dMajorMapVersion, UINT8 ubMinorM
 				{
 					//We are writing 2 bytes for the type subindex in the object layer because the
 					//ROADPIECES slot contains more than 256 subindices.
-					ubType = (UINT8)uiType;
+					ubType = VRTileTypeToMapFile( uiType );	// VR: was (UINT8)uiType; a map file keeps 1.13's numbers, V:R's common slots are 240 and up
 					GetTypeSubIndexFromTileIndex( uiType, pObject->usIndex, &usTypeSubIndex );
 					FileWrite( hfile, &ubType, sizeof( UINT8 ), &uiBytesWritten );
 					FileWrite( hfile, &usTypeSubIndex, sizeof( UINT16 ), &uiBytesWritten );
@@ -2162,7 +2163,7 @@ BOOLEAN SaveWorld(const STR8 puiFilename, FLOAT dMajorMapVersion, UINT8 ubMinorM
 			{
 				// Write out object type and sub-index
 				GetTileType( pStruct->usIndex, &uiType );
-				ubType = (UINT8)uiType;
+				ubType = VRTileTypeToMapFile( uiType );	// VR: was (UINT8)uiType; a map file keeps 1.13's numbers, V:R's common slots are 240 and up
 				GetTypeSubIndexFromTileIndexChar( uiType, pStruct->usIndex, &ubTypeSubIndex );
 					FileWrite( hfile, &ubType, sizeof( UINT8 ), &uiBytesWritten );
 					FileWrite( hfile, &ubTypeSubIndex, sizeof( UINT8 ), &uiBytesWritten );
@@ -2184,7 +2185,7 @@ BOOLEAN SaveWorld(const STR8 puiFilename, FLOAT dMajorMapVersion, UINT8 ubMinorM
 				// Write out object type and sub-index
 				// Write out object type and sub-index
 				GetTileType( pShadow->usIndex, &uiType );
-				ubType = (UINT8)uiType;
+				ubType = VRTileTypeToMapFile( uiType );	// VR: was (UINT8)uiType; a map file keeps 1.13's numbers, V:R's common slots are 240 and up
 				GetTypeSubIndexFromTileIndexChar( uiType, pShadow->usIndex, &ubTypeSubIndex );
 				FileWrite( hfile, &ubType, sizeof( UINT8 ), &uiBytesWritten );
 				FileWrite( hfile, &ubTypeSubIndex, sizeof( UINT8 ), &uiBytesWritten );
@@ -2209,7 +2210,7 @@ BOOLEAN SaveWorld(const STR8 puiFilename, FLOAT dMajorMapVersion, UINT8 ubMinorM
 			{
 				// Write out object type and sub-index
 				GetTileType( pRoof->usIndex, &uiType );
-				ubType = (UINT8)uiType;
+				ubType = VRTileTypeToMapFile( uiType );	// VR: was (UINT8)uiType; a map file keeps 1.13's numbers, V:R's common slots are 240 and up
 				GetTypeSubIndexFromTileIndexChar( uiType, pRoof->usIndex, &ubTypeSubIndex );
 				FileWrite( hfile, &ubType, sizeof( UINT8 ), &uiBytesWritten );
 				FileWrite( hfile, &ubTypeSubIndex, sizeof( UINT8 ), &uiBytesWritten );
@@ -2227,7 +2228,7 @@ BOOLEAN SaveWorld(const STR8 puiFilename, FLOAT dMajorMapVersion, UINT8 ubMinorM
 		{
 			// Write out object type and sub-index
 			GetTileType( pOnRoof->usIndex, &uiType );
-			ubType = (UINT8)uiType;
+			ubType = VRTileTypeToMapFile( uiType );	// VR: was (UINT8)uiType; a map file keeps 1.13's numbers, V:R's common slots are 240 and up
 			GetTypeSubIndexFromTileIndexChar( uiType, pOnRoof->usIndex, &ubTypeSubIndex );
 			FileWrite( hfile, &ubType, sizeof( UINT8 ), &uiBytesWritten );
 			FileWrite( hfile, &ubTypeSubIndex, sizeof( UINT8 ), &uiBytesWritten );
@@ -3022,6 +3023,7 @@ BOOLEAN LoadWorld(const STR8 puiFilename, FLOAT* pMajorMapVersion, UINT8* pMinor
 		for(cnt2=0; cnt2<bCounts[cnt][0]; cnt2++)
 		{
 			LOADDATA(&ubType, pBuffer, sizeof(UINT8));
+			ubType = VRTileTypeFromMapFile( ubType );	// VR: 1.13's numbers in the file; 240 and up is one of V:R's common slots
 			LOADDATA(&ubSubIndex, pBuffer, sizeof(UINT8));
 			// Get tile index
 			GetTileIndexFromTypeSubIndex(ubType, ubSubIndex, &usTileIndex);
@@ -3040,6 +3042,7 @@ BOOLEAN LoadWorld(const STR8 puiFilename, FLOAT* pMajorMapVersion, UINT8* pMinor
 		for(cnt2=0; cnt2<bCounts[cnt][1]; cnt2++)
 		{
 			LOADDATA(&ubType, pBuffer, sizeof(UINT8));
+			ubType = VRTileTypeFromMapFile( ubType );	// VR: 1.13's numbers in the file; 240 and up is one of V:R's common slots
 			LOADDATA(&usTypeSubIndex, pBuffer, sizeof(UINT16));
 			if(ubType >= FIRSTPOINTERS)
 				continue;
@@ -3059,6 +3062,7 @@ BOOLEAN LoadWorld(const STR8 puiFilename, FLOAT* pMajorMapVersion, UINT8* pMinor
 		for(cnt2=0; cnt2<bCounts[cnt][2]; cnt2++)
 		{
 			LOADDATA(&ubType, pBuffer, sizeof(UINT8));
+			ubType = VRTileTypeFromMapFile( ubType );	// VR: 1.13's numbers in the file; 240 and up is one of V:R's common slots
 			LOADDATA(&ubSubIndex, pBuffer, sizeof(UINT8));
 			// Get tile index
 			GetTileIndexFromTypeSubIndex(ubType, ubSubIndex, &usTileIndex);
@@ -3081,6 +3085,7 @@ BOOLEAN LoadWorld(const STR8 puiFilename, FLOAT* pMajorMapVersion, UINT8* pMinor
 		for(cnt2=0; cnt2<bCounts[cnt][3]; cnt2++)
 		{
 			LOADDATA(&ubType, pBuffer, sizeof(UINT8));
+			ubType = VRTileTypeFromMapFile( ubType );	// VR: 1.13's numbers in the file; 240 and up is one of V:R's common slots
 			LOADDATA(&ubSubIndex, pBuffer, sizeof(UINT8));
 			// Get tile index
 			GetTileIndexFromTypeSubIndex(ubType, ubSubIndex, &usTileIndex);
@@ -3097,6 +3102,7 @@ BOOLEAN LoadWorld(const STR8 puiFilename, FLOAT* pMajorMapVersion, UINT8* pMinor
 		for(cnt2=0; cnt2<bCounts[cnt][4]; cnt2++)
 		{
 			LOADDATA(&ubType, pBuffer, sizeof(UINT8));
+			ubType = VRTileTypeFromMapFile( ubType );	// VR: 1.13's numbers in the file; 240 and up is one of V:R's common slots
 			LOADDATA(&ubSubIndex, pBuffer, sizeof(UINT8));
 			// Get tile index
 			GetTileIndexFromTypeSubIndex(ubType, ubSubIndex, &usTileIndex);
@@ -3113,6 +3119,7 @@ BOOLEAN LoadWorld(const STR8 puiFilename, FLOAT* pMajorMapVersion, UINT8* pMinor
 		for(cnt2=0; cnt2<bCounts[cnt][5]; cnt2++)
 		{
 			LOADDATA(&ubType, pBuffer, sizeof(UINT8));
+			ubType = VRTileTypeFromMapFile( ubType );	// VR: 1.13's numbers in the file; 240 and up is one of V:R's common slots
 			LOADDATA(&ubSubIndex, pBuffer, sizeof(UINT8));
 			// Get tile index
 			GetTileIndexFromTypeSubIndex(ubType, ubSubIndex, &usTileIndex);

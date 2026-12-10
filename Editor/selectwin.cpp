@@ -10,6 +10,7 @@
 	#include "sysutil.h"
 	#include "Font Control.h"
 	#include "selectwin.h"
+	#include "VRCommonTiles.h"	// VR: the common tile slots in the object list
 	#include "EditorDefines.h"
 	#include "Editor Taskbar Utils.h"
 
@@ -68,7 +69,7 @@ BOOLEAN fButtonsPresent=FALSE;
 //incase there are new values, etc.
 #define OSTRUCTS_NUMELEMENTS		( LASTOSTRUCT - FIRSTFULLSTRUCT + 22 )
 #define OSTRUCTS1_NUMELEMENTS					5
-#define OSTRUCTS2_NUMELEMENTS					12
+#define OSTRUCTS2_NUMELEMENTS					( 12 + VR_COMMON_TILE_TYPE_COUNT / 2 )	// VR: was 12; V:R's common structures (sandbags, wire) follow 1.13's
 #define BANKSLIST_NUMELEMENTS					5
 #define ROADSLIST_NUMELEMENTS					1
 #define DEBRISLIST_NUMELEMENTS				( LASTDEBRIS - DEBRISROCKS + 2 + 1 ) //+1 for ANOTHERDEBRIS
@@ -505,6 +506,7 @@ void InitJA2SelectionWindow( void )
 	OStructs2[ 11 ].usStart = DISPLAY_ALL_OBJECTS;
 	OStructs2[ 11 ].usEnd = 0;
 	OStructs2[ 11 ].uiObjIndx = TENTHOSTRUCT;
+	for ( INT32 iVR = 0; VRCommonStructSlot( iVR ) >= 0; ++iVR ) { DisplaySpec* pVR = &OStructs2[ 12 + iVR ]; pVR->ubType = DISPLAY_GRAPHIC; pVR->hVObject = gTileDatabase[gTileTypeStartIndex[VRCommonStructSlot( iVR )]].hTileSurface; pVR->usStart = DISPLAY_ALL_OBJECTS; pVR->usEnd = 0; pVR->uiObjIndx = VRCommonStructSlot( iVR ); }	// VR: the common slots' structures, the same in every tileset (VRCommonTiles.h)
 
 	// River banks and cliffs (the "river" button on the "terrain" toolbar)
 	BanksList[0].ubType = DISPLAY_GRAPHIC;

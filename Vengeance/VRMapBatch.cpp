@@ -22,11 +22,15 @@
 #include "worldman.h"
 #include "Structure Internals.h"
 #include "Shade Table Util.h"
+#include "VRCommonTiles.h"
+#include "Render Fun.h"
+#include "WorldDat.h"
 
 #define BATCH_LOG			"vr_map_batch.log"
 #define EDGEPOINTS_LOG		"vr_edgepoints.log"
 #define TANKPLACES_LOG		"vr_tankplaces.log"
 #define TILEDUMP_LOG		"vr_tiledump.log"
+#define TILEDUMP_PLACE		"vr_tiledump_place.txt"	// one map into which the common slots' structures are put; it is saved under another name and read back
 #define TILEDUMP_DETAIL		"vr_tiledump_detail.txt"	// maps whose every tile is also written out in words, a file name a line
 #define TANKPLACES_MAPS	"vr_tankplaces_maps.txt"	// the maps the saving run writes places into, and how many each is to have
 #define TANKPLACES_TOTAL	2	// a map's tank places, the mappers' own counted, where the list does not say
@@ -414,7 +418,7 @@ static BOOLEAN DetailWanted( const char* szFileName )
 // A line for the map in vr_tiledump.log: the tileset, and for each of the six tile layers the number of tiles and a
 // fingerprint of them; then the structures standing in the map, the ground under every tile and the cost of every
 // step. Items lying in the map and the people in it are no tiles and are left out.
-static void TileDump( const char* szFileName )
+static void TileDump( const char* szFileName, BOOLEAN fDetail )
 {
 	static const char* const kLayer[6] = { "land", "object", "struct", "shadow", "roof", "onroof" };
 	std::map<UINT16, std::string> words;		// a tile's words, made once
@@ -424,7 +428,7 @@ static void TileDump( const char* szFileName )
 	UINT32 uiStructures = 0;
 
 	FILE* pDetail = NULL;
-	if ( DetailWanted( szFileName ) )
+	if ( fDetail || DetailWanted( szFileName ) )
 	{
 		std::string name = std::string( "vr_tiledump_" ) + szFileName + ".txt";
 		pDetail = fopen( name.c_str(), "w" );
@@ -493,12 +497,65 @@ static void TileDump( const char* szFileName )
 	}
 }
 
+// The map named in vr_tiledump_place.txt gets the first tile of each common structure slot on free tiles outdoors, put
+// there as the editor's paste does; it is saved as VRCOMMON_<map> into the write profile, read back, and dumped with
+// every tile in words. The lines of the dump then show the common tiles and their shadows after a save and a load,
+// and the saved file shows how they are written.
+static void CommonTilesRoundTrip( const char* szFileName )
+{
+	FILE* pList = fopen( TILEDUMP_PLACE, "r" );
+	if ( !pList )
+		return;
+	char line[256] = "";
+	fgets( line, sizeof( line ), pList );
+	fclose( pList );
+	size_t n = strlen( line );
+	while ( n && ( line[n - 1] == '\n' || line[n - 1] == '\r' || line[n - 1] == ' ' ) )
+		line[--n] = 0;
+	if ( !n || Upper( line ) != Upper( szFileName ) )
+		return;
+
+	FILE* pLog = fopen( TILEDUMP_LOG, "a" );
+	INT32 sTile = WORLD_MAX / 2 + WORLD_COLS / 2;
+	for ( INT32 iPair = 0; VRCommonStructSlot( iPair ) >= 0; ++iPair )
+	{
+		const INT32 iSlot = VRCommonStructSlot( iPair );
+		for ( ; sTile < WORLD_MAX; sTile += 3 )
+			if ( GridNoOnVisibleWorldTile( sTile ) && !gpWorldLevelData[ sTile ].pStructureHead && !gpWorldLevelData[ sTile ].pStructHead && !GridNoIndoors( sTile ) )
+				break;
+		if ( sTile >= WORLD_MAX )
+			break;
+		const BOOLEAN fAdded = AddStructToHead( sTile, gTileTypeStartIndex[ iSlot ] );
+		if ( pLog )
+			fprintf( pLog, "PLACED\t%s\t%s (%s) on tile %d: %s\n", szFileName, gTileSurfaceName[ iSlot ], gTilesets[ 0 ].TileSurfaceFilenames[ iSlot ], sTile, fAdded ? "added" : "NOT ADDED" );
+		sTile += 3;
+	}
+	if ( pLog )
+		fclose( pLog );
+
+	char name[300];
+	sprintf( name, "VRCOMMON_%s", szFileName );
+	const BOOLEAN fSaved = SaveWorld( name );
+	const BOOLEAN fLoaded = fSaved && LoadWorld( name );
+	pLog = fopen( TILEDUMP_LOG, "a" );
+	if ( pLog )
+	{
+		fprintf( pLog, "PLACED\t%s\tsaved as %s: %s; read back: %s\n", szFileName, name, fSaved ? "yes" : "NO", fLoaded ? "yes" : "NO" );
+		fclose( pLog );
+	}
+	if ( fLoaded )
+		TileDump( name, TRUE );
+}
+
 BOOLEAN VRMapBatchSavesThisMap( const char* szFileName, FLOAT dMajorMapVersion, UINT8 ubMinorMapVersion, BOOLEAN fCurrentFormat )
 {
 	if ( VRMapBatchChecksEdgepoints() )
 		CheckEdgepoints( szFileName );
 	if ( VRMapBatchDumpsTiles() )
-		TileDump( szFileName );
+	{
+		TileDump( szFileName, FALSE );
+		CommonTilesRoundTrip( szFileName );
+	}
 
 	BOOLEAN fSave = VRMapBatchSaves() && ( !fCurrentFormat || VRMapBatchSavesEveryMap() );
 	if ( VRMapBatchFindsTankPlaces() || VRMapBatchWritesTankPlaces() )
