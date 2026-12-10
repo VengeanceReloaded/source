@@ -1,0 +1,32 @@
+kind	type slots in the list	tiles one slot holds	distinct graphics in all sets	most distinct in one set	tiles of all distinct graphics	bytes
+ground texture	9	35/37/49/50	74	9	2666	1152627
+cliff	3	17	3	3	51	193410
+object	11	12/20	78	11	698	1627209
+object (tree)	4	2/12	20	3	216	448510
+object shadow	10	12	71	10	609	393375
+object shadow (tree)	4	2/12	20	3	216	222816
+wall	4	65	47	4	2962	4175623
+door	4	20	29	4	580	720314
+door shadow	4	20	27	4	540	64156
+other	2	2	2	2	3	5894
+ground debris	8	10	41	8	340	218715
+road	2	35/400	11	2	2006	1453670
+decoration	4	10	13	4	115	180613
+wall decal	8	10	39	8	345	239888
+floor	5	1/8	24	5	185	133520
+flat roof	4	14	12	4	148	248382
+slanted roof	2	20	14	2	168	728650
+on roof	2	12	9	2	92	138772
+interior furniture	8	24	53	8	981	1636720
+interior (cave)	1	24	17	1	293	500970
+fence	1	23	12	1	246	308999
+fence shadow	1	23	10	1	202	54329
+vehicle	2	12	16	2	166	850822
+vehicle shadow	2	12	15	2	160	235628
+wreck	2	10	2	2	20	28631
+wreck shadow	2	10	2	2	20	8879
+blast debris	4	10/40	14	4	168	471914
+blast debris shadow	2	10	11	2	105	114986
+high roof	2	15	1	1	14	10144
+blood	2	16	2	2	32	6736
+switches	1	21	1	1	21	9156

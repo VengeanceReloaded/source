@@ -1,0 +1,67 @@
+case	name(s)	detail
+same graphic, different structure data	a-debri1.sti,a-rlight.sti	d7db2ae4 (80 bytes) in sets 17,48,49; no file (0 bytes) in sets 19
+same graphic, different structure data	a-sign1.sti	no file (0 bytes) in sets 13; 66e5905f (176 bytes) in sets 17,18,19,26,27,28,43,48,49,50,54,57,58,59
+same graphic, different structure data	a-sign3.sti	86e6b029 (160 bytes) in sets 4,23,31,32,34,39,47; no file (0 bytes) in sets 17,48
+same graphic, different structure data	basefrn1.sti	25e64dd2 (1120 bytes) in sets 0; 8304531a (1120 bytes) in sets 18,21,23
+same graphic, different structure data	build_13.sti	8cafb243 (4016 bytes) in sets 9; e871f5cf (4016 bytes) in sets 31,36
+same graphic, different structure data	burnt3.sti	750b227a (304 bytes) in sets 9,18,19,21,30; no file (0 bytes) in sets 15
+same graphic, different structure data	control.sti	0361d7e6 (336 bytes) in sets 24,34,39; 06d5deab (336 bytes) in sets 47,49
+same graphic, different structure data	door_05.sti	fb6597ee (976 bytes) in sets 10,13,19,26,28,29,31,43,44,49,52,53,56; 4b131cce (976 bytes) in sets 48
+same graphic, different structure data	h-furn2.sti	72247a93 (640 bytes) in sets 13,22; no file (0 bytes) in sets 46
+same graphic, different structure data	metldoor.sti	b331be4c (784 bytes) in sets 12,14,22,24,26,27,28,34,35,39,40,41,44,47,51,54,55,57,58,59; d2691e8e (784 bytes) in sets 48
+same graphic, different structure data	o_furn.sti	1645beea (1744 bytes) in sets 14,17,40,41,55,57,58,59; 2c7331fb (1744 bytes) in sets 48
+same graphic, different structure data	p-fence.sti	5d8e5b3d (2192 bytes) in sets 33; ffa026ad (2192 bytes) in sets 45; 3e96232b (2192 bytes) in sets 54
+same graphic, different structure data	p-furn3.sti	73dc58e1 (1712 bytes) in sets 33,45; 00c18a43 (1712 bytes) in sets 54,60
+same graphic, different structure data	p-out2.sti	56aaa37c (496 bytes) in sets 33; ff86a002 (496 bytes) in sets 45,54,60
+same graphic, different structure data	sandbag.sti	237528bd (528 bytes) in sets 0,1,2,3,4,5,6,8,9,10,11,12,13,16,19,24,25,26,27,28,29,30,31,33,34,35,36,37,38,39,42,44,45,46,47,48,50,53,54,55,56,57,58,59,60; 9b7afb82 (528 bytes) in sets 17,23,40
+same graphic, different structure data	savana.sti	1a3df4a5 (3632 bytes) in sets 2; d6818c4b (3824 bytes) in sets 4,10
+same graphic, different structure data	t_tree1.sti	d69649aa (336 bytes) in sets 4,33,34,37,38,45,46,47,50,54,60; efabda5f (336 bytes) in sets 48
+same graphic, different structure data	t_tree3.sti	1b834cf6 (304 bytes) in sets 4,33,34,37,38,45,46,47,50,54,60; 555449e1 (304 bytes) in sets 48
+same graphic, different structure data	wirefenc.sti	3704ef9d (1360 bytes) in sets 12,17,19,24,26,27,28,29,34,35,36,39,40,44,47,48; 98387c7a (1360 bytes) in sets 51,55
+same graphic, different structure data	workshop.sti	d931f4b4 (912 bytes) in sets 12,17,19,27,44,57,58,59; 2dddafe7 (912 bytes) in sets 28,29,48
+same name, different graphic	a-debri1.sti	0f97ce7f: 4 images, 992 bytes, sets 54; 6c08b23a: 4 images, 992 bytes, sets 17,19,48,49
+same name, different graphic	build_26.sti	956edcfa: 65 images, 92151 bytes, sets 45,54; cd6a0609: 65 images, 92151 bytes, sets 33
+same name, different graphic	p-out1s.sti	a4205402: 12 images, 5237 bytes, sets 45,54,60; f2461906: 12 images, 5237 bytes, sets 33
+same name, different graphic	smpbush.sti	0ed01ada: 11 images, 94743 bytes, sets 7; 1f146ebb: 7 images, 14942 bytes, sets 24,40,42
+same name, different graphic	smpbushs.sti	7eedf8fc: 11 images, 15275 bytes, sets 7; d67bd9e7: 7 images, 6501 bytes, sets 24,40,42
+same name, different graphic	w-oroof.sti	72bf1e3c: 5 images, 5038 bytes, sets 37,46; a1283208: 12 images, 11543 bytes, sets 38,52
+same graphic in type slots of different kinds	2_gens.sti	SECONDVEHICLE,FIRSTLARGEEXPDEBRIS,SEVENTHISTRUCT
+same graphic in type slots of different kinds	basefrn1.sti	FIRSTCISTRUCT,FIFTHISTRUCT
+same graphic in type slots of different kinds	drum1shd.sti	SEVENTHSHADOW,FIRSTLARGEEXPDEBRISSHADOW,SECONDLARGEEXPDEBRISSHADOW
+same graphic in type slots of different kinds	drum2shd.sti	SECONDSHADOW,FOURTHSHADOW,FIFTHSHADOW,SECONDVEHICLESHADOW
+same graphic in type slots of different kinds	drum_01.sti	SEVENTHOSTRUCT,FIRSTLARGEEXPDEBRIS,SECONDLARGEEXPDEBRIS
+same graphic in type slots of different kinds	drum_02.sti	SECONDOSTRUCT,FOURTHOSTRUCT,FIFTHOSTRUCT,THRIDISTRUCT,SECONDVEHICLE
+same graphic in type slots of different kinds	flat_r4.sti	FOURTHROOF,FIRSTHIGHROOF,SECONDHIGHROOF
+same graphic in type slots of different kinds	furn_6.sti	FIRSTISTRUCT,FIRSTCISTRUCT,SEVENTHISTRUCT,EIGHTISTRUCT
+same graphic in type slots of different kinds	gastuf1.sti	FIFTHOSTRUCT,FIRSTVEHICLE
+same graphic in type slots of different kinds	gastuf1s.sti	FIFTHSHADOW,FIRSTVEHICLESHADOW
+same graphic in type slots of different kinds	grass2.sti	FIFTHOSTRUCT,ANOTHERDEBRIS,DEBRISWOOD
+same graphic in type slots of different kinds	grass3.sti	SEVENTHOSTRUCT,DEBRISROCKS,DEBRISSAND
+same graphic in type slots of different kinds	h-furn2.sti	SECONDISTRUCT,FOURTHISTRUCT,FIRSTCISTRUCT
+same graphic in type slots of different kinds	h-furn4.sti	THRIDISTRUCT,FIRSTCISTRUCT,SEVENTHISTRUCT
+same graphic in type slots of different kinds	hardware.sti	FIRSTCISTRUCT,FIFTHISTRUCT
+same graphic in type slots of different kinds	helcop.sti	FIRSTOSTRUCT,FIRSTONROOF
+same graphic in type slots of different kinds	jailstuf.sti	SECONDISTRUCT,FIRSTCISTRUCT,SEVENTHISTRUCT
+same graphic in type slots of different kinds	ladder.sti	FIRSTCISTRUCT,FIFTHISTRUCT,EIGHTISTRUCT
+same graphic in type slots of different kinds	lawles3b.sti	FIRSTISTRUCT,FIRSTCISTRUCT,SIXTHISTRUCT,SEVENTHISTRUCT,EIGHTISTRUCT
+same graphic in type slots of different kinds	lawless.sti	THRIDISTRUCT,FIRSTCISTRUCT,FIFTHISTRUCT,SIXTHISTRUCT,SEVENTHISTRUCT,EIGHTISTRUCT
+same graphic in type slots of different kinds	m-furn4.sti	FIRSTCISTRUCT,FIFTHISTRUCT,SIXTHISTRUCT,SEVENTHISTRUCT,EIGHTISTRUCT
+same graphic in type slots of different kinds	m_stalls.sti	SECONDVEHICLE,SECONDLARGEEXPDEBRIS
+same graphic in type slots of different kinds	m_stalls_s.sti	SECONDVEHICLESHADOW,SECONDLARGEEXPDEBRISSHADOW
+same graphic in type slots of different kinds	p-monu.sti	EIGHTOSTRUCT,FIRSTLARGEEXPDEBRIS
+same graphic in type slots of different kinds	p-monus.sti	EIGHTSHADOW,FIRSTLARGEEXPDEBRISSHADOW
+same graphic in type slots of different kinds	p-out1.sti	FIRSTOSTRUCT,FIRSTVEHICLE
+same graphic in type slots of different kinds	p-out2.sti	SECONDOSTRUCT,SECONDVEHICLE
+same graphic in type slots of different kinds	p-out2s.sti	SECONDSHADOW,SECONDVEHICLESHADOW
+same graphic in type slots of different kinds	p-out3.sti	THIRDOSTRUCT,FIFTHOSTRUCT,TENTHOSTRUCT,SECONDLARGEEXPDEBRIS
+same graphic in type slots of different kinds	p-out3s.sti	THIRDSHADOW,FIFTHSHADOW,TENTHOSTRUCTSHADOW,SECONDLARGEEXPDEBRISSHADOW
+same graphic in type slots of different kinds	sandbag.sti	FIRSTOSTRUCT,THIRDOSTRUCT,FIFTHOSTRUCT,SIXTHOSTRUCT,SEVENTHOSTRUCT,EIGHTOSTRUCT,FIRSTVEHICLE,SECONDVEHICLE,NINTHOSTRUCT,FIRSTLARGEEXPDEBRIS,SECONDLARGEEXPDEBRIS
+same graphic in type slots of different kinds	sandbags.sti	FIRSTSHADOW,THIRDSHADOW,FIFTHSHADOW,SIXTHSHADOW,SEVENTHSHADOW,EIGHTSHADOW,FIRSTVEHICLESHADOW,SECONDVEHICLESHADOW,NINTHOSTRUCTSHADOW,FIRSTLARGEEXPDEBRISSHADOW,SECONDLARGEEXPDEBRISSHADOW
+same graphic in type slots of different kinds	savana.sti	FIRSTVEHICLE,SECONDVEHICLE,SECONDLARGEEXPDEBRIS
+same graphic in type slots of different kinds	savana_s.sti	FIRSTVEHICLESHADOW,SECONDVEHICLESHADOW,SECONDLARGEEXPDEBRISSHADOW
+same graphic in type slots of different kinds	shop.sti	FIRSTCISTRUCT,SIXTHISTRUCT
+same graphic in type slots of different kinds	spot_1.sti	FIRSTOSTRUCT,SEVENTHOSTRUCT,SECONDVEHICLE,TENTHOSTRUCT,SECONDLARGEEXPDEBRIS
+same graphic in type slots of different kinds	spot_1s.sti	FIRSTSHADOW,SEVENTHSHADOW,SECONDVEHICLESHADOW,TENTHOSTRUCTSHADOW,SECONDLARGEEXPDEBRISSHADOW
+same graphic in type slots of different kinds	tunlgate.sti	SECONDWALL,FENCESTRUCT
+same graphic in type slots of different kinds	workshp2.sti	SEVENTHOSTRUCT,FIRSTCISTRUCT,SEVENTHISTRUCT
+same graphic in type slots of different kinds	wp_stuf1.sti	SECONDISTRUCT,FIRSTCISTRUCT,SIXTHISTRUCT,EIGHTISTRUCT

@@ -1,0 +1,121 @@
+type	kind	tileset 0 file	sets with own file	maps using tileset 0's graphic	maps using the type
+FIRSTTEXTURE	ground texture	earth.sti	49	55	266
+SECONDTEXTURE	ground texture	earth2.sti	51	42	219
+THIRDTEXTURE	ground texture	sgrass1.sti	43	53	227
+FOURTHTEXTURE	ground texture	sgrass2.sti	43	49	213
+FIFTHTEXTURE	ground texture	grass.sti	43	46	202
+SIXTHTEXTURE	ground texture	lgrass2.sti	43	41	193
+SEVENTHTEXTURE	ground texture	path.sti	50	22	196
+REGWATERTEXTURE	ground texture	newbank.sti	28	62	156
+DEEPWATERTEXTURE	ground texture	deeplake.sti	16	49	85
+FIRSTCLIFFHANG	cliff	cliff_l.sti	0	30	30
+FIRSTCLIFF	cliff	l_cliff.sti	0	30	30
+FIRSTCLIFFSHADOW	cliff	cliff_sh.sti	0	0	0
+FIRSTOSTRUCT	object	sandbag.sti	42	12	76
+SECONDOSTRUCT	object	drum_02.sti	18	78	110
+THIRDOSTRUCT	object	dump.sti	20	89	120
+FOURTHOSTRUCT	object	mdrock.sti	22	96	125
+FIFTHOSTRUCT	object	montbush.sti	36	37	129
+SIXTHOSTRUCT	object	weeds_1.sti	13	112	148
+SEVENTHOSTRUCT	object	block_01.sti	36	37	127
+EIGHTOSTRUCT	object	nogobush.sti	45	37	128
+FIRSTFULLSTRUCT	object (tree)	tree1_t.sti	47	21	216
+SECONDFULLSTRUCT	object (tree)	tree2_t.sti	40	60	207
+THIRDFULLSTRUCT	object (tree)	tree2_t.sti	0	0	0
+FOURTHFULLSTRUCT	object (tree)	tree2_t.sti	0	0	0
+FIRSTSHADOW	object shadow	sandbags.sti	42	0	1
+SECONDSHADOW	object shadow	drum2shd.sti	18	0	0
+THIRDSHADOW	object shadow	dump_s.sti	20	0	0
+FOURTHSHADOW	object shadow	mdrocksh.sti	22	0	0
+FIFTHSHADOW	object shadow	montbshs.sti	36	0	0
+SIXTHSHADOW	object shadow	weedssh.sti	12	0	0
+SEVENTHSHADOW	object shadow	block_02.sti	36	0	2
+EIGHTSHADOW	object shadow	nogobuss.sti	45	0	0
+FIRSTFULLSHADOW	object shadow (tree)	trshdwt1.sti	47	0	0
+SECONDFULLSHADOW	object shadow (tree)	trshdwt2.sti	40	0	0
+THIRDFULLSHADOW	object shadow (tree)	trshdwt2.sti	0	0	0
+FOURTHFULLSHADOW	object shadow (tree)	trshdwt2.sti	0	0	0
+FIRSTWALL	wall	build_01.sti	34	49	144
+SECONDWALL	wall	build_05.sti	41	26	143
+THIRDWALL	wall	build_10.sti	43	21	98
+FOURTHWALL	wall	build_06.sti	32	52	102
+FIRSTDOOR	door	door1.sti	19	111	149
+SECONDDOOR	door	door1.sti	44	5	84
+THIRDDOOR	door	door1.sti	39	5	59
+FOURTHDOOR	door	door1.sti	35	12	68
+FIRSTDOORSHADOW	door shadow	door1s.sti	19	54	78
+SECONDDOORSHADOW	door shadow	door1s.sti	44	4	71
+THIRDDOORSHADOW	door shadow	door1s.sti	39	5	52
+FOURTHDOORSHADOW	door shadow	door1s.sti	35	4	51
+SLANTROOFCEILING	other	roofceil.sti	0	0	0
+ANOTHERDEBRIS	ground debris	cracks.sti	19	13	35
+ROADPIECES	road	roadtile.sti	18	90	133
+FOURTHWINDOW	other	window1.sti	0	0	0
+FIRSTDECORATIONS	decoration	walldec1.sti	14	1	30
+SECONDDECORATIONS	decoration	walldec2.sti	9	5	16
+THIRDDECORATIONS	decoration	walldec3.sti	6	9	19
+FOURTHDECORATIONS	decoration	walldec3.sti	8	5	16
+FIRSTWALLDECAL	wall decal	w_dec01.sti	5	22	28
+SECONDWALLDECAL	wall decal	w_dec02.sti	1	96	97
+THIRDWALLDECAL	wall decal	w_dec03.sti	3	72	76
+FOURTHWALLDECAL	wall decal	w_dec04.sti	0	71	71
+FIRSTFLOOR	floor	floor_1.sti	30	48	105
+SECONDFLOOR	floor	floor_2.sti	19	61	94
+THIRDFLOOR	floor	floor_3.sti	16	78	114
+FOURTHFLOOR	floor	floor_4.sti	24	47	89
+FIRSTROOF	flat roof	flat_r1.sti	14	52	81
+SECONDROOF	flat roof	flat_r2.sti	5	22	37
+THIRDROOF	flat roof	flat_r3.sti	0	114	114
+FOURTHROOF	flat roof	flat_r4.sti	2	23	25
+FIRSTSLANTROOF	slanted roof	slant_01.sti	32	18	68
+SECONDSLANTROOF	slanted roof	slant_04.sti	27	57	88
+FIRSTONROOF	on roof	rooffan.sti	4	65	70
+SECONDONROOF	on roof	rooffan.sti	8	2	11
+MOCKFLOOR	floor	highl3.sti	0	0	0
+FIRSTISTRUCT	interior furniture	furn_6.sti	14	99	138
+SECONDISTRUCT	interior furniture	furn_7.sti	18	90	140
+THRIDISTRUCT	interior furniture	furn_8.sti	16	83	122
+FOURTHISTRUCT	interior furniture	furn_9.sti	14	106	153
+FIRSTCISTRUCT	interior (cave)	furn_6.sti	38	32	94
+FIRSTROAD	road	dirtroad.sti	14	1	21
+DEBRISROCKS	ground debris	debrocks.sti	5	169	174
+DEBRISWOOD	ground debris	sblast.sti	40	18	125
+DEBRISWEEDS	ground debris	sweeds.sti	7	203	219
+DEBRISGRASS	ground debris	miniweed.sti	6	198	203
+DEBRISSAND	ground debris	cracks.sti	41	17	106
+DEBRISMISC	ground debris	twigs.sti	25	31	74
+ANIOSTRUCT	object	lakeobj.sti	8	50	60
+FENCESTRUCT	fence	oldfence.sti	38	12	90
+FENCESHADOW	fence shadow	oldfencs.sti	38	0	0
+FIRSTVEHICLE	vehicle	truck.sti	14	72	105
+SECONDVEHICLE	vehicle	truck.sti	40	20	83
+FIRSTVEHICLESHADOW	vehicle shadow	truck_s.sti	14	1	1
+SECONDVEHICLESHADOW	vehicle shadow	truck_s.sti	39	0	0
+DEBRIS2MISC	ground debris	litter.sti	29	21	64
+FIRSTDEBRISSTRUCT	wreck	damgdeb.sti	0	77	77
+SECONDDEBRISSTRUCT	wreck	deb_02.sti	0	61	61
+FIRSTDEBRISSTRUCTSHADOW	wreck shadow	damgdebs.sti	0	1	1
+SECONDDEBRISSTRUCTSHADOW	wreck shadow	deb_02s.sti	0	0	0
+NINTHOSTRUCT	object	f_weed.sti	15	117	148
+TENTHOSTRUCT	object	montbush.sti	42	12	105
+NINTHOSTRUCTSHADOW	object shadow	f_weeds.sti	14	0	0
+TENTHOSTRUCTSHADOW	object shadow	montbshs.sti	42	0	2
+FIRSTEXPLDEBRIS	blast debris	rubble1.sti	0	0	0
+SECONDEXPLDEBRIS	blast debris	rubble2.sti	0	0	0
+FIRSTLARGEEXPDEBRIS	blast debris	drum_01.sti	7	94	104
+SECONDLARGEEXPDEBRIS	blast debris	REFINE.sti	24	15	68
+FIRSTLARGEEXPDEBRISSHADOW	blast debris shadow	drum1shd.sti	5	0	0
+SECONDLARGEEXPDEBRISSHADOW	blast debris shadow	REFINE_S.sti	24	0	0
+FIFTHISTRUCT	interior furniture	basefrn1.sti	20	89	126
+SIXTHISTRUCT	interior furniture	hilfurn1.sti	32	63	130
+SEVENTHISTRUCT	interior furniture	furn_6.sti	47	16	111
+EIGHTISTRUCT	interior furniture	furn_6.sti	46	10	90
+FIRSTHIGHROOF	high roof	flat_r4.sti	0	0	0
+SECONDHIGHROOF	high roof	flat_r4.sti	0	0	0
+FIFTHWALLDECAL	wall decal	w_dec01.sti	36	5	52
+SIXTHWALLDECAL	wall decal	w_dec01.sti	35	4	59
+SEVENTHWALLDECAL	wall decal	w_dec01.sti	26	9	38
+EIGTHWALLDECAL	wall decal	picture.sti	17	14	36
+HUMANBLOOD	blood	bld_prnt.sti	0	0	0
+CREATUREBLOOD	blood	m_b_prnt.sti	0	0	0
+FIRSTSWITCHES	switches	switches.sti	0	59	59

@@ -1,0 +1,77 @@
+== How many slots a merged set needs under different rules of what counts as the same tile, and which sets have the functional graphics.
+graphics 643 graphic+structure 664 graphic+structure+kind 709 graphic+structure+exact type 1036
+[('object', 79), ('ground texture', 74), ('object shadow', 71), ('interior furniture', 58), ('wall', 48), ('ground debris', 42), ('wall decal', 41), ('door', 31), ('door shadow', 27), ('floor', 24), ('object (tree)', 22), ('object shadow (tree)', 20), ('vehicle', 18), ('interior (cave)', 17), ('vehicle shadow', 15), ('fence', 15), ('blast debris', 14), ('slanted roof', 14), ('decoration', 13), ('flat roof', 12), ('blast debris shadow', 11), ('road', 11), ('fence shadow', 10), ('on roof', 9), ('cliff', 3), ('wreck shadow', 2), ('other', 2), ('wreck', 2), ('blood', 2), ('high roof', 1), ('switches', 1)]
+tiles 14688
+own slots per set: min 11 max 120
+sandbag.sti 60 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54, 55, 56, 57, 58, 59, 60] ['EIGHTOSTRUCT', 'FIFTHOSTRUCT', 'FIRSTLARGEEXPDEBRIS', 'FIRSTOSTRUCT', 'FIRSTVEHICLE', 'NINTHOSTRUCT', 'SECONDLARGEEXPDEBRIS', 'SECONDVEHICLE', 'SEVENTHOSTRUCT', 'SIXTHOSTRUCT', 'THIRDOSTRUCT']
+spot_1.sti 15 [11, 24, 25, 28, 33, 34, 39, 42, 45, 46, 47, 48, 54, 55, 60] ['FIRSTOSTRUCT', 'SECONDLARGEEXPDEBRIS', 'SECONDVEHICLE', 'SEVENTHOSTRUCT', 'TENTHOSTRUCT']
+deb_02.sti 61 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60] ['SECONDDEBRISSTRUCT']
+build_06.sti 29 [0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 15, 16, 17, 18, 20, 21, 24, 25, 29, 32, 35, 36, 39, 40, 42, 43, 48, 49, 51] ['FOURTHWALL']
+control.sti 5 [24, 34, 39, 47, 49] ['EIGHTISTRUCT', 'FIFTHISTRUCT']
+
+== Whether every set has an object slot (with its shadow slot) that none of its maps uses, for the functional tiles; and the SAM terminal's slot.
+set  0 (15 maps) lacks spot_1.sti               free object pairs: 1 SECONDLARGEEXPDEBRIS
+set  1 (30 maps) lacks spot_1.sti               free object pairs: 2 FIFTHOSTRUCT,TENTHOSTRUCT
+set  2 ( 9 maps) lacks spot_1.sti               free object pairs: 0 
+set  3 ( 7 maps) lacks spot_1.sti               free object pairs: 1 SECONDVEHICLE
+set  4 ( 8 maps) lacks spot_1.sti               free object pairs: 0 
+set  5 (20 maps) lacks spot_1.sti               free object pairs: 1 FIRSTVEHICLE
+set  6 ( 5 maps) lacks spot_1.sti               free object pairs: 2 SEVENTHOSTRUCT,SECONDLARGEEXPDEBRIS
+set  7 (12 maps) lacks spot_1.sti               free object pairs: 4 TENTHOSTRUCT,FIRSTVEHICLE,SECONDVEHICLE,SECONDLARGEEXPDEBRIS
+set  8 ( 3 maps) lacks spot_1.sti               free object pairs: 0 
+set  9 ( 3 maps) lacks spot_1.sti               free object pairs: 0 
+set 10 (14 maps) lacks spot_1.sti               free object pairs: 0 
+set 12 ( 2 maps) lacks spot_1.sti               free object pairs: 2 FIRSTOSTRUCT,FIRSTVEHICLE
+set 13 ( 3 maps) lacks spot_1.sti               free object pairs: 2 TENTHOSTRUCT,SECONDLARGEEXPDEBRIS
+set 14 ( 9 maps) lacks spot_1.sti               free object pairs: 6 FOURTHOSTRUCT,FIFTHOSTRUCT,SIXTHOSTRUCT,EIGHTOSTRUCT
+set 15 ( 0 maps) lacks spot_1.sti               free object pairs: 13 SECONDOSTRUCT,THIRDOSTRUCT,FOURTHOSTRUCT,FIFTHOSTRUCT
+set 16 ( 2 maps) lacks spot_1.sti               free object pairs: 7 THIRDOSTRUCT,SIXTHOSTRUCT,EIGHTOSTRUCT,NINTHOSTRUCT
+set 17 ( 3 maps) lacks spot_1.sti               free object pairs: 1 FOURTHOSTRUCT
+set 18 ( 2 maps) lacks spot_1.sti               free object pairs: 2 SIXTHOSTRUCT,SECONDLARGEEXPDEBRIS
+set 19 ( 6 maps) lacks spot_1.sti               free object pairs: 0 
+set 20 ( 1 maps) lacks spot_1.sti               free object pairs: 12 THIRDOSTRUCT,FOURTHOSTRUCT,FIFTHOSTRUCT,SIXTHOSTRUCT
+set 21 ( 3 maps) lacks spot_1.sti               free object pairs: 1 SECONDLARGEEXPDEBRIS
+set 22 ( 2 maps) lacks spot_1.sti               free object pairs: 13 SECONDOSTRUCT,THIRDOSTRUCT,FOURTHOSTRUCT,FIFTHOSTRUCT
+set 23 ( 2 maps) lacks spot_1.sti               free object pairs: 1 SECONDOSTRUCT
+set 26 ( 2 maps) lacks spot_1.sti               free object pairs: 1 SECONDLARGEEXPDEBRIS
+set 27 ( 1 maps) lacks spot_1.sti               free object pairs: 6 SECONDOSTRUCT,FOURTHOSTRUCT,FIFTHOSTRUCT,SIXTHOSTRUCT
+set 29 ( 3 maps) lacks spot_1.sti               free object pairs: 0 
+set 30 ( 1 maps) lacks spot_1.sti               free object pairs: 5 FOURTHOSTRUCT,FIFTHOSTRUCT,EIGHTOSTRUCT,SECONDVEHICLE
+set 31 ( 1 maps) lacks spot_1.sti               free object pairs: 4 FOURTHOSTRUCT,SIXTHOSTRUCT,SEVENTHOSTRUCT,SECONDLARGEEXPDEBRIS
+set 32 ( 1 maps) lacks spot_1.sti               free object pairs: 1 SECONDLARGEEXPDEBRIS
+set 35 ( 4 maps) lacks spot_1.sti               free object pairs: 0 
+set 36 ( 1 maps) lacks spot_1.sti               free object pairs: 3 SEVENTHOSTRUCT,EIGHTOSTRUCT,SECONDLARGEEXPDEBRIS
+set 37 ( 1 maps) lacks spot_1.sti               free object pairs: 5 THIRDOSTRUCT,FIFTHOSTRUCT,SEVENTHOSTRUCT,EIGHTOSTRUCT
+set 38 ( 3 maps) lacks spot_1.sti               free object pairs: 0 
+set 40 ( 1 maps) lacks spot_1.sti               free object pairs: 7 SECONDOSTRUCT,FOURTHOSTRUCT,FIFTHOSTRUCT,SIXTHOSTRUCT
+set 41 ( 3 maps) lacks spot_1.sti               free object pairs: 7 SECONDOSTRUCT,FIFTHOSTRUCT,SIXTHOSTRUCT,EIGHTOSTRUCT
+set 43 ( 5 maps) lacks spot_1.sti               free object pairs: 0 
+set 44 ( 2 maps) lacks spot_1.sti               free object pairs: 1 SECONDLARGEEXPDEBRIS
+set 49 ( 5 maps) lacks spot_1.sti               free object pairs: 0 
+set 50 ( 3 maps) lacks spot_1.sti               free object pairs: 0 
+set 51 ( 1 maps) lacks sandbag.sti,spot_1.sti   free object pairs: 4 SECONDOSTRUCT,TENTHOSTRUCT,FIRSTLARGEEXPDEBRIS,SECONDLARGEEXPDEBRIS
+set 52 ( 1 maps) lacks spot_1.sti               free object pairs: 9 SECONDOSTRUCT,THIRDOSTRUCT,FOURTHOSTRUCT,FIFTHOSTRUCT
+set 53 ( 0 maps) lacks spot_1.sti               free object pairs: 12 SECONDOSTRUCT,THIRDOSTRUCT,FOURTHOSTRUCT,FIFTHOSTRUCT
+set 56 ( 0 maps) lacks spot_1.sti               free object pairs: 13 FIRSTOSTRUCT,SECONDOSTRUCT,THIRDOSTRUCT,FOURTHOSTRUCT
+set 57 ( 0 maps) lacks spot_1.sti               free object pairs: 13 FIRSTOSTRUCT,SECONDOSTRUCT,THIRDOSTRUCT,FOURTHOSTRUCT
+set 58 ( 0 maps) lacks spot_1.sti               free object pairs: 13 FIRSTOSTRUCT,SECONDOSTRUCT,THIRDOSTRUCT,FOURTHOSTRUCT
+set 59 ( 0 maps) lacks spot_1.sti               free object pairs: 13 FIRSTOSTRUCT,SECONDOSTRUCT,THIRDOSTRUCT,FOURTHOSTRUCT
+sets without enough free pairs: [2, 4, 8, 9, 10, 19, 29, 35, 38, 43, 49, 50]
+
+set 24: EIGHTISTRUCT = control.sti (own), used by its maps: True; control.sti at ['EIGHTISTRUCT']; maps: ['MAPS/D15.DAT', 'MAPS/E15.DAT', 'MAPS/F12.DAT', 'MAPS/I4.DAT', 'MAPS/I4_A.DAT', 'MAPS/J6.DAT', 'MAPS/K13.DAT', 'MAPS/K14.DAT']
+set 34: EIGHTISTRUCT = control.sti (own), used by its maps: True; control.sti at ['EIGHTISTRUCT']; maps: ['MAPS/D2.DAT', 'MAPS/E2.DAT', 'MAPS/M13.DAT', 'MAPS/O12.DAT', 'MAPS/O14.DAT', 'MAPS/P11.DAT']
+set 39: EIGHTISTRUCT = control.sti (own), used by its maps: True; control.sti at ['EIGHTISTRUCT']; maps: ['MAPS/I8.DAT']
+set 47: EIGHTISTRUCT = control.sti (own), used by its maps: True; control.sti at ['EIGHTISTRUCT']; maps: ['MAPS/N4.DAT']
+set 48: EIGHTISTRUCT = o_furn.sti (own), used by its maps: True; control.sti at []; maps: ['MAPS/N16.DAT', 'MAPS/N3.DAT']
+set 49: EIGHTISTRUCT = old_furn.sti (own), used by its maps: True; control.sti at ['FIFTHISTRUCT']; maps: ['MAPS/F10.DAT', 'MAPS/I2.DAT', 'MAPS/M2.DAT', 'MAPS/O2.DAT', 'MAPS/P1.DAT']
+set 48 interior slots unused by its maps: ['THRIDISTRUCT', 'FOURTHISTRUCT'] ['furn_8.sti', 'furn_9.sti']
+deb_02.sti missing in sets []
+build_06.sti missing in sets [4, 11, 12, 13, 14, 19, 22, 23, 26, 27, 28, 30, 31, 33, 34, 37, 38, 41, 44, 45, 46, 47, 50, 52, 53, 54, 55, 56, 57, 58, 59, 60]
+
+== Whether the tiles of neighbouring sectors would fit the slots of one map (pairs and 2 x 2 blocks of surface sectors).
+surface maps: 217
+most distinct graphics one map uses, per group (cap): ground texture 7 (7), water 2 (2), object 14 (14), tree 2 (2), wall 4 (4), door 4 (4), floor 4 (4), flat roof 4 (4), slanted roof 2 (2), on roof 2 (2), decoration 3 (4), wall decal 8 (8), interior 9 (9), ground debris 8 (8), fence 1 (1), road 2 (2), animated object 1 (1)
+2x2 blocks of surface sectors: 171; whose tiles fit one map's slots: 0
+groups that overflow, in how many blocks: {'object': 114, 'wall': 90, 'door': 57, 'floor': 63, 'flat roof': 13, 'slanted roof': 63, 'wall decal': 28, 'interior': 84, 'ground debris': 45, 'fence': 58, 'ground texture': 160, 'tree': 155, 'water': 76, 'on roof': 4, 'road': 21, 'animated object': 15}
+pairs of neighbouring surface sectors: 385; fit: 65; overflow by group: {'fence': 48, 'wall': 96, 'floor': 63, 'slanted roof': 42, 'interior': 76, 'ground texture': 254, 'tree': 238, 'object': 77, 'ground debris': 21, 'water': 77, 'door': 46, 'wall decal': 19, 'flat roof': 9, 'road': 7, 'animated object': 9, 'on roof': 2}
+
