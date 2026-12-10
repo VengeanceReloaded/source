@@ -52,6 +52,7 @@
 #include "VRCivGroups.h"	// VR: civilian group numbers of old maps
 #include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
 #include "VRVehicleArrival.h"	// VR: bought tanks and jeeps on the map's tank places
+#include "VRTankPlaces.h"	// VR: reasonable places for tanks and jeeps
 #endif // JA2UB
 
 
@@ -1126,7 +1127,7 @@ void AddSoldierInitListEnemyDefenceSoldiers( UINT16 ubTotalAdmin, UINT16 ubTotal
 					ubTroopBSlots++;
 				break;
 			case SOLDIER_CLASS_JEEP:
-				if ( COMBAT_JEEP( curr->pDetailedPlacement ) )
+				if ( curr->pDetailedPlacement && COMBAT_JEEP( curr->pDetailedPlacement ) )	// VR: was without the test for detailed information; V:R's maps have vehicle-only places without it (VRTankPlaces.h)
 				{
 					if ( curr->pBasicPlacement->fPriorityExistance && curr->pDetailedPlacement )
 						ubJeepPDSlots++;
@@ -1139,7 +1140,7 @@ void AddSoldierInitListEnemyDefenceSoldiers( UINT16 ubTotalAdmin, UINT16 ubTotal
 				}
 				break;
 			case SOLDIER_CLASS_TANK:
-				if ( TANK( curr->pDetailedPlacement ) )
+				if ( curr->pDetailedPlacement && TANK( curr->pDetailedPlacement ) )	// VR: was without the test for detailed information; V:R's maps have vehicle-only places without it (VRTankPlaces.h)
 				{
 					if( curr->pBasicPlacement->fPriorityExistance && curr->pDetailedPlacement )
 						ubTankPDSlots++;
@@ -1167,6 +1168,7 @@ void AddSoldierInitListEnemyDefenceSoldiers( UINT16 ubTotalAdmin, UINT16 ubTotal
 	}
 
 	VRPlaceVehiclesOnMappedTankPlaces( ubTotalTanks, ubTotalJeeps, ubMaxNum );	// VR: bought tanks and jeeps take the map's tank places first
+	VRPlaceVehiclesOnFoundPlaces( ubTotalTanks, ubTotalJeeps, ubMaxNum );	// VR: those left without one stand on a reasonable place found on the map, not on 1.13's first free outdoor placement
 
 	//ADD PLACEMENTS WITH PRIORITY EXISTANCE WITH DETAILED PLACEMENT INFORMATION FIRST
 	//we now have the numbers of available slots for each soldier class, so loop through three times
@@ -1471,6 +1473,8 @@ void AddSoldierInitListEnemyDefenceSoldiers( UINT16 ubTotalAdmin, UINT16 ubTotal
 	//sector, we would not have placements for two of them.	What we have to do is override the class information
 	//contained in the list by choosing unused placements, and assign them to the elites.	This time, we will
 	//use all free slots including priority placement slots (ignoring the priority placement information).
+
+	VRVehicleOnlyPlacesToSoldierPlaces();	// VR: a soldier put on a free vehicle-only place stands there as a soldier, not as a tank
 
 	//First, count up the total number of free slots.
 	ubFreeSlots = 0;

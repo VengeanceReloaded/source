@@ -244,6 +244,11 @@
 //   enemyunits                                   write every enemy tank, jeep and robot on the map: tile, facing, life,
 //                                                weapon and its shots, what it last aimed at, the path cost to the
 //                                                nearest merc; then the sector's counts and the squad's life
+//   garrison <troops> <tanks> <jeeps>            for a test: the loaded surface sector's garrison is this many troops,
+//                                                tanks and jeeps, put on the map as the game does it when a sector with
+//                                                enemies is entered (PrepareEnemyForSectorBattle); the log says where
+//                                                each tank and jeep went: a mappers' tank place, a written one, a place
+//                                                found by the rules (VRTankPlaces.h) or 1.13's own pass
 //   movesee <profile> <other profile> [<near> <far>] put the first within sight of the second: on the nearest free
 //                                                tile, two to five tiles away unless <near> and <far> are given, from which each tile sees the other; both
 //                                                are turned to face each other and look. (`move` puts a character

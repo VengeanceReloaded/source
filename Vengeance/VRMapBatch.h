@@ -37,15 +37,31 @@
 // map (9 December 2026: an enemy robot stood on such a point of A9's east edge, tile 1203, through a whole fight).
 // It skips maps already in vr_map_batch.log and restarts as the saving switch does.
 
+// V:R's -VRTANKPLACES and -VRTANKPLACESSAVE give the surface maps reasonable places for enemy tanks and jeeps
+// (VRTankPlaces.h; Andrzej, 10 December 2026: "I'd prefer written, with dynamic as a fallback").
+// -VRTANKPLACES saves no map. For every surface map with enemy placements it writes to vr_tankplaces.log the places it
+// would add, so that the map has 2 tank places with the mappers' own, and 2 spare places besides, with the map's enemy
+// placements, its mappers' tank places and its entry points, for pictures (stock-test\tools\tank_places.py).
+// -VRTANKPLACESSAVE adds the places as vehicle-only placements and saves the map, only for the maps listed in
+// vr_tankplaces_maps.txt in the working folder ("<map file> <tank places it is to have>" a line); without that file it
+// saves nothing. With the file, the finding run too takes its numbers and passes over the maps not in it.
+// Both load the maps in edit mode, as the saving switches do, so both see the same placements and choose the same
+// places. Runner: stock-test\tools\tank_places.ps1.
+
 #include "types.h"
 
 // Ja2/Init.cpp: the editor was started with one of V:R's switches.
 BOOLEAN VRMapBatchRuns( void );
 BOOLEAN VRMapBatchSavesEveryMap( void );		// -VRRESAVEALL
 BOOLEAN VRMapBatchChecksEdgepoints( void );	// -VREDGEPOINTS
+BOOLEAN VRMapBatchFindsTankPlaces( void );	// -VRTANKPLACES
+BOOLEAN VRMapBatchWritesTankPlaces( void );	// -VRTANKPLACESSAVE
 
 // Utils/MapUtility.cpp: this run saves maps (1.13's converting switch or V:R's).
 BOOLEAN VRMapBatchSaves( void );
+
+// Utils/MapUtility.cpp: this run loads the maps in edit mode (it saves them, or it finds tank places).
+BOOLEAN VRMapBatchLoadsAsEditor( void );
 
 // Utils/MapUtility.cpp, before a map is loaded: it was handled by an earlier start of
 // this run, or this start is closing for want of memory.

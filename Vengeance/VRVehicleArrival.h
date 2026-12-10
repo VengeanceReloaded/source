@@ -33,6 +33,8 @@ BOOLEAN VRVehicleArrivalSpot( SOLDIERTYPE* pSoldier, INT32* psGridNo, UINT8* pub
 // prioritse what mappers gave them". So before any other placement is filled, each tank the sector has takes a free
 // enemy placement drawn as a tank (keeping its hull, north-west or north-east), and each jeep a free one left after the
 // tanks (my choice: the mapper made room for a vehicle there). What is left of those places is filled as before.
+// After the mappers' places come the vehicle-only places the map editor's batch wrote into the maps (VRTankPlaces.h,
+// 10 December 2026); a tank or jeep left without either stands on a place the game finds by the same rules.
 // The hook: called after the placements are counted and before the first of them is filled; the numbers go down by
 // what was placed.
 void VRPlaceVehiclesOnMappedTankPlaces( UINT16& usTanks, UINT16& usJeeps, UINT16& usMaxNum );

@@ -182,7 +182,7 @@ UINT32 MapUtilScreenHandle(void)
 		// game's rules (each item's chance not to exist is rolled, absent characters' placements and lights of another time
 		// of day are left out), and the converted map lost all of that for good
 		BOOLEAN fVRWasEditMode = gfEditMode;
-		if(VRMapBatchSaves())	// VR: was the test for -DOMAPSCNV; V:R's switch saves too
+		if(VRMapBatchLoadsAsEditor())	// VR: was the test for -DOMAPSCNV; V:R's saving switches, and the one that finds tank places, load as the editor
 			gfEditMode = TRUE;
 		if(!LoadWorld(zFilename, &dMajorMapVersion, &ubMinorMapVersion))
 			return(ERROR_SCREEN);

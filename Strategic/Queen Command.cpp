@@ -65,6 +65,7 @@
 #include "BufferMan.h"
 
 #include <vector>
+#include "VRTankPlaces.h"	// VR: the most enemies a map holds
 
 //The sector information required for the strategic AI.  Contains the number of enemy troops,
 //as well as intentions, etc.
@@ -707,6 +708,7 @@ BOOLEAN PrepareEnemyForSectorBattle()
 		curr = curr->next;
 	}
 
+	mapMaximumNumberOfEnemies = VRMostEnemiesOnMap( mapMaximumNumberOfEnemies, gWorldSectorX, gWorldSectorY );	// VR: a vehicle-only place counts only while a tank or jeep needs it
 	AssertGE (mapMaximumNumberOfEnemies, 0);
 	
 	if (mapMaximumNumberOfEnemies > gGameExternalOptions.ubGameMaximumNumberOfEnemies)
