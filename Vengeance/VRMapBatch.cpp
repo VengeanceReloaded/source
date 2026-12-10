@@ -18,10 +18,16 @@
 #include "VRTankPlaces.h"
 #include <map>
 #include <vector>
+#include "tiledef.h"
+#include "worldman.h"
+#include "Structure Internals.h"
+#include "Shade Table Util.h"
 
 #define BATCH_LOG			"vr_map_batch.log"
 #define EDGEPOINTS_LOG		"vr_edgepoints.log"
 #define TANKPLACES_LOG		"vr_tankplaces.log"
+#define TILEDUMP_LOG		"vr_tiledump.log"
+#define TILEDUMP_DETAIL		"vr_tiledump_detail.txt"	// maps whose every tile is also written out in words, a file name a line
 #define TANKPLACES_MAPS	"vr_tankplaces_maps.txt"	// the maps the saving run writes places into, and how many each is to have
 #define TANKPLACES_TOTAL	2	// a map's tank places, the mappers' own counted, where the list does not say
 #define TANKPLACES_SPARE	2	// places the finding run shows besides the chosen ones
@@ -47,9 +53,14 @@ BOOLEAN VRMapBatchWritesTankPlaces( void )
 	return( strcmp( gzCommandLine, "-VRTANKPLACESSAVE" ) == 0 );
 }
 
+BOOLEAN VRMapBatchDumpsTiles( void )
+{
+	return( strcmp( gzCommandLine, "-VRTILEDUMP" ) == 0 );
+}
+
 BOOLEAN VRMapBatchRuns( void )
 {
-	return( VRMapBatchSavesEveryMap() || VRMapBatchChecksEdgepoints() || VRMapBatchFindsTankPlaces() || VRMapBatchWritesTankPlaces() );
+	return( VRMapBatchSavesEveryMap() || VRMapBatchChecksEdgepoints() || VRMapBatchFindsTankPlaces() || VRMapBatchWritesTankPlaces() || VRMapBatchDumpsTiles() );
 }
 
 BOOLEAN VRMapBatchSaves( void )
@@ -60,7 +71,7 @@ BOOLEAN VRMapBatchSaves( void )
 BOOLEAN VRMapBatchLoadsAsEditor( void )
 {
 	// the finding run reads the maps as the saving run does, so that both see the same placements
-	return( VRMapBatchSaves() || VRMapBatchFindsTankPlaces() );
+	return( VRMapBatchSaves() || VRMapBatchFindsTankPlaces() || VRMapBatchDumpsTiles() );
 }
 
 // Megabytes of address space this process can still take.
@@ -317,10 +328,177 @@ static BOOLEAN TankPlaces( const char* szFileName )
 	return( fSave );
 }
 
+// ---- -VRTILEDUMP: what a loaded map draws and holds, in a form that does not depend on the numbers of the tile list
+//
+// A tile is written as the name of its slot in the list, its place in that slot, the file the slot was loaded from
+// and the picture's own properties, never as its number: a build that adds slots to the list gives the tiles behind
+// them other numbers, and the same map must still come out the same.
+
+struct TileHash
+{
+	UINT64 h;
+	TileHash() : h( 14695981039346656037ULL ) {}
+	void Bytes( const void* p, size_t n )
+	{
+		const unsigned char* b = (const unsigned char*)p;
+		for ( size_t i = 0; i < n; ++i )
+		{
+			h ^= b[i];
+			h *= 1099511628211ULL;
+		}
+	}
+	void Number( INT64 v ) { Bytes( &v, sizeof( v ) ); }
+	void Text( const char* sz ) { Bytes( sz, strlen( sz ) + 1 ); }
+};
+
+// One tile of the list in words: "SLOT/place file picture flags type terrain wall full [structure data]".
+static std::string TileWords( UINT16 usIndex, BOOLEAN fWithBuddy )
+{
+	char line[512];
+	if ( usIndex >= giNumberOfTiles )
+	{
+		sprintf( line, "(no tile %u)", (UINT32)( usIndex == NO_TILE ? 0 : 1 ) );
+		return( line );
+	}
+
+	UINT32 uiType = 0;
+	UINT16 usSub = 0;
+	if ( !GetTileType( usIndex, &uiType ) || uiType >= (UINT32)giNumberOfTileTypes )
+		return( "(tile of no slot)" );
+	GetTypeSubIndexFromTileIndex( uiType, usIndex, &usSub );
+
+	const TILE_ELEMENT* pTile = &gTileDatabase[ usIndex ];
+	std::string file = Upper( TileSurfaceFilenames[ uiType ] );
+	sprintf( line, "%s/%u %s pic%u flags%08X type%u terrain%u wall%u full%u tiles%u", gTileSurfaceName[ uiType ], (UINT32)usSub,
+			 file.c_str(), (UINT32)pTile->usRegionIndex, (UINT32)pTile->uiFlags, (UINT32)pTile->fType, (UINT32)pTile->ubTerrainID,
+			 (UINT32)pTile->usWallOrientation, (UINT32)pTile->ubFullTile, (UINT32)pTile->ubNumberOfTiles );
+	std::string words( line );
+
+	if ( pTile->pDBStructureRef && pTile->pDBStructureRef->pDBStructure )
+	{
+		const DB_STRUCTURE* pDB = pTile->pDBStructureRef->pDBStructure;
+		TileHash shape;
+		shape.Bytes( pDB, sizeof( DB_STRUCTURE ) );
+		for ( UINT8 i = 0; i < pDB->ubNumberOfTiles; ++i )
+			if ( pTile->pDBStructureRef->ppTile && pTile->pDBStructureRef->ppTile[ i ] )
+				shape.Bytes( pTile->pDBStructureRef->ppTile[ i ], sizeof( DB_STRUCTURE_TILE ) );
+		sprintf( line, " [structure flags%08X hp%u armour%u tiles%u data%016llX]", (UINT32)pDB->fFlags, (UINT32)pDB->ubHitPoints,
+				 (UINT32)pDB->ubArmour, (UINT32)pDB->ubNumberOfTiles, shape.h );
+		words += line;
+	}
+
+	if ( fWithBuddy && pTile->sBuddyNum != -1 )
+		words += " buddy{" + TileWords( (UINT16)pTile->sBuddyNum, FALSE ) + "}";
+
+	return( words );
+}
+
+static BOOLEAN DetailWanted( const char* szFileName )
+{
+	FILE* pList = fopen( TILEDUMP_DETAIL, "r" );
+	if ( !pList )
+		return( FALSE );
+	BOOLEAN fWanted = FALSE;
+	char line[256];
+	while ( !fWanted && fgets( line, sizeof( line ), pList ) )
+	{
+		size_t n = strlen( line );
+		while ( n && ( line[n - 1] == '\n' || line[n - 1] == '\r' || line[n - 1] == ' ' ) )
+			line[--n] = 0;
+		fWanted = ( n && Upper( line ) == Upper( szFileName ) );
+	}
+	fclose( pList );
+	return( fWanted );
+}
+
+// A line for the map in vr_tiledump.log: the tileset, and for each of the six tile layers the number of tiles and a
+// fingerprint of them; then the structures standing in the map, the ground under every tile and the cost of every
+// step. Items lying in the map and the people in it are no tiles and are left out.
+static void TileDump( const char* szFileName )
+{
+	static const char* const kLayer[6] = { "land", "object", "struct", "shadow", "roof", "onroof" };
+	std::map<UINT16, std::string> words;		// a tile's words, made once
+	TileHash layerHash[6];
+	UINT32 uiLayerCount[6] = { 0, 0, 0, 0, 0, 0 };
+	TileHash structures, ground, steps;
+	UINT32 uiStructures = 0;
+
+	FILE* pDetail = NULL;
+	if ( DetailWanted( szFileName ) )
+	{
+		std::string name = std::string( "vr_tiledump_" ) + szFileName + ".txt";
+		pDetail = fopen( name.c_str(), "w" );
+	}
+
+	for ( INT32 sGridNo = 0; sGridNo < WORLD_MAX; ++sGridNo )
+	{
+		const MAP_ELEMENT* pMap = &gpWorldLevelData[ sGridNo ];
+		LEVELNODE* const heads[6] = { pMap->pLandHead, pMap->pObjectHead, pMap->pStructHead, pMap->pShadowHead, pMap->pRoofHead, pMap->pOnRoofHead };
+		for ( INT32 layer = 0; layer < 6; ++layer )
+		{
+			for ( LEVELNODE* pNode = heads[ layer ]; pNode; pNode = pNode->pNext )
+			{
+				if ( pNode->uiFlags & ( LEVELNODE_ITEM | LEVELNODE_SOLDIER | LEVELNODE_ROTTINGCORPSE | LEVELNODE_PHYSICSOBJECT ) )
+					continue;
+				std::map<UINT16, std::string>::iterator it = words.find( pNode->usIndex );
+				if ( it == words.end() )
+					it = words.insert( std::make_pair( pNode->usIndex, TileWords( pNode->usIndex, TRUE ) ) ).first;
+				layerHash[ layer ].Number( sGridNo );
+				layerHash[ layer ].Number( pNode->uiFlags );
+				layerHash[ layer ].Text( it->second.c_str() );
+				++uiLayerCount[ layer ];
+				if ( pDetail )
+					fprintf( pDetail, "%d\t%s\tnode%08X\t%s\n", sGridNo, kLayer[ layer ], (UINT32)pNode->uiFlags, it->second.c_str() );
+			}
+		}
+
+		for ( STRUCTURE* pStructure = pMap->pStructureHead; pStructure; pStructure = pStructure->pNext )
+		{
+			structures.Number( sGridNo );
+			structures.Number( pStructure->fFlags );
+			structures.Number( pStructure->sBaseGridNo );
+			structures.Number( pStructure->usStructureID );
+			structures.Number( pStructure->sCubeOffset );
+			structures.Number( pStructure->ubWallOrientation );
+			structures.Number( pStructure->ubVehicleHitLocation );
+			if ( pStructure->pShape )
+				structures.Bytes( pStructure->pShape, sizeof( PROFILE ) );
+			++uiStructures;
+			if ( pDetail )
+				fprintf( pDetail, "%d\tstructure\tflags%08X\tbase-or-hp%d\tid%u\tcube%d\twall%u\n", sGridNo, (UINT32)pStructure->fFlags,
+						 (INT32)pStructure->sBaseGridNo, (UINT32)pStructure->usStructureID, (INT32)pStructure->sCubeOffset, (UINT32)pStructure->ubWallOrientation );
+		}
+
+		ground.Number( GetTerrainType( sGridNo ) );
+		steps.Bytes( gubWorldMovementCosts[ sGridNo ], sizeof( gubWorldMovementCosts[ sGridNo ] ) );
+	}
+
+	if ( pDetail )
+		fclose( pDetail );
+
+	FILE* pLog = fopen( TILEDUMP_LOG, "a" );
+	if ( pLog )
+	{
+		fprintf( pLog, "%s\ttileset %d\t%dx%d", szFileName, (INT32)giCurrentTilesetID, (INT32)WORLD_COLS, (INT32)WORLD_ROWS );
+		for ( INT32 layer = 0; layer < 6; ++layer )
+			fprintf( pLog, "\t%s %u %016llX", kLayer[ layer ], uiLayerCount[ layer ], layerHash[ layer ].h );
+		fprintf( pLog, "\tstructures %u %016llX\tground %016llX\tsteps %016llX", uiStructures, structures.h, ground.h, steps.h );
+		// not part of the fingerprint: the time since the map before it was written (loading and this dump), the tiles
+		// in the list, and the megabytes of address space the editor can still take
+		static DWORD dwLast = 0;
+		const DWORD dwNow = GetTickCount();
+		fprintf( pLog, "\t| %u ms\t%d tiles in the list\t%u MB free\n", dwLast ? (UINT32)( dwNow - dwLast ) : 0, (INT32)gTileDatabaseSize, FreeMegabytes() );
+		dwLast = dwNow;
+		fclose( pLog );
+	}
+}
+
 BOOLEAN VRMapBatchSavesThisMap( const char* szFileName, FLOAT dMajorMapVersion, UINT8 ubMinorMapVersion, BOOLEAN fCurrentFormat )
 {
 	if ( VRMapBatchChecksEdgepoints() )
 		CheckEdgepoints( szFileName );
+	if ( VRMapBatchDumpsTiles() )
+		TileDump( szFileName );
 
 	BOOLEAN fSave = VRMapBatchSaves() && ( !fCurrentFormat || VRMapBatchSavesEveryMap() );
 	if ( VRMapBatchFindsTankPlaces() || VRMapBatchWritesTankPlaces() )

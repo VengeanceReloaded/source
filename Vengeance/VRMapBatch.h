@@ -48,6 +48,17 @@
 // Both load the maps in edit mode, as the saving switches do, so both see the same placements and choose the same
 // places. Runner: stock-test\tools\tank_places.ps1.
 
+// V:R's -VRTILEDUMP loads every map and saves none (11 December 2026, for the common tile slots: VRCommonTiles.h).
+// For each map it writes a line to vr_tiledump.log: the tileset, and for each of the six tile layers the number of
+// tiles and a fingerprint of them, then fingerprints of the structures standing in the map, of the ground under every
+// tile and of the cost of every step. A tile goes into the fingerprint as the name of its slot in the tile list, its
+// place in the slot, the file the slot was loaded from, its picture's properties, its structure data and its shadow
+// partner, never as a number of the list: two builds whose lists differ must give the same line for the same map,
+// and a line that differs means the map is drawn or built differently. After a "|" the line has what is not part of
+// the fingerprint: milliseconds since the map before, tiles in the list, megabytes of address space still free.
+// A map named in vr_tiledump_detail.txt (a file name a line) also gets vr_tiledump_<map>.txt with every tile in words.
+// Compare two runs with Vengeance\tools\tile_dump_compare.py; runner: Vengeance\tools\tile_dump.ps1.
+
 #include "types.h"
 
 // Ja2/Init.cpp: the editor was started with one of V:R's switches.
@@ -56,6 +67,7 @@ BOOLEAN VRMapBatchSavesEveryMap( void );		// -VRRESAVEALL
 BOOLEAN VRMapBatchChecksEdgepoints( void );	// -VREDGEPOINTS
 BOOLEAN VRMapBatchFindsTankPlaces( void );	// -VRTANKPLACES
 BOOLEAN VRMapBatchWritesTankPlaces( void );	// -VRTANKPLACESSAVE
+BOOLEAN VRMapBatchDumpsTiles( void );		// -VRTILEDUMP
 
 // Utils/MapUtility.cpp: this run saves maps (1.13's converting switch or V:R's).
 BOOLEAN VRMapBatchSaves( void );
