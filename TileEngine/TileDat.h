@@ -1,7 +1,7 @@
 #ifndef __TILEDAT_H
 #define __TILEDAT_H
-#include "VRCommonTileList.h"	// VR: the list of the common tile slots (sandbags and wire on every map)
 
+#include "VRTilePoolList.h"	// VR: how many types and tiles the tile pool adds, block by block (VRTilePool.h)
 enum TileDefines
 {
 	FIRSTTEXTURE1 = 0,
@@ -216,6 +216,7 @@ enum TileDefines
 	SIXTHTEXTURE35,
 	SIXTHTEXTURE36,
 	SIXTHTEXTURE37,
+	VR_POOL_TILES( SEVENTHTEXTURE )	// VR: the pool's tiles of this kind (VRTilePool.h)
 	SEVENTHTEXTURE1,
 	SEVENTHTEXTURE2,
 	SEVENTHTEXTURE3,
@@ -500,6 +501,7 @@ enum TileDefines
 	SEVENTHOSTRUCT11,
 	SEVENTHOSTRUCT12,
 
+	VR_POOL_TILES( EIGHTOSTRUCT )	// VR: the pool's tiles of this kind (VRTilePool.h)
 	EIGHTOSTRUCT1,
 	EIGHTOSTRUCT2,
 	EIGHTOSTRUCT3,
@@ -525,6 +527,7 @@ enum TileDefines
 	FIRSTFULLSTRUCT10,
 	FIRSTFULLSTRUCT11,
 	FIRSTFULLSTRUCT12,
+	VR_POOL_TILES( SECONDFULLSTRUCT )	// VR: the pool's tiles of this kind (VRTilePool.h)
 	SECONDFULLSTRUCT1,
 	SECONDFULLSTRUCT2,
 	SECONDFULLSTRUCT3,
@@ -633,6 +636,7 @@ enum TileDefines
 	SEVENTHSHADOW11,
 	SEVENTHSHADOW12,
 
+	VR_POOL_TILES( EIGHTSHADOW )	// VR: the pool's tiles of this kind (VRTilePool.h)
 	EIGHTSHADOW1,
 	EIGHTSHADOW2,
 	EIGHTSHADOW3,
@@ -658,6 +662,7 @@ enum TileDefines
 	FIRSTFULLSHADOW10,
 	FIRSTFULLSHADOW11,
 	FIRSTFULLSHADOW12,
+	VR_POOL_TILES( SECONDFULLSHADOW )	// VR: the pool's tiles of this kind (VRTilePool.h)
 	SECONDFULLSHADOW1,
 	SECONDFULLSHADOW2,
 	SECONDFULLSHADOW3,
@@ -873,6 +878,7 @@ enum TileDefines
 	THIRDWALL64,
 	THIRDWALL65,
 
+	VR_POOL_TILES( FOURTHWALL )	// VR: the pool's tiles of this kind (VRTilePool.h)
 	FOURTHWALL1,
 	FOURTHWALL2,
 	FOURTHWALL3,
@@ -1002,6 +1008,7 @@ enum TileDefines
 	THIRDDOOR19,
 	THIRDDOOR20,
 
+	VR_POOL_TILES( FOURTHDOOR )	// VR: the pool's tiles of this kind (VRTilePool.h)
 	FOURTHDOOR1,
 	FOURTHDOOR2,
 	FOURTHDOOR3,
@@ -1087,6 +1094,7 @@ enum TileDefines
 	THIRDDOORSH19,
 	THIRDDOORSH20,
 
+	VR_POOL_TILES( FOURTHDOORSHADOW )	// VR: the pool's tiles of this kind (VRTilePool.h)
 	FOURTHDOORSH1,
 	FOURTHDOORSH2,
 	FOURTHDOORSH3,
@@ -1203,6 +1211,7 @@ enum TileDefines
 	THIRDDECORATIONS9,
 	THIRDDECORATIONS10,
 
+	VR_POOL_TILES( FOURTHDECORATIONS )	// VR: the pool's tiles of this kind (VRTilePool.h)
 	FOURTHDECORATIONS1,
 	FOURTHDECORATIONS2,
 	FOURTHDECORATIONS3,
@@ -1247,6 +1256,7 @@ enum TileDefines
 	THIRDWALLDECAL9,
 	THIRDWALLDECAL10,
 
+	VR_POOL_TILES( FOURTHWALLDECAL )	// VR: the pool's tiles of this kind (VRTilePool.h)
 	FOURTHWALLDECAL1,
 	FOURTHWALLDECAL2,
 	FOURTHWALLDECAL3,
@@ -1285,6 +1295,7 @@ enum TileDefines
 	THIRDFLOOR7,
 	THIRDFLOOR8,
 
+	VR_POOL_TILES( FOURTHFLOOR )	// VR: the pool's tiles of this kind (VRTilePool.h)
 	FOURTHFLOOR1,
 	FOURTHFLOOR2,
 	FOURTHFLOOR3,
@@ -1339,6 +1350,7 @@ enum TileDefines
 	THIRDROOF13,
 	THIRDROOF14,
 
+	VR_POOL_TILES( FOURTHROOF )	// VR: the pool's tiles of this kind (VRTilePool.h)
 	FOURTHROOF1,
 	FOURTHROOF2,
 	FOURTHROOF3,
@@ -1375,6 +1387,7 @@ enum TileDefines
 	FIRSTSLANTROOF19,
 	FIRSTSLANTROOF20,
 
+	VR_POOL_TILES( SECONDSLANTROOF )	// VR: the pool's tiles of this kind (VRTilePool.h)
 	SECONDSLANTROOF1,
 	SECONDSLANTROOF2,
 	SECONDSLANTROOF3,
@@ -1409,6 +1422,7 @@ enum TileDefines
 	FIRSTONROOF11,
 	FIRSTONROOF12,
 
+	VR_POOL_TILES( SECONDONROOF )	// VR: the pool's tiles of this kind (VRTilePool.h)
 	SECONDONROOF1,
 	SECONDONROOF2,
 	SECONDONROOF3,
@@ -1499,6 +1513,7 @@ enum TileDefines
 	THIRDISTRUCT23,
 	THIRDISTRUCT24,
 
+	VR_POOL_TILES( FOURTHISTRUCT )	// VR: the pool's tiles of this kind (VRTilePool.h)
 	FOURTHISTRUCT1,
 	FOURTHISTRUCT2,
 	FOURTHISTRUCT3,
@@ -1636,6 +1651,7 @@ enum TileDefines
 	DEBRISSAND8,
 	DEBRISSAND9,
 	DEBRISSAND10,
+	VR_POOL_TILES( DEBRISMISC )	// VR: the pool's tiles of this kind (VRTilePool.h)
 	DEBRISMISC1,
 	DEBRISMISC2,
 	DEBRISMISC3,
@@ -2230,7 +2246,6 @@ enum TileDefines
 	FIRSTSWITCHES19,
 	FIRSTSWITCHES20,
 	FIRSTSWITCHES21,
-	VR_COMMON_TILE_DEFINES	// VR: the tiles of the common slots, the same on every map (VRCommonTiles.h)
 
 	/// NO SAVED WORLD STUFF AFTER THIS!
 	// CANNOT SAVE ITEMS BEYOND THIS
@@ -3238,6 +3253,7 @@ enum TileTypeDefines
 	FOURTHTEXTURE,
 	FIFTHTEXTURE,
 	SIXTHTEXTURE,
+	VR_POOL_TYPES( SEVENTHTEXTURE )	// VR: the pool's types of this kind (VRTilePool.h)
 	SEVENTHTEXTURE,
 	REGWATERTEXTURE,
 
@@ -3253,8 +3269,10 @@ enum TileTypeDefines
 	FIFTHOSTRUCT,
 	SIXTHOSTRUCT,
 	SEVENTHOSTRUCT,
+	VR_POOL_TYPES( EIGHTOSTRUCT )	// VR: the pool's types of this kind (VRTilePool.h)
 	EIGHTOSTRUCT,
 	FIRSTFULLSTRUCT,
+	VR_POOL_TYPES( SECONDFULLSTRUCT )	// VR: the pool's types of this kind (VRTilePool.h)
 	SECONDFULLSTRUCT,
 	THIRDFULLSTRUCT,
 	FOURTHFULLSTRUCT,
@@ -3266,8 +3284,10 @@ enum TileTypeDefines
 	FIFTHSHADOW,
 	SIXTHSHADOW,
 	SEVENTHSHADOW,
+	VR_POOL_TYPES( EIGHTSHADOW )	// VR: the pool's types of this kind (VRTilePool.h)
 	EIGHTSHADOW,
 	FIRSTFULLSHADOW,
+	VR_POOL_TYPES( SECONDFULLSHADOW )	// VR: the pool's types of this kind (VRTilePool.h)
 	SECONDFULLSHADOW,
 	THIRDFULLSHADOW,
 	FOURTHFULLSHADOW,
@@ -3275,16 +3295,19 @@ enum TileTypeDefines
 	FIRSTWALL,
 	SECONDWALL,
 	THIRDWALL,
+	VR_POOL_TYPES( FOURTHWALL )	// VR: the pool's types of this kind (VRTilePool.h)
 	FOURTHWALL,
 
 	FIRSTDOOR,
 	SECONDDOOR,
 	THIRDDOOR,
+	VR_POOL_TYPES( FOURTHDOOR )	// VR: the pool's types of this kind (VRTilePool.h)
 	FOURTHDOOR,
 
 	FIRSTDOORSHADOW,
 	SECONDDOORSHADOW,
 	THIRDDOORSHADOW,
+	VR_POOL_TYPES( FOURTHDOORSHADOW )	// VR: the pool's types of this kind (VRTilePool.h)
 	FOURTHDOORSHADOW,
 
 	SLANTROOFCEILING,
@@ -3295,27 +3318,33 @@ enum TileTypeDefines
 	FIRSTDECORATIONS,
 	SECONDDECORATIONS,
 	THIRDDECORATIONS,
+	VR_POOL_TYPES( FOURTHDECORATIONS )	// VR: the pool's types of this kind (VRTilePool.h)
 	FOURTHDECORATIONS,
 
 	FIRSTWALLDECAL,
 	SECONDWALLDECAL,
 	THIRDWALLDECAL,
+	VR_POOL_TYPES( FOURTHWALLDECAL )	// VR: the pool's types of this kind (VRTilePool.h)
 	FOURTHWALLDECAL,
 	
 	FIRSTFLOOR,
 	SECONDFLOOR,
 	THIRDFLOOR,
+	VR_POOL_TYPES( FOURTHFLOOR )	// VR: the pool's types of this kind (VRTilePool.h)
 	FOURTHFLOOR,
 
 	FIRSTROOF,
 	SECONDROOF,
 	THIRDROOF,
+	VR_POOL_TYPES( FOURTHROOF )	// VR: the pool's types of this kind (VRTilePool.h)
 	FOURTHROOF,
 	
 	FIRSTSLANTROOF,
+	VR_POOL_TYPES( SECONDSLANTROOF )	// VR: the pool's types of this kind (VRTilePool.h)
 	SECONDSLANTROOF,
 
 	FIRSTONROOF,
+	VR_POOL_TYPES( SECONDONROOF )	// VR: the pool's types of this kind (VRTilePool.h)
 	SECONDONROOF,
 
 	MOCKFLOOR,
@@ -3323,6 +3352,7 @@ enum TileTypeDefines
 	FIRSTISTRUCT,
 	SECONDISTRUCT,
 	THRIDISTRUCT,
+	VR_POOL_TYPES( FOURTHISTRUCT )	// VR: the pool's types of this kind (VRTilePool.h)
 	FOURTHISTRUCT,
 	FIRSTCISTRUCT,	
 
@@ -3333,6 +3363,7 @@ enum TileTypeDefines
 	DEBRISWEEDS,
 	DEBRISGRASS,
 	DEBRISSAND,
+	VR_POOL_TYPES( DEBRISMISC )	// VR: the pool's types of this kind (VRTilePool.h)
 	DEBRISMISC,
 
 	ANIOSTRUCT,
@@ -3380,7 +3411,6 @@ enum TileTypeDefines
 	CREATUREBLOOD,
 
 	FIRSTSWITCHES,
-	VR_COMMON_TILE_TYPES	// VR: the common slots, the same on every map; a map can hold them (VRCommonTiles.h)
 
 	// ABSOLUTELY NO STUFF PAST HERE!
 	// CAN BE SAVED IN THE MAP DIRECTLY!
@@ -3490,10 +3520,10 @@ extern INT32 giNumberOfTileTypes; //Madd: for variable number of PItems
 #define	 WALL_AFRAME4						34
 
 
-extern INT16 gOpenDoorList[20];
-extern INT16 gOpenDoorShadowList[20];
-extern INT16 gClosedDoorList[20];
-extern INT16 gClosedDoorShadowList[20];
+extern INT16 gOpenDoorList[ 20 + 4 * VR_POOL_COUNT_FOURTHDOOR ];	// VR: was 20; the pool's doors follow 1.13's
+extern INT16 gOpenDoorShadowList[ 20 + 4 * VR_POOL_COUNT_FOURTHDOOR ];	// VR: was 20; the pool's doors follow 1.13's
+extern INT16 gClosedDoorList[ 20 + 4 * VR_POOL_COUNT_FOURTHDOOR ];	// VR: was 20; the pool's doors follow 1.13's
+extern INT16 gClosedDoorShadowList[ 20 + 4 * VR_POOL_COUNT_FOURTHDOOR ];	// VR: was 20; the pool's doors follow 1.13's
 
 void SetNumberOfTiles(); // Madd: sets the giNumberOfTiles variable
 

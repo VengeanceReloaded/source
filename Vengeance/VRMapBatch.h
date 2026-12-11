@@ -48,7 +48,7 @@
 // Both load the maps in edit mode, as the saving switches do, so both see the same placements and choose the same
 // places. Runner: stock-test\tools\tank_places.ps1.
 
-// V:R's -VRTILEDUMP loads every map and saves none (11 December 2026, for the common tile slots: VRCommonTiles.h).
+// V:R's -VRTILEDUMP loads every map and saves none (11 December 2026, for the tile pool: VRTilePool.h).
 // For each map it writes a line to vr_tiledump.log: the tileset, and for each of the six tile layers the number of
 // tiles and a fingerprint of them, then fingerprints of the structures standing in the map, of the ground under every
 // tile and of the cost of every step. A tile goes into the fingerprint as the name of its slot in the tile list, its
@@ -57,9 +57,9 @@
 // and a line that differs means the map is drawn or built differently. After a "|" the line has what is not part of
 // the fingerprint: milliseconds since the map before, tiles in the list, megabytes of address space still free.
 // A map named in vr_tiledump_detail.txt (a file name a line) also gets vr_tiledump_<map>.txt with every tile in words.
-// The map named in vr_tiledump_place.txt (one file name) also gets the first tile of each common structure slot put on
-// free tiles, as the editor's paste does, is saved as VRCOMMON_<map> into the write profile, read back and dumped in
-// words: the common slots through a save and a load of a map file.
+// The map named in vr_tiledump_place.txt (one file name) also gets pool tiles put in (the first pool type of every
+// base type, the sandbags and the wire), as the editor's paste does, is saved as VRPOOL_<map> into the write profile,
+// read back and dumped in words: the tile pool through a save and a load of a map file.
 // Compare two runs with Vengeance\tools\tile_dump_compare.py; runner: Vengeance\tools\tile_dump.ps1.
 
 #include "types.h"

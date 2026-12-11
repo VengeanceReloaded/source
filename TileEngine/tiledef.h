@@ -30,7 +30,7 @@
 #define Z_AWARE_DYNAMIC_TILE		0x00020000
 
 
-#define MAX_ANIMATED_TILES			200
+#define MAX_ANIMATED_TILES			2000	// VR: was 200; the tile pool's animated tiles are in the list on every map
 #define	WALL_HEIGHT		50
 
 // anv: additional tile properties flags

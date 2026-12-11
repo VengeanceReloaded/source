@@ -1,0 +1,325 @@
+"""Make the list of the tile pool (the megatileset): every graphic of every tileset, usable on every map.
+
+    python Vengeance\\tools\\tile_pool_make.py [--check]
+
+Reads   Vengeance\\docs\\tilesets\\slots.tsv   every slot of every tileset, written by tileset_survey.py (run that
+                                              first when tilesets changed)
+        Vengeance\\docs\\tilesets\\pool.tsv    the pool as last made, for the numbers already given out
+        TileEngine\\TileDat.h                  1.13's list of tile types
+Writes  Vengeance\\VRTilePoolList.h           how many types and tiles each block of the pool holds, 1.13's types in
+                                              1.13's order
+        Vengeance\\VRTilePoolData.inc         one line a pool type
+        Vengeance\\docs\\tilesets\\pool.tsv
+
+What the pool is (Vengeance\\VRTilePool.h says how the game uses it): a map keeps its tileset and its 120 slots. The
+pool adds, inside each kind's run of slots, one more type for every different graphic any tileset has in a slot of
+that kind. A pool type is read from the folder of the tileset it was found in (TILESETS\\<set>\\<file>, its structure
+file beside it) and behaves like the slot it was found in, its "base type". A structure whose slot has a shadow slot
+brings the shadow the game shows with it in that tileset, as a pool type of its own in the shadows' run.
+
+Numbers. Each pool type has a number of its own (the first column of pool.tsv) that never changes and is never given
+to another graphic: map files and saved games name a pool tile by it. A graphic keeps its number as long as its
+picture, its structure data, its block and (for a structure) its shadow stay the same. A pool type whose graphic has
+gone from the data makes this script stop: maps may still use it. Give --retire <number> to keep the number
+reserved and drop the type (a map using it then gets a ground tile there and a line in vr_tilepool.log).
+
+--check writes nothing and says whether the files are up to date.
+"""
+import argparse
+import collections
+import csv
+import io
+import os
+import re
+import sys
+
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+HERE = os.path.dirname(os.path.abspath(__file__))
+VR = os.path.dirname(HERE)                      # ...\Vengeance
+SRC = os.path.dirname(VR)
+DOCS = os.path.join(VR, "docs", "tilesets")
+
+# A block of pool types stands in the list right before the named 1.13 type (the last of its run, so that tests for
+# the run, written with the run's first and last name or with a LAST... name, cover the block). "bases": the 1.13
+# slots whose graphics go into the block. "shadows": the block of the shadows that belong to the block's structures.
+BLOCKS = [
+    # block (stands before)  first tile of that type  bases
+    ("SEVENTHTEXTURE", "SEVENTHTEXTURE1", ["FIRSTTEXTURE", "SECONDTEXTURE", "THIRDTEXTURE", "FOURTHTEXTURE",
+                                           "FIFTHTEXTURE", "SIXTHTEXTURE", "SEVENTHTEXTURE"], None),
+    ("EIGHTOSTRUCT", "EIGHTOSTRUCT1", ["FIRSTOSTRUCT", "SECONDOSTRUCT", "THIRDOSTRUCT", "FOURTHOSTRUCT",
+                                       "FIFTHOSTRUCT", "SIXTHOSTRUCT", "SEVENTHOSTRUCT", "EIGHTOSTRUCT",
+                                       "NINTHOSTRUCT", "TENTHOSTRUCT", "FIRSTVEHICLE", "SECONDVEHICLE",
+                                       "FIRSTLARGEEXPDEBRIS", "SECONDLARGEEXPDEBRIS"], "EIGHTSHADOW"),
+    ("SECONDFULLSTRUCT", "SECONDFULLSTRUCT1", ["FIRSTFULLSTRUCT", "SECONDFULLSTRUCT"], "SECONDFULLSHADOW"),
+    ("EIGHTSHADOW", "EIGHTSHADOW1", [], None),
+    ("SECONDFULLSHADOW", "SECONDFULLSHADOW1", [], None),
+    ("FOURTHWALL", "FOURTHWALL1", ["FIRSTWALL", "SECONDWALL", "THIRDWALL", "FOURTHWALL"], None),
+    ("FOURTHDOOR", "FOURTHDOOR1", ["FIRSTDOOR", "SECONDDOOR", "THIRDDOOR", "FOURTHDOOR"], "FOURTHDOORSHADOW"),
+    ("FOURTHDOORSHADOW", "FOURTHDOORSH1", [], None),
+    ("FOURTHDECORATIONS", "FOURTHDECORATIONS1", ["FIRSTDECORATIONS", "SECONDDECORATIONS", "THIRDDECORATIONS",
+                                                 "FOURTHDECORATIONS"], None),
+    ("FOURTHWALLDECAL", "FOURTHWALLDECAL1", ["FIRSTWALLDECAL", "SECONDWALLDECAL", "THIRDWALLDECAL",
+                                             "FOURTHWALLDECAL", "FIFTHWALLDECAL", "SIXTHWALLDECAL",
+                                             "SEVENTHWALLDECAL", "EIGTHWALLDECAL"], None),
+    ("FOURTHFLOOR", "FOURTHFLOOR1", ["FIRSTFLOOR", "SECONDFLOOR", "THIRDFLOOR", "FOURTHFLOOR"], None),
+    ("FOURTHROOF", "FOURTHROOF1", ["FIRSTROOF", "SECONDROOF", "THIRDROOF", "FOURTHROOF"], None),
+    ("SECONDSLANTROOF", "SECONDSLANTROOF1", ["FIRSTSLANTROOF", "SECONDSLANTROOF"], None),
+    ("SECONDONROOF", "SECONDONROOF1", ["FIRSTONROOF", "SECONDONROOF"], None),
+    ("FOURTHISTRUCT", "FOURTHISTRUCT1", ["FIRSTISTRUCT", "SECONDISTRUCT", "THRIDISTRUCT", "FOURTHISTRUCT",
+                                         "FIFTHISTRUCT", "SIXTHISTRUCT", "SEVENTHISTRUCT", "EIGHTISTRUCT"], None),
+    ("DEBRISMISC", "DEBRISMISC1", ["DEBRISROCKS", "DEBRISWOOD", "DEBRISWEEDS", "DEBRISGRASS", "DEBRISSAND",
+                                   "DEBRISMISC", "DEBRIS2MISC", "ANOTHERDEBRIS"], None),
+]
+
+# the shadow slot of a structure slot (TileEngine\TileDat.cpp, gForwardShadowBuddys)
+SHADOW_OF = {}
+for a, b in zip(["FIRST", "SECOND", "THIRD", "FOURTH", "FIFTH", "SIXTH", "SEVENTH", "EIGHT"],
+                ["FIRST", "SECOND", "THIRD", "FOURTH", "FIFTH", "SIXTH", "SEVENTH", "EIGHT"]):
+    SHADOW_OF[a + "OSTRUCT"] = b + "SHADOW"
+for a in ["FIRST", "SECOND", "THIRD", "FOURTH"]:
+    SHADOW_OF[a + "FULLSTRUCT"] = a + "FULLSHADOW"
+    SHADOW_OF[a + "DOOR"] = a + "DOORSHADOW"
+SHADOW_OF.update({"FENCESTRUCT": "FENCESHADOW", "FIRSTVEHICLE": "FIRSTVEHICLESHADOW",
+                  "SECONDVEHICLE": "SECONDVEHICLESHADOW", "NINTHOSTRUCT": "NINTHOSTRUCTSHADOW",
+                  "TENTHOSTRUCT": "TENTHOSTRUCTSHADOW", "FIRSTLARGEEXPDEBRIS": "FIRSTLARGEEXPDEBRISSHADOW",
+                  "SECONDLARGEEXPDEBRIS": "SECONDLARGEEXPDEBRISSHADOW"})
+
+COLUMNS = ["number", "block", "role", "base type", "tiles", "tileset", "file", "graphic (md5)",
+           "structure file (md5)", "partner", "sets that have it", "retired"]
+
+
+def types_of_113():
+    """1.13's tile types in 1.13's order: the enum without the lines V:R added."""
+    text = io.open(os.path.join(SRC, "TileEngine", "TileDat.h"), encoding="latin-1").read()
+    body = re.search(r"enum TileTypeDefines\s*\{(.*?)\};", text, re.S).group(1)
+    names = []
+    for line in body.splitlines():
+        line = line.split("//")[0]
+        if "VR_" in line:
+            continue
+        for word in line.split(","):
+            word = word.split("=")[0].strip()
+            if word:
+                names.append(word)
+    assert names[0] == "FIRSTTEXTURE" and names[-1] == "NUMBEROFTILETYPES", names[:3]
+    return names[:-1]
+
+
+def read_slots():
+    rows = list(csv.DictReader(io.open(os.path.join(DOCS, "slots.tsv"), encoding="utf-8"), delimiter="\t"))
+    by = {}
+    for r in rows:
+        by[(int(r["tileset"]), r["type name"])] = r
+    return by
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--check", action="store_true")
+    ap.add_argument("--retire", type=int, action="append", default=[])
+    args = ap.parse_args()
+
+    names113 = types_of_113()
+    number113 = {n: i for i, n in enumerate(names113)}
+    slots = read_slots()
+    sets = sorted({s for s, _ in slots})
+    block_of_base = {}
+    for block, _tile, bases, _sh in BLOCKS:
+        for b in bases:
+            assert b in number113, b
+            assert b not in block_of_base, b
+            block_of_base[b] = block
+    shadow_block = {block: sh for block, _t, _b, sh in BLOCKS}
+
+    def resolved(s, tname):
+        r = slots[(s, tname)]
+        return (s if r["from"] == "own" else 0), r
+
+    # what is in the data now: key -> entry
+    found = collections.OrderedDict()
+    for s in sets:
+        for tname in names113[:number113["FIRSTSWITCHES"] + 1]:
+            if tname not in block_of_base:
+                continue
+            r = slots[(s, tname)]
+            if r["from"] != "own" or not r["file"]:
+                continue
+            block = block_of_base[tname]
+            tiles = int(r["tiles the type holds"])
+            shadow = None
+            if shadow_block[block]:
+                sh_set, sh = resolved(s, SHADOW_OF[tname])
+                shadow = (sh_set, sh["file"], sh["graphic (md5)"])
+            key = (block, r["graphic (md5)"], r["structure file (md5)"], shadow[2] if shadow else "")
+            e = found.get(key)
+            if e is None:
+                e = found[key] = {"block": block, "base": tname, "tiles": tiles, "set": s, "file": r["file"],
+                                  "md5": r["graphic (md5)"], "jsd": r["structure file (md5)"], "shadow": shadow,
+                                  "sets": []}
+            elif tiles > e["tiles"]:
+                e["base"], e["tiles"] = tname, tiles
+            e["sets"].append(s)
+
+    # the numbers already given out
+    old_path = os.path.join(DOCS, "pool.tsv")
+    old = []
+    if os.path.exists(old_path):
+        old = list(csv.DictReader(io.open(old_path, encoding="utf-8"), delimiter="\t"))
+    old_number = {}
+    retired = {}
+    highest = 0
+    for r in old:
+        n = int(r["number"])
+        highest = max(highest, n)
+        if r["retired"]:
+            retired[n] = r
+            continue
+        if r["role"] == "shadow":
+            continue
+        partner = None
+        if r["partner"]:
+            partner = next(x for x in old if x["number"] == r["partner"])
+        key = (r["block"], r["graphic (md5)"], r["structure file (md5)"], partner["graphic (md5)"] if partner else "")
+        old_number[key] = (n, int(r["partner"]) if r["partner"] else None)
+
+    gone = [k for k in old_number if k not in found and old_number[k][0] not in args.retire]
+    if gone:
+        for k in gone:
+            r = next(x for x in old if int(x["number"]) == old_number[k][0])
+            print("GONE from the data: pool type %s, %s from tileset %s, block %s" % (r["number"], r["file"], r["tileset"], r["block"]))
+        print("Nothing written. Put the files back, or give --retire <number> for each.")
+        return 2
+    for k in list(old_number):
+        if k not in found:
+            n, p = old_number.pop(k)
+            for x in (n, p):
+                if x is not None:
+                    row = dict(next(y for y in old if int(y["number"]) == x))
+                    row["retired"] = "yes"
+                    retired[x] = row
+
+    # records, block by block, in the order of the tileset they were first found in and of the base type
+    records = []            # dicts with COLUMNS' keys
+    per_block = collections.OrderedDict((b[0], []) for b in BLOCKS)
+    new = 0
+    for key, e in found.items():
+        if key in old_number:
+            n, p = old_number[key]
+        else:
+            highest += 1
+            n = highest
+            p = None
+            if e["shadow"]:
+                highest += 1
+                p = highest
+            new += 1
+        e["number"], e["partner"] = n, p
+    order = sorted(found.values(), key=lambda e: (e["set"], number113[e["base"]], e["file"].lower(), e["number"]))
+    for e in order:
+        row = {"number": e["number"], "block": e["block"], "role": "structure" if e["shadow"] else "single",
+               "base type": e["base"], "tiles": e["tiles"], "tileset": e["set"], "file": e["file"],
+               "graphic (md5)": e["md5"], "structure file (md5)": e["jsd"],
+               "partner": e["partner"] if e["partner"] else "", "sets that have it": ",".join(map(str, e["sets"])),
+               "retired": ""}
+        per_block[e["block"]].append(row)
+        if e["shadow"]:
+            sh_set, sh_file, sh_md5 = e["shadow"]
+            srow = {"number": e["partner"], "block": shadow_block[e["block"]], "role": "shadow",
+                    "base type": SHADOW_OF[e["base"]], "tiles": e["tiles"], "tileset": sh_set, "file": sh_file,
+                    "graphic (md5)": sh_md5, "structure file (md5)": "", "partner": e["number"],
+                    "sets that have it": "", "retired": ""}
+            per_block[srow["block"]].append(srow)
+    for block in per_block:
+        records.extend(per_block[block])
+    numbers = [r["number"] for r in records] + list(retired)
+    assert len(numbers) == len(set(numbers)), "a number is used twice"
+
+    # the three files
+    out = []
+    out.append("// Made by Vengeance\\tools\\tile_pool_make.py from docs\\tilesets\\slots.tsv; do not edit by hand.")
+    out.append("// The tile pool's size, block by block (VRTilePool.h). Included by TileEngine\\TileDat.h: it must include")
+    out.append("// nothing and define nothing but macros.")
+    out.append("#ifndef VR_TILE_POOL_LIST_H")
+    out.append("#define VR_TILE_POOL_LIST_H")
+    out.append("")
+    total_types = total_tiles = 0
+    for block, _tile, _bases, _sh in BLOCKS:
+        rows = per_block[block]
+        tiles = sum(int(r["tiles"]) for r in rows)
+        total_types += len(rows)
+        total_tiles += tiles
+        out.append("#define VR_POOL_COUNT_%s\t%d" % (block, len(rows)))
+        out.append("#define VR_POOL_TILES_%s\t%d" % (block, tiles))
+    out.append("")
+    out.append("#define VR_POOL_TYPE_COUNT\t%d" % total_types)
+    out.append("#define VR_POOL_TILE_COUNT\t%d" % total_tiles)
+    out.append("#define VR_POOL_HIGHEST_NUMBER\t%d" % max(numbers + [0]))
+    out.append("")
+    out.append("// in the list of types, right before the 1.13 type X: the block's first and last type")
+    out.append("#define VR_POOL_TYPES( X )\tVRPOOL_##X, VRPOOL_##X##_END = VRPOOL_##X + VR_POOL_COUNT_##X - 1,")
+    out.append("// in the list of tiles, right before X's first tile: the block's first and last tile")
+    out.append("#define VR_POOL_TILES( X )\tVRPOOL_##X##_TILE1, VRPOOL_##X##_TILEEND = VRPOOL_##X##_TILE1 + VR_POOL_TILES_##X - 1,")
+    out.append("")
+    out.append("// the blocks: B( the 1.13 type it stands before, that type's first tile )")
+    out.append("#define VR_POOL_BLOCKS( B ) \\")
+    out.append(" \\\n".join("\tB( %s, %s )" % (b[0], b[1]) for b in BLOCKS))
+    out.append("")
+    out.append("// 1.13's tile types in 1.13's order (%d): the numbers the tileset table and the map files count in" % len(names113))
+    out.append("#define VR_113_TILE_TYPE_COUNT\t%d" % len(names113))
+    out.append("#define VR_113_TILE_TYPES( T ) \\")
+    lines = []
+    for i in range(0, len(names113), 6):
+        lines.append("\t" + " ".join("T( %s )" % n for n in names113[i:i + 6]))
+    out.append(" \\\n".join(lines))
+    out.append("")
+    out.append("#endif")
+    list_text = "\n".join(out) + "\n"
+
+    inc = ["// Made by Vengeance\\tools\\tile_pool_make.py from docs\\tilesets\\slots.tsv; do not edit by hand.",
+           "// VR_POOL_RECORD( number, block, base type, tileset the file is read from, file, partner's number or 0, tiles, 1 for a shadow )",
+           "// in the order of the list of types: block by block, and inside a block as the types stand."]
+    for r in records:
+        inc.append("VR_POOL_RECORD( %d, %s, %s, %d, \"%s\", %d, %d, %d )" % (
+            r["number"], r["block"], r["base type"], int(r["tileset"]), r["file"], int(r["partner"] or 0),
+            int(r["tiles"]), 1 if r["role"] == "shadow" else 0))
+    inc_text = "\n".join(inc) + "\n"
+
+    tsv = io.StringIO()
+    w = csv.DictWriter(tsv, COLUMNS, delimiter="\t", lineterminator="\n")
+    w.writeheader()
+    for r in sorted(records + list(retired.values()), key=lambda r: int(r["number"])):
+        w.writerow({c: r[c] for c in COLUMNS})
+    tsv_text = tsv.getvalue()
+
+    targets = [(os.path.join(VR, "VRTilePoolList.h"), list_text), (os.path.join(VR, "VRTilePoolData.inc"), inc_text),
+               (old_path, tsv_text)]
+    stale = []
+    for path, text in targets:
+        have = io.open(path, encoding="utf-8", newline="").read().replace("\r\n", "\n") if os.path.exists(path) else None
+        if have != text:
+            stale.append(path)
+            if not args.check:
+                io.open(path, "w", encoding="utf-8", newline="\n").write(text)
+
+    print("pool: %d types (%d graphics with %d shadows), %d tiles; %d new, %d retired; highest number %d" % (
+        total_types, len(found), sum(1 for r in records if r["role"] == "shadow"), total_tiles, new, len(retired),
+        max(numbers + [0])))
+    for block in per_block:
+        rows = per_block[block]
+        print("  before %-18s %4d types %6d tiles" % (block, len(rows), sum(int(r["tiles"]) for r in rows)))
+    pooled = set(block_of_base)
+    left = collections.Counter()
+    for (s, tname), r in slots.items():
+        if r["from"] == "own" and r["file"] and tname not in pooled and tname not in SHADOW_OF.values():
+            left[tname] += 1
+    print("  slots not in the pool (own files of the sets, counted with repeats): " +
+          ", ".join("%s %d" % kv for kv in sorted(left.items(), key=lambda kv: number113[kv[0]])))
+    if args.check:
+        print("up to date" if not stale else "NOT up to date: " + ", ".join(os.path.basename(p) for p in stale))
+        return 1 if stale else 0
+    print("written: " + (", ".join(os.path.basename(p) for p in stale) if stale else "nothing changed"))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

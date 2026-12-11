@@ -1,4 +1,5 @@
 	#include "types.h"
+#include "VRTilePool.h"	// VR: the tile pool
 	#include "SaveLoadMap.h"
 	#include "Overhead.h"
 	#include "FileMan.h"
@@ -374,7 +375,7 @@ BOOLEAN LoadAllMapChangesFromMapTempFileAndApplyThem( )
 			case SLM_LAND:
 				break;
 			case SLM_OBJECT:
-				GetTileIndexFromTypeSubIndex( pMap->usImageType, pMap->usSubImageIndex, &usIndex );
+				GetTileIndexFromTypeSubIndex( VRTileTypeFromSave( pMap->usImageType ), pMap->usSubImageIndex, &usIndex );	// VR: the saved number, back to the type
 
 				AddObjectFromMapTempFileToMap( pMap->usGridNo, usIndex );
 
@@ -386,7 +387,7 @@ BOOLEAN LoadAllMapChangesFromMapTempFileAndApplyThem( )
 
 				break;
 			case SLM_STRUCT:
-				GetTileIndexFromTypeSubIndex( pMap->usImageType, pMap->usSubImageIndex, &usIndex );
+				GetTileIndexFromTypeSubIndex( VRTileTypeFromSave( pMap->usImageType ), pMap->usSubImageIndex, &usIndex );	// VR: the saved number, back to the type
 
 				AddStructFromMapTempFileToMap( pMap->usGridNo, usIndex );
 
@@ -418,14 +419,14 @@ BOOLEAN LoadAllMapChangesFromMapTempFileAndApplyThem( )
 				// ATE: OK, dor doors, the usIndex can be varied, opened, closed, etc
 				// we MUSTR delete ANY door type on this gridno
 				// Since we can only have one door per gridno, we're safe to do so.....
-				if ( pMap->usImageType >= FIRSTDOOR && pMap->usImageType <= FOURTHDOOR )
+				if ( VRTileTypeFromSave( pMap->usImageType ) >= FIRSTDOOR && VRTileTypeFromSave( pMap->usImageType ) <= FOURTHDOOR )	// VR: the saved number, back to the type
 				{
 					// Remove ANY door...
 					RemoveAllStructsOfTypeRange( pMap->usGridNo, FIRSTDOOR, FOURTHDOOR );
 				}
 				else
 				{
-					GetTileIndexFromTypeSubIndex( pMap->usImageType, pMap->usSubImageIndex, &usIndex );
+					GetTileIndexFromTypeSubIndex( VRTileTypeFromSave( pMap->usImageType ), pMap->usSubImageIndex, &usIndex );	// VR: the saved number, back to the type
 					RemoveSavedStructFromMap( pMap->usGridNo, usIndex );
 				}
 
@@ -440,13 +441,13 @@ BOOLEAN LoadAllMapChangesFromMapTempFileAndApplyThem( )
 			case SLM_REMOVE_MERC:
 				break;
 			case SLM_REMOVE_ROOF:
-				if ( pMap->usImageType >= FIRSTTEXTURE && pMap->usImageType <= WIREFRAMES )
+				if ( VRTileTypeFromSave( pMap->usImageType ) >= FIRSTTEXTURE && VRTileTypeFromSave( pMap->usImageType ) <= WIREFRAMES )	// VR: the saved number, back to the type
 				{
 					RemoveAllRoofsOfTypeRange( pMap->usGridNo, FIRSTTEXTURE, WIREFRAMES );
 				}
 				else
 				{
-					GetTileIndexFromTypeSubIndex( pMap->usImageType, pMap->usSubImageIndex, &usIndex );
+					GetTileIndexFromTypeSubIndex( VRTileTypeFromSave( pMap->usImageType ), pMap->usSubImageIndex, &usIndex );	// VR: the saved number, back to the type
 
 					RemoveRoofAdjustSavefile( pMap->usGridNo, usIndex );
 				}
@@ -458,13 +459,13 @@ BOOLEAN LoadAllMapChangesFromMapTempFileAndApplyThem( )
 				++uiNumberOfElementsSavedBackToFile;
 				break;
 			case SLM_REMOVE_ONROOF:
-				if ( pMap->usImageType >= FIRSTTEXTURE && pMap->usImageType <= WIREFRAMES )
+				if ( VRTileTypeFromSave( pMap->usImageType ) >= FIRSTTEXTURE && VRTileTypeFromSave( pMap->usImageType ) <= WIREFRAMES )	// VR: the saved number, back to the type
 				{
 					RemoveAllOnRoofsOfTypeRange( pMap->usGridNo, FIRSTTEXTURE, WIREFRAMES );
 				}
 				else
 				{
-					GetTileIndexFromTypeSubIndex( pMap->usImageType, pMap->usSubImageIndex, &usIndex );
+					GetTileIndexFromTypeSubIndex( VRTileTypeFromSave( pMap->usImageType ), pMap->usSubImageIndex, &usIndex );	// VR: the saved number, back to the type
 
 					RemoveOnRoofAdjustSavefile( pMap->usGridNo, usIndex );
 				}
@@ -593,7 +594,7 @@ void AddStructToMapTempFile( INT32 uiMapIndex, UINT16 usIndex )
 
 		Map.usGridNo = uiMapIndex;
 		//	Map.usIndex		= usIndex;
-		Map.usImageType = (UINT16)uiType;
+		Map.usImageType = VRTileTypeToSave( uiType );	// VR: was (UINT16)uiType; a saved game keeps 1.13's number, or the pool type's own
 		Map.usSubImageIndex = usSubIndex;
 
 		Map.ubType = SLM_STRUCT;
@@ -629,7 +630,7 @@ void AddObjectToMapTempFile( INT32 uiMapIndex, UINT16 usIndex )
 
 		Map.usGridNo = uiMapIndex;
 		//	Map.usIndex		= usIndex;
-		Map.usImageType = (UINT16)uiType;
+		Map.usImageType = VRTileTypeToSave( uiType );	// VR: was (UINT16)uiType; a saved game keeps 1.13's number, or the pool type's own
 		Map.usSubImageIndex = usSubIndex;
 
 		Map.ubType = SLM_OBJECT;
@@ -664,7 +665,7 @@ void AddRemoveObjectToMapTempFile( INT32 uiMapIndex, UINT16 usIndex )
 
 		Map.usGridNo = uiMapIndex;
 		//	Map.usIndex		= usIndex;
-		Map.usImageType = (UINT16)uiType;
+		Map.usImageType = VRTileTypeToSave( uiType );	// VR: was (UINT16)uiType; a saved game keeps 1.13's number, or the pool type's own
 		Map.usSubImageIndex = usSubIndex;
 
 		Map.ubType = SLM_REMOVE_OBJECT;
@@ -694,7 +695,7 @@ void RemoveStructFromMapTempFile( INT32 uiMapIndex, UINT16 usIndex )
 
 		Map.usGridNo = uiMapIndex;
 		//	Map.usIndex			= usIndex;
-		Map.usImageType = (UINT16)uiType;
+		Map.usImageType = VRTileTypeToSave( uiType );	// VR: was (UINT16)uiType; a saved game keeps 1.13's number, or the pool type's own
 		Map.usSubImageIndex = usSubIndex;
 
 		Map.ubType = SLM_REMOVE_STRUCT;
@@ -723,7 +724,7 @@ void RemoveRoofFromMapTempFile( INT32 uiMapIndex, UINT16 usIndex )
 
 		Map.usGridNo = uiMapIndex;
 		//	Map.usIndex			= usIndex;
-		Map.usImageType = (UINT16)uiType;
+		Map.usImageType = VRTileTypeToSave( uiType );	// VR: was (UINT16)uiType; a saved game keeps 1.13's number, or the pool type's own
 		Map.usSubImageIndex = usSubIndex;
 
 		Map.ubType = SLM_REMOVE_ROOF;
@@ -752,7 +753,7 @@ void RemoveOnRoofFromMapTempFile( INT32 uiMapIndex, UINT16 usIndex )
 
 		Map.usGridNo = uiMapIndex;
 		//	Map.usIndex			= usIndex;
-		Map.usImageType = (UINT16)uiType;
+		Map.usImageType = VRTileTypeToSave( uiType );	// VR: was (UINT16)uiType; a saved game keeps 1.13's number, or the pool type's own
 		Map.usSubImageIndex = usSubIndex;
 
 		Map.ubType = SLM_REMOVE_ONROOF;
@@ -1168,7 +1169,7 @@ void AddStructToUnLoadedMapTempFile( INT32 uiMapIndex, UINT16 usIndex, INT16 sSe
 
 		Map.usGridNo = uiMapIndex;
 		//	Map.usIndex		= usIndex;
-		Map.usImageType = (UINT16)uiType;
+		Map.usImageType = VRTileTypeToSave( uiType );	// VR: was (UINT16)uiType; a saved game keeps 1.13's number, or the pool type's own
 		Map.usSubImageIndex = usSubIndex;
 
 
@@ -1195,7 +1196,7 @@ void AddObjectToUnLoadedMapTempFile( INT32 uiMapIndex, UINT16 usIndex, INT16 sSe
 
 		Map.usGridNo = uiMapIndex;
 		//	Map.usIndex		= usIndex;
-		Map.usImageType = (UINT16)uiType;
+		Map.usImageType = VRTileTypeToSave( uiType );	// VR: was (UINT16)uiType; a saved game keeps 1.13's number, or the pool type's own
 		Map.usSubImageIndex = usSubIndex;
 
 		Map.ubType = SLM_OBJECT;
@@ -1222,7 +1223,7 @@ void RemoveStructFromUnLoadedMapTempFile( INT32 uiMapIndex, UINT16 usIndex, INT1
 
 		Map.usGridNo = uiMapIndex;
 		//	Map.usIndex			= usIndex;
-		Map.usImageType = (UINT16)uiType;
+		Map.usImageType = VRTileTypeToSave( uiType );	// VR: was (UINT16)uiType; a saved game keeps 1.13's number, or the pool type's own
 		Map.usSubImageIndex = usSubIndex;
 
 		Map.ubType = SLM_REMOVE_STRUCT;
@@ -1249,7 +1250,7 @@ void AddRemoveObjectToUnLoadedMapTempFile( INT32 uiMapIndex, UINT16 usIndex, INT
 
 		Map.usGridNo = uiMapIndex;
 		//	Map.usIndex		= usIndex;
-		Map.usImageType = (UINT16)uiType;
+		Map.usImageType = VRTileTypeToSave( uiType );	// VR: was (UINT16)uiType; a saved game keeps 1.13's number, or the pool type's own
 		Map.usSubImageIndex = usSubIndex;
 
 		Map.ubType = SLM_REMOVE_OBJECT;
@@ -1363,7 +1364,7 @@ BOOLEAN RemoveGraphicFromTempFile( INT32 uiMapIndex, UINT16 usIndex, INT16 sSect
 		pMap = &pTempArrayOfMaps[ cnt ];
 
 		//if this is the peice we are looking for
-		if( pMap->usGridNo == uiMapIndex && pMap->usImageType == uiType && pMap->usSubImageIndex == usSubIndex )
+		if( pMap->usGridNo == uiMapIndex && pMap->usImageType == VRTileTypeToSave( uiType ) && pMap->usSubImageIndex == usSubIndex )	// VR: was == uiType; the record holds the saved number
 		{
 			//Do nothin
 			fRetVal = TRUE;

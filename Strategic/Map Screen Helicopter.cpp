@@ -1,4 +1,5 @@
 #include "Map Screen Helicopter.h"
+#include "VRTilePool.h"	// VR: the tile pool
 #include "VRPilot.h"	// VR: the helicopter needs a pilot
 #include "LaptopSave.h"
 #include "Vehicles.h"
@@ -2605,7 +2606,7 @@ static void AddHeliPiece( INT32 iGridNo, UINT16 sOStruct )
 void AddHelicopterToMaps( BOOLEAN fAdd, UINT8 ubSite )
 {
  	INT32 iGridNo = iRefuelHeliGridNo[ ubSite ];
-	INT32 iTileIndexNo = iRefuelHeliTileIndex[ ubSite ];
+	INT32 iTileIndexNo = VRTileFrom113( iRefuelHeliTileIndex[ ubSite ] );	// VR: HeliSites.xml holds 1.13's tile number; the pool's tiles stand between 1.13's
 	//INT16 sOStruct = 0;
 	INT16	sGridX, sGridY;
 	INT16	sCentreGridX, sCentreGridY;

@@ -10,7 +10,7 @@
 	#include "sysutil.h"
 	#include "Font Control.h"
 	#include "selectwin.h"
-	#include "VRCommonTiles.h"	// VR: the common tile slots in the object list
+	#include "VRTilePoolEditor.h"	// VR: the tile pool in the selection windows
 	#include "EditorDefines.h"
 	#include "Editor Taskbar Utils.h"
 
@@ -67,9 +67,9 @@ BOOLEAN fButtonsPresent=FALSE;
 
 //I've added these definitions to add readability, and minimize conversion time for changes
 //incase there are new values, etc.
-#define OSTRUCTS_NUMELEMENTS		( LASTOSTRUCT - FIRSTFULLSTRUCT + 22 )
+#define OSTRUCTS_NUMELEMENTS		( ( LASTOSTRUCT - FIRSTFULLSTRUCT + 1 ) * 11 + 1 )	// VR: was ( LASTOSTRUCT - FIRSTFULLSTRUCT + 22 ); 11 entries for each tree type, the pool's too, and one more
 #define OSTRUCTS1_NUMELEMENTS					5
-#define OSTRUCTS2_NUMELEMENTS					( 12 + VR_COMMON_TILE_TYPE_COUNT / 2 )	// VR: was 12; V:R's common structures (sandbags, wire) follow 1.13's
+#define OSTRUCTS2_NUMELEMENTS					( 12 + VR_POOL_COUNT_EIGHTOSTRUCT )	// VR: was 12; and the pool's objects
 #define BANKSLIST_NUMELEMENTS					5
 #define ROADSLIST_NUMELEMENTS					1
 #define DEBRISLIST_NUMELEMENTS				( LASTDEBRIS - DEBRISROCKS + 2 + 1 ) //+1 for ANOTHERDEBRIS
@@ -88,7 +88,7 @@ BOOLEAN fButtonsPresent=FALSE;
 //#define ROOM_NUMELEMENTS							( (LASTWALL-FIRSTWALL+1) + (LASTFLOOR-FIRSTFLOOR+1) + \
 //																				(LASTROOF-FIRSTROOF+1) + (LASTSLANTROOF-FIRSTSLANTROOF+1) )
 #define ROOM_NUMELEMENTS							( (LASTWALL-FIRSTWALL+1) + (LASTFLOOR-FIRSTFLOOR+1) + \
-																				(LASTROOF-FIRSTROOF+1) + (2 ))
+																				(LASTROOF-FIRSTROOF+1) + ( LASTSLANTROOF - FIRSTSLANTROOF + 1 ))	// VR: was (2 ); the pool's slant roofs stand between 1.13's two
 
 
 //This is a special case for trees which may have varying numbers.	There was a problem
@@ -399,7 +399,7 @@ void InitJA2SelectionWindow( void )
 		usETRLEObjects = hVObject->usNumberOfObjects;
 
 
-		for ( iCount2 = 0; iCount2 < usETRLEObjects; iCount2 += 3, iCount3++)
+		for ( iCount2 = 0; iCount2 < usETRLEObjects && iCount3 < OSTRUCTS_NUMELEMENTS - 1; iCount2 += 3, iCount3++)	// VR: and never past the list's end
 		{
 			OStructs[ iCount3 ].ubType = DISPLAY_GRAPHIC;
 			OStructs[ iCount3 ].hVObject = hVObject;
@@ -506,7 +506,7 @@ void InitJA2SelectionWindow( void )
 	OStructs2[ 11 ].usStart = DISPLAY_ALL_OBJECTS;
 	OStructs2[ 11 ].usEnd = 0;
 	OStructs2[ 11 ].uiObjIndx = TENTHOSTRUCT;
-	for ( INT32 iVR = 0; VRCommonStructSlot( iVR ) >= 0; ++iVR ) { DisplaySpec* pVR = &OStructs2[ 12 + iVR ]; pVR->ubType = DISPLAY_GRAPHIC; pVR->hVObject = gTileDatabase[gTileTypeStartIndex[VRCommonStructSlot( iVR )]].hTileSurface; pVR->usStart = DISPLAY_ALL_OBJECTS; pVR->usEnd = 0; pVR->uiObjIndx = VRCommonStructSlot( iVR ); }	// VR: the common slots' structures, the same in every tileset (VRCommonTiles.h)
+	for ( INT32 iVR = 0; iVR < VR_POOL_COUNT_EIGHTOSTRUCT; ++iVR ) { DisplaySpec* pVR = &OStructs2[ 12 + iVR ]; pVR->ubType = DISPLAY_GRAPHIC; pVR->hVObject = gTileDatabase[gTileTypeStartIndex[VRPOOL_EIGHTOSTRUCT + iVR]].hTileSurface; pVR->usStart = DISPLAY_ALL_OBJECTS; pVR->usEnd = 0; pVR->uiObjIndx = VRPOOL_EIGHTOSTRUCT + iVR; }	// VR: the pool's objects (sandbags, wire, barrels, vehicles ...)
 
 	// River banks and cliffs (the "river" button on the "terrain" toolbar)
 	BanksList[0].ubType = DISPLAY_GRAPHIC;
@@ -593,7 +593,7 @@ void InitJA2SelectionWindow( void )
 		Room[ iCount ].usEnd = 0;
 		Room[ iCount ].uiObjIndx = FIRSTROOF + iCount2;
 	}
-	for ( iCount2 = 0; iCount2 < 2/*(LASTSLANTROOF - FIRSTSLANTROOF + 1)*/; iCount2++, iCount++ )
+	for ( iCount2 = 0; iCount2 < (LASTSLANTROOF - FIRSTSLANTROOF + 1);/* VR: was 2 */ iCount2++, iCount++ )
 	{
 		Room[ iCount ].ubType = DISPLAY_GRAPHIC;
 		Room[ iCount ].hVObject = gTileDatabase[gTileTypeStartIndex[FIRSTSLANTROOF + iCount2]].hTileSurface;
@@ -1081,7 +1081,7 @@ void DisplaySelectionWindowGraphicalInformation()
 	}
 	SetFont( FONT12POINT1 );
 	SetFontForeground( FONT_WHITE );
-	if( pNode )
+	if( pNode && !VRTilePoolEditorInfoLine( pNode->uiObjIndx, pNode->uiIndex ) )	// VR: was if( pNode ); a pool tile's line names its own tileset
 	{
 		//usObjIndex = (UINT16)pNode->uiObjIndx;
 		//usIndex = pNode->uiIndex;
@@ -1101,6 +1101,7 @@ void DisplaySelectionWindowGraphicalInformation()
 				gTileSurfaceName[ pNode->uiObjIndx ] );
 		}
 	}
+	if ( !VRTilePoolEditorFilterLine( 390, 2 ) )	// VR: the tileset whose pool tiles show, in place of the map's tileset
 	mprintf( 390, 2, pDisplaySelectionWindowGraphicalInformationText[2],  gTilesets[ giCurrentTilesetID ].zName );
 }
 
@@ -1539,11 +1540,13 @@ BOOLEAN BuildDisplayWindow( DisplaySpec *pDisplaySpecs, UINT16 usNumSpecs, Displ
 
 	SaveSelectionList();
 
+	VRTilePoolEditorRemember( pDisplaySpecs, usNumSpecs, pDisplayList, pUpperLeft, pBottomRight, pSpacing, fFlags );	// VR: so that TAB can build the window again for another tileset's pool tiles
 	for (usSpecLoop = 0; usSpecLoop < usNumSpecs; usSpecLoop++)
 	{
 		pDisplaySpec = &(pDisplaySpecs[usSpecLoop]);
 		if (pDisplaySpec->ubType == DISPLAY_GRAPHIC)
 		{
+			if ( VRTilePoolEditorHides( pDisplaySpec->uiObjIndx ) ) continue;	// VR: pool tiles show one source tileset at a time (TAB)
 			if( !pDisplaySpec->hVObject )
 				return FALSE;
 			usETRLEStart = pDisplaySpec->usStart;
@@ -1555,6 +1558,7 @@ BOOLEAN BuildDisplayWindow( DisplaySpec *pDisplaySpecs, UINT16 usNumSpecs, Displ
 				usETRLEEnd = pDisplaySpec->hVObject->usNumberOfObjects - 1;
 			}
 
+			if ( usETRLEEnd >= pDisplaySpec->hVObject->usNumberOfObjects && VRTilePoolIsPoolType( pDisplaySpec->uiObjIndx ) ) { if ( usETRLEStart >= pDisplaySpec->hVObject->usNumberOfObjects ) continue; usETRLEEnd = pDisplaySpec->hVObject->usNumberOfObjects - 1; }	// VR: a pool graphic with fewer pictures shows what it has and does not end the list
 			if( usETRLEStart > usETRLEEnd )
 				return FALSE;
 			if( usETRLEEnd >= pDisplaySpec->hVObject->usNumberOfObjects )

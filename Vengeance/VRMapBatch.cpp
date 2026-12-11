@@ -22,7 +22,7 @@
 #include "worldman.h"
 #include "Structure Internals.h"
 #include "Shade Table Util.h"
-#include "VRCommonTiles.h"
+#include "VRTilePool.h"
 #include "Render Fun.h"
 #include "WorldDat.h"
 
@@ -30,7 +30,7 @@
 #define EDGEPOINTS_LOG		"vr_edgepoints.log"
 #define TANKPLACES_LOG		"vr_tankplaces.log"
 #define TILEDUMP_LOG		"vr_tiledump.log"
-#define TILEDUMP_PLACE		"vr_tiledump_place.txt"	// one map into which the common slots' structures are put; it is saved under another name and read back
+#define TILEDUMP_PLACE		"vr_tiledump_place.txt"	// one map into which pool tiles are put; it is saved under another name and read back
 #define TILEDUMP_DETAIL		"vr_tiledump_detail.txt"	// maps whose every tile is also written out in words, a file name a line
 #define TANKPLACES_MAPS	"vr_tankplaces_maps.txt"	// the maps the saving run writes places into, and how many each is to have
 #define TANKPLACES_TOTAL	2	// a map's tank places, the mappers' own counted, where the list does not say
@@ -374,7 +374,7 @@ static std::string TileWords( UINT16 usIndex, BOOLEAN fWithBuddy )
 	const TILE_ELEMENT* pTile = &gTileDatabase[ usIndex ];
 	std::string file = Upper( TileSurfaceFilenames[ uiType ] );
 	sprintf( line, "%s/%u %s pic%u flags%08X type%u terrain%u wall%u full%u tiles%u", gTileSurfaceName[ uiType ], (UINT32)usSub,
-			 file.c_str(), (UINT32)pTile->usRegionIndex, (UINT32)pTile->uiFlags, (UINT32)pTile->fType, (UINT32)pTile->ubTerrainID,
+			 file.c_str(), (UINT32)pTile->usRegionIndex, (UINT32)pTile->uiFlags, (UINT32)VRTileTypeToSave( pTile->fType ), (UINT32)pTile->ubTerrainID,
 			 (UINT32)pTile->usWallOrientation, (UINT32)pTile->ubFullTile, (UINT32)pTile->ubNumberOfTiles );
 	std::string words( line );
 
@@ -497,11 +497,33 @@ static void TileDump( const char* szFileName, BOOLEAN fDetail )
 	}
 }
 
-// The map named in vr_tiledump_place.txt gets the first tile of each common structure slot on free tiles outdoors, put
-// there as the editor's paste does; it is saved as VRCOMMON_<map> into the write profile, read back, and dumped with
-// every tile in words. The lines of the dump then show the common tiles and their shadows after a save and a load,
-// and the saved file shows how they are written.
-static void CommonTilesRoundTrip( const char* szFileName )
+// The map named in vr_tiledump_place.txt gets pool tiles put in (VRTilePool.h): the first pool type of every base
+// type, and the sandbags and the concertina wire, each on a free tile outdoors and in the layer its kind belongs to,
+// as the editor's paste does. The map is saved as VRPOOL_<map> into the write profile, read back, and dumped with
+// every tile in words. A line a pool tile says whether it is still there after the save and the load.
+struct PlacedPoolTile { INT32 sTile; INT32 iType; INT32 iLayer; };
+
+static INT32 LayerOfPoolType( INT32 iType )
+{
+	const INT32 iBase = VRTilePoolBaseType( (UINT32)iType );
+	if ( iBase <= DEEPWATERTEXTURE || ( iBase >= FIRSTFLOOR && iBase <= LASTFLOOR ) )
+		return( 0 );	// land
+	if ( iBase >= FIRSTROOF && iBase <= LASTSLANTROOF )
+		return( 4 );	// roof
+	if ( iBase >= FIRSTONROOF && iBase <= LASTONROOF )
+		return( 5 );	// on roof
+	if ( ( iBase >= DEBRISROCKS && iBase <= LASTDEBRIS ) || iBase == DEBRIS2MISC || iBase == ANOTHERDEBRIS )
+		return( 1 );	// object
+	return( 2 );		// structure
+}
+
+static LEVELNODE* LayerHead( INT32 sTile, INT32 iLayer )
+{
+	MAP_ELEMENT* pMap = &gpWorldLevelData[ sTile ];
+	return( iLayer == 0 ? pMap->pLandHead : iLayer == 1 ? pMap->pObjectHead : iLayer == 2 ? pMap->pStructHead : iLayer == 4 ? pMap->pRoofHead : pMap->pOnRoofHead );
+}
+
+static void PoolTilesRoundTrip( const char* szFileName )
 {
 	FILE* pList = fopen( TILEDUMP_PLACE, "r" );
 	if ( !pList )
@@ -515,32 +537,70 @@ static void CommonTilesRoundTrip( const char* szFileName )
 	if ( !n || Upper( line ) != Upper( szFileName ) )
 		return;
 
-	FILE* pLog = fopen( TILEDUMP_LOG, "a" );
-	INT32 sTile = WORLD_MAX / 2 + WORLD_COLS / 2;
-	for ( INT32 iPair = 0; VRCommonStructSlot( iPair ) >= 0; ++iPair )
+	// which pool types: the first of every base type, and the two the game builds
+	std::vector<INT32> types;
+	std::set<INT32> bases;
+	for ( INT32 i = 0; VRTilePoolTypeAt( i ) >= 0; ++i )
 	{
-		const INT32 iSlot = VRCommonStructSlot( iPair );
+		const INT32 iType = VRTilePoolTypeAt( i );
+		if ( VRTilePoolIsShadow( (UINT32)iType ) || !bases.insert( VRTilePoolBaseType( (UINT32)iType ) ).second )
+			continue;
+		types.push_back( iType );
+	}
+	static const char* const files[] = { "sandbag.sti", "spot_1.sti" };
+	for ( size_t f = 0; f < sizeof( files ) / sizeof( files[0] ); ++f )
+	{
+		const INT32 iType = VRTilePoolTypeByFile( giCurrentTilesetID, files[f] );
+		if ( iType >= 0 )
+			types.push_back( iType );
+	}
+
+	std::vector<PlacedPoolTile> placed;
+	FILE* pLog = fopen( TILEDUMP_LOG, "a" );
+	INT32 sTile = WORLD_COLS * 20 + 20;
+	for ( size_t i = 0; i < types.size(); ++i )
+	{
 		for ( ; sTile < WORLD_MAX; sTile += 3 )
-			if ( GridNoOnVisibleWorldTile( sTile ) && !gpWorldLevelData[ sTile ].pStructureHead && !gpWorldLevelData[ sTile ].pStructHead && !GridNoIndoors( sTile ) )
+			if ( GridNoOnVisibleWorldTile( sTile ) && !gpWorldLevelData[ sTile ].pStructureHead && !gpWorldLevelData[ sTile ].pStructHead && !gpWorldLevelData[ sTile ].pRoofHead && !GridNoIndoors( sTile ) )
 				break;
 		if ( sTile >= WORLD_MAX )
 			break;
-		const BOOLEAN fAdded = AddStructToHead( sTile, gTileTypeStartIndex[ iSlot ] );
+		PlacedPoolTile t = { sTile, types[i], LayerOfPoolType( types[i] ) };
+		const UINT16 usTile = gTileTypeStartIndex[ t.iType ];
+		const BOOLEAN fAdded = t.iLayer == 0 ? AddLandToHead( sTile, usTile ) : t.iLayer == 1 ? AddObjectToHead( sTile, usTile ) : t.iLayer == 2 ? AddStructToHead( sTile, usTile )
+							 : t.iLayer == 4 ? AddRoofToHead( sTile, usTile ) : AddOnRoofToHead( sTile, usTile );
+		INT32 iNumber = 0, iSet = 0;
+		const char* szFile = "";
+		VRTilePoolDescribe( (UINT32)t.iType, &iNumber, &iSet, &szFile );
 		if ( pLog )
-			fprintf( pLog, "PLACED\t%s\t%s (%s) on tile %d: %s\n", szFileName, gTileSurfaceName[ iSlot ], gTilesets[ 0 ].TileSurfaceFilenames[ iSlot ], sTile, fAdded ? "added" : "NOT ADDED" );
+			fprintf( pLog, "PLACED\t%s\tpool type %d (TILESETS\\%d\\%s, behaves like %s) on tile %d, layer %d: %s\n", szFileName, iNumber, iSet, szFile,
+					 gTileSurfaceName[ VRTilePoolBaseType( (UINT32)t.iType ) ], sTile, t.iLayer, fAdded ? "added" : "NOT ADDED" );
+		if ( fAdded )
+			placed.push_back( t );
 		sTile += 3;
 	}
 	if ( pLog )
 		fclose( pLog );
 
 	char name[300];
-	sprintf( name, "VRCOMMON_%s", szFileName );
+	sprintf( name, "VRPOOL_%s", szFileName );
 	const BOOLEAN fSaved = SaveWorld( name );
 	const BOOLEAN fLoaded = fSaved && LoadWorld( name );
+	INT32 iKept = 0;
 	pLog = fopen( TILEDUMP_LOG, "a" );
+	if ( fLoaded )
+		for ( size_t i = 0; i < placed.size(); ++i )
+		{
+			BOOLEAN fThere = FALSE;
+			for ( LEVELNODE* pNode = LayerHead( placed[i].sTile, placed[i].iLayer ); pNode && !fThere; pNode = pNode->pNext )
+				fThere = ( pNode->usIndex == gTileTypeStartIndex[ placed[i].iType ] );
+			iKept += fThere;
+			if ( !fThere && pLog )
+				fprintf( pLog, "PLACED\t%s\tLOST after the save and the load: the pool tile on tile %d, layer %d\n", szFileName, placed[i].sTile, placed[i].iLayer );
+		}
 	if ( pLog )
 	{
-		fprintf( pLog, "PLACED\t%s\tsaved as %s: %s; read back: %s\n", szFileName, name, fSaved ? "yes" : "NO", fLoaded ? "yes" : "NO" );
+		fprintf( pLog, "PLACED\t%s\tsaved as %s: %s; read back: %s; %d of %d pool tiles are where they were put\n", szFileName, name, fSaved ? "yes" : "NO", fLoaded ? "yes" : "NO", iKept, (INT32)placed.size() );
 		fclose( pLog );
 	}
 	if ( fLoaded )
@@ -554,7 +614,7 @@ BOOLEAN VRMapBatchSavesThisMap( const char* szFileName, FLOAT dMajorMapVersion, 
 	if ( VRMapBatchDumpsTiles() )
 	{
 		TileDump( szFileName, FALSE );
-		CommonTilesRoundTrip( szFileName );
+		PoolTilesRoundTrip( szFileName );
 	}
 
 	BOOLEAN fSave = VRMapBatchSaves() && ( !fCurrentFormat || VRMapBatchSavesEveryMap() );

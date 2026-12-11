@@ -1,4 +1,5 @@
 #include <iostream>
+#include "VRTilePool.h"	// VR: the tile pool
 #include "VRGameOptions.h"	// VR: Die Hard starting cash
 #include <sstream>
 
@@ -5990,7 +5991,7 @@ static int l_AddRemoveObjectToUnLoadedMapTempFile(lua_State* L)
 	if (lua_gettop(L) >= 5)
 	{
 		uiMapIndex = lua_tointeger(L, 1);
-		usIndex = lua_tointeger(L, 2);
+		usIndex = (UINT16)VRTileFrom113( lua_tointeger(L, 2) );	// VR: a script names a tile by 1.13's number
 		sSectorX = lua_tointeger(L, 3);
 		sSectorY = lua_tointeger(L, 4);
 		ubSectorZ = lua_tointeger(L, 5);
@@ -6013,7 +6014,7 @@ static int l_RemoveStructFromUnLoadedMapTempFile(lua_State* L)
 	if (lua_gettop(L) >= 5)
 	{
 		uiMapIndex = lua_tointeger(L, 1);
-		usIndex = lua_tointeger(L, 2);
+		usIndex = (UINT16)VRTileFrom113( lua_tointeger(L, 2) );	// VR: a script names a tile by 1.13's number
 		sSectorX = lua_tointeger(L, 3);
 		sSectorY = lua_tointeger(L, 4);
 		ubSectorZ = lua_tointeger(L, 5);
@@ -6035,7 +6036,7 @@ static int l_AddObjectToUnLoadedMapTempFile(lua_State* L)
 	if (lua_gettop(L) >= 5)
 	{
 		uiMapIndex = lua_tointeger(L, 1);
-		usIndex = lua_tointeger(L, 2);
+		usIndex = (UINT16)VRTileFrom113( lua_tointeger(L, 2) );	// VR: a script names a tile by 1.13's number
 		sSectorX = lua_tointeger(L, 3);
 		sSectorY = lua_tointeger(L, 4);
 		ubSectorZ = lua_tointeger(L, 5);
@@ -6057,7 +6058,7 @@ static int l_AddStructToUnLoadedMapTempFile(lua_State* L)
 	if (lua_gettop(L) >= 5)
 	{
 		uiMapIndex = lua_tointeger(L, 1);
-		usIndex = lua_tointeger(L, 2);
+		usIndex = (UINT16)VRTileFrom113( lua_tointeger(L, 2) );	// VR: a script names a tile by 1.13's number
 		sSectorX = lua_tointeger(L, 3);
 		sSectorY = lua_tointeger(L, 4);
 		ubSectorZ = lua_tointeger(L, 5);
@@ -6146,7 +6147,7 @@ static int l_RemoveStruct(lua_State* L)
 
 	if (lua_gettop(L) >= 3)
 	{
-		UINT32 uiCheckType = lua_tointeger(L, 1);
+		UINT32 uiCheckType = VRTilesetTableSlot( lua_tointeger(L, 1) );	// VR: a script names a tile type by 1.13's number
 		UINT16 usSubIndex = lua_tointeger(L, 2);
 		UINT32 Gridno = lua_tointeger(L, 3);
 
@@ -6163,7 +6164,7 @@ static int l_AddStructToHead(lua_State* L)
 
 	if (lua_gettop(L) >= 3)
 	{
-		UINT32 uiCheckType = lua_tointeger(L, 1);
+		UINT32 uiCheckType = VRTilesetTableSlot( lua_tointeger(L, 1) );	// VR: a script names a tile type by 1.13's number
 		UINT16 usSubIndex = lua_tointeger(L, 2);
 		UINT32 Gridno = lua_tointeger(L, 3);
 

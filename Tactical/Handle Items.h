@@ -312,7 +312,7 @@ std::vector<std::pair<INT16, STR16> > GetCurrentSectorAllowedFortificationTileSe
 // get all allowed indizes for a specific tileset. 'Allowed' as in: used in our structure construct entries
 std::vector<std::pair<INT16, STR16> > GetTileSetIndexVector( INT16 aKey );
 
-std::string GetNameToTileSet( UINT8 aIndex );
+std::string GetNameToTileSet( UINT32 aIndex );	// VR: was UINT8
 INT16 GetStructureConstructIndexToTileset( INT16 aTileset );
 INT16 GetStructureDeConstructIndexToTileset( INT16 aTileset );
 std::set<UINT8> GetStructureConstructDirectionIndizes( INT16 aEntry, BOOLEAN afNorth, BOOLEAN afEast, BOOLEAN afSouth, BOOLEAN afWest );

@@ -30,7 +30,7 @@
 #include "VRIntel.h"
 #include "VRArrival.h"
 #include "VRSandbags.h"
-#include "VRCommonTiles.h"
+#include "VRTilePool.h"
 #include "VRMilitiaCommand.h"
 #include "overhead map.h"
 #include "IMP MainPage.h"
@@ -4344,7 +4344,7 @@ void VRTestTick( void )
 			break;
 
 		case VRSTEP_COMMONTILES:
-			VRCommonTilesTest( (UINT16)step.uiMilliseconds, step.uiKey != 0, Log );
+			VRTilePoolTest( (UINT16)step.uiMilliseconds, step.uiKey != 0, Log );
 			fDone = TRUE;
 			break;
 

@@ -14,6 +14,7 @@
 	#include "Sys Globals.h"
 	#include "SmartMethod.h"
 	#include "selectwin.h"
+	#include "VRTilePoolEditor.h"	// VR: the tile pool in the editor
 	#include "Interface.h"
 	#include "lighting.h"
 	#include "Interactive Tiles.h"
@@ -1544,7 +1545,7 @@ void HandleKeyboardShortcuts( )
 					CurrentPaste -= ( gfShowTerrainTileButtons && CurrentPaste > 0 ) ? 1 : 0;
 					break;
 				case SHIFT_RIGHTARROW:
-					CurrentPaste += ( gfShowTerrainTileButtons && CurrentPaste < 8 ) ? 1 : 0;
+					CurrentPaste += ( gfShowTerrainTileButtons && CurrentPaste < DEEPWATERTEXTURE ) ? 1 : 0;	// VR: was < 8; the last ground type, with the pool's textures on the way
 					break;
 
 				case PGUP:
@@ -2927,6 +2928,7 @@ UINT32 WaitForSelectionWindowResponse( void )
 	{
 		if ( DummyEvent.usEvent == KEY_DOWN )
 		{
+			VRTilePoolEditorKey( DummyEvent.usParam );	// VR: TAB and SHIFT+TAB step through the tilesets whose pool tiles the window shows
 			switch( DummyEvent.usParam )
 			{
 				case SPACE:

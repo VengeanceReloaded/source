@@ -1,4 +1,5 @@
 #include "connect.h"
+#include "VRTilePool.h"	// VR: the tile pool
 #include "VRSandbags.h"	// VR: empty sandbags are filled before a wall is built of them
 #include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
 	#include "Items.h"
@@ -7296,6 +7297,7 @@ INT16 GetTileSetTindexToTileSetName( INT32 asTileSetId, std::string aTileSetName
 	// search wether structure exists in the current tilesets. If not, well, too bad
 	for ( INT16 iType = 0; iType < giNumberOfTileTypes; ++iType )
 	{
+		if ( VRTilePoolOwnSlotHasName( iType ) ) continue;	// VR: a pool type stands back where the map's own slots have a file of its name: the own slot is found, as in 1.13
 		// if tileset is from the current tileset, check that
 		if ( gTilesets[asTileSetId].TileSurfaceFilenames[iType][0] )
 		{
@@ -7465,6 +7467,7 @@ BOOLEAN BuildFortification( INT32 sGridNo, SOLDIERTYPE *pSoldier, OBJECTTYPE *pO
 	// search wether structure exists in the current tilesets. If not, well, too bad
 	for ( INT32 iType = 0; iType < giNumberOfTileTypes; ++iType )
 	{
+		if ( VRTilePoolOwnSlotHasName( iType ) ) continue;	// VR: a pool type stands back where the map's own slots have a file of its name: the own slot is found, as in 1.13
 		// if tileset is from the current tileset, check that
 		if ( gTilesets[giCurrentTilesetID].TileSurfaceFilenames[iType][0] )
 		{
@@ -7674,6 +7677,7 @@ UINT8	CheckBuildFortification( INT32 sGridNo, INT8 sLevel, UINT8 usIndex, UINT32
 	// search wether structure exists in the current tilesets. If not, well, too bad
 	for ( INT32 iType = 0; iType < giNumberOfTileTypes; ++iType )
 	{
+		if ( VRTilePoolOwnSlotHasName( iType ) ) continue;	// VR: a pool type stands back where the map's own slots have a file of its name: the own slot is found, as in 1.13
 		// if tileset is from the current tileset, check that
 		if ( gTilesets[giCurrentTilesetID].TileSurfaceFilenames[iType][0] )
 		{
@@ -7737,6 +7741,7 @@ BOOLEAN	BuildStructFromName( INT32 sGridNo, INT8 sLevel, const char* aStr, UINT8
 	// search wether structure exists in the current tilesets. If not, well, too bad
 	for ( INT32 iType = 0; iType < giNumberOfTileTypes; ++iType )
 	{
+		if ( VRTilePoolOwnSlotHasName( iType ) ) continue;	// VR: a pool type stands back where the map's own slots have a file of its name: the own slot is found, as in 1.13
 		// if tileset is from the current tileset, check that
 		if ( gTilesets[giCurrentTilesetID].TileSurfaceFilenames[iType][0] )
 		{
@@ -7884,6 +7889,7 @@ BOOLEAN	BuildFortification( INT32 sGridNo, INT8 sLevel, UINT8 usIndex, UINT32 us
 	// search wether structure exists in the current tilesets. If not, well, too bad
 	for ( INT32 iType = 0; iType < giNumberOfTileTypes; ++iType )
 	{
+		if ( VRTilePoolOwnSlotHasName( iType ) ) continue;	// VR: a pool type stands back where the map's own slots have a file of its name: the own slot is found, as in 1.13
 		// if tileset is from the current tileset, check that
 		if ( gTilesets[giCurrentTilesetID].TileSurfaceFilenames[iType][0] )
 		{
@@ -8358,6 +8364,7 @@ std::vector<std::pair<INT16, STR16> > GetCurrentSectorAllowedFortificationTileSe
 
 		for ( INT32 iType = 0; iType < giNumberOfTileTypes; ++iType )
 		{
+			if ( VRTilePoolOwnSlotHasName( iType ) ) continue;	// VR: a pool type stands back where the map's own slots have a file of its name: the own slot is found, as in 1.13
 			// if tileset is from the current tileset, check that
 			if ( gTilesets[asTileSetId].TileSurfaceFilenames[iType][0] )
 			{
@@ -8419,7 +8426,7 @@ std::vector<std::pair<INT16, STR16> > GetTileSetIndexVector( INT16 aKey )
 	return vec;
 }
 
-std::string GetNameToTileSet( UINT8 aIndex )
+std::string GetNameToTileSet( UINT32 aIndex )	// VR: was UINT8; with the tile pool a type's number is above 255
 {
 	// if tileset is from the current tileset, check that
 	if ( gTilesets[giCurrentTilesetID].TileSurfaceFilenames[aIndex][0] )
@@ -8540,6 +8547,7 @@ void AddFortificationPlanNode( INT32 sGridNo, INT8 sLevel, INT16 sFortificationS
 		{
 			for ( INT32 iType = 0; iType < giNumberOfTileTypes; ++iType )
 			{
+				if ( VRTilePoolOwnSlotHasName( iType ) ) continue;	// VR: a pool type stands back where the map's own slots have a file of its name: the own slot is found, as in 1.13
 				// if tileset is from the current tileset, check that
 				if ( gTilesets[giCurrentTilesetID].TileSurfaceFilenames[iType][0] )
 				{

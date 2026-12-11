@@ -1,4 +1,5 @@
 #include "VRItems.h"	// VR: V:R's item rules (phosphorus)
+#include "VRTilePool.h"	// VR: the tile pool
 #include "WorldDat.h"
 #include "VRArtillery.h"	// VR: allied artillery
 #include "VRKingpinFort.h"	// VR: the rooms of Kingpin's fort
@@ -1240,7 +1241,7 @@ INT8 ExplosiveDamageStructureAtGridNo( STRUCTURE * pCurrent, STRUCTURE **ppNextC
 				// Get tile type
 				GetTileType( pNode->usIndex, &uiTileType );
 				// Check if we are a fountain!
-				if ( _stricmp( gTilesets[ giCurrentTilesetID ].TileSurfaceFilenames[ uiTileType ], "fount1.sti" ) == 0 )
+				if ( _stricmp( VRTilePoolFileName( uiTileType, giCurrentTilesetID ), "fount1.sti" ) == 0/* VR: was gTilesets[ giCurrentTilesetID ].TileSurfaceFilenames[ uiTileType ]; a pool tile has its name on every map */ )
 				{
 					// Yes we are!
 					// Remove water....

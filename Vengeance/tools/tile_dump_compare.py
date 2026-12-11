@@ -25,7 +25,7 @@ def read(folder):
                 continue
             finger, _, rest = line.partition("\t| ")
             name = finger.split("\t", 1)[0].upper()
-            if name.startswith("VRCOMMON_"):        # a copy made by the run itself, with the common tiles put in
+            if name.startswith("VRPOOL_"):          # a copy made by the run itself, with pool tiles put in
                 placed.append(line)
                 continue
             maps[name] = finger.split("\t")[1:]
@@ -68,7 +68,7 @@ def main():
                 print("      second only: %s" % x)
 
     for line in placed:
-        print("  second run, common tiles put into a map: %s" % line.replace("\t", " | "))
+        print("  second run, pool tiles put into a map: %s" % line.replace("\t", " | "))
 
     def cost(x):
         rows = [v for v in x.values() if v]

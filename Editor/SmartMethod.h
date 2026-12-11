@@ -34,7 +34,7 @@ void PasteSmartBrokenWall( INT32 iMapIndex );
 
 extern UINT8 gubDoorUIValue;
 extern UINT8 gubWindowUIValue;
-extern UINT8 gubWallUIValue;
+extern UINT16 gubWallUIValue;	// VR: was UINT8
 extern UINT8 gubBrokenWallUIValue;
 
 #endif

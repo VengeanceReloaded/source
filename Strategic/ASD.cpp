@@ -4,6 +4,7 @@
 */
 
 #include <set>
+#include "VRTilePool.h"	// VR: the tile pool
 #include <math.h>
 #include "ASD.h"
 #include "strategic.h"
@@ -1397,7 +1398,7 @@ void HandleEnemyHelicopterOnGroundGraphic( )
 		if ( id >= ENEMYHELI_MAX )
 			break;
 
-		AddEnemyHelicopterToMaps( ((*it).sector_current == currentsector), ((*it).flagmask & ENEMYHELI_DESTROYED), gModSettings.sEnemyHeliBaseParkGridno[id], gModSettings.sEnemyHeliBaseParkTileIndex );
+		AddEnemyHelicopterToMaps( ((*it).sector_current == currentsector), ((*it).flagmask & ENEMYHELI_DESTROYED), gModSettings.sEnemyHeliBaseParkGridno[id], VRTileFrom113( gModSettings.sEnemyHeliBaseParkTileIndex ) );	// VR: the setting holds 1.13's tile number
 	}
 
 	// Invalidate rendering (if we have any helis at all)

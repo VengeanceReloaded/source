@@ -1,5 +1,6 @@
 
 #include "WorldDat.h"
+#include "VRTilePool.h"	// VR: the tile pool
 #include "sysutil.h"
 	#include "Utilities.h"
 	#include "renderworld.h"
@@ -172,10 +173,10 @@ void InitNewOverheadDB( UINT8 ubTilesetID )
 		// Create video object
 
 		// Adjust for BPP
-		FilenameForBPP( gTilesets[ ubTilesetID ].TileSurfaceFilenames[ uiLoop ], cFileBPP);
+		FilenameForBPP( (STR)VRTilePoolFileName( uiLoop, ubTilesetID ), cFileBPP);	// VR: was gTilesets[ ubTilesetID ].TileSurfaceFilenames[ uiLoop ]; a pool type has its name on every map
 
 		// Adjust for tileset position
-		sprintf( cAdjustedFile, "TILESETS\\%d\\T\\%s", ubTilesetID, cFileBPP );
+		sprintf( cAdjustedFile, "TILESETS\\%d\\T\\%s", VRTilePoolFolder( uiLoop, ubTilesetID ), cFileBPP );	// VR: was ubTilesetID; a pool type's small tiles are in its own tileset's folder
 
 		VObjectDesc.fCreateFlags = VOBJECT_CREATE_FROMFILE;
 		strcpy( VObjectDesc.ImageFile, cAdjustedFile);
@@ -202,7 +203,7 @@ void InitNewOverheadDB( UINT8 ubTilesetID )
 				// TRY loading from default directory
 				FilenameForBPP( gTilesets[ TLS_GENERIC_1 ].TileSurfaceFilenames[ uiLoop ], cFileBPP);
 				// Adjust for tileset position
-				sprintf( cAdjustedFile, "TILESETS\\0\\T\\%s", cFileBPP );
+				sprintf( cAdjustedFile, "TILESETS\\%d\\T\\%s", VRTilePoolFolder( uiLoop, 0 ), cFileBPP );	// VR: was the base tileset's folder; a pool type's small tiles are in its own tileset's
 			#endif
 
 			// LOAD ONE WE KNOW ABOUT!

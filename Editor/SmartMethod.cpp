@@ -9,7 +9,7 @@
 
 UINT8 gubDoorUIValue = 0;
 UINT8 gubWindowUIValue = 0;
-UINT8 gubWallUIValue = FIRSTWALL;
+UINT16 gubWallUIValue = FIRSTWALL;	// VR: was UINT8; with the tile pool a wall type's number is above 255
 UINT8 gubBrokenWallUIValue = 0;
 
 void CalcSmartWallDefault( UINT16 *pusObjIndex, UINT16 *pusUseIndex )
@@ -88,22 +88,22 @@ UINT16 CalcSmartBrokenWallIndex( UINT16 usWallOrientation )
 
 void IncSmartWallUIValue()
 {
-	gubWallUIValue += gubWallUIValue < LASTWALL ? 1 : -3;
+	gubWallUIValue += gubWallUIValue < LASTWALL ? 1 : -( LASTWALL - FIRSTWALL );	// VR: was -3; the pool's walls stand between 1.13's four
 }
 
 void DecSmartWallUIValue()
 {
-	gubWallUIValue -= gubWallUIValue > FIRSTWALL ? 1 : -3;
+	gubWallUIValue -= gubWallUIValue > FIRSTWALL ? 1 : -( LASTWALL - FIRSTWALL );	// VR: was -3; the pool's walls stand between 1.13's four
 }
 
 void IncSmartDoorUIValue()
 {
-	gubDoorUIValue += gubDoorUIValue < 7 ? 1 : -7;
+	gubDoorUIValue += gubDoorUIValue < ( LASTDOOR - FIRSTDOOR ) * 2 + 1 ? 1 : -( ( LASTDOOR - FIRSTDOOR ) * 2 + 1 );	// VR: was 7 and -7; every door type open and closed, the pool's too
 }
 
 void DecSmartDoorUIValue()
 {
-	gubDoorUIValue -= gubDoorUIValue > 0 ? 1 : -7;
+	gubDoorUIValue -= gubDoorUIValue > 0 ? 1 : -( ( LASTDOOR - FIRSTDOOR ) * 2 + 1 );	// VR: was -7
 }
 
 void IncSmartWindowUIValue()
@@ -267,8 +267,8 @@ void PasteSmartWall( INT32 iMapIndex )
 	UINT16 usWallType;
 
 	//These are the counters for the walls of each type
-	UINT16 usNumV[4]={0,0,0,0}; //vertical wall weights
-	UINT16 usNumH[4]={0,0,0,0}; //horizontal wall weights
+	UINT16 usNumV[ LASTWALL - FIRSTWALL + 1 ]={0,0,0,0}; //vertical wall weights	// VR: was [4]; one for every wall type, the pool's included
+	UINT16 usNumH[ LASTWALL - FIRSTWALL + 1 ]={0,0,0,0}; //horizontal wall weights	// VR: was [4]
 
 	//*A* See above documentation
 	if( GetVerticalWall( iMapIndex ) && GetHorizontalWall( iMapIndex ) )

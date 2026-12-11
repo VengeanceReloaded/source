@@ -9,7 +9,6 @@
 	#include "edit_sys.h"
 	#include "editscreen.h"
 	#include "selectwin.h"
-	#include "VRCommonTiles.h"	// VR: the common tile slots and the eraser
 	#include "EditorTerrain.h"
 	#include "EditorBuildings.h"
 	#include "EditorMercs.h"
@@ -149,7 +148,6 @@ void EraseMapTile( INT32 iMapIndex )
 			RemoveAllStructsOfTypeRange( iMapIndex, FIRSTOSTRUCT, LASTOSTRUCT );
 			RemoveAllStructsOfTypeRange( iMapIndex, FIRSTVEHICLE, SECONDVEHICLE );
 			RemoveAllStructsOfTypeRange( iMapIndex, FIRSTDEBRISSTRUCT, SECONDDEBRISSTRUCT );
-			VRRemoveCommonStructs( iMapIndex );	// VR: and the common slots' structures (sandbags, wire)
 			RemoveAllStructsOfTypeRange( iMapIndex, NINTHOSTRUCT, TENTHOSTRUCT );
 			RemoveAllStructsOfTypeRange( iMapIndex, FIRSTLARGEEXPDEBRIS, SECONDLARGEEXPDEBRIS );
 			RemoveAllObjectsOfTypeRange( iMapIndex, DEBRIS2MISC, DEBRIS2MISC );
@@ -496,7 +494,7 @@ UINT16 GetRandomIndexByRange( UINT16 usRangeStart, UINT16 usRangeEnd )
 	for ( usWhich = 0; usWhich < *pNumSelList; usWhich++ )
 	{
 		usObject = (UINT16)pSelList[ usWhich ].uiObject;
-		if ( (usObject >= usRangeStart) && (usObject <= usRangeEnd) )
+		if ( (usObject >= usRangeStart) && (usObject <= usRangeEnd) && usNumInPickList < 50 )	// VR: and never past the list's 50 places
 		{
 			usPickList[ usNumInPickList ] = usObject;
 			usNumInPickList++;
@@ -517,7 +515,7 @@ UINT16 GetRandomTypeByRange( UINT16 usRangeStart, UINT16 usRangeEnd )
 	for ( i = 0; i < *pNumSelList; i++ )
 	{
 		usObject = (UINT16)pSelList[ i ].uiObject;
-		if ( (usObject >= usRangeStart) && (usObject <= usRangeEnd) )
+		if ( (usObject >= usRangeStart) && (usObject <= usRangeEnd) && usNumInPickList < 50 )	// VR: and never past the list's 50 places
 		{
 			GetTileType( usObject, &uiType );
 			usPickList[ usNumInPickList ] = (UINT16)uiType;

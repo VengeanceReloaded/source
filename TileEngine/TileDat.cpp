@@ -2,11 +2,12 @@
 	#include "worlddef.h"
 
 #include "GameSettings.h"
+#include "VRTilePool.h"	// VR: the tile pool
 
 INT32 giNumberOfTiles; //Madd: new global variables to allow for a variable number of Pitems
 INT32 giNumberOfTileTypes; 
 
-INT16 gOpenDoorList[20] =
+INT16 gOpenDoorList[ 20 + 4 * VR_POOL_COUNT_FOURTHDOOR ] =	// VR: was 20; the pool's doors follow 1.13's (VRTilePoolInit)
 {
 	FIRSTDOOR1,
 	SECONDDOOR1,
@@ -27,7 +28,7 @@ INT16 gOpenDoorList[20] =
 	-1
 };
 
-INT16 gOpenDoorShadowList[20] =
+INT16 gOpenDoorShadowList[ 20 + 4 * VR_POOL_COUNT_FOURTHDOOR ] =	// VR: was 20; the pool's doors follow 1.13's (VRTilePoolInit)
 {
 	FIRSTDOORSH1,
 	SECONDDOORSH1,
@@ -48,7 +49,7 @@ INT16 gOpenDoorShadowList[20] =
 	-1
 };
 
-INT16 gClosedDoorList[20] =
+INT16 gClosedDoorList[ 20 + 4 * VR_POOL_COUNT_FOURTHDOOR ] =	// VR: was 20; the pool's doors follow 1.13's (VRTilePoolInit)
 {
 	FIRSTDOOR5,
 	SECONDDOOR5,
@@ -69,7 +70,7 @@ INT16 gClosedDoorList[20] =
 	-1
 };
 
-INT16 gClosedDoorShadowList[20] =
+INT16 gClosedDoorShadowList[ 20 + 4 * VR_POOL_COUNT_FOURTHDOOR ] =	// VR: was 20; the pool's doors follow 1.13's (VRTilePoolInit)
 {
 	FIRSTDOORSH5,
 	SECONDDOORSH5,
@@ -133,7 +134,6 @@ INT16 gReverseShadowBuddys[] =
 	FIRSTLARGEEXPDEBRISSHADOW,	FIRSTLARGEEXPDEBRISSHADOW1,			FIRSTLARGEEXPDEBRIS1,
 	SECONDLARGEEXPDEBRISSHADOW,	SECONDLARGEEXPDEBRISSHADOW1,			SECONDLARGEEXPDEBRIS1,
 
-	VR_COMMON_REVERSE_SHADOW_BUDDYS	// VR: the common slots' shadows and their structures
 	-1
 };
 
@@ -178,7 +178,6 @@ INT16 gForwardShadowBuddys[] =
 	FIRSTLARGEEXPDEBRIS,	FIRSTLARGEEXPDEBRIS1,			FIRSTLARGEEXPDEBRISSHADOW1,
 	SECONDLARGEEXPDEBRIS,	SECONDLARGEEXPDEBRIS1,		SECONDLARGEEXPDEBRISSHADOW1,
 
-	VR_COMMON_FORWARD_SHADOW_BUDDYS	// VR: the common slots' structures and their shadows
 	-1
 
 };
@@ -364,7 +363,6 @@ STR gTileSurfaceName[NUMBEROFTILETYPES] =
 "HUMANBLOOD",
 "CREATUREBLOOD",
 "FIRSTSWITCHES",
-VR_COMMON_TILE_TYPE_NAMES	// VR: the common slots
 
 // ABSOLUTELY NO STUFF PAST HERE!
 // CAN BE SAVED IN THE MAP DIRECTLY!
@@ -552,7 +550,6 @@ UINT16	gNumTilesPerType[ NUMBEROFTILETYPES ] =
 	HUMANBLOOD16									- HUMANBLOOD1 + 1,
 	CREATUREBLOOD16								- CREATUREBLOOD1 + 1,
 	FIRSTSWITCHES21								- FIRSTSWITCHES1 + 1,
-	VR_COMMON_TILE_TYPE_SIZES	// VR: the common slots
 
 	// NO SAVED STUFF AFTER HERE!
 	REVEALEDSLANTROOFS8						- REVEALEDSLANTROOFS1 + 1,
@@ -623,6 +620,8 @@ void	SetSpecificDatabaseValues( UINT16 usType, UINT16 uiDatabaseElem, TILE_ELEME
 	UINT8 ubLoop;
 	INT16						sIndexDiff;
 	UINT32					cnt;
+
+	VRTilePoolSetValues( usType, uiDatabaseElem, TileElement );	// VR: a pool tile's shadow partner and what its base type gets by name
 
 	// SETUP BUDDYS FOR SHADOWS
 	cnt = 0;
@@ -930,7 +929,7 @@ void	SetSpecificDatabaseValues( UINT16 usType, UINT16 uiDatabaseElem, TILE_ELEME
 			uiDatabaseElem <= DEEPWATERTEXTURE10 )
 	{
 		// Set tile 'fullness' attribute
-		TileElement->ubFullTile = gFullBaseTileValues[ uiDatabaseElem ];
+		TileElement->ubFullTile = gFullBaseTileValues[ VRTilePoolFullnessIndex( usType, uiDatabaseElem ) ];	// VR: was [ uiDatabaseElem ]; the table is in 1.13's tile order, and a pool texture reads its base type's row
 	}
 
 	if ( usType >= FIRSTONROOF && usType <= SECONDONROOF )
@@ -975,6 +974,7 @@ void	SetSpecificDatabaseValues( UINT16 usType, UINT16 uiDatabaseElem, TILE_ELEME
 // Madd: sets the giNumberOfTiles variable
 void SetNumberOfTiles()
 {
+	VRTilePoolInit();	// VR: the tile pool's tables, before anything reads the per-type tables
 	giNumberOfTiles = P4ITEM1 + ((gGameExternalOptions.ubNumPItems - 3) * 5000);
 	giNumberOfTileTypes = P4ITEMS + (gGameExternalOptions.ubNumPItems - 3);
 }

@@ -1,5 +1,6 @@
 
 	#include <stdio.h>
+#include "VRTilePool.h"	// VR: the tile pool
 	#include "types.h"
 	#include "lighting.h"
 	#include "Shade Table Util.h"
@@ -124,7 +125,7 @@ BOOLEAN LoadShadeTable( HVOBJECT pObj, UINT32 uiTileTypeIndex )
 	
 	//BF
 	//strcpy( ShadeFileName, TileSurfaceFilenames[ uiTileTypeIndex ] );
-	sprintf( ShadeFileName, "%s\\%s", SHADE_TABLE_DIR, TileSurfaceFilenames[ uiTileTypeIndex ] );
+	sprintf( ShadeFileName, "%s\\%s", SHADE_TABLE_DIR, VRTilePoolShadeName( uiTileTypeIndex ) );	// VR: was TileSurfaceFilenames[ uiTileTypeIndex ]; a pool type keeps its shade tables under a name of its own
 	
 	ptr = strstr( ShadeFileName, "." );
 	if( !ptr )
@@ -178,7 +179,7 @@ BOOLEAN SaveShadeTable( HVOBJECT pObj, UINT32 uiTileTypeIndex )
 	
 	// BF
 	//strcpy( ShadeFileName, TileSurfaceFilenames[ uiTileTypeIndex ] );
-	sprintf_s( ShadeFileName, "%s\\%s", SHADE_TABLE_DIR, TileSurfaceFilenames[ uiTileTypeIndex ] );
+	sprintf_s( ShadeFileName, "%s\\%s", SHADE_TABLE_DIR, VRTilePoolShadeName( uiTileTypeIndex ) );	// VR: was TileSurfaceFilenames[ uiTileTypeIndex ]; a pool type keeps its shade tables under a name of its own
 
 	ptr = strstr( ShadeFileName, "." );
 	if( !ptr )

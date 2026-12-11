@@ -340,7 +340,7 @@ void RestoreWalls( INT32 iMapIndex )
 	UINT32 uiTileType;
 	UINT16 usWallType;
 	UINT16 usWallOrientation;
-	UINT8 ubSaveWallUIValue;
+	UINT16 ubSaveWallUIValue;	// VR: was UINT8; with the tile pool a wall type's number is above 255
 	BOOLEAN fDone = FALSE;
 
 	pWall = GetHorizontalWall( iMapIndex );
@@ -415,7 +415,7 @@ void RestoreWalls( INT32 iMapIndex )
 		if( usWallType != 0xffff )
 		{
 			ubSaveWallUIValue = gubWallUIValue; //save the wall UI value.
-			gubWallUIValue = (UINT8)usWallType;	//trick the UI value
+			gubWallUIValue = usWallType;	//trick the UI value	// VR: was (UINT8)usWallType
 			PasteSmartWall( iMapIndex );				//paste smart wall with fake UI value
 			gubWallUIValue = ubSaveWallUIValue;	//restore the real UI value.
 		}

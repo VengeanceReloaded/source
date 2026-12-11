@@ -6,8 +6,8 @@
 # -Overlay <folder>: its files are copied into that profile first; the editor reads its write profile as the top
 # layer, so this puts files in front of the game's data for this run only (the wire's files before the data has them).
 # -Detail <file>: maps (a file name a line) whose every tile is also written out in words.
-# -Place <map file name>: that map also gets the common slots' structures put in, is saved as VRCOMMON_<map> into the
-# profile and read back (a build with the common slots only); the saved copy is kept in the report folder.
+# -Place <map file name>: that map also gets pool tiles put in, is saved as VRPOOL_<map> into the profile and read back
+# (a build with the tile pool only); the saved copy is kept in the report folder.
 # Ja2.ini is put back afterwards. Nothing in gamedir, gamedir-vr or Fixes is written.
 # The logs end in <TestDir>\reports\tiledump\<Label>; compare two labels with tile_dump_compare.py.
 #
@@ -107,7 +107,7 @@ New-Item -ItemType Directory -Force $rep | Out-Null
 if (Test-Path $batchLog) { Move-Item $batchLog (Join-Path $rep "batch.log") -Force }
 if (Test-Path $detailHere) { Remove-Item $detailHere -Force }
 if (Test-Path $placeHere) { Remove-Item $placeHere -Force }
-Get-ChildItem (Join-Path $out "MAPS") -Filter "VRCOMMON_*" -ErrorAction SilentlyContinue | Copy-Item -Destination $rep -Force
+Get-ChildItem (Join-Path $out "MAPS") -Filter "VRPOOL_*" -ErrorAction SilentlyContinue | Copy-Item -Destination $rep -Force
 Get-ChildItem (Join-Path $TestDir "vr_tiledump_*.txt") -ErrorAction SilentlyContinue | Move-Item -Destination $rep -Force
 if (Test-Path $dumpLog) {
   Move-Item $dumpLog (Join-Path $rep "tiledump.log") -Force
