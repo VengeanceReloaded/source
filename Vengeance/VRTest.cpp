@@ -2027,6 +2027,17 @@ static void WriteVehicles( const char* pLabel )
 			}
 			sprintf( part, "; fuel per minute %d", VRFuelPerMinute( pGroup, 6 ) );
 			times += part;
+			// who the group holds, with the survivalists counted for its travel time
+			times += "; group members:";
+			for ( PLAYERGROUP* pPlayer = pGroup->pPlayerList; pPlayer; pPlayer = pPlayer->next )
+			{
+				if ( !pPlayer->pSoldier )
+					continue;
+				sprintf( part, " %d(survival %d)", (INT32)pPlayer->pSoldier->ubProfile, (INT32)NUM_SKILL_TRAITS( pPlayer->pSoldier, SURVIVAL_NT ) );
+				times += part;
+			}
+			sprintf( part, "; survivalists -%.2f%%", (DOUBLE)VRSurvivalistsPercent( pGroup ) );
+			times += part;
 		}
 
 		Log( "  vehicle %d \"%ls\" in %c%d between sectors %d, group %d, %d seats:%s; minutes to the next sector%s", iVehicle,

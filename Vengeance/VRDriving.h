@@ -37,6 +37,10 @@ BOOLEAN VRDriverAtTheWheel( GROUP* pGroup );
 // survivalist aboard (see VRVehicleTraverseTime).
 BOOLEAN VRVehicleBonusAboard( GROUP* pGroup );
 
+// The survivalists' reduction for this group, in per cent, as VRVehicleTraverseTime
+// counts it (for the test driver).
+FLOAT VRSurvivalistsPercent( GROUP* pGroup );
+
 // The same function: the time a vehicle group needs for a sector, given the time
 // before any reduction. The survivalists counted are the vehicle's own passengers,
 // by 1.13's rule (every one aboard, at most MAX_STACKABLE_LESS_TRAVEL_TIME_BONUSES of

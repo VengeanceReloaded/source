@@ -78,6 +78,11 @@ static FLOAT SurvivalistsPercent( GROUP* pGroup )
 	return( dSurvivalists * gSkillTraitValues.ubSVGroupTimeSpentForTravellingVehicle );
 }
 
+FLOAT VRSurvivalistsPercent( GROUP* pGroup )
+{
+	return( SurvivalistsPercent( pGroup ) );
+}
+
 BOOLEAN VRVehicleBonusAboard( GROUP* pGroup )
 {
 	return( DriversPercent( pGroup ) > 0 || SurvivalistsPercent( pGroup ) > 0 );
