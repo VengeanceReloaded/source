@@ -1,5 +1,6 @@
 #include "VRItems.h"	// VR: V:R's item rules (phosphorus)
 #include "VRTilePool.h"	// VR: the tile pool
+#include "VRSamTerminal.h"	// VR: a SAM terminal that is a tile of the pool
 #include "WorldDat.h"
 #include "VRArtillery.h"	// VR: allied artillery
 #include "VRKingpinFort.h"	// VR: the rooms of Kingpin's fort
@@ -5258,7 +5259,7 @@ void UpdateSAMDoneRepair( INT16 sSectorX, INT16 sSectorY, INT16 sSectorZ	)
 		if ( pSamList[ cnt ] == sSectorNo )
 		{
 			// get graphic.......
-			GetTileIndexFromTypeSubIndex( EIGHTISTRUCT, (UINT16)( gbSAMGraphicList[ cnt ] ), &usGoodGraphic );
+			GetTileIndexFromTypeSubIndex( VRSamTerminalType( sSectorX, sSectorY ), (UINT16)( gbSAMGraphicList[ cnt ] ), &usGoodGraphic );	// VR: was EIGHTISTRUCT; the pool's terminal where the map's tileset has none
 
 			// Damaged one ( current ) is 2 less...
 			usDamagedGraphic = usGoodGraphic - 2;

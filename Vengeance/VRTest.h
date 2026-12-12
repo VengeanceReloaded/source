@@ -177,6 +177,14 @@
 //                                                the merc builds each on a free tile near him and takes it down again
 //                                                through the game's own building (VRTilePool.h); with "keep" he
 //                                                leaves them standing
+//   samterminal                                  the control terminal of the SAM sites (VRSamTerminal.h): every SAM's sector,
+//                                                tileset and the terminal's tile type (the tileset's own slot or the tile
+//                                                pool's); for the loaded sector's SAM what stands on its two tiles and
+//                                                the SAM's condition
+//   samterminal look                             the view goes to the loaded sector's terminal, its room without the roof
+//   samterminal blast <item>                     this explosive goes off on the terminal's tile
+//   samterminal repair                           the SAM's condition is set to 100 and the game's own repair step runs
+//                                                (UpdateSAMDoneRepair), then the report as above
 //   sandbags <profile> [<label>]                 write what he holds, the empty and filled sandbags on him and the filled
 //                                                ones at his feet, his action points and the shovel setting
 //   militia <what> ...                           militia command (VRMilitiaCommand.h):
