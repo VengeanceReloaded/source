@@ -41,6 +41,9 @@ def type_list():
     text = open(os.path.join(VR, "TileEngine", "TileDat.h"), encoding="latin-1").read()
     body = text[text.index("enum TileTypeDefines"):]
     body = body[body.index("{") + 1:body.index("};")]
+    # 1.13's types in 1.13's order: the lines V:R added for the tile pool's blocks (VR_POOL_TYPES) are passed by, the
+    # tileset table and the map files count without them
+    body = "\n".join(line for line in body.splitlines() if "VR_" not in line)
     body = re.sub(r"//[^\n]*", "", body)
     names = [re.sub(r"\s*=.*", "", n.strip()) for n in body.split(",") if n.strip()]
     return [n for n in names if n != "NUMBEROFTILETYPES"]
