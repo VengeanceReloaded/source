@@ -46,6 +46,8 @@ static SGPPoint*	spUpperLeft = NULL;
 static SGPPoint*	spBottomRight = NULL;
 static SGPPoint*	spSpacing = NULL;
 static UINT16		sfFlags = 0;
+static BOOLEAN		sfRebuilding = FALSE;	// TAB is building the window again
+static BOOLEAN		sfHasPool = FALSE;		// the open window has pool tiles to step through
 
 static INT32 SetOfPoolType( UINT32 uiType )
 {
@@ -68,6 +70,15 @@ void VRTilePoolEditorRemember( void* pSpecs, UINT16 usCount, void* ppList, void*
 	spBottomRight = (SGPPoint*)pBottomRight;
 	spSpacing = (SGPPoint*)pSpacing;
 	sfFlags = fFlags;
+
+	// a window that is opened starts with the map's own tiles alone, whatever the last window showed
+	if ( !sfRebuilding )
+		siShownSet = -1;
+
+	sfHasPool = FALSE;
+	for ( UINT16 i = 0; i < susSpecs && !sfHasPool; ++i )
+		if ( spSpecs[ i ].ubType == DISPLAY_GRAPHIC && SetOfPoolType( spSpecs[ i ].uiObjIndx ) >= 0 )
+			sfHasPool = TRUE;
 }
 
 void VRTilePoolEditorKey( UINT32 uiKey )
@@ -116,7 +127,21 @@ void VRTilePoolEditorKey( UINT32 uiKey )
 	if ( *sppList )
 		*sppList = TrashList( *sppList );
 	iTopWinCutOff = (INT16)spUpperLeft->iY;
+	sfRebuilding = TRUE;
 	BuildDisplayWindow( spSpecs, susSpecs, sppList, spUpperLeft, spBottomRight, spSpacing, sfFlags );
+	sfRebuilding = FALSE;
+
+	// A long window (the objects) has the pool's tiles far below the map's own: where the first of them does not
+	// show whole in the window as it opens, scroll to its row. A short window (the walls) stays at its top.
+	if ( siShownSet >= 0 )
+	{
+		const DisplayList* pFirst = NULL;
+		for ( const DisplayList* pNode = *sppList; pNode; pNode = pNode->pNext )
+			if ( SetOfPoolType( pNode->uiObjIndx ) == siShownSet && ( !pFirst || pNode->iY < pFirst->iY ) )
+				pFirst = pNode;
+		if ( pFirst && pFirst->iY + pFirst->iHeight > spBottomRight->iY )
+			iTopWinCutOff = pFirst->iY;
+	}
 }
 
 BOOLEAN VRTilePoolEditorInfoLine( UINT32 uiType, UINT32 uiPicture )
@@ -132,9 +157,33 @@ BOOLEAN VRTilePoolEditorInfoLine( UINT32 uiType, UINT32 uiPicture )
 
 BOOLEAN VRTilePoolEditorFilterLine( INT32 iX, INT32 iY )
 {
-	if ( siShownSet < 0 || siShownSet >= MAX_TILESETS )
+	if ( !sfHasPool || siShownSet >= MAX_TILESETS )
 		return( FALSE );
-	mprintf( iX, iY, L"Pool: tileset %d %s (TAB, SHIFT+TAB)", siShownSet, gTilesets[ siShownSet ].zName );
+
+	// chosen pool tiles of tilesets that do not show now: they stay chosen, so say that they are there
+	INT32 iHidden = 0;
+	if ( pSelList && pNumSelList )
+		for ( INT32 i = 0; i < *pNumSelList; ++i )
+			if ( VRTilePoolEditorHides( pSelList[ i ].uiObject ) )
+				++iHidden;
+
+	CHAR16 szLine[ 200 ], szHidden[ 60 ] = L"";
+	if ( iHidden )
+		swprintf( szHidden, 60, L", %d chosen not shown", iHidden );
+	if ( siShownSet < 0 )
+		swprintf( szLine, 200, L"Tileset: %s (TAB: tile pool)%s", gTilesets[ giCurrentTilesetID ].zName, szHidden );
+	else
+		swprintf( szLine, 200, L"Pool: tileset %d %s (TAB, SHIFT+TAB)%s", siShownSet, gTilesets[ siShownSet ].zName, szHidden );
+
+	// at the window's right edge, clear of the line for the picture under the cursor; never left of where 1.13 puts it
+	INT32 iAt = iX;
+	if ( spBottomRight )
+	{
+		const INT32 iRight = (INT32)spBottomRight->iX - StringPixLength( szLine, FONT12POINT1 ) - 4;
+		if ( iRight > iAt )
+			iAt = iRight;
+	}
+	mprintf( iAt, iY, L"%s", szLine );
 	return( TRUE );
 }
 

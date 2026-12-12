@@ -1542,10 +1542,10 @@ void HandleKeyboardShortcuts( )
 
 				//Select next/prev terrain tile to draw with.
 				case SHIFT_LEFTARROW:
-					CurrentPaste -= ( gfShowTerrainTileButtons && CurrentPaste > 0 ) ? 1 : 0;
+					CurrentPaste -= ( gfShowTerrainTileButtons && CurrentPaste > 0 ) ? 1 : 0; gfRenderTaskbar = TRUE;	// VR: draw the buttons again, 1.13 left the old one marked until the next click
 					break;
 				case SHIFT_RIGHTARROW:
-					CurrentPaste += ( gfShowTerrainTileButtons && CurrentPaste < DEEPWATERTEXTURE ) ? 1 : 0;	// VR: was < 8; the last ground type, with the pool's textures on the way
+					CurrentPaste += ( gfShowTerrainTileButtons && CurrentPaste < DEEPWATERTEXTURE ) ? 1 : 0; gfRenderTaskbar = TRUE;	// VR: was < 8; the last ground type, with the pool's textures on the way; and draw the buttons again
 					break;
 
 				case PGUP:

@@ -22,7 +22,10 @@
 // Not built yet, see docs/tilesets/megatileset.md: a pool texture as the background texture, a window for the pool's
 // ground textures, cliffs, roads, fences and water (those kinds are not in the pool).
 //
-// None of this has been run: the editor was not started after it was written (Andrzej, 11 December: "No yet").
+// Seen on screen on 12 December 2026 (README, "Seen working on 12 December 2026: the tile pool in the map editor").
+// From that look: an opened window always starts with the map's own tiles; in a long window TAB scrolls to the
+// tileset's first pool tile; the text line stands at the window's right edge and counts chosen tiles that do not
+// show; the ground buttons are drawn again after SHIFT+LEFT / SHIFT+RIGHT.
 
 // --- the nine ground buttons (Editor/EditorTerrain.cpp, Editor/editscreen.cpp)
 
@@ -43,5 +46,6 @@ void	VRTilePoolEditorRemember( void* pSpecs, UINT16 usCount, void* ppList, void*
 void	VRTilePoolEditorKey( UINT32 uiKey );
 // The text line for the picture under the cursor; TRUE if it was a pool type and the line is written.
 BOOLEAN	VRTilePoolEditorInfoLine( UINT32 uiType, UINT32 uiPicture );
-// The text naming the tileset whose pool tiles show; FALSE (nothing written) while the map's own show alone.
+// The text naming the tileset whose tiles show, with the keys and the count of chosen tiles that do not show now;
+// FALSE (nothing written) for a window that has no pool tiles.
 BOOLEAN	VRTilePoolEditorFilterLine( INT32 iX, INT32 iY );
