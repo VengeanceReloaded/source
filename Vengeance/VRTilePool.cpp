@@ -58,15 +58,16 @@ struct POOL_RECORD
 	UINT16		usPartner;			// a structure's shadow, a shadow's structure: that pool type's number; 0 none
 	UINT16		usTiles;
 	UINT8		fShadow;
+	UINT16		usRoad;				// a road picture's road pieces: that pool type's number; 0 none
 };
 
 static const POOL_RECORD sRecord[] =
 {
-#define VR_POOL_RECORD( number, block, base, set, file, partner, tiles, shadow ) \
-	{ number, VRPOOL_##block, VR_POOL_COUNT_##block, VRPOOL_##block##_TILE1, base, set, file, partner, tiles, shadow },
+#define VR_POOL_RECORD( number, block, base, set, file, partner, tiles, shadow, road ) \
+	{ number, VRPOOL_##block, VR_POOL_COUNT_##block, VRPOOL_##block##_TILE1, base, set, file, partner, tiles, shadow, road },
 #include "VRTilePoolData.inc"
 #undef VR_POOL_RECORD
-	{ 0, 0, 0, 0, 0, 0, "", 0, 0, 0 }	// so that an empty pool still compiles
+	{ 0, 0, 0, 0, 0, 0, "", 0, 0, 0, 0 }	// so that an empty pool still compiles
 };
 static const INT32 RECORDS = sizeof( sRecord ) / sizeof( sRecord[ 0 ] ) - 1;
 static_assert( sizeof( sRecord ) / sizeof( sRecord[ 0 ] ) - 1 == VR_POOL_TYPE_COUNT, "VRTilePoolData.inc and VRTilePoolList.h are out of step: run Vengeance/tools/tile_pool_make.py" );
@@ -492,6 +493,16 @@ INT32 VRTilePoolBaseType( UINT32 uiType )
 {
 	const INT32 r = RecordOf( uiType );
 	return( r < 0 ? (INT32)uiType : sRecord[ r ].usBaseType );
+}
+
+INT32 VRTilePoolRoadPieces( UINT32 uiType )
+{
+	if ( uiType == FIRSTROAD )
+		return( ROADPIECES );
+	const INT32 r = RecordOf( uiType );
+	if ( r < 0 || !sRecord[ r ].usRoad || sRecordOfNumber[ sRecord[ r ].usRoad ] < 0 )
+		return( -1 );
+	return( sTypeOfRecord[ sRecordOfNumber[ sRecord[ r ].usRoad ] ] );
 }
 
 INT32 VRTilePoolCount( void )

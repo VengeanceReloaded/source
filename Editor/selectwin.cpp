@@ -70,8 +70,8 @@ BOOLEAN fButtonsPresent=FALSE;
 #define OSTRUCTS_NUMELEMENTS		( ( LASTOSTRUCT - FIRSTFULLSTRUCT + 1 ) * 11 + 1 )	// VR: was ( LASTOSTRUCT - FIRSTFULLSTRUCT + 22 ); 11 entries for each tree type, the pool's too, and one more
 #define OSTRUCTS1_NUMELEMENTS					5
 #define OSTRUCTS2_NUMELEMENTS					( 12 + VR_POOL_COUNT_EIGHTOSTRUCT )	// VR: was 12; and the pool's objects
-#define BANKSLIST_NUMELEMENTS					5
-#define ROADSLIST_NUMELEMENTS					1
+#define BANKSLIST_NUMELEMENTS					( 5 + VR_POOL_COUNT_FENCESTRUCT + VR_POOL_COUNT_DEBRISROCKS )	// VR: was 5; and the pool's fences and road pictures
+#define ROADSLIST_NUMELEMENTS					( 1 + VR_POOL_COUNT_DEBRISROCKS )	// VR: was 1; and the pool's road pictures
 #define DEBRISLIST_NUMELEMENTS				( LASTDEBRIS - DEBRISROCKS + 2 + 1 ) //+1 for ANOTHERDEBRIS
 
 #define SINGLEWALL_NUMELEMENTS				( (LASTWALL-FIRSTWALL+1) * 2 )
@@ -544,6 +544,7 @@ void InitJA2SelectionWindow( void )
 	RoadsList[0].usStart = DISPLAY_ALL_OBJECTS;
 	RoadsList[0].usEnd = 0;
 	RoadsList[0].uiObjIndx = FIRSTROAD;
+	VRTilePoolEditorBanksAndRoads( &BanksList[ 5 ], BANKSLIST_NUMELEMENTS - 5, &RoadsList[ 1 ], ROADSLIST_NUMELEMENTS - 1 );	// VR: the pool's fences and roads
 
 	// Debris (the "bent can" button on the "terrain", and "buildings" toolbars)
 	for ( iCount = 0; iCount < (LASTDEBRIS - DEBRISROCKS + 1); iCount++ )

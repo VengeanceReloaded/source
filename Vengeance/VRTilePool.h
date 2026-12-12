@@ -40,8 +40,20 @@
 // - Shadows, door animations, roads: what 1.13 ties to fixed slots is given to the pool types by VRTilePoolSetValues
 //   and by longer door lists, from each pool type's base type.
 //
-// Not in the pool, left out of this first build (docs/tilesets/megatileset.md, section 8, lists them): water,
-// cliffs, and the single slots whose kind the game knows only by one fixed type.
+// Fences, roads and water, 12 December 2026. Andrzej: "Yes, I'd like to have access to multiple roads, fences, etc. on a
+// single map." and, to the question whether to build fences, roads and water into the pool: "Yes, build them".
+// - 1.13 knows each of these by one slot, not by a run, so each has a block of its own right before its slot:
+//   fences before FENCESTRUCT with their shadows before FENCESHADOW, shallow water before REGWATERTEXTURE, deep water
+//   before DEEPWATERTEXTURE, road pieces before ROADPIECES. 1.13's lines that name the one slot (all of them in the
+//   map editor) are widened to "the block and the slot". The game itself tells water by its terrain, a fence by its
+//   structure file and a road by its terrain, which the pool types already take from their base type.
+// - A road is two slots: the pictures of whole road shapes (FIRSTROAD), which the editor's road window shows, and
+//   the single tiles a picked shape is laid out of (ROADPIECES). A pool road picture is one tileset's picture file
+//   together with the pieces that tileset lays it with (VRTilePoolRoadPieces); the pictures stand after FIRSTROAD,
+//   inside the roads' run, in the block named by the type that follows it (DEBRISROCKS).
+//
+// Not in the pool (docs/tilesets/megatileset.md, section 8, lists them): cliffs, which are one graphic in every
+// tileset, and the single slots whose kind the game knows only by one fixed type.
 
 #include "types.h"
 #include "VRTilePoolList.h"
@@ -105,6 +117,9 @@ UINT32	VRTileTypeFromSave( UINT16 usSaved );
 BOOLEAN	VRTilePoolIsPoolType( UINT32 uiType );
 BOOLEAN	VRTilePoolIsShadow( UINT32 uiType );			// a pool type that is the shadow of a pool structure
 INT32	VRTilePoolBaseType( UINT32 uiType );			// the 1.13 type it behaves like; uiType itself for a 1.13 type
+// The type of the single road tiles a road picture is laid out of: ROADPIECES for 1.13's FIRSTROAD, a pool road
+// picture's own pool road pieces; -1 for a type that is not a road picture.
+INT32	VRTilePoolRoadPieces( UINT32 uiType );
 INT32	VRTilePoolCount( void );						// how many pool types there are
 INT32	VRTilePoolTypeAt( INT32 iIndex );				// the pool types in the order of the list; -1 past the end
 // its own number, the tileset and file it is read from; FALSE for a 1.13 type

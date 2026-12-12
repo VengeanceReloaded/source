@@ -16,6 +16,9 @@ pool adds, inside each kind's run of slots, one more type for every different gr
 that kind. A pool type is read from the folder of the tileset it was found in (TILESETS\\<set>\\<file>, its structure
 file beside it) and behaves like the slot it was found in, its "base type". A structure whose slot has a shadow slot
 brings the shadow the game shows with it in that tileset, as a pool type of its own in the shadows' run.
+Fences, road pieces and the two waters are single slots, not runs: each has a block right before its slot. A road
+picture (the shapes the editor's road window shows) is in the pool once for each road it is the picture of, with
+the number of that road's pieces beside it.
 
 Numbers. Each pool type has a number of its own (the first column of pool.tsv) that never changes and is never given
 to another graphic: map files and saved games name a pool tile by it. A graphic keeps its number as long as its
@@ -46,6 +49,8 @@ BLOCKS = [
     # block (stands before)  first tile of that type  bases
     ("SEVENTHTEXTURE", "SEVENTHTEXTURE1", ["FIRSTTEXTURE", "SECONDTEXTURE", "THIRDTEXTURE", "FOURTHTEXTURE",
                                            "FIFTHTEXTURE", "SIXTHTEXTURE", "SEVENTHTEXTURE"], None),
+    ("REGWATERTEXTURE", "REGWATERTEXTURE1", ["REGWATERTEXTURE"], None),
+    ("DEEPWATERTEXTURE", "DEEPWATERTEXTURE1", ["DEEPWATERTEXTURE"], None),
     ("EIGHTOSTRUCT", "EIGHTOSTRUCT1", ["FIRSTOSTRUCT", "SECONDOSTRUCT", "THIRDOSTRUCT", "FOURTHOSTRUCT",
                                        "FIFTHOSTRUCT", "SIXTHOSTRUCT", "SEVENTHOSTRUCT", "EIGHTOSTRUCT",
                                        "NINTHOSTRUCT", "TENTHOSTRUCT", "FIRSTVEHICLE", "SECONDVEHICLE",
@@ -56,6 +61,7 @@ BLOCKS = [
     ("FOURTHWALL", "FOURTHWALL1", ["FIRSTWALL", "SECONDWALL", "THIRDWALL", "FOURTHWALL"], None),
     ("FOURTHDOOR", "FOURTHDOOR1", ["FIRSTDOOR", "SECONDDOOR", "THIRDDOOR", "FOURTHDOOR"], "FOURTHDOORSHADOW"),
     ("FOURTHDOORSHADOW", "FOURTHDOORSH1", [], None),
+    ("ROADPIECES", "ROADPIECES001", ["ROADPIECES"], None),
     ("FOURTHDECORATIONS", "FOURTHDECORATIONS1", ["FIRSTDECORATIONS", "SECONDDECORATIONS", "THIRDDECORATIONS",
                                                  "FOURTHDECORATIONS"], None),
     ("FOURTHWALLDECAL", "FOURTHWALLDECAL1", ["FIRSTWALLDECAL", "SECONDWALLDECAL", "THIRDWALLDECAL",
@@ -67,9 +73,30 @@ BLOCKS = [
     ("SECONDONROOF", "SECONDONROOF1", ["FIRSTONROOF", "SECONDONROOF"], None),
     ("FOURTHISTRUCT", "FOURTHISTRUCT1", ["FIRSTISTRUCT", "SECONDISTRUCT", "THRIDISTRUCT", "FOURTHISTRUCT",
                                          "FIFTHISTRUCT", "SIXTHISTRUCT", "SEVENTHISTRUCT", "EIGHTISTRUCT"], None),
+    # the road pictures stand after FIRSTROAD, the one 1.13 type of the roads' run, so the block is named by the type
+    # that follows it
+    ("DEBRISROCKS", "DEBRISROCKS1", ["FIRSTROAD"], None),
     ("DEBRISMISC", "DEBRISMISC1", ["DEBRISROCKS", "DEBRISWOOD", "DEBRISWEEDS", "DEBRISGRASS", "DEBRISSAND",
                                    "DEBRISMISC", "DEBRIS2MISC", "ANOTHERDEBRIS"], None),
+    ("FENCESTRUCT", "FENCESTRUCT1", ["FENCESTRUCT"], "FENCESHADOW"),
+    ("FENCESHADOW", "FENCESHADOW1", [], None),
 ]
+
+# slots left out: what stands in them is not what the slot is for
+LEFT_OUT = {
+    (1, "REGWATERTEXTURE"): "the caves' pit pieces (pit_1.sti) stand in the water slot; as pool water they would be water",
+}
+
+# A road is two slots. FIRSTROAD holds the pictures of whole road shapes: the map editor's road window shows them,
+# and a picked shape is laid out of single tiles from ROADPIECES. A pool road picture is therefore one tileset's
+# FIRSTROAD graphic together with the ROADPIECES graphic that tileset lays it with; the same picture file with
+# another tileset's pieces is another pool type. The pieces are pool types of their own.
+ROAD_PICTURES = "FIRSTROAD"
+ROAD_PIECES = "ROADPIECES"
+
+# The pool type holds as many tiles as the file has pictures, where that is fewer than the slot may hold: the six
+# road piece files have 312 of 400, and the editor's road shapes name pieces 1 to 312.
+TILES_AS_THE_FILE_HAS = {"ROADPIECES"}
 
 # the shadow slot of a structure slot (TileEngine\TileDat.cpp, gForwardShadowBuddys)
 SHADOW_OF = {}
@@ -135,27 +162,45 @@ def main():
         r = slots[(s, tname)]
         return (s if r["from"] == "own" else 0), r
 
+    def owns(s, tname):
+        r = slots[(s, tname)]
+        return r["from"] == "own" and bool(r["file"])
+
     # what is in the data now: key -> entry
     found = collections.OrderedDict()
     for s in sets:
         for tname in names113[:number113["FIRSTSWITCHES"] + 1]:
             if tname not in block_of_base:
                 continue
-            r = slots[(s, tname)]
-            if r["from"] != "own" or not r["file"]:
+            if (s, tname) in LEFT_OUT:
                 continue
+            from_set, road = s, None
+            if tname == ROAD_PICTURES:
+                # every tileset with a road of its own, be it the pictures or the pieces
+                if not owns(s, ROAD_PICTURES) and not owns(s, ROAD_PIECES):
+                    continue
+                from_set, r = resolved(s, ROAD_PICTURES)
+                road = resolved(s, ROAD_PIECES)[1]["graphic (md5)"]
+                if not r["file"] or not road:
+                    continue
+            else:
+                r = slots[(s, tname)]
+                if not owns(s, tname):
+                    continue
             block = block_of_base[tname]
             tiles = int(r["tiles the type holds"])
+            if tname in TILES_AS_THE_FILE_HAS:
+                tiles = min(tiles, int(r["images"]))
             shadow = None
             if shadow_block[block]:
                 sh_set, sh = resolved(s, SHADOW_OF[tname])
                 shadow = (sh_set, sh["file"], sh["graphic (md5)"])
-            key = (block, r["graphic (md5)"], r["structure file (md5)"], shadow[2] if shadow else "")
+            key = (block, r["graphic (md5)"], r["structure file (md5)"], shadow[2] if shadow else road or "")
             e = found.get(key)
             if e is None:
-                e = found[key] = {"block": block, "base": tname, "tiles": tiles, "set": s, "file": r["file"],
+                e = found[key] = {"block": block, "base": tname, "tiles": tiles, "set": from_set, "file": r["file"],
                                   "md5": r["graphic (md5)"], "jsd": r["structure file (md5)"], "shadow": shadow,
-                                  "sets": []}
+                                  "road": road, "sets": []}
             elif tiles > e["tiles"]:
                 e["base"], e["tiles"] = tname, tiles
             e["sets"].append(s)
@@ -180,7 +225,7 @@ def main():
         if r["partner"]:
             partner = next(x for x in old if x["number"] == r["partner"])
         key = (r["block"], r["graphic (md5)"], r["structure file (md5)"], partner["graphic (md5)"] if partner else "")
-        old_number[key] = (n, int(r["partner"]) if r["partner"] else None)
+        old_number[key] = (n, int(r["partner"]) if r["partner"] and r["role"] == "structure" else None)
 
     gone = [k for k in old_number if k not in found and old_number[k][0] not in args.retire]
     if gone:
@@ -214,13 +259,15 @@ def main():
                 p = highest
             new += 1
         e["number"], e["partner"] = n, p
+    pieces_number = {e["md5"]: e["number"] for e in found.values() if e["base"] == ROAD_PIECES}
     order = sorted(found.values(), key=lambda e: (e["set"], number113[e["base"]], e["file"].lower(), e["number"]))
     for e in order:
-        row = {"number": e["number"], "block": e["block"], "role": "structure" if e["shadow"] else "single",
+        row = {"number": e["number"], "block": e["block"],
+               "role": "structure" if e["shadow"] else "road picture" if e["road"] else "single",
                "base type": e["base"], "tiles": e["tiles"], "tileset": e["set"], "file": e["file"],
                "graphic (md5)": e["md5"], "structure file (md5)": e["jsd"],
-               "partner": e["partner"] if e["partner"] else "", "sets that have it": ",".join(map(str, e["sets"])),
-               "retired": ""}
+               "partner": e["partner"] if e["partner"] else pieces_number[e["road"]] if e["road"] else "",
+               "sets that have it": ",".join(map(str, e["sets"])), "retired": ""}
         per_block[e["block"]].append(row)
         if e["shadow"]:
             sh_set, sh_file, sh_md5 = e["shadow"]
@@ -276,12 +323,15 @@ def main():
     list_text = "\n".join(out) + "\n"
 
     inc = ["// Made by Vengeance\\tools\\tile_pool_make.py from docs\\tilesets\\slots.tsv; do not edit by hand.",
-           "// VR_POOL_RECORD( number, block, base type, tileset the file is read from, file, partner's number or 0, tiles, 1 for a shadow )",
+           "// VR_POOL_RECORD( number, block, base type, tileset the file is read from, file, partner's number or 0, tiles, 1 for a shadow,",
+           "//                 a road picture's road pieces: that pool type's number, else 0 )",
            "// in the order of the list of types: block by block, and inside a block as the types stand."]
     for r in records:
-        inc.append("VR_POOL_RECORD( %d, %s, %s, %d, \"%s\", %d, %d, %d )" % (
-            r["number"], r["block"], r["base type"], int(r["tileset"]), r["file"], int(r["partner"] or 0),
-            int(r["tiles"]), 1 if r["role"] == "shadow" else 0))
+        road = r["role"] == "road picture"
+        inc.append("VR_POOL_RECORD( %d, %s, %s, %d, \"%s\", %d, %d, %d, %d )" % (
+            r["number"], r["block"], r["base type"], int(r["tileset"]), r["file"],
+            0 if road else int(r["partner"] or 0), int(r["tiles"]), 1 if r["role"] == "shadow" else 0,
+            int(r["partner"]) if road else 0))
     inc_text = "\n".join(inc) + "\n"
 
     tsv = io.StringIO()

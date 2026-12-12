@@ -109,7 +109,7 @@ void SmoothTerrain(INT32 GridNo, INT32 origType, UINT16 *piNewTile, BOOLEAN fFor
 	INT16		*pSmoothStruct;
 	// Check to see if the orginal texture was water, is so, smooth square/hex with
 	// SmoothWaterTerrain rather than the proceeding method
-	if( origType==REGWATERTEXTURE)
+	if( origType >= VRPOOL_REGWATERTEXTURE && origType <= REGWATERTEXTURE )	// VR: was origType==REGWATERTEXTURE; and the pool's shallow waters
 	{
     SmoothWaterTerrain( GridNo, origType, piNewTile, TRUE);
 		return;

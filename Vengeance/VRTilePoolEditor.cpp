@@ -11,6 +11,7 @@
 #include "Font Control.h"
 #include "english.h"
 #include <vector>
+#include <string.h>
 
 extern INT16 iTopWinCutOff;		// Editor/selectwin.cpp: how far the open window is scrolled
 
@@ -24,8 +25,14 @@ UINT32 VRTerrainButtonType( UINT32 uiButton )
 
 UINT32 VRTerrainButtonShown( UINT32 uiButton, UINT32 uiChosenType )
 {
-	if ( uiButton == 6 && uiChosenType < SEVENTHTEXTURE && VRTilePoolIsPoolType( uiChosenType ) && gTileSurfaceArray[ uiChosenType ] )
-		return( uiChosenType );
+	// a chosen pool texture shows on the seventh button, pool shallow water on the eighth, pool deep water on the ninth
+	if ( uiChosenType <= DEEPWATERTEXTURE && VRTilePoolIsPoolType( uiChosenType ) && gTileSurfaceArray[ uiChosenType ] )
+	{
+		const INT32 iBase = VRTilePoolBaseType( uiChosenType );
+		const UINT32 uiHome = iBase == REGWATERTEXTURE ? 7 : iBase == DEEPWATERTEXTURE ? 8 : 6;
+		if ( uiButton == uiHome )
+			return( uiChosenType );
+	}
 	return( VRTerrainButtonType( uiButton ) );
 }
 
@@ -49,10 +56,17 @@ static UINT16		sfFlags = 0;
 static BOOLEAN		sfRebuilding = FALSE;	// TAB is building the window again
 static BOOLEAN		sfHasPool = FALSE;		// the open window has pool tiles to step through
 
+// The tileset a pool type shows under. A road picture read from the base tileset shows under the tileset whose road
+// pieces it is laid with: the same picture file stands in the pool once for each road it is the picture of.
 static INT32 SetOfPoolType( UINT32 uiType )
 {
 	INT32 iSet = -1;
-	return( VRTilePoolDescribe( uiType, NULL, &iSet, NULL ) ? iSet : -1 );
+	if ( !VRTilePoolDescribe( uiType, NULL, &iSet, NULL ) )
+		return( -1 );
+	const INT32 iPieces = VRTilePoolRoadPieces( uiType );
+	if ( iSet == 0 && iPieces >= 0 )
+		VRTilePoolDescribe( (UINT32)iPieces, NULL, &iSet, NULL );
+	return( iSet );
 }
 
 BOOLEAN VRTilePoolEditorHides( UINT32 uiType )
@@ -150,9 +164,74 @@ BOOLEAN VRTilePoolEditorInfoLine( UINT32 uiType, UINT32 uiPicture )
 	const char* szFile = "";
 	if ( !VRTilePoolDescribe( uiType, &iNumber, &iSet, &szFile ) )
 		return( FALSE );
-	mprintf( 2, 2, L"%S[%d] from tileset %d %s, pool tile %d (%d, like %S)", szFile, uiPicture, iSet, gTilesets[ iSet ].zName, iNumber,
-			 (INT32)( gTileTypeStartIndex[ uiType ] + uiPicture ), gTileSurfaceName[ VRTilePoolBaseType( uiType ) ] );
+	INT32 iPiecesSet = 0;
+	const char* szPieces = "";
+	const INT32 iPieces = VRTilePoolRoadPieces( uiType );
+	if ( iPieces >= 0 && VRTilePoolDescribe( (UINT32)iPieces, NULL, &iPiecesSet, &szPieces ) )
+		mprintf( 2, 2, L"%S[%d] from tileset %d %s, pool tile %d (%d), road pieces %S of tileset %d", szFile, uiPicture, iSet, gTilesets[ iSet ].zName, iNumber,
+				 (INT32)( gTileTypeStartIndex[ uiType ] + uiPicture ), szPieces, iPiecesSet );
+	else
+		mprintf( 2, 2, L"%S[%d] from tileset %d %s, pool tile %d (%d, like %S)", szFile, uiPicture, iSet, gTilesets[ iSet ].zName, iNumber,
+				 (INT32)( gTileTypeStartIndex[ uiType ] + uiPicture ), gTileSurfaceName[ VRTilePoolBaseType( uiType ) ] );
 	return( TRUE );
+}
+
+// ---- roads and fences
+
+static UINT32 suiRoadPieces = ROADPIECES;	// what a road shape is laid with
+
+void VRRoadChoose( UINT32 uiPictureType )
+{
+	const INT32 iPieces = VRTilePoolRoadPieces( uiPictureType );
+	suiRoadPieces = ( iPieces >= 0 && gTileSurfaceArray[ iPieces ] ) ? (UINT32)iPieces : ROADPIECES;
+}
+
+UINT32 VRRoadPieces( void )
+{
+	return( suiRoadPieces );
+}
+
+static void AddSpec( DisplaySpec* pSpec, UINT32 uiType )
+{
+	pSpec->ubType = DISPLAY_GRAPHIC;
+	pSpec->hVObject = gTileDatabase[ gTileTypeStartIndex[ uiType ] ].hTileSurface;
+	pSpec->usStart = DISPLAY_ALL_OBJECTS;
+	pSpec->usEnd = 0;
+	pSpec->uiObjIndx = uiType;
+}
+
+void VRTilePoolEditorBanksAndRoads( void* pBanks, INT32 iBanks, void* pRoads, INT32 iRoads )
+{
+	DisplaySpec* pBank = (DisplaySpec*)pBanks;
+	DisplaySpec* pRoad = (DisplaySpec*)pRoads;
+	memset( pBank, 0, sizeof( DisplaySpec ) * iBanks );		// a place left empty is no picture and no text: the window passes it by
+	memset( pRoad, 0, sizeof( DisplaySpec ) * iRoads );
+	INT32 iBank = 0, iRoadAt = 0;
+
+	// the bank window: every pool fence, and each road picture file once (it places the whole picture, as 1.13's
+	// bank window does with the map's own, so the road pieces do not matter there)
+	for ( UINT32 uiType = VRPOOL_FENCESTRUCT; uiType < FENCESTRUCT && iBank < iBanks; ++uiType )
+		if ( gTileSurfaceArray[ uiType ] )
+			AddSpec( &pBank[ iBank++ ], uiType );
+	for ( UINT32 uiType = VRPOOL_DEBRISROCKS; uiType < DEBRISROCKS; ++uiType )
+	{
+		if ( !gTileSurfaceArray[ uiType ] )
+			continue;
+		INT32 iSet = 0, iOtherSet = 0;
+		const char* szFile = "";
+		const char* szOther = "";
+		VRTilePoolDescribe( uiType, NULL, &iSet, &szFile );
+		BOOLEAN fSeen = FALSE;
+		for ( UINT32 uiOther = VRPOOL_DEBRISROCKS; uiOther < uiType && !fSeen; ++uiOther )
+			fSeen = ( VRTilePoolDescribe( uiOther, NULL, &iOtherSet, &szOther ) && iOtherSet == iSet && _stricmp( szOther, szFile ) == 0 );
+		if ( !fSeen && iBank < iBanks )
+			AddSpec( &pBank[ iBank++ ], uiType );
+
+		// the road window: the road pictures that are the 32 road shapes (the caves' six pictures of mine tracks stand
+		// in the road slot too; they are not road shapes)
+		if ( gTileDatabase[ gTileTypeStartIndex[ uiType ] ].hTileSurface->usNumberOfObjects >= 32 && iRoadAt < iRoads )
+			AddSpec( &pRoad[ iRoadAt++ ], uiType );
+	}
 }
 
 BOOLEAN VRTilePoolEditorFilterLine( INT32 iX, INT32 iY )

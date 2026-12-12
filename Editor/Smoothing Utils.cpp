@@ -231,7 +231,7 @@ LEVELNODE* GetVerticalFence( INT32 iMapIndex )
 		if ( pStruct->usIndex != NO_TILE )
 		{
 			GetTileType( pStruct->usIndex, &uiTileType );
-			if ( uiTileType == FENCESTRUCT )
+			if ( uiTileType >= VRPOOL_FENCESTRUCT && uiTileType <= FENCESTRUCT )	// VR: was == FENCESTRUCT; and the pool's fences
 			{
 				GetWallOrientation( pStruct->usIndex, &usWallOrientation );
 				if( usWallOrientation == INSIDE_TOP_RIGHT || usWallOrientation == OUTSIDE_TOP_RIGHT )
@@ -256,7 +256,7 @@ LEVELNODE* GetHorizontalFence( INT32 iMapIndex )
 		if ( pStruct->usIndex != NO_TILE )
 		{
 			GetTileType( pStruct->usIndex, &uiTileType );
-			if ( uiTileType == FENCESTRUCT )
+			if ( uiTileType >= VRPOOL_FENCESTRUCT && uiTileType <= FENCESTRUCT )	// VR: was == FENCESTRUCT; and the pool's fences
 			{
 				GetWallOrientation( pStruct->usIndex, &usWallOrientation );
 				if( usWallOrientation == INSIDE_TOP_LEFT || usWallOrientation == OUTSIDE_TOP_LEFT )

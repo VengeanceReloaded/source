@@ -19,8 +19,19 @@
 // The buttons stay 1.13's nine slots. SHIFT+RIGHT from the sixth now steps through the pool's textures before it
 // reaches the seventh; while a pool texture is chosen the seventh button shows it, with "P" and its pool number.
 //
+// Fences, roads and water (12 December 2026; VRTilePool.h has his words).
+// - Fences: 1.13 places them from the bank window (the river button of the Terrain tab). The pool's fences are in
+//   that window, under TAB like every other pool tile, and are erased with 1.13's own.
+// - Roads: the road window shows the 32 road shapes of the map's own road; TAB steps through the pool's roads, and a
+//   shape picked from one is laid with that road's pieces. The text line under the cursor names the pieces. The
+//   bank window, which in 1.13 places a road picture whole, has the pool's road pictures too (each file once), the
+//   caves' mine tracks among them.
+// - Water: SHIFT+RIGHT from the seventh ground button steps through the pool's shallow waters before it reaches the
+//   eighth, and through the pool's deep waters before the ninth; the button of the kind shows the chosen one with
+//   "P" and its pool number. Deep water goes on shallow water only, as in 1.13, and any shallow water will do.
+//
 // Not built yet, see docs/tilesets/megatileset.md: a pool texture as the background texture, a window for the pool's
-// ground textures, cliffs, roads, fences and water (those kinds are not in the pool).
+// ground textures.
 //
 // Seen on screen on 12 December 2026 (README, "Seen working on 12 December 2026: the tile pool in the map editor").
 // From that look: an opened window always starts with the map's own tiles; in a long window TAB scrolls to the
@@ -31,10 +42,21 @@
 
 // The texture type button 0..8 stands for: the seven texture slots and the two waters, whatever their numbers.
 UINT32	VRTerrainButtonType( UINT32 uiButton );
-// The type whose picture the button shows: as above, but the seventh button shows the chosen pool texture.
+// The type whose picture the button shows: as above, but the seventh button shows the chosen pool texture, the
+// eighth the chosen pool shallow water, the ninth the chosen pool deep water.
 UINT32	VRTerrainButtonShown( UINT32 uiButton, UINT32 uiChosenType );
 // The pool number to write on the button, 0 for none.
 INT32	VRTerrainButtonPoolNumber( UINT32 uiButton, UINT32 uiChosenType );
+
+// --- roads and fences (Editor/selectwin.cpp, Editor/edit_sys.cpp, Editor/Road Smoothing.cpp)
+
+// Fills the bank window's and the road window's lists behind 1.13's own entries (DisplaySpec arrays with that many
+// places left) with the pool's fences and road pictures.
+void	VRTilePoolEditorBanksAndRoads( void* pBanks, INT32 iBanks, void* pRoads, INT32 iRoads );
+// The road picture a road shape was picked from: the map's own FIRSTROAD or a pool road picture.
+void	VRRoadChoose( UINT32 uiPictureType );
+// The type of the road pieces the next road shape is laid with.
+UINT32	VRRoadPieces( void );
 
 // --- the selection windows (Editor/selectwin.cpp, Editor/editscreen.cpp)
 

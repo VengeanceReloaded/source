@@ -501,7 +501,7 @@ static void TileDump( const char* szFileName, BOOLEAN fDetail )
 // type, and the sandbags and the concertina wire, each on a free tile outdoors and in the layer its kind belongs to,
 // as the editor's paste does. The map is saved as VRPOOL_<map> into the write profile, read back, and dumped with
 // every tile in words. A line a pool tile says whether it is still there after the save and the load.
-struct PlacedPoolTile { INT32 sTile; INT32 iType; INT32 iLayer; };
+struct PlacedPoolTile { INT32 sTile; INT32 iType; INT32 iLayer; UINT16 usTile; };
 
 static INT32 LayerOfPoolType( INT32 iType )
 {
@@ -512,7 +512,7 @@ static INT32 LayerOfPoolType( INT32 iType )
 		return( 4 );	// roof
 	if ( iBase >= FIRSTONROOF && iBase <= LASTONROOF )
 		return( 5 );	// on roof
-	if ( ( iBase >= DEBRISROCKS && iBase <= LASTDEBRIS ) || iBase == DEBRIS2MISC || iBase == ANOTHERDEBRIS )
+	if ( ( iBase >= DEBRISROCKS && iBase <= LASTDEBRIS ) || iBase == DEBRIS2MISC || iBase == ANOTHERDEBRIS || iBase == ROADPIECES || iBase == FIRSTROAD )
 		return( 1 );	// object
 	return( 2 );		// structure
 }
@@ -565,8 +565,10 @@ static void PoolTilesRoundTrip( const char* szFileName )
 				break;
 		if ( sTile >= WORLD_MAX )
 			break;
-		PlacedPoolTile t = { sTile, types[i], LayerOfPoolType( types[i] ) };
-		const UINT16 usTile = gTileTypeStartIndex[ t.iType ];
+		PlacedPoolTile t = { sTile, types[i], LayerOfPoolType( types[i] ), 0 };
+		// a road piece above number 255: the object layer writes a tile's place in its type with two bytes for them
+		const UINT16 usTile = (UINT16)( gTileTypeStartIndex[ t.iType ] + ( VRTilePoolBaseType( (UINT32)t.iType ) == ROADPIECES ? 300 : 0 ) );
+		t.usTile = usTile;
 		const BOOLEAN fAdded = t.iLayer == 0 ? AddLandToHead( sTile, usTile ) : t.iLayer == 1 ? AddObjectToHead( sTile, usTile ) : t.iLayer == 2 ? AddStructToHead( sTile, usTile )
 							 : t.iLayer == 4 ? AddRoofToHead( sTile, usTile ) : AddOnRoofToHead( sTile, usTile );
 		INT32 iNumber = 0, iSet = 0;
@@ -593,7 +595,7 @@ static void PoolTilesRoundTrip( const char* szFileName )
 		{
 			BOOLEAN fThere = FALSE;
 			for ( LEVELNODE* pNode = LayerHead( placed[i].sTile, placed[i].iLayer ); pNode && !fThere; pNode = pNode->pNext )
-				fThere = ( pNode->usIndex == gTileTypeStartIndex[ placed[i].iType ] );
+				fThere = ( pNode->usIndex == placed[i].usTile );
 			iKept += fThere;
 			if ( !fThere && pLog )
 				fprintf( pLog, "PLACED\t%s\tLOST after the save and the load: the pool tile on tile %d, layer %d\n", szFileName, placed[i].sTile, placed[i].iLayer );
