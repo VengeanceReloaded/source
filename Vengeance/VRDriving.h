@@ -33,9 +33,17 @@ struct GROUP;
 BOOLEAN VRDriverAtTheWheel( GROUP* pGroup );
 
 // GetSectorMvtTimeForGroup (Strategic/Strategic Movement.cpp): TRUE if this group has
-// a reason to travel faster that V:R looks after: a driver at the wheel, or a
-// survivalist aboard (see VRVehicleTraverseTime).
+// a reason to travel faster or slower that V:R looks after: a driver at the wheel, a
+// survivalist aboard (see VRVehicleTraverseTime), or a passenger's background
+// (see VRVehicleTravelBackground).
 BOOLEAN VRVehicleBonusAboard( GROUP* pGroup );
+
+// The same function: the background bonus of a group in a vehicle, in per cent, for
+// BG_TRAVEL_CAR or BG_TRAVEL_AIR: the best of its passengers', by 1.13's rule (from
+// -20 up). 1.13 works this out only for groups on foot and handed a vehicle the
+// figure of the last group on foot it timed, or -20, a fifth slower, if it had timed
+// none yet.
+INT16 VRVehicleTravelBackground( GROUP* pGroup, UINT16 usBackground );
 
 // The survivalists' reduction for this group, in per cent, as VRVehicleTraverseTime
 // counts it (for the test driver).

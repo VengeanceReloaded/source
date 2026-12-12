@@ -11,6 +11,8 @@
 #include "ScreenIds.h"
 #include "jascreens.h"
 #include "GameSettings.h"
+#include "Interface.h"
+#include "Campaign Types.h"
 
 void SetDriver( INT32 iID, SoldierID ubID );	// Tactical/Vehicles.cpp
 
@@ -83,9 +85,37 @@ FLOAT VRSurvivalistsPercent( GROUP* pGroup )
 	return( SurvivalistsPercent( pGroup ) );
 }
 
+INT16 VRVehicleTravelBackground( GROUP* pGroup, UINT16 usBackground )
+{
+	INT16 sBest = -20;
+	BOOLEAN fAnyone = FALSE;
+
+	if ( !pGroup || pGroup->usGroupTeam != OUR_TEAM || !gGameOptions.fNewTraitSystem )
+		return( 0 );
+
+	for ( PLAYERGROUP* pPlayer = pGroup->pPlayerList; pPlayer; pPlayer = pPlayer->next )
+	{
+		SOLDIERTYPE* pSoldier = pPlayer->pSoldier;
+		if ( !pSoldier || ( pSoldier->flags.uiStatusFlags & SOLDIER_VEHICLE ) )
+			continue;
+
+		sBest = __max( sBest, pSoldier->GetBackgroundValue( usBackground ) );
+		fAnyone = TRUE;
+	}
+
+	return( fAnyone ? sBest : 0 );
+}
+
 BOOLEAN VRVehicleBonusAboard( GROUP* pGroup )
 {
-	return( DriversPercent( pGroup ) > 0 || SurvivalistsPercent( pGroup ) > 0 );
+	if ( !pGroup )
+		return( FALSE );
+
+	const UINT16 usBackground = ( pGroup->ubTransportationMask & AIR ) ? BG_TRAVEL_AIR : BG_TRAVEL_CAR;
+	const BOOLEAN fVehicle = ( pGroup->ubTransportationMask & ( CAR | TRUCK | TRACKED | AIR ) ) != 0;
+
+	return( DriversPercent( pGroup ) > 0 || SurvivalistsPercent( pGroup ) > 0 ||
+		( fVehicle && VRVehicleTravelBackground( pGroup, usBackground ) != 0 ) );
 }
 
 INT32 VRVehicleTraverseTime( GROUP* pGroup, INT32 iTime )
