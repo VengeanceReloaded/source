@@ -8,6 +8,8 @@
 # -Detail <file>: maps (a file name a line) whose every tile is also written out in words.
 # -Place <map file name>: that map also gets pool tiles put in, is saved as VRPOOL_<map> into the profile and read back
 # (a build with the tile pool only); the saved copy is kept in the report folder.
+# Compare with a run made WITHOUT -Place: the extra save and load give every structure of the maps after that one
+# another serial number, which the comparison reports as a difference in "structures".
 # Ja2.ini is put back afterwards. Nothing in gamedir, gamedir-vr or Fixes is written.
 # The logs end in <TestDir>\reports\tiledump\<Label>; compare two labels with tile_dump_compare.py.
 #

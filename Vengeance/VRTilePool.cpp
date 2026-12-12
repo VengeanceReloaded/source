@@ -647,13 +647,14 @@ void VRTilePoolTest( UINT16 usProfile, BOOLEAN fKeep, VRTilePoolLog Log )
 			continue;
 		}
 
-		// a free tile near him: nothing standing on it or beside it, nobody on it
+		// a free tile near him: nothing standing on it, nobody on it, and dry (the game builds nothing in water)
 		INT32 sTile = NOWHERE;
 		for ( ; iPlace < 400 && sTile == NOWHERE; ++iPlace )
 		{
-			const INT32 sTry = pSoldier->sGridNo + 3 + ( iPlace % 20 ) * 2 + ( iPlace / 20 - 10 ) * 2 * WORLD_COLS;
+			// his own row first, so that a picture of the screen shows what was built
+			const INT32 sTry = pSoldier->sGridNo + 3 + ( iPlace % 20 ) * 2 + ( ( iPlace / 20 + 10 ) % 20 - 10 ) * 2 * WORLD_COLS;
 			if ( TileIsOutOfBounds( sTry ) || !GridNoOnVisibleWorldTile( sTry ) || gpWorldLevelData[ sTry ].pStructureHead || gpWorldLevelData[ sTry ].pStructHead
-				 || WhoIsThere2( sTry, 0 ) != NOBODY || gubWorldMovementCosts[ sTry ][ EAST ][ 0 ] >= TRAVELCOST_BLOCKED )
+				 || WhoIsThere2( sTry, 0 ) != NOBODY || gubWorldMovementCosts[ sTry ][ EAST ][ 0 ] >= TRAVELCOST_BLOCKED || TERRAIN_IS_WATER( GetTerrainType( sTry ) ) )
 				continue;
 			sTile = sTry;
 		}
