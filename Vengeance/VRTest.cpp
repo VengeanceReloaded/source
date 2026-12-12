@@ -1068,12 +1068,15 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "samterminal" ) )
 	{
-		// samterminal | samterminal look | samterminal repair | samterminal blast <item>: the word goes into text, the item into uiKey
+		// samterminal | samterminal look | samterminal repair | samterminal blast <item> | samterminal hack <skill>:
+		// the word goes into text, the item or the skill into uiKey
 		pStep->kind = VRSTEP_SAMTERMINAL;
 		pStep->text = ( words.size() > 1 ) ? words[1] : "";
 		pStep->uiKey = ( words.size() > 2 ) ? (UINT32)atoi( words[2].c_str() ) : 0;
 		if ( words.size() == 1 || ( words.size() == 2 && ( Same( words[1], "look" ) || Same( words[1], "repair" ) ) ) )
 			return( TRUE );
+		if ( words.size() == 3 && Same( words[1], "hack" ) )
+			return( pStep->uiKey <= 200 );
 		return( words.size() == 3 && Same( words[1], "blast" ) && pStep->uiKey > 0 && pStep->uiKey < MAXITEMS );
 	}
 	if ( Same( words[0], "sandbags" ) )

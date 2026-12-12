@@ -185,6 +185,10 @@
 //   samterminal blast <item>                     this explosive goes off on the terminal's tile
 //   samterminal repair                           the SAM's condition is set to 100 and the game's own repair step runs
 //                                                (UpdateSAMDoneRepair), then the report as above
+//   samterminal hack <skill>                     what a click on each of the terminal's two tiles offers (the row of
+//                                                InteractiveActions.xml the game finds), then the end of a finished hack
+//                                                with this skill (the script's branch for the row's action), and the
+//                                                SAM's hack status before and after
 //   sandbags <profile> [<label>]                 write what he holds, the empty and filled sandbags on him and the filled
 //                                                ones at his feet, his action points and the shovel setting
 //   militia <what> ...                           militia command (VRMilitiaCommand.h):

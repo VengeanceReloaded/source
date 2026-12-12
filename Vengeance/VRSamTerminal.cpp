@@ -18,6 +18,10 @@
 #include "Overhead.h"
 #include "Isometric Utils.h"
 #include "Explosion Control.h"
+#include "Handle Items.h"
+#include "Structure Wrap.h"
+#include "LuaInitNPCs.h"
+#include "Soldier Control.h"
 #include <string.h>
 #include <stdio.h>
 
@@ -164,6 +168,56 @@ void VRSamTerminalTest( const char* szWhat, INT32 iItem, VRSamTerminalLog Log )
 		ConvertGridNoToCenterCellXY( sA, &sCellX, &sCellY );
 		Log( "SAMTERMINAL item %d goes off on tile %d; the SAM's condition before: %d", iItem, sA, (INT32)StrategicMap[ iStrategic ].bSAMCondition );
 		IgniteExplosion( NOBODY, sCellX, sCellY, 0, sA, (UINT16)iItem, 0 );
+		return;
+	}
+	if ( szWhat && !_stricmp( szWhat, "hack" ) )
+	{
+		// what a click on each of the two tiles finds (InteractiveActions.xml through 1.13's own search)
+		UINT16 usAction = INTERACTIVE_STRUCTURE_NO_ACTION, usRow = 0;
+		const INT32 sTiles[ 2 ] = { sA, sB };
+		for ( INT32 i = 0; i < 2; ++i )
+		{
+			UINT16 usIndex = 0;
+			const UINT16 usFound = InteractiveActionPossibleAtGridNo( sTiles[ i ], 0, usIndex );
+			if ( usFound == INTERACTIVE_STRUCTURE_NO_ACTION )
+				Log( "SAMTERMINAL hack: tile %d offers NO ACTION", sTiles[ i ] );
+			else
+				Log( "SAMTERMINAL hack: tile %d offers action %u (%s) by row %u of the table: sector %d level %d, file %s, %u tiles listed, difficulty %d, script action %d",
+					sTiles[ i ], (UINT32)usFound, usFound == INTERACTIVE_STRUCTURE_HACKABLE ? "hacking" : "not hacking", (UINT32)usIndex,
+					(INT32)gInteractiveStructure[ usIndex ].sector, (INT32)gInteractiveStructure[ usIndex ].sectorlevel,
+					gInteractiveStructure[ usIndex ].szTileSetName, (UINT32)gInteractiveStructure[ usIndex ].gridnovector.size(),
+					gInteractiveStructure[ usIndex ].difficulty, gInteractiveStructure[ usIndex ].luaactionid );
+			if ( i == 0 )
+			{
+				usAction = usFound;
+				usRow = usIndex;
+			}
+		}
+		if ( usAction != INTERACTIVE_STRUCTURE_HACKABLE || gInteractiveStructure[ usRow ].luaactionid < 0 )
+		{
+			Log( "SAMTERMINAL hack: the base tile has no hacking row with a script action; nothing is run" );
+			return;
+		}
+		// the end of a finished hack (SOLDIERTYPE::UpdateMultiTurnAction, MTA_HACK), with the skill the script names
+		// in place of the merc's own (a merc can hack only with a hacker's background)
+		SOLDIERTYPE* pMerc = NULL;
+		for ( SoldierID id = gTacticalStatus.Team[ gbPlayerNum ].bFirstID; id <= gTacticalStatus.Team[ gbPlayerNum ].bLastID && !pMerc; ++id )
+		{
+			SOLDIERTYPE* pSoldier = id;
+			if ( pSoldier && pSoldier->bActive && pSoldier->bInSector && pSoldier->stats.bLife >= OKLIFE )
+				pMerc = pSoldier;
+		}
+		if ( !pMerc )
+		{
+			Log( "SAMTERMINAL hack: no merc in the sector" );
+			return;
+		}
+		Log( "SAMTERMINAL hack: a merc's own hacking skill here is %u; the script is run with skill %d against difficulty %d; the SAM's hack status before: %d",
+			(UINT32)pMerc->GetInteractiveActionSkill( sA, 0, INTERACTIVE_STRUCTURE_HACKABLE ), iItem, gInteractiveStructure[ usRow ].difficulty,
+			(INT32)StrategicMap[ iStrategic ].sSamHackStatus );
+		LuaHandleInteractiveActionResult( sX, sY, 0, sA, 0, pMerc->ubID, usAction, gInteractiveStructure[ usRow ].luaactionid,
+			gInteractiveStructure[ usRow ].difficulty, (UINT16)iItem );
+		Log( "SAMTERMINAL hack: the SAM's hack status after: %d", (INT32)StrategicMap[ iStrategic ].sSamHackStatus );
 		return;
 	}
 	if ( szWhat && !_stricmp( szWhat, "repair" ) )
