@@ -5,6 +5,9 @@
 Reads   Vengeance\\docs\\tilesets\\slots.tsv   every slot of every tileset, written by tileset_survey.py (run that
                                               first when tilesets changed)
         Vengeance\\docs\\tilesets\\pool.tsv    the pool as last made, for the numbers already given out
+        Vengeance\\docs\\tilesets\\extra_slots.tsv  graphics of plain 1.13 that no row of V:R's table names, written
+                                              by tile_pool_extra.py; the lines marked "taken" go into the pool like a
+                                              tileset's own slots
         TileEngine\\TileDat.h                  1.13's list of tile types
 Writes  Vengeance\\VRTilePoolList.h           how many types and tiles each block of the pool holds, 1.13's types in
                                               1.13's order
@@ -205,6 +208,30 @@ def main():
                 e["base"], e["tiles"] = tname, tiles
             e["sets"].append(s)
 
+    # graphics of plain 1.13's tilesets that V:R's table does not name (tile_pool_extra.py)
+    extra_path = os.path.join(DOCS, "extra_slots.tsv")
+    extra_taken = extra_left = 0
+    if os.path.exists(extra_path):
+        for r in csv.DictReader(io.open(extra_path, encoding="utf-8"), delimiter="\t"):
+            tname = r["type name"]
+            if r["taken"] != "taken":
+                continue
+            if tname not in block_of_base or tname in (ROAD_PICTURES, ROAD_PIECES):
+                extra_left += 1
+                continue
+            block = block_of_base[tname]
+            shadow = None
+            if shadow_block[block]:
+                shadow = (int(r["shadow tileset"]), r["shadow file"], r["shadow (md5)"])
+            key = (block, r["graphic (md5)"], r["structure file (md5)"], shadow[2] if shadow else "")
+            e = found.get(key)
+            if e is None:
+                e = found[key] = {"block": block, "base": tname, "tiles": int(r["tiles the type holds"]),
+                                  "set": int(r["tileset"]), "file": r["file"], "md5": r["graphic (md5)"],
+                                  "jsd": r["structure file (md5)"], "shadow": shadow, "road": None, "sets": []}
+                extra_taken += 1
+            e["sets"].append("1.13's %s" % r["tileset"])
+
     # the numbers already given out
     old_path = os.path.join(DOCS, "pool.tsv")
     old = []
@@ -357,6 +384,8 @@ def main():
     for block in per_block:
         rows = per_block[block]
         print("  before %-18s %4d types %6d tiles" % (block, len(rows), sum(int(r["tiles"]) for r in rows)))
+    print("  from plain 1.13's tilesets (extra_slots.tsv): %d graphics; %d of a kind the pool does not hold" % (
+        extra_taken, extra_left))
     pooled = set(block_of_base)
     left = collections.Counter()
     for (s, tname), r in slots.items():

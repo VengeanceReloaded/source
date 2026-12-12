@@ -1,0 +1,110 @@
+tileset	set name in 1.13	type name	file	images	tiles the type holds	graphic (md5)	structure file (md5)	shadow tileset	shadow file	shadow (md5)	where from	taken	note
+0	GENERIC 1	THIRDOSTRUCT	dump.sti	8	12	3fcd89ea9dac6bc20f880d4c42755c2a	06f26b243672d47654c814ee4624e360	0	dumpshdw.sti	035ebbde22b7c573b332f6430672e023	a slot V:R's table gives to another file	covered	V:R's data has another file of this name here; V:R's data gives another structure file than 1.13's
+0	GENERIC 1	ANOTHERDEBRIS	cracks.sti	8	10	837056a0c040351ac13098f5c013e827					a slot V:R's table gives to another file	covered	V:R's data has another file of this name here
+0	GENERIC 1	THIRDROOF	flat_r3.sti	11	14	805bcff0635a39a69af5b8f0ce989276	9ca87df53b737812da6caeb03b8342bf				a slot V:R's table gives to another file	covered	V:R's data has another file of this name here; V:R's data gives another structure file than 1.13's
+0	GENERIC 1	FIRSTONROOF	roofvent.sti	11	12	3da73261d8247563c2bab3470e9d4192					a slot V:R's table gives to another file	taken	
+0	GENERIC 1	SECONDONROOF	roofvent.sti	11	12	3da73261d8247563c2bab3470e9d4192					a slot V:R's table gives to another file	taken	
+0	GENERIC 1	DEBRISSAND	cracks.sti	8	10	837056a0c040351ac13098f5c013e827					a slot V:R's table gives to another file	covered	V:R's data has another file of this name here
+0	GENERIC 1	FIRSTVEHICLE	truck.sti	2	12	ff1daa977ef2d20d0ee4f8168e47d17d	273d53fb913017cd4ddae3e1a4ba2e3c	0	truck_s.sti	6da20c2876a87adafab8b4c2960e1865	a slot V:R's table gives to another file	covered	V:R's data has another file of this name here; V:R's data gives another structure file than 1.13's
+0	GENERIC 1	SECONDVEHICLE	truck.sti	2	12	ff1daa977ef2d20d0ee4f8168e47d17d	273d53fb913017cd4ddae3e1a4ba2e3c	0	truck_s.sti	6da20c2876a87adafab8b4c2960e1865	a slot V:R's table gives to another file	covered	V:R's data has another file of this name here; V:R's data gives another structure file than 1.13's
+1	CAVES 1	FOURTHISTRUCT	mncar1.sti	18	24	a4b7e0739613a21ccd9f28fb354fa926	1a955346b2efc3ac788e13854b66198f				a slot V:R's table gives to another file	covered	V:R's data has another file of this name here; V:R's data gives another structure file than 1.13's
+4	TROPICAL 1	EIGHTOSTRUCT	bamboo.sti	8	12	f3a0b8e6cccd59fc3b0986fb4a2e211d	db74b8fb9ef967f20506b9a9382b9d3d	4	bamboo_s.sti	261db8c43276334358612084fb14bf1d	a slot V:R's table gives to another file	covered	V:R's data has another file of this name here; V:R's data gives another structure file than 1.13's
+9	OMERTA	FIFTHOSTRUCT	gas.sti	4	12	c8fbd16638f4dbf67903b73ae2f1dc36		9	gas_s.sti	2da6df9bb7f29e0af2eef91defc367c2	a slot V:R's table gives to another file	taken	
+9	OMERTA	FIRSTVEHICLE	damcar.sti	4	12	0fec4ed17f13b354b0a0d89e0580698c	f3317b4a110aa0ac7278788a195a2bee	9	damcars.sti	40df6832066d3d79ed470905c67536eb	a slot V:R's table gives to another file	covered	V:R's data has another file of this name here; V:R's data gives another structure file than 1.13's
+10	GENERIC 2 (Dirtroads)	SECONDVEHICLE	bltruck.sti	4	12	81d469db6569e68f7bd337798b97cf53	d9d28542d33e2fe4f84a9d24def9a2cf	10	bltruck_s.sti	daec959ae32cc030dd3984858ecdc882	a slot V:R's table gives to another file	taken	
+13	HOSPITAL (Cambria)	EIGHTOSTRUCT	h-cafe.sti	10	12	3aa4b3a8c8e79d0878da747298ef2831	b507a090e3e92f05358aed36f6dda7f2	13	fillshad.sti	3f9041289911a1938960c4cf98fff67c	a slot V:R's table gives to another file	covered	V:R's data has another file of this name here; V:R's data gives another structure file than 1.13's
+19	&quot;DEAD AIRSTRIP(Drassen-c13)	FIRSTVEHICLE	damcar.sti	4	12	0fec4ed17f13b354b0a0d89e0580698c	f3317b4a110aa0ac7278788a195a2bee	19	damcars.sti	40df6832066d3d79ed470905c67536eb	a slot V:R's table gives to another file	covered	V:R's data has another file of this name here; V:R's data gives another structure file than 1.13's
+29	MILITARY TOWN	FIRSTVEHICLE	hmmv.sti	8	12	c1a2f62006b1681d99f734500cc9fef2		0	truck_s.sti	6da20c2876a87adafab8b4c2960e1865	a slot V:R's table gives to another file	shadow covered	V:R's data has another file under the shadow's name
+33	PALACE!	FIRSTONROOF	p-onroof.sti	4	12	749888adc8e8bf90b8f807e9c46e66ea	b2551abf2cc0d4c7f4a5ea1588fd4f60				a slot V:R's table gives to another file	covered	V:R's data has another file of this name here; V:R's data gives another structure file than 1.13's
+33	PALACE!	NINTHOSTRUCT	bamboo.sti	8	12	f3a0b8e6cccd59fc3b0986fb4a2e211d	db74b8fb9ef967f20506b9a9382b9d3d	33	bamboo_s.sti	261db8c43276334358612084fb14bf1d	a slot V:R's table gives to another file	covered	V:R's data has another file of this name here; V:R's data gives another structure file than 1.13's
+34	TROPICAL SAM	EIGHTOSTRUCT	bamboo.sti	8	12	f3a0b8e6cccd59fc3b0986fb4a2e211d	db74b8fb9ef967f20506b9a9382b9d3d	34	bamboo_s.sti	261db8c43276334358612084fb14bf1d	a slot V:R's table gives to another file	covered	V:R's data has another file of this name here; V:R's data gives another structure file than 1.13's
+36	GRUMM g1,h1	FOURTHOSTRUCT	o_sign1.sti	1	12	b81a19c9210bba472eed0ceadbe70f2a	fa70bbe2248e1a2c49782fd46a23af3f	36	o_sign1s.sti	7d0a094188a13ebc0010d9e0e9765684	a slot V:R's table gives to another file	covered	V:R's data has another file of this name here; V:R's data gives another structure file than 1.13's
+37	BALIME	EIGHTOSTRUCT	bamboo.sti	8	12	f3a0b8e6cccd59fc3b0986fb4a2e211d	db74b8fb9ef967f20506b9a9382b9d3d	37	bamboo_s.sti	261db8c43276334358612084fb14bf1d	a slot V:R's table gives to another file	covered	V:R's data has another file of this name here; V:R's data gives another structure file than 1.13's
+38	BALIME MUSEUM	FOURTHOSTRUCT	o_sign1.sti	1	12	b81a19c9210bba472eed0ceadbe70f2a	fa70bbe2248e1a2c49782fd46a23af3f	38	o_sign1s.sti	7d0a094188a13ebc0010d9e0e9765684	a slot V:R's table gives to another file	covered	V:R's data has another file of this name here; V:R's data gives another structure file than 1.13's
+38	BALIME MUSEUM	EIGHTOSTRUCT	bamboo.sti	8	12	f3a0b8e6cccd59fc3b0986fb4a2e211d	db74b8fb9ef967f20506b9a9382b9d3d	38	bamboo_s.sti	261db8c43276334358612084fb14bf1d	a slot V:R's table gives to another file	covered	V:R's data has another file of this name here; V:R's data gives another structure file than 1.13's
+43	ESTONI	FIFTHOSTRUCT	gastuf1.sti	10	12	9491c4acfe1539b398fd92a2be5a161d	4f0da5b402024835df4f07c9c4321b64	43	gastuf1s.sti	e914482477731d2483e5ad8d6985ab02	a slot V:R's table gives to another file	covered	V:R's data has another file of this name here; V:R's data gives another structure file than 1.13's
+43	ESTONI	FIRSTVEHICLE	damcar.sti	4	12	0fec4ed17f13b354b0a0d89e0580698c	f3317b4a110aa0ac7278788a195a2bee	43	damcars.sti	40df6832066d3d79ed470905c67536eb	a slot V:R's table gives to another file	covered	V:R's data has another file of this name here; V:R's data gives another structure file than 1.13's
+45	QUEEN&apos;S TROPICAL	EIGHTOSTRUCT	bamboo.sti	8	12	f3a0b8e6cccd59fc3b0986fb4a2e211d	db74b8fb9ef967f20506b9a9382b9d3d	45	bamboo_s.sti	261db8c43276334358612084fb14bf1d	a slot V:R's table gives to another file	covered	V:R's data has another file of this name here; V:R's data gives another structure file than 1.13's
+47	QUEEN&apos;S SAM	FOURTHOSTRUCT	bamboo.sti	8	12	f3a0b8e6cccd59fc3b0986fb4a2e211d	db74b8fb9ef967f20506b9a9382b9d3d	47	bamboo_s.sti	261db8c43276334358612084fb14bf1d	a slot V:R's table gives to another file	covered	V:R's data has another file of this name here; V:R's data gives another structure file than 1.13's
+49	DEMO TILESET	FIFTHOSTRUCT	gastuf1.sti	10	12	9491c4acfe1539b398fd92a2be5a161d	4f0da5b402024835df4f07c9c4321b64	49	gastuf1s.sti	e914482477731d2483e5ad8d6985ab02	a 1.13 tileset whose number V:R uses for another	covered	V:R's data has another file of this name here; V:R's data gives another structure file than 1.13's
+49	DEMO TILESET	FIRSTVEHICLE	damcar.sti	4	12	0fec4ed17f13b354b0a0d89e0580698c	f3317b4a110aa0ac7278788a195a2bee	49	damcars.sti	40df6832066d3d79ed470905c67536eb	a 1.13 tileset whose number V:R uses for another	covered	V:R's data has another file of this name here; V:R's data gives another structure file than 1.13's
+50	HEAVY SNOW	FIRSTTEXTURE	snow_1.sti	35	35	149c3791575a61f5367daaf28e41effb					a 1.13 tileset whose number V:R uses for another	taken	
+50	HEAVY SNOW	SECONDTEXTURE	snow_2.sti	35	35	72db20fd19353b78e52b9931e65b0035					a 1.13 tileset whose number V:R uses for another	taken	
+50	HEAVY SNOW	THIRDTEXTURE	2_drt1.sti	35	35	d3de95ff00aa439201f27b02fc86239d					a 1.13 tileset whose number V:R uses for another	taken	
+50	HEAVY SNOW	FOURTHTEXTURE	2_drt2.sti	35	35	564e640ed82700a3b20d76c8f31f5264					a 1.13 tileset whose number V:R uses for another	taken	
+50	HEAVY SNOW	FIFTHTEXTURE	sn_grs_1.sti	35	35	61ebb556fee8620072085ad5a6df3ecb					a 1.13 tileset whose number V:R uses for another	taken	
+50	HEAVY SNOW	SIXTHTEXTURE	2snowgrs.sti	35	37	f4fa774daf9669f3ba125ce4aae142df					a 1.13 tileset whose number V:R uses for another	taken	
+50	HEAVY SNOW	SEVENTHTEXTURE	2_drt3.sti	35	49	b51890460d6f1df02813e4848dd52d06					a 1.13 tileset whose number V:R uses for another	taken	
+50	HEAVY SNOW	REGWATERTEXTURE	s_water.sti	46	50	a90d8d5570cb8a74fd24c54499d949e6					a 1.13 tileset whose number V:R uses for another	taken	
+50	HEAVY SNOW	DEEPWATERTEXTURE	s_dwater.sti	35	37	dd6486c296b09bd982215e35f3d1671b					a 1.13 tileset whose number V:R uses for another	taken	
+50	HEAVY SNOW	FIRSTOSTRUCT	2drums.sti	10	12	aa6bc3db652d0f3a7fdb1e693c56df45	08e2811092e3654fa975b214dfc5c2b8	50	2drums_s.sti	44b0ab18174add3cbf79d35d7eda8209	a 1.13 tileset whose number V:R uses for another	taken	
+50	HEAVY SNOW	THIRDOSTRUCT	2_heli.sti	3	12	186237719d055b698846a1497101cbf7	dbe7288bb4c6a8c05cab95828d5b72c9	50	2_heli_s.sti	45eb869516ae7278ce26b7106425b43e	a 1.13 tileset whose number V:R uses for another	taken	
+50	HEAVY SNOW	FOURTHOSTRUCT	2crate.sti	7	12	1e51a6063c363b07ffb0dd797991e9fb	4a659903e49c3d031255ebe334d0a538	50	2crate_s.sti	50d32c886af1a53cf8c1851c1af76c6a	a 1.13 tileset whose number V:R uses for another	taken	
+50	HEAVY SNOW	FIFTHOSTRUCT	2bush.sti	6	12	5a2686af7bddc70a7ae73168d06053d8	9c57b512e0b5747c3df665b6a8f79117	50	2bush_s.sti	74c584d473006491c11902dcb6801664	a 1.13 tileset whose number V:R uses for another	taken	
+50	HEAVY SNOW	SEVENTHOSTRUCT	2rock1.sti	6	12	c3cbccbd00b8550844438a4a94b66bd1	036c7ee78ca5dd5c9202daee78821317	50	2rock1_s.sti	30457d6fabb1c1184a073ed4d7b43afd	a 1.13 tileset whose number V:R uses for another	taken	
+50	HEAVY SNOW	EIGHTOSTRUCT	snow_bag.sti	10	12	cb4b0dd15e9d4dd42a4f2fdcac30162f	9b7afb82296f36cefc637a603ac8ee9a	50	snowbags.sti	65504622890e84786e6c07b6d3665bb9	a 1.13 tileset whose number V:R uses for another	taken	
+50	HEAVY SNOW	FIRSTFULLSTRUCT	2tree1.sti	12	12	fa31568dc7367538236fa404a5e01de7	f7fdc9fdd056f6fd746d5d7b5a718889	50	2tree1_s.sti	835d692080db16103f5d2d4682efd59b	a 1.13 tileset whose number V:R uses for another	taken	
+50	HEAVY SNOW	SECONDFULLSTRUCT	2tree2.sti	6	12	0f483e42af1b52021ffd566b8a554357	71a72a00156b9634792fa4c20e05abcd	50	2tree2_s.sti	06aeabd209a559b95e692353a2a00f86	a 1.13 tileset whose number V:R uses for another	taken	
+50	HEAVY SNOW	FIRSTWALL	2cabin2.sti	65	65	77c516d34e2a5ef2a0c7155c059adf6f	cb0521fced1ca926105c27c1b22c0309				a 1.13 tileset whose number V:R uses for another	taken	
+50	HEAVY SNOW	FIRSTROOF	2flat.sti	11	14	7fb5de329db3c9c881a6ea4647c1c578	b53d63719f939480c6cdec1ad55b04e2				a 1.13 tileset whose number V:R uses for another	taken	
+50	HEAVY SNOW	FIRSTSLANTROOF	2slant.sti	12	20	41899f437d75aeb6263af0ebfce0c87d	9c236dbbcf39d4ac515e1a980dcfca28				a 1.13 tileset whose number V:R uses for another	taken	
+50	HEAVY SNOW	DEBRISROCKS	2debrock.sti	4	10	23266037c6d65a81a8466c369f13d6ba					a 1.13 tileset whose number V:R uses for another	taken	
+50	HEAVY SNOW	DEBRISWEEDS	2_weeds.sti	10	10	cd690a02b494f7430da044fa1e2a321b					a 1.13 tileset whose number V:R uses for another	taken	
+50	HEAVY SNOW	DEBRISGRASS	Sn_patch.sti	4	10	de2db3c041b595e4f5a7365e74adc776					a 1.13 tileset whose number V:R uses for another	taken	
+50	HEAVY SNOW	DEBRISSAND	2clumps.sti	6	10	4dd8286a570858e76a94eb2193e1b008					a 1.13 tileset whose number V:R uses for another	taken	
+50	HEAVY SNOW	FENCESTRUCT	2fence.sti	22	23	25bb719cef755588872e52ffbe597c70	1c1b259a0db2bc74c5ba2ba5af077283	50	2fence_s.sti	773e7a8be8e50922a6dd77802cf2806f	a 1.13 tileset whose number V:R uses for another	taken	
+51	MIXED SNOW	FIRSTTEXTURE	snow_1.sti	35	35	149c3791575a61f5367daaf28e41effb					a 1.13 tileset whose number V:R uses for another	taken	
+51	MIXED SNOW	SECONDTEXTURE	snow_2.sti	35	35	72db20fd19353b78e52b9931e65b0035					a 1.13 tileset whose number V:R uses for another	taken	
+51	MIXED SNOW	THIRDTEXTURE	2_drt1.sti	35	35	d3de95ff00aa439201f27b02fc86239d					a 1.13 tileset whose number V:R uses for another	taken	
+51	MIXED SNOW	FOURTHTEXTURE	2_drt2.sti	35	35	564e640ed82700a3b20d76c8f31f5264					a 1.13 tileset whose number V:R uses for another	taken	
+51	MIXED SNOW	FIFTHTEXTURE	sn_grs_1.sti	35	35	61ebb556fee8620072085ad5a6df3ecb					a 1.13 tileset whose number V:R uses for another	taken	
+51	MIXED SNOW	SIXTHTEXTURE	2snowgrs.sti	35	37	f4fa774daf9669f3ba125ce4aae142df					a 1.13 tileset whose number V:R uses for another	taken	
+51	MIXED SNOW	SEVENTHTEXTURE	2_drt3.sti	35	49	b51890460d6f1df02813e4848dd52d06					a 1.13 tileset whose number V:R uses for another	taken	
+51	MIXED SNOW	REGWATERTEXTURE	s_water.sti	46	50	a90d8d5570cb8a74fd24c54499d949e6					a 1.13 tileset whose number V:R uses for another	taken	
+51	MIXED SNOW	DEEPWATERTEXTURE	s_dwater.sti	35	37	dd6486c296b09bd982215e35f3d1671b					a 1.13 tileset whose number V:R uses for another	taken	
+51	MIXED SNOW	FIRSTOSTRUCT	2drums.sti	10	12	aa6bc3db652d0f3a7fdb1e693c56df45	08e2811092e3654fa975b214dfc5c2b8	51	2drums_s.sti	44b0ab18174add3cbf79d35d7eda8209	a 1.13 tileset whose number V:R uses for another	taken	
+51	MIXED SNOW	THIRDOSTRUCT	2_heli.sti	3	12	186237719d055b698846a1497101cbf7	dbe7288bb4c6a8c05cab95828d5b72c9	51	2_heli_s.sti	45eb869516ae7278ce26b7106425b43e	a 1.13 tileset whose number V:R uses for another	taken	
+51	MIXED SNOW	FOURTHOSTRUCT	2crate.sti	7	12	1e51a6063c363b07ffb0dd797991e9fb	4a659903e49c3d031255ebe334d0a538	51	2crate_s.sti	50d32c886af1a53cf8c1851c1af76c6a	a 1.13 tileset whose number V:R uses for another	taken	
+51	MIXED SNOW	FIFTHOSTRUCT	2bush.sti	6	12	5a2686af7bddc70a7ae73168d06053d8	9c57b512e0b5747c3df665b6a8f79117	51	2bush_s.sti	74c584d473006491c11902dcb6801664	a 1.13 tileset whose number V:R uses for another	taken	
+51	MIXED SNOW	SEVENTHOSTRUCT	2rock1.sti	6	12	c3cbccbd00b8550844438a4a94b66bd1	036c7ee78ca5dd5c9202daee78821317	51	2rock1_s.sti	30457d6fabb1c1184a073ed4d7b43afd	a 1.13 tileset whose number V:R uses for another	taken	
+51	MIXED SNOW	EIGHTOSTRUCT	snow_bag.sti	10	12	cb4b0dd15e9d4dd42a4f2fdcac30162f	9b7afb82296f36cefc637a603ac8ee9a	51	snowbags.sti	65504622890e84786e6c07b6d3665bb9	a 1.13 tileset whose number V:R uses for another	taken	
+51	MIXED SNOW	FIRSTFULLSTRUCT	2tree1.sti	12	12	fa31568dc7367538236fa404a5e01de7	f7fdc9fdd056f6fd746d5d7b5a718889	51	2tree1_s.sti	835d692080db16103f5d2d4682efd59b	a 1.13 tileset whose number V:R uses for another	taken	
+51	MIXED SNOW	SECONDFULLSTRUCT	2tree2.sti	6	12	0f483e42af1b52021ffd566b8a554357	71a72a00156b9634792fa4c20e05abcd	51	2tree2_s.sti	06aeabd209a559b95e692353a2a00f86	a 1.13 tileset whose number V:R uses for another	taken	
+51	MIXED SNOW	FIRSTWALL	2cabin2.sti	65	65	77c516d34e2a5ef2a0c7155c059adf6f	cb0521fced1ca926105c27c1b22c0309				a 1.13 tileset whose number V:R uses for another	taken	
+51	MIXED SNOW	FIRSTROOF	2flat.sti	11	14	7fb5de329db3c9c881a6ea4647c1c578	b53d63719f939480c6cdec1ad55b04e2				a 1.13 tileset whose number V:R uses for another	taken	
+51	MIXED SNOW	FIRSTSLANTROOF	2slant.sti	12	20	41899f437d75aeb6263af0ebfce0c87d	9c236dbbcf39d4ac515e1a980dcfca28				a 1.13 tileset whose number V:R uses for another	taken	
+51	MIXED SNOW	DEBRISROCKS	2debrock.sti	4	10	23266037c6d65a81a8466c369f13d6ba					a 1.13 tileset whose number V:R uses for another	taken	
+51	MIXED SNOW	DEBRISWEEDS	2_weeds.sti	10	10	cd690a02b494f7430da044fa1e2a321b					a 1.13 tileset whose number V:R uses for another	taken	
+51	MIXED SNOW	DEBRISGRASS	Sn_patch.sti	4	10	de2db3c041b595e4f5a7365e74adc776					a 1.13 tileset whose number V:R uses for another	taken	
+51	MIXED SNOW	DEBRISSAND	2clumps.sti	6	10	4dd8286a570858e76a94eb2193e1b008					a 1.13 tileset whose number V:R uses for another	taken	
+51	MIXED SNOW	FENCESTRUCT	2fence.sti	22	23	25bb719cef755588872e52ffbe597c70	1c1b259a0db2bc74c5ba2ba5af077283	51	2fence_s.sti	773e7a8be8e50922a6dd77802cf2806f	a 1.13 tileset whose number V:R uses for another	taken	
+52	GRASS & SNOW	FIRSTTEXTURE	2_grss_1.sti	35	35	103fbdc5edcf982139ec3b55a0e5056f					a 1.13 tileset whose number V:R uses for another	taken	
+52	GRASS & SNOW	SECONDTEXTURE	2_grss_2.sti	35	35	f194d91d42febe6ab3edbdb5deea7add					a 1.13 tileset whose number V:R uses for another	taken	
+52	GRASS & SNOW	THIRDTEXTURE	2_drt3.sti	35	35	b51890460d6f1df02813e4848dd52d06					a 1.13 tileset whose number V:R uses for another	taken	
+52	GRASS & SNOW	FOURTHTEXTURE	2_drt1.sti	35	35	d3de95ff00aa439201f27b02fc86239d					a 1.13 tileset whose number V:R uses for another	taken	
+52	GRASS & SNOW	FIFTHTEXTURE	2_drt2.sti	35	35	564e640ed82700a3b20d76c8f31f5264					a 1.13 tileset whose number V:R uses for another	taken	
+52	GRASS & SNOW	SIXTHTEXTURE	sn_grs_1.sti	35	37	61ebb556fee8620072085ad5a6df3ecb					a 1.13 tileset whose number V:R uses for another	taken	
+52	GRASS & SNOW	SEVENTHTEXTURE	snow_2.sti	35	49	72db20fd19353b78e52b9931e65b0035					a 1.13 tileset whose number V:R uses for another	taken	
+52	GRASS & SNOW	REGWATERTEXTURE	s_water.sti	46	50	a90d8d5570cb8a74fd24c54499d949e6					a 1.13 tileset whose number V:R uses for another	taken	
+52	GRASS & SNOW	DEEPWATERTEXTURE	s_dwater.sti	35	37	dd6486c296b09bd982215e35f3d1671b					a 1.13 tileset whose number V:R uses for another	taken	
+52	GRASS & SNOW	FIRSTOSTRUCT	2drums.sti	10	12	aa6bc3db652d0f3a7fdb1e693c56df45	08e2811092e3654fa975b214dfc5c2b8	52	2drums_s.sti	44b0ab18174add3cbf79d35d7eda8209	a 1.13 tileset whose number V:R uses for another	taken	
+52	GRASS & SNOW	THIRDOSTRUCT	2_heli.sti	3	12	186237719d055b698846a1497101cbf7	dbe7288bb4c6a8c05cab95828d5b72c9	52	2_heli_s.sti	45eb869516ae7278ce26b7106425b43e	a 1.13 tileset whose number V:R uses for another	taken	
+52	GRASS & SNOW	FOURTHOSTRUCT	2crate.sti	7	12	1e51a6063c363b07ffb0dd797991e9fb	4a659903e49c3d031255ebe334d0a538	52	2crate_s.sti	50d32c886af1a53cf8c1851c1af76c6a	a 1.13 tileset whose number V:R uses for another	taken	
+52	GRASS & SNOW	FIFTHOSTRUCT	2bush.sti	6	12	5a2686af7bddc70a7ae73168d06053d8	9c57b512e0b5747c3df665b6a8f79117	52	2bush_s.sti	74c584d473006491c11902dcb6801664	a 1.13 tileset whose number V:R uses for another	taken	
+52	GRASS & SNOW	SEVENTHOSTRUCT	2rock1.sti	6	12	c3cbccbd00b8550844438a4a94b66bd1	036c7ee78ca5dd5c9202daee78821317	52	2rock1_s.sti	30457d6fabb1c1184a073ed4d7b43afd	a 1.13 tileset whose number V:R uses for another	taken	
+52	GRASS & SNOW	EIGHTOSTRUCT	snow_bag.sti	10	12	cb4b0dd15e9d4dd42a4f2fdcac30162f	9b7afb82296f36cefc637a603ac8ee9a	52	snowbags.sti	65504622890e84786e6c07b6d3665bb9	a 1.13 tileset whose number V:R uses for another	taken	
+52	GRASS & SNOW	FIRSTFULLSTRUCT	2tree1.sti	12	12	fa31568dc7367538236fa404a5e01de7	f7fdc9fdd056f6fd746d5d7b5a718889	52	2tree1_s.sti	835d692080db16103f5d2d4682efd59b	a 1.13 tileset whose number V:R uses for another	taken	
+52	GRASS & SNOW	SECONDFULLSTRUCT	2tree2.sti	6	12	0f483e42af1b52021ffd566b8a554357	71a72a00156b9634792fa4c20e05abcd	52	2tree2_s.sti	06aeabd209a559b95e692353a2a00f86	a 1.13 tileset whose number V:R uses for another	taken	
+52	GRASS & SNOW	FIRSTWALL	2cabin2.sti	65	65	77c516d34e2a5ef2a0c7155c059adf6f	cb0521fced1ca926105c27c1b22c0309				a 1.13 tileset whose number V:R uses for another	taken	
+52	GRASS & SNOW	FIRSTROOF	2flat.sti	11	14	7fb5de329db3c9c881a6ea4647c1c578	b53d63719f939480c6cdec1ad55b04e2				a 1.13 tileset whose number V:R uses for another	taken	
+52	GRASS & SNOW	FIRSTSLANTROOF	2slant.sti	12	20	41899f437d75aeb6263af0ebfce0c87d	9c236dbbcf39d4ac515e1a980dcfca28				a 1.13 tileset whose number V:R uses for another	taken	
+52	GRASS & SNOW	DEBRISROCKS	2debrock.sti	4	10	23266037c6d65a81a8466c369f13d6ba					a 1.13 tileset whose number V:R uses for another	taken	
+52	GRASS & SNOW	DEBRISWEEDS	2_weeds.sti	10	10	cd690a02b494f7430da044fa1e2a321b					a 1.13 tileset whose number V:R uses for another	taken	
+52	GRASS & SNOW	DEBRISGRASS	Sn_patch.sti	4	10	de2db3c041b595e4f5a7365e74adc776					a 1.13 tileset whose number V:R uses for another	taken	
+52	GRASS & SNOW	DEBRISSAND	2clumps.sti	6	10	4dd8286a570858e76a94eb2193e1b008					a 1.13 tileset whose number V:R uses for another	taken	
+52	GRASS & SNOW	FENCESTRUCT	2fence.sti	22	23	25bb719cef755588872e52ffbe597c70	1c1b259a0db2bc74c5ba2ba5af077283	52	2fence_s.sti	773e7a8be8e50922a6dd77802cf2806f	a 1.13 tileset whose number V:R uses for another	taken	
+54	MINING TOWN	FIRSTOSTRUCT	clifblok.sti	1	12	11343bad687b5484df01905f89a45847	308100d5c38adf1664b7570dbcaa9f58	54	clifblos.sti	3177d2674dd83a559211f2aa2a595005	a 1.13 tileset whose number V:R uses for another	taken	
+54	MINING TOWN	FOURTHOSTRUCT	mine1.sti	8	12	4b2b4c030392dba1113eed47026f29d6	29ab7e707dc5e707c1ade59ef170b7c1	54	mine1_s.sti	f4d59dc1d9ed4a3440faba6a20bad5ad	a 1.13 tileset whose number V:R uses for another	taken	
+54	MINING TOWN	FIFTHOSTRUCT	mine2.sti	10	12	f66b93c5e17e4ffc8656f85229c6f253	31a20ea5c3472159e05ec0a98c6b6f9d	54	mine2_s.sti	646f2caa13585f100e6f14dd9571c917	a 1.13 tileset whose number V:R uses for another	taken	
+54	MINING TOWN	FIRSTWALL	2cabin2.sti	65	65	77c516d34e2a5ef2a0c7155c059adf6f	cb0521fced1ca926105c27c1b22c0309				a 1.13 tileset whose number V:R uses for another	taken	
+54	MINING TOWN	FIRSTCISTRUCT	mncar1.sti	18	24	a4b7e0739613a21ccd9f28fb354fa926	fb290c2496db7f734b0b9a26911e877b				a 1.13 tileset whose number V:R uses for another	taken	
