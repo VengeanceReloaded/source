@@ -259,6 +259,9 @@
 //       soldierstats <profile>                       the stats of the soldier with that profile
 //       itemdesc <width> <lines> [gun|other]         every item whose description needs more lines than that at that width
 //                                                    in the description font (VRInterface.h), the 30 longest named
+//       deathmail <profile>                          A.I.M.'s email about the merc's death on another job, sent as the
+//                                                    game sends it (with a cause and a place, VRMissing.h); "missing mail"
+//                                                    writes its text
 //       fortsounds                                   the sound table's numbers of V:R's four fortification sounds
 //                                                    (VRSandbags.h; -1: not in the table)
 //   overview on|off                              open the sector's overview as the Insert key does in the tactical

@@ -1,6 +1,9 @@
 #include "VRPortedTest.h"
 #include "VRKeepsOn.h"
 #include "VRSandbags.h"
+#include "VRMissing.h"
+#include "email.h"
+#include "Game Clock.h"
 #include "VRInterface.h"
 #include "Font Control.h"
 #include "Text.h"
@@ -197,6 +200,14 @@ void VRPortedTest( const char* szLine, VRPortedLog Log )
 		SoldierStats( words, Log );
 	else if ( words[0] == "itemdesc" )
 		ItemDesc( words, Log );
+	else if ( words[0] == "deathmail" )	// deathmail <profile>: A.I.M.'s email about his death on another job, sent as HandleUnhiredMercDeaths sends it
+	{
+		const int iProfile = Number( words, 1, -1 );
+		const INT32 iCauseAndPlace = VRCauseAndPlace( TRUE );
+		if ( iProfile >= 0 && iProfile < NUM_PROFILES )
+			AddEmailWithSpecialData( MERC_DIED_ON_OTHER_ASSIGNMENT, MERC_DIED_ON_OTHER_ASSIGNMENT_LENGTH, AIM_SITE, GetWorldTotalMin(), iCauseAndPlace, iProfile, TYPE_EMAIL_EMAIL_EDT, TYPE_E_NONE, XML_AIM_NOTICE_OF_DEATH );
+		Log( "PORTED deathmail %d: cause and place %d", iProfile, iCauseAndPlace );
+	}
 	else if ( words[0] == "fortsounds" )	// the sound table's numbers of V:R's four fortification sounds (-1: not in the table)
 		Log( "PORTED fortsounds: build %d remove %d fill %d empty %d", VRFortificationSoundNumber( VR_WORK_BUILD, FALSE ),
 			 VRFortificationSoundNumber( VR_WORK_REMOVE, FALSE ), VRFortificationSoundNumber( VR_WORK_FILL, FALSE ), VRFortificationSoundNumber( VR_WORK_NONE, TRUE ) );
