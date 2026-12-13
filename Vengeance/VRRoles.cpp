@@ -551,6 +551,32 @@ BOOLEAN VRRecruitIsCovertSoldier( ProfileID profile )
 	return( profile == VR_ILYA );
 }
 
+BOOLEAN VRMercEntryWaitsForLeaving( UINT32 uiEntry )
+{
+	if ( uiEntry >= NUM_PROFILES )
+		return( FALSE );
+
+	return( gConditionsForMercAvailability[ uiEntry ].usMoneyPaid == (UINT16)-1 || gConditionsForMercAvailability[ uiEntry ].usDay == (UINT16)-1 );
+}
+
+BOOLEAN VRMercEntryUnlockedByLeaving( UINT32 uiEntry )
+{
+	if ( uiEntry >= NUM_PROFILES )
+		return( FALSE );
+
+	const INT16 sProfile = (INT16)gConditionsForMercAvailability[ uiEntry ].ProfilId;
+	if ( IsMercDead( gConditionsForMercAvailability[ uiEntry ].ProfilId ) )
+		return( FALSE );
+
+	// the personnel lists of those who left: fired, and gone for another reason
+	for ( UINT32 i = 0; i < 256; ++i )
+	{
+		if ( LaptopSaveInfo.ubLeftCharactersList[ i ] == sProfile || LaptopSaveInfo.ubOtherCharactersList[ i ] == sProfile )
+			return( TRUE );
+	}
+	return( FALSE );
+}
+
 BOOLEAN VRRecruitQuitsOverHate( ProfileID profile )
 {
 	// ... of Devin and of 1.13's Iggy

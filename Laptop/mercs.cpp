@@ -1,5 +1,6 @@
 	#include "laptop.h"
 	#include "mercs.h"
+	#include "VRRoles.h"	// VR: M.E.R.C. entries unlocked when a character leaves the team
 	#include "Utilities.h"
 	#include "WCheck.h"
 	#include "WordWrap.h"
@@ -475,6 +476,9 @@ BOOLEAN CanMercBeAvailableDuringInit( ProfileID ubMercToCheck )// anv: for all m
 	if( gConditionsForMercAvailability[ubMercToCheck].ProfilId == JOHN_MERC && !gConditionsForMercAvailability[ubMercToCheck].StartMercsAvailable )
 		return ( FALSE );
 #endif
+
+	if ( VRMercEntryWaitsForLeaving( ubMercToCheck ) )	// VR: an entry with -1 comes up only after the character has left the team
+		return ( FALSE );
 
 	return ( TRUE );
 }
@@ -3152,6 +3156,9 @@ BOOLEAN CanMercBeAvailableYet( ProfileID ubMercToCheck )
 
 #endif
 	
+	if ( VRMercEntryWaitsForLeaving( ubMercToCheck ) )	// VR: an entry with -1: once the character has left the team, not by sum and day
+		return( VRMercEntryUnlockedByLeaving( ubMercToCheck ) );
+
 	//if player has paid enough money for the merc to be available, and the it is after the current day
 	if( gConditionsForMercAvailability[ ubMercToCheck ].usMoneyPaid <= LaptopSaveInfo.uiTotalMoneyPaidToSpeck &&
 			gConditionsForMercAvailability[ ubMercToCheck ].usDay <= GetWorldDay() )

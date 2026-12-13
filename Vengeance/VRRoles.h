@@ -197,4 +197,14 @@ BOOLEAN VRRecruitIsCovertSoldier( ProfileID profile );
 // has learned to hate a team mate, as hired mercs do.
 BOOLEAN VRRecruitQuitsOverHate( ProfileID profile );
 
+// M.E.R.C. entries that come up only after the character has left the team: an entry
+// of MercAvailability.xml whose usMoneyPaid or usDay is -1 (read as 65535), as old
+// V:R had them (6f4c944): Sparky and Sandman, hired in the country, can be hired again
+// at M.E.R.C. once they have left (fired, or gone for another reason; not dead).
+// 1.13 reads -1 as a sum and a day never reached. uiEntry is the entry's index.
+// CanMercBeAvailableDuringInit (Laptop/mercs.cpp): TRUE if the entry waits for that.
+BOOLEAN VRMercEntryWaitsForLeaving( UINT32 uiEntry );
+// CanMercBeAvailableYet: such an entry is available now.
+BOOLEAN VRMercEntryUnlockedByLeaving( UINT32 uiEntry );
+
 #endif
