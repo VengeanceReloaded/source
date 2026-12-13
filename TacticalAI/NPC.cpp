@@ -2453,9 +2453,17 @@ void Converse( ProfileID ubNPC, ProfileID ubMerc, INT8 bApproach, UINT32 uiAppro
 						// Look for item....
 						bInvPos = FindObj( pSoldier, pQuotePtr->usGiftItem );
 
-						AssertMsg( bInvPos != NO_SLOT, "NPC.C:  Gift item does not exist in NPC." );
+						// VR: a script that hands over an item the character does not carry no longer stops the
+						// game with an assert: the item is created in an empty slot and handed over
+						if( bInvPos == NO_SLOT )
+						{
+							bInvPos = FindObj( pSoldier, NOTHING );
+							if( bInvPos != NO_SLOT && !CreateItem( pQuotePtr->usGiftItem, 100, &(pSoldier->inv[ bInvPos ]) ) )
+								bInvPos = NO_SLOT;
+						}
 
-						TalkingMenuGiveItem( ubNPC, &(pSoldier->inv[ bInvPos ] ), bInvPos );
+						if( bInvPos != NO_SLOT )	// VR: nothing to hand over when not even an empty slot is left
+							TalkingMenuGiveItem( ubNPC, &(pSoldier->inv[ bInvPos ] ), bInvPos );
 					}
 				}
 				// Action before movement?
