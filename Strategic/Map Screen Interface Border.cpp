@@ -1,4 +1,5 @@
 	#include "Map Screen Interface Border.h"
+	#include "VRText.h"	// VR: text that only V:R has
 	#include "types.h"
 	#include "vsurface.h"
 	#include "mousesystem.h"
@@ -262,7 +263,7 @@ BOOLEAN CreateButtonsForMapBorder( void )
 				
 	// set up fast help text
 	SetButtonFastHelpText( giMapBorderButtons[ MAP_BORDER_TOWN_BTN ], pMapScreenBorderButtonHelpText[ MAP_BORDER_TOWN_BTN ] );
-	SetButtonFastHelpText( giMapBorderButtons[ MAP_BORDER_MINE_BTN ], pMapScreenBorderButtonHelpText[ MAP_BORDER_MINE_BTN ] );
+	SetButtonFastHelpText( giMapBorderButtons[ MAP_BORDER_MINE_BTN ], (STR16)VRText( VR_TEXT_MAP_BUTTON_MINES ) );	// VR: "Show Mines & Oil Rigs"; V:R's oil rigs are shown with the mines
 	SetButtonFastHelpText( giMapBorderButtons[ MAP_BORDER_TEAMS_BTN ], pMapScreenBorderButtonHelpText[ MAP_BORDER_TEAMS_BTN ] );
 	SetButtonFastHelpText( giMapBorderButtons[ MAP_BORDER_AIRSPACE_BTN ], pMapScreenBorderButtonHelpText[ MAP_BORDER_AIRSPACE_BTN ] );
 	SetButtonFastHelpText( giMapBorderButtons[ MAP_BORDER_ITEM_BTN ], pMapScreenBorderButtonHelpText[ MAP_BORDER_ITEM_BTN ] );

@@ -103,6 +103,8 @@ enum VRTextId
 
 	VR_TEXT_ASSIST_PROMPT,				// the shotgun wedding of Dick and Babyface (VRRoles.h), where 1.13 asks "Agree to marry %s?"; %s is the merc
 
+	VR_TEXT_MAP_BUTTON_MINES,			// the map screen's mines button: V:R's map shows oil rigs with the mines; | marks the hotkey
+
 	VR_TEXT_COUNT
 };
 
