@@ -1020,6 +1020,8 @@ BOOLEAN PrepareEnemyForSectorBattle()
 		if ( pGroup->usGroupTeam != OUR_TEAM && !pGroup->fVehicle &&
 				 pGroup->ubSectorX == gWorldSectorX && pGroup->ubSectorY == gWorldSectorY && !gbWorldSectorZ )
 		{
+			firstSlot = gTacticalStatus.Team[ ENEMY_TEAM ].bFirstID;	// VR: every group looks at all slots: one group's soldiers need not stand after the previous group's
+
 			ubNumAdmins = pGroup->pEnemyGroup->ubAdminsInBattle;
 			ubNumTroops = pGroup->pEnemyGroup->ubTroopsInBattle;
 			ubNumElites = pGroup->pEnemyGroup->ubElitesInBattle;
@@ -1035,12 +1037,10 @@ BOOLEAN PrepareEnemyForSectorBattle()
 				pSoldier = &Menptr[ slot ];
 
 				// Skip inactive and already grouped soldiers
+				// VR: without counting them against this group: an inactive slot or a soldier of an earlier
+				// group is none of this group's, and counting them left this group's own soldiers without one
 				if (!pSoldier->bActive || pSoldier->ubGroupID)
 				{
-					// if this guy already has an ID, reduce the number of people who still need one
-					--num;
-					--sNumSlots;
-					firstSlot = slot + 1;
 					
 					continue;
 				}
