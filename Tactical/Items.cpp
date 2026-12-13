@@ -7459,7 +7459,7 @@ BOOLEAN AutoPlaceObjectToWorld(SOLDIERTYPE * pSoldier, OBJECTTYPE * pObj, INT8 b
 }
 
 // CHRISL: Function needed for LBENODE
-BOOLEAN AutoPlaceObject( SOLDIERTYPE * pSoldier, OBJECTTYPE * pObj, BOOLEAN fNewItem, INT8 bExcludeSlot, BOOLEAN fStackOrSingleSlot )
+BOOLEAN AutoPlaceObject( SOLDIERTYPE * pSoldier, OBJECTTYPE * pObj, BOOLEAN fNewItem, INT8 bExcludeSlot, BOOLEAN fStackOrSingleSlot, BOOLEAN fRenderBackpackButtons )	// VR: fRenderBackpackButtons
 {
 	INVTYPE	* pItem;
 	UINT32			packCombo, backCombo;
@@ -7692,7 +7692,8 @@ BOOLEAN AutoPlaceObject( SOLDIERTYPE * pSoldier, OBJECTTYPE * pObj, BOOLEAN fNew
 						{
 							pSoldier->flags.DropPackFlag = FALSE;
 							pSoldier->flags.ZipperFlag = FALSE;
-							RenderBackpackButtons(ACTIVATE_BUTTON);	/* CHRISL: Needed for new inventory backpack buttons */
+							if( fRenderBackpackButtons )	// VR: not while the panel's pictures may be unloaded
+								RenderBackpackButtons(ACTIVATE_BUTTON);	/* CHRISL: Needed for new inventory backpack buttons */
 							if(pObj->exists() == false || fStackOrSingleSlot)
 								return( TRUE );
 						}

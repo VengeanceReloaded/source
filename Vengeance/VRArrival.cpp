@@ -218,7 +218,7 @@ void VRMercHired( SoldierID ubID )
 	// as old V:R: a parachute that has seen its one use, 10 to 19 percent
 	OBJECTTYPE parachute;
 	if ( CreateItem( VR_ITEM_USED_PARACHUTE, (INT16)( Random( 10 ) + 10 ), &parachute ) )
-		AutoPlaceObject( pSoldier, &parachute, FALSE );
+		AutoPlaceObject( pSoldier, &parachute, FALSE, NO_SLOT, FALSE, FALSE );	// no backpack buttons: hired from the laptop, the tactical panel's pictures are not loaded (old V:R 1e3c1ae)
 }
 
 void VRArrivalTestWrite( const char* szLabel, VRArrivalLog Log )
