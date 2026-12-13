@@ -1,4 +1,5 @@
 	#include "mapscreen.h"
+	#include "VRInterface.h"	// VR: V:R's own pictures
 	#include <stdio.h>
 	#include "sgp.h"
 	#include "himage.h"
@@ -1478,6 +1479,8 @@ BOOLEAN InitInvSlotInterface( INV_REGION_DESC *pRegionDesc , INV_REGION_DESC *pC
 		VObjectDesc.fCreateFlags = VOBJECT_CREATE_FROMFILE;
 		FilenameForBPP("INTERFACE\\inventory_figure_Vehicle_h.sti", VObjectDesc.ImageFile);
 		CHECKF( AddVideoObject( &VObjectDesc, &(guiBodyInvVO[ 4 ][ 1 ] ) ) );
+
+		VRLoadVehicleInventoryPictures();	// VR: a picture of its own for each vehicle, where V:R has one
 	}
 
 	// add gold key graphic
@@ -1624,6 +1627,7 @@ void ShutdownInvSlotInterface( )
 	{
 		DeleteVideoObjectFromIndex( guiBodyInvVO[ 4 ][ 0 ] );
 		DeleteVideoObjectFromIndex( guiBodyInvVO[ 4 ][ 1 ] );
+		VRDeleteVehicleInventoryPictures();	// VR: the vehicles' own pictures
 	}
 
 	DeleteVideoObjectFromIndex( guiGoldKeyVO );
@@ -1656,6 +1660,7 @@ void RenderInvBodyPanel( SOLDIERTYPE *pSoldier, INT16 sX, INT16 sY )
 	// the original statement
 	if ( (gGameExternalOptions.fVehicleInventory) && (pSoldier->flags.uiStatusFlags & SOLDIER_VEHICLE) )
 	{
+		if ( !VRDrawVehicleInventoryPicture( pSoldier, bSubImageIndex, sX, sY ) )	// VR: the vehicle's own picture, where V:R has one
 		BltVideoObjectFromIndex( guiSAVEBUFFER, guiBodyInvVO[4][bSubImageIndex], 0, sX, sY, VO_BLT_SRCTRANSPARENCY, NULL );
 	}
 	else
