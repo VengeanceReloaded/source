@@ -1,6 +1,7 @@
 	#include <stdio.h>
 	#include "PreBattle Interface.h"
 	#include "VRGameOptions.h"	// VR: V:R's own settings
+	#include "VRInterface.h"	// VR: the colours for V:R's panel picture
 	#include "Button System.h"
 	#include "mousesystem.h"
 	#include "Map Screen Interface.h"
@@ -561,9 +562,9 @@ void InitPreBattleInterface( GROUP *pBattleGroup, BOOLEAN fPersistantPBI )
 	iPBButton[1] = QuickCreateButton( iPBButtonImage[1], 98 + xOffset, 54 + yOffset, BUTTON_NO_TOGGLE, MSYS_PRIORITY_HIGHEST, DEFAULT_MOVE_CALLBACK, GoToSectorCallback );
 	iPBButton[2] = QuickCreateButton( iPBButtonImage[2], 169 + xOffset, 54 + yOffset, BUTTON_NO_TOGGLE, MSYS_PRIORITY_HIGHEST, DEFAULT_MOVE_CALLBACK, RetreatMercsCallback );
 
-	SpecifyGeneralButtonTextAttributes( iPBButton[0], gpStrategicString[ STR_PB_AUTORESOLVE_BTN ], BLOCKFONT, FONT_BEIGE, 141 );
-	SpecifyGeneralButtonTextAttributes( iPBButton[1], gpStrategicString[ STR_PB_GOTOSECTOR_BTN ], BLOCKFONT, FONT_BEIGE, 141 );
-	SpecifyGeneralButtonTextAttributes( iPBButton[2], gpStrategicString[ STR_PB_RETREATMERCS_BTN ], BLOCKFONT, FONT_BEIGE, 141 );
+	SpecifyGeneralButtonTextAttributes( iPBButton[0], gpStrategicString[ STR_PB_AUTORESOLVE_BTN ], BLOCKFONT, VRPreBattleColour( FONT_BEIGE ), 141 );	// VR: V:R's panel picture
+	SpecifyGeneralButtonTextAttributes( iPBButton[1], gpStrategicString[ STR_PB_GOTOSECTOR_BTN ], BLOCKFONT, VRPreBattleColour( FONT_BEIGE ), 141 );	// VR: V:R's panel picture
+	SpecifyGeneralButtonTextAttributes( iPBButton[2], gpStrategicString[ STR_PB_RETREATMERCS_BTN ], BLOCKFONT, VRPreBattleColour( FONT_BEIGE ), 141 );	// VR: V:R's panel picture
 	SpecifyButtonHilitedTextColors( iPBButton[0], FONT_WHITE, FONT_NEARBLACK );
 	SpecifyButtonHilitedTextColors( iPBButton[1], FONT_WHITE, FONT_NEARBLACK );
 	SpecifyButtonHilitedTextColors( iPBButton[2], FONT_WHITE, FONT_NEARBLACK );
@@ -1295,7 +1296,7 @@ void RenderPBHeader( INT32 *piX, INT32 *piWidth)
 	}
 	else
 	{
-		SetFontForeground( FONT_BEIGE );
+		SetFontForeground( VRPreBattleColour( FONT_BEIGE ) );	// VR: V:R's panel picture
 	}
 	SetFontShadow( FONT_NEARBLACK );
 	if( !gfPersistantPBI )
@@ -1432,7 +1433,7 @@ void RenderPreBattleInterface()
 
 		// header
 		SetFont( BLOCKFONT );
-		SetFontForeground( FONT_BEIGE );
+		SetFontForeground( VRPreBattleColour( FONT_BEIGE ) );	// VR: V:R's panel picture
 		swprintf( str, gpStrategicString[ STR_PB_LOCATION ] );
 		width = StringPixLength( str, BLOCKFONT );
 		if( width > 64 )
@@ -1535,7 +1536,7 @@ void RenderPreBattleInterface()
 
 		//location
 		SetFont( FONT10ARIAL );
-		SetFontForeground( FONT_YELLOW );
+		SetFontForeground( VRPreBattleColour( FONT_YELLOW ) );	// VR: V:R's panel picture
 		SetFontShadow( FONT_NEARBLACK );
 
 		GetSectorIDString( gubPBSectorX, gubPBSectorY, gubPBSectorZ, pSectorName, TRUE );
@@ -1543,6 +1544,7 @@ void RenderPreBattleInterface()
 
 		//enemy
 		SetFont( FONT14ARIAL );
+		SetFontForeground( VRPreBattleCountColour() );	// VR: the three counts in V:R's colour (1.13 keeps the location's)
 		if( GetEnemyEncounterCode() == CREATURE_ATTACK_CODE ||
 			GetEnemyEncounterCode() == BLOODCAT_AMBUSH_CODE ||
 			GetEnemyEncounterCode() == ENTERING_BLOODCAT_LAIR_CODE ||
@@ -1574,7 +1576,7 @@ void RenderPreBattleInterface()
 		SetFontShadow( FONT_NEARBLACK );
 
 		SetFont( BLOCKFONT2 );
-		SetFontForeground( FONT_YELLOW );
+		SetFontForeground( VRPreBattleColour( FONT_YELLOW ) );	// VR: V:R's panel picture
 
 		SetFontDestBuffer( guiSAVEBUFFER, xOffset, yOffset + TOP_Y,
 			xOffset + PREBATTLE_INTERFACE_WIDTH, yOffset + TOP_Y + ubAllowedListHeight, FALSE );
