@@ -133,6 +133,11 @@ BOOLEAN VRHistoryText( UINT8 ubCode, STR16 pString );
 // Once an hour of game time (HandleHourlyUpdate, Strategic/Hourly Update.cpp).
 void VRHourlyUpdate( void );
 
+// The I.M.P. home page checks the activation code the player typed
+// (ProcessPlayerInputActivationString, Laptop/IMP HomePage.cpp). V:R's emails give
+// NO0815; 1.13's XEP624 is not accepted, as in the old executable.
+BOOLEAN VRIsImpActivationCode( const CHAR16* pCode );
+
 // InternalStartQuest (Strategic/Quests.cpp), before the quest's state changes: what
 // V:R adds when a quest starts for the first time.
 void VRQuestIsStarting( UINT8 ubQuest );

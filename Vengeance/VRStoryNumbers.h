@@ -229,6 +229,7 @@ enum VRQuestItem
 	VR_ITEM_MORRIS_HEAD						= 3012,	// what a corpse of Morris gives
 	VR_ITEM_SAMPLE							= 3028,	// what Dwight sells
 	VR_ITEM_MENDAX_HEAD						= 3029,	// what a corpse of Mendax gives
+	VR_ITEM_MISSION_BRIEFING				= 3030,	// what the first merc hired carries; Joey's script ends quest 0 for it
 	VR_ITEM_MLRS_AUTHORISATION				= 3038,	// what Tyra hands over (her script, with action 801)
 	VR_ITEM_SCUD_AUTHORISATION				= 3039	// what merging items 3037 and 3041 gives
 };

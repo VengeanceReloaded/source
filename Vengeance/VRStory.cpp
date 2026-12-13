@@ -198,3 +198,10 @@ void VRHourlyUpdate( void )
 	// the militia commanders whose hour has come look at the map
 	VRMilitiaCommandersHourly();
 }
+
+BOOLEAN VRIsImpActivationCode( const CHAR16* pCode )
+{
+	// The page turns nothing to capitals, so both spellings are asked for, as 1.13 does
+	// with its own code.
+	return ( wcscmp( pCode, L"NO0815" ) == 0 || wcscmp( pCode, L"no0815" ) == 0 );
+}

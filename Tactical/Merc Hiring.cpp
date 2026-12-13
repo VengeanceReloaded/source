@@ -37,6 +37,7 @@
 	#include "DynamicDialogue.h"// added by Flugente
 #include "connect.h"
 #include "VRArrival.h"	// VR: the parachute of hired arrivals
+#include "VRStoryNumbers.h"	// VR: the Mission Briefing
 #include "Map Information.h"
 
 #ifdef JA2UB
@@ -193,7 +194,7 @@ INT8 HireMerc( MERC_HIRE_STRUCT *pHireMerc)
 		{
 			// OK, give this item to our merc!
 			// make an objecttype
-			CreateItem(LETTER, 100, &gTempObject);
+			CreateItem(VR_ITEM_MISSION_BRIEFING, 100, &gTempObject);	// VR: was LETTER; the first merc carries V:R's Mission Briefing
 			// Give it
 			fReturn = AutoPlaceObject( iNewIndex, &gTempObject, FALSE );
 			// CHRISL: This condition should resolve the issue of the letter not being issued to the first merc
