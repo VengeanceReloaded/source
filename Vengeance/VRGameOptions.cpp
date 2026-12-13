@@ -7,6 +7,8 @@
 #include "email.h"
 #include "message.h"
 #include "Font Control.h"
+#include "Bullets.h"
+#include "structure.h"
 #include <string.h>
 #include "INIReader.h"
 #include "Soldier Profile.h"
@@ -71,6 +73,30 @@ BOOLEAN VRBattlePanelHidesUninvolved( void )
 	return( gVRExternalOptions.fDisableUninvolvedSectionInBattlePanel );
 }
 
+BOOLEAN VRLightVegetationLetsThrough( UINT16 usBulletFlags, UINT8 ubArmour, BOOLEAN fHEAmmo )
+{
+	if ( ubArmour != MATERIAL_LIGHT_VEGETATION )
+		return( FALSE );
+
+	if ( fHEAmmo )
+		return( !gVRExternalOptions.fLightVegetationStopsHEAmmo );
+
+	// white smoke, which old V:R did not have, is stopped as in 1.13
+	if ( usBulletFlags & BULLET_FLAG_WHITESMOKE )
+		return( FALSE );
+
+	if ( usBulletFlags & BULLET_FLAG_KNIFE )
+		return( !gVRExternalOptions.fLightVegetationStopsKnives );
+	if ( usBulletFlags & BULLET_FLAG_MISSILE )
+		return( !gVRExternalOptions.fLightVegetationStopsMissiles );
+	if ( usBulletFlags & BULLET_FLAG_TANK_CANNON )
+		return( !gVRExternalOptions.fLightVegetationStopsTankCannon );
+	if ( usBulletFlags & BULLET_FLAG_FLAME )
+		return( !gVRExternalOptions.fLightVegetationStopsFlames );
+
+	return( FALSE );
+}
+
 BOOLEAN VRIncrementalIMPPrice( void )
 {
 	return( gVRGameOptions.fIncrementalIMPPrice != FALSE );
@@ -127,6 +153,11 @@ void VRLoadExternalOptions( void )
 
 	// old V:R's settings, with V:R's values as defaults (completeness check L26, L44, L45)
 	gVRExternalOptions.fDisableUninvolvedSectionInBattlePanel = iniReader.ReadBoolean( "Strategic Interface Settings", "DISABLE_UNINVOLVED_SECTION_IN_BATTLE_PANEL", TRUE );
+	gVRExternalOptions.fLightVegetationStopsMissiles = iniReader.ReadBoolean( "Tactical Gameplay Settings", "LIGHT_VEGETATION_STOPS_MISSILES", FALSE );
+	gVRExternalOptions.fLightVegetationStopsTankCannon = iniReader.ReadBoolean( "Tactical Gameplay Settings", "LIGHT_VEGETATION_STOPS_TANK_CANNON", FALSE );
+	gVRExternalOptions.fLightVegetationStopsKnives = iniReader.ReadBoolean( "Tactical Gameplay Settings", "LIGHT_VEGETATION_STOPS_KNIVES", TRUE );
+	gVRExternalOptions.fLightVegetationStopsFlames = iniReader.ReadBoolean( "Tactical Gameplay Settings", "LIGHT_VEGETATION_STOPS_FLAMES", TRUE );
+	gVRExternalOptions.fLightVegetationStopsHEAmmo = iniReader.ReadBoolean( "Tactical Gameplay Settings", "LIGHT_VEGETATION_STOPS_HE_AMMO", FALSE );
 
 	// the sections of V:R's traits in Skills_Settings.ini
 	VRLoadSkillSettings();

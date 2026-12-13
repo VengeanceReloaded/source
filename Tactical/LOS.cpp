@@ -1,5 +1,6 @@
 #include "connect.h"
 #include "VRKingpinFort.h"	// VR: the men of Kingpin's fort
+#include "VRGameOptions.h"	// VR: V:R's own settings
 #include <stdio.h>
 #include <math.h>
 #include "WCheck.h"
@@ -3593,7 +3594,8 @@ INT32 HandleBulletStructureInteraction( BULLET * pBullet, STRUCTURE * pStructure
 
 	*pfHit = FALSE;
 
-	if (pBullet->usFlags & BULLET_FLAG_KNIFE || pBullet->usFlags & BULLET_FLAG_MISSILE || pBullet->usFlags & BULLET_FLAG_TANK_CANNON || pBullet->usFlags & (BULLET_FLAG_FLAME | BULLET_FLAG_WHITESMOKE) )
+	if ( ( pBullet->usFlags & BULLET_FLAG_KNIFE || pBullet->usFlags & BULLET_FLAG_MISSILE || pBullet->usFlags & BULLET_FLAG_TANK_CANNON || pBullet->usFlags & (BULLET_FLAG_FLAME | BULLET_FLAG_WHITESMOKE) )
+		&& !VRLightVegetationLetsThrough( pBullet->usFlags, pStructure->pDBStructureRef->pDBStructure->ubArmour, FALSE ) )	// VR: V:R's settings for light vegetation
 	{
 		// stops!
 		*pfHit = TRUE;
@@ -3602,7 +3604,8 @@ INT32 HandleBulletStructureInteraction( BULLET * pBullet, STRUCTURE * pStructure
 	//else if ( pBullet->usFlags & BULLET_FLAG_SMALL_MISSILE )
 	//{
 	// stops if using HE ammo
-	else if ( AmmoTypes[ubAmmoType].highExplosive && AmmoTypes[ubAmmoType].dDamageModifierTank < 0.1f )
+	else if ( AmmoTypes[ubAmmoType].highExplosive && AmmoTypes[ubAmmoType].dDamageModifierTank < 0.1f
+		&& !VRLightVegetationLetsThrough( pBullet->usFlags, pStructure->pDBStructureRef->pDBStructure->ubArmour, TRUE ) )	// VR: V:R's settings for light vegetation
 	{
 		*pfHit = TRUE;
 		return( 0 );
@@ -3746,7 +3749,8 @@ INT32 CTGTHandleBulletStructureInteraction( BULLET * pBullet, STRUCTURE * pStruc
 	INT32 iCurrImpact;
 	INT32 iImpactReduction;
 
-	if (pBullet->usFlags & BULLET_FLAG_KNIFE || pBullet->usFlags & BULLET_FLAG_MISSILE || pBullet->usFlags & (BULLET_FLAG_FLAME | BULLET_FLAG_WHITESMOKE) || pBullet->usFlags & BULLET_FLAG_TANK_CANNON )
+	if ( ( pBullet->usFlags & BULLET_FLAG_KNIFE || pBullet->usFlags & BULLET_FLAG_MISSILE || pBullet->usFlags & (BULLET_FLAG_FLAME | BULLET_FLAG_WHITESMOKE) || pBullet->usFlags & BULLET_FLAG_TANK_CANNON )
+		&& !VRLightVegetationLetsThrough( pBullet->usFlags, pStructure->pDBStructureRef->pDBStructure->ubArmour, FALSE ) )	// VR: V:R's settings for light vegetation
 	{
 		// knife/rocket stops when it hits anything, and people block completely
 		return( pBullet->iImpact );
@@ -3754,7 +3758,8 @@ INT32 CTGTHandleBulletStructureInteraction( BULLET * pBullet, STRUCTURE * pStruc
 	//else if ( pBullet->usFlags & BULLET_FLAG_SMALL_MISSILE )
 	//{
 	// stops if using HE ammo
-	else if ( AmmoTypes[pBullet->pFirer->inv[pBullet->pFirer->ubAttackingHand][0]->data.gun.ubGunAmmoType].highExplosive && AmmoTypes[pBullet->pFirer->inv[pBullet->pFirer->ubAttackingHand][0]->data.gun.ubGunAmmoType].dDamageModifierTank < 0.1f )
+	else if ( AmmoTypes[pBullet->pFirer->inv[pBullet->pFirer->ubAttackingHand][0]->data.gun.ubGunAmmoType].highExplosive && AmmoTypes[pBullet->pFirer->inv[pBullet->pFirer->ubAttackingHand][0]->data.gun.ubGunAmmoType].dDamageModifierTank < 0.1f
+		&& !VRLightVegetationLetsThrough( pBullet->usFlags, pStructure->pDBStructureRef->pDBStructure->ubArmour, TRUE ) )	// VR: V:R's settings for light vegetation
 	{
 		return( pBullet->iImpact );
 	}

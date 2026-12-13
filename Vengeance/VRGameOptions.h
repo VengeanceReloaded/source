@@ -64,6 +64,13 @@ struct VR_EXTERNAL_OPTIONS
 	// are V:R's values, so the game behaves as V:R with the key missing.
 	BOOLEAN	fDisableUninvolvedSectionInBattlePanel;	// [Strategic Interface Settings] DISABLE_UNINVOLVED_SECTION_IN_BATTLE_PANEL: the
 									// pre-battle panel lists only those in the battle; its "Uninvolved" part is left out (V:R TRUE)
+	// [Tactical Gameplay Settings] LIGHT_VEGETATION_STOPS_*: whether light vegetation (bushes, high grass) stops these
+	// projectiles where 1.13 stops them on any structure. FALSE: it passes them like an ordinary bullet does
+	BOOLEAN	fLightVegetationStopsMissiles;	// LIGHT_VEGETATION_STOPS_MISSILES (V:R FALSE)
+	BOOLEAN	fLightVegetationStopsTankCannon;	// LIGHT_VEGETATION_STOPS_TANK_CANNON (V:R FALSE)
+	BOOLEAN	fLightVegetationStopsKnives;	// LIGHT_VEGETATION_STOPS_KNIVES (V:R TRUE)
+	BOOLEAN	fLightVegetationStopsFlames;	// LIGHT_VEGETATION_STOPS_FLAMES (V:R TRUE)
+	BOOLEAN	fLightVegetationStopsHEAmmo;	// LIGHT_VEGETATION_STOPS_HE_AMMO: high-explosive rounds that are not anti-tank (V:R FALSE)
 };
 extern VR_EXTERNAL_OPTIONS gVRExternalOptions;
 
@@ -85,5 +92,8 @@ INT32	VRFreeIMPSlots( INT32 iEmptySlots, INT32 iFilledSlots );	// the empty I.M.
 INT32	VRCountIMPSlots( void );							// I.M.P. slots in the profile data, as read at start-up
 BOOLEAN	VRIncrementalIMPPrice( void );						// each further I.M.P. character costs one base price more
 BOOLEAN	VRBattlePanelHidesUninvolved( void );				// RenderPreBattleInterface (Strategic/PreBattle Interface.cpp): no "Uninvolved" part
+// HandleBulletStructureInteraction and CTGTHandleBulletStructureInteraction (Tactical/LOS.cpp): TRUE if a structure of
+// this material lets the projectile through where 1.13 would stop it; fHEAmmo for the test of high-explosive rounds
+BOOLEAN	VRLightVegetationLetsThrough( UINT16 usBulletFlags, UINT8 ubArmour, BOOLEAN fHEAmmo );
 
 #endif
