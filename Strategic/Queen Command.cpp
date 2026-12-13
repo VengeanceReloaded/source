@@ -2046,7 +2046,10 @@ void AddPossiblePendingEnemiesToBattle()
 		else
 		{
 			// The group has no movement orders.  Where did it come from?
-			Assert(0);
+			// VR: no longer Assert(0): such a group is passed over like an empty one (with an invalid
+			// insertion code its soldiers had no edge to enter from)
+			pGroupInSectorList[ ubGroupIndex ] = pGroupInSectorList[ --ubNumGroupsInSector ];
+			continue;
 		}
 		
 		if ( pGroup->pEnemyGroup->ubElitesInBattle < pGroup->pEnemyGroup->ubNumElites )
