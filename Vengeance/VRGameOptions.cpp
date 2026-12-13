@@ -109,8 +109,8 @@ void VRLoadExternalOptions( void )
 	gVRExternalOptions.fSandbagFillingNeedsShovel = iniReader.ReadBoolean( "Tactical Fortification Settings", "SANDBAG_FILLING_NEEDS_SHOVEL", TRUE );
 	gVRExternalOptions.fASDBuysJeepsBesideTanks = iniReader.ReadBoolean( "Strategic Additional Enemy AI Settings", "ASD_BUYS_JEEPS_BESIDE_TANKS", TRUE );
 
-	// missing in action (VRMissing.h); old V:R's keys and defaults, except that being lost for ever is off until
-	// Andrzej decides (old default 5)
+	// missing in action (VRMissing.h); old V:R's keys and defaults, except that being lost for ever is off (old default 5;
+	// Andrzej, 13 December 2026: "Yes, let's turn off lost for ever and deaths.")
 	gVRExternalOptions.fMercsGetMIAOnAssignment = iniReader.ReadBoolean( "Recruitment Settings", "MERCS_CAN_GET_MIA_ON_ASSIGNMENT", TRUE );
 	gVRExternalOptions.usBaseChanceMercGetsMIAOnAssignment = (UINT16)iniReader.ReadInteger( "Recruitment Settings", "BASE_CHANCE_MERC_GETS_MIA_ON_ASSIGNMENT", 10, 0, 1000 );
 	gVRExternalOptions.ubChanceMIAIsAlive = (UINT8)iniReader.ReadInteger( "Recruitment Settings", "CHANCE_MIA_IS_ALIVE", 70, 0, 100 );
