@@ -4166,6 +4166,17 @@ void GetHelpTextForItemInLaptop( STR16 pzStr, UINT16 usItemNumber )
 			// HEADROCK HAM 3: Generate list of possible attachments to a gun (Guns only!)
 			if (gGameExternalOptions.fBobbyRayTooltipsShowAttachments)
 			{
+				// VR: each name once: the new attachment system lists an attachment once for every slot it fits
+				std::vector<std::wstring> vrNamesListed;
+				auto VRNameListedBefore = [&vrNamesListed]( const CHAR16* name ) -> bool
+				{
+					for ( const std::wstring& s : vrNamesListed )
+						if ( s == name )
+							return true;
+					vrNamesListed.emplace_back( name );
+					return false;
+				};
+
 				if (UsingNewAttachmentSystem())
 				{
 					std::pair<std::multimap<UINT16, AttachmentStruct>::iterator, std::multimap<UINT16, AttachmentStruct>::iterator> range;
@@ -4174,7 +4185,7 @@ void GetHelpTextForItemInLaptop( STR16 pzStr, UINT16 usItemNumber )
 					for (it = range.first; it != range.second; it++)
 					{
 						UINT16 attachmentId = it->second.attachmentIndex;
-						if (!ItemIsHiddenAddon(attachmentId) && !ItemIsHiddenAttachment(attachmentId) && ItemIsLegal(attachmentId, TRUE))
+						if (!ItemIsHiddenAddon(attachmentId) && !ItemIsHiddenAttachment(attachmentId) && ItemIsLegal(attachmentId, TRUE) && !VRNameListedBefore(Item[attachmentId].szItemName))	// VR: each name once
 						{
 							fAttachmentsFound = TRUE;
 							if (DecorateAppendString(attachStr3, ATTACHMENTS_STRBUF_SIZE, Item[attachmentId].szItemName) == FALSE)
@@ -4188,7 +4199,7 @@ void GetHelpTextForItemInLaptop( STR16 pzStr, UINT16 usItemNumber )
 					{
 						// If the attachment is not hidden and attachable to the gun (usItemNumber)
 						if (!ItemIsHiddenAddon(itemId) && !ItemIsHiddenAttachment(itemId) &&
-							ItemIsLegal(itemId, TRUE) && IsAttachmentPointAvailable(Item[usItemNumber].uiIndex, itemId))
+							ItemIsLegal(itemId, TRUE) && IsAttachmentPointAvailable(Item[usItemNumber].uiIndex, itemId) && !VRNameListedBefore(Item[itemId].szItemName))	// VR: each name once
 						{
 							fAttachmentsFound = TRUE;
 							if (DecorateAppendString(attachStr3, ATTACHMENTS_STRBUF_SIZE, Item[itemId].szItemName) == FALSE)
