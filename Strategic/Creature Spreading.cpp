@@ -1760,7 +1760,7 @@ BOOLEAN PrepareCreaturesForBattle()
 
 		if ( !gbWorldSectorZ )
 		{
-			UseCreatureMusic(LColors->peBlue);
+			UseCreatureMusic( FALSE );	// VR: was LColors->peBlue: a surface map lit with blue (night light) played the creatures' music instead of the battle theme
 			return FALSE;	//Creatures don't attack overworld with this battle code.
 		}
 
