@@ -7260,7 +7260,7 @@ void RenderItemDescriptionBox( )
 			}
 			SetFontShadow( ShadowColor );
 
-			DisplayWrappedString( gItemDescTextRegions[0].sLeft, gItemDescTextRegions[0].sTop, gItemDescTextRegions[0].sRight - gItemDescTextRegions[0].sLeft, 2, ITEMDESC_FONT, ForegroundColor,  gzItemDesc, FONT_MCOLOR_BLACK, FALSE, LEFT_JUSTIFIED);
+			VRDisplayItemDescription( gItemDescTextRegions[0].sLeft, gItemDescTextRegions[0].sTop, gItemDescTextRegions[0].sRight - gItemDescTextRegions[0].sLeft, 2, ITEMDESC_FONT, ForegroundColor,  gzItemDesc, FONT_MCOLOR_BLACK, FALSE, LEFT_JUSTIFIED, gpItemDescObject );	// VR: cut to the lines of its box (was DisplayWrappedString)
 
 			/////////// DISPLAY CONDITION
 			ForegroundColor = 6;

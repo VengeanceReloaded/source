@@ -1,5 +1,9 @@
 #include "VRPortedTest.h"
 #include "VRKeepsOn.h"
+#include "VRInterface.h"
+#include "Font Control.h"
+#include "Text.h"
+#include "Interface Items.h"
 #include "Soldier Profile.h"
 #include "Soldier Control.h"
 #include "Overhead.h"
@@ -8,6 +12,7 @@
 #include <string>
 #include <vector>
 #include <sstream>
+#include <algorithm>
 #include <stdlib.h>
 #include <string.h>
 
@@ -138,6 +143,40 @@ static void SoldierStats( const std::vector<std::string>& words, VRPortedLog Log
 		 pSoldier->stats.bLeadership, pSoldier->stats.bMarksmanship, pSoldier->stats.bMechanical, pSoldier->stats.bMedical, pSoldier->stats.bExplosive );
 }
 
+// itemdesc <width> <lines> [gun|other]: every item whose description needs more lines than that in the description font
+// at that width (the 30 longest named), as the game's own wrapping counts them
+static void ItemDesc( const std::vector<std::string>& words, VRPortedLog Log )
+{
+	const int iWidth = Number( words, 1, 210 );
+	const int iLines = Number( words, 2, 5 );
+	const std::string kind = words.size() > 3 ? words[3] : "";
+
+	struct Long { UINT16 usItem; UINT16 usLines; };
+	std::vector<Long> longs;
+	INT32 iChecked = 0;
+	for ( UINT32 uiItem = 1; uiItem < MAXITEMS; ++uiItem )
+	{
+		if ( Item[ uiItem ].usItemClass == 0 )
+			continue;
+		const BOOLEAN fGun = ( Item[ uiItem ].usItemClass & IC_GUN ) ? TRUE : FALSE;
+		if ( ( kind == "gun" && !fGun ) || ( kind == "other" && fGun ) )
+			continue;
+
+		CHAR16 szName[ SIZE_ITEM_NAME ] = { 0 };
+		CHAR16 szDesc[ SIZE_ITEM_INFO ] = { 0 };
+		if ( !LoadItemInfo( (UINT16)uiItem, szName, szDesc ) || szDesc[0] == 0 )
+			continue;
+		++iChecked;
+		const UINT16 usLines = VRWrappedLineCount( (UINT16)iWidth, ITEMDESC_FONT, szDesc );
+		if ( usLines > iLines )
+			longs.push_back( { (UINT16)uiItem, usLines } );
+	}
+	std::sort( longs.begin(), longs.end(), []( const Long& a, const Long& b ) { return a.usLines > b.usLines; } );
+	Log( "PORTED itemdesc width %d, %d lines, %s: %d descriptions checked, %d longer", iWidth, iLines, kind.empty() ? "all" : kind.c_str(), iChecked, (int)longs.size() );
+	for ( size_t i = 0; i < longs.size() && i < 30; ++i )
+		Log( "  %d %ls: %d lines", (int)longs[ i ].usItem, Item[ longs[ i ].usItem ].szItemName, (int)longs[ i ].usLines );
+}
+
 void VRPortedTest( const char* szLine, VRPortedLog Log )
 {
 	const std::vector<std::string> words = Words( szLine );
@@ -155,6 +194,8 @@ void VRPortedTest( const char* szLine, VRPortedLog Log )
 		Grow( words, Log );
 	else if ( words[0] == "soldierstats" )
 		SoldierStats( words, Log );
+	else if ( words[0] == "itemdesc" )
+		ItemDesc( words, Log );
 	else
 		Log( "PORTED: unknown word %s", words[0].c_str() );
 }

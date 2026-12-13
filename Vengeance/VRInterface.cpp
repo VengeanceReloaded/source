@@ -6,6 +6,18 @@
 #include "Animation Data.h"
 #include "sysutil.h"
 #include "Utilities.h"
+#include "WordWrap.h"
+#include "Font.h"
+#include "Item Types.h"
+#include "Items.h"
+#include "GameSettings.h"
+#include "jascreens.h"
+#include "screenids.h"
+#include "MemMan.h"
+#include <string>
+
+extern BOOLEAN gfUseSingleCharWordsForWordWrap;
+UINT8 UsingEDBSystem();	// Tactical/Interface Enhanced.h, which needs more headers before it
 #include <stdio.h>
 
 UINT8 VRPreBattleColour( UINT8 ubUsual )
@@ -70,6 +82,74 @@ void VRDeleteVehicleInventoryPictures( void )
 			picture.fLoaded[ i ] = FALSE;
 		}
 	}
+}
+
+// --- item descriptions cut to their box ---------------------------------------------------------------------------
+
+UINT16 VRItemDescriptionLines( OBJECTTYPE* pObject )
+{
+	if ( guiCurrentScreen == MAP_SCREEN )
+		return( UsingEDBSystem() ? 9 : 6 );
+	if ( UsingNewInventorySystem() )
+		return( 9 );
+	if ( pObject && ( Item[ pObject->usItem ].usItemClass & IC_GUN ) )
+		return( 3 );
+	return( 5 );
+}
+
+static WRAPPED_STRING* Wrap( UINT16 usWidth, INT32 iFont, STR16 pString, UINT16* pusWidthUsed )
+{
+	*pusWidthUsed = usWidth;
+	if ( gfUseSingleCharWordsForWordWrap )
+		return( LineWrapForSingleCharWords( iFont, usWidth, pusWidthUsed, pString ) );
+	return( LineWrap( iFont, usWidth, pusWidthUsed, pString ) );
+}
+
+UINT16 VRWrappedLineCount( UINT16 usWidth, INT32 iFont, STR16 pString )
+{
+	UINT16 usWidthUsed;
+	WRAPPED_STRING* pFirst = Wrap( usWidth, iFont, pString, &usWidthUsed );
+	return( DeleteWrappedString( pFirst ) );
+}
+
+UINT16 VRDisplayItemDescription( UINT16 usPosX, UINT16 usPosY, UINT16 usWidth, UINT8 ubGap, INT32 iFont, UINT8 ubColor, STR16 pString, UINT8 ubBackGroundColor, BOOLEAN fDirty, UINT32 uiFlags, OBJECTTYPE* pObject )
+{
+	const UINT16 usMaxLines = VRItemDescriptionLines( pObject );
+	if ( !pString || VRWrappedLineCount( usWidth, iFont, pString ) <= usMaxLines )
+		return( DisplayWrappedString( usPosX, usPosY, usWidth, ubGap, iFont, ubColor, pString, ubBackGroundColor, fDirty, uiFlags ) );
+
+	UINT16 usWidthUsed;
+	WRAPPED_STRING* pFirst = Wrap( usWidth, iFont, pString, &usWidthUsed );
+	const UINT16 usHeight = WFGetFontHeight( iFont );
+	UINT16 usLines = 0;
+
+	for ( WRAPPED_STRING* pLine = pFirst; pLine && usLines < usMaxLines; pLine = pLine->pNextWrappedString, ++usLines )
+	{
+		if ( usLines + 1 < usMaxLines )
+		{
+			DrawTextToScreen( pLine->sString, usPosX, usPosY, usWidthUsed, iFont, ubColor, ubBackGroundColor, fDirty, uiFlags );
+		}
+		else
+		{
+			// the last line that fits: shortened until it fits with "..." after it, a word at a time while it can
+			std::wstring line( pLine->sString );
+			while ( !line.empty() && ( line.back() == L' ' || line.back() == L'.' || line.back() == L',' ) )
+				line.pop_back();
+			while ( !line.empty() && WFStringPixLength( ( line + L"..." ).c_str(), iFont ) > usWidthUsed )
+			{
+				const size_t space = line.find_last_of( L' ' );
+				line.erase( space == std::wstring::npos ? line.size() - 1 : space );
+				while ( !line.empty() && ( line.back() == L' ' || line.back() == L',' ) )
+					line.pop_back();
+			}
+			line += L"...";
+			DrawTextToScreen( line.c_str(), usPosX, usPosY, usWidthUsed, iFont, ubColor, ubBackGroundColor, fDirty, uiFlags );
+		}
+		usPosY += usHeight + ubGap;
+	}
+
+	DeleteWrappedString( pFirst );
+	return( usLines * ( usHeight + ubGap ) );
 }
 
 BOOLEAN VRDrawVehicleInventoryPicture( SOLDIERTYPE* pSoldier, INT8 bSubImageIndex, INT16 sX, INT16 sY )
