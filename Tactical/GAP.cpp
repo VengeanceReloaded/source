@@ -5,6 +5,7 @@
 	#include "Sound Control.h"
 	#include "soundman.h"
 	#include "FileMan.h"
+#include "VRSnitchLines.h"	// VR: the parts of a snitch's report without a gap
 
 SUBSEQUENTSOUNDS subsequentsounds;
 
@@ -264,7 +265,7 @@ UINT32 PlayJA2MultipleGapSample( CHAR8 zSoundFiles[][64], UINT8 ubSoundsCount, U
 	if( pData != NULL )
 		AudioGapListInit( zSoundFiles[0], pData );
 
-	return( SoundPlayStreamedFile( zSoundFiles[0], &spParms));
+	return( VRPlaySnitchPart( zSoundFiles[0], &spParms, 0, ubSoundsCount ) );	// VR: notes when the next part is due
 	// rest of sounds (if there are any) will be called from HandleTalkingAutoFace when current one ends
 }
 

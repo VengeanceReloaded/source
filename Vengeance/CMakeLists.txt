@@ -6,6 +6,7 @@ set(VengeanceSrc
 "${CMAKE_CURRENT_SOURCE_DIR}/VRCivSides.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRCivVoices.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRSamTerminal.cpp"
+"${CMAKE_CURRENT_SOURCE_DIR}/VRSnitchLines.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRTilePool.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRTilePoolEditor.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRConman.cpp"

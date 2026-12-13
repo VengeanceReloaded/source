@@ -1,5 +1,6 @@
 	#include <stdio.h>
 #include "VRFaces.h"	// VR: face numbers above 255
+#include "VRSnitchLines.h"	// VR: the parts of a snitch's report without a gap
 	
 	#include "worlddef.h"
 	#include "vsurface.h"
@@ -1263,12 +1264,12 @@ void HandleTalkingAutoFace( INT32 iFaceIndex )
 			if ( pFace->fValidSpeech )
 			{
 				// Check if we have finished, set some flags for the final delay down if so!
-				if ( !SoundIsPlaying( pFace->uiSoundID ) && !pFace->fFinishTalking )
+				if ( ( !SoundIsPlaying( pFace->uiSoundID ) || ( subsequentsounds.ubMaxSndCounter != 0 && VRSnitchPartTimeIsUp() ) ) && !pFace->fFinishTalking )	// VR: the next part of a report starts when this one's length has run out
 				{
 					if( subsequentsounds.ubMaxSndCounter != 0 && subsequentsounds.ubSndCounter < subsequentsounds.ubMaxSndCounter )
 					{	
 						
-						pFace->uiSoundID = PlayJA2GapSample( subsequentsounds.zSoundFiles[subsequentsounds.ubSndCounter], RATE_11025, HIGHVOLUME, 1, MIDDLEPAN, &(pFace->GapList ) );
+						pFace->uiSoundID = VRPlaySnitchNextPart( subsequentsounds.zSoundFiles[subsequentsounds.ubSndCounter], &(pFace->GapList ) );	// VR: notes when the next part is due
 						subsequentsounds.ubSndCounter++;
 					}
 					else

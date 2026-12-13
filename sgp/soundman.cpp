@@ -1055,6 +1055,22 @@ UINT32 uiSound, uiTime, uiPosition;
 	return(0);
 }
 
+// VR: the length of a playing sound, so that the parts of a snitch's report can follow each other without a gap (Vengeance/VRSnitchLines.h)
+UINT32 SoundGetLengthMs(UINT32 uiSoundID)
+{
+UINT32 uiSound;
+
+	if(fSoundSystemInit)
+	{
+		if((uiSound=SoundGetIndexByID(uiSoundID))!=NO_SAMPLE && pSoundList[uiSound].hStream!=NULL)
+		{
+			INT32 iLength = FSOUND_Stream_GetLengthMs(pSoundList[uiSound].hStream);
+			return((iLength > 0) ? (UINT32)iLength : 0);
+		}
+	}
+	return(0);
+}
+
 
 //*******************************************************************************
 // Cacheing Subsystem

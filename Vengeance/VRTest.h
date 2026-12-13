@@ -189,6 +189,15 @@
 //                                                InteractiveActions.xml the game finds), then the end of a finished hack
 //                                                with this skill (the script's branch for the row's action), and the
 //                                                SAM's hack status before and after
+//   snitch table                                 a snitch's report (VRSnitchLines.h): for every voice set with a snitch text
+//                                                file and every line, which variants have a text (T) and a recording (R),
+//                                                how many are counted and how many can be picked
+//   snitch pick <voice> <line> <times>           pick the line's variant that many times; the log counts each variant
+//   snitch say <merc> <voice> <line> <target> [<target2>]
+//                                                the merc on the team gives the report with that voice set (for this run),
+//                                                about these profiles; from then on every report writes to the log the
+//                                                variant picked, its recording, the second name's file, and when each part
+//                                                started, how long it is and when the next is due
 //   sandbags <profile> [<label>]                 write what he holds, the empty and filled sandbags on him and the filled
 //                                                ones at his feet, his action points and the shovel setting
 //   militia <what> ...                           militia command (VRMilitiaCommand.h):

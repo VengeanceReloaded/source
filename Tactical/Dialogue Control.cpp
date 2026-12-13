@@ -1,5 +1,6 @@
 	#include "sgp.h"
 #include "VRPilot.h"	// VR: a pilot's helicopter lines
+#include "VRSnitchLines.h"	// VR: a snitch's line variants and the second name
 	#include "Encrypted File.h"
 	#include "faces.h"
 	#include "WCheck.h"
@@ -2655,6 +2656,7 @@ BOOLEAN GetSnitchDialogue( ProfileID ubCharacterNum, UINT16 usQuoteNum, UINT32 i
 	//STR8 pFilename3;
 	//CHAR16	zDialogueTextTemp[ QUOTE_MESSAGE_SIZE ];
 	BOOLEAN fTextAvailable = FALSE;
+	UINT8 ubVariant = 0;	// VR: which variant of the line is spoken (VRSnitchLines.h)
 
 	// first things first	- grab the text (if player has SUBTITLE PREFERENCE ON)
 	//if ( gGameSettings.fOptions[ TOPTION_SUBTITLES ] )
@@ -2665,7 +2667,7 @@ BOOLEAN GetSnitchDialogue( ProfileID ubCharacterNum, UINT16 usQuoteNum, UINT32 i
 			 //SnitchDialogueDataFileExistsForProfile( ubCharacterNum, 0, FALSE, &pFilename, TRUE ) && )
 		{
 
-			LoadEncryptedDataFromFile( pFilename1, zDialogueText, usQuoteNum * iDataSize, iDataSize );
+			ubVariant = VRSnitchLoadLine( gMercProfiles[ubCharacterNum].usVoiceIndex, usQuoteNum, iDataSize, zDialogueText );	// VR: the line or one of its variants, picked at random
 
 			// Flugente: replaced SnitchDialogueReplaceMercNicksWithProperData with ReplaceTextWithOtherText - less complicated an can be used for other things than merc names
 			ReplaceTextWithOtherText( zDialogueText, L"$MERCNICK$", gMercProfiles[ubTargetProfile].zNickname );
@@ -2700,8 +2702,8 @@ BOOLEAN GetSnitchDialogue( ProfileID ubCharacterNum, UINT16 usQuoteNum, UINT32 i
 
 	// Copy
 	strcpy( zSoundFiles[0], GetSnitchDialogueDataFilename( ubCharacterNum, ubTargetProfile, TRUE, TRUE ) );
-	strcpy( zSoundFiles[1], GetSnitchDialogueDataFilename( ubCharacterNum, usQuoteNum, TRUE, FALSE ) );
-	strcpy( zSoundFiles[2], GetSnitchDialogueDataFilename( ubCharacterNum, ubSecondaryTargetProfile, TRUE, TRUE ) );
+	VRSnitchLineSoundFile( gMercProfiles[ubCharacterNum].usVoiceIndex, usQuoteNum, ubVariant, zSoundFiles[1] );	// VR: the recording of the variant picked
+	VRSnitchSecondNameSoundFile( gMercProfiles[ubCharacterNum].usVoiceIndex, ubSecondaryTargetProfile, zSoundFiles[2] );	// VR: the second name with its own intonation (NAMES_ALT)
 
 	*puiSound1ID = NO_SAMPLE;
 	*puiSound2ID = NO_SAMPLE;
