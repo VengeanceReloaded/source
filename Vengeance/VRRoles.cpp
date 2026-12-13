@@ -18,6 +18,7 @@
 #include "MessageBoxScreen.h"
 #include "ScreenIds.h"
 #include "Text.h"
+#include "VRText.h"
 #include "Morale.h"
 #include "personnel.h"
 #include "Soldier Add.h"
@@ -712,9 +713,9 @@ BOOLEAN VRRolesDoAction( ProfileID ubTargetNPC, UINT16 usActionCode )
 
 		case VR_NPC_ACTION_TRIGGER_MARRY_DICK_PROMPT:
 		{
-			// as 1.13 asks for its Daryl: "Marry <name>?"
+			// as 1.13 asks for its Daryl, in V:R's words: "Agree to assist <name>?"
 			CHAR16 zPrompt[ 256 ];
-			swprintf( zPrompt, 256, TacticalStr[ MARRY_DARYL_PROMPT ], gMercProfiles[ ubTargetNPC ].zNickname );
+			swprintf( zPrompt, 256, VRText( VR_TEXT_ASSIST_PROMPT ), gMercProfiles[ ubTargetNPC ].zNickname );
 			DeleteTalkingMenu();
 			DoMessageBox( MSG_BOX_BASIC_STYLE, zPrompt, GAME_SCREEN, (UINT8)MSG_BOX_FLAG_YESNO, MarryDickAnswered, NULL );
 			return( TRUE );

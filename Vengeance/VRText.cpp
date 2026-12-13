@@ -189,6 +189,8 @@ static const VRTextRow gVRText[ VR_TEXT_COUNT ] =
 	{ L"Missing in Action", NULL, NULL, NULL, L"Zaginiony w akcji", NULL, NULL, NULL },
 	// VR_TEXT_MISSING_IN_ACTION_SHORT
 	{ L"MIA", NULL, NULL, NULL, L"Zaginiony", NULL, NULL, NULL },
+	// VR_TEXT_ASSIST_PROMPT (old V:R's English, Andrzej, 13 December 2026: "Keep 'assist' for now."; the Polish is new)
+	{ L"Agree to assist %s?", NULL, NULL, NULL, L"Zgodzić się pomóc %s?", NULL, NULL, NULL },
 };
 
 const CHAR16* VRText( VRTextId id )

@@ -101,6 +101,8 @@ enum VRTextId
 	VR_TEXT_MISSING_IN_ACTION,			// over the face of a missing merc on the A.I.M. and M.E.R.C. pages (VRMissing.h)
 	VR_TEXT_MISSING_IN_ACTION_SHORT,	// the same in A.I.M.'s face index
 
+	VR_TEXT_ASSIST_PROMPT,				// the shotgun wedding of Dick and Babyface (VRRoles.h), where 1.13 asks "Agree to marry %s?"; %s is the merc
+
 	VR_TEXT_COUNT
 };
 
