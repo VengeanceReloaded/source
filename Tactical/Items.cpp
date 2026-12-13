@@ -2091,6 +2091,26 @@ OBJECTTYPE* FindLaunchableAttachment( OBJECTTYPE * pObj, UINT16 usWeapon )
 	return( 0 );
 }
 
+// VR: one grenade taken from a multi-grenade item loaded into pGun's launcher: a share of the pack's status by the
+// launcher's own magazine size, not by the gun's (a rifle with an underbarrel launcher took 100 / 30), and the
+// remainder that cannot make a whole grenade dropped (6 x 16 left 4, a grenade that was not there)
+static void VRTakeGrenadeFromPack( OBJECTTYPE* pGun, INT16& objectStatus )
+{
+	UINT16 ubMagSize = Weapon[ pGun->usItem ].ubMagSize;
+	if ( !ItemIsGrenadeLauncher( pGun->usItem ) )
+	{
+		OBJECTTYPE* pLauncher = FindAttachmentByClass( pGun, IC_LAUNCHER );
+		if ( pLauncher && pLauncher->exists() )
+			ubMagSize = Weapon[ pLauncher->usItem ].ubMagSize;
+	}
+	if ( ubMagSize == 0 )
+		ubMagSize = 1;
+
+	objectStatus -= (INT16)( 100 / ubMagSize );
+	if ( objectStatus < (INT16)ubMagSize )
+		objectStatus = 0;
+}
+
 //CHRISL: This function attempts to find a legal, single-shot grenade item based on the illegal, multi-shot one we send it
 UINT16 FindLegalGrenade(UINT16 usItem)
 {
@@ -5008,7 +5028,7 @@ BOOLEAN OBJECTTYPE::AttachObjectNAS( SOLDIERTYPE * pSoldier, OBJECTTYPE * pAttac
 				newItem = FindLegalGrenade(pAttachment->usItem);
 				if(newItem != pAttachment->usItem){
 					CreateItem(newItem, 100, newAttachment);
-					(*pAttachment)[0]->data.objectStatus -= (INT16)(100/Weapon[this->usItem].ubMagSize);
+					VRTakeGrenadeFromPack( this, (*pAttachment)[0]->data.objectStatus );	// VR: was objectStatus -= 100 / the gun's magazine size
 					if((*pAttachment)[0]->data.objectStatus <= 0 )
 						pAttachment->RemoveObjectsFromStack(1);
 					newAttachment->MoveThisObjectTo(attachmentObject,1,pSoldier,NUM_INV_SLOTS,1);
@@ -5056,7 +5076,7 @@ BOOLEAN OBJECTTYPE::AttachObjectNAS( SOLDIERTYPE * pSoldier, OBJECTTYPE * pAttac
 				newItem = FindLegalGrenade(pAttachment->usItem);
 				if(newItem != pAttachment->usItem){
 					CreateItem(newItem, 100, newAttachment);
-					(*pAttachment)[0]->data.objectStatus -= (INT16)(100/Weapon[this->usItem].ubMagSize);
+					VRTakeGrenadeFromPack( this, (*pAttachment)[0]->data.objectStatus );	// VR: was objectStatus -= 100 / the gun's magazine size
 					if((*pAttachment)[0]->data.objectStatus <= 0 )
 						pAttachment->RemoveObjectsFromStack(1);
 					newAttachment->MoveThisObjectTo(attachmentObject,1,pSoldier,NUM_INV_SLOTS,1);
