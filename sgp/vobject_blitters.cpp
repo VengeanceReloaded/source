@@ -195,6 +195,28 @@ BOOLEAN Blt32BPPTo16BPPTrans(UINT16 *pDest, UINT32 uiDestPitch, UINT32 *pSrc, UI
 	return ( TRUE );
 }
 
+// VR: a 32-bit picture cut to the clipping rectangle, as the 8-bit blitters' Clip variants do; one that
+// reached past the buffer's edge was written beyond it
+BOOLEAN Blt32BPPTo16BPPTransClip(UINT16 *pDest, UINT32 uiDestPitch, UINT32 *pSrc, UINT32 uiSrcPitch, INT32 iDestXPos, INT32 iDestYPos, INT32 iSrcXPos, INT32 iSrcYPos, UINT32 uiWidth, UINT32 uiHeight, SGPRect *clipregion)
+{
+	Assert(clipregion != NULL);
+
+	INT32 iLeft = iDestXPos, iTop = iDestYPos;
+	INT32 iRight = iDestXPos + (INT32)uiWidth;		// one past the last column
+	INT32 iBottom = iDestYPos + (INT32)uiHeight;	// one past the last row
+
+	iLeft = max( iLeft, clipregion->iLeft );
+	iTop = max( iTop, clipregion->iTop );
+	iRight = min( iRight, clipregion->iRight + 1 );
+	iBottom = min( iBottom, clipregion->iBottom + 1 );
+
+	if ( iRight <= iLeft || iBottom <= iTop )
+		return( FALSE );
+
+	return Blt32BPPTo16BPPTrans( pDest, uiDestPitch, pSrc, uiSrcPitch, iLeft, iTop,
+		iSrcXPos + ( iLeft - iDestXPos ), iSrcYPos + ( iTop - iDestYPos ), (UINT32)( iRight - iLeft ), (UINT32)( iBottom - iTop ) );
+}
+
 BOOLEAN Blt32BPPTo16BPPTransShadow(UINT16 *pDst, UINT32 uiDstPitch, UINT32 *pSrc, UINT32 uiSrcPitch, INT32 iDstXPos, INT32 iDstYPos, INT32 iSrcXPos, INT32 iSrcYPos, UINT32 uiWidth, UINT32 uiHeight)
 {
 	UINT32 *pSrcPtr;
