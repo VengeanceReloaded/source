@@ -253,6 +253,10 @@
 //       keepson <profile> put <slot> <item>          create the item in that slot of the soldier with that profile
 //       keepson <profile> <slot> <item>              whether he refuses to have the slot's item taken off (item 0) or
 //                                                    swapped for that item; no line is said
+//       profilestats <profile>                       the profile's eleven stats as stat/change on the team/subpoints, and
+//                                                    its salaries
+//       grow <profile> <points> <subpoints> [<salary>]  for a test: as if every stat had grown that much on the team
+//       soldierstats <profile>                       the stats of the soldier with that profile
 //   overview on|off                              open the sector's overview as the Insert key does in the tactical
 //                                                view, or leave it; writes whether it is open and how much address
 //                                                space is free (the figure is from before the step acts)

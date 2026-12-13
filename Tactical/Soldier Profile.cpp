@@ -2247,6 +2247,7 @@ SOLDIERTYPE* SwapToProfile( SOLDIERTYPE * pSoldier, ProfileID ubDestProfile )
 {
 	MERCPROFILESTRUCT* pNewProfile;
 	ProfileID ubSrcProfile = pSoldier->ubProfile;
+	if ( VRIsRelapser( ubSrcProfile ) ) return( VRSwapToProfile( pSoldier, ubDestProfile ) );	// VR: V:R's own copy for Exec
 
 	// need a stop criteria...
 	if ( FALSE )

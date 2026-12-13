@@ -47,6 +47,11 @@ ProfileID VRMercSwapPartner( ProfileID profile );
 // his other profile.
 void VRProfileSwapped( SOLDIERTYPE* pSoldier );
 
+// SwapToProfile, for such a merc: V:R's own copy of it. Each profile keeps its own
+// base stats and takes the growth of all eleven from the other, and the salary goes
+// with him (old V:R); 1.13 copies the six attributes and carries no skill growth.
+SOLDIERTYPE* VRSwapToProfile( SOLDIERTYPE* pSoldier, ProfileID ubDestProfile );
+
 // Tactical/Drugs And Alcohol.cpp: the soldier has taken this item, a drug that had
 // an effect.
 void VRRelapserTookDrugs( SOLDIERTYPE* pSoldier, UINT16 usItem );
