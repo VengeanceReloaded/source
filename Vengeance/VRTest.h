@@ -262,6 +262,8 @@
 //       deathmail <profile>                          A.I.M.'s email about the merc's death on another job, sent as the
 //                                                    game sends it (with a cause and a place, VRMissing.h); "missing mail"
 //                                                    writes its text
+//       startcamo <profile>                          the profile's starting paint (VRStartCamo.h: jungle urban desert snow)
+//                                                    and the paint the soldier with that profile has now
 //       fortsounds                                   the sound table's numbers of V:R's four fortification sounds
 //                                                    (VRSandbags.h; -1: not in the table)
 //   overview on|off                              open the sector's overview as the Insert key does in the tactical

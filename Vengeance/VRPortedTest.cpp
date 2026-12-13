@@ -1,5 +1,6 @@
 #include "VRPortedTest.h"
 #include "VRKeepsOn.h"
+#include "VRStartCamo.h"
 #include "VRSandbags.h"
 #include "VRMissing.h"
 #include "email.h"
@@ -207,6 +208,18 @@ void VRPortedTest( const char* szLine, VRPortedLog Log )
 		if ( iProfile >= 0 && iProfile < NUM_PROFILES )
 			AddEmailWithSpecialData( MERC_DIED_ON_OTHER_ASSIGNMENT, MERC_DIED_ON_OTHER_ASSIGNMENT_LENGTH, AIM_SITE, GetWorldTotalMin(), iCauseAndPlace, iProfile, TYPE_EMAIL_EMAIL_EDT, TYPE_E_NONE, XML_AIM_NOTICE_OF_DEATH );
 		Log( "PORTED deathmail %d: cause and place %d", iProfile, iCauseAndPlace );
+	}
+	else if ( words[0] == "startcamo" )	// startcamo <profile>: the profile's starting paint, and the soldier's paint now
+	{
+		const int iProfile = Number( words, 1, -1 );
+		char szRow[ 64 ];
+		VRStartCamoDescribe( (UINT32)iProfile, szRow, sizeof( szRow ) );
+		SOLDIERTYPE* pSoldier = ( iProfile >= 0 && iProfile < NUM_PROFILES ) ? FindSoldierByProfileID( (ProfileID)iProfile, FALSE ) : NULL;
+		if ( pSoldier )
+			Log( "PORTED startcamo %d: tags %s; soldier jungle %d urban %d desert %d snow %d, worn %d %d %d %d", iProfile, szRow, pSoldier->bCamo, pSoldier->urbanCamo,
+				 pSoldier->desertCamo, pSoldier->snowCamo, pSoldier->wornCamo, pSoldier->wornUrbanCamo, pSoldier->wornDesertCamo, pSoldier->wornSnowCamo );
+		else
+			Log( "PORTED startcamo %d: tags %s; no soldier", iProfile, szRow );
 	}
 	else if ( words[0] == "fortsounds" )	// the sound table's numbers of V:R's four fortification sounds (-1: not in the table)
 		Log( "PORTED fortsounds: build %d remove %d fill %d empty %d", VRFortificationSoundNumber( VR_WORK_BUILD, FALSE ),

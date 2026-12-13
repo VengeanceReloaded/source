@@ -1,6 +1,7 @@
 	#include "sgp.h"
 #include "VRSpecialEnemies.h"	// VR: V:R's bosses
 #include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
+#include "VRStartCamo.h"	// VR: starting camouflaged
 #include "VRCivVoices.h"	// VR: the voices of V:R's generated people
 #include "VRDrugs.h"	// VR: several disabilities from drugs at a time
 	#include "Soldier Create.h"
@@ -1390,6 +1391,7 @@ BOOLEAN TacticalCopySoldierFromProfile( SOLDIERTYPE *pSoldier, SOLDIERCREATE_STR
 		//	pSoldier->snowCamo = 100;
 		//}
 	}
+	VRStartCamouflage( pSoldier );	// VR: under the new traits, the paint the profile's tags give (MercProfiles.xml)
 
 	// Flugente: VIPs: The general is, well, a general
 	if ( pSoldier->ubProfile == GENERAL )

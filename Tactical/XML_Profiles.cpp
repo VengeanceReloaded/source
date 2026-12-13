@@ -15,6 +15,7 @@
 #include "VRTalkValues.h"	// VR: talk values, which 1.13 reads from Prof.dat alone
 #include "VRGrowth.h"	// VR: slow learners' levels
 #include "VRKeepsOn.h"	// VR: what a character will not take off
+#include "VRStartCamo.h"	// VR: starting camouflaged
 	#include "Debug Control.h"
 	#include "expat.h"
 	#include "GameSettings.h"
@@ -196,6 +197,7 @@ profileStartElementHandle(void *userData, const XML_Char *name, const XML_Char *
 				VRIsTalkValuesTag( name ) ||	// VR: talk values
 				VRIsGrowthTag( name ) ||	// VR: level growth
 				VRIsKeepsOnTag( name ) ||	// VR: what a character will not take off
+				VRIsStartCamoTag( name ) ||	// VR: starting camouflaged
 				
 				//new tag
 				strcmp(name, "Type")  == 0 ||				
@@ -244,6 +246,7 @@ profileEndElementHandle(void *userData, const XML_Char *name)
 		if ( VRReadTalkValuesTag( name, pData->szCharData ) ) pData->curElement = ELEMENT;	// VR: talk values; apart from the chain below, which is as long as the compiler allows
 		if ( VRReadGrowthTag( name, pData->szCharData ) ) pData->curElement = ELEMENT;	// VR: level growth, the same way
 		if ( VRReadKeepsOnTag( name, pData->szCharData ) ) pData->curElement = ELEMENT;	// VR: what a character will not take off, the same way
+		if ( VRReadStartCamoTag( name, pData->szCharData ) ) pData->curElement = ELEMENT;	// VR: starting camouflaged, the same way
 
 		if(strcmp(name, "MERCPROFILES") == 0)
 		{
@@ -255,6 +258,7 @@ profileEndElementHandle(void *userData, const XML_Char *name)
 			VRTalkValuesEndOfProfile( pData->curIndex, MercProfiles_TextOnly );	// VR: talk values
 			VRGrowthEndOfProfile( pData->curIndex, MercProfiles_TextOnly );	// VR: level growth
 			VRKeepsOnEndOfProfile( pData->curIndex, MercProfiles_TextOnly );	// VR: what a character will not take off
+			VRStartCamoEndOfProfile( pData->curIndex, MercProfiles_TextOnly );	// VR: starting camouflaged
 
 			if(pData->curIndex < pData->maxArraySize)
 			{
@@ -1773,6 +1777,7 @@ BOOLEAN WriteMercProfiles()
 			VRWriteTalkValues( hFile, cnt );	// VR: talk values
 			VRWriteGrowth( hFile, cnt );	// VR: level growth
 			VRWriteKeepsOn( hFile, cnt );	// VR: what a character will not take off
+			VRWriteStartCamo( hFile, cnt );	// VR: starting camouflaged
 			
 			FilePrintf(hFile,"\t\t<sSectorX>%d</sSectorX>\r\n", gMercProfiles[ cnt ].sSectorX);
 			FilePrintf(hFile,"\t\t<sSectorY>%d</sSectorY>\r\n", gMercProfiles[ cnt ].sSectorY);
