@@ -4,6 +4,7 @@
 #include "VRSpecialEnemies.h"	// VR: the bosses' lists
 #include "VRTalkValues.h"	// VR: talk values from MercProfiles.xml
 #include "VRGameOptions.h"	// VR: V:R's own settings
+#include "VRInventory.h"	// VR: no load-bearing gear in profiles under the old inventory
 	#include "DEBUG.H"
 	#include "math.h"
 	#include "worlddef.h"
@@ -701,7 +702,7 @@ BOOLEAN LoadMercProfiles(void)
 			// Next, go through and assign everything but lbe gear
 			for(uiLoop2=INV_START_POS; uiLoop2<NUM_INV_SLOTS; uiLoop2++)
 			{
-				if(gMercProfileGear[uiLoop][0].inv[uiLoop2] != NONE)
+				if(gMercProfileGear[uiLoop][0].inv[uiLoop2] != NONE && VRKitItemTaken( gMercProfileGear[uiLoop][0].inv[uiLoop2] ))	// VR: no load-bearing gear under the old inventory
 				{
 					gMercProfiles[uiLoop].inv[uiLoop2] = gMercProfileGear[uiLoop][0].inv[uiLoop2];
 					gMercProfiles[uiLoop].bInvStatus[uiLoop2] = gMercProfileGear[uiLoop][0].iStatus[uiLoop2];

@@ -5664,7 +5664,7 @@ void WeaponKitSelectionUpdate(UINT8 selectedInventory = 0)
 		// Next, go through and assign everything but lbe gear
 		for(uiLoop=INV_START_POS; uiLoop<NUM_INV_SLOTS; uiLoop++)
 		{
-			if(gMercProfileGear[gbCurrentSoldier][selectedInventory].inv[uiLoop] != NONE)
+			if(gMercProfileGear[gbCurrentSoldier][selectedInventory].inv[uiLoop] != NONE && VRKitItemTaken( gMercProfileGear[gbCurrentSoldier][selectedInventory].inv[uiLoop] ))	// VR: no load-bearing gear under the old inventory
 			{
 				gMercProfiles[gbCurrentSoldier].inv[uiLoop] = gMercProfileGear[gbCurrentSoldier][selectedInventory].inv[uiLoop];
 				gMercProfiles[gbCurrentSoldier].bInvStatus[uiLoop] = gMercProfileGear[gbCurrentSoldier][selectedInventory].iStatus[uiLoop];
