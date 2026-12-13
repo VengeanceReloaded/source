@@ -1,6 +1,8 @@
 #include "VRFaces.h"
 #include "VRProfiles.h"
 #include "vobject.h"
+#include "FileMan.h"
+#include <string.h>
 
 UINT16 VRFaceGearFrame( UINT16 usFaceIndex )
 {
@@ -18,4 +20,26 @@ BOOLEAN VRVideoObjectHasFrame( UINT32 uiVideoObject, UINT16 usFrame )
 		return( FALSE );
 
 	return( usFrame < hVObject->usNumberOfObjects );
+}
+
+BOOLEAN VRFaceFileExists( CHAR8* szFile )
+{
+	if ( FileExists( szFile ) )
+		return( TRUE );
+
+	// the same name with .jpc.7z for .sti; the buffer is VObjectDesc.ImageFile, which has room
+	const size_t uiLength = strlen( szFile );
+	if ( uiLength < 4 || _stricmp( szFile + uiLength - 4, ".sti" ) != 0 )
+		return( FALSE );
+
+	CHAR8 szJPC[ 512 ];
+	if ( uiLength + 4 >= sizeof( szJPC ) )
+		return( FALSE );
+	strcpy( szJPC, szFile );
+	strcpy( szJPC + uiLength - 4, ".jpc.7z" );
+	if ( !FileExists( szJPC ) )
+		return( FALSE );
+
+	strcpy( szFile, szJPC );
+	return( TRUE );
 }
