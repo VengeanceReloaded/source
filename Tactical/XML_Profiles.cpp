@@ -14,6 +14,7 @@
 #include "VRProfileLists.h"	// VR: buddy and hated lists
 #include "VRTalkValues.h"	// VR: talk values, which 1.13 reads from Prof.dat alone
 #include "VRGrowth.h"	// VR: slow learners' levels
+#include "VRKeepsOn.h"	// VR: what a character will not take off
 	#include "Debug Control.h"
 	#include "expat.h"
 	#include "GameSettings.h"
@@ -194,6 +195,7 @@ profileStartElementHandle(void *userData, const XML_Char *name, const XML_Char *
 				strcmp(name, "usApproachFactorRecruit") == 0 ||
 				VRIsTalkValuesTag( name ) ||	// VR: talk values
 				VRIsGrowthTag( name ) ||	// VR: level growth
+				VRIsKeepsOnTag( name ) ||	// VR: what a character will not take off
 				
 				//new tag
 				strcmp(name, "Type")  == 0 ||				
@@ -241,6 +243,7 @@ profileEndElementHandle(void *userData, const XML_Char *name)
 	{
 		if ( VRReadTalkValuesTag( name, pData->szCharData ) ) pData->curElement = ELEMENT;	// VR: talk values; apart from the chain below, which is as long as the compiler allows
 		if ( VRReadGrowthTag( name, pData->szCharData ) ) pData->curElement = ELEMENT;	// VR: level growth, the same way
+		if ( VRReadKeepsOnTag( name, pData->szCharData ) ) pData->curElement = ELEMENT;	// VR: what a character will not take off, the same way
 
 		if(strcmp(name, "MERCPROFILES") == 0)
 		{
@@ -251,6 +254,7 @@ profileEndElementHandle(void *userData, const XML_Char *name)
 			pData->curElement = ELEMENT_LIST;
 			VRTalkValuesEndOfProfile( pData->curIndex, MercProfiles_TextOnly );	// VR: talk values
 			VRGrowthEndOfProfile( pData->curIndex, MercProfiles_TextOnly );	// VR: level growth
+			VRKeepsOnEndOfProfile( pData->curIndex, MercProfiles_TextOnly );	// VR: what a character will not take off
 
 			if(pData->curIndex < pData->maxArraySize)
 			{
@@ -1768,6 +1772,7 @@ BOOLEAN WriteMercProfiles()
 			FilePrintf(hFile,"\t\t<usApproachFactorRecruit>%d</usApproachFactorRecruit>\r\n", gMercProfiles[ cnt ].usApproachFactor[3]);
 			VRWriteTalkValues( hFile, cnt );	// VR: talk values
 			VRWriteGrowth( hFile, cnt );	// VR: level growth
+			VRWriteKeepsOn( hFile, cnt );	// VR: what a character will not take off
 			
 			FilePrintf(hFile,"\t\t<sSectorX>%d</sSectorX>\r\n", gMercProfiles[ cnt ].sSectorX);
 			FilePrintf(hFile,"\t\t<sSectorY>%d</sSectorY>\r\n", gMercProfiles[ cnt ].sSectorY);

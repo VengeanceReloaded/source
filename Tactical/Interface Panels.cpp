@@ -1,6 +1,7 @@
 	#include <stdio.h>
 	#include "sgp.h"
 	#include "VRExtendedPanels.h"	// VR: more about the selected merc in the team panel
+	#include "VRKeepsOn.h"	// VR: what a character will not take off (Babyface's sunglasses)
 	#include "himage.h"
 	#include "vobject.h"
 	#include "sysutil.h"
@@ -3660,7 +3661,7 @@ void SMInvClickCallback( MOUSE_REGION * pRegion, INT32 iReason )
 			}
 
 			// OK, check if this is Nails, and we're in the vest position , don't allow it to come off....
-			if ( HandleNailsVestFetish( gpSMCurrentMerc, uiHandPos, NOTHING ) )
+			if ( HandleNailsVestFetish( gpSMCurrentMerc, uiHandPos, NOTHING ) || VRKeepsOn( gpSMCurrentMerc, uiHandPos, NOTHING ) )	// VR: and V:R's table
 			{
 				return;
 			}
@@ -3801,7 +3802,7 @@ void SMInvClickCallback( MOUSE_REGION * pRegion, INT32 iReason )
 				usNewItemIndex = gpItemPointer->usItem;
 
 				// OK, check if this is Nails, and we're in the vest position , don't allow it to come off....
-				if ( HandleNailsVestFetish( gpSMCurrentMerc, uiHandPos, usNewItemIndex ) )
+				if ( HandleNailsVestFetish( gpSMCurrentMerc, uiHandPos, usNewItemIndex ) || VRKeepsOn( gpSMCurrentMerc, uiHandPos, usNewItemIndex ) )	// VR: and V:R's table
 				{
 					return;
 				}

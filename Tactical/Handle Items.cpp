@@ -2,6 +2,7 @@
 #include "VRTilePool.h"	// VR: the tile pool
 #include "VRSandbags.h"	// VR: empty sandbags are filled before a wall is built of them
 #include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
+#include "VRKeepsOn.h"	// VR: what a character will not take off (Babyface's sunglasses)
 	#include "Items.h"
 	#include "Action Items.h"
 	#include "Handle Items.h"
@@ -9864,7 +9865,7 @@ void ReadEquipmentTable( SOLDIERTYPE* pSoldier, std::string name )
 								DeleteObj( &pSoldier->inv[SECONDHANDPOS] );
 							}
 							// if we are Nails and are ordered to drop our vest, refuse and complain!
-							else if ( node.slot == VESTPOS && HandleNailsVestFetish( pSoldier, node.slot, NOTHING ) )
+							else if ( ( node.slot == VESTPOS && HandleNailsVestFetish( pSoldier, node.slot, NOTHING ) ) || VRKeepsOn( pSoldier, node.slot, NOTHING ) )	// VR: and V:R's table
 								continue;
 
 							// drop item

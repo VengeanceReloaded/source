@@ -1,6 +1,7 @@
 	#include "mapscreen.h"
 #include "VRForemen.h"	// VR: mine foremen and oil rig managers
 #include "VRPilot.h"	// VR: the helicopter needs a pilot
+#include "VRKeepsOn.h"	// VR: what a character will not take off (Babyface's sunglasses)
 #include "VRMilitiaCommand.h"	// VR: a merc gives the militia their orders, as well as his leadership allows
 	#include <stdio.h>
 	#include <stdarg.h>
@@ -8467,7 +8468,7 @@ void GetMapKeyboardInput( UINT32 *puiNewEvent )
 										if( pSoldier->inv[i].exists() == true)
 										{
 											// if we are Nails and are ordered to drop our vest, refuse and complain!
-											if ( HandleNailsVestFetish( pSoldier, i, NOTHING ) )
+											if ( HandleNailsVestFetish( pSoldier, i, NOTHING ) || VRKeepsOn( pSoldier, i, NOTHING ) )	// VR: and V:R's table
 												continue;
 
 											// tais: never strip Madlab's robot of its installed components (ammo,
@@ -10115,7 +10116,7 @@ void MAPInvClickCallback( MOUSE_REGION *pRegion, INT32 iReason )
 			}
 
 			//ATE: Put this here to handle Nails refusal....
-			if ( HandleNailsVestFetish( pSoldier, uiHandPos, NOTHING ) )
+			if ( HandleNailsVestFetish( pSoldier, uiHandPos, NOTHING ) || VRKeepsOn( pSoldier, uiHandPos, NOTHING ) )	// VR: and V:R's table
 			{
 				return;
 			}
@@ -10197,7 +10198,7 @@ void MAPInvClickCallback( MOUSE_REGION *pRegion, INT32 iReason )
 			usNewItemIndex = gpItemPointer->usItem;
 
 			//ATE: Put this here to handle Nails refusal....
-			if ( HandleNailsVestFetish( pSoldier, uiHandPos, usNewItemIndex ) )
+			if ( HandleNailsVestFetish( pSoldier, uiHandPos, usNewItemIndex ) || VRKeepsOn( pSoldier, uiHandPos, usNewItemIndex ) )	// VR: and V:R's table
 			{
 				return;
 			}

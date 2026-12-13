@@ -248,6 +248,11 @@
 //                                                    written
 //       mail                                         every missing-in-action email in the inbox, with its text as the
 //                                                    email viewer builds it (the merc's name put in)
+//   ported <what> ...                            features ported after the completeness check (VRPortedTest.h):
+//       keepson <profile>                            what the profile keeps on (VRKeepsOn.h): its row of the table
+//       keepson <profile> put <slot> <item>          create the item in that slot of the soldier with that profile
+//       keepson <profile> <slot> <item>              whether he refuses to have the slot's item taken off (item 0) or
+//                                                    swapped for that item; no line is said
 //   overview on|off                              open the sector's overview as the Insert key does in the tactical
 //                                                view, or leave it; writes whether it is open and how much address
 //                                                space is free (the figure is from before the step acts)
