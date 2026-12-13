@@ -31,4 +31,9 @@ STR VRSongForMusicMode( UINT8 ubMusicMode );
 // puts its own music back when it is entered again.
 void VRStartCreditsMusic( void );
 
+// The credits screen (Ja2/Credits.cpp) draws V:R's own picture (Interface\Credits.sti),
+// on which 1.13's developer faces are not: their clickable spots and blinking eyes
+// stay off, as in old V:R (6935ccd). TRUE in V:R.
+BOOLEAN VRCreditsWithoutDeveloperFaces( void );
+
 #endif

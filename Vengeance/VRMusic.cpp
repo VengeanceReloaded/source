@@ -36,6 +36,11 @@ STR VRSongForMusicMode( UINT8 ubMusicMode )
 	return const_cast<STR>( gVRCreditsSongs[ Random( (UINT32)gVRCreditsSongs.size() ) ].c_str() );
 }
 
+BOOLEAN VRCreditsWithoutDeveloperFaces( void )
+{
+	return( TRUE );
+}
+
 void VRStartCreditsMusic( void )
 {
 	if ( !gVRCreditsSongs.empty() )
