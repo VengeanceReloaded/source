@@ -59,6 +59,11 @@ struct VR_EXTERNAL_OPTIONS
 	UINT8	ubChanceAliveMIAIsMIAForeverPerDay;	// CHANCE_ALIVE_MIA_IS_MIA_FOREVER_PER_DAY
 	UINT8	ubChanceDeadMIAIsFoundPerDay;		// CHANCE_DEAD_MIA_IS_FOUND_PER_DAY
 	UINT8	ubChanceDeadMIAIsMIAForeverPerDay;	// CHANCE_DEAD_MIA_IS_MIA_FOREVER_PER_DAY
+
+	// Three settings of old V:R that 1.13 lacks (Andrzej, 13 December 2026: "Port these three settings."). The defaults
+	// are V:R's values, so the game behaves as V:R with the key missing.
+	BOOLEAN	fDisableUninvolvedSectionInBattlePanel;	// [Strategic Interface Settings] DISABLE_UNINVOLVED_SECTION_IN_BATTLE_PANEL: the
+									// pre-battle panel lists only those in the battle; its "Uninvolved" part is left out (V:R TRUE)
 };
 extern VR_EXTERNAL_OPTIONS gVRExternalOptions;
 
@@ -79,5 +84,6 @@ void	VRDisplayGameSettings( void );						// lines for the settings summary shown
 INT32	VRFreeIMPSlots( INT32 iEmptySlots, INT32 iFilledSlots );	// the empty I.M.P. slots the game's cap still lets the player use
 INT32	VRCountIMPSlots( void );							// I.M.P. slots in the profile data, as read at start-up
 BOOLEAN	VRIncrementalIMPPrice( void );						// each further I.M.P. character costs one base price more
+BOOLEAN	VRBattlePanelHidesUninvolved( void );				// RenderPreBattleInterface (Strategic/PreBattle Interface.cpp): no "Uninvolved" part
 
 #endif

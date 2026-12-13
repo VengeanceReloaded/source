@@ -1,5 +1,6 @@
 	#include <stdio.h>
 	#include "PreBattle Interface.h"
+	#include "VRGameOptions.h"	// VR: V:R's own settings
 	#include "Button System.h"
 	#include "mousesystem.h"
 	#include "Map Screen Interface.h"
@@ -1494,7 +1495,7 @@ void RenderPreBattleInterface()
 		mprintf( 224 + xOffset - width , 38 + yOffset, str );
 
 		ubDesiredParticipantsListHeight = guiNumInvolved * ROW_HEIGHT;
-		ubDesiredUninvolvedListHeight = UNINVOLVED_RELEVANT_HEIGHT + max(guiNumUninvolved, 1) * ROW_HEIGHT;
+		ubDesiredUninvolvedListHeight = VRBattlePanelHidesUninvolved() ? 0 : UNINVOLVED_RELEVANT_HEIGHT + max(guiNumUninvolved, 1) * ROW_HEIGHT;	// VR: V:R's panel can leave out the uninvolved, and the participants' rows fill the list
 
 		ubDesiredListHeight = ubDesiredParticipantsListHeight + ubDesiredUninvolvedListHeight;
 
@@ -1527,6 +1528,7 @@ void RenderPreBattleInterface()
 		}
 
 		// Draw uninvolved header
+		if ( !VRBattlePanelHidesUninvolved() )	// VR: see above
 		BltVideoObject( guiSAVEBUFFER, hVObject, UNINVOLVED_HEADER, 8 + xOffset, yOffset + TOP_Y + ubUninvolvedStartY - UNINVOLVED_OFFSET_HEIGHT - bListOffset, VO_BLT_CLIP | VO_BLT_SRCTRANSPARENCY, NULL );
 
 		RestoreClipRegionToFullScreen();
@@ -1617,7 +1619,10 @@ void RenderPreBattleInterface()
 
 		//print out the uninvolved members of the battle
 		// |	NAME	| ASSIGN |	LOC	|	DEST	|	DEP	|
-		if( !guiNumUninvolved )
+		if ( VRBattlePanelHidesUninvolved() )	// VR: see above
+		{
+		}
+		else if( !guiNumUninvolved )
 		{
 			wcscpy( str, gpStrategicString[ STR_PB_NONE ] );
 			x = 17 + (52 - StringPixLength( str, BLOCKFONT2)) / 2;

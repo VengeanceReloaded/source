@@ -66,6 +66,11 @@ void VRDisplayGameSettings( void )
 		VRText( gVRGameOptions.fIncrementalIMPPrice ? VR_TEXT_IMP_PRICE_INCREMENTAL : VR_TEXT_IMP_PRICE_CONSTANT ) );
 }
 
+BOOLEAN VRBattlePanelHidesUninvolved( void )
+{
+	return( gVRExternalOptions.fDisableUninvolvedSectionInBattlePanel );
+}
+
 BOOLEAN VRIncrementalIMPPrice( void )
 {
 	return( gVRGameOptions.fIncrementalIMPPrice != FALSE );
@@ -119,6 +124,9 @@ void VRLoadExternalOptions( void )
 	gVRExternalOptions.ubChanceAliveMIAIsMIAForeverPerDay = (UINT8)iniReader.ReadInteger( "Recruitment Settings", "CHANCE_ALIVE_MIA_IS_MIA_FOREVER_PER_DAY", 0, 0, 100 );
 	gVRExternalOptions.ubChanceDeadMIAIsFoundPerDay = (UINT8)iniReader.ReadInteger( "Recruitment Settings", "CHANCE_DEAD_MIA_IS_FOUND_PER_DAY", 10, 0, 100 );
 	gVRExternalOptions.ubChanceDeadMIAIsMIAForeverPerDay = (UINT8)iniReader.ReadInteger( "Recruitment Settings", "CHANCE_DEAD_MIA_IS_MIA_FOREVER_PER_DAY", 10, 0, 100 );
+
+	// old V:R's settings, with V:R's values as defaults (completeness check L26, L44, L45)
+	gVRExternalOptions.fDisableUninvolvedSectionInBattlePanel = iniReader.ReadBoolean( "Strategic Interface Settings", "DISABLE_UNINVOLVED_SECTION_IN_BATTLE_PANEL", TRUE );
 
 	// the sections of V:R's traits in Skills_Settings.ini
 	VRLoadSkillSettings();
