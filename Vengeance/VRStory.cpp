@@ -1,4 +1,6 @@
 #include "VRStory.h"
+#include "GameSettings.h"
+#include "strategicmap.h"
 #include "VRArtillery.h"
 #include "VRConman.h"
 #include "VRExec.h"
@@ -197,6 +199,11 @@ void VRHourlyUpdate( void )
 
 	// the militia commanders whose hour has come look at the map
 	VRMilitiaCommandersHourly();
+}
+
+BOOLEAN VRIsVictoryPalaceSector( void )
+{
+	return( gWorldSectorX == gModSettings.ubEndGameVictorySectorX && gWorldSectorY == gModSettings.ubEndGameVictorySectorY && gbWorldSectorZ == 0 );
 }
 
 BOOLEAN VRIsImpActivationCode( const CHAR16* pCode )

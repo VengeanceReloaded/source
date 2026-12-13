@@ -142,4 +142,11 @@ BOOLEAN VRIsImpActivationCode( const CHAR16* pCode );
 // V:R adds when a quest starts for the first time.
 void VRQuestIsStarting( UINT8 ubQuest );
 
+// AddPlacementToWorld (Tactical/Soldier Init List.cpp): the loaded map is the palace
+// whose civilians are set up for the end (the Queen's people while she lives, the free
+// crowd once she is dead): the victory sector of Mod_Settings.ini ([End Game]
+// VICTORY_SECTOR_X/Y), as in old V:R (d726cb6). 1.13 takes the sector the Queen's
+// profile stands in, which in V:R is not the palace of the victory.
+BOOLEAN VRIsVictoryPalaceSector( void );
+
 #endif

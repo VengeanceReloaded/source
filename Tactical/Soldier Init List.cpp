@@ -51,6 +51,7 @@
 #include "Strategic AI.h"
 #include "VRCivGroups.h"	// VR: civilian group numbers of old maps
 #include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
+#include "VRStory.h"	// VR: the palace of the victory
 #include "VRVehicleArrival.h"	// VR: bought tanks and jeeps on the map's tank places
 #include "VRTankPlaces.h"	// VR: reasonable places for tanks and jeeps
 #endif // JA2UB
@@ -718,7 +719,7 @@ BOOLEAN AddPlacementToWorld( SOLDIERINITNODE *curr, GROUP *pGroup = NULL )
 #ifdef JA2UB
 //Ja25: no queen
 #else
-			else if ( !gfInMeanwhile && gWorldSectorX == gMercProfiles[ QUEEN ].sSectorX && gWorldSectorY == gMercProfiles[ QUEEN ].sSectorY && gbWorldSectorZ == gMercProfiles[ QUEEN ].bSectorZ )
+			else if ( !gfInMeanwhile && VRIsVictoryPalaceSector() )	// VR: the victory sector of Mod_Settings.ini, not where the Queen's profile stands
 			{ //Special civilian setup for queen's palace.
 				if( gubFact[ FACT_QUEEN_DEAD ] )
 				{
