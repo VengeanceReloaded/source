@@ -8,6 +8,11 @@ BOOLEAN VRKitsOffered( void )
 	return( TRUE );
 }
 
+BOOLEAN VRDefaultAttachmentsUnderOldSystem( void )
+{
+	return( TRUE );
+}
+
 BOOLEAN VRKitItemTaken( UINT16 usItem )
 {
 	if ( UsingNewInventorySystem() )

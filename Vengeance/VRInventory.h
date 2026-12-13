@@ -24,4 +24,8 @@ BOOLEAN VRKitsOffered( void );
 // inventory).
 BOOLEAN VRKitItemTaken( UINT16 usItem );
 
+// AttachDefaultAttachments (Tactical/Items.cpp): default attachments are put on under
+// the old attachment system too. TRUE in V:R.
+BOOLEAN VRDefaultAttachmentsUnderOldSystem( void );
+
 #endif

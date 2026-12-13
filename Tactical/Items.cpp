@@ -1,6 +1,7 @@
 	#include "Items.h"
 #include "VRArtillery.h"	// VR: items whose making unlocks allied artillery
 #include "VRDrugs.h"	// VR: V:R's kinds of drug effect
+#include "VRInventory.h"	// VR: default attachments under the old attachment system
 	#include "Action Items.h"
 	#include "Weapons.h"
 	#include "Soldier Control.h"
@@ -15924,7 +15925,7 @@ UINT8 GetInventorySleepModifier( SOLDIERTYPE *pSoldier )
 
 void AttachDefaultAttachments(OBJECTTYPE *pObj, BOOLEAN fAllDefaultAttachments)//dnl ch75 261013
 {
-	if(pObj->usItem && gGameOptions.ubAttachmentSystem)
+	if(pObj->usItem && ( gGameOptions.ubAttachmentSystem || VRDefaultAttachmentsUnderOldSystem() ))	// VR: under the old attachment system too
 	{
 		RemoveProhibitedAttachments(NULL, pObj, pObj->usItem);
 		//Madd: ok, so this drives me nuts -- why bother with default attachments if the map isn't going to load them for you?  
