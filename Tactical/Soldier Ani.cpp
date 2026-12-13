@@ -1,5 +1,6 @@
 #include "stdlib.h"
 #include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
+#include "VRSandbags.h"	// VR: the sounds of fortification work
 #include "DEBUG.H"
 #include "MemMan.h"
 #include "Overhead Types.h"
@@ -3262,7 +3263,7 @@ BOOLEAN AdjustToNextAnimationFrame( SOLDIERTYPE *pSoldier )
 			case 766:
 
 				// Flugente: if doing this action a lot, this gets annoying - only play sound sometimes
-				if ( Chance(gGameExternalOptions.iChanceSayAnnoyingPhrase) )
+				if ( Chance(gGameExternalOptions.iChanceSayAnnoyingPhrase) && !VRFortificationWorkIsQuiet( pSoldier ) )	// VR: no line at fortification work
 				{
 					// Say COOL quote
 					pSoldier->DoMercBattleSound( BATTLE_SOUND_COOL1 );
@@ -3308,6 +3309,7 @@ BOOLEAN AdjustToNextAnimationFrame( SOLDIERTYPE *pSoldier )
 
 			case 770:
 
+				if ( !VRPlayFortificationSound( pSoldier ) )	// VR: V:R's sounds of fortification work
 				PlayJA2Sample( USE_WIRE_CUTTERS, RATE_11025, HIGHVOLUME, 1, MIDDLEPAN );
 				break;
 
@@ -3434,7 +3436,9 @@ BOOLEAN AdjustToNextAnimationFrame( SOLDIERTYPE *pSoldier )
 
 			case 791:
 
+				if ( !VRFortificationWorkIsQuiet( pSoldier ) )	// VR: no fence sound at fortification work
 				PlaySoldierJA2Sample( pSoldier->ubID, FENCE_OPEN, RATE_11025, SoundVolume( HIGHVOLUME, pSoldier->sGridNo ), 1, SoundDir( pSoldier->sGridNo ), TRUE );
+				VRFortificationWorkEnds( pSoldier );	// VR: the work's sounds are over
 				break;
 
 			case 792:

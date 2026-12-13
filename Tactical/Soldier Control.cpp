@@ -22499,17 +22499,20 @@ void SOLDIERTYPE::EVENT_SoldierBuildStructure( INT32 sGridNo, UINT8 ubDirection 
 		if ( !pStruct && VRIsSandbagToFill( this->inv[HANDPOS].usItem ) )	// VR: an empty sandbag is filled, nothing is built with it
 		{
 			fSuccess = VRFillSandbag( this, sGridNo );
+			if ( fSuccess ) VRFortificationWorkStarts( this, VR_WORK_FILL );	// VR: its sound
 		}
 		else if ( !pStruct && IsStructureConstructItem( this->inv[HANDPOS].usItem, sGridNo, this ) )
 		{
 			// Build the thing
 			this->StartMultiTurnAction( MTA_FORTIFY, sGridNo );
+			VRFortificationWorkStarts( this, VR_WORK_BUILD );	// VR: its sound
 
 			fSuccess = TRUE;
 		}
 		else if ( IsStructureDeconstructItem( this->inv[HANDPOS].usItem, sGridNo, this ) )
 		{
 			this->StartMultiTurnAction( MTA_REMOVE_FORTIFY, sGridNo );
+			VRFortificationWorkStarts( this, VR_WORK_REMOVE );	// VR: its sound
 
 			fSuccess = TRUE;
 		}

@@ -15,6 +15,11 @@
 #include "GameSettings.h"
 #include "Soldier Profile.h"
 #include "World Items.h"
+#include "Sound Control.h"
+#include "Animation Control.h"
+#include "Timer Control.h"
+#include <map>
+#include <string.h>
 
 #define VR_ITEM_EMPTY_SANDBAG		1540
 #define VR_ITEM_FILLED_SANDBAG		1541
@@ -161,4 +166,96 @@ void VRSandbagTestUse( UINT16 usProfile, BOOLEAN fShovel, INT32 iPile, VRSandbag
 	Log( "SANDBAG: profile %d at tile %d uses %d empty sandbag(s) on tile %d (ground type %d; flat ground %d, dirt road %d, low grass %d), shovel in the other hand %d: the game answers %d (1 means it took the order; whether a bag was filled is in the next line)",
 		 (int)usProfile, (int)pSoldier->sGridNo, (int)( iPile < 1 ? 1 : iPile ), (int)sTile, (int)GetTerrainType( sTile ),
 		 (int)FLAT_GROUND, (int)DIRT_ROAD, (int)LOW_GRASS, (int)fShovel, (int)iResult );
+}
+
+// --- the sounds of the work -----------------------------------------------------------------------------------------
+
+extern char szSoundEffects[ MAX_SAMPLES ][ 255 ];	// Utils/Sound Control.cpp, filled from Sounds.xml
+
+// The number of the sound whose file name ends in szName, or -1; looked up once.
+static INT32 FindSound( const char* szName, INT32& iCache )
+{
+	if ( iCache != -2 )
+		return( iCache );
+
+	iCache = -1;
+	const size_t uiName = strlen( szName );
+	for ( INT32 i = 0; i < MAX_SAMPLES; ++i )
+	{
+		const size_t uiLength = strlen( szSoundEffects[ i ] );
+		if ( uiLength >= uiName && _stricmp( szSoundEffects[ i ] + uiLength - uiName, szName ) == 0 )
+		{
+			iCache = i;
+			break;
+		}
+	}
+	return( iCache );
+}
+
+INT32 VRFortificationSoundNumber( VRFortificationWork eWork, BOOLEAN fEmptying )
+{
+	static INT32 iBuild = -2, iRemove = -2, iFill = -2, iEmpty = -2;
+	if ( fEmptying )
+		return( FindSound( "empty_sandbag.ogg", iEmpty ) );
+	switch ( eWork )
+	{
+		case VR_WORK_BUILD:		return( FindSound( "build_fortification.ogg", iBuild ) );
+		case VR_WORK_REMOVE:	return( FindSound( "remove_fortification.ogg", iRemove ) );
+		case VR_WORK_FILL:		return( FindSound( "fill_sandbag.ogg", iFill ) );
+		default:				return( -1 );
+	}
+}
+
+struct VRWorkRecord
+{
+	VRFortificationWork	eWork;
+	UINT32				uiStarted;
+};
+static std::map<const SOLDIERTYPE*, VRWorkRecord> gVRWork;
+
+void VRFortificationWorkStarts( SOLDIERTYPE* pSoldier, VRFortificationWork eWork )
+{
+	if ( pSoldier )
+		gVRWork[ pSoldier ] = { eWork, GetJA2Clock() };
+}
+
+// The work the soldier is doing now: begun not long ago, and his animation is still the fence cutting it plays.
+static VRFortificationWork CurrentWork( SOLDIERTYPE* pSoldier )
+{
+	std::map<const SOLDIERTYPE*, VRWorkRecord>::const_iterator it = gVRWork.find( pSoldier );
+	if ( it == gVRWork.end() || pSoldier->usAnimState != CUTTING_FENCE || GetJA2Clock() - it->second.uiStarted > 10000 )
+		return( VR_WORK_NONE );
+	return( it->second.eWork );
+}
+
+BOOLEAN VRFortificationWorkIsQuiet( SOLDIERTYPE* pSoldier )
+{
+	return( pSoldier && CurrentWork( pSoldier ) != VR_WORK_NONE );
+}
+
+void VRFortificationWorkEnds( SOLDIERTYPE* pSoldier )
+{
+	gVRWork.erase( pSoldier );
+}
+
+BOOLEAN VRPlayFortificationSound( SOLDIERTYPE* pSoldier )
+{
+	if ( !pSoldier )
+		return( FALSE );
+	const INT32 iSound = VRFortificationSoundNumber( CurrentWork( pSoldier ), FALSE );
+	if ( iSound < 0 )
+		return( FALSE );
+	PlayJA2Sample( (UINT32)iSound, RATE_11025, HIGHVOLUME, 1, MIDDLEPAN );
+	return( TRUE );
+}
+
+BOOLEAN VRPlayTransformSound( SOLDIERTYPE* pSoldier, UINT16 usOrigItem )
+{
+	if ( !pSoldier || usOrigItem != VR_ITEM_FILLED_SANDBAG )
+		return( FALSE );
+	const INT32 iSound = VRFortificationSoundNumber( VR_WORK_NONE, TRUE );
+	if ( iSound < 0 )
+		return( FALSE );
+	PlayJA2Sample( (UINT32)iSound, RATE_11025, SoundVolume( MIDVOLUME, pSoldier->sGridNo ), 1, SoundDir( pSoldier->sGridNo ) );
+	return( TRUE );
 }

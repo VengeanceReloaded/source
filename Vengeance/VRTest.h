@@ -259,6 +259,8 @@
 //       soldierstats <profile>                       the stats of the soldier with that profile
 //       itemdesc <width> <lines> [gun|other]         every item whose description needs more lines than that at that width
 //                                                    in the description font (VRInterface.h), the 30 longest named
+//       fortsounds                                   the sound table's numbers of V:R's four fortification sounds
+//                                                    (VRSandbags.h; -1: not in the table)
 //   overview on|off                              open the sector's overview as the Insert key does in the tactical
 //                                                view, or leave it; writes whether it is open and how much address
 //                                                space is free (the figure is from before the step acts)

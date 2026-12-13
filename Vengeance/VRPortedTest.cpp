@@ -1,5 +1,6 @@
 #include "VRPortedTest.h"
 #include "VRKeepsOn.h"
+#include "VRSandbags.h"
 #include "VRInterface.h"
 #include "Font Control.h"
 #include "Text.h"
@@ -196,6 +197,9 @@ void VRPortedTest( const char* szLine, VRPortedLog Log )
 		SoldierStats( words, Log );
 	else if ( words[0] == "itemdesc" )
 		ItemDesc( words, Log );
+	else if ( words[0] == "fortsounds" )	// the sound table's numbers of V:R's four fortification sounds (-1: not in the table)
+		Log( "PORTED fortsounds: build %d remove %d fill %d empty %d", VRFortificationSoundNumber( VR_WORK_BUILD, FALSE ),
+			 VRFortificationSoundNumber( VR_WORK_REMOVE, FALSE ), VRFortificationSoundNumber( VR_WORK_FILL, FALSE ), VRFortificationSoundNumber( VR_WORK_NONE, TRUE ) );
 	else
 		Log( "PORTED: unknown word %s", words[0].c_str() );
 }

@@ -2,6 +2,7 @@
 #include "VRArtillery.h"	// VR: items whose making unlocks allied artillery
 #include "VRDrugs.h"	// VR: V:R's kinds of drug effect
 #include "VRInventory.h"	// VR: default attachments under the old attachment system
+#include "VRSandbags.h"	// VR: the sound of emptying a sandbag
 	#include "Action Items.h"
 	#include "Weapons.h"
 	#include "Soldier Control.h"
@@ -14998,6 +14999,7 @@ BOOLEAN OBJECTTYPE::TransformObject( SOLDIERTYPE * pSoldier, UINT8 ubStatusIndex
 	}
 
 	// Play a gun-cocking sound, it's the best one we've got ATM.
+	if ( !VRPlayTransformSound( pSoldier, usOrigItem ) )	// VR: V:R's sound of emptying a sandbag
 	PlayJA2Sample( ATTACH_TO_GUN, RATE_11025, SoundVolume( MIDVOLUME, pSoldier->sGridNo ), 1, SoundDir( pSoldier->sGridNo ) );		
 
 	// Before we continue, lets check whether our object is in the sector inventory.
