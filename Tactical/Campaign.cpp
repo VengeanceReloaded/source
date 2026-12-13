@@ -2,6 +2,7 @@
 #include "VRStory.h"	// VR: V:R's quests
 #include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
 #include "VRGrowth.h"	// VR: slow learners' levels
+#include "VRMissing.h"	// VR: the death email's cause and place
 	#include "DEBUG.H"
 	#include "Overhead Types.h"
 
@@ -1361,7 +1362,7 @@ void HandleUnhiredMercDeaths( INT32 iProfileID )
 		if ( gMercProfiles[iProfileID].Type == PROFILETYPE_AIM )
 		{
 			//send an email to the player telling the player that a merc died
-			AddEmailWithSpecialData(MERC_DIED_ON_OTHER_ASSIGNMENT, MERC_DIED_ON_OTHER_ASSIGNMENT_LENGTH, AIM_SITE, GetWorldTotalMin(), 0, iProfileID, TYPE_EMAIL_EMAIL_EDT, TYPE_E_NONE, XML_AIM_NOTICE_OF_DEATH);
+			AddEmailWithSpecialData(MERC_DIED_ON_OTHER_ASSIGNMENT, MERC_DIED_ON_OTHER_ASSIGNMENT_LENGTH, AIM_SITE, GetWorldTotalMin(), VRCauseAndPlace( TRUE ), iProfileID, TYPE_EMAIL_EMAIL_EDT, TYPE_E_NONE, XML_AIM_NOTICE_OF_DEATH);	// VR: with a cause and a place drawn from V:R's tables (was 0)
 		}
 #endif
 	}

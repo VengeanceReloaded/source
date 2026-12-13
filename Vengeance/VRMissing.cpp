@@ -16,6 +16,8 @@
 #include "Font Control.h"
 #include "Font.h"
 #include "Strategic Merc Handler.h"
+#include "Encrypted File.h"
+#include "FileMan.h"
 #include <string>
 #include <vector>
 #include <stdlib.h>
@@ -40,7 +42,8 @@ static void SendMissingEmail( INT32 iEmail, ProfileID ubProfile )
 	if ( gMercProfiles[ ubProfile ].Type != PROFILETYPE_AIM )
 		return;
 
-	AddEmailWithSpecialData( iEmail, VR_EMAIL_MERC_MISSING_LENGTH, AIM_SITE, GetWorldTotalMin(), 0, ubProfile, TYPE_EMAIL_EMAIL_EDT, TYPE_E_NONE );
+	// the email about going missing names a cause and a place (VRCauseAndPlace)
+	AddEmailWithSpecialData( iEmail, VR_EMAIL_MERC_MISSING_LENGTH, AIM_SITE, GetWorldTotalMin(), ( iEmail == VR_EMAIL_MERC_MISSING ) ? VRCauseAndPlace( FALSE ) : 0, ubProfile, TYPE_EMAIL_EMAIL_EDT, TYPE_E_NONE );
 }
 
 // Old V:R's HandleMIAMercStatus (old source, Tactical/Campaign.cpp).
@@ -209,6 +212,78 @@ void VRMissingDailyRoll( ProfileID ubProfile )
 	gStrategicStatus.ubUnhiredMercDeaths++;
 
 	SendMissingEmail( VR_EMAIL_MERC_MISSING, ubProfile );
+}
+
+// --- death and missing emails with a cause and a place --------------------------------------------------------
+
+#define VR_DEATH_CAUSE_FILE		"BINARYDATA\\Email_Death_Cause.edt"
+#define VR_MIA_CAUSE_FILE		"BINARYDATA\\Email_MIA_Cause.edt"
+#define VR_PLACE_FILE			"BINARYDATA\\Email_Death_MIA_Place.edt"
+
+// The records of an .edt file, from its size; 0 if it is not there.
+static UINT32 RecordsInFile( const char* szFile )
+{
+	HWFILE hFile = FileOpen( (STR)szFile, FILE_ACCESS_READ, FALSE );
+	if ( !hFile )
+		return( 0 );
+	const UINT32 uiRecords = FileGetSize( hFile ) / MAIL_STRING_SIZE;
+	FileClose( hFile );
+	return( uiRecords );
+}
+
+INT32 VRCauseAndPlace( BOOLEAN fDeath )
+{
+	if ( !gVRExternalOptions.fRandomizedDeathAndMIAEmails )
+		return( 0 );
+
+	const UINT32 uiCauses = RecordsInFile( fDeath ? VR_DEATH_CAUSE_FILE : VR_MIA_CAUSE_FILE );
+	const UINT32 uiPlaces = RecordsInFile( VR_PLACE_FILE );
+	if ( uiCauses == 0 || uiPlaces == 0 )
+		return( 0 );
+
+	// a place needs two digits
+	return( (INT32)( Random( uiCauses ) + 1 ) * 100 + (INT32)Random( min( uiPlaces, 100 ) ) );
+}
+
+void VRCauseAndPlaceLine( struct email* pMail, UINT8 ubLine, CHAR16* pString )
+{
+	if ( !pMail || !pString || pMail->iFirstData < 100 )
+		return;
+
+	// which email, and its line that says what happened: an .edt email's records begin with its subject,
+	// an XML email's messages do not
+	const char* szCauses = NULL;
+	if ( pMail->EmailVersion == TYPE_EMAIL_EMAIL_EDT && pMail->usOffset == VR_EMAIL_MERC_MISSING && ubLine == 2 )
+		szCauses = VR_MIA_CAUSE_FILE;
+	else if ( pMail->EmailVersion == TYPE_EMAIL_EMAIL_EDT && pMail->usOffset == MERC_DIED_ON_OTHER_ASSIGNMENT && ubLine == 2 )
+		szCauses = VR_DEATH_CAUSE_FILE;
+	else if ( pMail->EmailVersion == TYPE_EMAIL_XML && pMail->iThirdData == MERC_DIED_ON_OTHER_ASSIGNMENT && ubLine == 1 )
+		szCauses = VR_DEATH_CAUSE_FILE;
+	if ( !szCauses )
+		return;
+
+	const UINT32 uiCause = (UINT32)( pMail->iFirstData / 100 - 1 );
+	const UINT32 uiPlace = (UINT32)( pMail->iFirstData % 100 );
+	if ( uiCause >= RecordsInFile( szCauses ) || uiPlace >= RecordsInFile( VR_PLACE_FILE ) )
+		return;
+
+	CHAR16 szCause[ MAIL_STRING_SIZE / 2 + 1 ] = { 0 };
+	CHAR16 szPlace[ MAIL_STRING_SIZE / 2 + 1 ] = { 0 };
+	if ( !LoadEncryptedDataFromFile( (STR)szCauses, szCause, MAIL_STRING_SIZE * uiCause, MAIL_STRING_SIZE ) ||
+		 !LoadEncryptedDataFromFile( (STR)VR_PLACE_FILE, szPlace, MAIL_STRING_SIZE * uiPlace, MAIL_STRING_SIZE ) )
+		return;
+
+	// $PLACE$ wherever it stands; the merc's name is put in by the caller afterwards
+	std::wstring line( szCause );
+	const std::wstring token( L"$PLACE$" );
+	for ( size_t pos = line.find( token ); pos != std::wstring::npos; pos = line.find( token, pos ) )
+	{
+		line.replace( pos, token.size(), szPlace );
+		pos += wcslen( szPlace );
+	}
+
+	wcsncpy( pString, line.c_str(), MAIL_STRING_SIZE / 2 - 1 );
+	pString[ MAIL_STRING_SIZE / 2 - 1 ] = 0;
 }
 
 BOOLEAN VRMissingIsEmail( UINT16 usMessageId )
@@ -418,12 +493,16 @@ void VRMissingTest( const char* szLine, VRMissingLog Log )
 		INT32 iCount = 0;
 		for ( EmailPtr pMail = pEmailList; pMail; pMail = pMail->Next )
 		{
-			if ( pMail->EmailVersion != TYPE_EMAIL_EMAIL_EDT || !VRMissingIsEmail( pMail->usOffset ) )
+			// and A.I.M.'s death email, which 1.13 sends from Emails.xml (or Email.edt without it)
+			const BOOLEAN fDeathXML = ( pMail->EmailVersion == TYPE_EMAIL_XML && pMail->iThirdData == MERC_DIED_ON_OTHER_ASSIGNMENT );
+			const BOOLEAN fDeathEDT = ( pMail->EmailVersion == TYPE_EMAIL_EMAIL_EDT && pMail->usOffset == MERC_DIED_ON_OTHER_ASSIGNMENT );
+			if ( !fDeathXML && !fDeathEDT && ( pMail->EmailVersion != TYPE_EMAIL_EMAIL_EDT || !VRMissingIsEmail( pMail->usOffset ) ) )
 				continue;
 
 			ClearOutEmailMessageRecordsList();
 			INT32 iY = 0;
-			HandleMailSpecialMessages( pMail->usOffset, &iY, pMail );
+			HandleMailSpecialMessages( fDeathXML ? (UINT16)pMail->iThirdData : pMail->usOffset, &iY, pMail );
+			Log( "  MAIL first data %d (cause and place)", pMail->iFirstData );
 			Log( "  MAIL %d about %d %ls, subject \"%ls\"", (INT32)pMail->usOffset, (INT32)pMail->uiSecondData,
 				pMail->uiSecondData < NUM_PROFILES ? gMercProfiles[ pMail->uiSecondData ].zNickname : L"?", pMail->pSubject ? pMail->pSubject : L"" );
 			INT32 iRecords = 0;

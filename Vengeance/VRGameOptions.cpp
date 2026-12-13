@@ -159,6 +159,7 @@ void VRLoadExternalOptions( void )
 	gVRExternalOptions.ubChanceAliveMIAIsMIAForeverPerDay = (UINT8)iniReader.ReadInteger( "Recruitment Settings", "CHANCE_ALIVE_MIA_IS_MIA_FOREVER_PER_DAY", 0, 0, 100 );
 	gVRExternalOptions.ubChanceDeadMIAIsFoundPerDay = (UINT8)iniReader.ReadInteger( "Recruitment Settings", "CHANCE_DEAD_MIA_IS_FOUND_PER_DAY", 10, 0, 100 );
 	gVRExternalOptions.ubChanceDeadMIAIsMIAForeverPerDay = (UINT8)iniReader.ReadInteger( "Recruitment Settings", "CHANCE_DEAD_MIA_IS_MIA_FOREVER_PER_DAY", 10, 0, 100 );
+	gVRExternalOptions.fRandomizedDeathAndMIAEmails = iniReader.ReadBoolean( "Recruitment Settings", "RANDOMIZED_DEATH_AND_MIA_EMAILS", TRUE );
 
 	// old V:R's settings, with V:R's values as defaults (completeness check L26, L44, L45)
 	gVRExternalOptions.fDisableUninvolvedSectionInBattlePanel = iniReader.ReadBoolean( "Strategic Interface Settings", "DISABLE_UNINVOLVED_SECTION_IN_BATTLE_PANEL", TRUE );

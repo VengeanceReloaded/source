@@ -59,6 +59,8 @@ struct VR_EXTERNAL_OPTIONS
 	UINT8	ubChanceAliveMIAIsMIAForeverPerDay;	// CHANCE_ALIVE_MIA_IS_MIA_FOREVER_PER_DAY
 	UINT8	ubChanceDeadMIAIsFoundPerDay;		// CHANCE_DEAD_MIA_IS_FOUND_PER_DAY
 	UINT8	ubChanceDeadMIAIsMIAForeverPerDay;	// CHANCE_DEAD_MIA_IS_MIA_FOREVER_PER_DAY
+	BOOLEAN	fRandomizedDeathAndMIAEmails;		// RANDOMIZED_DEATH_AND_MIA_EMAILS: A.I.M.'s death and missing emails name a
+												// cause and a place drawn from tables (VRCauseAndPlace); old V:R's key, default TRUE
 
 	// Three settings of old V:R that 1.13 lacks (Andrzej, 13 December 2026: "Port these three settings."). The defaults
 	// are V:R's values, so the game behaves as V:R with the key missing.

@@ -77,6 +77,28 @@ void VRMissingDrawIndexFace( INT32 iX, INT32 iY, INT32 iWidth, INT32 iHeight, IN
 // far down the words go.
 void VRMissingDrawMercFace( INT32 iX, INT32 iY, INT32 iWidth, INT32 iHeight, INT32 iTextOffsetY );
 
+// Death and missing emails with a cause and a place, as in old V:R (ba358ec; Andrzej,
+// 13 December 2026: "Deaths are off, but can still be manually enabled, right? So
+// emails are still needed."). The line of A.I.M.'s email that says what happened
+// (1.13's death email: "... died in action, bravely, while serving on assignment in
+// the Philippines."; V:R's missing email, record 1235) is drawn from a table:
+// BinaryData\Email_Death_Cause.edt for a death, Email_MIA_Cause.edt for going
+// missing, each line with $PLACE$ where a line of Email_Death_MIA_Place.edt goes.
+// The tables are counted from their files' sizes. Cause and place are picked when the
+// email is sent and kept in its first data as (cause + 1) * 100 + place; an email
+// with 0 there (sent with the setting off, or before this was built) shows its own
+// line. [Recruitment Settings] RANDOMIZED_DEATH_AND_MIA_EMAILS, old V:R's key, default
+// TRUE. The missing email uses the tables whether deaths are on or off; the death
+// email exists only with 1.13's MERCS_CAN_DIE_ON_ASSIGNMENT TRUE.
+//
+// HandleUnhiredMercDeaths (Tactical/Campaign.cpp) and the missing email: the first
+// data of the email (0: no cause drawn).
+INT32 VRCauseAndPlace( BOOLEAN fDeath );
+// ModifyInsuranceEmails (Laptop/email.cpp): a line of an email just read (ubLine
+// counts from 0 as the email's records do); the cause line is put in its place.
+struct email;
+void VRCauseAndPlaceLine( struct email* pMail, UINT8 ubLine, CHAR16* pString );
+
 // The test step "missing ..." (VRTest.h): szLine is what follows the word.
 typedef void ( *VRMissingLog )( const char* format, ... );
 void VRMissingTest( const char* szLine, VRMissingLog Log );

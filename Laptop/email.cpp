@@ -6042,6 +6042,8 @@ void ModifyInsuranceEmails( UINT16 usMessageId, INT32 *iResults, EmailPtr pMail 
 				LoadEncryptedDataFromFile( "BINARYDATA\\Email.edt", pString, MAIL_STRING_SIZE * usMessageId, MAIL_STRING_SIZE );
 			}
 #endif
+			VRCauseAndPlaceLine( pMail, ubCnt, pString );	// VR: A.I.M.'s death and missing emails say what happened and where, from V:R's tables
+
 			//Replace the $MERCNAME$ and $AMOUNT$ with the mercs name and the amountm if the string contains the keywords.
 			ReplaceMercNameAndAmountWithProperData( pString, pMail );
 
