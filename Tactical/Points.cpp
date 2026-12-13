@@ -1090,7 +1090,7 @@ INT32 AdjustBreathPts( SOLDIERTYPE * pSoldier , INT32 iBPCost )
  sBreathFactor += (100 - pSoldier->bBreath);
 
  // adjust breath factor for current life deficiency (but add 1/2 bandaging)
- ubBandaged = pSoldier->stats.bLifeMax - pSoldier->stats.bLife - pSoldier->bBleeding;
+ ubBandaged = max( 0, pSoldier->stats.bLifeMax - pSoldier->stats.bLife - pSoldier->bBleeding );	// VR: not below 0 (bleeding above the life lost wrapped round to near 255)
  //sBreathFactor += (pSoldier->stats.bLifeMax - (pSoldier->stats.bLife + (ubBandaged / 2)));
  sBreathFactor += 100 * (pSoldier->stats.bLifeMax - (pSoldier->stats.bLife + (ubBandaged / 2))) / pSoldier->stats.bLifeMax;
 
