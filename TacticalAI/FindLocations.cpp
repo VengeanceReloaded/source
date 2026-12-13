@@ -1407,6 +1407,11 @@ INT32 FindSpotMaxDistFromOpponents(SOLDIERTYPE *pSoldier)
 	else if(!TileIsOutOfBounds(pSoldier->sLastTwoLocations[1]))
 		gpWorldLevelData[pSoldier->sLastTwoLocations[1]].uiFlags &= ~(MAPELEMENT_REACHABLE);
 
+	// VR: a neutral civilian does not flee into water: civilians have no animation for cowering there
+	const BOOLEAN fVRNeutralCivilian = ( pSoldier->bTeam == CIV_TEAM && ( pSoldier->ubCivilianGroup == NON_CIV_GROUP ||
+		( pSoldier->aiData.bNeutral && gTacticalStatus.fCivGroupHostile[ pSoldier->ubCivilianGroup ] == CIV_GROUP_NEUTRAL ) ||
+		( pSoldier->ubBodyType >= FATCIV && pSoldier->ubBodyType <= CRIPPLECIV ) ) );
+
 	for (sYOffset = -sMaxUp; sYOffset <= sMaxDown; sYOffset++)
 	{
 		for (sXOffset = -sMaxLeft; sXOffset <= sMaxRight; sXOffset++)
@@ -1436,6 +1441,11 @@ INT32 FindSpotMaxDistFromOpponents(SOLDIERTYPE *pSoldier)
 				{
 					continue;
 				}
+			}
+
+			if ( fVRNeutralCivilian && Water( sGridNo, pSoldier->pathing.bLevel ) )	// VR: see above
+			{
+				continue;
 			}
 
 			// exclude locations with tear/mustard gas (at this point, smoke is cool!)
