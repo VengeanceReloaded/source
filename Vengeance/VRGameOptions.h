@@ -71,6 +71,9 @@ struct VR_EXTERNAL_OPTIONS
 	BOOLEAN	fLightVegetationStopsKnives;	// LIGHT_VEGETATION_STOPS_KNIVES (V:R TRUE)
 	BOOLEAN	fLightVegetationStopsFlames;	// LIGHT_VEGETATION_STOPS_FLAMES (V:R TRUE)
 	BOOLEAN	fLightVegetationStopsHEAmmo;	// LIGHT_VEGETATION_STOPS_HE_AMMO: high-explosive rounds that are not anti-tank (V:R FALSE)
+	// [Strategic Gameplay Settings] HEAT_INTOLERANT_COLD_*_NIGHTS: a heat intolerant merc does not suffer at night there
+	BOOLEAN	fHeatIntolerantColdDesertNights;	// HEAT_INTOLERANT_COLD_DESERT_NIGHTS (V:R TRUE)
+	BOOLEAN	fHeatIntolerantColdTropicalNights;	// HEAT_INTOLERANT_COLD_TROPICAL_NIGHTS (V:R FALSE)
 };
 extern VR_EXTERNAL_OPTIONS gVRExternalOptions;
 
@@ -95,5 +98,8 @@ BOOLEAN	VRBattlePanelHidesUninvolved( void );				// RenderPreBattleInterface (St
 // HandleBulletStructureInteraction and CTGTHandleBulletStructureInteraction (Tactical/LOS.cpp): TRUE if a structure of
 // this material lets the projectile through where 1.13 would stop it; fHEAmmo for the test of high-explosive rounds
 BOOLEAN	VRLightVegetationLetsThrough( UINT16 usBulletFlags, UINT8 ubArmour, BOOLEAN fHEAmmo );
+// MercIsHot (Tactical/Soldier Profile.cpp): TRUE if it is night and V:R's setting says nights in the desert (or the
+// tropics) are cool, so heat intolerance does not count
+BOOLEAN	VRColdNight( BOOLEAN fDesert );
 
 #endif

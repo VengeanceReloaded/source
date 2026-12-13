@@ -3,6 +3,7 @@
 #include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
 #include "VRSpecialEnemies.h"	// VR: the bosses' lists
 #include "VRTalkValues.h"	// VR: talk values from MercProfiles.xml
+#include "VRGameOptions.h"	// VR: V:R's own settings
 	#include "DEBUG.H"
 	#include "math.h"
 	#include "worlddef.h"
@@ -2200,12 +2201,12 @@ BOOLEAN MercIsHot( SOLDIERTYPE * pSoldier )
 			// cool underground or raining
 			return( FALSE );
 		}
-		else if ( IsSectorDesert( pSoldier->sSectorX, pSoldier->sSectorY ) ) // is desert
+		else if ( IsSectorDesert( pSoldier->sSectorX, pSoldier->sSectorY ) && !VRColdNight( TRUE ) ) // is desert	// VR: not on a night V:R's setting calls cool
 		//if ( SectorTemperature( GetWorldMinutesInDay(), pSoldier->sSectorX, pSoldier->sSectorY, pSoldier->bSectorZ ) > 1 )
 		{
 			return( TRUE );
 		}
-		else if ( IsSectorTropical( pSoldier->sSectorX, pSoldier->sSectorY ) ) // is tropical
+		else if ( IsSectorTropical( pSoldier->sSectorX, pSoldier->sSectorY ) && !VRColdNight( FALSE ) ) // is tropical	// VR: not on a night V:R's setting calls cool
 		{
 			return( TRUE );
 		}

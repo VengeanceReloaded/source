@@ -8,6 +8,7 @@
 #include "message.h"
 #include "Font Control.h"
 #include "Bullets.h"
+#include "Game Clock.h"
 #include "structure.h"
 #include <string.h>
 #include "INIReader.h"
@@ -97,6 +98,14 @@ BOOLEAN VRLightVegetationLetsThrough( UINT16 usBulletFlags, UINT8 ubArmour, BOOL
 	return( FALSE );
 }
 
+BOOLEAN VRColdNight( BOOLEAN fDesert )
+{
+	if ( !( fDesert ? gVRExternalOptions.fHeatIntolerantColdDesertNights : gVRExternalOptions.fHeatIntolerantColdTropicalNights ) )
+		return( FALSE );
+
+	return( NightTime() );
+}
+
 BOOLEAN VRIncrementalIMPPrice( void )
 {
 	return( gVRGameOptions.fIncrementalIMPPrice != FALSE );
@@ -158,6 +167,8 @@ void VRLoadExternalOptions( void )
 	gVRExternalOptions.fLightVegetationStopsKnives = iniReader.ReadBoolean( "Tactical Gameplay Settings", "LIGHT_VEGETATION_STOPS_KNIVES", TRUE );
 	gVRExternalOptions.fLightVegetationStopsFlames = iniReader.ReadBoolean( "Tactical Gameplay Settings", "LIGHT_VEGETATION_STOPS_FLAMES", TRUE );
 	gVRExternalOptions.fLightVegetationStopsHEAmmo = iniReader.ReadBoolean( "Tactical Gameplay Settings", "LIGHT_VEGETATION_STOPS_HE_AMMO", FALSE );
+	gVRExternalOptions.fHeatIntolerantColdDesertNights = iniReader.ReadBoolean( "Strategic Gameplay Settings", "HEAT_INTOLERANT_COLD_DESERT_NIGHTS", TRUE );
+	gVRExternalOptions.fHeatIntolerantColdTropicalNights = iniReader.ReadBoolean( "Strategic Gameplay Settings", "HEAT_INTOLERANT_COLD_TROPICAL_NIGHTS", FALSE );
 
 	// the sections of V:R's traits in Skills_Settings.ini
 	VRLoadSkillSettings();
