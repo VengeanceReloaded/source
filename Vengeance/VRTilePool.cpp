@@ -708,3 +708,19 @@ void VRTilePoolTest( UINT16 usProfile, BOOLEAN fKeep, VRTilePoolLog Log )
 		DeleteObj( &pSoldier->inv[ HANDPOS ] );
 	}
 }
+
+BOOLEAN VRGridNoIndoorsForShadows( INT32 iMapIndex )
+{
+	if ( gfBasement || gfCaves )
+		return( TRUE );
+
+	if ( iMapIndex < 0 || iMapIndex >= WORLD_MAX )
+		return( FALSE );
+
+	for ( LEVELNODE* pRoof = gpWorldLevelData[ iMapIndex ].pRoofHead; pRoof; pRoof = pRoof->pNext )
+	{
+		if ( pRoof->usIndex != NO_TILE )
+			return( TRUE );
+	}
+	return( FALSE );
+}

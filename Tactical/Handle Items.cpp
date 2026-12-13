@@ -7618,7 +7618,7 @@ BOOLEAN RemoveFortification( INT32 sGridNo, SOLDIERTYPE *pSoldier, OBJECTTYPE *p
 
 									RemoveStruct( sGridNo, pNode->usIndex );
 
-									if ( !GridNoIndoors( sGridNo ) && gTileDatabase[ usIndex ].uiFlags & HAS_SHADOW_BUDDY && gTileDatabase[ usIndex ].sBuddyNum != -1 )
+									if ( !VRGridNoIndoorsForShadows( sGridNo ) && gTileDatabase[ usIndex ].uiFlags & HAS_SHADOW_BUDDY && gTileDatabase[ usIndex ].sBuddyNum != -1 )	// VR: shadows where there is open sky above, not where there is no floor
 									{
 										RemoveShadow( sGridNo, gTileDatabase[ usIndex ].sBuddyNum );
 									}
@@ -8133,7 +8133,7 @@ BOOLEAN	RemoveStructDrag( INT32 sGridNo, INT8 sLevel, UINT32 uiTileType )
 
 			RemoveStruct( sGridNo, pNode->usIndex );
 
-			if ( !GridNoIndoors( sGridNo ) && gTileDatabase[usIndex].uiFlags & HAS_SHADOW_BUDDY && gTileDatabase[usIndex].sBuddyNum != -1 )
+			if ( !VRGridNoIndoorsForShadows( sGridNo ) && gTileDatabase[usIndex].uiFlags & HAS_SHADOW_BUDDY && gTileDatabase[usIndex].sBuddyNum != -1 )	// VR: shadows where there is open sky above, not where there is no floor
 			{
 				RemoveShadow( sGridNo, gTileDatabase[usIndex].sBuddyNum );
 			}
@@ -8236,7 +8236,7 @@ BOOLEAN	RemoveFortification( INT32 sGridNo, INT8 sLevel, UINT32 usStructureconst
 
 							RemoveStruct( sGridNo, pNode->usIndex );
 
-							if ( !GridNoIndoors( sGridNo ) && gTileDatabase[usIndex].uiFlags & HAS_SHADOW_BUDDY && gTileDatabase[usIndex].sBuddyNum != -1 )
+							if ( !VRGridNoIndoorsForShadows( sGridNo ) && gTileDatabase[usIndex].uiFlags & HAS_SHADOW_BUDDY && gTileDatabase[usIndex].sBuddyNum != -1 )	// VR: shadows where there is open sky above, not where there is no floor
 							{
 								RemoveShadow( sGridNo, gTileDatabase[usIndex].sBuddyNum );
 							}

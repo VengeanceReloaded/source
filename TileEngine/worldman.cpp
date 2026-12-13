@@ -1,5 +1,6 @@
 	#include "worlddef.h"
 	#include "worldman.h"
+	#include "VRTilePool.h"	// VR: shadows where there is open sky above
 	#include "WCheck.h"
 	#include "DEBUG.H"
 	#include "lighting.h"
@@ -1153,7 +1154,7 @@ LEVELNODE *AddStructToTailCommon( INT32 iMapIndex, UINT16 usIndex, BOOLEAN fAddS
 	// Check flags for tiledat and set a shadow if we have a buddy
 	if ( usIndex < giNumberOfTiles )
 	{
-		if ( !GridNoIndoors( iMapIndex ) && gTileDatabase[ usIndex ].uiFlags & HAS_SHADOW_BUDDY && gTileDatabase[ usIndex ].sBuddyNum != -1 )
+		if ( !VRGridNoIndoorsForShadows( iMapIndex ) && gTileDatabase[ usIndex ].uiFlags & HAS_SHADOW_BUDDY && gTileDatabase[ usIndex ].sBuddyNum != -1 )	// VR: shadows where there is open sky above, not where there is no floor
 		{
 			AddShadowToHead( iMapIndex, gTileDatabase[ usIndex ].sBuddyNum );
 			gpWorldLevelData[ iMapIndex ].pShadowHead->uiFlags |= LEVELNODE_BUDDYSHADOW;
@@ -1222,7 +1223,7 @@ BOOLEAN AddStructToHead( INT32 iMapIndex, UINT16 usIndex )
 	if ( usIndex < giNumberOfTiles )
 	{
 		// Check flags for tiledat and set a shadow if we have a buddy
-		if ( !GridNoIndoors( iMapIndex ) && gTileDatabase[ usIndex ].uiFlags & HAS_SHADOW_BUDDY && gTileDatabase[ usIndex ].sBuddyNum != -1 )
+		if ( !VRGridNoIndoorsForShadows( iMapIndex ) && gTileDatabase[ usIndex ].uiFlags & HAS_SHADOW_BUDDY && gTileDatabase[ usIndex ].sBuddyNum != -1 )	// VR: shadows where there is open sky above, not where there is no floor
 		{
 			AddShadowToHead( iMapIndex, gTileDatabase[ usIndex ].sBuddyNum );
 			gpWorldLevelData[ iMapIndex ].pShadowHead->uiFlags |= LEVELNODE_BUDDYSHADOW;
@@ -1382,7 +1383,7 @@ BOOLEAN RemoveStructFromTailCommon( INT32 iMapIndex, BOOLEAN fRemoveStructDBInfo
 			if ( usIndex < giNumberOfTiles )
 			{
 				// Check flags for tiledat and set a shadow if we have a buddy
-				if ( !GridNoIndoors( iMapIndex ) && gTileDatabase[ usIndex ].uiFlags & HAS_SHADOW_BUDDY && gTileDatabase[ usIndex ].sBuddyNum != -1 )
+				if ( !VRGridNoIndoorsForShadows( iMapIndex ) && gTileDatabase[ usIndex ].uiFlags & HAS_SHADOW_BUDDY && gTileDatabase[ usIndex ].sBuddyNum != -1 )	// VR: shadows where there is open sky above, not where there is no floor
 				{
 					RemoveShadow( iMapIndex, gTileDatabase[ usIndex ].sBuddyNum );
 				}
@@ -1445,7 +1446,7 @@ BOOLEAN RemoveStruct( INT32 iMapIndex, UINT16 usIndex )
 			if ( usIndex < giNumberOfTiles )
 			{
 				// Check flags for tiledat and set a shadow if we have a buddy
-				if ( !GridNoIndoors( iMapIndex ) && gTileDatabase[ usIndex ].uiFlags & HAS_SHADOW_BUDDY && gTileDatabase[ usIndex ].sBuddyNum != -1 )
+				if ( !VRGridNoIndoorsForShadows( iMapIndex ) && gTileDatabase[ usIndex ].uiFlags & HAS_SHADOW_BUDDY && gTileDatabase[ usIndex ].sBuddyNum != -1 )	// VR: shadows where there is open sky above, not where there is no floor
 				{
 					RemoveShadow( iMapIndex, gTileDatabase[ usIndex ].sBuddyNum );
 				}
@@ -1565,7 +1566,7 @@ BOOLEAN RemoveOnRoofStruct( INT32 iMapIndex, UINT16 usIndex )
 			if ( usIndex < giNumberOfTiles )
 			{
 				// Check flags for tiledat and set a shadow if we have a buddy
-				if ( !GridNoIndoors( iMapIndex ) && gTileDatabase[usIndex].uiFlags & HAS_SHADOW_BUDDY && gTileDatabase[usIndex].sBuddyNum != -1 )
+				if ( !VRGridNoIndoorsForShadows( iMapIndex ) && gTileDatabase[usIndex].uiFlags & HAS_SHADOW_BUDDY && gTileDatabase[usIndex].sBuddyNum != -1 )	// VR: shadows where there is open sky above, not where there is no floor
 				{
 					RemoveShadow( iMapIndex, gTileDatabase[usIndex].sBuddyNum );
 				}
@@ -1719,7 +1720,7 @@ BOOLEAN RemoveStructFromLevelNode( INT32 iMapIndex, LEVELNODE *pNode )
 			if ( pNode->usIndex < giNumberOfTiles )
 			{
 				// Check flags for tiledat and set a shadow if we have a buddy
-				if ( !GridNoIndoors( iMapIndex ) && gTileDatabase[ usIndex ].uiFlags & HAS_SHADOW_BUDDY && gTileDatabase[ usIndex ].sBuddyNum != -1 )
+				if ( !VRGridNoIndoorsForShadows( iMapIndex ) && gTileDatabase[ usIndex ].uiFlags & HAS_SHADOW_BUDDY && gTileDatabase[ usIndex ].sBuddyNum != -1 )	// VR: shadows where there is open sky above, not where there is no floor
 				{
 					RemoveShadow( iMapIndex, gTileDatabase[ usIndex ].sBuddyNum );
 				}
@@ -1774,7 +1775,7 @@ BOOLEAN RemoveAllStructsOfTypeRange( INT32 iMapIndex, UINT32 fStartType, UINT32 
 				{
 					RemoveStruct( iMapIndex, pOldStruct->usIndex );
 					fRetVal = TRUE;
-					if ( !GridNoIndoors( iMapIndex ) && gTileDatabase[ usIndex ].uiFlags & HAS_SHADOW_BUDDY && gTileDatabase[ usIndex ].sBuddyNum != -1 )
+					if ( !VRGridNoIndoorsForShadows( iMapIndex ) && gTileDatabase[ usIndex ].uiFlags & HAS_SHADOW_BUDDY && gTileDatabase[ usIndex ].sBuddyNum != -1 )	// VR: shadows where there is open sky above, not where there is no floor
 					{
 						RemoveShadow( iMapIndex, gTileDatabase[ usIndex ].sBuddyNum );
 					}

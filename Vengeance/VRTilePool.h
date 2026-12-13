@@ -141,4 +141,12 @@ typedef void ( *VRTilePoolLog )( const char* format, ... );
 // standing, for a picture).
 void VRTilePoolTest( UINT16 usProfile, BOOLEAN fKeep, VRTilePoolLog Log );
 
+// Shadows of structures (not the pool's own matter, but the tiles'): a structure with a
+// shadow buddy casts its shadow where there is open sky above, as in old V:R (368f726).
+// 1.13 asks whether there is a floor (GridNoIndoors), so a fence or a wall standing on
+// a floor tile out in the open (a yard, a platform) had no shadow. Asked by the ten
+// places in TileEngine/worldman.cpp and Tactical/Handle Items.cpp that add or remove a
+// structure's shadow, so that a shadow added is always removed by the same test.
+BOOLEAN VRGridNoIndoorsForShadows( INT32 iMapIndex );
+
 #endif
