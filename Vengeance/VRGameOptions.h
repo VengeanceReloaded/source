@@ -48,6 +48,17 @@ struct VR_EXTERNAL_OPTIONS
 	BOOLEAN	fASDBuysJeepsBesideTanks;	// [Strategic Additional Enemy AI Settings] ASD_BUYS_JEEPS_BESIDE_TANKS: the enemy's strategic
 									// deployment keeps buying jeeps once it has tanks, so a group can bring both (Andrzej, 9 December
 									// 2026: "I'd prefer both for more varied encounters"); FALSE: 1.13's rule, tanks replace jeeps
+
+	// [Recruitment Settings]: A.I.M. and M.E.R.C. mercs missing in action while working elsewhere (VRMissing.h).
+	// Whether any of them dies is 1.13's MERCS_CAN_DIE_ON_ASSIGNMENT.
+	BOOLEAN	fMercsGetMIAOnAssignment;			// MERCS_CAN_GET_MIA_ON_ASSIGNMENT
+	UINT16	usBaseChanceMercGetsMIAOnAssignment;	// BASE_CHANCE_MERC_GETS_MIA_ON_ASSIGNMENT: out of 1000 a day, less his level
+	UINT8	ubChanceMIAIsAlive;					// CHANCE_MIA_IS_ALIVE: per cent, plus his level, that a merc gone missing is alive
+	UINT8	ubChanceAliveMIAIsFoundPerDay;		// CHANCE_ALIVE_MIA_IS_FOUND_PER_DAY: per cent a day
+	UINT8	ubChanceAliveMIADiesPerDay;			// CHANCE_ALIVE_MIA_DIES_PER_DAY
+	UINT8	ubChanceAliveMIAIsMIAForeverPerDay;	// CHANCE_ALIVE_MIA_IS_MIA_FOREVER_PER_DAY
+	UINT8	ubChanceDeadMIAIsFoundPerDay;		// CHANCE_DEAD_MIA_IS_FOUND_PER_DAY
+	UINT8	ubChanceDeadMIAIsMIAForeverPerDay;	// CHANCE_DEAD_MIA_IS_MIA_FOREVER_PER_DAY
 };
 extern VR_EXTERNAL_OPTIONS gVRExternalOptions;
 

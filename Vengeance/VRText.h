@@ -98,6 +98,9 @@ enum VRTextId
 	VR_TEXT_MILITIA_CMD_PATROL,
 	VR_TEXT_MILITIA_CMD_SET_OFF,		// follows one of them: hours until they set off
 
+	VR_TEXT_MISSING_IN_ACTION,			// over the face of a missing merc on the A.I.M. and M.E.R.C. pages (VRMissing.h)
+	VR_TEXT_MISSING_IN_ACTION_SHORT,	// the same in A.I.M.'s face index
+
 	VR_TEXT_COUNT
 };
 

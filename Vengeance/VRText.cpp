@@ -185,6 +185,10 @@ static const VRTextRow gVRText[ VR_TEXT_COUNT ] =
 	{ L"%s sends %d militia from %s to keep watch in %s.", NULL, NULL, NULL, L"%s wysyła milicję (%d) z %s na posterunek w %s.", NULL, NULL, NULL },
 	// VR_TEXT_MILITIA_CMD_SET_OFF
 	{ L"They set off in %d h.", NULL, NULL, NULL, L"Wyruszą za %d godz.", NULL, NULL, NULL },
+	// VR_TEXT_MISSING_IN_ACTION (old V:R's words, kept as they were)
+	{ L"Missed In Action", NULL, NULL, NULL, L"Zaginiony w akcji", NULL, NULL, NULL },
+	// VR_TEXT_MISSING_IN_ACTION_SHORT
+	{ L"MIA", NULL, NULL, NULL, L"Zaginiony", NULL, NULL, NULL },
 };
 
 const CHAR16* VRText( VRTextId id )

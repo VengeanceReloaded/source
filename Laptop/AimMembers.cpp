@@ -1,5 +1,6 @@
 	#include "email.h"
 #include "VRExec.h"	// VR: V:R's merc with two profiles
+#include "VRMissing.h"	// VR: mercs missing in action
 	#include "laptop.h"
 	#include "AimMembers.h"
 	#include "aim.h"
@@ -1217,7 +1218,7 @@ BOOLEAN RenderAIMMembers()
 //	InitCreateDeleteAimPopUpBox( AIM_POPUP_DISPLAY, NULL, NULL, 0, 0, 0);
 
 	//check to see if the merc is dead if so disable the contact button
-	if( IsMercDead( gbCurrentSoldier ) )
+	if( IsMercDead( gbCurrentSoldier ) || VRMercIsMissing( gbCurrentSoldier ) )	// VR: or missing in action
 	{
 		DisableButton( giContactButton );
 	}
@@ -1269,7 +1270,7 @@ void SelectFaceRegionCallBack(MOUSE_REGION * pRegion, INT32 iReason )
 	else if (iReason & MSYS_CALLBACK_REASON_LBUTTON_UP)
 	{
 		//if the merc is not dead, video conference with the merc
-		if( !IsMercDead( gbCurrentSoldier ) )
+		if( !IsMercDead( gbCurrentSoldier ) && !VRMercIsMissing( gbCurrentSoldier ) )	// VR: nor missing in action
 		{
 			gubVideoConferencingMode = AIM_VIDEO_POPUP_MODE;
 			gfFirstTimeInContactScreen = TRUE;
@@ -1912,6 +1913,7 @@ BOOLEAN DisplayMercsFace()
 			//if the merc is dead, display it
 			DrawTextToScreen(AimPopUpText[AIM_MEMBER_DEAD], FACE_X_NSGI+1, FACE_Y_NSGI+107, FACE_WIDTH_NSGI, FONT14ARIAL, 145, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED	);
 		}
+		else if( VRMercIsMissing( gbCurrentSoldier ) ) VRMissingDrawAimFace( FACE_X_NSGI, FACE_Y_NSGI, FACE_WIDTH_NSGI, FACE_HEIGHT_NSGI );	// VR: missing in action
 
 		//else if the merc is currently a POW or, the merc was fired as a pow
 		else if( gMercProfiles[ gbCurrentSoldier ].bMercStatus == MERC_FIRED_AS_A_POW || ( pSoldier &&	pSoldier->bAssignment == ASSIGNMENT_POW ) )
@@ -1959,6 +1961,7 @@ BOOLEAN DisplayMercsFace()
 			//if the merc is dead, display it
 			DrawTextToScreen(AimPopUpText[AIM_MEMBER_DEAD], FACE_X+1, FACE_Y+107, FACE_WIDTH, FONT14ARIAL, 145, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED	);
 		}
+		else if( VRMercIsMissing( gbCurrentSoldier ) ) VRMissingDrawAimFace( FACE_X, FACE_Y, FACE_WIDTH, FACE_HEIGHT );	// VR: missing in action
 
 		//else if the merc is currently a POW or, the merc was fired as a pow
 		else if( gMercProfiles[ gbCurrentSoldier ].bMercStatus == MERC_FIRED_AS_A_POW || ( pSoldier &&	pSoldier->bAssignment == ASSIGNMENT_POW ) )
@@ -5065,7 +5068,7 @@ void HandleAimMemberKeyBoardInput()
 				case ENTER:
 				case 'e':
 					// contact only if merc alive & no popup box
-					if( !IsMercDead( gbCurrentSoldier ) && gubPopUpBoxAction != AIM_POPUP_DISPLAY )
+					if( !IsMercDead( gbCurrentSoldier ) && !VRMercIsMissing( gbCurrentSoldier ) && gubPopUpBoxAction != AIM_POPUP_DISPLAY )	// VR: nor missing in action
 					{
 						if( !gubVideoConferencingMode)
 						{

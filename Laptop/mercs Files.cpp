@@ -10,6 +10,7 @@
 	#include "stdio.h"
 	#include "Encrypted File.h"
 	#include "AimMembers.h"
+#include "VRMissing.h"	// VR: mercs missing in action
 	#include "Interface Items.h"
 	#include "Game Clock.h"
 	#include "Soldier Add.h"
@@ -646,7 +647,7 @@ void RenderMercsFiles()
 	DisplayMercsStats( mercId );
 
 	//check to see if the merc is dead if so disable the contact button
-	if( IsMercDead( mercId ) )
+	if( IsMercDead( mercId ) || VRMercIsMissing( mercId ) )	// VR: or missing in action
 	{
 		DisableButton( guiHireButton );
 	}
@@ -815,6 +816,7 @@ BOOLEAN DisplayMercFace( ProfileID ubMercID)
 
 		DisplayWrappedString(MERC_FACE_X, MERC_FACE_Y+MERC_PORTRAIT_TEXT_OFFSET_Y, MERC_FACE_WIDTH, 2, FONT14ARIAL, 145, MercInfo[MERC_FILES_MERC_IS_DEAD], FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED);
 	}
+	else if( VRMercIsMissing( ubMercID ) ) VRMissingDrawMercFace( MERC_FACE_X, MERC_FACE_Y, MERC_FACE_WIDTH, MERC_FACE_HEIGHT, MERC_PORTRAIT_TEXT_OFFSET_Y );	// VR: missing in action
 
 	else if( ubMercID == FLO && gubFact[ FACT_PC_MARRYING_DARYL_IS_FLO ] )
 	{
@@ -1342,7 +1344,7 @@ void HandleMercsFilesKeyBoardInput( )
 						//do nothing
 					}
 					// hire only if alive
-					else if( !IsMercDead( GetAvailableMercIDFromMERCArray( gubCurMercIndex ) ) )
+					else if( !IsMercDead( GetAvailableMercIDFromMERCArray( gubCurMercIndex ) ) && !VRMercIsMissing( GetAvailableMercIDFromMERCArray( gubCurMercIndex ) ) )	// VR: nor missing in action
 					{
 						//if the players account is suspended, go back to the main screen and have Speck inform the players
 						if( LaptopSaveInfo.gubPlayersMercAccountStatus == MERC_ACCOUNT_SUSPENDED )

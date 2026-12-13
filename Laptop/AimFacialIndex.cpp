@@ -1,5 +1,6 @@
 	#include "laptop.h"
 #include "VRExec.h"	// VR: V:R's merc with two profiles
+#include "VRMissing.h"	// VR: mercs missing in action
 	#include "AimFacialIndex.h"
 	#include "WordWrap.h"
 	#include "Utilities.h"
@@ -466,6 +467,7 @@ BOOLEAN DrawMercsFaceToScreen(ProfileID ubMercID, UINT16 usPosX, UINT16 usPosY, 
 
 		DrawTextToScreen(AimFiText[AIM_FI_DEAD], (UINT16)(usPosX+AIM_FI_AWAY_TEXT_OFFSET_X), (UINT16)(usPosY+AIM_FI_AWAY_TEXT_OFFSET_Y), AIM_FI_AWAY_TEXT_OFFSET_WIDTH, FONT10ARIAL, 145, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED	);
 	}
+	else if( VRMercIsMissing( VRActiveHalf( gAimAvailability[AimMercArray[ubMercID + START_MERC]].ProfilId ) ) ) VRMissingDrawIndexFace( usPosX+AIM_FI_FACE_OFFSET, usPosY+AIM_FI_FACE_OFFSET, 48, 43, usPosX+AIM_FI_AWAY_TEXT_OFFSET_X, usPosY+AIM_FI_AWAY_TEXT_OFFSET_Y, AIM_FI_AWAY_TEXT_OFFSET_WIDTH );	// VR: missing in action
 
 	//else if the merc is currently a POW or, the merc was fired as a pow
 	//else if( gMercProfiles[ AimMercArray[ubMercID] ].bMercStatus == MERC_FIRED_AS_A_POW	|| ( pSoldier &&	pSoldier->bAssignment == ASSIGNMENT_POW ) )

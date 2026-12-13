@@ -212,7 +212,11 @@ enum VREmail
 	VR_EMAIL_CONMAN_SPOTTED_1				= 1471,	// Weekly Leaks: Dwight was seen in Drassen
 	VR_EMAIL_CONMAN_SPOTTED_2				= 1476,	//               ... in Doran
 	VR_EMAIL_CONMAN_SPOTTED_3				= 1481,	//               ... in Burton
-	VR_EMAIL_CONMAN_SPOTTED_LENGTH			= 5
+	VR_EMAIL_CONMAN_SPOTTED_LENGTH			= 5,
+	VR_EMAIL_MERC_MISSING					= 1233,	// A.I.M.: a merc has gone missing in action (VRMissing.h)
+	VR_EMAIL_MERC_MISSING_FOUND_ALIVE		= 1238,	//        ... was found alive
+	VR_EMAIL_MERC_MISSING_FOUND_DEAD		= 1243,	//        ... was found dead
+	VR_EMAIL_MERC_MISSING_LENGTH			= 5
 };
 
 // Who an email is from: an index into Email\EmailSenderNameList.xml.

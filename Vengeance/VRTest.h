@@ -232,6 +232,22 @@
 //       commanders                                   write who commands, how, his next look and his groups on the move
 //       march <column> <row> <column> <row> <count>  for this run: an enemy group sets off from the first sector to the
 //                                                    one next to it, and the map shows its number and where it goes
+//   missing <what> ...                           A.I.M. and M.E.R.C. mercs missing in action (VRMissing.h):
+//       report [<label>]                             write the settings, the count of mercs dead or missing toward the
+//                                                    cap, and every A.I.M. and M.E.R.C. merc who is not available: his
+//                                                    state, days left, whether he can be hired and sent on a new job
+//       elsewhere <count>                            the first available A.I.M. mercs go to work elsewhere for 5 days
+//       set <profile> ok|elsewhere|alive|dead|forever  put a merc in that state (alive, dead, forever: missing)
+//       chances <base> <alive> <found> <dies> <forever> <dead found> <dead forever>
+//                                                    for this run: the eight settings but the switch, in the order of
+//                                                    Ja2_Options.ini (base out of 1000, the others per cent)
+//       on 0|1                                       for this run: MERCS_CAN_GET_MIA_ON_ASSIGNMENT
+//       die 0|1                                      for this run: 1.13's MERCS_CAN_DIE_ON_ASSIGNMENT
+//       cap <count>                                  how many count as dead or missing so far
+//       days <n>                                     run the mercs' daily update n times; every change of state is
+//                                                    written
+//       mail                                         every missing-in-action email in the inbox, with its text as the
+//                                                    email viewer builds it (the merc's name put in)
 //   overview on|off                              open the sector's overview as the Insert key does in the tactical
 //                                                view, or leave it; writes whether it is open and how much address
 //                                                space is free (the figure is from before the step acts)

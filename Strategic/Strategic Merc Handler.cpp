@@ -3,6 +3,7 @@
 
 	#include "Strategic Merc Handler.h"
 #include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
+#include "VRMissing.h"	// VR: mercs missing in action
 	#include "history.h"
 	#include "Game Clock.h"
 	#include "insurance Contract.h"
@@ -439,6 +440,8 @@ void MercDailyUpdate()
 				// check if any of his stats improve through working or training
 				HandleUnhiredMercImprovement(pProfile);
 
+				VRMissingDailyStatus( cnt );	// VR: a merc missing in action may be found, die or be lost for ever; before the rolls below, so he cannot go missing and be found the same day
+
 				// if he's working on another job
 				if (pProfile->bMercStatus == MERC_WORKING_ELSEWHERE)
 				{
@@ -447,6 +450,8 @@ void MercDailyUpdate()
 					//Kaiden: Externalized if Mercs get killed
 					if (gGameExternalOptions.gfMercsDieOnAssignment)
 						HandleUnhiredMercDeaths( cnt );
+
+					VRMissingDailyRoll( cnt );	// VR: if not killed, he may go missing in action
 				}
 			}
 		}
@@ -538,7 +543,7 @@ void MercDailyUpdate()
 		else	// was already available today
 		{
 			// if it's an AIM or M.E.R.C. merc
-			if( IsProfileIdAnAimOrMERCMerc( (ProfileID)cnt ) )
+			if( IsProfileIdAnAimOrMERCMerc( (ProfileID)cnt ) && VRMercMayTakeNewJob( cnt ) )	// VR: not if dead or missing; a merc killed on assignment today has no days left and was sent off again
 			{
 				// check to see if he goes on another assignment
 				if ( gMercProfiles[cnt].Type == PROFILETYPE_AIM )

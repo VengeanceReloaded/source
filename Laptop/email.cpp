@@ -1,5 +1,6 @@
 ﻿#include "laptop.h"
 #include "VRGameOptions.h"	// VR: Die Hard blocks one email
+#include "VRMissing.h"	// VR: the emails about mercs missing in action
 #include "email.h"
 #include "BufferMan.h"
 #include "Utilities.h"
@@ -3498,6 +3499,8 @@ BOOLEAN HandleMailSpecialMessages( UINT16 usMessageId, INT32 *iResults, EmailPtr
 	BOOLEAN fSpecialCase = FALSE;
 
 	// this procedure will handle special cases of email messages that are not stored in email.edt, or need special processing
+	if ( pMail->EmailVersion == TYPE_EMAIL_EMAIL_EDT && VRMissingIsEmail( usMessageId ) ) ModifyInsuranceEmails( usMessageId, iResults, pMail );	// VR: V:R's missing-in-action emails name the merc, as 1.13's death email does
+
 	switch( usMessageId )
 	{
 		case( IMP_EMAIL_PROFILE_RESULTS ):

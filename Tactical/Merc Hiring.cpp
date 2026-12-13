@@ -38,6 +38,7 @@
 #include "connect.h"
 #include "VRArrival.h"	// VR: the parachute of hired arrivals
 #include "VRStoryNumbers.h"	// VR: the Mission Briefing
+#include "VRMissing.h"	// VR: mercs missing in action
 #include "Map Information.h"
 
 #ifdef JA2UB
@@ -638,6 +639,7 @@ BOOLEAN IsMercHireable( ProfileID ubMercID )
 			( gMercProfiles[ ubMercID ].bMercStatus > 0 ) ||
 			( gMercProfiles[ ubMercID ].bMercStatus == MERC_HIRED_BUT_NOT_ARRIVED_YET ) ||
 			( gMercProfiles[ ubMercID ].bMercStatus == MERC_IS_DEAD ) ||
+			VRMercIsMissing( ubMercID ) ||	// VR: missing in action
 			( gMercProfiles[ ubMercID ].uiDayBecomesAvailable > 0 ) ||
 			( gMercProfiles[ ubMercID ].bMercStatus == MERC_WORKING_ELSEWHERE ) ||
 			( gMercProfiles[ ubMercID ].bMercStatus == MERC_FIRED_AS_A_POW ) ||

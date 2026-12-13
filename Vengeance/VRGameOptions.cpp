@@ -109,6 +109,17 @@ void VRLoadExternalOptions( void )
 	gVRExternalOptions.fSandbagFillingNeedsShovel = iniReader.ReadBoolean( "Tactical Fortification Settings", "SANDBAG_FILLING_NEEDS_SHOVEL", TRUE );
 	gVRExternalOptions.fASDBuysJeepsBesideTanks = iniReader.ReadBoolean( "Strategic Additional Enemy AI Settings", "ASD_BUYS_JEEPS_BESIDE_TANKS", TRUE );
 
+	// missing in action (VRMissing.h); old V:R's keys and defaults, except that being lost for ever is off until
+	// Andrzej decides (old default 5)
+	gVRExternalOptions.fMercsGetMIAOnAssignment = iniReader.ReadBoolean( "Recruitment Settings", "MERCS_CAN_GET_MIA_ON_ASSIGNMENT", TRUE );
+	gVRExternalOptions.usBaseChanceMercGetsMIAOnAssignment = (UINT16)iniReader.ReadInteger( "Recruitment Settings", "BASE_CHANCE_MERC_GETS_MIA_ON_ASSIGNMENT", 10, 0, 1000 );
+	gVRExternalOptions.ubChanceMIAIsAlive = (UINT8)iniReader.ReadInteger( "Recruitment Settings", "CHANCE_MIA_IS_ALIVE", 70, 0, 100 );
+	gVRExternalOptions.ubChanceAliveMIAIsFoundPerDay = (UINT8)iniReader.ReadInteger( "Recruitment Settings", "CHANCE_ALIVE_MIA_IS_FOUND_PER_DAY", 10, 0, 100 );
+	gVRExternalOptions.ubChanceAliveMIADiesPerDay = (UINT8)iniReader.ReadInteger( "Recruitment Settings", "CHANCE_ALIVE_MIA_DIES_PER_DAY", 10, 0, 100 );
+	gVRExternalOptions.ubChanceAliveMIAIsMIAForeverPerDay = (UINT8)iniReader.ReadInteger( "Recruitment Settings", "CHANCE_ALIVE_MIA_IS_MIA_FOREVER_PER_DAY", 0, 0, 100 );
+	gVRExternalOptions.ubChanceDeadMIAIsFoundPerDay = (UINT8)iniReader.ReadInteger( "Recruitment Settings", "CHANCE_DEAD_MIA_IS_FOUND_PER_DAY", 10, 0, 100 );
+	gVRExternalOptions.ubChanceDeadMIAIsMIAForeverPerDay = (UINT8)iniReader.ReadInteger( "Recruitment Settings", "CHANCE_DEAD_MIA_IS_MIA_FOREVER_PER_DAY", 10, 0, 100 );
+
 	// the sections of V:R's traits in Skills_Settings.ini
 	VRLoadSkillSettings();
 
