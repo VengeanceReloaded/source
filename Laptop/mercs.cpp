@@ -998,6 +998,8 @@ void DailyUpdateOfMercSite( UINT16 usDate)
 	//loop through all of the hired mercs from M.E.R.C.
 	for(i=0; i<NUMBER_OF_MERCS; ++i )
 	{
+		if ( !gConditionsForMercAvailability[ i ].StartMercsAvailable )	// VR: an entry not unlocked yet is not M.E.R.C.'s: a character hired in the country who is listed at M.E.R.C. for later is not billed by M.E.R.C.
+			continue;
 		ubMercID = GetMercIDFromMERCArray( (ProfileID) i );
 		if( IsMercOnTeam( ubMercID, FALSE, FALSE ) )
 		{
@@ -2322,6 +2324,8 @@ BOOLEAN IsAnyMercMercsHired( )
 	//loop through all of the hired mercs from M.E.R.C.
 	for(i=0; i<NUMBER_OF_MERCS; ++i)
 	{
+		if ( !gConditionsForMercAvailability[ i ].StartMercsAvailable )	// VR: an entry not unlocked yet is not M.E.R.C.'s: a character hired in the country who is listed at M.E.R.C. for later is not billed by M.E.R.C.
+			continue;
 		ubMercID = GetMercIDFromMERCArray( i );
 		if( IsMercOnTeam( ubMercID, FALSE, FALSE ) )
 		{
@@ -2377,6 +2381,8 @@ UINT8	CountNumberOfMercMercsHired()
 	//loop through all of the hired mercs from M.E.R.C.
 	for(i=0; i<NUMBER_OF_MERCS; ++i)
 	{
+		if ( !gConditionsForMercAvailability[ i ].StartMercsAvailable )	// VR: an entry not unlocked yet is not M.E.R.C.'s: a character hired in the country who is listed at M.E.R.C. for later is not billed by M.E.R.C.
+			continue;
 		ubMercID = GetMercIDFromMERCArray( i );
 		if( IsMercOnTeam( ubMercID, FALSE, FALSE ) )
 		{
@@ -3260,6 +3266,8 @@ UINT32 CalcMercDaysServed()
 
 	for(i=0; i<NUMBER_OF_MERCS; i++)
 	{
+		if ( !gConditionsForMercAvailability[ i ].StartMercsAvailable )	// VR: an entry not unlocked yet is not M.E.R.C.'s: a character hired in the country who is listed at M.E.R.C. for later is not billed by M.E.R.C.
+			continue;
 		//get the id
 		ubMercID = GetMercIDFromMERCArray( i );
 
