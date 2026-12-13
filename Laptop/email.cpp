@@ -5941,11 +5941,9 @@ void PreProcessEmail( EmailPtr pMail )
 				// copy over string
 				wcscpy( pString, pTempRecord->pRecord );
 
-				if( pString[ 0 ] == 0 )
-				{
-					// on last page
-					fOnLastPageFlag = TRUE;
-				}
+				// VR: an empty record no longer sets fOnLastPageFlag here: an email with empty records
+				// (spacer lines, trailing ones in an .edt record block) had its next-page arrow dead on
+				// every page; the page count below already says which page is the last
 
 				if( ( iYPositionOnPage + IanWrappedStringHeight(0, 0, MESSAGE_WIDTH, MESSAGE_GAP,
 																	MESSAGE_FONT, 0, pTempRecord->pRecord,
