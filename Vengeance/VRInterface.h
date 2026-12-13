@@ -18,6 +18,9 @@
 //   enhanced description box and 6 without; in the tactical screen 9 with the new
 //   inventory, and with the old one 3 for a gun (its pros and cons come below) and 5
 //   for anything else. A description that fits is drawn as 1.13 draws it.
+// - The laptop's frame: V:R's is LAPTOP\LAPTOP3.png (1920x1080, in Data-UI), drawn in the
+//   middle of the screen and cut to it, as in old V:R (df35856). Without it, 1.13's
+//   laptop3.sti at its place.
 
 #include "types.h"
 
@@ -46,5 +49,11 @@ UINT16 VRDisplayItemDescription( UINT16 usPosX, UINT16 usPosY, UINT16 usWidth, U
 // width, for a test.
 UINT16 VRItemDescriptionLines( OBJECTTYPE* pObject );
 UINT16 VRWrappedLineCount( UINT16 usWidth, INT32 iFont, STR16 pString );
+
+// EnterLaptop (Laptop/laptop.cpp): the file of the laptop's frame.
+STR VRLaptopFrameFile( void );
+// RenderLapTopImage: draws a frame of V:R's in the middle of the screen and says TRUE,
+// or FALSE for 1.13's picture, which 1.13 draws at its place.
+BOOLEAN VRDrawLaptopFrame( UINT32 uiLaptopObject );
 
 #endif

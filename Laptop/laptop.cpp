@@ -1,5 +1,6 @@
 	#include "sgp.h"
 #include "VRGameOptions.h"	// VR: Die Hard has no A.I.M. bookmark
+#include "VRInterface.h"	// VR: V:R's laptop frame
 	#include "Utilities.h"
 	#include "WCheck.h"
 	#include "Render Dirty.h"
@@ -953,7 +954,7 @@ INT32 EnterLaptop()
 
 	// load the laptop graphic and add it
 	VObjectDesc.fCreateFlags=VOBJECT_CREATE_FROMFILE;
-	FilenameForBPP("LAPTOP\\laptop3.sti", VObjectDesc.ImageFile);
+	FilenameForBPP( VRLaptopFrameFile(), VObjectDesc.ImageFile );	// VR: V:R's own frame, LAPTOP\\laptop3.png, if there is one
 	CHECKF(AddVideoObject(&VObjectDesc, &guiLAPTOP));
 
 	// background for panel
@@ -1239,6 +1240,7 @@ RenderLapTopImage()
 	}
 
 	GetVideoObject(&hLapTopHandle, guiLAPTOP);
+	if ( !VRDrawLaptopFrame( guiLAPTOP ) )	// VR: V:R's frame of any size, in the middle of the screen
 	BltVideoObject(FRAME_BUFFER, hLapTopHandle, 0,LAPTOP_X, LAPTOP_Y, VO_BLT_SRCTRANSPARENCY,NULL);
 
 

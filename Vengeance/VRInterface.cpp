@@ -14,6 +14,8 @@
 #include "jascreens.h"
 #include "screenids.h"
 #include "MemMan.h"
+#include "vobject_blitters.h"
+#include "video.h"
 #include <string>
 
 extern BOOLEAN gfUseSingleCharWordsForWordWrap;
@@ -150,6 +152,34 @@ UINT16 VRDisplayItemDescription( UINT16 usPosX, UINT16 usPosY, UINT16 usWidth, U
 
 	DeleteWrappedString( pFirst );
 	return( usLines * ( usHeight + ubGap ) );
+}
+
+// --- the laptop's frame -----------------------------------------------------------------------------------------------
+
+STR VRLaptopFrameFile( void )
+{
+	static CHAR8 szPNG[] = "LAPTOP\\laptop3.png";
+	static CHAR8 szSTI[] = "LAPTOP\\laptop3.sti";
+	return( FileExists( szPNG ) ? szPNG : szSTI );
+}
+
+BOOLEAN VRDrawLaptopFrame( UINT32 uiLaptopObject )
+{
+	HVOBJECT hObject;
+	if ( !GetVideoObject( &hObject, uiLaptopObject ) || hObject->ubBitDepth != 32 || !hObject->p16BPPObject )
+		return( FALSE );
+
+	const INT32 iWidth = hObject->p16BPPObject[ 0 ].usWidth;
+	const INT32 iHeight = hObject->p16BPPObject[ 0 ].usHeight;
+
+	// cut to the screen, whatever else clipping is set
+	SGPRect ClipRect = { 0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1 };
+	SGPRect OldClipRect;
+	GetClippingRect( &OldClipRect );
+	SetClippingRect( &ClipRect );
+	BltVideoObject( FRAME_BUFFER, hObject, 0, ( SCREEN_WIDTH - iWidth ) / 2, ( SCREEN_HEIGHT - iHeight ) / 2, VO_BLT_SRCTRANSPARENCY | VO_BLT_CLIP, NULL );
+	SetClippingRect( &OldClipRect );
+	return( TRUE );
 }
 
 BOOLEAN VRDrawVehicleInventoryPicture( SOLDIERTYPE* pSoldier, INT8 bSubImageIndex, INT16 sX, INT16 sY )
