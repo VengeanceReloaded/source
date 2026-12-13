@@ -1,6 +1,7 @@
 	#include "email.h"
 #include "VRExec.h"	// VR: V:R's merc with two profiles
 #include "VRMissing.h"	// VR: mercs missing in action
+#include "VRInventory.h"	// VR: kits under the old inventory too
 	#include "laptop.h"
 	#include "AimMembers.h"
 	#include "aim.h"
@@ -5113,7 +5114,7 @@ void HandleAimMemberKeyBoardInput()
 				case '3':
 				case '4':
 				case '5':
-					if((gGameExternalOptions.gfUseNewStartingGearInterface) && (UsingNewInventorySystem() == true))
+					if((gGameExternalOptions.gfUseNewStartingGearInterface) && VRKitsOffered())	// VR: was UsingNewInventorySystem()
 					{
 						gbCurrentSoldier = gAimAvailability[AimMercArray[gbCurrentIndex]].ProfilId;
 
@@ -5633,7 +5634,7 @@ void DisableWeaponKitSelectionButtons()
 void EnableWeaponKitSelectionButtons()
 {
 	//tais: weaponbox gear selection buttons
-	if ( UsingNewInventorySystem() )
+	if ( VRKitsOffered() )	// VR: was UsingNewInventorySystem()
 	{
 		if ( !(gMercProfiles[gbCurrentSoldier].ubMiscFlags & PROFILE_MISC_FLAG_ALREADY_USED_ITEMS) || gGameExternalOptions.fGearKitsAlwaysAvailable )
 		{
@@ -5656,7 +5657,7 @@ void WeaponKitSelectionUpdate(UINT8 selectedInventory = 0)
 {	
 	UINT32 uiLoop;
 	INT16 usItem;
-	if(UsingNewInventorySystem() == true){
+	if(VRKitsOffered()){	// VR: was UsingNewInventorySystem() == true
 		// Start by resetting all profile inventory values to 0
 		gMercProfiles[gbCurrentSoldier].clearInventory();
 		gMercProfiles[gbCurrentSoldier].ubInvUndroppable = 0;
