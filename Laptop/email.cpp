@@ -662,7 +662,7 @@ void RenderEmail( void )
 
 void AddEmailWithSpecialData(INT32 iMessageOffset, INT32 iMessageLength, ProfileID ubSender, INT32 iDate, INT32 iFirstData, UINT32 uiSecondData, UINT8 EmailType, UINT32 EmailAIM, UINT16 EnumEmailXML)
 {
-	if ( EnumEmailXML != XML_NOEMAIL && gEmails.size() > 0 )
+	if ( EnumEmailXML != static_cast<UINT16>(XML_NOEMAIL) && gEmails.size() > 0 )	// VR: was compared with -1, which an unsigned 16-bit value never equals: every email without an XML number went to the XML path and was dropped (AddEmail below has the cast)
 	{
 		AddEmailWithSpecialDataXML(EnumEmailXML, iDate, -1, -1, false, iFirstData, uiSecondData, iMessageOffset, -1, -1, -1);
 	}
