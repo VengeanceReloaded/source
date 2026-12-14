@@ -53,6 +53,9 @@
 #include "Soldier macros.h"
 #include "VRVehicleArrival.h"
 #include "VRTankPlaces.h"
+#include "VRConvoys.h"
+#include "Strategic Transport Groups.h"
+#include "Game Event Hook.h"
 #include "AIInternals.h"
 #include "PreBattle Interface.h"
 #include "Auto Resolve.h"
@@ -129,6 +132,8 @@
 #include <string>
 #include <vector>
 #include <algorithm>
+#include <map>
+#include <set>
 
 extern NPCQuoteInfo* gpNPCQuoteInfoArray[NUM_PROFILES];				// TacticalAI/NPC.cpp
 BOOLEAN EnsureQuoteFileLoaded( ProfileID ubNPC );					// TacticalAI/NPC.cpp
@@ -149,6 +154,7 @@ extern INT32 gASDResource_Ordered[ ASD_RESOURCE_MAX ];	// and what it has ordere
 extern UINT32 gASD_Flags;
 void DoneButtonCallback( GUI_BUTTON* btn, INT32 reason );	// Strategic/Auto Resolve.cpp: its Done button
 static UINT8 gubVRTestASDGroup = 0;	// the group the last "asdgroup" step made
+extern BOOLEAN gfQueenAIAwake;	// Strategic/Strategic AI.cpp: the strategic AI makes decisions
 
 #define VR_TEST_ARGUMENT			"-VRTEST:"
 #define VR_TEST_STABLE_FRAMES		5		// a state must hold this many frames in a row to count
@@ -159,7 +165,7 @@ static UINT8 gubVRTestASDGroup = 0;	// the group the last "asdgroup" step made
 #define VR_TEST_NO_VALUE			0xFFFF	// a step's optional number was left out
 #define VR_TEST_NO_RECORD			255		// givemoney: the game named no record
 
-enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_TALKNEAR, VRSTEP_PLACEMENTS, VRSTEP_HISTORYTEXT, VRSTEP_MERGE, VRSTEP_TEAMTURN, VRSTEP_DRINK, VRSTEP_DRINKHOURS, VRSTEP_SWAPSTATE, VRSTEP_CONSUME, VRSTEP_VOICES, VRSTEP_TAUNT, VRSTEP_INTOROOM, VRSTEP_COVERT, VRSTEP_DOORMESS, VRSTEP_BLOWWALL, VRSTEP_MINES, VRSTEP_BACKGROUND, VRSTEP_STAFF, VRSTEP_TAKEMINE, VRSTEP_VEHICLES, VRSTEP_BOARD, VRSTEP_UNBOARD, VRSTEP_TRAIT, VRSTEP_ASLEEP, VRSTEP_HELI, VRSTEP_HELISETUP, VRSTEP_HELIAIR, VRSTEP_HELIENTER, VRSTEP_HELIBILL, VRSTEP_PILOTLINE, VRSTEP_PILOTRULES, VRSTEP_HELIHOME, VRSTEP_SECTOROWNER, VRSTEP_FILES, VRSTEP_CLEARENEMIES, VRSTEP_PHOSPHORUS, VRSTEP_BLASTAT, VRSTEP_PANELS, VRSTEP_BOSSLISTS, VRSTEP_BOSSDIED, VRSTEP_WALK, VRSTEP_TEAMLINES, VRSTEP_TEAMTALK, VRSTEP_SPOKEN, VRSTEP_DOOR, VRSTEP_PATH, VRSTEP_DRUGSTATE, VRSTEP_DRUGTURNS, VRSTEP_DRUGLATER, VRSTEP_DRUGDATA, VRSTEP_DRUGSENSES, VRSTEP_LUA, VRSTEP_HAND, VRSTEP_PHOTO, VRSTEP_ENEMYHELI, VRSTEP_ENEMYHELIS, VRSTEP_MANPADS, VRSTEP_ITEMFEATURES, VRSTEP_MOVESEE, VRSTEP_RECRUIT, VRSTEP_ADDRESS, VRSTEP_MORRIS, VRSTEP_HITAT, VRSTEP_INTEL, VRSTEP_UPLOAD, VRSTEP_BUYINTEL, VRSTEP_ARRIVAL, VRSTEP_SANDBAG, VRSTEP_SANDBAGS, VRSTEP_MILITIA, VRSTEP_OVERVIEW, VRSTEP_GROWTH, VRSTEP_TRAITVALUES, VRSTEP_ASD, VRSTEP_ASDGROUP, VRSTEP_ASDARRIVE, VRSTEP_ENEMYUNITS, VRSTEP_AUTORESOLVEDONE, VRSTEP_GARRISON, VRSTEP_COMMONTILES, VRSTEP_SAMTERMINAL, VRSTEP_SNITCH, VRSTEP_MISSING, VRSTEP_PORTED, VRSTEP_SWEEP, VRSTEP_QUIT };
+enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_TALKNEAR, VRSTEP_PLACEMENTS, VRSTEP_HISTORYTEXT, VRSTEP_MERGE, VRSTEP_TEAMTURN, VRSTEP_DRINK, VRSTEP_DRINKHOURS, VRSTEP_SWAPSTATE, VRSTEP_CONSUME, VRSTEP_VOICES, VRSTEP_TAUNT, VRSTEP_INTOROOM, VRSTEP_COVERT, VRSTEP_DOORMESS, VRSTEP_BLOWWALL, VRSTEP_MINES, VRSTEP_BACKGROUND, VRSTEP_STAFF, VRSTEP_TAKEMINE, VRSTEP_VEHICLES, VRSTEP_BOARD, VRSTEP_UNBOARD, VRSTEP_TRAIT, VRSTEP_ASLEEP, VRSTEP_HELI, VRSTEP_HELISETUP, VRSTEP_HELIAIR, VRSTEP_HELIENTER, VRSTEP_HELIBILL, VRSTEP_PILOTLINE, VRSTEP_PILOTRULES, VRSTEP_HELIHOME, VRSTEP_SECTOROWNER, VRSTEP_FILES, VRSTEP_CLEARENEMIES, VRSTEP_PHOSPHORUS, VRSTEP_BLASTAT, VRSTEP_PANELS, VRSTEP_BOSSLISTS, VRSTEP_BOSSDIED, VRSTEP_WALK, VRSTEP_TEAMLINES, VRSTEP_TEAMTALK, VRSTEP_SPOKEN, VRSTEP_DOOR, VRSTEP_PATH, VRSTEP_DRUGSTATE, VRSTEP_DRUGTURNS, VRSTEP_DRUGLATER, VRSTEP_DRUGDATA, VRSTEP_DRUGSENSES, VRSTEP_LUA, VRSTEP_HAND, VRSTEP_PHOTO, VRSTEP_ENEMYHELI, VRSTEP_ENEMYHELIS, VRSTEP_MANPADS, VRSTEP_ITEMFEATURES, VRSTEP_MOVESEE, VRSTEP_RECRUIT, VRSTEP_ADDRESS, VRSTEP_MORRIS, VRSTEP_HITAT, VRSTEP_INTEL, VRSTEP_UPLOAD, VRSTEP_BUYINTEL, VRSTEP_ARRIVAL, VRSTEP_SANDBAG, VRSTEP_SANDBAGS, VRSTEP_MILITIA, VRSTEP_OVERVIEW, VRSTEP_GROWTH, VRSTEP_TRAITVALUES, VRSTEP_ASD, VRSTEP_ASDGROUP, VRSTEP_ASDARRIVE, VRSTEP_ENEMYUNITS, VRSTEP_AUTORESOLVEDONE, VRSTEP_GARRISON, VRSTEP_COMMONTILES, VRSTEP_SAMTERMINAL, VRSTEP_SNITCH, VRSTEP_MISSING, VRSTEP_PORTED, VRSTEP_SWEEP, VRSTEP_CONVOY, VRSTEP_QUIT };
 enum VRTestStateKind { VRSTATE_SCREEN, VRSTATE_MSGBOX, VRSTATE_NOMSGBOX, VRSTATE_FLYING, VRSTATE_LANDED, VRSTATE_SAVEABLE, VRSTATE_COMPRESSING, VRSTATE_COMBAT, VRSTATE_OURTURN, VRSTATE_THEIRTURN, VRSTATE_NOTALK, VRSTATE_NOSPEECH };
 enum VRTestMode { VRMODE_UNCHECKED, VRMODE_OFF, VRMODE_RUNNING, VRMODE_FAILED, VRMODE_DONE };
 
@@ -1400,6 +1406,46 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 			return( FALSE );
 		pStep->uiKey = (UINT32)iTroops;
 		pStep->uiMilliseconds = (UINT32)( iTanks * 100 + iJeeps );
+		return( TRUE );
+	}
+	if ( Same( words[0], "convoy" ) )
+	{
+		// what to do in uiKey (0 report, 1 send, 2 watch, 3 loot, 4 kill, 5 floor, 6 progress); its number in uiMilliseconds
+		pStep->kind = VRSTEP_CONVOY;
+		pStep->uiMilliseconds = VR_TEST_NO_VALUE;
+		if ( words.size() == 1 || ( words.size() == 2 && Same( words[1], "report" ) ) )
+			pStep->uiKey = 0;
+		else if ( Same( words[1], "send" ) && ( words.size() == 2 || words.size() == 4 ) )
+		{
+			pStep->uiKey = 1;
+			if ( words.size() == 4 )
+			{
+				const INT32 iColumn = atoi( words[2].c_str() ), iRow = atoi( words[3].c_str() );
+				if ( iColumn < 1 || iColumn > 16 || iRow < 1 || iRow > 16 )
+					return( FALSE );
+				pStep->uiMilliseconds = (UINT32)SECTOR( iColumn, iRow );
+			}
+		}
+		else if ( Same( words[1], "watch" ) && words.size() == 3 )
+		{
+			pStep->uiKey = 2;
+			pStep->uiMilliseconds = (UINT32)atoi( words[2].c_str() );
+			return( pStep->uiMilliseconds >= 5 && pStep->uiMilliseconds <= 14 * 24 * 60 );
+		}
+		else if ( Same( words[1], "loot" ) && words.size() == 2 )
+			pStep->uiKey = 3;
+		else if ( Same( words[1], "kill" ) && words.size() == 2 )
+			pStep->uiKey = 4;
+		else if ( Same( words[1], "floor" ) && words.size() == 2 )
+			pStep->uiKey = 5;
+		else if ( Same( words[1], "progress" ) && words.size() == 3 )
+		{
+			pStep->uiKey = 6;
+			pStep->uiMilliseconds = (UINT32)atoi( words[2].c_str() );
+			return( pStep->uiMilliseconds <= 100 );
+		}
+		else
+			return( FALSE );
 		return( TRUE );
 	}
 	if ( Same( words[0], "quit" ) )
@@ -3051,6 +3097,294 @@ static void Start( void )
 
 	if ( !LoadScript( script.c_str() ) )
 		Finish( FALSE );
+}
+
+// --- enemy supply convoys (VRConvoys.h): the steps "convoy ..." ---
+
+static std::string VRTestSectorText( UINT8 ubSector )
+{
+	if ( ubSector == 255 )
+		return( "none" );
+	char text[8];
+	sprintf( text, "%c%d", (char)( 'A' + SECTORY( ubSector ) - 1 ), (INT32)SECTORX( ubSector ) );
+	return( text );
+}
+
+static BOOLEAN VRTestIsConvoy( GROUP* pGroup )
+{
+	return( pGroup && pGroup->usGroupTeam == ENEMY_TEAM && pGroup->pEnemyGroup && pGroup->pEnemyGroup->ubIntention == TRANSPORT );
+}
+
+// where the convoy is: its sector, or the two it is between
+static std::string VRTestConvoyWhere( GROUP* pGroup )
+{
+	std::string where = VRTestSectorText( (UINT8)SECTOR( pGroup->ubSectorX, pGroup->ubSectorY ) );
+	if ( pGroup->fBetweenSectors )
+		where = "between " + where + " and " + VRTestSectorText( (UINT8)SECTOR( pGroup->ubNextX, pGroup->ubNextY ) );
+	return( where );
+}
+
+static UINT8 VRTestConvoyGoal( GROUP* pGroup )
+{
+	WAYPOINT* pWaypoint = pGroup->pWaypoints;
+	while ( pWaypoint && pWaypoint->next )
+		pWaypoint = pWaypoint->next;
+	return( pWaypoint ? (UINT8)SECTOR( pWaypoint->x, pWaypoint->y ) : 255 );
+}
+
+static void VRTestLogEnemyPurse( const char* label )
+{
+	Log( "%s enemy money %d, fuel %d, stock jeeps %d tanks %d robots %d; reinforcement pool %d; convoys caught in the last 7 days %d (day %d %02d:%02d)",
+		label, gASDResource[ ASD_MONEY ], gASDResource[ ASD_FUEL ], gASDResource[ ASD_JEEP ], gASDResource[ ASD_TANK ], gASDResource[ ASD_ROBOT ],
+		giReinforcementPool, (INT32)GetAllStrategicEventsOfType( EVENT_TRANSPORT_GROUP_DEFEATED ).size(), (INT32)GetWorldDay(), (INT32)GetWorldHour(), (INT32)guiMin );
+}
+
+static void VRTestLogConvoy( const char* label, GROUP* pGroup )
+{
+	ENEMYGROUP* pEnemy = pGroup->pEnemyGroup;
+	Log( "%s group %d: at %s, going to %s, %s; left from %s, home %s; admins %d troops %d elites %d robots %d jeeps %d tanks %d (size %d); next arrival minute %u (now %u)",
+		label, (INT32)pGroup->ubGroupID, VRTestConvoyWhere( pGroup ).c_str(), VRTestSectorText( VRTestConvoyGoal( pGroup ) ).c_str(),
+		VRConvoyOutbound( pGroup ) ? "outward bound" : "going home", VRTestSectorText( pGroup->ubCreatedSectorID ).c_str(),
+		VRTestSectorText( VRConvoyHomeSector( pGroup ) ).c_str(), (INT32)pEnemy->ubNumAdmins, (INT32)pEnemy->ubNumTroops, (INT32)pEnemy->ubNumElites,
+		(INT32)pEnemy->ubNumRobots, (INT32)pEnemy->ubNumJeeps, (INT32)pEnemy->ubNumTanks, (INT32)pGroup->ubGroupSize, pGroup->uiArrivalTime, GetWorldTotalMin() );
+}
+
+static void VRTestConvoyReport( void )
+{
+	std::string bases;
+	for ( UINT8 i = 0; i < VRConvoyBaseCount(); ++i )
+	{
+		const UINT8 ubBase = VRConvoyBase( i );
+		bases += ( i ? ", " : "" ) + VRTestSectorText( ubBase ) +
+			( StrategicMap[ CALCULATE_STRATEGIC_INDEX( SECTORX( ubBase ), SECTORY( ubBase ) ) ].fEnemyControlled ? " (enemy's)" : " (not the enemy's)" );
+	}
+	Log( "CONVOY settings: enabled %d, at most %d at once, debug %d; bases %s; a convoy now leaves from %s; strategic AI headquarters %c%d; "
+		"strategic AI awake %d; difficulty %d; highest progress %d, current progress %d; jeep/tank/robot minimum progress %d/%d/%d",
+		(INT32)gGameExternalOptions.fStrategicTransportGroupsEnabled, (INT32)gGameExternalOptions.iMaxSimultaneousTransportGroups,
+		(INT32)gGameExternalOptions.fStrategicTransportGroupsDebug, bases.empty() ? "none (the headquarters)" : bases.c_str(),
+		VRTestSectorText( VRConvoyDepartureSector() ).c_str(), (char)( 'A' + gModSettings.ubSAISpawnSectorY - 1 ), (INT32)gModSettings.ubSAISpawnSectorX,
+		(INT32)gfQueenAIAwake, (INT32)gGameOptions.ubDifficultyLevel, (INT32)HighestPlayerProgressPercentage(), (INT32)CurrentPlayerProgressPercentage(),
+		(INT32)gGameExternalOptions.usJeepMinimumProgress, (INT32)gGameExternalOptions.usTankMinimumProgress, (INT32)gGameExternalOptions.usRobotMinimumProgress );
+	VRTestLogEnemyPurse( "CONVOY" );
+
+	// the mines, and whether each is a destination now (1.13's rule in DeployTransportGroup)
+	const BOOLEAN fWholeTown = ( gGameOptions.ubDifficultyLevel == DIF_LEVEL_HARD || gGameOptions.ubDifficultyLevel == DIF_LEVEL_INSANE );
+	for ( INT32 i = 0; i < MAX_NUMBER_OF_MINES && i < (INT32)gMineStatus.size(); ++i )
+	{
+		const MINE_STATUS_TYPE& mine = gMineStatus[ i ];
+		if ( mine.sSectorX < 1 )
+			continue;
+		const INT8 bTown = mine.bAssociatedTown;
+		const BOOLEAN fLoyalty = ( bTown > 0 && bTown < NUM_TOWNS ) ? gfTownUsesLoyalty[ bTown ] : FALSE;
+		const BOOLEAN fShut = IsMineShutDown( (INT8)i );
+		const BOOLEAN fMineEnemy = StrategicMap[ CALCULATE_STRATEGIC_INDEX( mine.sSectorX, mine.sSectorY ) ].fEnemyControlled;
+		const BOOLEAN fTownPlayer = ( bTown > 0 ) ? ( IsTownUnderCompleteControlByPlayer( bTown ) != 0 ) : FALSE;
+		const BOOLEAN fTownEnemy = ( bTown > 0 ) ? ( IsTownUnderCompleteControlByEnemy( bTown ) != 0 ) : FALSE;
+		const BOOLEAN fDestination = fLoyalty && !fShut && fMineEnemy && !fTownPlayer && ( !fWholeTown || fTownEnemy ) && GetMineIndexForTown( bTown ) == i;
+		Log( "CONVOY mine %d at %c%d, town %d \"%ls\": town uses loyalty %d, shut down %d, mine sector the enemy's %d, town wholly the player's %d, "
+			"wholly the enemy's %d: destination %d", i, (char)( 'A' + mine.sSectorY - 1 ), (INT32)mine.sSectorX, (INT32)bTown,
+			( bTown > 0 && bTown < NUM_TOWNS ) ? pTownNames[ bTown ] : L"", (INT32)fLoyalty, (INT32)fShut, (INT32)fMineEnemy, (INT32)fTownPlayer,
+			(INT32)fTownEnemy, (INT32)fDestination );
+	}
+
+	INT32 iConvoys = 0;
+	for ( GROUP* pGroup = gpGroupList; pGroup; pGroup = pGroup->next )
+	{
+		if ( VRTestIsConvoy( pGroup ) )
+		{
+			VRTestLogConvoy( "CONVOY", pGroup );
+			++iConvoys;
+		}
+	}
+	Log( "CONVOY %d convoy(s) on the map; return orders waiting %d", iConvoys, (INT32)GetAllStrategicEventsOfType( EVENT_RETURN_TRANSPORT_GROUP ).size() );
+}
+
+struct VRTestConvoyState { std::string where; UINT8 ubGoal; BOOLEAN fOutbound; };
+
+// the clock runs on five minutes at a time, at most this long; every change of a convoy is written down: a new one,
+// one reaching or leaving a sector, one called home, one gone (with what the enemy has then). Ends early when the
+// convoys there were at the start are all gone, or when a convoy or any enemy stands in the loaded sector (the game
+// then opens its pre-battle panel), so that the clock never runs through a fight.
+static void VRTestConvoyWatch( UINT32 uiMinutes )
+{
+	std::map<UINT8, VRTestConvoyState> seen;
+	std::set<UINT8> watched;
+	for ( GROUP* pGroup = gpGroupList; pGroup; pGroup = pGroup->next )
+	{
+		if ( VRTestIsConvoy( pGroup ) )
+		{
+			VRTestConvoyState state = { VRTestConvoyWhere( pGroup ), VRTestConvoyGoal( pGroup ), VRConvoyOutbound( pGroup ) };
+			seen[ pGroup->ubGroupID ] = state;
+			watched.insert( pGroup->ubGroupID );
+		}
+	}
+	const BOOLEAN fWatching = !watched.empty();
+	VRTestLogEnemyPurse( "CONVOYWATCH start:" );
+
+	UINT32 uiWaited = 0;
+	const char* pEnd = "time is up";
+	while ( uiWaited < uiMinutes )
+	{
+		// what the enemy had before this step, to set against what it has after a convoy got home
+		const INT32 iMoneyBefore = gASDResource[ ASD_MONEY ], iFuelBefore = gASDResource[ ASD_FUEL ], iPoolBefore = giReinforcementPool;
+		WarpGameTime( 5 * 60, WARPTIME_PROCESS_EVENTS_NORMALLY );
+		uiWaited += 5;
+
+		std::set<UINT8> present;
+		BOOLEAN fConvoyHere = FALSE;
+		for ( GROUP* pGroup = gpGroupList; pGroup; pGroup = pGroup->next )
+		{
+			if ( !VRTestIsConvoy( pGroup ) )
+				continue;
+			present.insert( pGroup->ubGroupID );
+			VRTestConvoyState state = { VRTestConvoyWhere( pGroup ), VRTestConvoyGoal( pGroup ), VRConvoyOutbound( pGroup ) };
+			std::map<UINT8, VRTestConvoyState>::iterator it = seen.find( pGroup->ubGroupID );
+			if ( it == seen.end() )
+			{
+				VRTestLogConvoy( "CONVOYWATCH new", pGroup );
+				VRTestLogEnemyPurse( "CONVOYWATCH" );
+			}
+			else if ( it->second.fOutbound != state.fOutbound )
+				VRTestLogConvoy( "CONVOYWATCH called home", pGroup );
+			else if ( it->second.where != state.where || it->second.ubGoal != state.ubGoal )
+				VRTestLogConvoy( "CONVOYWATCH moved", pGroup );
+			seen[ pGroup->ubGroupID ] = state;
+			if ( !pGroup->fBetweenSectors && pGroup->ubSectorX == gWorldSectorX && pGroup->ubSectorY == gWorldSectorY && gbWorldSectorZ == 0 )
+				fConvoyHere = TRUE;
+		}
+		for ( std::map<UINT8, VRTestConvoyState>::iterator it = seen.begin(); it != seen.end(); )
+		{
+			if ( present.find( it->first ) == present.end() )
+			{
+				Log( "CONVOYWATCH gone group %d, last at %s; five minutes before: enemy money %d, fuel %d, reinforcement pool %d", (INT32)it->first,
+					it->second.where.c_str(), iMoneyBefore, iFuelBefore, iPoolBefore );
+				VRTestLogEnemyPurse( "CONVOYWATCH" );
+				watched.erase( it->first );
+				it = seen.erase( it );
+			}
+			else
+				++it;
+		}
+
+		INT32 iOnMap = 0;
+		for ( SoldierID id = gTacticalStatus.Team[ ENEMY_TEAM ].bFirstID; id <= gTacticalStatus.Team[ ENEMY_TEAM ].bLastID; ++id )
+		{
+			SOLDIERTYPE* pEnemy = id;
+			if ( pEnemy->bActive && pEnemy->bInSector )
+				++iOnMap;
+		}
+		if ( fConvoyHere )
+		{
+			pEnd = "a convoy is in the loaded sector";
+			break;
+		}
+		if ( iOnMap > 0 )
+		{
+			pEnd = "enemies stand on the loaded map";
+			break;
+		}
+		if ( fWatching && watched.empty() )
+		{
+			pEnd = "the convoys there were at the start are gone";
+			break;
+		}
+	}
+	Log( "CONVOYWATCH ended after %u minutes: %s", uiWaited, pEnd );
+	VRTestLogEnemyPurse( "CONVOYWATCH end:" );
+}
+
+// what the enemies on the loaded map carry, and whether each thing would drop
+static void VRTestConvoyLoot( void )
+{
+	for ( SoldierID id = gTacticalStatus.Team[ ENEMY_TEAM ].bFirstID; id <= gTacticalStatus.Team[ ENEMY_TEAM ].bLastID; ++id )
+	{
+		SOLDIERTYPE* pEnemy = id;
+		if ( !pEnemy->bActive || !pEnemy->bInSector )
+			continue;
+		GROUP* pGroup = pEnemy->ubGroupID ? GetGroup( pEnemy->ubGroupID ) : NULL;
+		std::string items;
+		INT32 iThings = 0, iUndroppable = 0;
+		for ( UINT32 j = 0; j < pEnemy->inv.size(); ++j )
+		{
+			OBJECTTYPE& obj = pEnemy->inv[ j ];
+			if ( !obj.exists() )
+				continue;
+			char text[160];
+			sprintf( text, "%s%d %s x%d%s", items.empty() ? "" : "; ", (INT32)obj.usItem, PlainText( Item[ obj.usItem ].szItemName, 30 ).c_str(),
+				(INT32)obj.ubNumberOfObjects, ( obj.fFlags & OBJECT_UNDROPPABLE ) ? " (undroppable)" : "" );
+			items += text;
+			++iThings;
+			if ( obj.fFlags & OBJECT_UNDROPPABLE )
+				++iUndroppable;
+		}
+		Log( "CONVOYLOOT soldier %d class %d group %d (%s), life %d: %d things, %d undroppable: %s", (INT32)pEnemy->ubID, (INT32)pEnemy->ubSoldierClass,
+			(INT32)pEnemy->ubGroupID, VRTestIsConvoy( pGroup ) ? "convoy" : ( pGroup ? "other group" : "no group" ), (INT32)pEnemy->stats.bLife, iThings,
+			iUndroppable, items.c_str() );
+	}
+}
+
+// a deadly wound for every enemy on the loaded map (as "kill" deals one)
+static void VRTestConvoyKill( void )
+{
+	INT32 iKilled = 0;
+	for ( SoldierID id = gTacticalStatus.Team[ ENEMY_TEAM ].bFirstID; id <= gTacticalStatus.Team[ ENEMY_TEAM ].bLastID; ++id )
+	{
+		SOLDIERTYPE* pEnemy = id;
+		if ( !pEnemy->bActive || !pEnemy->bInSector || pEnemy->stats.bLife <= 0 )
+			continue;
+		pEnemy->SoldierTakeDamage( ANIM_STAND, 500, 0, ( pEnemy->flags.uiStatusFlags & SOLDIER_VEHICLE ) ? TAKE_DAMAGE_EXPLOSION : TAKE_DAMAGE_BLOODLOSS,
+			NOBODY, NOWHERE, 0, TRUE );
+		++iKilled;
+	}
+	Log( "CONVOYKILL %d enemies dealt a deadly wound", iKilled );
+}
+
+// what lies on the loaded map's floor, item by item
+static void VRTestConvoyFloor( void )
+{
+	std::map<UINT16, INT32> counts;
+	INT32 iPiles = 0;
+	for ( UINT32 uiItem = 0; uiItem < guiNumWorldItems; ++uiItem )
+	{
+		if ( !gWorldItems[ uiItem ].fExists || gWorldItems[ uiItem ].object.usItem == OWNERSHIP )
+			continue;
+		counts[ gWorldItems[ uiItem ].object.usItem ] += gWorldItems[ uiItem ].object.ubNumberOfObjects;
+		++iPiles;
+	}
+	std::string items;
+	for ( std::map<UINT16, INT32>::iterator it = counts.begin(); it != counts.end(); ++it )
+	{
+		char text[160];
+		sprintf( text, "%s%d %s x%d", items.empty() ? "" : "; ", (INT32)it->first, PlainText( Item[ it->first ].szItemName, 30 ).c_str(), it->second );
+		items += text;
+	}
+	Log( "CONVOYFLOOR %d things on the floor, %d different: %s", iPiles, (INT32)counts.size(), items.c_str() );
+}
+
+// the strategic AI is woken (a convoy that reaches its town is seen to only while it is awake), then a convoy is sent
+// as the strategic AI sends one, or to the given sector as Rebel Command's forged orders send one
+static void VRTestConvoySend( UINT32 uiSector )
+{
+	if ( !gfQueenAIAwake )
+	{
+		gfQueenAIAwake = TRUE;	// as WakeUpQueen, without its mass fortification of the towns
+		Log( "CONVOYSEND the strategic AI is woken" );
+	}
+	std::set<UINT8> before;
+	for ( GROUP* pGroup = gpGroupList; pGroup; pGroup = pGroup->next )
+	{
+		if ( VRTestIsConvoy( pGroup ) )
+			before.insert( pGroup->ubGroupID );
+	}
+	const BOOLEAN fSent = ( uiSector == VR_TEST_NO_VALUE ) ? DeployTransportGroup() : ForceDeployTransportGroup( (UINT8)uiSector );
+	const std::string target = ( uiSector == VR_TEST_NO_VALUE ) ? std::string( "as the strategic AI sends one" ) : "to " + VRTestSectorText( (UINT8)uiSector );
+	Log( "CONVOYSEND %s: the game says %d", target.c_str(), (INT32)fSent );
+	for ( GROUP* pGroup = gpGroupList; pGroup; pGroup = pGroup->next )
+	{
+		if ( VRTestIsConvoy( pGroup ) && before.find( pGroup->ubGroupID ) == before.end() )
+			VRTestLogConvoy( "CONVOYSEND new", pGroup );
+	}
+	VRTestLogEnemyPurse( "CONVOYSEND" );
 }
 
 void VRTestTick( void )
@@ -5190,6 +5524,24 @@ void VRTestTick( void )
 			fDone = TRUE;
 			break;
 		}
+
+		case VRSTEP_CONVOY:
+			switch ( step.uiKey )
+			{
+				case 0: VRTestConvoyReport(); break;
+				case 1: VRTestConvoySend( step.uiMilliseconds ); break;
+				case 2: VRTestConvoyWatch( step.uiMilliseconds ); break;
+				case 3: VRTestConvoyLoot(); break;
+				case 4: VRTestConvoyKill(); break;
+				case 5: VRTestConvoyFloor(); break;
+				case 6:
+					// for a test: the highest progress, which sets a convoy's size and its vehicles (its loot goes by the current progress)
+					gStrategicStatus.ubHighestProgress = (UINT8)step.uiMilliseconds;
+					Log( "CONVOY highest progress set to %d", (INT32)step.uiMilliseconds );
+					break;
+			}
+			fDone = TRUE;
+			break;
 
 		case VRSTEP_QUIT:
 			Finish( TRUE );

@@ -2,6 +2,7 @@
 #include "VRText.h"
 #include "VRTraits.h"
 #include "VRExtendedPanels.h"
+#include "VRConvoys.h"
 #include "BufferMan.h"
 #include "GameSettings.h"
 #include "email.h"
@@ -170,6 +171,9 @@ void VRLoadExternalOptions( void )
 	gVRExternalOptions.fLightVegetationStopsHEAmmo = iniReader.ReadBoolean( "Tactical Gameplay Settings", "LIGHT_VEGETATION_STOPS_HE_AMMO", FALSE );
 	gVRExternalOptions.fHeatIntolerantColdDesertNights = iniReader.ReadBoolean( "Strategic Gameplay Settings", "HEAT_INTOLERANT_COLD_DESERT_NIGHTS", TRUE );
 	gVRExternalOptions.fHeatIntolerantColdTropicalNights = iniReader.ReadBoolean( "Strategic Gameplay Settings", "HEAT_INTOLERANT_COLD_TROPICAL_NIGHTS", FALSE );
+
+	// the enemy's supply convoys: their bases (VRConvoys.h)
+	VRLoadConvoyBases();
 
 	// the sections of V:R's traits in Skills_Settings.ini
 	VRLoadSkillSettings();

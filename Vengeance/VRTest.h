@@ -310,6 +310,23 @@
 //   enemyhelis                                   write the enemy's helicopters to the log: sector, hit points, flags
 //   manpads <helicopter>                         let the mercs near an enemy helicopter fire their shoulder-launched
 //                                                missiles at it, as the game does when it moves
+//   convoy [report]                              write the enemy's supply convoys (VRConvoys.h) to the log: the settings,
+//                                                V:R's bases and which the enemy holds, the sector a convoy would leave
+//                                                from now, the enemy's money, fuel, stock and reinforcement pool, every
+//                                                mine and whether it is a destination now, and every convoy on the map
+//   convoy send [<column> <row>]                 wake the strategic AI (without its mass fortification of the towns), then
+//                                                send a convoy as the strategic AI sends one, or to that sector as Rebel
+//                                                Command's forged orders send one
+//   convoy watch <minutes>                       run the clock on five minutes at a time, at most this long, and write
+//                                                every change of a convoy (new, moved, called home, gone) with what the
+//                                                enemy has then; ends early when the convoys there were at the start are
+//                                                gone, or when a convoy or any enemy stands in the loaded sector
+//   convoy loot                                  write what every enemy on the loaded map carries and what of it would
+//                                                not drop
+//   convoy kill                                  deal every enemy on the loaded map a deadly wound
+//   convoy floor                                 write what lies on the loaded map's floor, item by item
+//   convoy progress <0-100>                      for a test: the player's highest progress, which sets a convoy's size
+//                                                and vehicles
 //   asd [report]                                 write the enemy's strategic deployment (Strategic/ASD.cpp) to the log:
 //                                                what is unlocked and handed to groups, money, fuel, its stock of jeeps,
 //                                                tanks and robots and what it has ordered, the highest progress, and

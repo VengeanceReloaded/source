@@ -41,6 +41,7 @@ and the difficulty of the game.
 #include "Strategic Mines.h"
 #include "Strategic Movement.h"
 #include "Strategic Town Loyalty.h"
+#include "VRConvoys.h"	// VR: V:R's convoy bases
 
 #define TRANSPORT_GROUP_DEBUG(x, ...) if (gGameExternalOptions.fStrategicTransportGroupsDebug) {ScreenMsg(FONT_RED, MSG_INTERFACE, x, __VA_ARGS__);}
 
@@ -65,6 +66,8 @@ BOOLEAN DeployTransportGroup()
 
 	if (giReinforcementPool <= 0)
 		return FALSE;
+
+	if (VRConvoyDepartureSector() == 255) return FALSE;	// VR: no convoy leaves without a base the enemy holds (VRConvoys.h)
 
 	const UINT8 difficulty = gGameOptions.ubDifficultyLevel;
 
@@ -134,7 +137,7 @@ BOOLEAN DeployTransportGroup()
 	PopulateTransportGroup(admins, troops, elites, jeeps, tanks, robots, progress, difficulty, mineSectorIds.size() == 1);
 
 	// varying transport group quality/compositions
-	pGroup = CreateNewEnemyGroupDepartingFromSector( SECTOR( gModSettings.ubSAISpawnSectorX, gModSettings.ubSAISpawnSectorY ), admins, troops, elites, robots, tanks, jeeps );
+	pGroup = CreateNewEnemyGroupDepartingFromSector( VRConvoyDepartureSector(), admins, troops, elites, robots, tanks, jeeps );	// VR: from V:R's convoy bases (VRConvoys.h); was the strategic AI's headquarters
 
 	//Madd: unlimited reinforcements?
 	if ( !gfUnlimitedTroops )
@@ -153,6 +156,8 @@ BOOLEAN DeployTransportGroup()
 
 BOOLEAN ForceDeployTransportGroup(UINT8 sectorId)
 {
+	if (VRConvoyDepartureSector() == 255) return FALSE;	// VR: no convoy leaves without a base the enemy holds (VRConvoys.h)
+
 	UINT16 admins, troops, elites, robots, jeeps, tanks;
 	const INT8 recentLossCount = min(5, GetAllStrategicEventsOfType(EVENT_TRANSPORT_GROUP_DEFEATED).size());
 	const UINT8 progress = min(125, HighestPlayerProgressPercentage() + recentLossCount * 5);
@@ -160,7 +165,7 @@ BOOLEAN ForceDeployTransportGroup(UINT8 sectorId)
 	PopulateTransportGroup(admins, troops, elites, jeeps, tanks, robots, progress, difficulty, FALSE);
 
 	// varying transport group quality/compositions
-	GROUP* pGroup = CreateNewEnemyGroupDepartingFromSector( SECTOR( gModSettings.ubSAISpawnSectorX, gModSettings.ubSAISpawnSectorY ), admins, troops, elites, robots, tanks, jeeps );
+	GROUP* pGroup = CreateNewEnemyGroupDepartingFromSector( VRConvoyDepartureSector(), admins, troops, elites, robots, tanks, jeeps );	// VR: from V:R's convoy bases (VRConvoys.h); was the strategic AI's headquarters
 
 	//Madd: unlimited reinforcements?
 	if ( !gfUnlimitedTroops )
@@ -184,7 +189,7 @@ BOOLEAN ReturnTransportGroup(INT32 groupId)
 	{
 		if (pGroup->ubGroupID == groupId)
 		{
-			MoveSAIGroupToSector( &pGroup, SECTOR( gModSettings.ubSAISpawnSectorX, gModSettings.ubSAISpawnSectorY ), EVASIVE, TRANSPORT );
+			MoveSAIGroupToSector( &pGroup, VRConvoyHomeSector( pGroup ), EVASIVE, TRANSPORT );	// VR: home to its own base (VRConvoys.h); was the strategic AI's headquarters
 			if (pGroup)
 				pGroup->uiFlags &= ~GROUPFLAG_TRANSPORT_ENROUTE;
 			break;
@@ -362,7 +367,7 @@ void ProcessTransportGroupReachedDestination(GROUP* pGroup)
 	const UINT8 difficulty = gGameOptions.ubDifficultyLevel;
 
 	// just arrived, let's go home
-	if (pGroup->ubSectorX != gModSettings.ubSAISpawnSectorX && pGroup->ubSectorY != gModSettings.ubSAISpawnSectorY)
+	if (VRConvoyOutbound(pGroup))	// VR: by the convoy's own flag; 1.13 tested x != home x && y != home y, and took a town in the headquarters' row or column (Doran, I3) for home
 	{
 		pGroup->ubSectorIDOfLastReassignment = (UINT8)SECTOR( pGroup->ubSectorX, pGroup->ubSectorY );
 
@@ -383,6 +388,8 @@ void ProcessTransportGroupReachedDestination(GROUP* pGroup)
 	}
 	else
 	{
+		if (VRConvoyHomeLost(&pGroup)) return;	// VR: a home the enemy has lost pays nothing (VRConvoys.h)
+
 		// asd income injection and bonus update
 		if (gGameExternalOptions.fASDActive)
 		{
@@ -433,7 +440,7 @@ void ProcessTransportGroupReachedDestination(GROUP* pGroup)
 		}
 
 		// successfully returned home. give the strategic ai some rewards!
-		SendGroupToPool(&pGroup);
+		VRConvoyEnds(&pGroup);	// VR: taken off the map at its base; SendGroupToPool sent a group home anywhere but the headquarters on to it as reinforcements
 
 		if (difficulty != DIF_LEVEL_EASY)
 		{

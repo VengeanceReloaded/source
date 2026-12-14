@@ -1,0 +1,65 @@
+#ifndef VR_CONVOYS_H
+#define VR_CONVOYS_H
+
+// Enemy supply convoys in V:R: 1.13's strategic transport groups (Strategic/Strategic Transport Groups.cpp, by rftr),
+// switched on for V:R on 14 December 2026 (Andrzej: "Enemy supply convoys - like story, to be introduced.").
+//
+// What 1.13 does: when the strategic AI makes its decisions, it may send a convoy from its headquarters to an
+// enemy-held town with a working mine; the convoy waits there six hours, goes home and is taken off the map, paying
+// the enemy's strategic deployment money, fuel and men for the reinforcement pool. Its soldiers drop everything and
+// carry supplies besides.
+//
+// What V:R changes here:
+//
+// 1. Where a convoy starts and ends. 1.13 uses the strategic AI's headquarters, the sector every enemy group comes
+//    from (Mod_Settings.ini, STRATEGIC_AI_SPAWN_SECTOR_X/Y; P3 in V:R). V:R's convoys have bases of their own, a list
+//    read in order, Ja2_Options.ini [Strategic Gameplay Settings] STRATEGIC_TRANSPORT_GROUPS_BASES. Andrzej, 14 December
+//    2026, offered "N3, then N16" (Burton Airport while the enemy holds it, then the Airfield): "N3, then N16." A
+//    convoy leaves from the first base the enemy holds; with none held, no convoy leaves. My choices: a convoy goes
+//    home to the base it left from (each group keeps the sector it was made in, ubCreatedSectorID, saved with it), or,
+//    if the enemy has lost that one meanwhile, to the first base it still holds, or, with none left, to the strategic
+//    AI's headquarters. One that reaches a home the enemy no longer holds goes on to the next home, or is broken up
+//    without paying anything. One that gets home is taken off the map there, its men going to the reinforcement pool
+//    and its vehicles back to the deployment's stock; 1.13 did that only at the headquarters and sent a group that
+//    got home anywhere else on to it as reinforcements. With the key empty, the bases are 1.13's headquarters alone.
+//    The other enemy groups still come from the headquarters.
+//
+// 2. Two faults of 1.13, also fixed here (both mine, candidates for 1.13):
+//    - 1.13 took a convoy for home when it reached a town in neither the headquarters' row nor its column
+//      (`x != home x && y != home y`). A convoy reaching Doran's oil rig, I3, in P3's column, counted as home: it paid
+//      the enemy and vanished there. Here a convoy is outward bound by its own flag (GROUPFLAG_TRANSPORT_ENROUTE, set
+//      when it is sent and cleared when it is called home).
+//    - 1.13 sent convoys from the headquarters even when the player held it (reinforcements check this, convoys did
+//      not). Here they leave only from a base the enemy holds.
+
+#include "types.h"
+
+struct GROUP;
+
+// read the bases from Ja2_Options.ini (called from VRLoadExternalOptions)
+void VRLoadConvoyBases( void );
+
+// The sector a new convoy leaves from: the first base the enemy holds; 255 when it holds none.
+// Hooks: DeployTransportGroup and ForceDeployTransportGroup.
+UINT8 VRConvoyDepartureSector( void );
+
+// The sector a convoy goes home to. Hook: ReturnTransportGroup.
+UINT8 VRConvoyHomeSector( GROUP* pGroup );
+
+// TRUE while the convoy is on its way to its town; FALSE once it has been called home.
+// Hook: ProcessTransportGroupReachedDestination.
+BOOLEAN VRConvoyOutbound( GROUP* pGroup );
+
+// A convoy has reached its home. If the enemy no longer holds it, the convoy is sent on to the next home or broken
+// up, and TRUE is returned so that the enemy is paid nothing. Hook: ProcessTransportGroupReachedDestination.
+BOOLEAN VRConvoyHomeLost( GROUP** ppGroup );
+
+// A convoy that got home is taken off the map where it stands. Hook: ProcessTransportGroupReachedDestination, in
+// place of SendGroupToPool.
+void VRConvoyEnds( GROUP** ppGroup );
+
+// for the test step "convoy": the bases as read
+UINT8 VRConvoyBaseCount( void );
+UINT8 VRConvoyBase( UINT8 ubIndex );
+
+#endif
