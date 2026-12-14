@@ -74,8 +74,8 @@ static BOOLEAN ValidProfile( int iProfile )
 static void Music( const std::vector<std::string>& words, VRSweepLog Log )
 {
 	const char* szLabel = words.size() > 1 ? words[1].c_str() : "";
-	Log( "SWEEP music %s: mode=%d playing=%d creature_music=%d (modes: 0 none, 1 main menu, 2 laptop, 3 tactical nothing, "
-		"4 enemy present, 5 battle, 6 victory, 7 death, %d V:R's credits)", szLabel, (INT32)GetMusicMode(), (INT32)IsMusicPlaying(),
+	Log( "SWEEP music %s: mode=%d playing=%d creature_music=%d (modes: 0 none, 1 restore, 2 main menu, 3 tactical nothing, "
+		"4 enemy present, 5 battle, 6 victory, 7 death, 8 laptop, %d V:R's credits)", szLabel, (INT32)GetMusicMode(), (INT32)IsMusicPlaying(),
 		(INT32)UsingCreatureMusic(), VR_MUSIC_CREDITS );
 
 	BOOLEAN fLists = FALSE;
