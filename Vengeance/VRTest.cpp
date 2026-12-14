@@ -3244,7 +3244,16 @@ static void VRTestConvoyWatch( UINT32 uiMinutes )
 				VRTestLogConvoy( "CONVOYWATCH new", pGroup );
 				VRTestLogEnemyPurse( "CONVOYWATCH" );
 			}
-			else if ( it->second.fOutbound != state.fOutbound )
+			else if ( !it->second.fOutbound && state.fOutbound )
+			{
+				// group numbers are reused: the one going home got in and ended, and a new convoy left with its number
+				Log( "CONVOYWATCH gone group %d, last at %s; five minutes before: enemy money %d, fuel %d, reinforcement pool %d (its number taken by a new convoy)",
+					(INT32)pGroup->ubGroupID, it->second.where.c_str(), iMoneyBefore, iFuelBefore, iPoolBefore );
+				VRTestLogConvoy( "CONVOYWATCH new", pGroup );
+				VRTestLogEnemyPurse( "CONVOYWATCH" );
+				watched.erase( pGroup->ubGroupID );
+			}
+			else if ( it->second.fOutbound && !state.fOutbound )
 				VRTestLogConvoy( "CONVOYWATCH called home", pGroup );
 			else if ( it->second.where != state.where || it->second.ubGoal != state.ubGoal )
 				VRTestLogConvoy( "CONVOYWATCH moved", pGroup );
@@ -3256,8 +3265,13 @@ static void VRTestConvoyWatch( UINT32 uiMinutes )
 		{
 			if ( present.find( it->first ) == present.end() )
 			{
-				Log( "CONVOYWATCH gone group %d, last at %s; five minutes before: enemy money %d, fuel %d, reinforcement pool %d", (INT32)it->first,
-					it->second.where.c_str(), iMoneyBefore, iFuelBefore, iPoolBefore );
+				GROUP* pLeft = GetGroup( it->first );
+				if ( pLeft && pLeft->usGroupTeam == ENEMY_TEAM && pLeft->pEnemyGroup )
+					Log( "CONVOYWATCH no longer a convoy group %d, last at %s: now at %s with intention %d, going to %s", (INT32)it->first, it->second.where.c_str(),
+						VRTestConvoyWhere( pLeft ).c_str(), (INT32)pLeft->pEnemyGroup->ubIntention, VRTestSectorText( VRTestConvoyGoal( pLeft ) ).c_str() );
+				else
+					Log( "CONVOYWATCH gone group %d, last at %s; five minutes before: enemy money %d, fuel %d, reinforcement pool %d", (INT32)it->first,
+						it->second.where.c_str(), iMoneyBefore, iFuelBefore, iPoolBefore );
 				VRTestLogEnemyPurse( "CONVOYWATCH" );
 				watched.erase( it->first );
 				it = seen.erase( it );
