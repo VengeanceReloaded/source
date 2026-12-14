@@ -268,6 +268,29 @@
 //                                                    whether each is there
 //       fortsounds                                   the sound table's numbers of V:R's four fortification sounds
 //                                                    (VRSandbags.h; -1: not in the table)
+//   sweep <what> ...                             checks of the test sweep of 14 December 2026 (VRSweepTest.h):
+//       music [<label>] [lists]                      the music mode, whether a song plays, creature music; with "lists"
+//                                                    every list's songs as 1.13 found them and one of V:R's credits songs
+//       impcode <text>                               the text typed on the I.M.P. home page and confirmed (1.13's
+//                                                    ProcessPlayerInputActivationString): the page it leads to
+//       impcap <count>                               for this run: the cap on I.M.P. characters (0: none)
+//       impmake <nickname>                           an I.M.P. character with the pages' starting values, made, paid for
+//                                                    and hired as the confirm page's "Yes" does
+//       hire <profile>|first|first254 [<days>]       hire a merc as A.I.M.'s contract page does, with his kit; "first":
+//                                                    the first A.I.M. merc who can be hired, "first254": above 254
+//       inv <profile>                                what the merc carries, and the Mission Briefing and used parachutes
+//       giveitem <profile> <item>                    the merc who carries the item hands it to the character (the game
+//                                                    looks for a record of his script that takes it)
+//       quest <number>                               a quest's state
+//       exists <file>...                             whether the game finds each file
+//       facefile <file>...                           whether the face code finds a face picture, .sti or .jpc.7z
+//       noroom                                       ask whether a tile is in a room while no map is loaded
+//       options                                      V:R's settings of the completeness check as read
+//       texts                                        V:R's wedding prompt and mines button text as the game gives them
+//       merc <profile>                               the character's M.E.R.C. entry and what the site makes of it, and
+//                                                    M.E.R.C.'s bill
+//       dismiss <profile>                            the merc leaves the team as one fired does
+//       approach <profile>                           the profile's talk values
 //   overview on|off                              open the sector's overview as the Insert key does in the tactical
 //                                                view, or leave it; writes whether it is open and how much address
 //                                                space is free (the figure is from before the step acts)

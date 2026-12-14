@@ -39,6 +39,7 @@ set(VengeanceSrc
 "${CMAKE_CURRENT_SOURCE_DIR}/VRMusic.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRPilot.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRPortedTest.cpp"
+"${CMAKE_CURRENT_SOURCE_DIR}/VRSweepTest.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRProfileLists.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRProfileOpinions.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRProfiles.cpp"

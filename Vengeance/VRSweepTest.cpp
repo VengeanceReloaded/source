@@ -1,0 +1,498 @@
+#include "VRSweepTest.h"
+#include "VRGameOptions.h"
+#include "VRStoryNumbers.h"
+#include "VRStory.h"
+#include "VRMusic.h"
+#include "VRFaces.h"
+#include "VRRoles.h"
+#include "VRText.h"
+#include "Music Control.h"
+#include "FileMan.h"
+#include "Game Clock.h"
+#include "Soldier Profile.h"
+#include "Soldier Control.h"
+#include "Soldier Add.h"
+#include "Overhead.h"
+#include "Item Types.h"
+#include "Items.h"
+#include "Merc Hiring.h"
+#include "Merc Contract.h"
+#include "mercs.h"
+#include "LaptopSave.h"
+#include "finances.h"
+#include "history.h"
+#include "email.h"
+#include "CharProfile.h"
+#include "IMP Confirm.h"
+#include "IMP MainPage.h"
+#include "IMP Compile Character.h"
+#include "IMP Voices.h"
+#include "IMP Portraits.h"
+#include "Interface Dialogue.h"
+#include "Render Fun.h"
+#include "Quests.h"
+#include "strategic.h"
+#include <string>
+#include <vector>
+#include <sstream>
+#include <stdlib.h>
+#include <string.h>
+
+// 1.13's own, declared in its .cpp files only
+extern CHAR16 pPlayerActivationString[32];
+void ProcessPlayerInputActivationString( void );
+BOOLEAN CanMercBeAvailableYet( ProfileID ubMercToCheck );
+BOOLEAN IsAnyMercMercsHired( );
+UINT8 CountNumberOfMercMercsHired();
+INT32 GetNumberOfHiredMercs();
+extern INT32 giMercTotalContractCharge;
+
+static std::vector<std::string> Words( const char* szLine )
+{
+	std::vector<std::string> words;
+	std::istringstream in( szLine ? szLine : "" );
+	std::string word;
+	while ( in >> word )
+		words.push_back( word );
+	return( words );
+}
+
+static int Number( const std::vector<std::string>& words, size_t i, int iDefault = 0 )
+{
+	return( i < words.size() ? atoi( words[ i ].c_str() ) : iDefault );
+}
+
+static BOOLEAN ValidProfile( int iProfile )
+{
+	return( iProfile >= 0 && iProfile < NUM_PROFILES );
+}
+
+// music [<label>] [lists]: the mode the game is in, whether a song plays, creature music; with "lists" every
+// list's songs as 1.13 has found them, and one of V:R's credits songs
+static void Music( const std::vector<std::string>& words, VRSweepLog Log )
+{
+	const char* szLabel = words.size() > 1 ? words[1].c_str() : "";
+	Log( "SWEEP music %s: mode=%d playing=%d creature_music=%d (modes: 0 none, 1 main menu, 2 laptop, 3 tactical nothing, "
+		"4 enemy present, 5 battle, 6 victory, 7 death, %d V:R's credits)", szLabel, (INT32)GetMusicMode(), (INT32)IsMusicPlaying(),
+		(INT32)UsingCreatureMusic(), VR_MUSIC_CREDITS );
+
+	BOOLEAN fLists = FALSE;
+	for ( size_t i = 1; i < words.size(); ++i )
+		if ( words[i] == "lists" )
+			fLists = TRUE;
+	if ( !fLists )
+		return;
+
+	for ( INT32 iList = 0; iList < MAX_MUSIC; ++iList )
+	{
+		std::string names;
+		for ( size_t uiSong = 0; uiSong < MusicLists[ iList ].size(); ++uiSong )
+		{
+			if ( uiSong )
+				names += ", ";
+			names += MusicLists[ iList ][ uiSong ] ? MusicLists[ iList ][ uiSong ] : "?";
+		}
+		Log( "  list %d: %d songs: %s", iList, (INT32)MusicLists[ iList ].size(), names.c_str() );
+	}
+	STR zCredits = VRSongForMusicMode( VR_MUSIC_CREDITS );
+	Log( "  credits: one of V:R's songs: %s", zCredits ? zCredits : "(none found)" );
+}
+
+// impcode <text>: the text typed on the I.M.P. home page and confirmed, as the page's own function takes it
+static void ImpCode( const std::vector<std::string>& words, VRSweepLog Log )
+{
+	if ( words.size() < 2 )
+	{
+		Log( "SWEEP impcode: no code given" );
+		return;
+	}
+	memset( pPlayerActivationString, 0, sizeof( pPlayerActivationString ) );
+	for ( size_t i = 0; i < words[1].size() && i < 31; ++i )
+		pPlayerActivationString[ i ] = (CHAR16)(unsigned char)words[1][ i ];
+
+	const INT32 iPageBefore = iCurrentImpPage;
+	ProcessPlayerInputActivationString();
+	Log( "SWEEP impcode %s: V:R's check says %s; I.M.P. page %d -> %d (main page %d); free I.M.P. slots %d; a refusal opens a "
+		"message box (see the next screen line)", words[1].c_str(), VRIsImpActivationCode( pPlayerActivationString ) ? "valid" : "not valid",
+		iPageBefore, iCurrentImpPage, (INT32)IMP_MAIN_PAGE, CountEmptyIMPSlots() );
+}
+
+// impcap <count>: for this run, the game's cap on I.M.P. characters (0: none)
+static void ImpCap( const std::vector<std::string>& words, VRSweepLog Log )
+{
+	gVRGameOptions.ubMaxIMPCharacters = (UINT8)Number( words, 1 );
+	Log( "SWEEP impcap: cap %d, free I.M.P. slots now %d", (INT32)gVRGameOptions.ubMaxIMPCharacters, CountEmptyIMPSlots() );
+}
+
+// impmake <nickname>: an I.M.P. character made with the pages' starting values, as the confirm page's "Yes" makes
+// and hires one (IMP Confirm.cpp, BtnIMPConfirmYes): the price charged, the character, his hiring
+static void ImpMake( const std::vector<std::string>& words, VRSweepLog Log )
+{
+	const std::string nick = words.size() > 1 ? words[1] : "Tester";
+	const INT32 iFree = CountEmptyIMPSlots();
+	if ( iFree <= 0 )
+	{
+		Log( "SWEEP impmake %s: no free I.M.P. slot (the site shows its refusal); cap %d", nick.c_str(), (INT32)gVRGameOptions.ubMaxIMPCharacters );
+		return;
+	}
+
+	ResetSkillsAttributesAndPersonality();
+	ClearAllSkillsList();
+	ResetCharacterStats();
+	memset( pFullName, 0, sizeof( CHAR16 ) * 32 );
+	memset( pNickName, 0, sizeof( CHAR16 ) * 32 );
+	for ( size_t i = 0; i < nick.size() && i < 9; ++i )
+	{
+		pFullName[ i ] = (CHAR16)(unsigned char)nick[ i ];
+		pNickName[ i ] = (CHAR16)(unsigned char)nick[ i ];
+	}
+	fCharacterIsMale = TRUE;
+	if ( !gIMPVoice.empty() )
+		iSelectedIMPVoiceSet = gIMPVoice[ 0 ].voiceset;
+
+	const INT32 iCost = GetProfileCost( TRUE, FALSE );
+	const INT32 iBalanceBefore = LaptopSaveInfo.iCurrentBalance;
+	if ( iBalanceBefore < iCost )
+	{
+		Log( "SWEEP impmake %s: price %d, balance %d: not enough", nick.c_str(), iCost, iBalanceBefore );
+		return;
+	}
+
+	CreateACharacterFromPlayerEnteredStats();
+	LaptopSaveInfo.fIMPCompletedFlag = TRUE;
+	AddTransactionToPlayersBook( IMP_PROFILE, (ProfileID)LaptopSaveInfo.iIMPIndex, GetWorldTotalMin(), -iCost );
+	AddHistoryToPlayersLog( HISTORY_CHARACTER_GENERATED, 0, GetWorldTotalMin(), -1, -1 );
+	const BOOLEAN fHired = AddCharacterToPlayersTeam();
+	AddEmail( IMP_EMAIL_PROFILE_RESULTS, IMP_EMAIL_PROFILE_RESULTS_LENGTH, IMP_PROFILE_RESULTS, GetWorldTotalMin(), LaptopSaveInfo.iIMPIndex, -1, TYPE_EMAIL_EMAIL_EDT );
+	ResetCharacterStats();
+	LaptopSaveInfo.sLastHiredMerc.iIdOfMerc = -1;
+
+	const INT32 iProfile = LaptopSaveInfo.iIMPIndex;
+	Log( "SWEEP impmake %s: profile %d \"%ls\", hired=%d, price %d, balance %d -> %d, face %d, voice set %d, team %d, free I.M.P. slots %d, "
+		"price of the next %d", nick.c_str(), iProfile, ValidProfile( iProfile ) ? gMercProfiles[ iProfile ].zNickname : L"?", (INT32)fHired, iCost,
+		iBalanceBefore, LaptopSaveInfo.iCurrentBalance, ValidProfile( iProfile ) ? (INT32)gMercProfiles[ iProfile ].ubFaceIndex : -1,
+		ValidProfile( iProfile ) ? (INT32)gMercProfiles[ iProfile ].usVoiceIndex : -1, (INT32)NumberOfMercsOnPlayerTeam(), CountEmptyIMPSlots(),
+		GetProfileCost( FALSE, FALSE ) );
+}
+
+// hire <profile>|first|first254 [<days>]: the merc is hired as A.I.M.'s contract page hires him (AimMemberHireMerc),
+// with his kit; "first" is the first A.I.M. merc who can be hired, "first254" the first numbered above 254
+static void Hire( const std::vector<std::string>& words, VRSweepLog Log )
+{
+	if ( words.size() < 2 )
+	{
+		Log( "SWEEP hire: whom?" );
+		return;
+	}
+	INT32 iProfile = -1;
+	if ( words[1] == "first" || words[1] == "first254" )
+	{
+		const INT32 iFrom = ( words[1] == "first254" ) ? 255 : 0;
+		for ( INT32 i = iFrom; i < NUM_PROFILES && iProfile < 0; ++i )
+		{
+			if ( gMercProfiles[ i ].Type == PROFILETYPE_AIM && gMercProfiles[ i ].bMercStatus == MERC_OK && !IsMercOnTeam( (ProfileID)i, FALSE, FALSE ) &&
+				!IsMercDead( (ProfileID)i ) && gMercProfiles[ i ].zNickname[ 0 ] != 0 )
+				iProfile = i;
+		}
+	}
+	else
+		iProfile = Number( words, 1, -1 );
+	if ( !ValidProfile( iProfile ) )
+	{
+		Log( "SWEEP hire %s: nobody to hire", words[1].c_str() );
+		return;
+	}
+
+	const INT32 iDays = Number( words, 2, 7 );
+	MERC_HIRE_STRUCT HireMercStruct;
+	memset( &HireMercStruct, 0, sizeof( MERC_HIRE_STRUCT ) );
+	HireMercStruct.ubProfileID = (ProfileID)iProfile;
+	HireMercStruct.sSectorX = gsMercArriveSectorX;
+	HireMercStruct.sSectorY = gsMercArriveSectorY;
+	HireMercStruct.fUseLandingZoneForArrival = TRUE;
+	HireMercStruct.ubInsertionCode = INSERTION_CODE_ARRIVING_GAME;
+	HireMercStruct.fCopyProfileItemsOver = TRUE;
+	gMercProfiles[ iProfile ].usOptionalGearCost = 0;
+	gMercProfiles[ iProfile ].ubMiscFlags |= PROFILE_MISC_FLAG_ALREADY_USED_ITEMS;
+	HireMercStruct.iTotalContractLength = (INT16)( iDays >= 14 ? 14 : ( iDays >= 7 ? 7 : 1 ) );
+	HireMercStruct.uiTimeTillMercArrives = GetMercArrivalTimeOfDay();
+
+	const INT32 iSalary = ( iDays >= 14 ) ? (INT32)gMercProfiles[ iProfile ].uiBiWeeklySalary :
+		( ( iDays >= 7 ) ? (INT32)gMercProfiles[ iProfile ].uiWeeklySalary : (INT32)gMercProfiles[ iProfile ].sSalary );
+	const INT32 iBalanceBefore = LaptopSaveInfo.iCurrentBalance;
+	const INT8 bResult = HireMerc( &HireMercStruct );
+	if ( bResult == MERC_HIRE_OK )
+	{
+		SOLDIERTYPE* pSoldier = FindSoldierByProfileID( (ProfileID)iProfile, TRUE );
+		if ( pSoldier )
+			pSoldier->bTypeOfLastContract = (INT8)( iDays >= 14 ? CONTRACT_EXTEND_2_WEEK : ( iDays >= 7 ? CONTRACT_EXTEND_1_WEEK : CONTRACT_EXTEND_1_DAY ) );
+		AddTransactionToPlayersBook( HIRED_MERC, (ProfileID)iProfile, GetWorldTotalMin(), -iSalary );
+		if ( gMercProfiles[ iProfile ].bMedicalDeposit )
+			AddTransactionToPlayersBook( MEDICAL_DEPOSIT, (ProfileID)iProfile, GetWorldTotalMin(), -(INT32)gMercProfiles[ iProfile ].sMedicalDepositAmount );
+		AddHistoryToPlayersLog( HISTORY_HIRED_MERC_FROM_AIM, (ProfileID)iProfile, GetWorldTotalMin(), -1, -1 );
+	}
+	Log( "SWEEP hire %d %ls for %d days: result %d (1 hired, 0 failed, -1 team full), salary %d, balance %d -> %d, arrives at minute %u "
+		"(now %u), team %d", iProfile, gMercProfiles[ iProfile ].zNickname, iDays, (INT32)bResult, iSalary, iBalanceBefore,
+		LaptopSaveInfo.iCurrentBalance, HireMercStruct.uiTimeTillMercArrives, GetWorldTotalMin(), (INT32)NumberOfMercsOnPlayerTeam() );
+}
+
+// inv <profile>: what the merc carries, slot by slot, and whether V:R's Mission Briefing and a used parachute are
+// among it
+static void InventoryOf( SOLDIERTYPE* pSoldier, INT32 iProfile, VRSweepLog Log );
+
+// inv <profile>|imp|team: "imp" is the last I.M.P. character made, "team" every merc on the team
+static void Inventory( const std::vector<std::string>& words, VRSweepLog Log )
+{
+	if ( words.size() > 1 && words[1] == "team" )
+	{
+		for ( SoldierID id = gTacticalStatus.Team[ OUR_TEAM ].bFirstID; id <= gTacticalStatus.Team[ OUR_TEAM ].bLastID; ++id )
+		{
+			SOLDIERTYPE* pSoldier = id;
+			if ( pSoldier->bActive && ValidProfile( pSoldier->ubProfile ) )
+				InventoryOf( pSoldier, pSoldier->ubProfile, Log );
+		}
+		return;
+	}
+	const INT32 iProfile = ( words.size() > 1 && words[1] == "imp" ) ? LaptopSaveInfo.iIMPIndex : Number( words, 1, -1 );
+	if ( !ValidProfile( iProfile ) )
+	{
+		Log( "SWEEP inv: no such profile" );
+		return;
+	}
+	SOLDIERTYPE* pSoldier = FindSoldierByProfileID( (ProfileID)iProfile, FALSE );
+	if ( !pSoldier )
+	{
+		Log( "SWEEP inv %d: no soldier with that profile", iProfile );
+		return;
+	}
+	InventoryOf( pSoldier, iProfile, Log );
+}
+
+static void InventoryOf( SOLDIERTYPE* pSoldier, INT32 iProfile, VRSweepLog Log )
+{
+	std::string items;
+	INT32 iBriefing = 0, iParachutes = 0;
+	char szItem[ 48 ];
+	for ( UINT32 uiSlot = 0; uiSlot < pSoldier->inv.size(); ++uiSlot )
+	{
+		const OBJECTTYPE& object = pSoldier->inv[ uiSlot ];
+		if ( !object.exists() )
+			continue;
+		sprintf( szItem, " %u:%d", uiSlot, (INT32)object.usItem );
+		items += szItem;
+		if ( object.ubNumberOfObjects > 1 )
+		{
+			sprintf( szItem, "x%d", (INT32)object.ubNumberOfObjects );
+			items += szItem;
+		}
+		if ( object.usItem == VR_ITEM_MISSION_BRIEFING )
+			iBriefing += object.ubNumberOfObjects;
+		if ( object.usItem == 3001 )
+			iParachutes += object.ubNumberOfObjects;
+	}
+	Log( "SWEEP inv %d %ls (soldier %d): Mission Briefing (%d) %d, used parachutes (3001) %d; slot:item%s", iProfile,
+		gMercProfiles[ iProfile ].zNickname, (INT32)(UINT16)pSoldier->ubID, (INT32)VR_ITEM_MISSION_BRIEFING, iBriefing, iParachutes, items.c_str() );
+}
+
+// giveitem <profile> <item>: the merc on the team who carries the item hands it to the character, as giving it by
+// hand does once he stands next to him: the item leaves his hands and the game looks for a record of the
+// character's script that takes it
+static OBJECTTYPE gSweepObject;
+static void GiveItem( const std::vector<std::string>& words, VRSweepLog Log )
+{
+	const INT32 iProfile = Number( words, 1, -1 );
+	const INT32 iItem = Number( words, 2, 0 );
+	SOLDIERTYPE* pNPC = ValidProfile( iProfile ) ? FindSoldierByProfileID( (ProfileID)iProfile, FALSE ) : NULL;
+	if ( !pNPC )
+	{
+		Log( "SWEEP giveitem: profile %d is not in the sector", iProfile );
+		return;
+	}
+	for ( SoldierID id = gTacticalStatus.Team[ OUR_TEAM ].bFirstID; id <= gTacticalStatus.Team[ OUR_TEAM ].bLastID; ++id )
+	{
+		SOLDIERTYPE* pMerc = id;
+		if ( !pMerc->bActive || !pMerc->bInSector || pMerc->stats.bLife <= 0 )
+			continue;
+		for ( UINT32 uiSlot = 0; uiSlot < pMerc->inv.size(); ++uiSlot )
+		{
+			if ( !pMerc->inv[ uiSlot ].exists() || pMerc->inv[ uiSlot ].usItem != iItem )
+				continue;
+			gSweepObject = pMerc->inv[ uiSlot ];
+			DeleteObj( &pMerc->inv[ uiSlot ] );
+			const UINT8 ubQuestBefore = gubQuest[ 0 ];
+			const BOOLEAN fStarted = InitiateConversation( pNPC, pMerc, APPROACH_GIVINGITEM, (UINT32)(UINT_PTR)&gSweepObject );
+			Log( "SWEEP giveitem: %ls (profile %d) hands item %d from slot %u to %ls (%d): %s; quest 0 %d -> %d (2: done), last record %d",
+				gMercProfiles[ pMerc->ubProfile ].zNickname, (INT32)pMerc->ubProfile, iItem, uiSlot, gMercProfiles[ iProfile ].zNickname, iProfile,
+				fStarted ? "started" : "refused or put off", (INT32)ubQuestBefore, (INT32)gubQuest[ 0 ], (INT32)gMercProfiles[ iProfile ].ubLastQuoteSaid );
+			return;
+		}
+	}
+	Log( "SWEEP giveitem: nobody on the team in the sector carries item %d", iItem );
+}
+
+// quest <number>: the state of a quest (0 not started, 1 in progress, 2 done)
+static void Quest( const std::vector<std::string>& words, VRSweepLog Log )
+{
+	const INT32 iQuest = Number( words, 1, -1 );
+	if ( iQuest < 0 || iQuest >= MAX_QUESTS )
+	{
+		Log( "SWEEP quest: no such quest" );
+		return;
+	}
+	Log( "SWEEP quest %d: state %d (0 not started, 1 in progress, 2 done)", iQuest, (INT32)gubQuest[ iQuest ] );
+}
+
+// exists <file>...: whether the game finds each file through its data layers
+static void Exists( const std::vector<std::string>& words, VRSweepLog Log )
+{
+	for ( size_t i = 1; i < words.size(); ++i )
+		Log( "SWEEP exists %s: %s", words[i].c_str(), FileExists( (STR)words[i].c_str() ) ? "found" : "NOT FOUND" );
+}
+
+// facefile <file>: whether the face code finds the picture, as .sti or as V:R's .jpc.7z, and under which name
+static void FaceFile( const std::vector<std::string>& words, VRSweepLog Log )
+{
+	for ( size_t i = 1; i < words.size(); ++i )
+	{
+		CHAR8 szFile[ 512 ];
+		strncpy( szFile, words[i].c_str(), sizeof( szFile ) - 8 );
+		szFile[ sizeof( szFile ) - 8 ] = 0;
+		const BOOLEAN fSti = FileExists( (STR)words[i].c_str() );
+		const BOOLEAN fFound = VRFaceFileExists( szFile );
+		Log( "SWEEP facefile %s: as named %s; the face code finds %s", words[i].c_str(), fSti ? "found" : "not found",
+			fFound ? szFile : "nothing" );
+	}
+}
+
+// noroom: whether a tile is in a room, asked while no map is loaded (1.13 read the room table's null pointer)
+static void NoRoom( VRSweepLog Log )
+{
+	UINT16 usRoom = 0, usHidden = 0;
+	const BOOLEAN fRoom = InARoom( 100, &usRoom );
+	const BOOLEAN fHidden = InAHiddenRoom( 100, &usHidden );
+	Log( "SWEEP noroom: asked with no map loaded, tile 100: in a room %d (room %d), in a hidden room %d (room %d); no crash",
+		(INT32)fRoom, (INT32)usRoom, (INT32)fHidden, (INT32)usHidden );
+}
+
+// options: V:R's settings of the completeness check as the game has read them
+static void Options( VRSweepLog Log )
+{
+	Log( "SWEEP options: DISABLE_UNINVOLVED_SECTION_IN_BATTLE_PANEL=%d LIGHT_VEGETATION_STOPS_MISSILES=%d _TANK_CANNON=%d _KNIVES=%d "
+		"_FLAMES=%d _HE_AMMO=%d HEAT_INTOLERANT_COLD_DESERT_NIGHTS=%d HEAT_INTOLERANT_COLD_TROPICAL_NIGHTS=%d; I.M.P. cap %d, incremental price %d",
+		(INT32)gVRExternalOptions.fDisableUninvolvedSectionInBattlePanel, (INT32)gVRExternalOptions.fLightVegetationStopsMissiles,
+		(INT32)gVRExternalOptions.fLightVegetationStopsTankCannon, (INT32)gVRExternalOptions.fLightVegetationStopsKnives,
+		(INT32)gVRExternalOptions.fLightVegetationStopsFlames, (INT32)gVRExternalOptions.fLightVegetationStopsHEAmmo,
+		(INT32)gVRExternalOptions.fHeatIntolerantColdDesertNights, (INT32)gVRExternalOptions.fHeatIntolerantColdTropicalNights,
+		(INT32)gVRGameOptions.ubMaxIMPCharacters, (INT32)gVRGameOptions.fIncrementalIMPPrice );
+}
+
+// texts: V:R's own words where they replace 1.13's, as the game gives them in the language it runs in
+static void Texts( VRSweepLog Log )
+{
+	Log( "SWEEP texts: wedding prompt \"%ls\"; map screen mines button \"%ls\"", VRText( VR_TEXT_ASSIST_PROMPT ), VRText( VR_TEXT_MAP_BUTTON_MINES ) );
+}
+
+// merc <profile>: the character's entry in M.E.R.C.'s list (MercAvailability.xml) and what the site makes of it:
+// unlocked at the start, waiting for him to leave the team (-1), available now, on the team, in the lists of those
+// who left; and M.E.R.C.'s bill: mercs of M.E.R.C. hired, the count, the daily charge
+static void Merc( const std::vector<std::string>& words, VRSweepLog Log )
+{
+	const INT32 iProfile = Number( words, 1, -1 );
+	INT32 iEntry = -1;
+	for ( INT32 i = 0; i < NUM_PROFILES && iEntry < 0; ++i )
+		if ( (INT32)gConditionsForMercAvailability[ i ].ProfilId == iProfile )
+			iEntry = i;
+	if ( iEntry < 0 || !ValidProfile( iProfile ) )
+	{
+		Log( "SWEEP merc %d: no entry in M.E.R.C.'s list", iProfile );
+		return;
+	}
+	BOOLEAN fLeft = FALSE;
+	for ( UINT32 i = 0; i < 256; ++i )
+		if ( LaptopSaveInfo.ubLeftCharactersList[ i ] == iProfile || LaptopSaveInfo.ubOtherCharactersList[ i ] == iProfile )
+			fLeft = TRUE;
+	const INT32 iHired = GetNumberOfHiredMercs();
+	Log( "SWEEP merc %d %ls: entry %d, unlocked at start %d, money %d day %d, waits for leaving %d, available now %d, on the team %d, "
+		"in the lists of those who left %d; M.E.R.C.: any hired %d, count %d, billed %d with daily charge %d",
+		iProfile, gMercProfiles[ iProfile ].zNickname, iEntry, (INT32)gConditionsForMercAvailability[ iEntry ].StartMercsAvailable,
+		(INT32)(INT16)gConditionsForMercAvailability[ iEntry ].usMoneyPaid, (INT32)(INT16)gConditionsForMercAvailability[ iEntry ].usDay,
+		(INT32)VRMercEntryWaitsForLeaving( (UINT32)iEntry ), (INT32)CanMercBeAvailableYet( (ProfileID)iEntry ),
+		(INT32)IsMercOnTeam( (ProfileID)iProfile, FALSE, FALSE ), (INT32)fLeft, (INT32)IsAnyMercMercsHired(),
+		(INT32)CountNumberOfMercMercsHired(), iHired, giMercTotalContractCharge );
+}
+
+// dismiss <profile>: the merc leaves the team as one fired from the map screen does (StrategicRemoveMerc)
+static void Dismiss( const std::vector<std::string>& words, VRSweepLog Log )
+{
+	const INT32 iProfile = Number( words, 1, -1 );
+	SOLDIERTYPE* pSoldier = ValidProfile( iProfile ) ? FindSoldierByProfileID( (ProfileID)iProfile, TRUE ) : NULL;
+	if ( !pSoldier )
+	{
+		Log( "SWEEP dismiss %d: not on the team", iProfile );
+		return;
+	}
+	pSoldier->ubLeaveHistoryCode = HISTORY_MERC_FIRED;
+	const BOOLEAN fDone = StrategicRemoveMerc( pSoldier );
+	Log( "SWEEP dismiss %d %ls: %s, team %d", iProfile, gMercProfiles[ iProfile ].zNickname, fDone ? "removed" : "not removed",
+		(INT32)NumberOfMercsOnPlayerTeam() );
+}
+
+// approach <profile>: the talk values the profile has (MercProfiles.xml's ubApproachVal and ubApproachMod)
+static void Approach( const std::vector<std::string>& words, VRSweepLog Log )
+{
+	const INT32 iProfile = Number( words, 1, -1 );
+	if ( !ValidProfile( iProfile ) )
+	{
+		Log( "SWEEP approach: no such profile" );
+		return;
+	}
+	const MERCPROFILESTRUCT& p = gMercProfiles[ iProfile ];
+	Log( "SWEEP approach %d %ls: values %d %d %d %d, mods %d %d %d %d  %d %d %d %d  %d %d %d %d", iProfile, p.zNickname,
+		p.ubApproachVal[0], p.ubApproachVal[1], p.ubApproachVal[2], p.ubApproachVal[3],
+		p.ubApproachMod[0][0], p.ubApproachMod[0][1], p.ubApproachMod[0][2], p.ubApproachMod[0][3],
+		p.ubApproachMod[1][0], p.ubApproachMod[1][1], p.ubApproachMod[1][2], p.ubApproachMod[1][3],
+		p.ubApproachMod[2][0], p.ubApproachMod[2][1], p.ubApproachMod[2][2], p.ubApproachMod[2][3] );
+}
+
+void VRSweepTest( const char* szLine, VRSweepLog Log )
+{
+	const std::vector<std::string> words = Words( szLine );
+	if ( words.empty() )
+		return;
+	const std::string& what = words[0];
+
+	if ( what == "music" )
+		Music( words, Log );
+	else if ( what == "impcode" )
+		ImpCode( words, Log );
+	else if ( what == "impcap" )
+		ImpCap( words, Log );
+	else if ( what == "impmake" )
+		ImpMake( words, Log );
+	else if ( what == "hire" )
+		Hire( words, Log );
+	else if ( what == "inv" )
+		Inventory( words, Log );
+	else if ( what == "giveitem" )
+		GiveItem( words, Log );
+	else if ( what == "quest" )
+		Quest( words, Log );
+	else if ( what == "exists" )
+		Exists( words, Log );
+	else if ( what == "facefile" )
+		FaceFile( words, Log );
+	else if ( what == "noroom" )
+		NoRoom( Log );
+	else if ( what == "options" )
+		Options( Log );
+	else if ( what == "texts" )
+		Texts( Log );
+	else if ( what == "merc" )
+		Merc( words, Log );
+	else if ( what == "dismiss" )
+		Dismiss( words, Log );
+	else if ( what == "approach" )
+		Approach( words, Log );
+	else
+		Log( "  sweep: not understood: %s", szLine );
+}
