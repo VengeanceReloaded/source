@@ -1444,6 +1444,12 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 			pStep->uiMilliseconds = (UINT32)atoi( words[2].c_str() );
 			return( pStep->uiMilliseconds <= 100 );
 		}
+		else if ( Same( words[1], "lootprogress" ) && words.size() == 3 )
+		{
+			pStep->uiKey = 7;
+			pStep->uiMilliseconds = (UINT32)atoi( words[2].c_str() );
+			return( pStep->uiMilliseconds <= 100 );
+		}
 		else
 			return( FALSE );
 		return( TRUE );
@@ -3159,11 +3165,11 @@ static void VRTestConvoyReport( void )
 			( StrategicMap[ CALCULATE_STRATEGIC_INDEX( SECTORX( ubBase ), SECTORY( ubBase ) ) ].fEnemyControlled ? " (enemy's)" : " (not the enemy's)" );
 	}
 	Log( "CONVOY settings: enabled %d, at most %d at once, debug %d; bases %s; a convoy now leaves from %s; strategic AI headquarters %c%d; "
-		"strategic AI awake %d; difficulty %d; highest progress %d, current progress %d; jeep/tank/robot minimum progress %d/%d/%d",
+		"strategic AI awake %d; difficulty %d; highest progress %d, current progress %d, loot chosen at %d; jeep/tank/robot minimum progress %d/%d/%d",
 		(INT32)gGameExternalOptions.fStrategicTransportGroupsEnabled, (INT32)gGameExternalOptions.iMaxSimultaneousTransportGroups,
 		(INT32)gGameExternalOptions.fStrategicTransportGroupsDebug, bases.empty() ? "none (the headquarters)" : bases.c_str(),
 		VRTestSectorText( VRConvoyDepartureSector() ).c_str(), (char)( 'A' + gModSettings.ubSAISpawnSectorY - 1 ), (INT32)gModSettings.ubSAISpawnSectorX,
-		(INT32)gfQueenAIAwake, (INT32)gGameOptions.ubDifficultyLevel, (INT32)HighestPlayerProgressPercentage(), (INT32)CurrentPlayerProgressPercentage(),
+		(INT32)gfQueenAIAwake, (INT32)gGameOptions.ubDifficultyLevel, (INT32)HighestPlayerProgressPercentage(), (INT32)CurrentPlayerProgressPercentage(), (INT32)VRConvoyLootProgress(),
 		(INT32)gGameExternalOptions.usJeepMinimumProgress, (INT32)gGameExternalOptions.usTankMinimumProgress, (INT32)gGameExternalOptions.usRobotMinimumProgress );
 	VRTestLogEnemyPurse( "CONVOY" );
 
@@ -5552,6 +5558,11 @@ void VRTestTick( void )
 					// for a test: the highest progress, which sets a convoy's size and its vehicles (its loot goes by the current progress)
 					gStrategicStatus.ubHighestProgress = (UINT8)step.uiMilliseconds;
 					Log( "CONVOY highest progress set to %d", (INT32)step.uiMilliseconds );
+					break;
+				case 7:
+					// for a test: the progress a convoy's loot is chosen by (VRConvoyLootProgress), in place of the current one
+					VRConvoySetTestLootProgress( (UINT8)step.uiMilliseconds );
+					Log( "CONVOY loot progress set to %d", (INT32)step.uiMilliseconds );
 					break;
 			}
 			fDone = TRUE;

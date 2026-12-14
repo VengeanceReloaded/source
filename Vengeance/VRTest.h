@@ -327,6 +327,8 @@
 //   convoy floor                                 write what lies on the loaded map's floor, item by item
 //   convoy progress <0-100>                      for a test: the player's highest progress, which sets a convoy's size
 //                                                and vehicles
+//   convoy lootprogress <0-100>                  for a test: the progress a convoy's loot is chosen by, in place of the
+//                                                player's current progress (VRConvoyLootProgress; not saved)
 //   asd [report]                                 write the enemy's strategic deployment (Strategic/ASD.cpp) to the log:
 //                                                what is unlocked and handed to groups, money, fuel, its stock of jeeps,
 //                                                tanks and robots and what it has ordered, the highest progress, and

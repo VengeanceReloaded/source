@@ -458,7 +458,7 @@ void UpdateTransportGroupInventory()
 
 	const SoldierID firstSlot = gTacticalStatus.Team[ ENEMY_TEAM ].bFirstID;
 	const SoldierID lastSlot = gTacticalStatus.Team[ ENEMY_TEAM ].bLastID;
-	const UINT8 progress = CurrentPlayerProgressPercentage();
+	const UINT8 progress = VRConvoyLootProgress();	// VR: the player's current progress, or the test driver's (VRConvoys.h)
 
 	enum ItemTypes
 	{

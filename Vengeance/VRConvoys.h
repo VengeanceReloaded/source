@@ -69,6 +69,11 @@ void VRConvoyEnds( GROUP** ppGroup );
 // Hook: StrategicAILookForAdjacentGroups (Strategic AI.cpp).
 BOOLEAN VRConvoyKeepsToRoute( GROUP* pGroup );
 
+// The progress a convoy's loot is chosen by: the player's current progress, as in 1.13, unless the test driver has set
+// one ("convoy lootprogress", not saved). Hook: UpdateTransportGroupInventory.
+UINT8 VRConvoyLootProgress( void );
+void VRConvoySetTestLootProgress( UINT8 ubProgress );	// 255: the player's own again
+
 // for the test step "convoy": the bases as read
 UINT8 VRConvoyBaseCount( void );
 UINT8 VRConvoyBase( UINT8 ubIndex );

@@ -6,6 +6,7 @@
 #include "strategicmap.h"
 #include "Strategic Movement.h"
 #include "Strategic AI.h"
+#include "Campaign.h"
 
 #include <ctype.h>
 #include <stdlib.h>
@@ -119,6 +120,18 @@ UINT8 VRConvoyHomeSector( GROUP* pGroup )
 BOOLEAN VRConvoyOutbound( GROUP* pGroup )
 {
 	return( ( pGroup->uiFlags & GROUPFLAG_TRANSPORT_ENROUTE ) ? TRUE : FALSE );
+}
+
+static UINT8 gubVRConvoyTestLootProgress = 255;
+
+UINT8 VRConvoyLootProgress( void )
+{
+	return( gubVRConvoyTestLootProgress <= 100 ? gubVRConvoyTestLootProgress : CurrentPlayerProgressPercentage() );
+}
+
+void VRConvoySetTestLootProgress( UINT8 ubProgress )
+{
+	gubVRConvoyTestLootProgress = ubProgress;
 }
 
 BOOLEAN VRConvoyKeepsToRoute( GROUP* pGroup )
