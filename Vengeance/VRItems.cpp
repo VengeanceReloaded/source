@@ -4,6 +4,9 @@
 #include "Item Types.h"
 #include "Animation Control.h"
 #include "Animation Data.h"
+#include "Sound Control.h"
+#include "FileMan.h"
+#include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 
@@ -69,4 +72,36 @@ BOOLEAN VRDiesBurning( SOLDIERTYPE* pSoldier, UINT16 usItem )
 	pSoldier->DoMercBattleSound( BATTLE_SOUND_HIT1 );
 	pSoldier->EVENT_InitNewSoldierAnim( CHARIOTS_OF_FIRE, 0, FALSE );
 	return( TRUE );
+}
+
+// --- a gun's last round -----------------------------------------------------------------------------------------------
+
+extern char szSoundEffects[ MAX_SAMPLES ][ 255 ];	// Utils/Sound Control.cpp, filled from Sounds.xml
+
+void VRLastShotSoundFile( UINT32 uiShotSound, CHAR8* szOut, size_t uiSize )
+{
+	szOut[ 0 ] = 0;
+	if ( uiShotSound >= MAX_SAMPLES || uiSize < 2 )
+		return;
+
+	const char* szSound = szSoundEffects[ uiShotSound ];
+	const char* szDot = strrchr( szSound, '.' );
+	const char* szSlash = strrchr( szSound, '\\' );
+	if ( !szDot || ( szSlash && szDot < szSlash ) )
+		return;
+
+	_snprintf_s( szOut, uiSize, _TRUNCATE, "%.*s LAST%s", (int)( szDot - szSound ), szSound, szDot );
+}
+
+BOOLEAN VRPlayLastShotSound( SOLDIERTYPE* pSoldier, UINT32 uiShotSound, INT8 bVolume, UINT16 usShotsLeft )
+{
+	if ( !pSoldier || usShotsLeft != 1 )
+		return( FALSE );
+
+	CHAR8 szFile[ 300 ];
+	VRLastShotSoundFile( uiShotSound, szFile, sizeof( szFile ) );
+	if ( !szFile[ 0 ] || !FileExists( szFile ) )
+		return( FALSE );
+
+	return( PlayJA2SampleFromFile( szFile, RATE_11025, SoundVolume( bVolume, pSoldier->sGridNo ), 1, SoundDir( pSoldier->sGridNo ) ) != SOUND_ERROR );
 }

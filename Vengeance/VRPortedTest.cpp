@@ -1,5 +1,8 @@
 #include "VRPortedTest.h"
 #include "VRKeepsOn.h"
+#include "VRItems.h"
+#include "Weapons.h"
+#include "FileMan.h"
 #include "VRStartCamo.h"
 #include "VRSandbags.h"
 #include "VRMissing.h"
@@ -220,6 +223,20 @@ void VRPortedTest( const char* szLine, VRPortedLog Log )
 				 pSoldier->desertCamo, pSoldier->snowCamo, pSoldier->wornCamo, pSoldier->wornUrbanCamo, pSoldier->wornDesertCamo, pSoldier->wornSnowCamo );
 		else
 			Log( "PORTED startcamo %d: tags %s; no soldier", iProfile, szRow );
+	}
+	else if ( words[0] == "lastshot" )	// lastshot <item>: the gun's last-round files (VRItems.h) and whether each is there
+	{
+		const int iItem = Number( words, 1, 0 );
+		if ( iItem <= 0 || iItem >= MAXITEMS )
+			Log( "PORTED lastshot: no such item" );
+		else
+		{
+			CHAR8 szShot[ 300 ], szSilenced[ 300 ];
+			VRLastShotSoundFile( Weapon[ iItem ].sSound, szShot, sizeof( szShot ) );
+			VRLastShotSoundFile( Weapon[ iItem ].silencedSound, szSilenced, sizeof( szSilenced ) );
+			Log( "PORTED lastshot %d %ls: \"%s\" %s; silenced \"%s\" %s", iItem, Item[ iItem ].szItemName,
+				 szShot, ( szShot[0] && FileExists( szShot ) ) ? "there" : "not there", szSilenced, ( szSilenced[0] && FileExists( szSilenced ) ) ? "there" : "not there" );
+		}
 	}
 	else if ( words[0] == "fortsounds" )	// the sound table's numbers of V:R's four fortification sounds (-1: not in the table)
 		Log( "PORTED fortsounds: build %d remove %d fill %d empty %d", VRFortificationSoundNumber( VR_WORK_BUILD, FALSE ),

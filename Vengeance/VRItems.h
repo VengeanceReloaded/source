@@ -54,4 +54,23 @@ INT16 VRBlastWound( SOLDIERTYPE* pSoldier, UINT16 usItem, INT16 sWoundAmt, INT16
 // TRUE if the soldier has been killed by phosphorus and now dies burning.
 BOOLEAN VRDiesBurning( SOLDIERTYPE* pSoldier, UINT16 usItem );
 
+// --- a gun's last round ---------------------------------------------------------------------
+//
+// A gun's last round has a sound of its own where the data has one: the gun's shot sound
+// (sSound, or silencedSound when it is silenced) with " LAST" before the extension, e.g.
+// Sounds\Weapons\Extra\30-06 GARAND LAST.ogg for the Garand's clip flying out. The file is
+// played instead of the shot when it exists; a gun without one sounds as before. Old V:R's
+// rule (4163f03, 0a22e6e, abe40bb); Andrzej, 14 December 2026: "Can we introduce the
+// " last" suffix concept outside of NWSS? I think it would be easier to handle this via sfx
+// existing or not, then adding hardcoded hooks for specific items. In fact, most weapon
+// might sound different on the last shot." Single shots of 1.13's classic weapon sounds;
+// with NWSS on, 1.13's own empty.ogg per calibre applies instead.
+
+// PlayWeaponSound (Tactical/Weapons.cpp): plays the last-round file of this shot sound
+// (an index into the sound table) if usShotsLeft is 1 and the file exists, and says TRUE;
+// FALSE for 1.13's shot sound.
+BOOLEAN VRPlayLastShotSound( SOLDIERTYPE* pSoldier, UINT32 uiShotSound, INT8 bVolume, UINT16 usShotsLeft );
+// The last-round file of a shot sound, "" if the sound has no extension (for a test).
+void VRLastShotSoundFile( UINT32 uiShotSound, CHAR8* szOut, size_t uiSize );
+
 #endif

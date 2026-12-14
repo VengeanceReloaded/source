@@ -264,6 +264,8 @@
 //                                                    writes its text
 //       startcamo <profile>                          the profile's starting paint (VRStartCamo.h: jungle urban desert snow)
 //                                                    and the paint the soldier with that profile has now
+//       lastshot <item>                              the gun's last-round sound files (VRItems.h), silenced too, and
+//                                                    whether each is there
 //       fortsounds                                   the sound table's numbers of V:R's four fortification sounds
 //                                                    (VRSandbags.h; -1: not in the table)
 //   overview on|off                              open the sector's overview as the Insert key does in the tactical

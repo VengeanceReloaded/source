@@ -1,5 +1,6 @@
 	#include "sgp.h"
 #include "VRSpecialEnemies.h"	// VR: V:R's bosses
+#include "VRItems.h"	// VR: a gun's last round
 	#include "Overhead Types.h"
 	#include "Sound Control.h"
 	#include "Overhead.h"
@@ -2410,10 +2411,12 @@ void PlayWeaponSound(SOLDIERTYPE *pSoldier, OBJECTTYPE *pObjHand, OBJECTTYPE *pO
 			{
 				if (fSilenced)
 				{
+					if ( !VRPlayLastShotSound( pSoldier, Weapon[usUBItem].silencedSound, HIGHVOLUME, usShotsLeft ) )	// VR: the last round's own sound, where the data has one
 					PlayJA2Sample(Weapon[usUBItem].silencedSound, RATE_11025, SoundVolume(HIGHVOLUME, pSoldier->sGridNo), 1, SoundDir(pSoldier->sGridNo));
 				}
 				else
 				{
+					if ( !VRPlayLastShotSound( pSoldier, Weapon[usUBItem].sSound, bVolume, usShotsLeft ) )	// VR: the last round's own sound, where the data has one
 					PlayJA2Sample(Weapon[usUBItem].sSound, RATE_11025, SoundVolume(bVolume, pSoldier->sGridNo), 1, SoundDir(pSoldier->sGridNo));
 				}
 			}
