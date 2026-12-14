@@ -291,6 +291,8 @@
 //                                                    M.E.R.C.'s bill
 //       dismiss <profile>                            the merc leaves the team as one fired does
 //       approach <profile>                           the profile's talk values
+//       create <item>                                the item as the game creates it, with its attachments
+//       systems                                      the inventory and attachment systems, and V:R's rules for them
 //   overview on|off                              open the sector's overview as the Insert key does in the tactical
 //                                                view, or leave it; writes whether it is open and how much address
 //                                                space is free (the figure is from before the step acts)

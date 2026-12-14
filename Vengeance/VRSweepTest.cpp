@@ -32,6 +32,8 @@
 #include "Render Fun.h"
 #include "Quests.h"
 #include "strategic.h"
+#include "VRInventory.h"
+#include "GameSettings.h"
 #include <string>
 #include <vector>
 #include <sstream>
@@ -240,6 +242,45 @@ static void Hire( const std::vector<std::string>& words, VRSweepLog Log )
 // among it
 static void InventoryOf( SOLDIERTYPE* pSoldier, INT32 iProfile, VRSweepLog Log );
 
+// the attachments an object carries, as "+item" each
+static std::string Attachments( OBJECTTYPE& object )
+{
+	std::string text;
+	char szItem[ 16 ];
+	if ( object.ubNumberOfObjects == 0 )
+		return( text );
+	for ( attachmentList::iterator iter = object[ 0 ]->attachments.begin(); iter != object[ 0 ]->attachments.end(); ++iter )
+	{
+		if ( !iter->exists() )
+			continue;
+		sprintf( szItem, "+%d", (INT32)iter->usItem );
+		text += szItem;
+	}
+	return( text );
+}
+
+// create <item>: the item made as the game makes any (CreateItem), with the attachments it comes with
+static void Create( const std::vector<std::string>& words, VRSweepLog Log )
+{
+	const INT32 iItem = Number( words, 1, 0 );
+	if ( iItem <= 0 || iItem >= MAXITEMS )
+	{
+		Log( "SWEEP create: no such item" );
+		return;
+	}
+	OBJECTTYPE object;
+	CreateItem( (UINT16)iItem, 100, &object );
+	Log( "SWEEP create %d: attachments [%s] (inventory system %d, attachment system %d: 0 old)", iItem, Attachments( object ).c_str(),
+		(INT32)gGameOptions.ubInventorySystem, (INT32)gGameOptions.ubAttachmentSystem );
+}
+
+// systems: the inventory and attachment systems of this game, and V:R's rules for them (VRInventory.h)
+static void Systems( VRSweepLog Log )
+{
+	Log( "SWEEP systems: inventory %d, attachments %d (0 old, 1 new); A.I.M. offers kits %d; default attachments under the old system %d",
+		(INT32)gGameOptions.ubInventorySystem, (INT32)gGameOptions.ubAttachmentSystem, (INT32)VRKitsOffered(), (INT32)VRDefaultAttachmentsUnderOldSystem() );
+}
+
 // inv <profile>|imp|team: "imp" is the last I.M.P. character made, "team" every merc on the team
 static void Inventory( const std::vector<std::string>& words, VRSweepLog Log )
 {
@@ -271,11 +312,11 @@ static void Inventory( const std::vector<std::string>& words, VRSweepLog Log )
 static void InventoryOf( SOLDIERTYPE* pSoldier, INT32 iProfile, VRSweepLog Log )
 {
 	std::string items;
-	INT32 iBriefing = 0, iParachutes = 0;
+	INT32 iBriefing = 0, iParachutes = 0, iLBE = 0;
 	char szItem[ 48 ];
 	for ( UINT32 uiSlot = 0; uiSlot < pSoldier->inv.size(); ++uiSlot )
 	{
-		const OBJECTTYPE& object = pSoldier->inv[ uiSlot ];
+		OBJECTTYPE& object = pSoldier->inv[ uiSlot ];
 		if ( !object.exists() )
 			continue;
 		sprintf( szItem, " %u:%d", uiSlot, (INT32)object.usItem );
@@ -285,13 +326,20 @@ static void InventoryOf( SOLDIERTYPE* pSoldier, INT32 iProfile, VRSweepLog Log )
 			sprintf( szItem, "x%d", (INT32)object.ubNumberOfObjects );
 			items += szItem;
 		}
+		if ( Item[ object.usItem ].usItemClass & IC_LBEGEAR )
+		{
+			items += "(LBE)";
+			++iLBE;
+		}
+		items += Attachments( object );
 		if ( object.usItem == VR_ITEM_MISSION_BRIEFING )
 			iBriefing += object.ubNumberOfObjects;
 		if ( object.usItem == 3001 )
 			iParachutes += object.ubNumberOfObjects;
 	}
-	Log( "SWEEP inv %d %ls (soldier %d): Mission Briefing (%d) %d, used parachutes (3001) %d; slot:item%s", iProfile,
-		gMercProfiles[ iProfile ].zNickname, (INT32)(UINT16)pSoldier->ubID, (INT32)VR_ITEM_MISSION_BRIEFING, iBriefing, iParachutes, items.c_str() );
+	Log( "SWEEP inv %d %ls (soldier %d): Mission Briefing (%d) %d, used parachutes (3001) %d, load-bearing items %d; slot:item[+attachment]%s",
+		iProfile, gMercProfiles[ iProfile ].zNickname, (INT32)(UINT16)pSoldier->ubID, (INT32)VR_ITEM_MISSION_BRIEFING, iBriefing, iParachutes, iLBE,
+		items.c_str() );
 }
 
 // giveitem <profile> <item>: the merc on the team who carries the item hands it to the character, as giving it by
@@ -491,6 +539,10 @@ void VRSweepTest( const char* szLine, VRSweepLog Log )
 		Merc( words, Log );
 	else if ( what == "dismiss" )
 		Dismiss( words, Log );
+	else if ( what == "create" )
+		Create( words, Log );
+	else if ( what == "systems" )
+		Systems( Log );
 	else if ( what == "approach" )
 		Approach( words, Log );
 	else
