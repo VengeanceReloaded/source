@@ -36,6 +36,14 @@
 // is left from an older state of the map, and a soldier or vehicle of a group that arrives there has no way into the
 // map (9 December 2026: an enemy robot stood on such a point of A9's east edge, tile 1203, through a whole fight).
 // It skips maps already in vr_map_batch.log and restarts as the saving switch does.
+// With vr_edgepoints_maps.txt in the working folder (a map file name a line, # begins a comment) it loads only those.
+
+// V:R's -VREDGEPOINTSSAVE makes a map's edge points anew (14 December 2026, A7: its west and east points were all
+// above the cliff that cuts the map in two, because 1.13 spread every side's points from the north entry; see
+// GenerateMapEdgepoints in TileEngine/Map Edgepoints.cpp). It loads only the maps named in vr_edgepoints_maps.txt,
+// writes their edge points as they were to vr_edgepoints.log, and saves them, which makes the points anew. Without
+// the list it loads and saves nothing. Runner: stock-test\tools\edge_points_save.ps1, which puts only the edge point
+// block of the editor's save into the map's original bytes (a resave is not byte-stable: VRTankPlaces.h).
 
 // V:R's -VRTANKPLACES and -VRTANKPLACESSAVE give the surface maps reasonable places for enemy tanks and jeeps
 // (VRTankPlaces.h; Andrzej, 10 December 2026: "I'd prefer written, with dynamic as a fallback").
@@ -68,6 +76,7 @@
 BOOLEAN VRMapBatchRuns( void );
 BOOLEAN VRMapBatchSavesEveryMap( void );		// -VRRESAVEALL
 BOOLEAN VRMapBatchChecksEdgepoints( void );	// -VREDGEPOINTS
+BOOLEAN VRMapBatchSavesEdgepoints( void );	// -VREDGEPOINTSSAVE
 BOOLEAN VRMapBatchFindsTankPlaces( void );	// -VRTANKPLACES
 BOOLEAN VRMapBatchWritesTankPlaces( void );	// -VRTANKPLACESSAVE
 BOOLEAN VRMapBatchDumpsTiles( void );		// -VRTILEDUMP

@@ -634,6 +634,11 @@ void GenerateMapEdgepoints(BOOLEAN fValidate)
 	sVGridNo = (INT32*)MemAlloc(sizeof(UINT32)*__max(WORLD_ROWS, WORLD_COLS)*10);
 	Assert(sVGridNo);
 	GlobalReachableTest(sGridNo);
+	// VR: each side's edge points are spread from that side's own entry point. 1.13 spread all four sides from the first
+	// entry point the map has (north first), so on a map cut in two the other sides' points lay on the north entry's part:
+	// in A7 a cliff runs from edge to edge, the north entry is above it, the west, south and east entries on the road strip
+	// below, and a group arriving from the west or east was put above the cliff (14 December 2026).
+	INT32 sVRFirstEntry = sGridNo, sVRSpreadFrom = sGridNo;
 
 	// Calculate the north edges
 	if(gMapInformation.sNorthGridNo != NOWHERE)
@@ -662,6 +667,7 @@ void GenerateMapEdgepoints(BOOLEAN fValidate)
 	// Calculate the east edges
 	if(gMapInformation.sEastGridNo != NOWHERE)
 	{
+		if(sVRSpreadFrom != gMapInformation.sEastGridNo) { sVRSpreadFrom = gMapInformation.sEastGridNo; GlobalReachableTest(sVRSpreadFrom); }	// VR: this side's points are spread from its own entry point
 		for(i=0; i<3; i++)
 		{
 			x = WORLD_COLS/2 - i;
@@ -686,6 +692,7 @@ void GenerateMapEdgepoints(BOOLEAN fValidate)
 	// Calculate the south edges
 	if(gMapInformation.sSouthGridNo != NOWHERE)
 	{
+		if(sVRSpreadFrom != gMapInformation.sSouthGridNo) { sVRSpreadFrom = gMapInformation.sSouthGridNo; GlobalReachableTest(sVRSpreadFrom); }	// VR: this side's points are spread from its own entry point
 		for(i=0; i<3; i++)
 		{
 			x = WORLD_COLS-1 - i;
@@ -710,6 +717,7 @@ void GenerateMapEdgepoints(BOOLEAN fValidate)
 	// Calculate the west edges
 	if(gMapInformation.sWestGridNo != NOWHERE)
 	{
+		if(sVRSpreadFrom != gMapInformation.sWestGridNo) { sVRSpreadFrom = gMapInformation.sWestGridNo; GlobalReachableTest(sVRSpreadFrom); }	// VR: this side's points are spread from its own entry point
 		for(i=0; i<3; i++)
 		{
 			x = WORLD_COLS/2-1 + i;
@@ -732,6 +740,7 @@ void GenerateMapEdgepoints(BOOLEAN fValidate)
 		}
 	}
 
+	if(gMapInformation.sIsolatedGridNo != NOWHERE && sVRSpreadFrom != sVRFirstEntry) GlobalReachableTest(sVRFirstEntry);	// VR: the isolated test below stays against the first entry point, as it was
 	// CHECK FOR ISOLATED EDGEPOINTS (but only if the entrypoint is ISOLATED!!!)
 	if(gMapInformation.sIsolatedGridNo != NOWHERE && !(gpWorldLevelData[gMapInformation.sIsolatedGridNo].uiFlags & MAPELEMENT_REACHABLE))
 	{

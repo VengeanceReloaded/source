@@ -32,6 +32,7 @@
 #define TILEDUMP_LOG		"vr_tiledump.log"
 #define TILEDUMP_PLACE		"vr_tiledump_place.txt"	// one map into which pool tiles are put; it is saved under another name and read back
 #define TILEDUMP_DETAIL		"vr_tiledump_detail.txt"	// maps whose every tile is also written out in words, a file name a line
+#define EDGEPOINTS_MAPS		"vr_edgepoints_maps.txt"	// the maps the edge point switches load, a file name a line; the saving one loads no other
 #define TANKPLACES_MAPS	"vr_tankplaces_maps.txt"	// the maps the saving run writes places into, and how many each is to have
 #define TANKPLACES_TOTAL	2	// a map's tank places, the mappers' own counted, where the list does not say
 #define TANKPLACES_SPARE	2	// places the finding run shows besides the chosen ones
@@ -45,6 +46,11 @@ BOOLEAN VRMapBatchSavesEveryMap( void )
 BOOLEAN VRMapBatchChecksEdgepoints( void )
 {
 	return( strcmp( gzCommandLine, "-VREDGEPOINTS" ) == 0 );
+}
+
+BOOLEAN VRMapBatchSavesEdgepoints( void )
+{
+	return( strcmp( gzCommandLine, "-VREDGEPOINTSSAVE" ) == 0 );
 }
 
 BOOLEAN VRMapBatchFindsTankPlaces( void )
@@ -64,12 +70,12 @@ BOOLEAN VRMapBatchDumpsTiles( void )
 
 BOOLEAN VRMapBatchRuns( void )
 {
-	return( VRMapBatchSavesEveryMap() || VRMapBatchChecksEdgepoints() || VRMapBatchFindsTankPlaces() || VRMapBatchWritesTankPlaces() || VRMapBatchDumpsTiles() );
+	return( VRMapBatchSavesEveryMap() || VRMapBatchChecksEdgepoints() || VRMapBatchSavesEdgepoints() || VRMapBatchFindsTankPlaces() || VRMapBatchWritesTankPlaces() || VRMapBatchDumpsTiles() );
 }
 
 BOOLEAN VRMapBatchSaves( void )
 {
-	return( strcmp( gzCommandLine, "-DOMAPSCNV" ) == 0 || VRMapBatchSavesEveryMap() || VRMapBatchWritesTankPlaces() );
+	return( strcmp( gzCommandLine, "-DOMAPSCNV" ) == 0 || VRMapBatchSavesEveryMap() || VRMapBatchWritesTankPlaces() || VRMapBatchSavesEdgepoints() );
 }
 
 BOOLEAN VRMapBatchLoadsAsEditor( void )
@@ -107,6 +113,35 @@ static void Log( const char* szFileName, FLOAT dMajorMapVersion, UINT8 ubMinorMa
 	}
 }
 
+// the list of maps for the edge point switches: a map file name a line, # begins a comment; read once
+static BOOLEAN EdgepointsList( std::set<std::string>& list )
+{
+	static std::set<std::string> read;
+	static BOOLEAN fRead = FALSE, fFound = FALSE;
+	if ( !fRead )
+	{
+		fRead = TRUE;
+		FILE* pList = fopen( EDGEPOINTS_MAPS, "r" );
+		if ( pList )
+		{
+			fFound = TRUE;
+			char line[ 256 ];
+			while ( fgets( line, sizeof( line ), pList ) )
+			{
+				char* hash = strchr( line, '#' );
+				if ( hash )
+					*hash = 0;
+				char name[ 128 ];
+				if ( sscanf( line, "%127s", name ) == 1 )
+					read.insert( Upper( name ) );
+			}
+			fclose( pList );
+		}
+	}
+	list = read;
+	return( fFound );
+}
+
 BOOLEAN VRMapBatchSkipsThisMap( const char* szFileName )
 {
 	static std::set<std::string> done;
@@ -138,6 +173,15 @@ BOOLEAN VRMapBatchSkipsThisMap( const char* szFileName )
 
 	if ( fEnding || done.count( Upper( szFileName ) ) )
 		return( TRUE );
+
+	if ( VRMapBatchChecksEdgepoints() || VRMapBatchSavesEdgepoints() )
+	{
+		// with a list only its maps are loaded; the saving switch loads nothing without one
+		std::set<std::string> list;
+		const BOOLEAN fList = EdgepointsList( list );
+		if ( fList ? !list.count( Upper( szFileName ) ) : VRMapBatchSavesEdgepoints() )
+			return( TRUE );
+	}
 
 	if ( FreeMegabytes() < LEAST_FREE_MEGABYTES )
 	{
@@ -611,8 +655,8 @@ static void PoolTilesRoundTrip( const char* szFileName )
 
 BOOLEAN VRMapBatchSavesThisMap( const char* szFileName, FLOAT dMajorMapVersion, UINT8 ubMinorMapVersion, BOOLEAN fCurrentFormat )
 {
-	if ( VRMapBatchChecksEdgepoints() )
-		CheckEdgepoints( szFileName );
+	if ( VRMapBatchChecksEdgepoints() || VRMapBatchSavesEdgepoints() )
+		CheckEdgepoints( szFileName );	// the saving run: the points as they were
 	if ( VRMapBatchDumpsTiles() )
 	{
 		TileDump( szFileName, FALSE );
@@ -622,6 +666,8 @@ BOOLEAN VRMapBatchSavesThisMap( const char* szFileName, FLOAT dMajorMapVersion, 
 	BOOLEAN fSave = VRMapBatchSaves() && ( !fCurrentFormat || VRMapBatchSavesEveryMap() );
 	if ( VRMapBatchFindsTankPlaces() || VRMapBatchWritesTankPlaces() )
 		fSave = TankPlaces( szFileName );
+	if ( VRMapBatchSavesEdgepoints() )
+		fSave = TRUE;	// only the list's maps come here; saving makes the edge points anew
 
 	Log( szFileName, dMajorMapVersion, ubMinorMapVersion, fSave ? "saved" : "loaded" );
 
