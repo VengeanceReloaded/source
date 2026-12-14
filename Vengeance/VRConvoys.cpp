@@ -121,6 +121,11 @@ BOOLEAN VRConvoyOutbound( GROUP* pGroup )
 	return( ( pGroup->uiFlags & GROUPFLAG_TRANSPORT_ENROUTE ) ? TRUE : FALSE );
 }
 
+BOOLEAN VRConvoyKeepsToRoute( GROUP* pGroup )
+{
+	return( ( pGroup && pGroup->usGroupTeam == ENEMY_TEAM && pGroup->pEnemyGroup && pGroup->pEnemyGroup->ubIntention == TRANSPORT ) ? TRUE : FALSE );
+}
+
 BOOLEAN VRConvoyHomeLost( GROUP** ppGroup )
 {
 	GROUP* pGroup = *ppGroup;

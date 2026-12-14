@@ -31,6 +31,7 @@
 	#include "ASD.h"		// added by Flugente
 	#include "Rebel Command.h"
 	#include "Strategic Transport Groups.h"
+#include "VRConvoys.h"	// VR: convoys keep to their route
 
 #include "GameInitOptionsScreen.h"
 #include "BufferMan.h"
@@ -2518,6 +2519,7 @@ BOOLEAN StrategicAILookForAdjacentGroups( GROUP *pGroup )
 		{
 			return EvaluateGroupSituation( pEnemyGroup );
 		}
+		if( VRConvoyKeepsToRoute( pEnemyGroup ) ) return FALSE;	// VR: a convoy does not turn aside for what it sees next door (VRConvoys.h)
 		ubSectorID = (UINT8)SECTOR( pEnemyGroup->ubSectorX, pEnemyGroup->ubSectorY );
 
 		if( pEnemyGroup && pEnemyGroup->ubSectorY > 1 && EnemyPermittedToAttackSector( &pEnemyGroup, (UINT8)(ubSectorID - 16) ) )

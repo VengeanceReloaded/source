@@ -31,6 +31,13 @@
 //      when it is sent and cleared when it is called home).
 //    - 1.13 sent convoys from the headquarters even when the player held it (reinforcements check this, convoys did
 //      not). Here they leave only from a base the enemy holds.
+//
+// 3. Convoys keep to their route. In 1.13 an enemy group that enters a sector looks at the four next to it, and on
+//    seeing the player's squad, militia or an important undefended sector there it turns aside to attack
+//    (StrategicAILookForAdjacentGroups). A convoy did the same and became a pursuit group: no convoy loot any more,
+//    not counted as a convoy caught, and never home to pay (seen in the test run of 14 December 2026, a convoy turning
+//    on the squad in A9 from B9). Asked whether convoys should keep to their route instead, Andrzej, 14 December
+//    2026: "Keep to route". A convoy still fights wherever its road takes it into the player.
 
 #include "types.h"
 
@@ -57,6 +64,10 @@ BOOLEAN VRConvoyHomeLost( GROUP** ppGroup );
 // A convoy that got home is taken off the map where it stands. Hook: ProcessTransportGroupReachedDestination, in
 // place of SendGroupToPool.
 void VRConvoyEnds( GROUP** ppGroup );
+
+// TRUE for a convoy, which never turns aside to attack what it sees in a sector next to it.
+// Hook: StrategicAILookForAdjacentGroups (Strategic AI.cpp).
+BOOLEAN VRConvoyKeepsToRoute( GROUP* pGroup );
 
 // for the test step "convoy": the bases as read
 UINT8 VRConvoyBaseCount( void );
