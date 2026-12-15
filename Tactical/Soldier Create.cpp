@@ -4,6 +4,7 @@
 #include "VRStartCamo.h"	// VR: starting camouflaged
 #include "VRCivVoices.h"	// VR: the voices of V:R's generated people
 #include "VRDrugs.h"	// VR: several disabilities from drugs at a time
+#include "VRVehicleList.h"	// VR: more than ten vehicles at once
 	#include "Soldier Create.h"
 	#include "Overhead.h"
 	#include "WCheck.h"
@@ -784,6 +785,8 @@ SOLDIERTYPE* TacticalCreateSoldier( SOLDIERCREATE_STRUCT *pCreateStruct, Soldier
 				CreateItem(LEATHER_JACKET, 100, &Soldier.inv[VESTPOS]);
 			}
 		}
+
+		if ( !VRVehicleSoldierMayBeCreated( Soldier.ubBodyType, pCreateStruct->fUseGivenVehicle ) ) return NULL;	// VR: a vehicle the vehicle list has no place for is not created
 
 		// Given team, get an ID for this guy!
 

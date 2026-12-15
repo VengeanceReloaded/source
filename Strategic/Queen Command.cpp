@@ -66,6 +66,7 @@
 
 #include <vector>
 #include "VRTankPlaces.h"	// VR: the most enemies a map holds
+#include "VRVehicleList.h"	// VR: more than ten vehicles at once
 
 //The sector information required for the strategic AI.  Contains the number of enemy troops,
 //as well as intentions, etc.
@@ -2289,6 +2290,7 @@ void AddEnemiesToBattle( GROUP *pGroup, UINT8 ubStrategicInsertionCode, UINT16 u
 	ubCurrSlot = 0;
 	while( ubTotalSoldiers )
 	{
+		if ( VRArrivingVehiclesHaveNoRoom( ubNumTanks, ubNumJeeps, ubTotalSoldiers ) ) break;	// VR: only tanks and jeeps are left and the vehicle list is full; 1.13 looped for ever here
 		if( ubNumElites && Random( ubTotalSoldiers ) < ubNumElites )
 		{
 			ubNumElites--;
@@ -2381,7 +2383,7 @@ void AddEnemiesToBattle( GROUP *pGroup, UINT8 ubStrategicInsertionCode, UINT16 u
 			}
 			UpdateMercInSector( pSoldier, gWorldSectorX, gWorldSectorY, 0 );
 		}
-		else if( ubNumTanks && Random( ubTotalSoldiers ) < (ubNumElites + ubNumTroops + ubNumAdmins + ubNumRobots + ubNumTanks) && ubNumberOfVehicles < 9 )
+		else if( ubNumTanks && Random( ubTotalSoldiers ) < (ubNumElites + ubNumTroops + ubNumAdmins + ubNumRobots + ubNumTanks) && VRRoomForVehicle( ) )	// VR: was ubNumberOfVehicles < 9
 		{
 			ubNumTanks--;
 			ubTotalSoldiers--;
@@ -2404,7 +2406,7 @@ void AddEnemiesToBattle( GROUP *pGroup, UINT8 ubStrategicInsertionCode, UINT16 u
 			}
 			UpdateMercInSector( pSoldier, gWorldSectorX, gWorldSectorY, 0 );
 		}
-		else if ( ubNumJeeps && Random( ubTotalSoldiers ) < (ubNumElites + ubNumTroops + ubNumAdmins + ubNumRobots + ubNumTanks + ubNumJeeps) && ubNumberOfVehicles < 9 )
+		else if ( ubNumJeeps && Random( ubTotalSoldiers ) < (ubNumElites + ubNumTroops + ubNumAdmins + ubNumRobots + ubNumTanks + ubNumJeeps) && VRRoomForVehicle( ) )	// VR: was ubNumberOfVehicles < 9
 		{
 			ubNumJeeps--;
 			ubTotalSoldiers--;

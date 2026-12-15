@@ -42,6 +42,9 @@ enum VRSaveGameVersion : UINT8
 	VR_SAVE_MILITIA_COMMAND,			// 11: the orders militia groups are under and the refusals that still hold follow those
 										//     (Vengeance/VRMilitiaCommand.h)
 	VR_SAVE_MILITIA_COMMANDERS,			// 12: the mercs who command the militia, and how, follow those (Vengeance/VRMilitiaCommander.h)
+	VR_SAVE_VEHICLE_GROUPS,				// 13: the table of the vehicles' travel groups is saved with its length, and the player may own
+										//     more vehicles, which moves every soldier slot behind the player's team
+										//     (Vengeance/VRVehicleList.h)
 
 	VR_SAVE_VERSION_COUNT
 };
@@ -53,7 +56,12 @@ enum VRSaveGameVersion : UINT8
 // table. Converting all of that was not worth it: no V:R game had been released on this
 // code base yet. So plain 1.13 saves and V:R saves older than this are refused. Raise
 // this only when a change again cannot be converted.
-#define VR_SAVE_OLDEST_LOADABLE	VR_SAVE_WIDE_PROFILE_TABLES
+//
+// Raised again with VR_SAVE_VEHICLE_GROUPS: more vehicles for the player are more soldier
+// slots at the end of the player's team, so every soldier of the enemy, the creatures, the
+// militia and the civilians got another number, and everything saved that names a soldier
+// by number would point at the wrong one.
+#define VR_SAVE_OLDEST_LOADABLE	VR_SAVE_VEHICLE_GROUPS
 
 // How many quest facts a plain 1.13 save holds.
 #define VR_NUM_FACTS_PLAIN_113	500

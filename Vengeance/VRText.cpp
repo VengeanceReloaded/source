@@ -193,6 +193,15 @@ static const VRTextRow gVRText[ VR_TEXT_COUNT ] =
 	{ L"Agree to assist %s?", NULL, NULL, NULL, L"Zgodzić się pomóc %s?", NULL, NULL, NULL },
 	// VR_TEXT_MAP_BUTTON_MINES (old V:R's English, 3191e7d; the Polish is new, after 1.13's "Pokaż kopalnie (|M)")
 	{ L"Show |Mines & Oil Rigs", NULL, NULL, NULL, L"Pokaż kopalnie i szyby naftowe (|M)", NULL, NULL, NULL },
+	// VR_TEXT_VEHICLE_LIST_FULL
+	{ L"A vehicle could not be created: %d vehicles exist already, the most the game holds at once.", NULL, NULL, NULL,
+	  L"Nie można utworzyć pojazdu: istnieje już %d pojazdów, a gra nie obsługuje więcej naraz.", NULL, NULL, NULL },
+	// VR_TEXT_VEHICLE_NO_TRAVEL_GROUP
+	{ L"A vehicle could not be created: all %d travel group numbers are in use.", NULL, NULL, NULL,
+	  L"Nie można utworzyć pojazdu: wszystkie numery grup podróżnych (%d) są zajęte.", NULL, NULL, NULL },
+	// VR_TEXT_VEHICLE_NO_SQUAD
+	{ L"Nobody can get into this vehicle: it needs a squad of its own and all %d squads are in use.", NULL, NULL, NULL,
+	  L"Nikt nie może wsiąść do tego pojazdu: potrzebuje on własnego oddziału, a wszystkie oddziały (%d) są zajęte.", NULL, NULL, NULL },
 };
 
 const CHAR16* VRText( VRTextId id )

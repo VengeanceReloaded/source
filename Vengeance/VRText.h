@@ -105,6 +105,11 @@ enum VRTextId
 
 	VR_TEXT_MAP_BUTTON_MINES,			// the map screen's mines button: V:R's map shows oil rigs with the mines; | marks the hotkey
 
+	// a vehicle the game has no room for (VRVehicleList.h); %d is the limit
+	VR_TEXT_VEHICLE_LIST_FULL,			// message log: the vehicle list is full
+	VR_TEXT_VEHICLE_NO_TRAVEL_GROUP,	// message log: no travel group number is free for it
+	VR_TEXT_VEHICLE_NO_SQUAD,			// message log: nobody can get in, the vehicle would need a squad and none is free
+
 	VR_TEXT_COUNT
 };
 

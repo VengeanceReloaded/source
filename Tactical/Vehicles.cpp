@@ -2,6 +2,7 @@
 #include "VRDriving.h"	// VR: who drives
 #include "VRPilot.h"	// VR: the helicopter needs a pilot
 #include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
+#include "VRVehicleList.h"	// VR: more than ten vehicles at once
 	#include "Strategic Pathing.h"
 	#include "Assignments.h"
 	#include "Strategic Movement.h"
@@ -201,6 +202,7 @@ void InitAVehicle(int index, int x, int y)
 // Loop through and create a few soldier squad ID's for vehicles
 void InitAllVehicles( )
 {
+	VRResetVehicleGroups( );	// VR: a new game starts with the ten travel groups again; the table grows with the vehicle list
 	for( int cnt = 0; cnt <	MAX_VEHICLES; ++cnt )
 		InitAVehicle(cnt, 1, 1);
 }
@@ -231,6 +233,8 @@ INT32 AddVehicleToList( INT16 sMapX, INT16 sMapY, INT32 sGridNo, ProfileID ubTyp
 	BOOLEAN fFoundEmpty = FALSE;
 	GROUP *pGroup;
 
+	if ( !VRVehicleListTakesAnother( ) ) return( -1 );	// VR: the list is full or its next slot would get no travel group; says so in the message log
+
 	if( pVehicleList != NULL )
 	{
 		// not the first, add to list
@@ -252,7 +256,7 @@ INT32 AddVehicleToList( INT16 sMapX, INT16 sMapY, INT32 sGridNo, ProfileID ubTyp
 		iCount = ubNumberOfVehicles;
 	}
 
-	if( iCount == 0 )
+	if( iCount == 0 && fFoundEmpty == FALSE )	// VR: only for an empty list. 1.13 also came here when the free place it found was place 0, and replaced the whole list by a new one of one vehicle
 	{
 		pVehicleList = (VEHICLETYPE *) MemAlloc( sizeof( VEHICLETYPE ) );
 
@@ -305,7 +309,7 @@ INT32 AddVehicleToList( INT16 sMapX, INT16 sMapY, INT32 sGridNo, ProfileID ubTyp
 	pVehicleList[ iCount ].iMoveSound			= gNewVehicle[ ubType ].iNewMoveVehicleSndID;
 	pVehicleList[ iCount ].iOutOfSound			= gNewVehicle[ ubType ].iNewEnterVehicleSndID;
 	pVehicleList[ iCount ].ubProfileID			= ubType; //gNewVehicle[ ubType ].ubNewVehicleTypeProfileID;//gNewVehicle[ ubType ].uiIndex;  //gNewVehicle[ ubType ].ubNewVehicleTypeProfileID;  //
-	pVehicleList[ iCount ].ubMovementGroup	= gubVehicleMovementGroups[ iCount ];
+	pVehicleList[ iCount ].ubMovementGroup	= VRVehicleGroupForSlot( iCount );	// VR: was gubVehicleMovementGroups[ iCount ], read without a look at the table's ten entries
 	pVehicleList[ iCount ].ubDriver = NOBODY;
 
 	// ATE: Add movement mask to group...
@@ -493,6 +497,8 @@ BOOLEAN AddSoldierToVehicle( SOLDIERTYPE *pSoldier, INT32 iId, UINT8 ubSeatIndex
 		if(MercPtrs[x]->bTeam == OUR_TEAM && (MercPtrs[x]->flags.uiStatusFlags & SOLDIER_VEHICLE) && MercPtrs[x]->bActive == TRUE)
 			vCount ++;
 	}
+
+	if ( VRVehicleGetsNoSquad( iId, pSoldier, pVehicleSoldier ) ) return( FALSE );	// VR: all squads are in use; 1.13 went on with the vehicle on no squad
 
 	if( pVehicleSoldier )
 	{
@@ -2670,7 +2676,8 @@ BOOLEAN NewSaveVehicleMovementInfoToSavedGameFile( HWFILE hFile )
 //	{
 //		return(FALSE);
 //	}
-	for (int cnt=0; cnt<MAX_VEHICLES; ++cnt) {
+	if ( !VRSaveVehicleGroupCount( hFile ) ) return( FALSE );	// VR: the table's length comes first
+	for (int cnt=0; cnt<(int)gubVehicleMovementGroups.size(); ++cnt) {	// VR: the whole table; was MAX_VEHICLES
 		FileWrite( hFile, &gubVehicleMovementGroups[cnt], sizeof( INT8 ), &uiNumBytesWritten );
 		if( uiNumBytesWritten != sizeof( INT8 ) ) {
 			return(FALSE);
@@ -2683,7 +2690,8 @@ BOOLEAN NewSaveVehicleMovementInfoToSavedGameFile( HWFILE hFile )
 
 BOOLEAN NewLoadVehicleMovementInfoFromSavedGame(CHAR8** ppBuffer)
 {
-	for ( int cnt = 0; cnt < MAX_VEHICLES; ++cnt ) {
+	if ( !VRLoadVehicleGroupCount( ppBuffer ) ) return( FALSE );	// VR: the table's length comes first; the table is made that long
+	for ( int cnt = 0; cnt < (int)gubVehicleMovementGroups.size(); ++cnt ) {	// VR: the whole table; was MAX_VEHICLES
 		if (!LoadDataFromBuffer(&gubVehicleMovementGroups[cnt], *ppBuffer, sizeof(INT8), "NewVehicleMovementInfo"))
 		{
 			break;

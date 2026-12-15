@@ -338,7 +338,7 @@ BOOLEAN AddCharacterToSquad( SOLDIERTYPE *pCharacter, INT8 bSquadValue )
 				INT32 iCounter = 0;
 				for( iCounter = 0; iCounter < ubNumberOfVehicles ; iCounter++ )
 				{
-					if(pVehicleList[ iCounter ].ubProfileID == pCharacter->ubProfile)
+					if( iCounter == pCharacter->bVehicleID )	// VR: the soldier's own vehicle; was the first vehicle in the list of the same profile
 						break;
 				}
 				//AddPlayerToGroup( pVehicleList[iCounter].ubMovementGroup, pCharacter	);
@@ -1693,7 +1693,7 @@ void CheckSquadMovementGroups( void )
 					INT32 iCounter = 0;
 					for (iCounter = 0; iCounter < ubNumberOfVehicles; iCounter++)
 					{
-						if (pVehicleList[iCounter].ubProfileID == Squad[iSquad][iSoldier]->ubProfile)
+						if ( iCounter == Squad[iSquad][iSoldier]->bVehicleID )	// VR: the soldier's own vehicle; was the first vehicle in the list of the same profile
 							break;
 					}
 					Squad[iSquad][iSoldier]->ubGroupID = pVehicleList[iCounter].ubMovementGroup;

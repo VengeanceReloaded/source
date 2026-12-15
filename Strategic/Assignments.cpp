@@ -4,6 +4,7 @@
 #include "VRDriving.h"	// VR: who drives
 #include "VRPilot.h"	// VR: the helicopter needs a pilot
 #include "VRIntel.h"	// VR: V:R's wanted men at the R.I.S. website
+#include "VRVehicleList.h"	// VR: more than ten vehicles at once
 #include "strategic.h"
 #include "Items.h"
 #include "Overhead.h"
@@ -110,7 +111,7 @@ enum{
 	REPAIR_MENU_VEHICLE1 = 0,
 	REPAIR_MENU_VEHICLE2,
 	REPAIR_MENU_VEHICLE3,
-	REPAIR_MENU_SAM_SITE,
+	REPAIR_MENU_SAM_SITE = VR_MAX_VEHICLES_AT_ONCE,	// VR: was 3. A line's choice is a vehicle's number in the vehicle list or one of these four, so they must lie above every vehicle number
 	REPAIR_MENU_ROBOT,
 	REPAIR_MENU_ITEMS,
 	REPAIR_MENU_CANCEL,
@@ -123,7 +124,7 @@ enum{
 	VEHICLE_MENU_VEHICLE4,	// WANNE: Allow up to 6 vehicles
 	VEHICLE_MENU_VEHICLE5,
 	VEHICLE_MENU_VEHICLE6,
-	VEHICLE_MENU_CANCEL,
+	VEHICLE_MENU_CANCEL = VR_MAX_VEHICLES_AT_ONCE,	// VR: was 6, so the seventh vehicle's line cancelled the menu
 };
 
 enum{
@@ -231,7 +232,7 @@ MOUSE_REGION	gSquadMenuRegion[ MAX_SQUAD_MENU_STRING_COUNT ];
 MOUSE_REGION	gContractMenuRegion[ MAX_CONTRACT_MENU_STRING_COUNT ];
 MOUSE_REGION	gRemoveMercAssignRegion[ MAX_REMOVE_MERC_COUNT ];
 MOUSE_REGION	gEpcMenuRegion[ MAX_EPC_MENU_STRING_COUNT ];
-MOUSE_REGION	gRepairMenuRegion[ 20 ];
+MOUSE_REGION	gRepairMenuRegion[ VR_MAX_VEHICLES_AT_ONCE + 4 ];	// VR: was 20; every vehicle, the SAM site, the robot, items and cancel
 MOUSE_REGION	gMoveItem[MOVEITEM_MAX_SECTORS_WITH_MODIFIER + 1];
 MOUSE_REGION	gDisease[DISEASE_MENU_CANCEL + 1];
 MOUSE_REGION	gSpy[INTEL_MENU_CANCEL + 1];
@@ -243,10 +244,10 @@ UINT16			usMoveItemSectors[MOVEITEM_MAX_SECTORS_WITH_MODIFIER];
 #define MOVEITEM_SECTOR_OFFSET	10
 
 // mouse region for vehicle menu
-MOUSE_REGION		gVehicleMenuRegion[ 20 ];
+MOUSE_REGION		gVehicleMenuRegion[ VR_MAX_VEHICLES_AT_ONCE + 1 ];	// VR: was 20; every vehicle and cancel
 // HEADROCK HAM 3.6: Facility Menu
 MOUSE_REGION	gFacilityMenuRegion[ MAX_NUM_FACILITY_TYPES ];
-MOUSE_REGION	gFacilityAssignmentMenuRegion[ NUM_FACILITY_ASSIGNMENTS ];
+MOUSE_REGION	gFacilityAssignmentMenuRegion[ NUM_FACILITY_ASSIGNMENTS + VR_MAX_VEHICLES_AT_ONCE + 1 ];	// VR: was NUM_FACILITY_ASSIGNMENTS; "repair vehicle" is one line per vehicle, and cancel is a line too
 // anv: snitch menus
 MOUSE_REGION	gSnitchMenuRegion[ MAX_SNITCH_MENU_STRING_COUNT ];
 MOUSE_REGION	gSnitchToggleMenuRegion[ MAX_SNITCH_TOGGLE_MENU_STRING_COUNT ];
@@ -10284,7 +10285,7 @@ void RepairMenuBtnCallback( MOUSE_REGION * pRegion, INT32 iReason )
 
 	if ( pSoldier && pSoldier->bActive && ( iReason & MSYS_CALLBACK_REASON_LBUTTON_UP ) )
 	{
-		if( ( iRepairWhat >= REPAIR_MENU_VEHICLE1 ) && ( iRepairWhat <= REPAIR_MENU_VEHICLE3 ) )
+		if( ( iRepairWhat >= REPAIR_MENU_VEHICLE1 ) && ( iRepairWhat < REPAIR_MENU_SAM_SITE ) )	// VR: was <= REPAIR_MENU_VEHICLE3, so only the first three vehicles of the list could be picked
 		{
 			// repair VEHICLE
 
@@ -20389,7 +20390,7 @@ BOOLEAN DisplayFacilityAssignmentMenu( SOLDIERTYPE *pSoldier, UINT8 ubFacilityTy
 	INT32 iCounterB = 0;
 	INT32 hStringHandle=0;
 	CHAR16 sTempString[128];
-	BOOLEAN fFoundVehicle;
+	BOOLEAN fFoundVehicle = FALSE;	// VR: was not set before it is read
 
 	// first, clear pop up box
 	RemoveBox(ghFacilityAssignmentBox);
@@ -22036,7 +22037,7 @@ void HandleShadingOfLinesForFacilityAssignmentMenu( void )
 				// Test to see whether there are any.
 				for ( INT32 iCounterB = 0; iCounterB < ubNumberOfVehicles; ++iCounterB )
 				{
-					if ( pVehicleList[iCounterB].fValid == TRUE )
+					if ( pVehicleList[iCounterB].fValid == TRUE && IsThisVehicleAccessibleToSoldier( pSoldier, iCounterB ) )	// VR: only the vehicles that have a line in the menu; 1.13 counted a line for every vehicle in the world
 					{
 						if ( IsThisVehicleAccessibleToSoldier( pSoldier, iCounterB ) &&
 							CanCharacterFacility( pSoldier, ubFacilityType, iCounter ) )
