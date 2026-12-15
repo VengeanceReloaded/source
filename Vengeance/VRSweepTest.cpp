@@ -34,6 +34,11 @@
 #include "strategic.h"
 #include "VRInventory.h"
 #include "GameSettings.h"
+#include "Arms Dealer Init.h"
+#include "ArmsDealerInvInit.h"
+#include "Store Inventory.h"
+#include "Faces.h"
+#include "Interface.h"
 #include <string>
 #include <vector>
 #include <sstream>
@@ -272,6 +277,125 @@ static void Create( const std::vector<std::string>& words, VRSweepLog Log )
 	CreateItem( (UINT16)iItem, 100, &object );
 	Log( "SWEEP create %d: attachments [%s] (inventory system %d, attachment system %d: 0 old)", iItem, Attachments( object ).c_str(),
 		(INT32)gGameOptions.ubInventorySystem, (INT32)gGameOptions.ubAttachmentSystem );
+}
+
+// tohit <item>...: each gun as the game creates it, its own to-hit bonus and that of every part it comes with
+// mounted, and their sum (the conversion set the gun's own value so that the sum is V:R's old one: Andrzej,
+// 15 December 2026, "Keep V:R's accuracy")
+static void ToHit( const std::vector<std::string>& words, VRSweepLog Log )
+{
+	for ( size_t i = 1; i < words.size(); ++i )
+	{
+		const INT32 iItem = Number( words, i, 0 );
+		if ( iItem <= 0 || iItem >= MAXITEMS )
+		{
+			Log( "SWEEP tohit %s: no such item", words[i].c_str() );
+			continue;
+		}
+		OBJECTTYPE object;
+		CreateItem( (UINT16)iItem, 100, &object );
+		INT32 iSum = Item[ iItem ].tohitbonus;
+		std::string parts;
+		char szPart[64];
+		if ( object.exists() )
+		{
+			for ( attachmentList::iterator iter = object[0]->attachments.begin(); iter != object[0]->attachments.end(); ++iter )
+			{
+				if ( !iter->exists() )
+					continue;
+				iSum += Item[ iter->usItem ].tohitbonus;
+				sprintf( szPart, " +%d (%d)", (INT32)iter->usItem, (INT32)Item[ iter->usItem ].tohitbonus );
+				parts += szPart;
+			}
+		}
+		Log( "SWEEP tohit %d %ls: own %d; mounted%s; sum %d", iItem, Item[ iItem ].szLongItemName, (INT32)Item[ iItem ].tohitbonus,
+			parts.empty() ? " nothing" : parts.c_str(), iSum );
+	}
+}
+
+// stock <dealer profile> <item>...: what the shop of the dealer with that profile may hold of each item (its
+// inventory table) and holds now
+static void Stock( const std::vector<std::string>& words, VRSweepLog Log )
+{
+	const INT32 iProfile = Number( words, 1, -1 );
+	const INT8 bDealer = ValidProfile( iProfile ) ? GetArmsDealerIDFromMercID( (ProfileID)iProfile ) : -1;
+	if ( bDealer < 0 || (size_t)bDealer >= gArmsDealersInventory.size() )
+	{
+		Log( "SWEEP stock: profile %d is no arms dealer", iProfile );
+		return;
+	}
+	for ( size_t i = 2; i < words.size(); ++i )
+	{
+		const INT32 iItem = Number( words, i, 0 );
+		if ( iItem <= 0 || iItem >= MAXITEMS )
+			continue;
+		INT32 iHeld = 0;
+		INT32 iOnOrder = 0;
+		for ( DealerItemList::iterator iter = gArmsDealersInventory[ bDealer ].begin(); iter != gArmsDealersInventory[ bDealer ].end(); ++iter )
+		{
+			if ( iter->object.usItem != iItem )
+				continue;
+			if ( iter->ItemIsInInventory() )
+				iHeld += iter->object.ubNumberOfObjects;
+			iOnOrder += iter->ubQtyOnOrder;
+		}
+		Log( "SWEEP stock %d (dealer %d) item %d %ls: may hold %d, holds %d, on order %d", iProfile, (INT32)bDealer, iItem,
+			Item[ iItem ].szLongItemName, (INT32)GetDealersMaxItemAmount( (UINT8)bDealer, (UINT16)iItem ), iHeld, iOnOrder );
+	}
+}
+
+// bobbyray <item>...: how many of each item Bobby Ray's new and used lists may hold, and hold now
+static void BobbyRay( const std::vector<std::string>& words, VRSweepLog Log )
+{
+	for ( size_t i = 1; i < words.size(); ++i )
+	{
+		const INT32 iItem = Number( words, i, 0 );
+		if ( iItem <= 0 || iItem >= MAXITEMS )
+			continue;
+		INT32 iNew = -1, iUsed = -1;
+		for ( INT32 j = 0; j < MAXITEMS; ++j )
+		{
+			if ( LaptopSaveInfo.BobbyRayInventory[ j ].usItemIndex == iItem && iNew < 0 )
+				iNew = LaptopSaveInfo.BobbyRayInventory[ j ].ubQtyOnHand;
+			if ( LaptopSaveInfo.BobbyRayUsedInventory[ j ].usItemIndex == iItem && iUsed < 0 )
+				iUsed = LaptopSaveInfo.BobbyRayUsedInventory[ j ].ubQtyOnHand;
+		}
+		Log( "SWEEP bobbyray %d %ls: new list may hold %d, holds %d; used list may hold %d, holds %d (-1: not on the list); coolness %d",
+			iItem, Item[ iItem ].szLongItemName, (INT32)StoreInventory[ iItem ][ BOBBY_RAY_NEW ], iNew,
+			(INT32)StoreInventory[ iItem ][ BOBBY_RAY_USED ], iUsed, (INT32)Item[ iItem ].ubCoolness );
+	}
+}
+
+// paint <profile> <jungle> <urban> <desert> <snow>: the merc's face paint set to these, and his face made again as
+// putting on a camouflage kit does (Soldier Control.cpp), so the panel draws the face that paint picks
+static void Paint( const std::vector<std::string>& words, VRSweepLog Log )
+{
+	const INT32 iProfile = Number( words, 1, -1 );
+	SOLDIERTYPE* pSoldier = ValidProfile( iProfile ) ? FindSoldierByProfileID( (ProfileID)iProfile, FALSE ) : NULL;
+	if ( !pSoldier )
+	{
+		Log( "SWEEP paint: profile %d has no soldier", iProfile );
+		return;
+	}
+	pSoldier->bCamo = (INT8)Number( words, 2, 0 );
+	pSoldier->urbanCamo = (INT8)Number( words, 3, 0 );
+	pSoldier->desertCamo = (INT8)Number( words, 4, 0 );
+	pSoldier->snowCamo = (INT8)Number( words, 5, 0 );
+	const BOOLEAN fCamoFace = SetCamoFace( pSoldier );
+	if ( gGameExternalOptions.fShowCamouflageFaces )
+	{
+		DeleteSoldierFace( pSoldier );
+		pSoldier->iFaceIndex = InitSoldierFace( pSoldier );
+	}
+	if ( pSoldier->bInSector )
+		pSoldier->CreateSoldierPalettes();
+	fInterfacePanelDirty = DIRTYLEVEL2;
+	const CAMO_FACE& camo = gCamoFace[ pSoldier->ubProfile ];
+	Log( "SWEEP paint %d %ls: paint %d %d %d %d; camouflage faces shown %d; a camouflaged face %d (jungle %d urban %d desert %d snow %d); face index %d, face file number %d",
+		iProfile, gMercProfiles[ iProfile ].zNickname, (INT32)pSoldier->bCamo, (INT32)pSoldier->urbanCamo, (INT32)pSoldier->desertCamo,
+		(INT32)pSoldier->snowCamo, (INT32)gGameExternalOptions.fShowCamouflageFaces, (INT32)fCamoFace, (INT32)camo.gCamoface,
+		(INT32)camo.gUrbanCamoface, (INT32)camo.gDesertCamoface, (INT32)camo.gSnowCamoface, (INT32)pSoldier->iFaceIndex,
+		(INT32)gMercProfiles[ iProfile ].ubFaceIndex );
 }
 
 // systems: the inventory and attachment systems of this game, and V:R's rules for them (VRInventory.h)
@@ -545,6 +669,14 @@ void VRSweepTest( const char* szLine, VRSweepLog Log )
 		Systems( Log );
 	else if ( what == "approach" )
 		Approach( words, Log );
+	else if ( what == "tohit" )
+		ToHit( words, Log );
+	else if ( what == "stock" )
+		Stock( words, Log );
+	else if ( what == "bobbyray" )
+		BobbyRay( words, Log );
+	else if ( what == "paint" )
+		Paint( words, Log );
 	else
 		Log( "  sweep: not understood: %s", szLine );
 }

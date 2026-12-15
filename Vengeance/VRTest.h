@@ -293,6 +293,13 @@
 //       approach <profile>                           the profile's talk values
 //       create <item>                                the item as the game creates it, with its attachments
 //       systems                                      the inventory and attachment systems, and V:R's rules for them
+//       tohit <item>...                              each gun as created: its own to-hit bonus, the parts mounted on it
+//                                                    with theirs, and the sum
+//       stock <dealer profile> <item>...             how many of each item the dealer's shop may hold and holds now
+//       bobbyray <item>...                           how many of each item Bobby Ray's new and used lists may hold and
+//                                                    hold now
+//       paint <profile> <jungle> <urban> <desert> <snow>  the merc's face paint set, and his face made again as a
+//                                                    camouflage kit does, so the panel shows the face it picks
 //   overview on|off                              open the sector's overview as the Insert key does in the tactical
 //                                                view, or leave it; writes whether it is open and how much address
 //                                                space is free (the figure is from before the step acts)
