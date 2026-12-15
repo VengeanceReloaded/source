@@ -39,6 +39,11 @@
 #include "Store Inventory.h"
 #include "Faces.h"
 #include "Interface.h"
+#include "Handle Items.h"
+#include "worlddef.h"
+#include "worldman.h"
+#include "Isometric Utils.h"
+#include "PATHAI.H"
 #include <string>
 #include <vector>
 #include <sstream>
@@ -398,6 +403,54 @@ static void Paint( const std::vector<std::string>& words, VRSweepLog Log )
 		(INT32)gMercProfiles[ iProfile ].ubFaceIndex );
 }
 
+// build <profile> <item>: the merc gets the item in his hand and builds what StructureConstruct.xml builds with it
+// on a free dry tile a few steps east of him, through the game's own building (BuildFortification)
+static void Build( const std::vector<std::string>& words, VRSweepLog Log )
+{
+	const INT32 iProfile = Number( words, 1, -1 );
+	const INT32 iItem = Number( words, 2, 0 );
+	SOLDIERTYPE* pSoldier = ValidProfile( iProfile ) ? FindSoldierByProfileID( (ProfileID)iProfile, FALSE ) : NULL;
+	if ( !pSoldier || !pSoldier->bInSector || iItem <= 0 || iItem >= MAXITEMS )
+	{
+		Log( "SWEEP build: profile %d is not in the loaded sector, or item %d is none", iProfile, iItem );
+		return;
+	}
+	INT32 iConstruct = -1;
+	for ( INT32 i = 0; i < STRUCTURE_CONSTRUCT_MAX && iConstruct < 0; ++i )
+		if ( gStructureConstruct[ i ].usCreationItem == iItem )
+			iConstruct = i;
+	if ( iConstruct < 0 )
+	{
+		Log( "SWEEP build: nothing in StructureConstruct.xml is built with item %d", iItem );
+		return;
+	}
+	INT32 sTile = NOWHERE;
+	for ( INT32 iPlace = 0; iPlace < 400 && sTile == NOWHERE; ++iPlace )
+	{
+		const INT32 sTry = pSoldier->sGridNo + 3 + ( iPlace % 20 ) * 2 + ( ( iPlace / 20 + 10 ) % 20 - 10 ) * 2 * WORLD_COLS;
+		if ( TileIsOutOfBounds( sTry ) || !GridNoOnVisibleWorldTile( sTry ) || gpWorldLevelData[ sTry ].pStructureHead || gpWorldLevelData[ sTry ].pStructHead
+			 || WhoIsThere2( sTry, 0 ) != NOBODY || gubWorldMovementCosts[ sTry ][ EAST ][ 0 ] >= TRAVELCOST_BLOCKED || TERRAIN_IS_WATER( GetTerrainType( sTry ) ) )
+			continue;
+		sTile = sTry;
+	}
+	if ( sTile == NOWHERE )
+	{
+		Log( "SWEEP build: no free tile near tile %d", pSoldier->sGridNo );
+		return;
+	}
+	const UINT8 ubCostBefore = gubWorldMovementCosts[ sTile ][ EAST ][ 0 ];
+	DeleteObj( &pSoldier->inv[ HANDPOS ] );
+	CreateItem( (UINT16)iItem, 100, &pSoldier->inv[ HANDPOS ] );
+	const BOOLEAN fBuilt = BuildFortification( sTile, pSoldier, &pSoldier->inv[ HANDPOS ] );
+	INT32 iStructures = 0;
+	for ( STRUCTURE* pStructure = gpWorldLevelData[ sTile ].pStructureHead; pStructure; pStructure = pStructure->pNext )
+		++iStructures;
+	Log( "SWEEP build: profile %d at tile %d builds \"%s\" (%s) with item %d %ls on tile %d: %s; structures there now %d; a step onto it from the west cost %u, now %u (%u and up: no way); in his hand now item %d",
+		iProfile, pSoldier->sGridNo, gStructureConstruct[ iConstruct ].szTileSetDisplayName, gStructureConstruct[ iConstruct ].szTileSetName, iItem,
+		Item[ iItem ].szLongItemName, sTile, fBuilt ? "built" : "NOT BUILT", iStructures, (UINT32)ubCostBefore, (UINT32)gubWorldMovementCosts[ sTile ][ EAST ][ 0 ],
+		(UINT32)TRAVELCOST_BLOCKED, (INT32)pSoldier->inv[ HANDPOS ].usItem );
+}
+
 // systems: the inventory and attachment systems of this game, and V:R's rules for them (VRInventory.h)
 static void Systems( VRSweepLog Log )
 {
@@ -677,6 +730,8 @@ void VRSweepTest( const char* szLine, VRSweepLog Log )
 		BobbyRay( words, Log );
 	else if ( what == "paint" )
 		Paint( words, Log );
+	else if ( what == "build" )
+		Build( words, Log );
 	else
 		Log( "  sweep: not understood: %s", szLine );
 }

@@ -298,6 +298,8 @@
 //       stock <dealer profile> <item>...             how many of each item the dealer's shop may hold and holds now
 //       bobbyray <item>...                           how many of each item Bobby Ray's new and used lists may hold and
 //                                                    hold now
+//       build <profile> <item>                       the merc builds what the item builds (StructureConstruct.xml) on a
+//                                                    free tile east of him, through the game's own building
 //       paint <profile> <jungle> <urban> <desert> <snow>  the merc's face paint set, and his face made again as a
 //                                                    camouflage kit does, so the panel shows the face it picks
 //   overview on|off                              open the sector's overview as the Insert key does in the tactical
