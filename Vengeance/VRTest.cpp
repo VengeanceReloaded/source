@@ -2423,8 +2423,12 @@ static void ListTauntPersonalities( UINT32 uiWho )
 	static const char* szAttitude[] = { "defensive", "brave solo", "brave aid", "cunning solo", "cunning aid", "aggressive", "max", "attack slay only" };
 	const BOOLEAN fMilitia = ( ubTeam == MILITIA_TEAM );
 	INT32 iCount[ VR_NUM_PERSONALITIES + 1 ] = { 0 };	// the army's, or the militia's (fewer)
-	Log( "PERSONALITIES kind %u: the table holds %d lines, %d written taunts are loaded, voice taunts are %s",
-		uiWho, fMilitia ? VRMilitiaTauntLines() : VRTauntPersonalityLines(), (INT32)num_found_taunt, gTauntsSettings.fTauntVoice ? "on" : "off" );
+	INT32 iCensored = 0;	// taunts that came with a censored text (1.13 never read them: Tactical/XML_Taunts.cpp)
+	for ( UINT16 i = 0; i < num_found_taunt; ++i )
+		if ( zTaunt[ i ].szCensoredText[ 0 ] != 0 )
+			++iCensored;
+	Log( "PERSONALITIES kind %u: the table holds %d lines, %d written taunts are loaded, %d of them with a censored text, voice taunts are %s",
+		uiWho, fMilitia ? VRMilitiaTauntLines() : VRTauntPersonalityLines(), (INT32)num_found_taunt, iCensored, gTauntsSettings.fTauntVoice ? "on" : "off" );
 	for ( SoldierID id = gTacticalStatus.Team[ ubTeam ].bFirstID; id <= gTacticalStatus.Team[ ubTeam ].bLastID; ++id )
 	{
 		SOLDIERTYPE* pSoldier = id;

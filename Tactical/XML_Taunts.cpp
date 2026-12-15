@@ -53,6 +53,7 @@ tauntStartElementHandle(void *userData, const XML_Char *name, const XML_Char **a
 			   (strcmp(name, "uiIndex") == 0 ||
 				strcmp(name, "szText") == 0 ||
 				strcmp(name, "szCensoredText") == 0 ||
+				strcmp(name, "szTextCensored") == 0 ||	// VR: the taunt files spell it this way (1.13's own too), so the censored texts were never read
 
 				strcmp(name, "aggressive") == 0 ||
 				strcmp(name, "defensive") == 0 ||
@@ -309,7 +310,7 @@ tauntEndElementHandle(void *userData, const XML_Char *name)
 			MultiByteToWideChar( CP_UTF8, 0, pData->szCharData, -1, pData->curTaunt.szText, sizeof(pData->curTaunt.szText)/sizeof(pData->curTaunt.szText[0]) );
 			pData->curTaunt.szText[sizeof(pData->curTaunt.szText)/sizeof(pData->curTaunt.szText[0]) - 1] = '\0';
 		}
-		else if(strcmp(name, "szCensoredText") == 0 )
+		else if(strcmp(name, "szCensoredText") == 0 || strcmp(name, "szTextCensored") == 0 )	// VR: both spellings, see above
 		{
 			pData->curElement = ELEMENT;
 			
