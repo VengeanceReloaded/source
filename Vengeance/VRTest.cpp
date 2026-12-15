@@ -5369,10 +5369,35 @@ void VRTestTick( void )
 			UINT32 uiWaited = 0;
 			INT32 iOnMap = 0;
 			BOOLEAN fGroupHere = FALSE;
+			// the player's groups as the battle check sees them (Strategic Movement.cpp CheckConditionsForBattle: a
+			// battle needs one of them in the arriving group's sector, not between sectors, nobody of it in transit)
+			for ( GROUP* pOurs = gpGroupList; pOurs; pOurs = pOurs->next )
+				if ( pOurs->usGroupTeam == OUR_TEAM && pOurs->ubGroupSize )
+					Log( "ASDARRIVE the player's group %d: sector %c%d level %d, between sectors %d, size %d, vehicle %d, someone in transit, dead or captured %d",
+						(INT32)pOurs->ubGroupID, (char)( 'A' + pOurs->ubSectorY - 1 ), (INT32)pOurs->ubSectorX, (INT32)pOurs->ubSectorZ, (INT32)pOurs->fBetweenSectors,
+						(INT32)pOurs->ubGroupSize, (INT32)pOurs->fVehicle, (INT32)GroupHasInTransitDeadOrPOWMercs( pOurs ) );
+			INT32 iLastPlace = -1, iTraced = 0;	// the group's place as one number, to write only its changes
 			while ( uiWaited < step.uiMilliseconds )
 			{
 				WarpGameTime( 5 * 60, WARPTIME_PROCESS_EVENTS_NORMALLY );
 				uiWaited += 5;
+				{
+					GROUP* pTraced = gubVRTestASDGroup ? GetGroup( gubVRTestASDGroup ) : NULL;
+					const INT32 iPlace = !pTraced ? 0 : ( ( ( pTraced->ubSectorX * 20 + pTraced->ubSectorY ) * 20 + pTraced->ubNextX ) * 20 + pTraced->ubNextY ) * 2 + ( pTraced->fBetweenSectors ? 1 : 0 );
+					if ( iPlace != iLastPlace && iTraced < 60 )
+					{
+						++iTraced;
+						iLastPlace = iPlace;
+						if ( !pTraced )
+							Log( "ASDARRIVE minute %u: the group is gone", GetWorldTotalMin() );
+						else
+							Log( "ASDARRIVE minute %u: the group in %c%d, next %c%d, between sectors %d, arrival at %u, size %d, team %d, intention %d, flags %u",
+								GetWorldTotalMin(), (char)( 'A' + pTraced->ubSectorY - 1 ), (INT32)pTraced->ubSectorX,
+								pTraced->ubNextY ? (char)( 'A' + pTraced->ubNextY - 1 ) : '-', (INT32)pTraced->ubNextX, (INT32)pTraced->fBetweenSectors,
+								pTraced->uiArrivalTime, (INT32)pTraced->ubGroupSize, (INT32)pTraced->usGroupTeam,
+								pTraced->pEnemyGroup ? (INT32)pTraced->pEnemyGroup->ubIntention : -1, (UINT32)pTraced->uiFlags );
+					}
+				}
 				iOnMap = 0;
 				for ( SoldierID id = gTacticalStatus.Team[ ENEMY_TEAM ].bFirstID; id <= gTacticalStatus.Team[ ENEMY_TEAM ].bLastID; ++id )
 				{
