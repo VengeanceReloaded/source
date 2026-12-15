@@ -502,16 +502,16 @@ void MercArrivesCallback( SoldierID ubSoldierID )
 		}
 	}
 
-	// add the guy to a squad
-	AddCharacterToAnySquad( pSoldier );
-
-	// ATE: Make sure we use global.....
+	// VR: the landing zone first, the squad after. 1.13 added the merc to a squad while he still had the sector he was hired for, and set the landing zone's sector on him only afterwards: when the two differ (a hire by GameInit.lua rerouted off an enemy-held sector, then the landing zone reset by InitNewGame), the squad's group stayed in the old sector, the next merc no longer matched the first and got a squad of his own, and no enemy group ever met the squad on its map
 	if ( pSoldier->flags.fUseLandingZoneForArrival )
 	{
 		pSoldier->sSectorX	= gsMercArriveSectorX;
 		pSoldier->sSectorY	= gsMercArriveSectorY;
 		pSoldier->bSectorZ	= 0;
 	}
+
+	// add the guy to a squad
+	AddCharacterToAnySquad( pSoldier );
 
 	// Add merc to sector ( if it's the current one )
 	if ( gWorldSectorX == pSoldier->sSectorX && gWorldSectorY == pSoldier->sSectorY && pSoldier->bSectorZ == gbWorldSectorZ )
