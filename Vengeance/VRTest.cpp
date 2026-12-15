@@ -79,6 +79,8 @@
 #include "FileMan.h"
 #include "Animation Data.h"
 #include "worlddef.h"
+#include "Map Edgepoints.h"
+#include "Map Information.h"
 #include "VRStoryNumbers.h"
 #include "history.h"
 #include "Vehicles.h"
@@ -5545,6 +5547,38 @@ void VRTestTick( void )
 				pAsd ? (INT32)pAsd->ubGroupSize : 0, pAsd ? (INT32)pAsd->pEnemyGroup->ubTroopsInBattle : 0, pAsd ? (INT32)pAsd->pEnemyGroup->ubElitesInBattle : 0,
 				pAsd ? (INT32)pAsd->pEnemyGroup->ubRobotsInBattle : 0, pAsd ? (INT32)pAsd->pEnemyGroup->ubJeepsInBattle : 0,
 				pAsd ? (INT32)pAsd->pEnemyGroup->ubTanksInBattle : 0 );
+			// where the enemies on the map stand against the map's saved edge points: an arriving group is put on the
+			// points of the side it comes from (Queen Command.cpp, ChooseMapEdgepoints), so right after it has come in
+			// its soldiers stand on that side's points (A7's west and east points lay above its cliff until 14 Dec 2026)
+			{
+				INT32* const pPoints[ 4 ] = { gps1stNorthEdgepointArray, gps1stEastEdgepointArray, gps1stSouthEdgepointArray, gps1stWestEdgepointArray };
+				const UINT16 usPoints[ 4 ] = { gus1stNorthEdgepointArraySize, gus1stEastEdgepointArraySize, gus1stSouthEdgepointArraySize, gus1stWestEdgepointArraySize };
+				static const char* szSide[ 5 ] = { "north", "east", "south", "west", "none" };
+				INT32 iOn[ 5 ] = { 0 };
+				std::string where;
+				for ( SoldierID id = gTacticalStatus.Team[ ENEMY_TEAM ].bFirstID; id <= gTacticalStatus.Team[ ENEMY_TEAM ].bLastID; ++id )
+				{
+					SOLDIERTYPE* pOne = id;
+					if ( !pOne->bActive || !pOne->bInSector || pOne->stats.bLife <= 0 )
+						continue;
+					INT32 iSide = 4;
+					for ( INT32 iArray = 0; iArray < 4 && iSide == 4; ++iArray )
+						for ( UINT16 usPoint = 0; pPoints[ iArray ] && usPoint < usPoints[ iArray ]; ++usPoint )
+							if ( pPoints[ iArray ][ usPoint ] == pOne->sGridNo )
+							{
+								iSide = iArray;
+								break;
+							}
+					++iOn[ iSide ];
+					CHAR8 szOne[ 64 ];
+					sprintf( szOne, " id %d tile %d (%s);", (INT32)pOne->ubID, (INT32)pOne->sGridNo, szSide[ iSide ] );
+					where += szOne;
+				}
+				Log( "ENEMYUNITS edge points of the map: north %d (entry %d), east %d (entry %d), south %d (entry %d), west %d (entry %d); enemies standing on "
+					"a north point %d, east %d, south %d, west %d, on none %d:%s", (INT32)usPoints[ 0 ], (INT32)gMapInformation.sNorthGridNo, (INT32)usPoints[ 1 ],
+					(INT32)gMapInformation.sEastGridNo, (INT32)usPoints[ 2 ], (INT32)gMapInformation.sSouthGridNo, (INT32)usPoints[ 3 ],
+					(INT32)gMapInformation.sWestGridNo, iOn[ 0 ], iOn[ 1 ], iOn[ 2 ], iOn[ 3 ], iOn[ 4 ], where.empty() ? " none" : where.c_str() );
+			}
 			fDone = TRUE;
 			break;
 		}

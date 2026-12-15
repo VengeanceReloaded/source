@@ -349,7 +349,8 @@
 //                                                time to end first)
 //   enemyunits                                   write every enemy tank, jeep and robot on the map: tile, facing, life,
 //                                                weapon and its shots, what it last aimed at, the path cost to the
-//                                                nearest merc; then the sector's counts and the squad's life
+//                                                nearest merc; then the sector's counts and the squad's life, and
+//                                                which side's saved edge point each enemy on the map stands on
 //   garrison <troops> <tanks> <jeeps>            for a test: the loaded surface sector's garrison is this many troops,
 //                                                tanks and jeeps, put on the map as the game does it when a sector with
 //                                                enemies is entered (PrepareEnemyForSectorBattle); the log says where
