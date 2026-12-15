@@ -47,8 +47,9 @@ void VRLoadConvoyBases( void )
 {
 	CIniReader iniReader( "Ja2_Options.ini" );
 	char szBases[ 128 ];
-	// V:R's value as the default (Andrzej, 14 December 2026: "N3, then N16.")
-	iniReader.ReadString( "Strategic Gameplay Settings", "STRATEGIC_TRANSPORT_GROUPS_BASES", "N3,N16", szBases, sizeof( szBases ) );
+	// V:R's value as the default: Burton Airport, then the strategic AI's headquarters in Burton (Andrzej, 15 December
+	// 2026: "From P3"; his "N3, then N16." of the day before could not work, see VRConvoys.h)
+	iniReader.ReadString( "Strategic Gameplay Settings", "STRATEGIC_TRANSPORT_GROUPS_BASES", "N3,P3", szBases, sizeof( szBases ) );
 
 	gubVRConvoyBaseCount = 0;
 	const char* p = szBases;

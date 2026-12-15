@@ -14,7 +14,12 @@
 // 1. Where a convoy starts and ends. 1.13 uses the strategic AI's headquarters, the sector every enemy group comes
 //    from (Mod_Settings.ini, STRATEGIC_AI_SPAWN_SECTOR_X/Y; P3 in V:R). V:R's convoys have bases of their own, a list
 //    read in order, Ja2_Options.ini [Strategic Gameplay Settings] STRATEGIC_TRANSPORT_GROUPS_BASES. Andrzej, 14 December
-//    2026, offered "N3, then N16" (Burton Airport while the enemy holds it, then the Airfield): "N3, then N16." A
+//    2026, offered "N3, then N16" (Burton Airport while the enemy holds it, then the Airfield): "N3, then N16." The
+//    test sweep of 15 December showed that no convoy can leave N16: in the travel table (MovementCosts.xml) it is
+//    joined by land only to N15, O15 and O14, a pocket closed off from the rest of the map, so the strategic AI
+//    finds no route and the convoys stood there. Asked where convoys should come from once the player holds Burton
+//    Airport, Andrzej, 15 December 2026: "From P3". The bases are now N3, then P3 (Burton town, which is also the
+//    strategic AI's headquarters; from it every mine town can be reached without crossing N3). A
 //    convoy leaves from the first base the enemy holds; with none held, no convoy leaves. My choices: a convoy goes
 //    home to the base it left from (each group keeps the sector it was made in, ubCreatedSectorID, saved with it), or,
 //    if the enemy has lost that one meanwhile, to the first base it still holds, or, with none left, to the strategic
