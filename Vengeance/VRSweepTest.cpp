@@ -44,6 +44,12 @@
 #include "worldman.h"
 #include "Isometric Utils.h"
 #include "PATHAI.H"
+#include "Tile Animation.h"
+#include "TileDat.h"
+#include "tiledef.h"
+#include "structure.h"
+#include "Structure Internals.h"
+#include "Weapons.h"
 #include <string>
 #include <vector>
 #include <sstream>
@@ -451,6 +457,100 @@ static void Build( const std::vector<std::string>& words, VRSweepLog Log )
 		(UINT32)TRAVELCOST_BLOCKED, (INT32)pSoldier->inv[ HANDPOS ].usItem );
 }
 
+// misstiles: the animated tiles a bullet plays (a miss on the ground, a miss in water and its ripple, the four
+// window shatters), with their numbers, whether the tile table gave them animation data, and each started once as
+// an animation beside the first merc, as a missed bullet starts it (Weapons.cpp, StructureHit). The tile pool put
+// these tiles above 32767, which 1.13 held in signed 16 bits (crash of 15 December, fixed in vr 19ff96f91)
+static void MissTiles( VRSweepLog Log )
+{
+	SOLDIERTYPE* pSoldier = NULL;
+	for ( SoldierID id = gTacticalStatus.Team[ OUR_TEAM ].bFirstID; id <= gTacticalStatus.Team[ OUR_TEAM ].bLastID && !pSoldier; ++id )
+	{
+		SOLDIERTYPE* pTry = id;
+		if ( pTry->bActive && pTry->bInSector && pTry->stats.bLife > 0 )
+			pSoldier = pTry;
+	}
+	struct { UINT16 usType; UINT16 usTile; const char* szName; } tiles[] = {
+		{ FIRSTMISS, FIRSTMISS1, "FIRSTMISS1 (a miss on the ground)" }, { SECONDMISS, SECONDMISS1, "SECONDMISS1 (a miss in water)" },
+		{ THIRDMISS, THIRDMISS1, "THIRDMISS1 (the ripple)" }, { WINDOWSHATTER, WINDOWSHATTER1, "WINDOWSHATTER1" },
+		{ WINDOWSHATTER, WINDOWSHATTER6, "WINDOWSHATTER6" }, { WINDOWSHATTER, WINDOWSHATTER11, "WINDOWSHATTER11" },
+		{ WINDOWSHATTER, WINDOWSHATTER16, "WINDOWSHATTER16" } };
+	for ( size_t t = 0; t < sizeof( tiles ) / sizeof( tiles[0] ); ++t )
+	{
+		const UINT32 uiTile = tiles[t].usTile;
+		const BOOLEAN fInTable = uiTile < (UINT32)giNumberOfTiles;
+		const TILE_ANIMATION_DATA* pAnim = fInTable ? gTileDatabase[ uiTile ].pAnimData : NULL;
+		BOOLEAN fStarted = FALSE;
+		if ( pSoldier && pAnim )
+		{
+			ANITILE_PARAMS AniParams;
+			memset( &AniParams, 0, sizeof( ANITILE_PARAMS ) );
+			AniParams.sGridNo = pSoldier->sGridNo + 2;
+			AniParams.ubLevelID = ANI_STRUCT_LEVEL;
+			AniParams.usTileType = tiles[t].usType;
+			AniParams.usTileIndex = tiles[t].usTile;
+			AniParams.sDelay = 80;
+			AniParams.sStartFrame = 0;
+			AniParams.uiFlags = ANITILE_FORWARD;
+			ANITILE* pNode = CreateAnimationTile( &AniParams );
+			fStarted = ( pNode != NULL );
+		}
+		Log( "SWEEP misstiles %s: tile %u (above 32767: %d), in the table %d, animation data %s, frames %d; started beside the first merc: %s",
+			tiles[t].szName, uiTile, (INT32)( uiTile > 32767 ), (INT32)fInTable, pAnim ? "yes" : "NONE", pAnim ? (INT32)pAnim->ubNumFrames : 0,
+			!pSoldier ? "no merc in the sector" : ( !pAnim ? "not tried" : ( fStarted ? "yes" : "NO" ) ) );
+	}
+}
+
+// window: the intact window nearest the first merc is hit as a bullet hits it (WindowHit with large force: cracked,
+// then shattered, and the shatter animation); the log names the place, and the step after it can take a picture
+static void Window( VRSweepLog Log )
+{
+	SOLDIERTYPE* pSoldier = NULL;
+	for ( SoldierID id = gTacticalStatus.Team[ OUR_TEAM ].bFirstID; id <= gTacticalStatus.Team[ OUR_TEAM ].bLastID && !pSoldier; ++id )
+	{
+		SOLDIERTYPE* pTry = id;
+		if ( pTry->bActive && pTry->bInSector && pTry->stats.bLife > 0 )
+			pSoldier = pTry;
+	}
+	if ( !pSoldier )
+	{
+		Log( "SWEEP window: no merc in the sector" );
+		return;
+	}
+	INT32 sBest = NOWHERE, iBestDistance = 1000000, iWindows = 0;
+	UINT16 usBestID = 0;
+	for ( INT32 sGrid = 0; sGrid < WORLD_MAX; ++sGrid )
+		for ( STRUCTURE* pStructure = gpWorldLevelData[ sGrid ].pStructureHead; pStructure; pStructure = pStructure->pNext )
+		{
+			if ( !( pStructure->fFlags & STRUCTURE_WALLNWINDOW ) || !( pStructure->fFlags & STRUCTURE_BASE_TILE ) )
+				continue;
+			const DB_STRUCTURE* pDB = pStructure->pDBStructureRef->pDBStructure;
+			if ( pDB->bPartnerDelta == NO_PARTNER_STRUCTURE || pDB->ubArmour == MATERIAL_THICKER_METAL_WITH_SCREEN_WINDOWS )
+				continue;	// already broken, or a screened window that plays nothing
+			++iWindows;
+			const INT32 iDistance = PythSpacesAway( pSoldier->sGridNo, sGrid );
+			if ( iDistance < iBestDistance )
+			{
+				iBestDistance = iDistance;
+				sBest = sGrid;
+				usBestID = pStructure->usStructureID;
+			}
+		}
+	if ( sBest == NOWHERE )
+	{
+		Log( "SWEEP window: no intact window on this map" );
+		return;
+	}
+	WindowHit( sBest, usBestID, FALSE, TRUE );
+	BOOLEAN fStillIntact = FALSE;
+	for ( STRUCTURE* pStructure = gpWorldLevelData[ sBest ].pStructureHead; pStructure; pStructure = pStructure->pNext )
+		if ( ( pStructure->fFlags & STRUCTURE_WALLNWINDOW ) && ( pStructure->fFlags & STRUCTURE_BASE_TILE )
+			&& pStructure->pDBStructureRef->pDBStructure->bPartnerDelta != NO_PARTNER_STRUCTURE )
+			fStillIntact = TRUE;
+	Log( "SWEEP window: %d intact windows on the map; the nearest, tile %d, %d tiles from the first merc (tile %d), is hit with large force: %s",
+		iWindows, sBest, iBestDistance, pSoldier->sGridNo, fStillIntact ? "STILL INTACT" : "broken, the shatter animation started" );
+}
+
 // systems: the inventory and attachment systems of this game, and V:R's rules for them (VRInventory.h)
 static void Systems( VRSweepLog Log )
 {
@@ -732,6 +832,10 @@ void VRSweepTest( const char* szLine, VRSweepLog Log )
 		Paint( words, Log );
 	else if ( what == "build" )
 		Build( words, Log );
+	else if ( what == "misstiles" )
+		MissTiles( Log );
+	else if ( what == "window" )
+		Window( Log );
 	else
 		Log( "  sweep: not understood: %s", szLine );
 }

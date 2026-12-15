@@ -302,7 +302,12 @@
 //                                                    free tile east of him, through the game's own building
 //       paint <profile> <jungle> <urban> <desert> <snow>  the merc's face paint set, and his face made again as a
 //                                                    camouflage kit does, so the panel shows the face it picks
-//   overview on|off                              open the sector's overview as the Insert key does in the tactical
+//       misstiles                                    the animated tiles of a missed bullet and of a breaking window:
+//                                                    their numbers, their animation data, each started once beside the
+//                                                    first merc as a missed bullet starts it
+//       window                                       the intact window nearest the first merc is hit as a bullet hits
+//                                                    it, with large force (cracked, shattered, the shatter animation)
+//   overview on|off                             open the sector's overview as the Insert key does in the tactical
 //                                                view, or leave it; writes whether it is open and how much address
 //                                                space is free (the figure is from before the step acts)
 //   arrival [<label>]                            write what kind of drop is set up (by parachute or by the helicopter's
