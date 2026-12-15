@@ -27,7 +27,11 @@ BOOLEAN VRFaceFileExists( CHAR8* szFile )
 	if ( FileExists( szFile ) )
 		return( TRUE );
 
-	// the same name with .jpc.7z for .sti; the buffer is VObjectDesc.ImageFile, which has room
+	// the same name with .jpc.7z for .sti. The name in szFile stays the .sti's: the picture loader, given an .sti
+	// name, looks for the .jpc.7z beside it itself (sgp/himage.cpp, getFileReaderType, order JPC_FALLBACK), and it
+	// knows no reader for a name that ends in .jpc.7z (it takes what follows the last dot, "7z"). Until 15 December
+	// 2026 the packed name was written into szFile, and a face that had no .sti in any data folder came up blank:
+	// the snow faces of Shadow and Monk in the test sweep of that day.
 	const size_t uiLength = strlen( szFile );
 	if ( uiLength < 4 || _stricmp( szFile + uiLength - 4, ".sti" ) != 0 )
 		return( FALSE );
@@ -37,9 +41,5 @@ BOOLEAN VRFaceFileExists( CHAR8* szFile )
 		return( FALSE );
 	strcpy( szJPC, szFile );
 	strcpy( szJPC + uiLength - 4, ".jpc.7z" );
-	if ( !FileExists( szJPC ) )
-		return( FALSE );
-
-	strcpy( szFile, szJPC );
-	return( TRUE );
+	return( FileExists( szJPC ) );
 }

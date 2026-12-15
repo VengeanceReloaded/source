@@ -25,8 +25,8 @@ UINT16 VRFaceGearFrame( UINT16 usFaceIndex );
 BOOLEAN VRVideoObjectHasFrame( UINT32 uiVideoObject, UINT16 usFrame );
 
 // InternalInitFace (Tactical/Faces.cpp), where a camouflaged face is looked for: TRUE
-// if the face's .sti is there, or else its .jpc.7z, whose name is then put in
-// szFile for the loader (which reads .jpc.7z by its extension). 29 of V:R's
+// if the face's .sti is there, or else its .jpc.7z. szFile is left as it is: the
+// loader, given the .sti's name, finds the .jpc.7z beside it itself. 29 of V:R's
 // camouflaged faces are stored only as .jpc.7z; 1.13 looks for the .sti alone and
 // shows the face without paint. As old V:R (66a6667).
 BOOLEAN VRFaceFileExists( CHAR8* szFile );
