@@ -307,6 +307,11 @@
 //                                                    first merc as a missed bullet starts it
 //       window                                       the intact window nearest the first merc is hit as a bullet hits
 //                                                    it, with large force (cracked, shattered, the shatter animation)
+//       seats <vehicle profile>                      the vehicle's seats as read from Vehicles.xml (name, driver, view and
+//                                                    shots blocked, rotation, offsets, compartment) and who sits where
+//       seatboard <profile> <vehicle profile> <seat> the merc gets into that seat of the vehicle
+//       seat <profile> <seat> [combat]               the merc changes seat as the vehicle menu does; "combat": the game
+//                                                    counts as in combat for this change (compartments, action points)
 //   overview on|off                             open the sector's overview as the Insert key does in the tactical
 //                                                view, or leave it; writes whether it is open and how much address
 //                                                space is free (the figure is from before the step acts)

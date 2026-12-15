@@ -50,6 +50,8 @@
 #include "structure.h"
 #include "Structure Internals.h"
 #include "Weapons.h"
+#include "Vehicles.h"
+#include "Assignments.h"
 #include <string>
 #include <vector>
 #include <sstream>
@@ -551,6 +553,89 @@ static void Window( VRSweepLog Log )
 		iWindows, sBest, iBestDistance, pSoldier->sGridNo, fStillIntact ? "STILL INTACT" : "broken, the shatter animation started" );
 }
 
+// the vehicle of this type (a profile number) in the vehicle list, or -1
+static INT32 VehicleOfType( INT32 iType )
+{
+	for ( INT32 i = 0; i < ubNumberOfVehicles; ++i )
+		if ( pVehicleList[ i ].fValid && (INT32)pVehicleList[ i ].ubVehicleType == iType )
+			return( i );
+	return( -1 );
+}
+
+// seats <vehicle profile>: the vehicle's seats as the game read them from Vehicles.xml (name, driver, view and shots
+// blocked, rotation, offsets, compartment), and, if the vehicle is in the list, who sits on each seat, on which
+// tile and facing where
+static void Seats( const std::vector<std::string>& words, VRSweepLog Log )
+{
+	const INT32 iType = Number( words, 1, -1 );
+	if ( !ValidProfile( iType ) )
+	{
+		Log( "SWEEP seats: no such vehicle profile" );
+		return;
+	}
+	const NEW_CAR& car = gNewVehicle[ iType ];
+	const INT32 iVehicle = VehicleOfType( iType );
+	SOLDIERTYPE* pVehicle = ( iVehicle >= 0 ) ? GetSoldierStructureForVehicle( iVehicle ) : NULL;
+	Log( "SWEEP seats %d %ls: seats %d; vehicle number %d, on tile %d facing %d", iType, car.NewVehicleName, car.iNewSeatingCapacities, iVehicle,
+		pVehicle ? pVehicle->sGridNo : -1, pVehicle ? (INT32)pVehicle->ubDirection : -1 );
+	for ( INT32 s = 0; s < car.iNewSeatingCapacities && s < 10; ++s )
+	{
+		const VEHICLE_SEAT& seat = car.VehicleSeats[ s ];
+		SOLDIERTYPE* pRider = ( iVehicle >= 0 && s < MAXPASSENGERS ) ? pVehicleList[ iVehicle ].pPassengers[ s ] : NULL;
+		Log( "SWEEP seats %d seat %d \"%ls\": driver %d, view blocked %d, shots blocked %d, hidden %d, rotation %d, offset %d %d, compartment %d; %s%ls on tile %d facing %d",
+			iType, s, seat.zSeatName, (INT32)seat.fDriver, (INT32)seat.fBlockedView, (INT32)seat.fBlockedShots, (INT32)seat.fHidden, (INT32)seat.ubRotation,
+			(INT32)seat.bOffsetX, (INT32)seat.bOffsetY, (INT32)seat.ubCompartment, pRider ? "taken by " : "free", pRider ? pRider->name : L"",
+			pRider ? pRider->sGridNo : -1, pRider ? (INT32)pRider->ubDirection : -1 );
+	}
+}
+
+// seatboard <profile> <vehicle profile> <seat>: the merc gets into that seat of the vehicle (AddSoldierToVehicle)
+static void SeatBoard( const std::vector<std::string>& words, VRSweepLog Log )
+{
+	const INT32 iProfile = Number( words, 1, -1 ), iType = Number( words, 2, -1 ), iSeat = Number( words, 3, -1 );
+	SOLDIERTYPE* pSoldier = ValidProfile( iProfile ) ? FindSoldierByProfileID( (ProfileID)iProfile, TRUE ) : NULL;
+	const INT32 iVehicle = ValidProfile( iType ) ? VehicleOfType( iType ) : -1;
+	if ( !pSoldier || iVehicle < 0 || iSeat < 0 || iSeat >= MAXPASSENGERS )
+	{
+		Log( "SWEEP seatboard: profile %d not on the team, vehicle %d not in the list, or seat %d out of range", iProfile, iType, iSeat );
+		return;
+	}
+	const BOOLEAN fIn = AddSoldierToVehicle( pSoldier, iVehicle, (UINT8)iSeat );
+	Log( "SWEEP seatboard %d %ls into %d (vehicle number %d) seat %d: %s; he sits on seat %d", iProfile, pSoldier->name, iType, iVehicle, iSeat,
+		fIn ? "in" : "REFUSED", (INT32)GetSeatIndexFromSoldier( pSoldier ) );
+}
+
+// seat <profile> <seat> [combat]: the merc in a vehicle changes to that seat as the vehicle menu does it
+// (ChangeVehicleSeat); with "combat" the game counts as in combat for the change (INCOMBAT set for this call only),
+// where 1.13 refuses a seat in another compartment and charges action points
+static void Seat( const std::vector<std::string>& words, VRSweepLog Log )
+{
+	const INT32 iProfile = Number( words, 1, -1 ), iSeat = Number( words, 2, -1 );
+	const BOOLEAN fCombat = ( words.size() > 3 && words[3] == "combat" );
+	SOLDIERTYPE* pSoldier = ValidProfile( iProfile ) ? FindSoldierByProfileID( (ProfileID)iProfile, TRUE ) : NULL;
+	if ( !pSoldier || pSoldier->bAssignment != VEHICLE || iSeat < 0 || iSeat >= MAXPASSENGERS )
+	{
+		Log( "SWEEP seat: profile %d is not in a vehicle, or seat %d is out of range", iProfile, iSeat );
+		return;
+	}
+	SOLDIERTYPE* pVehicle = GetSoldierStructureForVehicle( pSoldier->iVehicleId );
+	if ( !pVehicle )
+	{
+		Log( "SWEEP seat: vehicle %d of profile %d has no soldier on this map", pSoldier->iVehicleId, iProfile );
+		return;
+	}
+	const INT32 iFrom = GetSeatIndexFromSoldier( pSoldier );
+	const INT32 iPointsBefore = pSoldier->bActionPoints;
+	const UINT32 uiFlags = gTacticalStatus.uiFlags;
+	if ( fCombat )
+		gTacticalStatus.uiFlags |= INCOMBAT;
+	const BOOLEAN fDone = ChangeVehicleSeat( pVehicle, pSoldier, (UINT8)iSeat );
+	gTacticalStatus.uiFlags = uiFlags;
+	Log( "SWEEP seat %d %ls from seat %d to seat %d%s: %s; now on seat %d, tile %d facing %d; action points %d -> %d", iProfile, pSoldier->name, iFrom, iSeat,
+		fCombat ? " in combat" : "", fDone ? "changed" : "REFUSED", (INT32)GetSeatIndexFromSoldier( pSoldier ), pSoldier->sGridNo,
+		(INT32)pSoldier->ubDirection, iPointsBefore, (INT32)pSoldier->bActionPoints );
+}
+
 // systems: the inventory and attachment systems of this game, and V:R's rules for them (VRInventory.h)
 static void Systems( VRSweepLog Log )
 {
@@ -836,6 +921,12 @@ void VRSweepTest( const char* szLine, VRSweepLog Log )
 		MissTiles( Log );
 	else if ( what == "window" )
 		Window( Log );
+	else if ( what == "seats" )
+		Seats( words, Log );
+	else if ( what == "seatboard" )
+		SeatBoard( words, Log );
+	else if ( what == "seat" )
+		Seat( words, Log );
 	else
 		Log( "  sweep: not understood: %s", szLine );
 }
