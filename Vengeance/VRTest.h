@@ -232,6 +232,17 @@
 //       commanders                                   write who commands, how, his next look and his groups on the move
 //       march <column> <row> <column> <row> <count>  for this run: an enemy group sets off from the first sector to the
 //                                                    one next to it, and the map shows its number and where it goes
+//   vehiclelist <what> ...                       the vehicle list and its limits (VRVehicleList.h):
+//       state <label>                                write the limits, every vehicle with its soldier and travel group,
+//                                                    and whether list and table agree ("ok" or "FAULT")
+//       spawn <profile> ...                          each vehicle profile is put on the loaded map near the first merc,
+//                                                    as a map placement of that profile would be (a civilian's until a
+//                                                    merc gets in)
+//       take <merc profile>                          the merc gets into every vehicle on the map that is not the player's
+//                                                    and out again, as on the map screen: each becomes the player's, until
+//                                                    MAX_NUMBER_PLAYER_VEHICLES refuses the next one
+//       fill                                         vehicles without soldiers are added to the list until it refuses one,
+//                                                    then taken out again: how many fitted and why the next did not
 //   missing <what> ...                           A.I.M. and M.E.R.C. mercs missing in action (VRMissing.h):
 //       report [<label>]                             write the settings, the count of mercs dead or missing toward the
 //                                                    cap, and every A.I.M. and M.E.R.C. merc who is not available: his
