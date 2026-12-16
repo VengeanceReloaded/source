@@ -941,7 +941,7 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "saveslot" ) )
 	{
-		// saveslot <slot> <description...>: the slot number, then the words shown on the load screen
+		// saveslot <slot> <description...>: the slot number (SaveGame<slot>.sav), then the words shown on the load screen
 		pStep->kind = VRSTEP_SAVESLOT;
 		pStep->uiMilliseconds = ( words.size() >= 2 ) ? (UINT32)atoi( words[1].c_str() ) : 0;
 		pStep->text.clear();
@@ -3831,7 +3831,7 @@ void VRTestTick( void )
 				CHAR16 szDesc[ 128 ];
 				wcsncpy( szDesc, desc.c_str(), 127 );
 				szDesc[ 127 ] = 0;
-				const BOOLEAN fSaved = SaveGame( (int)step.uiMilliseconds, szDesc );
+				const BOOLEAN fSaved = SaveGame( (int)step.uiMilliseconds + SAVE__END_TURN_NUM_2, szDesc );	// slot N is SaveGameNN.sav: 1.13 numbers the quick save, the timed and the end-of-turn saves first
 				Log( "SAVESLOT %u \"%s\": %s", step.uiMilliseconds, step.text.c_str(), fSaved ? "saved" : "NOT saved" );
 			}
 			else
