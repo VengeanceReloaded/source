@@ -434,6 +434,7 @@
 //                                                action points and damage resistance if he is in the sector
 //   quicksave                                    quick-save, as alt+s does (the key is swallowed while a message
 //                                                lies over the tactical screen, as at the start of a turn)
+//   saveslot <slot> <description...>             save into slot 1 to 18 under that description, as the save screen does
 //   startbutton                                  press the start button of the "Initial Game Settings" screen as a mouse
 //                                                click does (key ENTER starts the game without the screen's questions)
 //   move <profile> <tile>                        put a character on a free tile near a tile
