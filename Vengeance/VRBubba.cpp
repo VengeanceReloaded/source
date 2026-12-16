@@ -107,9 +107,17 @@ static void TurnHostile( SOLDIERTYPE* pBubba )
 // The talk is closed and he has been neither hired nor let go. Stood down, he waits for the player's
 // answer; if not, his script has his last word, and with it he turns on the squad. TRUE if that word
 // is being said.
-static BOOLEAN TalkClosed( void )
+static BOOLEAN TalkClosed( SOLDIERTYPE* pBubba )
 {
 	UINT8& ubMeeting = gubFact[ VR_FACT_BUBBA_MEETING ];
+
+	// While he bleeds his script answers every approach with his bleeding line and closes the panel (V:R's
+	// record, the data session's record 5): that was no talk, and the one talk is still to come.
+	if ( pBubba->bBleeding > 0 )
+	{
+		ubMeeting = MEETING_NOT_HELD;
+		return( FALSE );
+	}
 
 	if ( gubFact[ VR_FACT_BUBBA_STOOD_DOWN ] )
 	{
@@ -140,7 +148,7 @@ void VRBubbaCheckMeeting( void )
 	if ( ubMeeting == MEETING_TALKING )
 	{
 		// the talk was closed by some other way than the player's closing it (VRBubbaTalkEndsWithAWord)
-		TalkClosed();
+		TalkClosed( pBubba );
 		return;
 	}
 
@@ -171,7 +179,7 @@ BOOLEAN VRBubbaTalkEndsWithAWord( SOLDIERTYPE* pNPC )
 		return( FALSE );
 
 	// if the record cannot be said nothing is waiting, and the panel may close as usual
-	return( TalkClosed() );
+	return( TalkClosed( pNPC ) );
 }
 
 // --------------------------------------------------------------------------------------------------
