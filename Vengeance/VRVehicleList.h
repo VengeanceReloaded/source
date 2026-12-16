@@ -94,6 +94,18 @@ BOOLEAN VRVehicleGetsNoSquad( INT32 iVehicleId, SOLDIERTYPE* pSoldier, SOLDIERTY
 BOOLEAN VRSaveVehicleGroupCount( HWFILE hFile );
 BOOLEAN VRLoadVehicleGroupCount( CHAR8** ppBuffer );
 
+// The members of a travel group in a saved game. 1.13 writes each member as its profile number in
+// four bytes and, on loading, takes the first soldier of the player's team with that profile. With
+// two of the player's vehicles of one profile, both vehicles' groups then held the first vehicle's
+// soldier: the second vehicle's group would move the first vehicle, and getting into the second put
+// its soldier into its own group once more (seen in the test of 16 December 2026, which owns three
+// vehicles of one profile). V:R writes the soldier's number plus one into the upper two bytes, which
+// 1.13 leaves at zero, and on loading takes that soldier if it is one of the player's and has the
+// profile; otherwise, and for a save that has zero there, 1.13's search by profile. Hooks of
+// SavePlayerGroupList, LoadPlayerGroupList and LoadPlayerGroupListBuffer (Strategic Movement.cpp).
+UINT32 VRGroupMemberForSave( UINT32 uiProfile, SOLDIERTYPE* pSoldier );
+UINT16 VRGroupMemberFromSave( UINT32 uiSaved );
+
 // The test step "vehiclelist" (VRTest.h):
 //   vehiclelist state <label>            the limits, every vehicle with its soldier and travel group, and whether
 //                                        list and table agree ("ok" or "FAULT")

@@ -4142,6 +4142,7 @@ BOOLEAN SaveStrategicMovementGroupsToSaveGameFile( HWFILE hFile )
 #include "SaveLoadGame.h"
 #include "GameVersion.h"
 #include "BufferMan.h"
+#include "VRVehicleList.h"	// VR: a travel group's members are saved with their soldier numbers
 
 BOOLEAN LoadStrategicMovementGroupsFromSavedGameFile(CHAR8** ppBuffer)
 {
@@ -4314,7 +4315,7 @@ BOOLEAN SavePlayerGroupList( HWFILE hFile, GROUP *pGroup )
 	while( pTemp )
 	{
 		// Save the ubProfile ID for this node
-		uiProfileID = pTemp->ubProfileID;
+		uiProfileID = VRGroupMemberForSave( pTemp->ubProfileID, pTemp->pSoldier );	// VR: the soldier's number beside the profile, for two vehicles of one profile (Vengeance/VRVehicleList.h); was pTemp->ubProfileID
 		FileWrite( hFile, &uiProfileID, sizeof( UINT32 ), &uiNumBytesWritten );
 		if( uiNumBytesWritten != sizeof( UINT32 ) )
 		{
@@ -4371,7 +4372,7 @@ BOOLEAN LoadPlayerGroupList( HWFILE hFile, GROUP **pGroup )
 
 		//Set up the current node
 		pTemp->ubProfileID = (ProfileID)uiProfileID;
-		sTempID = GetSoldierIDFromMercID( pTemp->ubProfileID );
+		sTempID = VRGroupMemberFromSave( uiProfileID );	// VR: the soldier the save names, else GetSoldierIDFromMercID( pTemp->ubProfileID ) as before
 
 		//Should never happen
 		Assert( sTempID != NOBODY );
@@ -4428,7 +4429,7 @@ BOOLEAN LoadPlayerGroupListBuffer(CHAR8** ppBuffer, GROUP** ppGroup)
 
 		//Set up the current node
 		pTemp->ubProfileID = (ProfileID)uiProfileID;
-		sTempID = GetSoldierIDFromMercID(pTemp->ubProfileID);
+		sTempID = VRGroupMemberFromSave( uiProfileID );	// VR: the soldier the save names, else GetSoldierIDFromMercID( pTemp->ubProfileID ) as before
 
 		//Should never happen
 		Assert(sTempID != NOBODY);

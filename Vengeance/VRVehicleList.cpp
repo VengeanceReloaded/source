@@ -211,6 +211,39 @@ BOOLEAN VRLoadVehicleGroupCount( CHAR8** ppBuffer )
 	return( TRUE );
 }
 
+UINT32 VRGroupMemberForSave( UINT32 uiProfile, SOLDIERTYPE* pSoldier )
+{
+	uiProfile &= 0xFFFF;
+	if ( !pSoldier || pSoldier->ubProfile != uiProfile )
+		return( uiProfile );
+
+	const UINT32 uiSoldier = (UINT16)pSoldier->ubID;
+	if ( uiSoldier >= TOTAL_SOLDIERS )
+		return( uiProfile );
+
+	return( uiProfile | ( ( uiSoldier + 1 ) << 16 ) );
+}
+
+UINT16 VRGroupMemberFromSave( UINT32 uiSaved )
+{
+	const ProfileID usProfile = (ProfileID)( uiSaved & 0xFFFF );
+	const UINT32 uiSoldierPlusOne = uiSaved >> 16;
+
+	if ( uiSoldierPlusOne != 0 )
+	{
+		const UINT32 uiSoldier = uiSoldierPlusOne - 1;
+		if ( uiSoldier >= (UINT32)(UINT16)gTacticalStatus.Team[ OUR_TEAM ].bFirstID && uiSoldier <= (UINT32)(UINT16)gTacticalStatus.Team[ OUR_TEAM ].bLastID )
+		{
+			SOLDIERTYPE* pSoldier = MercPtrs[ uiSoldier ];
+			if ( pSoldier && pSoldier->bActive && pSoldier->ubProfile == usProfile )
+				return( (UINT16)uiSoldier );
+		}
+	}
+
+	// 1.13's way: the first of the player's soldiers with that profile
+	return( (UINT16)GetSoldierIDFromMercID( usProfile ) );
+}
+
 // ---------------------------------------------------------------------------------------------------------------------
 // the test step
 
@@ -287,11 +320,21 @@ static void WriteState( const char* szLabel, VRVehicleListLog Log )
 		GROUP* pGroup = GetGroup( vehicle.ubMovementGroup );
 		const INT32 iTable = ( (size_t)iSlot < gubVehicleMovementGroups.size() ) ? (INT32)(UINT8)gubVehicleMovementGroups[ iSlot ] : -1;
 
+		// a vehicle's travel group holds the people in it and, while somebody is in it, the vehicle's own soldier
+		// once; another vehicle's soldier in it is what loading by profile alone did (VRGroupMemberFromSave)
 		INT32 iMembers = 0;
+		INT32 iOwn = 0;
+		INT32 iForeign = -1;
 		if ( pGroup && pGroup->usGroupTeam == OUR_TEAM )
 		{
 			for ( PLAYERGROUP* pPlayer = pGroup->pPlayerList; pPlayer; pPlayer = pPlayer->next )
+			{
 				++iMembers;
+				if ( pPlayer->pSoldier && pPlayer->pSoldier == pSoldier )
+					++iOwn;
+				else if ( pPlayer->pSoldier && ( pPlayer->pSoldier->flags.uiStatusFlags & SOLDIER_VEHICLE ) )
+					iForeign = (INT32)pPlayer->pSoldier->ubID;
+			}
 		}
 
 		if ( pSoldier && pSoldier->bTeam == OUR_TEAM )
@@ -315,6 +358,18 @@ static void WriteState( const char* szLabel, VRVehicleListLog Log )
 		{
 			++iFaults;
 			sprintf( part, " vehicle %d's travel group %d is not a vehicle's;", iSlot, (INT32)vehicle.ubMovementGroup );
+			faults += part;
+		}
+		if ( iOwn > 1 )
+		{
+			++iFaults;
+			sprintf( part, " vehicle %d's soldier is in its travel group %d times;", iSlot, iOwn );
+			faults += part;
+		}
+		if ( iForeign >= 0 )
+		{
+			++iFaults;
+			sprintf( part, " vehicle %d's travel group holds another vehicle's soldier %d;", iSlot, iForeign );
 			faults += part;
 		}
 		for ( INT32 iOther = 0; iOther < iSlot; ++iOther )
