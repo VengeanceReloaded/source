@@ -6,6 +6,7 @@
 #include "WorldDat.h"
 #include "worldman.h"
 #include "Tile Surface.h"
+#include "Tile Cache.h"
 #include "Shade Table Util.h"
 #include "Structure Internals.h"
 #include "FileMan.h"
@@ -347,12 +348,20 @@ INT32 VRTileFrom113( INT32 iTile )
 	return( iTile + VR_POOL_TILE_COUNT );
 }
 
+extern UINT32 guiMaxTileCacheSize;	// TileEngine/Tile Cache.cpp; its header does not name it
+
 BOOLEAN VRTilePoolCheckDatabase( void )
 {
 	BOOLEAN fGood = TRUE;
-	if ( giNumberOfTiles >= NO_TILE )
+	// the tile cache's numbers lie between the end of the list and NO_TILE: a real tile numbered from TILE_CACHE_START_INDEX up would be taken for a cached one (the crash on erasing a shown path, 16 December 2026, when that line was still 1.13's 36000)
+	if ( giNumberOfTiles > TILE_CACHE_START_INDEX )
 	{
-		Complain( "the list holds %d tiles; tile numbers from %d up are not tiles to the game (NO_TILE): the pool and NUM_P_ITEMS together are too large", (INT32)giNumberOfTiles, (INT32)NO_TILE );
+		Complain( "the list holds %d tiles; tile numbers from %d up are the tile cache's (TILE_CACHE_START_INDEX) and from %d up are not tiles to the game (NO_TILE): the pool and NUM_P_ITEMS together are too large", (INT32)giNumberOfTiles, (INT32)TILE_CACHE_START_INDEX, (INT32)NO_TILE );
+		fGood = FALSE;
+	}
+	if ( TILE_CACHE_START_INDEX + guiMaxTileCacheSize > NO_TILE )
+	{
+		Complain( "the tile cache's %d numbers from %d run into NO_TILE (%d)", (INT32)guiMaxTileCacheSize, (INT32)TILE_CACHE_START_INDEX, (INT32)NO_TILE );
 		fGood = FALSE;
 	}
 	// a few of 1.13's fixed tiles, before, between and after the blocks
