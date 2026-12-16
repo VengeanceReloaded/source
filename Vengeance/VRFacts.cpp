@@ -16,6 +16,8 @@ extern SOLDIERTYPE* gpDestSoldier;
 #define VR_NEAR_TILES	10
 #define VR_IVAN			7	// 1.13's A.I.M. merc Ivan Dolvich; 1.13 has no name for his number
 #define VR_IGOR			9	// and his nephew Igor
+#define VR_BULL			21	// 1.13's A.I.M. mercs Bull and Buzz, Bubba's friends; 1.13 has no names for their numbers
+#define VR_BUZZ			23
 #define VR_ANY_BUDDY	(-1)
 
 // The one who started the conversation is this character, or has him within ten
@@ -100,6 +102,14 @@ void VRFactsUpdateComputedFact( UINT16 usFact, ProfileID ubProfileID )
 
 		case VR_FACT_A_DOLVICH_SPEAKING_OR_NEARBY:
 			gubFact[ usFact ] = ( VRTalkerIsOrHasNear( VR_IVAN ) || VRTalkerIsOrHasNear( VR_IGOR ) || VRTalkerIsOrHasNear( VR_ILYA ) );
+			break;
+
+		case VR_FACT_BULL_SPEAKING_OR_NEARBY:
+			gubFact[ usFact ] = VRTalkerIsOrHasNear( VR_BULL );
+			break;
+
+		case VR_FACT_BULL_OR_BUZZ_SPEAKING_OR_NEARBY:
+			gubFact[ usFact ] = ( VRTalkerIsOrHasNear( VR_BULL ) || VRTalkerIsOrHasNear( VR_BUZZ ) );
 			break;
 
 		case VR_FACT_BUDDY_SPEAKING:

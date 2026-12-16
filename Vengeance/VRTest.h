@@ -259,6 +259,16 @@
 //                                                    written
 //       mail                                         every missing-in-action email in the inbox, with its text as the
 //                                                    email viewer builds it (the merc's name put in)
+//   bubba <what> ...                             Bubba, the jailer of Tixa (VRBubba.h):
+//       report [<label>]                             write his talk's facts, his profile (kind, status, stats, home,
+//                                                    friends), whether he has the bosses' bonuses, his M.E.R.C. entry
+//                                                    (listed, missing, hireable, offered by Speck, whether his death
+//                                                    counts as M.E.R.C.'s), the line Speck has due about him, his
+//                                                    soldier, and the loyalty of every town that has loyalty
+//       answer <n>                                   answer the open question box as a click on its nth button does
+//                                                    (his offer: 1 hire, 2 let go, 3 fight, 4 not now; 99 is ESC)
+//       speck                                        the lines Speck says about him at the next opening of the
+//                                                    M.E.R.C. site, said as the opening says them (each only once)
 //   ported <what> ...                            features ported after the completeness check (VRPortedTest.h):
 //       keepson <profile>                            what the profile keeps on (VRKeepsOn.h): its row of the table
 //       keepson <profile> put <slot> <item>          create the item in that slot of the soldier with that profile

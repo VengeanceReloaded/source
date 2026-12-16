@@ -14,12 +14,17 @@
 //   517  Gordon is dead
 //   624  as 510, for Igor or Ilya
 //   625  510 or 624: Ivan, Igor or Ilya
+//   631  as 510, for Bull
+//   632  as 510, for Bull or Buzz
 //
 // Iggy's script uses 510: with Ivan talking to him he can be talked round and
 // hired, without Ivan he turns on the squad. Larissa's script uses 517. No script
 // of V:R's uses the others today. 624 and 625 are new with Iggy's meeting of
 // 28 November 2026 (VRIggy.h): Igor and Ilya, the other two Dolviches, count like
-// Ivan there, and Iggy has a line for meeting one of them without Ivan.
+// Ivan there, and Iggy has a line for meeting one of them without Ivan. 631 and
+// 632 are Bubba's (VRBubba.h, 16 December 2026): Bull, his buddy in 1.13, and Buzz,
+// whom he learns to like, can talk him down at any score, and he greets each of
+// them with a line of his own.
 //
 // Copied from the old executable, with one correction. "Near" in 510 and 515 asks
 // for Ivan (or Iggy) within ten tiles of the one talking and in his sight. The old

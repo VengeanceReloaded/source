@@ -45,7 +45,9 @@
 #define VR_MERC_IS_MIA_AND_DEAD		-10
 #define VR_MERC_IS_MIA_FOREVER		-11
 
-// Missing in action, in any of the three states.
+// Missing in action, in any of the three states; and Bubba while he is the invaders'
+// jailer in Tixa, whom M.E.R.C. lists as missing from the first day (VRBubba.h). His
+// state is the story's, not a bMercStatus: the daily rolls never see it.
 BOOLEAN VRMercIsMissing( ProfileID ubProfile );
 
 // The daily rolls, from MercDailyUpdate (Strategic/Strategic Merc Handler.cpp).

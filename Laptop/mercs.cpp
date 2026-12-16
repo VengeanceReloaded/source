@@ -1,6 +1,7 @@
 	#include "laptop.h"
 	#include "mercs.h"
 	#include "VRRoles.h"	// VR: M.E.R.C. entries unlocked when a character leaves the team
+	#include "VRBubba.h"	// VR: Bubba, the jailer of Tixa, and what Speck says of him
 	#include "Utilities.h"
 	#include "WCheck.h"
 	#include "WordWrap.h"
@@ -2193,6 +2194,8 @@ BOOLEAN	GetSpeckConditionalOpening( BOOLEAN fJustEnteredScreen )
 	}
 #endif
 
+	{ UINT16 usVRQuote; while ( VRSpeckLineAboutBubba( &usVRQuote, TRUE ) ) StartSpeckTalking( usVRQuote ); }	// VR: Bubba disowned (killed as the jailer), or back and making amends
+
 	//if any mercs are dead
 	if( IsAnyMercMercsDead() )
 	{
@@ -2345,7 +2348,7 @@ BOOLEAN IsAnyMercMercsDead()
 	for(i=0; i<NUMBER_OF_MERCS; i++)
 	{
 		ubMercID = GetMercIDFromMERCArray( (ProfileID) i );
-		if( gMercProfiles[ ubMercID ].bMercStatus == MERC_IS_DEAD )
+		if( gMercProfiles[ ubMercID ].bMercStatus == MERC_IS_DEAD && VRDeathCountsForMerc( ubMercID ) )	// VR: not Bubba killed as the jailer of Tixa
 			return( TRUE );
 	}
 
@@ -2363,7 +2366,7 @@ UINT8 NumberOfMercMercsDead()
 	for(i=0; i<NUMBER_OF_MERCS; i++)
 	{
 		ubMercID = GetMercIDFromMERCArray( (ProfileID) i );
-		if( gMercProfiles[ ubMercID ].bMercStatus == MERC_IS_DEAD )
+		if( gMercProfiles[ ubMercID ].bMercStatus == MERC_IS_DEAD && VRDeathCountsForMerc( ubMercID ) )	// VR: not Bubba killed as the jailer of Tixa
 			ubNumDead++;
 	}
 
@@ -2405,7 +2408,7 @@ UINT8	CountNumberOfMercMercsWhoAreDead()
 	{
 		ubMercID = GetMercIDFromMERCArray( (ProfileID) i );
 
-		if( gMercProfiles[ ubMercID ].bMercStatus == MERC_IS_DEAD )
+		if( gMercProfiles[ ubMercID ].bMercStatus == MERC_IS_DEAD && VRDeathCountsForMerc( ubMercID ) )	// VR: not Bubba killed as the jailer of Tixa
 		{
 			ubCount++;
 		}

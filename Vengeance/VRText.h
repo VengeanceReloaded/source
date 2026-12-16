@@ -110,6 +110,13 @@ enum VRTextId
 	VR_TEXT_VEHICLE_NO_TRAVEL_GROUP,	// message log: no travel group number is free for it
 	VR_TEXT_VEHICLE_NO_SQUAD,			// message log: nobody can get in, the vehicle would need a squad and none is free
 
+	// Bubba in Tixa has stood down and offers to work for the player (VRBubba.h)
+	VR_TEXT_BUBBA_OFFER,				// the question; %s is his name, %s his daily pay
+	VR_TEXT_BUBBA_HIRE,					// its four buttons
+	VR_TEXT_BUBBA_LET_GO,
+	VR_TEXT_BUBBA_FIGHT,
+	VR_TEXT_BUBBA_NOT_NOW,
+
 	VR_TEXT_COUNT
 };
 

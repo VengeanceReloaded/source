@@ -1,4 +1,5 @@
 #include "VRIggy.h"
+#include "VRMeeting.h"
 #include "VRProfiles.h"
 #include "VRFacts.h"
 #include "VRStoryNumbers.h"
@@ -19,10 +20,7 @@
 
 // Tactical/Interface Dialogue.cpp
 extern SOLDIERTYPE* gpDestSoldier;
-extern BOOLEAN gfWaitingForTriggerTimer;
 extern BOOLEAN gfConversationPending;
-// Ja2/MessageBoxScreen.cpp
-extern BOOLEAN gfInMsgBox;
 
 // Fact 627.
 enum
@@ -37,22 +35,10 @@ enum
 // 1.13's hire prompt triggers these two records of a character's script, whoever he is.
 #define RECORD_REFUSED		0
 
-// Iggy while the meeting can still happen: in the sector, on his feet, a civilian who
-// has not turned on the player and is not about to.
+// Iggy while the meeting can still happen (VRMeeting.h)
 static SOLDIERTYPE* IggyStillNeutral( void )
 {
-	SOLDIERTYPE* pIggy = FindSoldierByProfileID( VR_IGGY, FALSE );
-
-	if ( !pIggy || !pIggy->bActive || !pIggy->bInSector || pIggy->stats.bLife < OKLIFE )
-		return( NULL );
-	if ( pIggy->bTeam != CIV_TEAM || !pIggy->aiData.bNeutral )
-		return( NULL );
-
-	// attacked, he is on 1.13's list of those about to turn hostile, which then has the word
-	if ( gMercProfiles[ VR_IGGY ].ubMiscFlags2 & PROFILE_MISC_FLAG2_NEEDS_TO_SAY_HOSTILE_QUOTE )
-		return( NULL );
-
-	return( pIggy );
+	return( VRMeetingNeutral( VR_IGGY ) );
 }
 
 // "Dolviches defuse him" (Andrzej, 28 November 2026): with Ivan, Igor or Ilya the talker
@@ -62,28 +48,11 @@ static BOOLEAN DefusedByADolvich( void )
 	return( CheckFact( VR_FACT_A_DOLVICH_SPEAKING_OR_NEARBY, VR_IGGY ) );
 }
 
-// V:R's copy of what 1.13 does with a character on its hostile-or-say-quote list who
-// has nothing left to say (CheckHostileOrSayQuoteList, Tactical/opplist.cpp).
+// The meeting is over, and he turns hostile (VRMeeting.h).
 static void TurnHostile( SOLDIERTYPE* pIggy )
 {
 	gubFact[ VR_FACT_IGGY_MEETING ] = MEETING_OVER;
-
-	if ( !pIggy->aiData.bNeutral )
-		return;
-
-	MakeCivHostile( pIggy );
-	if ( pIggy->bTeam == CIV_TEAM && pIggy->ubCivilianGroup != NON_CIV_GROUP &&
-		 gTacticalStatus.fCivGroupHostile[ pIggy->ubCivilianGroup ] == CIV_GROUP_WILL_BECOME_HOSTILE )
-	{
-		gTacticalStatus.fCivGroupHostile[ pIggy->ubCivilianGroup ] = CIV_GROUP_HOSTILE;
-	}
-
-	// he may already see people who were no enemies until now
-	ManLooksForOtherTeams( pIggy );
-	pIggy->aiData.bAlertStatus = STATUS_RED;
-
-	if ( !( gTacticalStatus.uiFlags & INCOMBAT ) )
-		EnterCombatMode( CIV_TEAM );
+	VRMeetingTurnHostile( pIggy );
 }
 
 void VRIggyCheckMeeting( void )
@@ -100,7 +69,7 @@ void VRIggyCheckMeeting( void )
 	// talk waits for someone to finish speaking before it opens (seen on 28 November 2026: the
 	// player addressed him while a merc was speaking, and the wait was taken for the talk's
 	// end), or the hire prompt is up
-	if ( gfInTalkPanel || !DialogueQueueIsEmpty() || gfWaitingForTriggerTimer || gfConversationPending || gfInMsgBox )
+	if ( VRMeetingMustWait() )
 		return;
 
 	SOLDIERTYPE* pIggy = IggyStillNeutral();
@@ -234,32 +203,10 @@ BOOLEAN VRIggyDeclinedHireWaits( ProfileID ubProfile )
 
 // One of the two who cannot stand him says so, if he is on the team and near. Near as
 // Ivan and Igor are for the hire ("Miguel and Carlos - same distance as Ivan and Igor.",
-// Andrzej, 28 November 2026): he did the talking, or the one who did has him within ten
-// tiles and in sight (the rule of fact 510, VRFacts).
+// Andrzej, 28 November 2026): VRMeeting.h.
 static void MateSpeaksOfIggy( ProfileID ubMate )
 {
-	SOLDIERTYPE* pMate = FindSoldierByProfileID( ubMate, TRUE );
-
-	if ( !pMate || !pMate->bActive || !pMate->bInSector || pMate->stats.bLife < OKLIFE )
-		return;
-	if ( !VRTalkerIsOrHasNear( ubMate ) )
-		return;
-
-	const BOOLEAN fAIM = ( pMate->ubWhatKindOfMercAmI == MERC_TYPE__AIM_MERC );
-
-	// the line that goes with Iggy's place on his list, as when 1.13 has him complain
-	switch ( WhichHated( ubMate, VR_IGGY ) )
-	{
-		case 0:		TacticalCharacterDialogue( pMate, QUOTE_HATED_1 );	break;
-		case 1:		TacticalCharacterDialogue( pMate, QUOTE_HATED_2 );	break;
-		case 2:		TacticalCharacterDialogue( pMate, (UINT16)( fAIM ? QUOTE_AIM_HATED_3 : QUOTE_NON_AIM_HATED_3 ) );	break;
-		case 3:		TacticalCharacterDialogue( pMate, (UINT16)( fAIM ? QUOTE_AIM_HATED_4 : QUOTE_NON_AIM_HATED_4 ) );	break;
-		case 4:		TacticalCharacterDialogue( pMate, (UINT16)( fAIM ? QUOTE_AIM_HATED_5 : QUOTE_NON_AIM_HATED_5 ) );	break;
-		default:
-			if ( gMercProfiles[ ubMate ].bLearnToHate == VR_IGGY )
-				TacticalCharacterDialogue( pMate, QUOTE_LEARNED_TO_HATE_MERC );
-			break;
-	}
+	VRMateSpeaksOfHated( ubMate, VR_IGGY );
 }
 
 BOOLEAN VRIggyDoAction( ProfileID ubTargetNPC, UINT16 usActionCode )

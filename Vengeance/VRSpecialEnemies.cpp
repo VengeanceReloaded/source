@@ -1,5 +1,6 @@
 #include "VRSpecialEnemies.h"
 #include "VRIggy.h"
+#include "VRBubba.h"
 #include "VRProfiles.h"
 #include "VRStoryNumbers.h"
 #include "Item Types.h"
@@ -29,6 +30,7 @@ static const VR_SPECIAL_ENEMY gVRSpecialEnemies[] =
 	{ VR_IGGY,		VR_SPECIAL_HUNTS_THE_PLAYER,	0 },					// was in the slot of the hitman Jim; now 1.13's profile for Iggy. He walks up to talk (VRIggy.h)
 	{ VR_MORRIS,	VR_SPECIAL_HOSTILE_FROM_START,	VR_ITEM_MORRIS_HEAD },	// was in the slot of the hitman Jack; he fights beside his soldiers and has a scene (VRMorris.h)
 	{ VR_AYALA,		VR_SPECIAL_HOSTILE_FROM_START,	0 },					// was in the slot of the hitman Ray, with the hitman's behaviour switched off
+	{ VR_BUBBA,		VR_SPECIAL_ONLY_AS_ENEMY,		0 },					// the prison boss of Tixa while he is the invaders' man (VRBubba.h; Andrzej, 15 December 2026, "5a")
 };
 
 static UINT8 Rules( ProfileID profile, BOOLEAN* pfListed )
@@ -54,10 +56,31 @@ BOOLEAN VRIsSpecialEnemy( ProfileID profile )
 	return( fListed );
 }
 
+// A character who has come over to the player's side: hired, or a merc for hire (not a character of the
+// country's any more).
+static BOOLEAN HasComeOver( ProfileID profile )
+{
+	const MERCPROFILESTRUCT& prof = gMercProfiles[ profile ];
+
+	if ( prof.ubMiscFlags & PROFILE_MISC_FLAG_RECRUITED )
+		return( TRUE );
+	return( prof.Type != PROFILETYPE_RPC && prof.Type != PROFILETYPE_NPC );
+}
+
 ProfileID VRCombatRulesProfile( ProfileID profile )
 {
+	BOOLEAN fListed = FALSE;
+	const UINT8 ubRules = Rules( profile, &fListed );
+
+	if ( !fListed )
+		return( profile );
+
+	// the bonuses of the boss, not of the man who has come over to the player
+	if ( ( ubRules & VR_SPECIAL_ONLY_AS_ENEMY ) && HasComeOver( profile ) )
+		return( profile );
+
 	// Mike is on every one of 1.13's lists
-	return( VRIsSpecialEnemy( profile ) ? (ProfileID)MIKE : profile );
+	return( (ProfileID)MIKE );
 }
 
 BOOLEAN VRIsHostileFromStart( ProfileID profile )
@@ -180,5 +203,6 @@ BOOLEAN VRHunterWalksUpToTalk( SOLDIERTYPE* pSoldier )
 void VRNeutralCharacterAddressed( SOLDIERTYPE* pSoldier )
 {
 	VRIggyTalksWhenAddressed( pSoldier );
+	VRBubbaTalksWhenAddressed( pSoldier );
 }
 

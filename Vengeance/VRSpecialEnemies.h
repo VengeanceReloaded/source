@@ -46,6 +46,11 @@
 // terrorists do: the Dentist (the item that was T-Rex's head), Mendax and Morris
 // (items of V:R's own).
 //
+// Bubba, the prison boss of Tixa (VRBubba.h), has been on the list since 16 December 2026, with the
+// bosses' combat bonuses while he is the invaders' man and none once he has come over to the player
+// (Andrzej, 15 December 2026, answering "bonuses while he is an enemy, none once he joins": "5a"). A
+// hired Iggy, who has no such rule, keeps the bonuses: 1.13 asks for them by profile, whatever the team.
+//
 // To make another character a special enemy, add a row to the table in the .cpp.
 
 #include "types.h"
@@ -57,6 +62,7 @@ enum VRSpecialEnemyRule
 {
 	VR_SPECIAL_HOSTILE_FROM_START	= 0x01,	// never neutral, like 1.13's Warden
 	VR_SPECIAL_HUNTS_THE_PLAYER		= 0x02,	// walks up to the nearest merc and turns hostile there, like Kingpin's hitmen
+	VR_SPECIAL_ONLY_AS_ENEMY		= 0x04,	// the combat bonuses only while he is not on the player's side: not hired, not a merc for hire
 };
 
 BOOLEAN VRIsSpecialEnemy( ProfileID profile );
@@ -108,7 +114,7 @@ BOOLEAN VRHunterWalksUpToTalk( SOLDIERTYPE* pSoldier );
 
 // The player addresses a neutral character (SOLDIERTYPE::PlayerSoldierStartTalking,
 // Tactical/Soldier Control.cpp), just before the conversation opens: Iggy's one
-// conversation begins here if the player is quicker than he.
+// conversation begins here if the player is quicker than he, and Bubba's (VRBubba.h).
 void VRNeutralCharacterAddressed( SOLDIERTYPE* pSoldier );
 
 #endif

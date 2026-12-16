@@ -36,8 +36,9 @@
 // VRRoles.h): the runaway boy on 90 (V:R's boy is Pacos), the wedding on 73
 // (Babyface's and Dick's), the boy's cue after the first battle on 114, and the
 // appearance at 70% progress on 68 (Ilya's; he stays 568). Bubba is the prison
-// boss, not a merc for hire: the M.E.R.C. roster must not list 50. Conrad always
-// was 1.13's profile 70.
+// boss of Tixa; M.E.R.C. lists 50 as missing in action until the player has hired
+// him there or let him go, and from then on he is M.E.R.C.'s merc again (VRBubba.h,
+// 16 December 2026). Conrad always was 1.13's profile 70.
 //
 // New V:R characters take numbers from VR_FIRST_FREE_PROFILE up.
 //

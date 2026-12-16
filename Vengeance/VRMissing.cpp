@@ -1,4 +1,5 @@
 #include "VRMissing.h"
+#include "VRBubba.h"
 #include "VRGameOptions.h"
 #include "VRStoryNumbers.h"
 #include "VRText.h"
@@ -26,6 +27,10 @@ BOOLEAN VRMercIsMissing( ProfileID ubProfile )
 {
 	if ( ubProfile >= NUM_PROFILES )
 		return( FALSE );
+
+	// Bubba while he is the invaders' jailer in Tixa: held by the story, not by the daily rolls (VRBubba.h)
+	if ( VRBubbaHeldMissing( ubProfile ) )
+		return( TRUE );
 
 	INT8 bStatus = gMercProfiles[ ubProfile ].bMercStatus;
 	return( bStatus == VR_MERC_IS_MIA_AND_ALIVE || bStatus == VR_MERC_IS_MIA_AND_DEAD || bStatus == VR_MERC_IS_MIA_FOREVER );

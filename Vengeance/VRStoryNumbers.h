@@ -127,8 +127,16 @@ enum VRFact
 	VR_FACT_MORRIS_GREETED_SQUAD			= 629,	// he has said his greeting, the first time he saw a merc
 	VR_FACT_ILYA_SPOKE_TO_MORRIS			= 630,	// Ilya, on the team, has had his word with him
 
+	// Bubba in Tixa (VRBubba.h, VRFacts.h), from 631.
+	VR_FACT_BULL_SPEAKING_OR_NEARBY			= 631,	// as 510, for Bull, Bubba's buddy; worked out when asked
+	VR_FACT_BULL_OR_BUZZ_SPEAKING_OR_NEARBY	= 632,	// as 510, for Bull or Buzz; worked out when asked
+	VR_FACT_BUBBA_STOOD_DOWN				= 633,	// set by his script when he stands down and makes his offer
+	VR_FACT_BUBBA_MEETING					= 634,	// where the one talk stands, 0 to 4 (VRBubba.cpp)
+	VR_FACT_BUBBA_BACK_WITH_MERC			= 635,	// 0 still the jailer, 1 hired in Tixa, 2 let go; either way M.E.R.C.'s again
+	VR_FACT_SPECK_TOLD_OF_BUBBA_AMENDS		= 636,	// Speck has said that Bubba is back and making amends
+
 	VR_FACT_FIRST = VR_FACT_IVAN_SPEAKING_OR_NEARBY,
-	VR_FACT_LAST = VR_FACT_ILYA_SPOKE_TO_MORRIS,
+	VR_FACT_LAST = VR_FACT_SPECK_TOLD_OF_BUBBA_AMENDS,
 	VR_FACT_FIRST_CLONED = VR_FACT_HANK_NEIGHBOURS_KILLED
 };
 
@@ -170,6 +178,12 @@ enum VRNPCAction
 	// Iggy's meeting (VRIggy.h).
 	VR_NPC_ACTION_IGGY_JOINS                                 = 833,	// hired for free; Miguel and Carlos speak their mind
 	VR_NPC_ACTION_IGGY_ATTACKS                               = 834,	// the talk is over: he turns hostile, the fight starts
+
+	// Bubba in Tixa (VRBubba.h).
+	VR_NPC_ACTION_BUBBA_OFFER                                = 835,	// he has stood down: the choice, hire him, let him go, fight him or not now
+	VR_NPC_ACTION_BUBBA_JOINS                                = 836,	// hired at his price, a M.E.R.C. merc again
+	VR_NPC_ACTION_BUBBA_WALKS_AWAY                           = 837,	// let go: he leaves Tixa and goes back to M.E.R.C.
+	VR_NPC_ACTION_BUBBA_ATTACKS                              = 838,	// the talk is over: he turns hostile, the fight starts
 
 	VR_NPC_ACTION_FIRST_CLONED = VR_NPC_ACTION_HISTORY_TNT
 };

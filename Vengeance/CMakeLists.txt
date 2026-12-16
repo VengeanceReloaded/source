@@ -2,6 +2,7 @@
 set(VengeanceSrc
 "${CMAKE_CURRENT_SOURCE_DIR}/VRArrival.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRArtillery.cpp"
+"${CMAKE_CURRENT_SOURCE_DIR}/VRBubba.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRCivGroups.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRCivSides.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRCivVoices.cpp"
@@ -32,6 +33,7 @@ set(VengeanceSrc
 "${CMAKE_CURRENT_SOURCE_DIR}/VRKingpinFort.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRMapBatch.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRMapItems.cpp"
+"${CMAKE_CURRENT_SOURCE_DIR}/VRMeeting.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRMendax.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRMilitiaCommand.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRMilitiaCommander.cpp"

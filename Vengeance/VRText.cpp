@@ -202,6 +202,17 @@ static const VRTextRow gVRText[ VR_TEXT_COUNT ] =
 	// VR_TEXT_VEHICLE_NO_SQUAD
 	{ L"Nobody can get into this vehicle: it needs a squad of its own and all %d squads are in use.", NULL, NULL, NULL,
 	  L"Nikt nie może wsiąść do tego pojazdu: potrzebuje on własnego oddziału, a wszystkie oddziały (%d) są zajęte.", NULL, NULL, NULL },
+	// VR_TEXT_BUBBA_OFFER
+	{ L"%s stands down and offers to work for you, for %s a day. What do you do?", NULL, NULL, NULL,
+	  L"%s ustępuje i proponuje, że będzie dla ciebie pracował za %s dziennie. Co robisz?", NULL, NULL, NULL },
+	// VR_TEXT_BUBBA_HIRE
+	{ L"Hire him", NULL, NULL, NULL, L"Zatrudnij go", NULL, NULL, NULL },
+	// VR_TEXT_BUBBA_LET_GO
+	{ L"Let him go", NULL, NULL, NULL, L"Puść go wolno", NULL, NULL, NULL },
+	// VR_TEXT_BUBBA_FIGHT
+	{ L"Fight him", NULL, NULL, NULL, L"Walcz z nim", NULL, NULL, NULL },
+	// VR_TEXT_BUBBA_NOT_NOW
+	{ L"Not now", NULL, NULL, NULL, L"Nie teraz", NULL, NULL, NULL },
 };
 
 const CHAR16* VRText( VRTextId id )

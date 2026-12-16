@@ -2,6 +2,7 @@
 #include "GameSettings.h"
 #include "strategicmap.h"
 #include "VRArtillery.h"
+#include "VRBubba.h"
 #include "VRConman.h"
 #include "VRExec.h"
 #include "VRFacts.h"
@@ -34,12 +35,13 @@ BOOLEAN VRHandleNPCDoAction( ProfileID ubTargetNPC, UINT16 usActionCode, UINT8 u
 
 	return( VRConmanDoAction( ubTargetNPC, usActionCode ) || VRMendaxDoAction( ubTargetNPC, usActionCode ) ||
 			VRRolesDoAction( ubTargetNPC, usActionCode ) || VRArtilleryDoAction( ubTargetNPC, usActionCode ) ||
-			VRIggyDoAction( ubTargetNPC, usActionCode ) );
+			VRIggyDoAction( ubTargetNPC, usActionCode ) || VRBubbaDoAction( ubTargetNPC, usActionCode ) );
 }
 
 void VRCheckMeetings( void )
 {
 	VRIggyCheckMeeting();
+	VRBubbaCheckMeeting();
 	VRMorrisTick();
 }
 
@@ -80,7 +82,7 @@ BOOLEAN VRCharacterTaunts( SOLDIERTYPE* pSoldier, INT32 iTauntType, SoldierID ub
 
 BOOLEAN VRTalkEndsWithAWord( SOLDIERTYPE* pNPC )
 {
-	return( VRIggyTalkEndsWithAWord( pNPC ) );
+	return( VRIggyTalkEndsWithAWord( pNPC ) || VRBubbaTalkEndsWithAWord( pNPC ) );
 }
 
 BOOLEAN VRDeclinedHireWaits( ProfileID ubProfile )
