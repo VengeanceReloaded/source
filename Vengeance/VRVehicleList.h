@@ -3,12 +3,13 @@
 
 // More vehicles than 1.13 allows (Andrzej, 15 December 2026: "Personally I see no point in hard caps
 // for mercs and vehicles - they're soft capped by wages and maintenance."; to lifting both limits
-// below, the same day: "Yes, and yes.").
+// below, the same day: "Yes, and yes."; to how many the player may own, 20, 32 or 50, on
+// 16 December 2026: "I like round numbers. Let's do 32.").
 //
 // 1.13 has two limits on vehicles:
 //
 //   1. How many the player may own: CODE_MAXIMUM_NUMBER_OF_PLAYER_VEHICLES (Tactical/Overhead Types.h),
-//      6 in 1.13. Each one is a soldier slot at the end of the player's team, kept whether used or
+//      6 in 1.13, 32 in V:R. Each one is a soldier slot at the end of the player's team, kept whether used or
 //      not, so the number stays a number; V:R raises it there. What a game uses is the setting
 //      MAX_NUMBER_PLAYER_VEHICLES of Ja2_Options.INI, up to that number.
 //
@@ -44,7 +45,8 @@
 //
 // Saved games: the table is saved with its length (V:R save version VR_SAVE_VEHICLE_GROUPS); the
 // higher number of player vehicles moves every soldier slot behind the player's team, so saves
-// from before it are refused (VR_SAVE_OLDEST_LOADABLE).
+// from before it are refused (VR_SAVE_OLDEST_LOADABLE). The same again when the number went from a
+// provisional 20 to 32 (VR_SAVE_PLAYER_VEHICLES_32).
 
 #include "types.h"
 #include "FileMan.h"
@@ -82,7 +84,8 @@ BOOLEAN VRArrivingVehiclesHaveNoRoom( UINT16 usTanks, UINT16 usJeeps, UINT16 usL
 // Hook of AddSoldierToVehicle: an empty vehicle that one of the player's mercs gets into takes a squad
 // of its own (one of the 40). TRUE, with a line in the message log, when no squad is free: the merc
 // does not get in. 1.13 went on with the vehicle on no squad and used its assignment as a squad's
-// number; 6 vehicles and 34 squads on foot were needed for that, 20 and 20 are enough now.
+// number; 6 vehicles and 34 squads on foot were needed for that, 32 vehicles and 8 squads are
+// enough now.
 BOOLEAN VRVehicleGetsNoSquad( INT32 iVehicleId, SOLDIERTYPE* pSoldier, SOLDIERTYPE* pVehicleSoldier );
 
 // The table in a saved game: its length in one byte, then 1.13's one byte per entry (hooks of

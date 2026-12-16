@@ -279,7 +279,7 @@ const int startingZ = 0;
 // WDS - make number of mercenaries, etc. be configurable
 #define CODE_MAXIMUM_NUMBER_OF_PLAYER_MERCS 254
 extern UINT16	giMAXIMUM_NUMBER_OF_PLAYER_MERCS;
-#define CODE_MAXIMUM_NUMBER_OF_PLAYER_VEHICLES 20	// VR: 6 in 1.13; more vehicles for the player (Vengeance/VRVehicleList.h)
+#define CODE_MAXIMUM_NUMBER_OF_PLAYER_VEHICLES 32	// VR: 6 in 1.13; more vehicles for the player (Vengeance/VRVehicleList.h; Andrzej, 16 December 2026: "Let's do 32.")
 extern UINT16	giMAXIMUM_NUMBER_OF_PLAYER_VEHICLES;
 #define CODE_MAXIMUM_NUMBER_OF_PLAYER_SLOTS (CODE_MAXIMUM_NUMBER_OF_PLAYER_MERCS+CODE_MAXIMUM_NUMBER_OF_PLAYER_VEHICLES)	// VR: in brackets; without them "2*slots" (Tactical/Auto Bandage.cpp) came out as 2*mercs+vehicles
 extern UINT16	giMAXIMUM_NUMBER_OF_PLAYER_SLOTS;

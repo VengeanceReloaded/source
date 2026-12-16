@@ -45,6 +45,8 @@ enum VRSaveGameVersion : UINT8
 	VR_SAVE_VEHICLE_GROUPS,				// 13: the table of the vehicles' travel groups is saved with its length, and the player may own
 										//     more vehicles, which moves every soldier slot behind the player's team
 										//     (Vengeance/VRVehicleList.h)
+	VR_SAVE_PLAYER_VEHICLES_32,			// 14: nothing new in the file, but the player may own 32 vehicles instead of the 20 of version 13,
+										//     and the soldier slots behind the player's team moved again
 
 	VR_SAVE_VERSION_COUNT
 };
@@ -60,8 +62,9 @@ enum VRSaveGameVersion : UINT8
 // Raised again with VR_SAVE_VEHICLE_GROUPS: more vehicles for the player are more soldier
 // slots at the end of the player's team, so every soldier of the enemy, the creatures, the
 // militia and the civilians got another number, and everything saved that names a soldier
-// by number would point at the wrong one.
-#define VR_SAVE_OLDEST_LOADABLE	VR_SAVE_VEHICLE_GROUPS
+// by number would point at the wrong one. And once more with VR_SAVE_PLAYER_VEHICLES_32,
+// when the number of the player's vehicles went from a provisional 20 to 32.
+#define VR_SAVE_OLDEST_LOADABLE	VR_SAVE_PLAYER_VEHICLES_32
 
 // How many quest facts a plain 1.13 save holds.
 #define VR_NUM_FACTS_PLAIN_113	500
