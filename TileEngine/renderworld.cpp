@@ -4567,6 +4567,7 @@ BOOLEAN ApplyScrolling( INT16 sTempRenderCenterX, INT16 sTempRenderCenterY, BOOL
 	BOOLEAN			fAllowScrollingHorizontal = FALSE;
 	BOOLEAN			fAllowScrollingVertical = FALSE;
 
+	VRZoomCentreAsked( sTempRenderCenterX, sTempRenderCenterY );	// VR: a drag may place the centre between tile middles
 
 	//Makesure it's a multiple of 5
 	sMult = sTempRenderCenterX / CELL_X_SIZE;
@@ -4858,6 +4859,7 @@ BOOLEAN ApplyScrolling( INT16 sTempRenderCenterX, INT16 sTempRenderCenterY, BOOL
 					sMult = sTempRenderCenterY / CELL_Y_SIZE;
 
 				gsRenderCenterY = ( sMult * CELL_Y_SIZE ) + ( CELL_Y_SIZE / 2 );
+				VRZoomCentreKeep( sTempRenderCenterX, sTempRenderCenterY );	// VR: a drag may place the centre between tile middles
 
 				//gsRenderCenterX = sTempRenderCenterX;
 				//gsRenderCenterY = sTempRenderCenterY;

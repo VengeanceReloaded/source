@@ -47,6 +47,16 @@ static INT32	giVRZoomUDepth		= 0;		// VRZoomUScope nesting
 static INT16	gsVRShiftX			= 0;
 static INT16	gsVRShiftY			= 0;
 
+// Trial of 17 December 2026: Andrzej doubted that the renderer needs the centre on a tile's middle
+// ("when I zoom in, I can smoothly drag the map pixel by pixel"). With this on, a move of the view by
+// a drag or by the zoom asks ApplyScrolling to keep the centre where it was asked (any cell), and it
+// stays there while nothing else moves the view; the arrow keys, the edges of the screen and
+// centring on a merc go back to tile middles. 0 brings back 1.13's rule for every move.
+#define VR_ZOOM_FREE_CENTRE	1
+static BOOLEAN	gfVRFreeAsked		= FALSE;	// VRZoomMoveView is moving the view
+static INT16	gsVRAskedX, gsVRAskedY;			// what ApplyScrolling was asked for
+static INT16	gsVRBeforeX, gsVRBeforeY;		// and the centre before
+
 // the full view while the small one is in the viewport variables
 static INT16	gsFullStartX, gsFullStartY, gsFullEndX, gsFullEndY, gsFullWinStartY, gsFullWinEndY;
 static SGPRect	gFullClip;
@@ -184,25 +194,64 @@ void VRZoomShift( INT16* psShiftX, INT16* psShiftY )
 	*psShiftY = gsVRShiftY;
 }
 
+static INT16 TileMiddle( INT16 sValue )
+{
+	return( (INT16)( ( sValue / CELL_X_SIZE ) * CELL_X_SIZE + CELL_X_SIZE / 2 ) );
+}
+
+void VRZoomCentreAsked( INT16 sX, INT16 sY )
+{
+	gsVRAskedX = sX;
+	gsVRAskedY = sY;
+	gsVRBeforeX = gsRenderCenterX;
+	gsVRBeforeY = gsRenderCenterY;
+}
+
+void VRZoomCentreKeep( INT16 sTempX, INT16 sTempY )
+{
+#if VR_ZOOM_FREE_CENTRE
+	// kept when a move of ours asked for it, or when the centre is only applied again (RenderWorld),
+	// and only if no map edge moved it
+	if ( !gfVRFreeAsked && !( gsVRAskedX == gsVRBeforeX && gsVRAskedY == gsVRBeforeY ) )
+		return;
+	if ( sTempX != TileMiddle( gsVRAskedX ) || sTempY != TileMiddle( gsVRAskedY ) )
+		return;
+	gsRenderCenterX = gsVRAskedX;
+	gsRenderCenterY = gsVRAskedY;
+#endif
+}
+
 void VRZoomViewFor( INT16 sBaseX, INT16 sBaseY, FLOAT dPX, FLOAT dPY, BOOLEAN fShift, INT16* psCentreX, INT16* psCentreY, INT16* psShiftX, INT16* psShiftY )
 {
-	// The centres 1.13 allows (a tile's middle) lie, seen from the base centre, at ( 20 k, 10 r ) world
-	// pixels with k and r both even or both odd: rows 10 pixels apart, each row's places 40 apart and
-	// half a step along from the next row's. The row is taken first, so that a sideways drag stays in
-	// its row as the arrow keys do; then the nearest place in it.
-	const INT32 r = (INT32)floor( dPY / 10.0f + 0.5f );
-	const INT32 k = 2 * (INT32)floor( ( dPX / 20.0f - (FLOAT)r ) / 2.0f + 0.5f ) + r;
-	const INT32 a = ( r + k ) / 2, c = ( r - k ) / 2;
-	*psCentreX = (INT16)( sBaseX + a * CELL_X_SIZE );
-	*psCentreY = (INT16)( sBaseY + c * CELL_Y_SIZE );
+	// The places the centre can take lie, seen from the base centre, at ( 2 u k, u r ) world pixels
+	// with k and r both even or both odd: rows u pixels apart, each row's places 4 u apart and half a
+	// step along from the next row's. u is 10 where the centre must be a tile's middle (zoomed: the
+	// shift makes up the rest), 1 where it may be any cell (the trial above, at 1x). A mostly sideways
+	// move keeps its row and takes the nearest place in it; a mostly up-and-down move keeps its column.
+	const BOOLEAN fFine = ( VR_ZOOM_FREE_CENTRE && !fShift ) ? TRUE : FALSE;
+	const INT32 u = fFine ? 1 : CELL_X_SIZE;
+	const FLOAT dK = dPX / (FLOAT)( 2 * u ), dR = dPY / (FLOAT)u;
+	INT32 k, r;
+	if ( fabs( dPX ) >= 2.0f * fabs( dPY ) )
+	{
+		r = (INT32)floor( dR + 0.5f );
+		k = 2 * (INT32)floor( ( dK - (FLOAT)r ) / 2.0f + 0.5f ) + r;
+	}
+	else
+	{
+		k = (INT32)floor( dK + 0.5f );
+		r = 2 * (INT32)floor( ( dR - (FLOAT)k ) / 2.0f + 0.5f ) + k;
+	}
+	*psCentreX = (INT16)( sBaseX + u * ( r + k ) / 2 );
+	*psCentreY = (INT16)( sBaseY + u * ( r - k ) / 2 );
 	*psShiftX = 0;
 	*psShiftY = 0;
 	if ( !fShift )
 		return;
 
 	// what is left over, in world pixels, is the shift of the enlarged picture
-	*psShiftX = (INT16)max( -VR_ZOOM_PAD_X / 2, min( VR_ZOOM_PAD_X / 2, (INT32)floor( dPX - (FLOAT)( 20 * k ) + 0.5f ) ) );
-	*psShiftY = (INT16)max( -VR_ZOOM_PAD_Y / 2, min( VR_ZOOM_PAD_Y / 2, (INT32)floor( dPY - (FLOAT)( 10 * r ) + 0.5f ) ) );
+	*psShiftX = (INT16)max( -VR_ZOOM_PAD_X / 2, min( VR_ZOOM_PAD_X / 2, (INT32)floor( dPX - (FLOAT)( 2 * u * k ) + 0.5f ) ) );
+	*psShiftY = (INT16)max( -VR_ZOOM_PAD_Y / 2, min( VR_ZOOM_PAD_Y / 2, (INT32)floor( dPY - (FLOAT)( u * r ) + 0.5f ) ) );
 }
 
 // 1.13 would take a centre there (ApplyScrolling's own test, without moving anything)
@@ -264,7 +313,11 @@ BOOLEAN VRZoomMoveView( INT16 sBaseX, INT16 sBaseY, FLOAT dPX, FLOAT dPY )
 	gsVRShiftX = sShiftX;
 	gsVRShiftY = sShiftY;
 	if ( sCentreX != gsRenderCenterX || sCentreY != gsRenderCenterY )
+	{
+		gfVRFreeAsked = TRUE;
 		SetRenderCenter( sCentreX, sCentreY );
+		gfVRFreeAsked = FALSE;
+	}
 	else if ( fShiftChanged )
 	{
 		SetRenderFlags( RENDER_FLAG_FULL );
