@@ -471,6 +471,11 @@
 //                                                dx2, dy2 in ten more), the release; writes the view's centre before and
 //                                                after, where it should be, whether the press became a drag and whether
 //                                                1.13's middle click (Look) would follow
+//   viewzoom <step>|check                        the zoom of the tactical view (VRZoom.h): set the step (1 to 3, held
+//                                                to what the screen allows) with the view's centre kept, and write the
+//                                                factor, the centre before and after and the part of the world shown;
+//                                                "check": for the selected merc, his tile's screen point as 1.13's helper
+//                                                gives it, the tile found back at that point, and his own screen point
 //   quit                                         close the game
 //
 // <state> is one of

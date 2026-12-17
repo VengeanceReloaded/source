@@ -1,6 +1,7 @@
 ///////////////////////////
 // C file include here
 #include "Render Z.h"
+#include "VRZoom.h"	// VR: zoom of the tactical view
 ///////////////////////////
 
 	#include "renderworld.h"
@@ -3203,6 +3204,8 @@ void DeleteFromWorld( UINT16 usTileIndex, UINT32 uiRenderTiles, UINT16 usIndex )
 // by the normal render cycle
 void ScrollBackground(UINT32 uiDirection, INT16 sScrollXIncrement, INT16 sScrollYIncrement )
 {
+	if ( VRZoomFactor( ) > 1 )	// VR: zoom: every frame is a full render, nothing to move
+		return;
 
 	//RestoreBackgroundRects();
 
@@ -3250,6 +3253,7 @@ TILE_ANIMATION_DATA		*pAnimData;
 UINT32 cnt = 0;
 
 	gfRenderFullThisFrame = FALSE;
+	VRZoomRenderBegin( );	// VR: zoom: the world is drawn into the small view
 
 	// If we are testing renderer, set background to pink!
 	if ( gTacticalStatus.uiFlags & DEBUGCLIFFS )
@@ -3435,6 +3439,7 @@ UINT32 cnt = 0;
 		UnLockVideoSurface(guiRENDERBUFFER);
 	}
 
+	VRZoomRenderEnd( );	// VR: zoom: the small view enlarged to the whole view
 }
 
 // Start with a center X,Y,Z world coordinate and render direction
@@ -4592,6 +4597,7 @@ BOOLEAN ApplyScrolling( INT16 sTempRenderCenterX, INT16 sTempRenderCenterY, BOOL
 	// TOP LEFT
 	sX_S = ( gsVIEWPORT_END_X - gsVIEWPORT_START_X ) /2;
 	sY_S = ( gsVIEWPORT_END_Y - gsVIEWPORT_START_Y ) /2;
+	VRZoomHalfView( &sX_S, &sY_S );	// VR: zoom: the view shows less of the world
 
 	sTopLeftWorldX = sScreenCenterX  - sX_S;
 	sTopLeftWorldY = sScreenCenterY  - sY_S;

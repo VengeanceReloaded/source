@@ -6,6 +6,7 @@
 #include "Overhead.h"
 #include "renderworld.h"
 #include "Isometric Utils.h"
+#include "VRZoom.h"
 #include "local.h"
 #include <stdio.h>
 #include <math.h>
@@ -28,9 +29,11 @@ static BOOLEAN VRViewHeldByGame( )
 
 static void VRViewDragMove( INT16 sMouseX, INT16 sMouseY )
 {
-	// the map follows the hand: the centre moves against the mouse
+	// the map follows the hand: the centre moves against the mouse, by the mouse's way through the
+	// enlarged picture when zoomed (VRZoom.h)
+	const FLOAT dZoom = (FLOAT)VRZoomFactor( );
 	FLOAT dCellX, dCellY;
-	FloatFromScreenToCellCoordinates( (FLOAT)( gsVRDragPressX - sMouseX ), (FLOAT)( gsVRDragPressY - sMouseY ), &dCellX, &dCellY );
+	FloatFromScreenToCellCoordinates( (FLOAT)( gsVRDragPressX - sMouseX ) / dZoom, (FLOAT)( gsVRDragPressY - sMouseY ) / dZoom, &dCellX, &dCellY );
 	const INT16 sX = (INT16)( gsVRDragAnchorX + (INT16)floor( dCellX + 0.5f ) );
 	const INT16 sY = (INT16)( gsVRDragAnchorY + (INT16)floor( dCellY + 0.5f ) );
 	if ( sX == gsVRDragLastX && sY == gsVRDragLastY )
@@ -140,7 +143,8 @@ void VRViewDragTest( const char* szArgs, VRViewDragLog Log )
 	const BOOLEAN fDrag = VRViewDragFrame( (INT16)( sX0 + dx2 ), (INT16)( sY0 + dy2 ), FALSE, FALSE, TRUE );
 
 	FLOAT dCellX, dCellY;
-	FloatFromScreenToCellCoordinates( (FLOAT)-dx2, (FLOAT)-dy2, &dCellX, &dCellY );
+	const FLOAT dZoom = (FLOAT)VRZoomFactor( );
+	FloatFromScreenToCellCoordinates( (FLOAT)-dx2 / dZoom, (FLOAT)-dy2 / dZoom, &dCellX, &dCellY );
 	const INT16 sFreeX = (INT16)( sBeforeX + (INT16)floor( dCellX + 0.5f ) );
 	const INT16 sFreeY = (INT16)( sBeforeY + (INT16)floor( dCellY + 0.5f ) );
 

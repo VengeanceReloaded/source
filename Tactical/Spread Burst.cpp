@@ -1,4 +1,5 @@
 	#include "stdlib.h"
+#include "VRZoom.h"	// VR: zoom of the tactical view
 	#include "DEBUG.H"
 	#include "Weapons.h"
 	#include "Soldier Find.h"
@@ -296,6 +297,7 @@ void RenderAccumulatedBurstLocations( )
 			// Center circle!
 			//sXPos -= 10;
 			//sYPos -= 10;
+			VRZoomOut( &sXPos, &sYPos );	// VR: zoom
 
 			iBack = RegisterBackgroundRect( BGND_FLAG_SINGLE, NULL, sXPos, sYPos, (INT16)(sXPos +40 ), (INT16)(sYPos + 40 ) );
 			if ( iBack != -1 )

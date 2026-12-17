@@ -1,4 +1,5 @@
 #include "connect.h"
+#include "VRZoom.h"	// VR: zoom of the tactical view
 #include "VRPilot.h"	// VR: Skyrider beside his helicopter
 #include <wchar.h>
 #include <cmath>
@@ -5772,6 +5773,7 @@ UINT32 UIHandleChangeToRadio(UI_EVENT *pUIEvent)
 
 void GetGridNoScreenXY( INT32 sGridNo, INT16 *pScreenX, INT16 *pScreenY )
 {
+	VRZoomUScope vrZoomU;	// VR: zoom
 	INT16	sScreenX, sScreenY;
 	INT16 sOffsetX, sOffsetY;
 	INT16 sTempX_S, sTempY_S;
@@ -5801,6 +5803,7 @@ void GetGridNoScreenXY( INT32 sGridNo, INT16 *pScreenX, INT16 *pScreenY )
 	// Adjust y offset!
 	sScreenY += ( WORLD_TILE_Y/2);
 
+	vrZoomU.Out( &sScreenX, &sScreenY );	// VR: zoom
 	(*pScreenX) = sScreenX;
 	(*pScreenY) = sScreenY;
 }

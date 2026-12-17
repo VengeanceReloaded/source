@@ -1,4 +1,5 @@
 #include "types.h"
+#include "VRZoom.h"	// VR: zoom of the tactical view
 #include "windows.h"
 #include "input.h"
 #include "english.h"
@@ -102,8 +103,10 @@ void SoldierTooltip( SOLDIERTYPE* pSoldier )
 	//if(gfUICtHBar && pShooter && pShooter->bDoAutofire > 1)
 	//	return;
 
+	INT16 sVRMouseX = gusMouseXPos, sVRMouseY = gusMouseYPos;	// VR: zoom: the mouse against the soldier's rectangle
+	VRZoomRealToU( &sVRMouseX, &sVRMouseY );	// VR: zoom
 	if ( gfKeyState[ALT] && pSoldier &&
-		IsPointInScreenRectWithRelative( gusMouseXPos, gusMouseYPos, &aRect, &a1, &a2 ) )
+		IsPointInScreenRectWithRelative( sVRMouseX, sVRMouseY, &aRect, &a1, &a2 ) )	// VR: zoom: was gusMouseXPos, gusMouseYPos
 	{
 		MOUSETT		*pRegion = &mouseTT;
 		CHAR16		pStrInfo[ sizeof( pRegion->FastHelpText ) ];

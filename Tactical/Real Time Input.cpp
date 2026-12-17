@@ -1,4 +1,5 @@
 #include <Button System.h>
+#include "VRZoom.h"	// VR: zoom of the tactical view
 #include "Animation Control.h"
 #include "Soldier Find.h"
 #include "Timer Control.h"
@@ -1755,6 +1756,7 @@ void	QueryRTWheels( UINT32 *puiNewEvent )
 	INT32		sMapPos=0;
 
 	gViewportRegion.WheelState = gViewportRegion.WheelState * ( gGameSettings.fOptions[TOPTION_INVERT_WHEEL] ? -1 : 1 );
+	if ( VRZoomWheel( gViewportRegion.WheelState ) ) { ResetWheelState( &gViewportRegion ); return; }	// VR: the wheel zooms, Ctrl + wheel selects the next merc
 	if ( gViewportRegion.uiFlags & MSYS_MOUSE_IN_AREA )
 	{
 		if (!GetMouseMapPos( &sMapPos ) )

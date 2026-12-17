@@ -8,7 +8,7 @@
 // still "Look"): "OK, build drag first." Zoom is not built.
 //
 // - Press the middle button over the battle map and move the mouse: the map follows the hand,
-//   like a sheet of paper pushed around on a desk. The view stops at the map's edges as the
+//   like a sheet of paper pushed around on a desk (also when zoomed, VRZoom.h). The view stops at the map's edges as the
 //   arrow keys' scrolling does (1.13's SetRenderCenter, which centres the view on a merc).
 // - A press that moves less than VR_VIEW_DRAG_THRESHOLD pixels before it is let go is still a
 //   click: 1.13's middle-button actions happen as before ("Look", Alt + click for the firing

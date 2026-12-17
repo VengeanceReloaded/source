@@ -1,4 +1,5 @@
 	#include <stdio.h>
+#include "VRZoom.h"	// VR: zoom of the tactical view
 	#include <stdarg.h>
 	#include "sgp.h"
 #include "VRForemen.h"	// VR: mine foremen and oil rig managers
@@ -1493,6 +1494,7 @@ void GetArrowsBackground( )
 
 void GetSoldierAboveGuyPositions(SOLDIERTYPE *pSoldier, INT16 *psX, INT16 *psY, BOOLEAN fRadio)
 {
+	VRZoomUScope vrZoomU;	// VR: zoom
 	INT16 sMercScreenX, sMercScreenY;
 	INT16 sOffsetX, sOffsetY;
 	UINT8	ubAnimUseHeight;
@@ -1595,6 +1597,7 @@ void GetSoldierAboveGuyPositions(SOLDIERTYPE *pSoldier, INT16 *psX, INT16 *psY, 
 		*psX = sMercScreenX - (80 / 2) - pSoldier->sLocatorOffX;
 		*psY = sMercScreenY - sTextBodyTypeYOffset + sStanceOffset;
 	}
+	vrZoomU.OutAnchored( psX, psY, (INT16)( 80 / 2 + pSoldier->sLocatorOffX ) );	// VR: zoom: the text stays its size, centred over the enlarged soldier
 }
 
 void DrawCTHPixelToBuffer( UINT16 *pBuffer, UINT32 uiPitch, INT16 sLeft, INT16 sTop, INT16 sRight, INT16 sBottom, INT16 sPixelX, INT16 sPixelY, UINT16 usColor )
@@ -5761,6 +5764,7 @@ void RenderTopmostMultiPurposeLocator( )
 	{
 		sYPos -= ROOF_LEVEL_HEIGHT;
 	}
+	VRZoomOut( &sXPos, &sYPos );	// VR: zoom
 
 	// Center circle!
 	sXPos -= 20;

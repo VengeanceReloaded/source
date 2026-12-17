@@ -1,4 +1,5 @@
 #include "connect.h"
+#include "VRZoom.h"	// VR: zoom of the tactical view
 #include "VRTilePool.h"	// VR: the tile pool
 #include "VRSandbags.h"	// VR: empty sandbags are filled before a wall is built of them
 #include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
@@ -4783,6 +4784,7 @@ void RenderTopmostFlashingItems( )
 						sYPos -= ROOF_LEVEL_HEIGHT;
 					}
 
+					VRZoomOut( &sXPos, &sYPos );	// VR: zoom
 					// Center circle!
 					sXPos -= 20;
 					sYPos -= 20;

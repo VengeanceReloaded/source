@@ -1,4 +1,5 @@
 	#include <stdio.h>
+#include "VRZoom.h"	// VR: zoom of the tactical view
 	#include <math.h>
 	#include "sgp.h"
 	#include "himage.h"
@@ -859,6 +860,7 @@ void RenderTopmostTacticalInterface( )
 						// Adjust for offset position on screen
 						sX -= gsRenderWorldOffsetX;
 						sY -= gsRenderWorldOffsetY;
+						VRZoomOut( &sX, &sY );	// VR: zoom
 
 						sX -= 10;
 						sY -= 10;

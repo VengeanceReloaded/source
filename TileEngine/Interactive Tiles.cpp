@@ -1,5 +1,6 @@
 
 	#include "sysutil.h"
+#include "VRZoom.h"	// VR: zoom of the tactical view
 	#include "renderworld.h"
 	#include "Sound Control.h"
 	#include "Interactive Tiles.h"
@@ -515,6 +516,7 @@ void LogMouseOverInteractiveTile( INT32 sGridNo )
 	// Set mouse stuff
 	sScreenX = gusMouseXPos;
 	sScreenY = gusMouseYPos;
+	VRZoomRealToU( &sScreenX, &sScreenY );	// VR: zoom: the mouse against the structures' rectangles
 
 	pNode = gpWorldLevelData[ sGridNo ].pStructHead;
 

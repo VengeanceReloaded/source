@@ -1,4 +1,5 @@
 	#include "DEBUG.H"
+#include "VRZoom.h"	// VR: zoom of the tactical view
 	#include "renderworld.h"
 	#include "Interface.h"
 	#include "worldman.h"
@@ -618,6 +619,7 @@ BOOLEAN GetMouseWorldCoords( INT16 *psMouseX, INT16 *psMouseY )
 
 	sOffsetX = gViewportRegion.MouseXPos - ( ( gsVIEWPORT_END_X - gsVIEWPORT_START_X ) /2 ); // + gsRenderWorldOffsetX;
 	sOffsetY = gViewportRegion.MouseYPos - ( ( gsVIEWPORT_END_Y - gsVIEWPORT_START_Y ) /2 ) + 10;// + gsRenderWorldOffsetY;
+	VRZoomScreenOffsets( gViewportRegion.MouseXPos, gViewportRegion.MouseYPos, 10, TRUE, &sOffsetX, &sOffsetY );	// VR: zoom
 
 	// OK, Let's offset by a value if our interfac level is changed!
 	if ( gsInterfaceLevel != 0 )
@@ -717,6 +719,7 @@ void GetScreenXYWorldCoords( INT16 sScreenX, INT16 sScreenY, INT16 *psWorldX, IN
 	// Convert mouse screen coords into offset from center
 	sOffsetX = sScreenX - ( gsVIEWPORT_END_X - gsVIEWPORT_START_X ) /2;
 	sOffsetY = sScreenY - ( gsVIEWPORT_END_Y - gsVIEWPORT_START_Y ) /2;
+	VRZoomScreenOffsets( sScreenX, sScreenY, 0, FALSE, &sOffsetX, &sOffsetY );	// VR: zoom
 
 	FromScreenToCellCoordinates( sOffsetX, sOffsetY, &sTempPosX_W, &sTempPosY_W );
 
@@ -881,6 +884,7 @@ INT16 sDeltaScreenX, sDeltaScreenY;
 
 	*sScreenX=(((gsVIEWPORT_END_X-gsVIEWPORT_START_X)/2)+sDeltaScreenX);
 	*sScreenY=(((gsVIEWPORT_END_Y-gsVIEWPORT_START_Y)/2)+sDeltaScreenY);
+	VRZoomOut( sScreenX, sScreenY );	// VR: zoom
 
 	return(TRUE);
 

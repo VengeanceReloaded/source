@@ -1,4 +1,5 @@
 	#include "DEBUG.H"
+#include "VRZoom.h"	// VR: zoom of the tactical view
 	#include "worlddef.h"
 	#include "worldman.h"
 	#include "renderworld.h"
@@ -267,6 +268,7 @@ BOOLEAN FindSoldier( INT32 sGridNo, SoldierID *pusSoldierIndex, UINT32 *pMercFla
 					// Set mouse stuff
 					sScreenX = gusMouseXPos;
 					sScreenY = gusMouseYPos;
+					VRZoomRealToU( &sScreenX, &sScreenY );	// VR: zoom: the mouse against the soldiers' rectangles
 
 					if ( IsPointInScreenRect( sScreenX, sScreenY, &aRect ) )
 					{
@@ -577,6 +579,7 @@ BOOLEAN IsGridNoInScreenRect( INT32 sGridNo, SGPRect *pRect )
 
 void GetSoldierScreenRect( SOLDIERTYPE *pSoldier, SGPRect *pRect )
 {
+		VRZoomUScope vrZoomU;	// VR: zoom
 		INT16 sMercScreenX, sMercScreenY;
 		UINT16	usAnimSurface;
 //		ETRLEObject *pTrav;
@@ -647,6 +650,7 @@ void GetSoldierAnimOffsets( SOLDIERTYPE *pSoldier, INT16 *sOffsetX, INT16 *sOffs
 
 void GetSoldierScreenPos( SOLDIERTYPE *pSoldier, INT16 *psScreenX, INT16 *psScreenY )
 {
+		VRZoomUScope vrZoomU;	// VR: zoom
 		INT16 sMercScreenX, sMercScreenY;
 		FLOAT dOffsetX, dOffsetY;
 		FLOAT dTempX_S, dTempY_S;
@@ -690,6 +694,7 @@ void GetSoldierScreenPos( SOLDIERTYPE *pSoldier, INT16 *psScreenX, INT16 *psScre
 
 		sMercScreenY -= pSoldier->sHeightAdjustment;
 
+		vrZoomU.Out( &sMercScreenX, &sMercScreenY );	// VR: zoom
 		*psScreenX = sMercScreenX;
 		*psScreenY = sMercScreenY;
 }
@@ -697,6 +702,7 @@ void GetSoldierScreenPos( SOLDIERTYPE *pSoldier, INT16 *psScreenX, INT16 *psScre
 // THE TRUE SCREN RECT DOES NOT TAKE THE OFFSETS OF BUDDY INTO ACCOUNT!
 void GetSoldierTRUEScreenPos( SOLDIERTYPE *pSoldier, INT16 *psScreenX, INT16 *psScreenY )
 {
+		VRZoomUScope vrZoomU;	// VR: zoom
 		INT16 sMercScreenX, sMercScreenY;
 		FLOAT dOffsetX, dOffsetY;
 		FLOAT dTempX_S, dTempY_S;
@@ -730,6 +736,7 @@ void GetSoldierTRUEScreenPos( SOLDIERTYPE *pSoldier, INT16 *psScreenX, INT16 *ps
 
 		sMercScreenY -= pSoldier->sHeightAdjustment;
 
+		vrZoomU.Out( &sMercScreenX, &sMercScreenY );	// VR: zoom
 
 		*psScreenX = sMercScreenX;
 		*psScreenY = sMercScreenY;
@@ -851,6 +858,7 @@ BOOLEAN SoldierLocationRelativeToScreen( INT32 sGridNo, INT8 *pbDirection, UINT3
 
 BOOLEAN IsPointInSoldierBoundingBox( SOLDIERTYPE *pSoldier, INT16 sX, INT16 sY )
 {
+	VRZoomRealToU( &sX, &sY );	// VR: zoom: the point is the mouse
 	SGPRect				aRect;
 
 	// Get Rect contained in the soldier
@@ -867,6 +875,7 @@ BOOLEAN IsPointInSoldierBoundingBox( SOLDIERTYPE *pSoldier, INT16 sX, INT16 sY )
 
 BOOLEAN FindRelativeSoldierPosition( SOLDIERTYPE *pSoldier, UINT16 *usFlags, INT16 sX, INT16 sY )
 {
+	VRZoomRealToU( &sX, &sY );	// VR: zoom: the point is the mouse
 	SGPRect				aRect;
 	INT16					sRelX, sRelY;
 	FLOAT					dRelPer;
@@ -1005,6 +1014,7 @@ SoldierID QuickFindSoldier( INT32 sGridNo )
 
 void GetGridNoScreenPos( INT32 sGridNo, UINT8 ubLevel, INT16 *psScreenX, INT16 *psScreenY )
 {
+		VRZoomUScope vrZoomU;	// VR: zoom
 		INT16 sScreenX, sScreenY, sX, sY;
 		FLOAT dOffsetX, dOffsetY;
 		FLOAT dTempX_S, dTempY_S;
@@ -1038,6 +1048,7 @@ void GetGridNoScreenPos( INT32 sGridNo, UINT8 ubLevel, INT16 *psScreenX, INT16 *
 			sScreenY -= ROOF_LEVEL_HEIGHT;
 		}
 
+		vrZoomU.Out( &sScreenX, &sScreenY );	// VR: zoom
 		*psScreenX = sScreenX;
 		*psScreenY = sScreenY;
 }
