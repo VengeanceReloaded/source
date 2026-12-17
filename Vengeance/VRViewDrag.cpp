@@ -36,13 +36,15 @@ static void VRViewDragMove( INT16 sMouseX, INT16 sMouseY )
 	const FLOAT dZoom = (FLOAT)VRZoomFactor( );
 	const FLOAT dPX = (FLOAT)gsVRDragShiftX + (FLOAT)( gsVRDragPressX - sMouseX ) / dZoom;
 	const FLOAT dPY = (FLOAT)gsVRDragShiftY + (FLOAT)( gsVRDragPressY - sMouseY ) / dZoom;
-	INT16 sWantX, sWantY;
-	if ( !VRZoomMoveView( gsVRDragAnchorX, gsVRDragAnchorY, dPX, dPY, &sWantX, &sWantY ) )
+	if ( !VRZoomMoveView( gsVRDragAnchorX, gsVRDragAnchorY, dPX, dPY ) )
 	{
-		// Held at a map edge: the anchor moves by what the edge kept back, so that the map follows the
-		// hand again as soon as the mouse turns, not only once it is back where the edge was reached.
-		gsVRDragAnchorX = (INT16)( gsVRDragAnchorX + gsRenderCenterX - sWantX );
-		gsVRDragAnchorY = (INT16)( gsVRDragAnchorY + gsRenderCenterY - sWantY );
+		// Held at a map edge: the drag starts again from here, so that the map stays still while the
+		// hand pushes on and follows it again as soon as the mouse turns.
+		gsVRDragPressX = sMouseX;
+		gsVRDragPressY = sMouseY;
+		gsVRDragAnchorX = gsRenderCenterX;
+		gsVRDragAnchorY = gsRenderCenterY;
+		VRZoomShift( &gsVRDragShiftX, &gsVRDragShiftY );
 	}
 }
 

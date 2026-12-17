@@ -55,11 +55,12 @@ void VRZoomSet( UINT8 ubStep, INT16 sScreenX, INT16 sScreenY );
 // takes the nearest tile middle.
 void VRZoomShift( INT16* psShiftX, INT16* psShiftY );
 // The centre and shift for a view whose middle lies (dPX, dPY) world pixels from where the centre
-// (sBaseX, sBaseY) puts it: the nearest tile middle, and with fShift what is left over.
+// (sBaseX, sBaseY) puts it: the nearest tile middle in the nearest row, and with fShift what is
+// left over.
 void VRZoomViewFor( INT16 sBaseX, INT16 sBaseY, FLOAT dPX, FLOAT dPY, BOOLEAN fShift, INT16* psCentreX, INT16* psCentreY, INT16* psShiftX, INT16* psShiftY );
-// Move the view there (the shift only while zoomed). FALSE if a map edge held the centre elsewhere;
-// psWant gives the centre that was asked for.
-BOOLEAN VRZoomMoveView( INT16 sBaseX, INT16 sBaseY, FLOAT dPX, FLOAT dPY, INT16* psWantX, INT16* psWantY );
+// Move the view's middle there (the shift only while zoomed), or as far towards it as the map allows
+// and then along the edge: FALSE if the edge held it back.
+BOOLEAN VRZoomMoveView( INT16 sBaseX, INT16 sBaseY, FLOAT dPX, FLOAT dPY );
 
 // The mouse wheel over the tactical view (after 1.13's "invert wheel" option): TRUE when used
 // here (zoom; with Ctrl the next or previous merc), FALSE to leave it to 1.13 (Alt: stance;

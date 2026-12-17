@@ -186,33 +186,80 @@ void VRZoomShift( INT16* psShiftX, INT16* psShiftY )
 
 void VRZoomViewFor( INT16 sBaseX, INT16 sBaseY, FLOAT dPX, FLOAT dPY, BOOLEAN fShift, INT16* psCentreX, INT16* psCentreY, INT16* psShiftX, INT16* psShiftY )
 {
-	// the nearest centre 1.13 allows: the middle of a tile, (10 a + 5, 10 b + 5) in cell units
-	FLOAT dCellX, dCellY;
-	FloatFromScreenToCellCoordinates( dPX, dPY, &dCellX, &dCellY );
-	const FLOAT dX = (FLOAT)sBaseX + dCellX;
-	const FLOAT dY = (FLOAT)sBaseY + dCellY;
-	*psCentreX = (INT16)( (INT32)floor( ( dX - CELL_X_SIZE / 2 ) / CELL_X_SIZE + 0.5f ) * CELL_X_SIZE + CELL_X_SIZE / 2 );
-	*psCentreY = (INT16)( (INT32)floor( ( dY - CELL_Y_SIZE / 2 ) / CELL_Y_SIZE + 0.5f ) * CELL_Y_SIZE + CELL_Y_SIZE / 2 );
+	// The centres 1.13 allows (a tile's middle) lie, seen from the base centre, at ( 20 k, 10 r ) world
+	// pixels with k and r both even or both odd: rows 10 pixels apart, each row's places 40 apart and
+	// half a step along from the next row's. The row is taken first, so that a sideways drag stays in
+	// its row as the arrow keys do; then the nearest place in it.
+	const INT32 r = (INT32)floor( dPY / 10.0f + 0.5f );
+	const INT32 k = 2 * (INT32)floor( ( dPX / 20.0f - (FLOAT)r ) / 2.0f + 0.5f ) + r;
+	const INT32 a = ( r + k ) / 2, c = ( r - k ) / 2;
+	*psCentreX = (INT16)( sBaseX + a * CELL_X_SIZE );
+	*psCentreY = (INT16)( sBaseY + c * CELL_Y_SIZE );
 	*psShiftX = 0;
 	*psShiftY = 0;
 	if ( !fShift )
 		return;
 
 	// what is left over, in world pixels, is the shift of the enlarged picture
-	const INT32 iDX = *psCentreX - sBaseX, iDY = *psCentreY - sBaseY;
-	const FLOAT dLeftX = dPX - (FLOAT)( 2 * ( iDX - iDY ) );
-	const FLOAT dLeftY = dPY - (FLOAT)( iDX + iDY );
-	*psShiftX = (INT16)max( -VR_ZOOM_PAD_X / 2, min( VR_ZOOM_PAD_X / 2, (INT32)floor( dLeftX + 0.5f ) ) );
-	*psShiftY = (INT16)max( -VR_ZOOM_PAD_Y / 2, min( VR_ZOOM_PAD_Y / 2, (INT32)floor( dLeftY + 0.5f ) ) );
+	*psShiftX = (INT16)max( -VR_ZOOM_PAD_X / 2, min( VR_ZOOM_PAD_X / 2, (INT32)floor( dPX - (FLOAT)( 20 * k ) + 0.5f ) ) );
+	*psShiftY = (INT16)max( -VR_ZOOM_PAD_Y / 2, min( VR_ZOOM_PAD_Y / 2, (INT32)floor( dPY - (FLOAT)( 10 * r ) + 0.5f ) ) );
 }
 
-BOOLEAN VRZoomMoveView( INT16 sBaseX, INT16 sBaseY, FLOAT dPX, FLOAT dPY, INT16* psWantX, INT16* psWantY )
+// 1.13 would take a centre there (ApplyScrolling's own test, without moving anything)
+static BOOLEAN CentreAllowed( INT16 sX, INT16 sY )
 {
-	INT16 sCentreX, sCentreY, sShiftX, sShiftY;
-	VRZoomViewFor( sBaseX, sBaseY, dPX, dPY, ( VRZoomFactor( ) > 1 ) ? TRUE : FALSE, &sCentreX, &sCentreY, &sShiftX, &sShiftY );
-	*psWantX = sCentreX;
-	*psWantY = sCentreY;
+	if ( sX == gsRenderCenterX && sY == gsRenderCenterY )
+		return( TRUE );
+	return( ApplyScrolling( sX, sY, FALSE, TRUE ) );
+}
 
+// From the view's middle at dFrom (allowed) towards dTo, both world pixels from the base centre:
+// as far as 1.13 allows, found by halving.
+static void Reach( INT16 sBaseX, INT16 sBaseY, BOOLEAN fShift, FLOAT dFromX, FLOAT dFromY, FLOAT dToX, FLOAT dToY, FLOAT* pdX, FLOAT* pdY )
+{
+	INT16 sCX, sCY, sSX, sSY;
+	VRZoomViewFor( sBaseX, sBaseY, dToX, dToY, fShift, &sCX, &sCY, &sSX, &sSY );
+	if ( CentreAllowed( sCX, sCY ) )
+	{
+		*pdX = dToX;
+		*pdY = dToY;
+		return;
+	}
+	FLOAT dLo = 0.0f, dHi = 1.0f;
+	for ( int i = 0; i < 10; ++i )
+	{
+		const FLOAT dMid = ( dLo + dHi ) / 2.0f;
+		VRZoomViewFor( sBaseX, sBaseY, dFromX + ( dToX - dFromX ) * dMid, dFromY + ( dToY - dFromY ) * dMid, fShift, &sCX, &sCY, &sSX, &sSY );
+		if ( CentreAllowed( sCX, sCY ) )
+			dLo = dMid;
+		else
+			dHi = dMid;
+	}
+	*pdX = dFromX + ( dToX - dFromX ) * dLo;
+	*pdY = dFromY + ( dToY - dFromY ) * dLo;
+}
+
+BOOLEAN VRZoomMoveView( INT16 sBaseX, INT16 sBaseY, FLOAT dPX, FLOAT dPY )
+{
+	const BOOLEAN fShift = ( VRZoomFactor( ) > 1 ) ? TRUE : FALSE;
+
+	// where the view's middle is now, seen from the base centre
+	const INT32 iDX = gsRenderCenterX - sBaseX, iDY = gsRenderCenterY - sBaseY;
+	const FLOAT dNowX = (FLOAT)( 2 * ( iDX - iDY ) + ( fShift ? gsVRShiftX : 0 ) );
+	const FLOAT dNowY = (FLOAT)( iDX + iDY + ( fShift ? gsVRShiftY : 0 ) );
+
+	// as far as the map allows, then along the edge: across, and up or down
+	FLOAT dX, dY;
+	Reach( sBaseX, sBaseY, fShift, dNowX, dNowY, dPX, dPY, &dX, &dY );
+	BOOLEAN fHeld = ( dX != dPX || dY != dPY ) ? TRUE : FALSE;
+	if ( fHeld )
+	{
+		Reach( sBaseX, sBaseY, fShift, dX, dY, dPX, dY, &dX, &dY );
+		Reach( sBaseX, sBaseY, fShift, dX, dY, dX, dPY, &dX, &dY );
+	}
+
+	INT16 sCentreX, sCentreY, sShiftX, sShiftY;
+	VRZoomViewFor( sBaseX, sBaseY, dX, dY, fShift, &sCentreX, &sCentreY, &sShiftX, &sShiftY );
 	const BOOLEAN fShiftChanged = ( sShiftX != gsVRShiftX || sShiftY != gsVRShiftY ) ? TRUE : FALSE;
 	gsVRShiftX = sShiftX;
 	gsVRShiftY = sShiftY;
@@ -223,7 +270,7 @@ BOOLEAN VRZoomMoveView( INT16 sBaseX, INT16 sBaseY, FLOAT dPX, FLOAT dPY, INT16*
 		SetRenderFlags( RENDER_FLAG_FULL );
 		guiForceRefreshMousePositionCalculation = TRUE;
 	}
-	return( ( gsRenderCenterX == sCentreX && gsRenderCenterY == sCentreY ) ? TRUE : FALSE );
+	return( !fHeld );
 }
 
 void VRZoomSet( UINT8 ubStep, INT16 sScreenX, INT16 sScreenY )
@@ -250,8 +297,7 @@ void VRZoomSet( UINT8 ubStep, INT16 sScreenX, INT16 sScreenY )
 	OffsetAt( nNew, sScreenX, sScreenY, &dNewX, &dNewY );
 	gsVRShiftX = sShiftX;
 	gsVRShiftY = sShiftY;
-	INT16 sWantX, sWantY;
-	VRZoomMoveView( gsRenderCenterX, gsRenderCenterY, dOldX - dNewX, dOldY - dNewY, &sWantX, &sWantY );
+	VRZoomMoveView( gsRenderCenterX, gsRenderCenterY, dOldX - dNewX, dOldY - dNewY );
 
 	SetRenderFlags( RENDER_FLAG_FULL | RENDER_FLAG_CHECKZ );
 	guiForceRefreshMousePositionCalculation = TRUE;
