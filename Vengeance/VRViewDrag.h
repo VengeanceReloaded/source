@@ -14,9 +14,9 @@
 //   click: 1.13's middle-button actions happen as before ("Look", Alt + click for the firing
 //   mode, or the alternate mouse commands). A press that has moved further is a drag and
 //   nothing else: its release does not look.
-// - While a drag runs the pointer stays where the press began; only the hand's moves count, so at a
-//   map edge the map stops and the pointer does not wander over it (Andrzej, 17 December 2026:
-//   "Hold the cursor").
+// - While a drag runs the pointer stays on the grabbed spot of the map: at a map edge the map stops
+//   and so does the pointer, while the hand's moves still count (Andrzej, 17 December 2026: "Cursor
+//   should be held in place, but in relation to the map, not the view.").
 // - A drag may end anywhere.
 // - While a drag runs, scrolling at the screen's edges and with the arrow keys waits.
 // - No drag while the game holds the view itself: the enemy's turn (the interface is locked)

@@ -18,7 +18,9 @@ static BOOLEAN	gfVRDragPressed		= FALSE;	// a middle press began over the map an
 static BOOLEAN	gfVRDragging		= FALSE;	// that press has moved far enough to be a drag
 static BOOLEAN	gfVRDragSwallow		= FALSE;	// a drag has ended, but the viewport region has not yet seen the button up
 static INT16	gsVRDragPressX, gsVRDragPressY;		// where the hand was when the drag (re)started, on the screen
-static INT16	gsVRDragHoldX, gsVRDragHoldY;		// where the press began: the pointer is held there during a drag
+static INT16	gsVRDragHoldX, gsVRDragHoldY;		// where the press began, on the grabbed spot of the map
+static INT16	gsVRDragStartX, gsVRDragStartY;		// the view's centre at the press
+static INT16	gsVRDragStartShiftX, gsVRDragStartShiftY;	// and the zoomed picture's shift then
 static INT16	gsVRDragSeenX, gsVRDragSeenY;		// where the pointer was after the last frame
 static INT16	gsVRDragHandX, gsVRDragHandY;		// the hand: the pointer's moves added up
 static INT16	gsVRDragAnchorX, gsVRDragAnchorY;	// the view's centre that belongs to the press point
@@ -107,9 +109,11 @@ BOOLEAN VRViewDragFrame( INT16 sPointerX, INT16 sPointerY, BOOLEAN fHeld, BOOLEA
 		gfVRDragging = FALSE;
 		gsVRDragPressX = gsVRDragHoldX = gsVRDragSeenX = gsVRDragHandX = sMouseX;
 		gsVRDragPressY = gsVRDragHoldY = gsVRDragSeenY = gsVRDragHandY = sMouseY;
-		gsVRDragAnchorX = gsRenderCenterX;
-		gsVRDragAnchorY = gsRenderCenterY;
+		gsVRDragAnchorX = gsVRDragStartX = gsRenderCenterX;
+		gsVRDragAnchorY = gsVRDragStartY = gsRenderCenterY;
 		VRZoomShift( &gsVRDragShiftX, &gsVRDragShiftY );
+		gsVRDragStartShiftX = gsVRDragShiftX;
+		gsVRDragStartShiftY = gsVRDragShiftY;
 	}
 	return( FALSE );
 }
@@ -125,13 +129,29 @@ BOOLEAN VRViewDragOwnsMiddleButton( )
 	GetMousePos( &pt );
 	const BOOLEAN fOwned = VRViewDragFrame( (INT16)pt.iX, (INT16)pt.iY, gfMiddleButtonState, fInView && fViewDown, fInView && !fViewDown );
 
-	// Andrzej, 17 December 2026, asked whether to hold the cursor in place while dragging: "Hold the
-	// cursor". The pointer goes back to where the press began; the hand's moves still count.
-	if ( gfVRDragging && ( (INT16)pt.iX != gsVRDragHoldX || (INT16)pt.iY != gsVRDragHoldY ) )
+	// Andrzej, 17 December 2026: "Hold the cursor", then "Cursor should be held in place, but in relation
+	// to the map, not the view." The pointer stays on the grabbed spot of the map: where the view's move
+	// since the press puts that spot. Mostly that is where the hand put the pointer anyway; at a map edge
+	// the view stops, and the pointer is put back on the spot while the hand's moves still count.
+	if ( gfVRDragging )
 	{
-		SimulateMouseMovement( gsVRDragHoldX, gsVRDragHoldY );
-		gsVRDragSeenX = gsVRDragHoldX;
-		gsVRDragSeenY = gsVRDragHoldY;
+		const INT32 n = VRZoomFactor( );
+		INT16 sShiftX, sShiftY;
+		VRZoomShift( &sShiftX, &sShiftY );
+		const INT32 iDX = gsRenderCenterX - gsVRDragStartX, iDY = gsRenderCenterY - gsVRDragStartY;
+		const INT32 iMovedX = 2 * ( iDX - iDY ) + ( ( n > 1 ) ? sShiftX - gsVRDragStartShiftX : 0 );
+		const INT32 iMovedY = iDX + iDY + ( ( n > 1 ) ? sShiftY - gsVRDragStartShiftY : 0 );
+		const INT32 iSpotX = gsVRDragHoldX - n * iMovedX;
+		const INT32 iSpotY = gsVRDragHoldY - n * iMovedY;
+		const INT32 iTolerance = max( 3, n + 1 );	// the view stands only on whole steps: no twitching for that
+		if ( abs( iSpotX - pt.iX ) > iTolerance || abs( iSpotY - pt.iY ) > iTolerance )
+		{
+			const INT32 iX = max( 0, min( (INT32)SCREEN_WIDTH - 1, iSpotX ) );
+			const INT32 iY = max( 0, min( (INT32)SCREEN_HEIGHT - 1, iSpotY ) );
+			SimulateMouseMovement( (UINT32)iX, (UINT32)iY );
+			gsVRDragSeenX = (INT16)iX;
+			gsVRDragSeenY = (INT16)iY;
+		}
 	}
 	return( fOwned );
 }
