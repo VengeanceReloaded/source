@@ -74,6 +74,7 @@ void VRZoomRenderEnd( );
 // ApplyScrolling: what it was asked for (first thing), and after it has put the centre on a tile's
 // middle, the trial of a centre between tile middles (VR_ZOOM_FREE_CENTRE in VRZoom.cpp).
 void VRZoomCentreAsked( INT16 sX, INT16 sY );
+void VRZoomCentreFree( INT16* psTempX, INT16* psTempY );	// after its own rounding: test the centre where asked
 void VRZoomCentreKeep( INT16 sTempX, INT16 sTempY );
 
 // ApplyScrolling and the radar: half the width and height of what the view shows of the world.

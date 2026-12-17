@@ -4576,6 +4576,7 @@ BOOLEAN ApplyScrolling( INT16 sTempRenderCenterX, INT16 sTempRenderCenterY, BOOL
 	//Makesure it's a multiple of 5
 	sMult = sTempRenderCenterY / CELL_Y_SIZE;
 	sTempRenderCenterY = ( sMult * CELL_Y_SIZE ) + ( CELL_Y_SIZE / 2 );
+	VRZoomCentreFree( &sTempRenderCenterX, &sTempRenderCenterY );	// VR: a drag may place the centre between tile middles: tested where it is
 
 
 	// Find the diustance from render center to true world center

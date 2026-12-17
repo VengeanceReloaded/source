@@ -194,11 +194,6 @@ void VRZoomShift( INT16* psShiftX, INT16* psShiftY )
 	*psShiftY = gsVRShiftY;
 }
 
-static INT16 TileMiddle( INT16 sValue )
-{
-	return( (INT16)( ( sValue / CELL_X_SIZE ) * CELL_X_SIZE + CELL_X_SIZE / 2 ) );
-}
-
 void VRZoomCentreAsked( INT16 sX, INT16 sY )
 {
 	gsVRAskedX = sX;
@@ -207,14 +202,31 @@ void VRZoomCentreAsked( INT16 sX, INT16 sY )
 	gsVRBeforeY = gsRenderCenterY;
 }
 
+// a move of ours asked for it, or the centre is only applied again (RenderWorld)
+static BOOLEAN FreeWanted( )
+{
+	return( ( gfVRFreeAsked || ( gsVRAskedX == gsVRBeforeX && gsVRAskedY == gsVRBeforeY ) ) ? TRUE : FALSE );
+}
+
+void VRZoomCentreFree( INT16* psTempX, INT16* psTempY )
+{
+#if VR_ZOOM_FREE_CENTRE
+	// the edges are tested where the centre was asked to be, not at its tile's middle: a straight edge
+	// stays straight to slide along
+	if ( !FreeWanted( ) )
+		return;
+	*psTempX = gsVRAskedX;
+	*psTempY = gsVRAskedY;
+#endif
+}
+
 void VRZoomCentreKeep( INT16 sTempX, INT16 sTempY )
 {
 #if VR_ZOOM_FREE_CENTRE
-	// kept when a move of ours asked for it, or when the centre is only applied again (RenderWorld),
-	// and only if no map edge moved it
-	if ( !gfVRFreeAsked && !( gsVRAskedX == gsVRBeforeX && gsVRAskedY == gsVRBeforeY ) )
+	// kept only if no map edge moved it
+	if ( !FreeWanted( ) )
 		return;
-	if ( sTempX != TileMiddle( gsVRAskedX ) || sTempY != TileMiddle( gsVRAskedY ) )
+	if ( sTempX != gsVRAskedX || sTempY != gsVRAskedY )
 		return;
 	gsRenderCenterX = gsVRAskedX;
 	gsRenderCenterY = gsVRAskedY;
@@ -259,7 +271,10 @@ static BOOLEAN CentreAllowed( INT16 sX, INT16 sY )
 {
 	if ( sX == gsRenderCenterX && sY == gsRenderCenterY )
 		return( TRUE );
-	return( ApplyScrolling( sX, sY, FALSE, TRUE ) );
+	gfVRFreeAsked = TRUE;
+	const BOOLEAN fAllowed = ApplyScrolling( sX, sY, FALSE, TRUE );
+	gfVRFreeAsked = FALSE;
+	return( fAllowed );
 }
 
 // From the view's middle at dFrom (allowed) towards dTo, both world pixels from the base centre:
