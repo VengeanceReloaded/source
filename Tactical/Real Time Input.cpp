@@ -39,6 +39,7 @@
 #include "Soldier Control.h"
 #include "Weapons.h"
 #include <Font Control.h>
+#include "VRViewDrag.h"	// VR: dragging the view with the middle mouse button
 
 
 
@@ -1718,6 +1719,7 @@ void	QueryRTMButton( UINT32 *puiNewEvent )
 {
 	INT32	sMapPos;
 
+	if ( VRViewDragOwnsMiddleButton( ) ) { fMiddleButtonDown = FALSE; return; }	// VR: a middle-button drag moves the view and is no click
 	if ( gViewportRegion.uiFlags & MSYS_MOUSE_IN_AREA )
 	{
 		if (!GetMouseMapPos( &sMapPos ) )

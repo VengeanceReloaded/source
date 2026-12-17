@@ -465,6 +465,12 @@
 //   checkhour                                    make the current hour the one at which V:R's daily checks run
 //   hourly                                       run V:R's hourly update once
 //   emails                                       write the inbox to the log
+//   viewdrag <dx> <dy> [<dx2> <dy2>]             a drag of the tactical view with the middle mouse button (VRViewDrag.h),
+//                                                played through its own decisions instead of the mouse: a press in the
+//                                                middle of the view, the mouse moved by dx, dy in ten frames (and on to
+//                                                dx2, dy2 in ten more), the release; writes the view's centre before and
+//                                                after, where it should be, whether the press became a drag and whether
+//                                                1.13's middle click (Look) would follow
 //   quit                                         close the game
 //
 // <state> is one of

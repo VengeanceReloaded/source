@@ -62,4 +62,5 @@ set(VengeanceSrc
 "${CMAKE_CURRENT_SOURCE_DIR}/VRTraits.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRVehicleArrival.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRVehicleList.cpp"
+"${CMAKE_CURRENT_SOURCE_DIR}/VRViewDrag.cpp"
 PARENT_SCOPE)

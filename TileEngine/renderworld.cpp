@@ -23,6 +23,7 @@
 
 #include "Utilities.h"
 #include "VRArrival.h"	// VR: the parachute of hired arrivals
+#include "VRViewDrag.h"	// VR: dragging the view with the middle mouse button
 
 UINT32 guiShieldGraphic = 0;
 BOOLEAN fShieldGraphicInit = FALSE;
@@ -4107,6 +4108,9 @@ void ScrollWorld( )
 	{
 		return;
 	}
+
+	if ( VRViewDragActive( ) )	// VR: while the middle mouse button drags the view, no edge or key scrolling
+		return;
 
 	if ( gfIgnoreScrolling == 2 )
 	{

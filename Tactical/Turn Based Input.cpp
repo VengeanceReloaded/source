@@ -92,6 +92,7 @@
 #include "editscreen.h"
 #include "Map Edgepoints.h"
 #endif // JA2EDITOR
+#include "VRViewDrag.h"	// VR: dragging the view with the middle mouse button
 
 
 //forward declarations of common classes to eliminate includes
@@ -7081,6 +7082,7 @@ void	QueryTBMButton( UINT32 *puiNewEvent )
 {
 	INT32	sMapPos;
 
+	if ( VRViewDragOwnsMiddleButton( ) ) { fMiddleButtonDown = FALSE; return; }	// VR: a middle-button drag moves the view and is no click
 		if (!GetMouseMapPos( &sMapPos ) )
 			return;
 		
