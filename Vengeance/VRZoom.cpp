@@ -1,4 +1,5 @@
 #include "VRZoom.h"
+#include "VRViewDrag.h"
 #include "renderworld.h"
 #include "Isometric Utils.h"
 #include "sysutil.h"
@@ -47,11 +48,13 @@ static INT32	giVRZoomUDepth		= 0;		// VRZoomUScope nesting
 static INT16	gsVRShiftX			= 0;
 static INT16	gsVRShiftY			= 0;
 
-// Trial of 17 December 2026: Andrzej doubted that the renderer needs the centre on a tile's middle
-// ("when I zoom in, I can smoothly drag the map pixel by pixel"). With this on, a move of the view by
-// a drag or by the zoom asks ApplyScrolling to keep the centre where it was asked (any cell), and it
-// stays there while nothing else moves the view; the arrow keys, the edges of the screen and
-// centring on a merc go back to tile middles. 0 brings back 1.13's rule for every move.
+// Andrzej doubted on 17 December 2026 that the renderer needs the centre on a tile's middle ("when I
+// zoom in, I can smoothly drag the map pixel by pixel"). Tried: the view itself looks right anywhere,
+// but the highlighted tile then wandered among neighbours ("tile cursor can still move between
+// tiles"): 1.13's tile drawing has shortcuts that only hold on tile middles, so what is drawn and
+// what the mouse picks part by a little. So: while a drag runs at 1x the centre may stand on any
+// cell (the highlighted tile stays the grabbed one, VRViewDragGrabbedTile), and when it ends the view
+// settles on the nearest tile middle (VRZoomSettle). 0 keeps tile middles during drags too.
 #define VR_ZOOM_FREE_CENTRE	1
 static BOOLEAN	gfVRFreeAsked		= FALSE;	// VRZoomMoveView is moving the view
 static INT16	gsVRAskedX, gsVRAskedY;			// what ApplyScrolling was asked for
@@ -233,14 +236,13 @@ void VRZoomCentreKeep( INT16 sTempX, INT16 sTempY )
 #endif
 }
 
-void VRZoomViewFor( INT16 sBaseX, INT16 sBaseY, FLOAT dPX, FLOAT dPY, BOOLEAN fShift, INT16* psCentreX, INT16* psCentreY, INT16* psShiftX, INT16* psShiftY )
+void VRZoomViewFor( INT16 sBaseX, INT16 sBaseY, FLOAT dPX, FLOAT dPY, BOOLEAN fShift, BOOLEAN fFine, INT16* psCentreX, INT16* psCentreY, INT16* psShiftX, INT16* psShiftY )
 {
 	// The places the centre can take lie, seen from the base centre, at ( 2 u k, u r ) world pixels
 	// with k and r both even or both odd: rows u pixels apart, each row's places 4 u apart and half a
 	// step along from the next row's. u is 10 where the centre must be a tile's middle (zoomed: the
-	// shift makes up the rest), 1 where it may be any cell (the trial above, at 1x). A mostly sideways
+	// shift makes up the rest), 1 where it may be any cell (fFine: a drag at 1x). A mostly sideways
 	// move keeps its row and takes the nearest place in it; a mostly up-and-down move keeps its column.
-	const BOOLEAN fFine = ( VR_ZOOM_FREE_CENTRE && !fShift ) ? TRUE : FALSE;
 	const INT32 u = fFine ? 1 : CELL_X_SIZE;
 	const FLOAT dK = dPX / (FLOAT)( 2 * u ), dR = dPY / (FLOAT)u;
 	INT32 k, r;
@@ -279,10 +281,10 @@ static BOOLEAN CentreAllowed( INT16 sX, INT16 sY )
 
 // From the view's middle at dFrom (allowed) towards dTo, both world pixels from the base centre:
 // as far as 1.13 allows, found by halving.
-static void Reach( INT16 sBaseX, INT16 sBaseY, BOOLEAN fShift, FLOAT dFromX, FLOAT dFromY, FLOAT dToX, FLOAT dToY, FLOAT* pdX, FLOAT* pdY )
+static void Reach( INT16 sBaseX, INT16 sBaseY, BOOLEAN fShift, BOOLEAN fFine, FLOAT dFromX, FLOAT dFromY, FLOAT dToX, FLOAT dToY, FLOAT* pdX, FLOAT* pdY )
 {
 	INT16 sCX, sCY, sSX, sSY;
-	VRZoomViewFor( sBaseX, sBaseY, dToX, dToY, fShift, &sCX, &sCY, &sSX, &sSY );
+	VRZoomViewFor( sBaseX, sBaseY, dToX, dToY, fShift, fFine, &sCX, &sCY, &sSX, &sSY );
 	if ( CentreAllowed( sCX, sCY ) )
 	{
 		*pdX = dToX;
@@ -293,7 +295,7 @@ static void Reach( INT16 sBaseX, INT16 sBaseY, BOOLEAN fShift, FLOAT dFromX, FLO
 	for ( int i = 0; i < 10; ++i )
 	{
 		const FLOAT dMid = ( dLo + dHi ) / 2.0f;
-		VRZoomViewFor( sBaseX, sBaseY, dFromX + ( dToX - dFromX ) * dMid, dFromY + ( dToY - dFromY ) * dMid, fShift, &sCX, &sCY, &sSX, &sSY );
+		VRZoomViewFor( sBaseX, sBaseY, dFromX + ( dToX - dFromX ) * dMid, dFromY + ( dToY - dFromY ) * dMid, fShift, fFine, &sCX, &sCY, &sSX, &sSY );
 		if ( CentreAllowed( sCX, sCY ) )
 			dLo = dMid;
 		else
@@ -306,6 +308,7 @@ static void Reach( INT16 sBaseX, INT16 sBaseY, BOOLEAN fShift, FLOAT dFromX, FLO
 BOOLEAN VRZoomMoveView( INT16 sBaseX, INT16 sBaseY, FLOAT dPX, FLOAT dPY )
 {
 	const BOOLEAN fShift = ( VRZoomFactor( ) > 1 ) ? TRUE : FALSE;
+	const BOOLEAN fFine = ( VR_ZOOM_FREE_CENTRE && !fShift && VRViewDragActive( ) ) ? TRUE : FALSE;
 
 	// where the view's middle is now, seen from the base centre
 	const INT32 iDX = gsRenderCenterX - sBaseX, iDY = gsRenderCenterY - sBaseY;
@@ -314,16 +317,16 @@ BOOLEAN VRZoomMoveView( INT16 sBaseX, INT16 sBaseY, FLOAT dPX, FLOAT dPY )
 
 	// as far as the map allows, then along the edge: across, and up or down
 	FLOAT dX, dY;
-	Reach( sBaseX, sBaseY, fShift, dNowX, dNowY, dPX, dPY, &dX, &dY );
+	Reach( sBaseX, sBaseY, fShift, fFine, dNowX, dNowY, dPX, dPY, &dX, &dY );
 	BOOLEAN fHeld = ( dX != dPX || dY != dPY ) ? TRUE : FALSE;
 	if ( fHeld )
 	{
-		Reach( sBaseX, sBaseY, fShift, dX, dY, dPX, dY, &dX, &dY );
-		Reach( sBaseX, sBaseY, fShift, dX, dY, dX, dPY, &dX, &dY );
+		Reach( sBaseX, sBaseY, fShift, fFine, dX, dY, dPX, dY, &dX, &dY );
+		Reach( sBaseX, sBaseY, fShift, fFine, dX, dY, dX, dPY, &dX, &dY );
 	}
 
 	INT16 sCentreX, sCentreY, sShiftX, sShiftY;
-	VRZoomViewFor( sBaseX, sBaseY, dX, dY, fShift, &sCentreX, &sCentreY, &sShiftX, &sShiftY );
+	VRZoomViewFor( sBaseX, sBaseY, dX, dY, fShift, fFine, &sCentreX, &sCentreY, &sShiftX, &sShiftY );
 	const BOOLEAN fShiftChanged = ( sShiftX != gsVRShiftX || sShiftY != gsVRShiftY ) ? TRUE : FALSE;
 	gsVRShiftX = sShiftX;
 	gsVRShiftY = sShiftY;
@@ -339,6 +342,47 @@ BOOLEAN VRZoomMoveView( INT16 sBaseX, INT16 sBaseY, FLOAT dPX, FLOAT dPY )
 		guiForceRefreshMousePositionCalculation = TRUE;
 	}
 	return( !fHeld );
+}
+
+void VRZoomNearestTileMiddle( INT16 sX, INT16 sY, INT16* psX, INT16* psY )
+{
+	// of the four tile middles around, the nearest on the screen
+	const INT16 sX0 = (INT16)( ( ( sX - CELL_X_SIZE / 2 ) / CELL_X_SIZE ) * CELL_X_SIZE + CELL_X_SIZE / 2 );
+	const INT16 sY0 = (INT16)( ( ( sY - CELL_Y_SIZE / 2 ) / CELL_Y_SIZE ) * CELL_Y_SIZE + CELL_Y_SIZE / 2 );
+	INT32 iBest = -1;
+	*psX = sX0;
+	*psY = sY0;
+	for ( int i = 0; i < 4; ++i )
+	{
+		const INT16 sCX = (INT16)( sX0 + ( ( i & 1 ) ? CELL_X_SIZE : 0 ) );
+		const INT16 sCY = (INT16)( sY0 + ( ( i & 2 ) ? CELL_Y_SIZE : 0 ) );
+		const INT32 iDX = sCX - sX, iDY = sCY - sY;
+		const INT32 iSX = 2 * ( iDX - iDY ), iSY = iDX + iDY;
+		const INT32 iDist = iSX * iSX + iSY * iSY;
+		if ( iBest < 0 || iDist < iBest )
+		{
+			iBest = iDist;
+			*psX = sCX;
+			*psY = sCY;
+		}
+	}
+}
+
+BOOLEAN VRZoomSettle( INT16* psMovedX, INT16* psMovedY )
+{
+	*psMovedX = 0;
+	*psMovedY = 0;
+	INT16 sX, sY;
+	VRZoomNearestTileMiddle( gsRenderCenterX, gsRenderCenterY, &sX, &sY );
+	if ( sX == gsRenderCenterX && sY == gsRenderCenterY )
+		return( FALSE );
+	const INT32 iDX = sX - gsRenderCenterX, iDY = sY - gsRenderCenterY;
+	SetRenderCenter( sX, sY );
+	if ( gsRenderCenterX != sX || gsRenderCenterY != sY )
+		return( FALSE );
+	*psMovedX = (INT16)( 2 * ( iDX - iDY ) );
+	*psMovedY = (INT16)( iDX + iDY );
+	return( TRUE );
 }
 
 void VRZoomSet( UINT8 ubStep, INT16 sScreenX, INT16 sScreenY )

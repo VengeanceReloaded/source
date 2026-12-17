@@ -57,7 +57,13 @@ void VRZoomShift( INT16* psShiftX, INT16* psShiftY );
 // The centre and shift for a view whose middle lies (dPX, dPY) world pixels from where the centre
 // (sBaseX, sBaseY) puts it: the nearest tile middle in the nearest row, and with fShift what is
 // left over.
-void VRZoomViewFor( INT16 sBaseX, INT16 sBaseY, FLOAT dPX, FLOAT dPY, BOOLEAN fShift, INT16* psCentreX, INT16* psCentreY, INT16* psShiftX, INT16* psShiftY );
+// fFine: any cell (a drag at 1x), else tile middles.
+void VRZoomViewFor( INT16 sBaseX, INT16 sBaseY, FLOAT dPX, FLOAT dPY, BOOLEAN fShift, BOOLEAN fFine, INT16* psCentreX, INT16* psCentreY, INT16* psShiftX, INT16* psShiftY );
+// The tile middle nearest to a centre, on the screen.
+void VRZoomNearestTileMiddle( INT16 sX, INT16 sY, INT16* psX, INT16* psY );
+// After a drag: the view settles on the nearest tile middle, where 1.13 draws and picks tiles alike.
+// TRUE if it moved, with how far in world pixels.
+BOOLEAN VRZoomSettle( INT16* psMovedX, INT16* psMovedY );
 // Move the view's middle there (the shift only while zoomed), or as far towards it as the map allows
 // and then along the edge: FALSE if the edge held it back.
 BOOLEAN VRZoomMoveView( INT16 sBaseX, INT16 sBaseY, FLOAT dPX, FLOAT dPY );

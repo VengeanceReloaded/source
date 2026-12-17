@@ -17,6 +17,9 @@
 // - While a drag runs the pointer stays on the grabbed spot of the map: at a map edge the map stops
 //   and so does the pointer, while the hand's moves still count (Andrzej, 17 December 2026: "Cursor
 //   should be held in place, but in relation to the map, not the view.").
+// - When the grabbed spot leaves the screen the pointer waits just inside the edge and the drag goes
+//   on. The highlighted tile stays the grabbed one, and when the drag ends the view settles on the
+//   nearest tile middle (VRZoomSettle) and the pointer goes along.
 // - A drag may end anywhere.
 // - While a drag runs, scrolling at the screen's edges and with the arrow keys waits.
 // - No drag while the game holds the view itself: the enemy's turn (the interface is locked)
@@ -30,11 +33,15 @@
 #include "types.h"
 
 #define VR_VIEW_DRAG_THRESHOLD	4	// pixels, in either direction, before a press becomes a drag
+#define VR_VIEW_DRAG_EDGE		24	// pixels: how far inside the screen's edge the pointer waits while its spot is beyond
 
 // Called first in each frame's middle-button check of the tactical view. TRUE: the middle button
 // belongs to a drag this frame (one is running, or has just ended), and the caller drops its own
 // middle-button handling, the click it may have begun included.
 BOOLEAN VRViewDragOwnsMiddleButton( );
+
+// GetMouseMapPos: while a drag runs, the highlighted tile is the one grabbed at the press.
+BOOLEAN VRViewDragGrabbedTile( INT32* piMapPos );
 
 // TRUE while a drag moves the view: the edge and key scrolling wait.
 BOOLEAN VRViewDragActive( );
