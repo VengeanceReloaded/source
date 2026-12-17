@@ -19,7 +19,7 @@ static BOOLEAN	gfVRDragging		= FALSE;	// that press has moved far enough to be a
 static BOOLEAN	gfVRDragSwallow		= FALSE;	// a drag has ended, but the viewport region has not yet seen the button up
 static INT16	gsVRDragPressX, gsVRDragPressY;		// where the press began, on the screen
 static INT16	gsVRDragAnchorX, gsVRDragAnchorY;	// the view's centre that belongs to the press point
-static INT16	gsVRDragLastX, gsVRDragLastY;		// the centre asked for last
+static INT16	gsVRDragShiftX, gsVRDragShiftY;		// and the zoomed picture's shift then (VRZoom.h)
 
 // The game moves the view itself, or will not have it moved: the enemy's turn, a slide to a target.
 static BOOLEAN VRViewHeldByGame( )
@@ -29,24 +29,21 @@ static BOOLEAN VRViewHeldByGame( )
 
 static void VRViewDragMove( INT16 sMouseX, INT16 sMouseY )
 {
-	// the map follows the hand: the centre moves against the mouse, by the mouse's way through the
-	// enlarged picture when zoomed (VRZoom.h)
+	// The map follows the hand: the view's middle moves against the mouse, by the mouse's way through
+	// the enlarged picture when zoomed. Always measured from the press, so nothing adds up; the view
+	// takes the nearest place it can stand (VRZoomMoveView: any pixel while zoomed, the nearest tile
+	// middle at 1x).
 	const FLOAT dZoom = (FLOAT)VRZoomFactor( );
-	FLOAT dCellX, dCellY;
-	FloatFromScreenToCellCoordinates( (FLOAT)( gsVRDragPressX - sMouseX ) / dZoom, (FLOAT)( gsVRDragPressY - sMouseY ) / dZoom, &dCellX, &dCellY );
-	const INT16 sX = (INT16)( gsVRDragAnchorX + (INT16)floor( dCellX + 0.5f ) );
-	const INT16 sY = (INT16)( gsVRDragAnchorY + (INT16)floor( dCellY + 0.5f ) );
-	if ( sX == gsVRDragLastX && sY == gsVRDragLastY )
-		return;
-
-	SetRenderCenter( sX, sY );
-
-	// Held at a map edge: the anchor moves by what the edge kept back, so that the map follows the
-	// hand again as soon as the mouse turns, not only once it is back where the edge was reached.
-	gsVRDragAnchorX = (INT16)( gsVRDragAnchorX + gsRenderCenterX - sX );
-	gsVRDragAnchorY = (INT16)( gsVRDragAnchorY + gsRenderCenterY - sY );
-	gsVRDragLastX = gsRenderCenterX;
-	gsVRDragLastY = gsRenderCenterY;
+	const FLOAT dPX = (FLOAT)gsVRDragShiftX + (FLOAT)( gsVRDragPressX - sMouseX ) / dZoom;
+	const FLOAT dPY = (FLOAT)gsVRDragShiftY + (FLOAT)( gsVRDragPressY - sMouseY ) / dZoom;
+	INT16 sWantX, sWantY;
+	if ( !VRZoomMoveView( gsVRDragAnchorX, gsVRDragAnchorY, dPX, dPY, &sWantX, &sWantY ) )
+	{
+		// Held at a map edge: the anchor moves by what the edge kept back, so that the map follows the
+		// hand again as soon as the mouse turns, not only once it is back where the edge was reached.
+		gsVRDragAnchorX = (INT16)( gsVRDragAnchorX + gsRenderCenterX - sWantX );
+		gsVRDragAnchorY = (INT16)( gsVRDragAnchorY + gsRenderCenterY - sWantY );
+	}
 }
 
 BOOLEAN VRViewDragFrame( INT16 sMouseX, INT16 sMouseY, BOOLEAN fHeld, BOOLEAN fPressOnView, BOOLEAN fViewReleased )
@@ -93,8 +90,9 @@ BOOLEAN VRViewDragFrame( INT16 sMouseX, INT16 sMouseY, BOOLEAN fHeld, BOOLEAN fP
 		gfVRDragging = FALSE;
 		gsVRDragPressX = sMouseX;
 		gsVRDragPressY = sMouseY;
-		gsVRDragAnchorX = gsVRDragLastX = gsRenderCenterX;
-		gsVRDragAnchorY = gsVRDragLastY = gsRenderCenterY;
+		gsVRDragAnchorX = gsRenderCenterX;
+		gsVRDragAnchorY = gsRenderCenterY;
+		VRZoomShift( &gsVRDragShiftX, &gsVRDragShiftY );
 	}
 	return( FALSE );
 }
@@ -130,6 +128,8 @@ void VRViewDragTest( const char* szArgs, VRViewDragLog Log )
 	const INT16 sY0 = (INT16)( ( gsVIEWPORT_WINDOW_START_Y + gsVIEWPORT_WINDOW_END_Y ) / 2 );
 	const INT16 sBeforeX = gsRenderCenterX;
 	const INT16 sBeforeY = gsRenderCenterY;
+	INT16 sBeforeShiftX, sBeforeShiftY;
+	VRZoomShift( &sBeforeShiftX, &sBeforeShiftY );
 
 	BOOLEAN fOwned = VRViewDragFrame( sX0, sY0, TRUE, TRUE, FALSE );
 	const BOOLEAN fOwnedAtPress = fOwned;
@@ -142,20 +142,22 @@ void VRViewDragTest( const char* szArgs, VRViewDragLog Log )
 			fOwned |= VRViewDragFrame( (INT16)( sX0 + dx + ( dx2 - dx ) * i / 10 ), (INT16)( sY0 + dy + ( dy2 - dy ) * i / 10 ), TRUE, TRUE, FALSE );
 	const BOOLEAN fDrag = VRViewDragFrame( (INT16)( sX0 + dx2 ), (INT16)( sY0 + dy2 ), FALSE, FALSE, TRUE );
 
-	FLOAT dCellX, dCellY;
+	// where the view would stand without the map's edges: the same rule as the drag, from the start
 	const FLOAT dZoom = (FLOAT)VRZoomFactor( );
-	FloatFromScreenToCellCoordinates( (FLOAT)-dx2 / dZoom, (FLOAT)-dy2 / dZoom, &dCellX, &dCellY );
-	const INT16 sFreeX = (INT16)( sBeforeX + (INT16)floor( dCellX + 0.5f ) );
-	const INT16 sFreeY = (INT16)( sBeforeY + (INT16)floor( dCellY + 0.5f ) );
+	INT16 sFreeX, sFreeY, sFreeShiftX, sFreeShiftY;
+	VRZoomViewFor( sBeforeX, sBeforeY, (FLOAT)sBeforeShiftX - (FLOAT)dx2 / dZoom, (FLOAT)sBeforeShiftY - (FLOAT)dy2 / dZoom,
+		( dZoom > 1.0f ) ? TRUE : FALSE, &sFreeX, &sFreeY, &sFreeShiftX, &sFreeShiftY );
+	INT16 sShiftX, sShiftY;
+	VRZoomShift( &sShiftX, &sShiftY );
 
 	if ( iRead == 4 )
-		Log( "  VIEWDRAG %d %d then %d %d: centre before %d,%d at the turn %d,%d after %d,%d, without the map's edges %d,%d (%s); drag %s, owned at the press %s, during %s; Look follows %s",
-			dx, dy, dx2, dy2, sBeforeX, sBeforeY, sTurnX, sTurnY, gsRenderCenterX, gsRenderCenterY, sFreeX, sFreeY,
-			( sFreeX == gsRenderCenterX && sFreeY == gsRenderCenterY ) ? "same" : "an edge held it",
+		Log( "  VIEWDRAG %d %d then %d %d: centre before %d,%d at the turn %d,%d after %d,%d shift %d,%d, without the map's edges %d,%d shift %d,%d (%s); drag %s, owned at the press %s, during %s; Look follows %s",
+			dx, dy, dx2, dy2, sBeforeX, sBeforeY, sTurnX, sTurnY, gsRenderCenterX, gsRenderCenterY, sShiftX, sShiftY, sFreeX, sFreeY, sFreeShiftX, sFreeShiftY,
+			( sFreeX == gsRenderCenterX && sFreeY == gsRenderCenterY && sFreeShiftX == sShiftX && sFreeShiftY == sShiftY ) ? "same" : "an edge held it",
 			fDrag ? "yes" : "no", fOwnedAtPress ? "yes" : "no", fOwned ? "yes" : "no", fDrag ? "no" : "yes" );
 	else
-		Log( "  VIEWDRAG %d %d: centre before %d,%d after %d,%d, without the map's edges %d,%d (%s); drag %s, owned at the press %s, during %s; Look follows %s",
-			dx, dy, sBeforeX, sBeforeY, gsRenderCenterX, gsRenderCenterY, sFreeX, sFreeY,
-			( sFreeX == gsRenderCenterX && sFreeY == gsRenderCenterY ) ? "same" : "an edge held it",
+		Log( "  VIEWDRAG %d %d: centre before %d,%d after %d,%d shift %d,%d, without the map's edges %d,%d shift %d,%d (%s); drag %s, owned at the press %s, during %s; Look follows %s",
+			dx, dy, sBeforeX, sBeforeY, gsRenderCenterX, gsRenderCenterY, sShiftX, sShiftY, sFreeX, sFreeY, sFreeShiftX, sFreeShiftY,
+			( sFreeX == gsRenderCenterX && sFreeY == gsRenderCenterY && sFreeShiftX == sShiftX && sFreeShiftY == sShiftY ) ? "same" : "an edge held it",
 			fDrag ? "yes" : "no", fOwnedAtPress ? "yes" : "no", fOwned ? "yes" : "no", fDrag ? "no" : "yes" );
 }

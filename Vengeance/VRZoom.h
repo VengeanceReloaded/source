@@ -12,8 +12,10 @@
 // - "Start here." (the build).
 //
 // How it works. At zoom N the world is drawn at its normal size into the top-left 1/N of the
-// view (the "small view": 1.13's viewport variables and clipping rectangle shrunk for the
-// length of RenderWorld), then each pixel is repeated N times across and down to fill the view,
+// view, with a margin of 40 by 20 pixels (the "small view": 1.13's viewport variables and clipping
+// rectangle shrunk for the length of RenderWorld), then each pixel is repeated N times across and
+// down to fill the view, taken from the small view at an offset that lets the view stand between
+// tile middles (VRZoomShift),
 // in the frame buffer and in the save buffer, so that everything 1.13 draws on top afterwards
 // (names, bars, cursors' texts, menus, the panel) sits on the enlarged picture. While zoomed every
 // frame is a full render (the small view costs 1/N^2 of a normal one) and the scrolling that moves
@@ -45,6 +47,19 @@ UINT8 VRZoomMaxStep( );
 // Set the step (held to 1..VRZoomMaxStep), keeping the world point under the screen point
 // (sScreenX, sScreenY) where it is.
 void VRZoomSet( UINT8 ubStep, INT16 sScreenX, INT16 sScreenY );
+
+// Where the view stands between the centres 1.13 allows (the middle of a tile: 1.13's ApplyScrolling
+// moves any centre there, so the view moves 40 world pixels across and 20 down at a time). While
+// zoomed, the enlarged picture is shifted by what is left over (the "shift", world pixels, at most
+// 20 across and 10 down either way), so the view can stand anywhere; at 1x it cannot, and the view
+// takes the nearest tile middle.
+void VRZoomShift( INT16* psShiftX, INT16* psShiftY );
+// The centre and shift for a view whose middle lies (dPX, dPY) world pixels from where the centre
+// (sBaseX, sBaseY) puts it: the nearest tile middle, and with fShift what is left over.
+void VRZoomViewFor( INT16 sBaseX, INT16 sBaseY, FLOAT dPX, FLOAT dPY, BOOLEAN fShift, INT16* psCentreX, INT16* psCentreY, INT16* psShiftX, INT16* psShiftY );
+// Move the view there (the shift only while zoomed). FALSE if a map edge held the centre elsewhere;
+// psWant gives the centre that was asked for.
+BOOLEAN VRZoomMoveView( INT16 sBaseX, INT16 sBaseY, FLOAT dPX, FLOAT dPY, INT16* psWantX, INT16* psWantY );
 
 // The mouse wheel over the tactical view (after 1.13's "invert wheel" option): TRUE when used
 // here (zoom; with Ctrl the next or previous merc), FALSE to leave it to 1.13 (Alt: stance;

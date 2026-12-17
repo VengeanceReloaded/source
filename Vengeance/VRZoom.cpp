@@ -22,6 +22,7 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
+#include <vector>
 
 // See VRZoom.h.
 
@@ -35,6 +36,16 @@ static BOOLEAN	gfVRZoomRender		= FALSE;	// inside RenderWorld with the small vie
 static BOOLEAN	gfVRZoomSaveScaled	= FALSE;	// this render updates the save buffer
 static UINT8	gubVRZoomRenderN	= 1;		// the factor of the render in progress
 static INT32	giVRZoomUDepth		= 0;		// VRZoomUScope nesting
+
+// While zoomed the world is drawn with a margin of VR_ZOOM_PAD_X by VR_ZOOM_PAD_Y small pixels on the
+// right and at the bottom of the small view, and the enlarged picture is taken from it shifted by
+// (half the margin + the view's shift): so the view can stand between the places 1.13 allows its
+// centre (the middle of a tile, 40 pixels apart across and 20 down) and a drag follows the hand to
+// the pixel. The shift, in world pixels, is within half the margin either way.
+#define VR_ZOOM_PAD_X	40
+#define VR_ZOOM_PAD_Y	20
+static INT16	gsVRShiftX			= 0;
+static INT16	gsVRShiftY			= 0;
 
 // the full view while the small one is in the viewport variables
 static INT16	gsFullStartX, gsFullStartY, gsFullEndX, gsFullEndY, gsFullWinStartY, gsFullWinEndY;
@@ -73,8 +84,8 @@ UINT8 VRZoomFactor( )
 // u to real, without asking whether it applies
 static void UToReal( UINT8 n, INT16* psX, INT16* psY )
 {
-	*psX = (INT16)( ( SmallCX( n ) + *psX - FullCX( ) ) * n );
-	*psY = (INT16)( ( SmallCY( n ) + *psY - FullCY( ) ) * n );
+	*psX = (INT16)( ( SmallCX( n ) + *psX - FullCX( ) - gsVRShiftX ) * n );
+	*psY = (INT16)( ( SmallCY( n ) + *psY - FullCY( ) - gsVRShiftY ) * n );
 }
 
 void VRZoomOut( INT16* psX, INT16* psY )
@@ -135,8 +146,8 @@ void VRZoomScreenOffsets( INT16 sScreenX, INT16 sScreenY, INT16 sExtraY, BOOLEAN
 	const UINT8 n = gfVRZoomRender ? gubVRZoomRenderN : VRZoomFactor( );
 	if ( n <= 1 || ( gfVRZoomRender && !fAlways ) )
 		return;
-	*psOffsetX = (INT16)( Down( sScreenX, n ) - SmallCX( n ) );
-	*psOffsetY = (INT16)( Down( sScreenY, n ) - SmallCY( n ) + sExtraY );
+	*psOffsetX = (INT16)( Down( sScreenX, n ) + gsVRShiftX - SmallCX( n ) );
+	*psOffsetY = (INT16)( Down( sScreenY, n ) + gsVRShiftY - SmallCY( n ) + sExtraY );
 }
 
 void VRZoomRealToU( INT16* psX, INT16* psY )
@@ -146,25 +157,73 @@ void VRZoomRealToU( INT16* psX, INT16* psY )
 		return;
 	if ( gfVRZoomRender )
 	{
-		*psX = Down( *psX, n );
-		*psY = Down( *psY, n );
+		*psX = (INT16)( Down( *psX, n ) + VR_ZOOM_PAD_X / 2 + gsVRShiftX );
+		*psY = (INT16)( Down( *psY, n ) + VR_ZOOM_PAD_Y / 2 + gsVRShiftY );
 		return;
 	}
-	*psX = (INT16)( FullCX( ) + Down( *psX, n ) - SmallCX( n ) );
-	*psY = (INT16)( FullCY( ) + Down( *psY, n ) - SmallCY( n ) );
+	*psX = (INT16)( FullCX( ) + Down( *psX, n ) + gsVRShiftX - SmallCX( n ) );
+	*psY = (INT16)( FullCY( ) + Down( *psY, n ) + gsVRShiftY - SmallCY( n ) );
 }
 
-// the offset of a screen point from the centre, in world pixels, at factor n
-static void OffsetAt( UINT8 n, INT16 sX, INT16 sY, INT16* psOX, INT16* psOY )
+// The offset of a screen point from the view's centre (the render centre), in world pixels, at factor n.
+static void OffsetAt( UINT8 n, INT16 sX, INT16 sY, FLOAT* pdOX, FLOAT* pdOY )
 {
 	if ( n <= 1 )
 	{
-		*psOX = (INT16)( sX - FullCX( ) );
-		*psOY = (INT16)( sY - FullCY( ) );
+		*pdOX = (FLOAT)( sX - FullCX( ) );
+		*pdOY = (FLOAT)( sY - FullCY( ) );
 		return;
 	}
-	*psOX = (INT16)( Down( sX, n ) - SmallCX( n ) );
-	*psOY = (INT16)( Down( sY, n ) - SmallCY( n ) );
+	*pdOX = (FLOAT)( Down( sX, n ) - SmallCX( n ) + gsVRShiftX );
+	*pdOY = (FLOAT)( Down( sY, n ) - SmallCY( n ) + gsVRShiftY );
+}
+
+void VRZoomShift( INT16* psShiftX, INT16* psShiftY )
+{
+	*psShiftX = gsVRShiftX;
+	*psShiftY = gsVRShiftY;
+}
+
+void VRZoomViewFor( INT16 sBaseX, INT16 sBaseY, FLOAT dPX, FLOAT dPY, BOOLEAN fShift, INT16* psCentreX, INT16* psCentreY, INT16* psShiftX, INT16* psShiftY )
+{
+	// the nearest centre 1.13 allows: the middle of a tile, (10 a + 5, 10 b + 5) in cell units
+	FLOAT dCellX, dCellY;
+	FloatFromScreenToCellCoordinates( dPX, dPY, &dCellX, &dCellY );
+	const FLOAT dX = (FLOAT)sBaseX + dCellX;
+	const FLOAT dY = (FLOAT)sBaseY + dCellY;
+	*psCentreX = (INT16)( (INT32)floor( ( dX - CELL_X_SIZE / 2 ) / CELL_X_SIZE + 0.5f ) * CELL_X_SIZE + CELL_X_SIZE / 2 );
+	*psCentreY = (INT16)( (INT32)floor( ( dY - CELL_Y_SIZE / 2 ) / CELL_Y_SIZE + 0.5f ) * CELL_Y_SIZE + CELL_Y_SIZE / 2 );
+	*psShiftX = 0;
+	*psShiftY = 0;
+	if ( !fShift )
+		return;
+
+	// what is left over, in world pixels, is the shift of the enlarged picture
+	const INT32 iDX = *psCentreX - sBaseX, iDY = *psCentreY - sBaseY;
+	const FLOAT dLeftX = dPX - (FLOAT)( 2 * ( iDX - iDY ) );
+	const FLOAT dLeftY = dPY - (FLOAT)( iDX + iDY );
+	*psShiftX = (INT16)max( -VR_ZOOM_PAD_X / 2, min( VR_ZOOM_PAD_X / 2, (INT32)floor( dLeftX + 0.5f ) ) );
+	*psShiftY = (INT16)max( -VR_ZOOM_PAD_Y / 2, min( VR_ZOOM_PAD_Y / 2, (INT32)floor( dLeftY + 0.5f ) ) );
+}
+
+BOOLEAN VRZoomMoveView( INT16 sBaseX, INT16 sBaseY, FLOAT dPX, FLOAT dPY, INT16* psWantX, INT16* psWantY )
+{
+	INT16 sCentreX, sCentreY, sShiftX, sShiftY;
+	VRZoomViewFor( sBaseX, sBaseY, dPX, dPY, ( VRZoomFactor( ) > 1 ) ? TRUE : FALSE, &sCentreX, &sCentreY, &sShiftX, &sShiftY );
+	*psWantX = sCentreX;
+	*psWantY = sCentreY;
+
+	const BOOLEAN fShiftChanged = ( sShiftX != gsVRShiftX || sShiftY != gsVRShiftY ) ? TRUE : FALSE;
+	gsVRShiftX = sShiftX;
+	gsVRShiftY = sShiftY;
+	if ( sCentreX != gsRenderCenterX || sCentreY != gsRenderCenterY )
+		SetRenderCenter( sCentreX, sCentreY );
+	else if ( fShiftChanged )
+	{
+		SetRenderFlags( RENDER_FLAG_FULL );
+		guiForceRefreshMousePositionCalculation = TRUE;
+	}
+	return( ( gsRenderCenterX == sCentreX && gsRenderCenterY == sCentreY ) ? TRUE : FALSE );
 }
 
 void VRZoomSet( UINT8 ubStep, INT16 sScreenX, INT16 sScreenY )
@@ -176,18 +235,23 @@ void VRZoomSet( UINT8 ubStep, INT16 sScreenX, INT16 sScreenY )
 		ubStep = ubMax;
 
 	const UINT8 nOld = VRZoomFactor( );
+	FLOAT dOldX, dOldY;
+	OffsetAt( nOld, sScreenX, sScreenY, &dOldX, &dOldY );
 	gubVRZoomStep = ubStep;
 	const UINT8 nNew = VRZoomFactor( );
 	if ( nOld == nNew )
 		return;
 
-	// the world point under the screen point stays there
-	INT16 sOldX, sOldY, sNewX, sNewY;
-	OffsetAt( nOld, sScreenX, sScreenY, &sOldX, &sOldY );
-	OffsetAt( nNew, sScreenX, sScreenY, &sNewX, &sNewY );
-	FLOAT dCellX, dCellY;
-	FloatFromScreenToCellCoordinates( (FLOAT)( sOldX - sNewX ), (FLOAT)( sOldY - sNewY ), &dCellX, &dCellY );
-	SetRenderCenter( (INT16)( gsRenderCenterX + (INT16)floor( dCellX + 0.5f ) ), (INT16)( gsRenderCenterY + (INT16)floor( dCellY + 0.5f ) ) );
+	// the world point under the screen point stays there: the view's centre goes where that
+	// point's offset at the new factor puts it, between tile middles through the shift
+	const INT16 sShiftX = gsVRShiftX, sShiftY = gsVRShiftY;
+	gsVRShiftX = gsVRShiftY = 0;
+	FLOAT dNewX, dNewY;
+	OffsetAt( nNew, sScreenX, sScreenY, &dNewX, &dNewY );
+	gsVRShiftX = sShiftX;
+	gsVRShiftY = sShiftY;
+	INT16 sWantX, sWantY;
+	VRZoomMoveView( gsRenderCenterX, gsRenderCenterY, dOldX - dNewX, dOldY - dNewY, &sWantX, &sWantY );
 
 	SetRenderFlags( RENDER_FLAG_FULL | RENDER_FLAG_CHECKZ );
 	guiForceRefreshMousePositionCalculation = TRUE;
@@ -261,22 +325,24 @@ void VRZoomRenderBegin( )
 
 	gsVIEWPORT_START_X			= Down( gsFullStartX, n );
 	gsVIEWPORT_START_Y			= Down( gsFullStartY, n );
-	gsVIEWPORT_END_X			= Up( gsFullEndX, n );
-	gsVIEWPORT_END_Y			= Up( gsFullEndY, n );
+	gsVIEWPORT_END_X			= Up( gsFullEndX, n ) + VR_ZOOM_PAD_X;
+	gsVIEWPORT_END_Y			= Up( gsFullEndY, n ) + VR_ZOOM_PAD_Y;
 	gsVIEWPORT_WINDOW_START_Y	= Down( gsFullWinStartY, n );
-	gsVIEWPORT_WINDOW_END_Y		= Up( gsFullWinEndY, n );
+	gsVIEWPORT_WINDOW_END_Y		= Up( gsFullWinEndY, n ) + VR_ZOOM_PAD_Y;
 	gClippingRect.iLeft			= Down( gFullClip.iLeft, n );
 	gClippingRect.iTop			= Down( gFullClip.iTop, n );
-	gClippingRect.iRight		= Up( gFullClip.iRight, n );
-	gClippingRect.iBottom		= Up( gFullClip.iBottom, n );
+	gClippingRect.iRight		= Up( gFullClip.iRight, n ) + VR_ZOOM_PAD_X;
+	gClippingRect.iBottom		= Up( gFullClip.iBottom, n ) + VR_ZOOM_PAD_Y;
 
 	gubVRZoomRenderN = n;
 	gfVRZoomRender = TRUE;
 }
 
-// Each pixel of the small view repeated n times across and down, in place: from the last pixel
-// backwards, a pixel is read before anything is written over it.
-static void Enlarge( UINT32 uiBuffer, UINT8 n, INT32 iX0, INT32 iY0, INT32 iX1, INT32 iY1 )
+// Each pixel of the small view repeated n times across and down, the picture taken from the small
+// view at ( iOffX, iOffY ): the small view, margin included, is copied aside first.
+static std::vector<UINT16> gVRZoomCopy;
+
+static void Enlarge( UINT32 uiBuffer, UINT8 n, INT32 iOffX, INT32 iOffY, INT32 iSmallW, INT32 iSmallH, INT32 iX0, INT32 iY0, INT32 iX1, INT32 iY1 )
 {
 	UINT32 uiPitchBytes;
 	UINT8* pBytes = LockVideoSurface( uiBuffer, &uiPitchBytes );
@@ -284,12 +350,24 @@ static void Enlarge( UINT32 uiBuffer, UINT8 n, INT32 iX0, INT32 iY0, INT32 iX1, 
 		return;
 	UINT16* pPixels = (UINT16*)pBytes;
 	const UINT32 uiRow = uiPitchBytes / 2;
-	for ( INT32 y = iY1 - 1; y >= iY0; --y )
+
+	gVRZoomCopy.resize( (size_t)iSmallW * iSmallH );
+	for ( INT32 y = 0; y < iSmallH; ++y )
+		memcpy( &gVRZoomCopy[ (size_t)y * iSmallW ], pPixels + y * uiRow, (size_t)iSmallW * sizeof( UINT16 ) );
+
+	for ( INT32 y = iY0; y < iY1; ++y )
 	{
+		INT32 iSrcY = y / n + iOffY;
+		if ( iSrcY < 0 ) iSrcY = 0;
+		if ( iSrcY >= iSmallH ) iSrcY = iSmallH - 1;
 		UINT16* pDst = pPixels + y * uiRow;
-		const UINT16* pSrc = pPixels + ( y / n ) * uiRow;
-		for ( INT32 x = iX1 - 1; x >= iX0; --x )
-			pDst[ x ] = pSrc[ x / n ];
+		const UINT16* pSrc = &gVRZoomCopy[ (size_t)iSrcY * iSmallW ];
+		for ( INT32 x = iX0; x < iX1; ++x )
+		{
+			INT32 iSrcX = x / n + iOffX;
+			if ( iSrcX >= iSmallW ) iSrcX = iSmallW - 1;
+			pDst[ x ] = pSrc[ iSrcX ];
+		}
 	}
 	UnLockVideoSurface( uiBuffer );
 }
@@ -309,9 +387,13 @@ void VRZoomRenderEnd( )
 	gfVRZoomRender = FALSE;
 
 	const UINT8 n = gubVRZoomRenderN;
-	Enlarge( guiRENDERBUFFER, n, gsFullStartX, gsFullWinStartY, gsFullEndX, gsFullWinEndY );
+	const INT32 iOffX = VR_ZOOM_PAD_X / 2 + gsVRShiftX;
+	const INT32 iOffY = VR_ZOOM_PAD_Y / 2 + gsVRShiftY;
+	const INT32 iSmallW = min( (INT32)SCREEN_WIDTH, (INT32)Up( gsFullEndX, n ) + VR_ZOOM_PAD_X );
+	const INT32 iSmallH = min( (INT32)SCREEN_HEIGHT, (INT32)Up( gsFullEndY, n ) + VR_ZOOM_PAD_Y );
+	Enlarge( guiRENDERBUFFER, n, iOffX, iOffY, iSmallW, iSmallH, gsFullStartX, gsFullWinStartY, gsFullEndX, gsFullWinEndY );
 	if ( gfVRZoomSaveScaled )
-		Enlarge( guiSAVEBUFFER, n, gsFullStartX, gsFullWinStartY, gsFullEndX, gsFullWinEndY );
+		Enlarge( guiSAVEBUFFER, n, iOffX, iOffY, iSmallW, iSmallH, gsFullStartX, gsFullWinStartY, gsFullEndX, gsFullWinEndY );
 	InvalidateRegion( gsFullStartX, gsFullWinStartY, gsFullEndX, gsFullWinEndY );
 }
 
@@ -352,8 +434,8 @@ void VRZoomTest( const char* szArgs, VRZoomLog Log )
 	iValue = atoi( szWord );
 	const INT16 sBeforeX = gsRenderCenterX, sBeforeY = gsRenderCenterY;
 	VRZoomSet( (UINT8)max( 0, min( 255, iValue ) ), FullCX( ), FullCY( ) );
-	Log( "  VIEWZOOM %d: factor %d (this screen allows up to %d), centre before %d,%d after %d,%d; the world shown from %d,%d to %d,%d (%d by %d)",
-		iValue, VRZoomFactor( ), VRZoomMaxStep( ), sBeforeX, sBeforeY, gsRenderCenterX, gsRenderCenterY,
+	Log( "  VIEWZOOM %d: factor %d (this screen allows up to %d), centre before %d,%d after %d,%d, shift %d,%d; the world shown from %d,%d to %d,%d (%d by %d)",
+		iValue, VRZoomFactor( ), VRZoomMaxStep( ), sBeforeX, sBeforeY, gsRenderCenterX, gsRenderCenterY, gsVRShiftX, gsVRShiftY,
 		gsTopLeftWorldX, gsTopLeftWorldY, gsBottomRightWorldX, gsBottomRightWorldY,
 		gsBottomRightWorldX - gsTopLeftWorldX, gsBottomRightWorldY - gsTopLeftWorldY );
 }
