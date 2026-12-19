@@ -365,23 +365,24 @@
 //                                                sector (the army's own ones are bought by its strategic AI)
 //   enemyhelis                                   write the enemy's helicopters to the log: sector, hit points, flags
 //   armyhelis <what> ...                         the enemy's helicopters (VREnemyHeliTest.h; "heli" steps are the
-//                                                player's own):
+//                                                player's own). FAULT in the log: the step did not work.
+//                                                "Forced": for this run, not the game's own doing:
 //       report                                       unlocked or not, ordered, money, fuel, the base, and every helicopter:
 //                                                    where it is and goes, hit points, fuel, troops, what it is doing
-//       unlock                                       as if the progress had reached the minimum
-//       base <count>                                 this many (0 to 2) stand at the base, whole, full and unknown to the
+//       unlock                                       forced: as if the progress had reached the minimum
+//       base <count>                                 forced: this many (0 to 2) stand at the base, whole, full and unknown to the
 //                                                    player, and no others exist; drawn if the base is the loaded sector
-//       set <n> <hit points> <fuel> <0|1>            a helicopter's state; 1: the player knows of it
-//       raid <n> <column> <row>                      sent with its troops as the strategic AI sends one, which would
+//       set <n> <hit points> <fuel> <0|1>            forced: a helicopter's state; 1: the player knows of it
+//       raid <n> <column> <row>                      forced: sent with its troops as the strategic AI sends one, which would
 //                                                    choose the sector itself and leave a strong squad alone
 //       run <minutes>                                the clock in steps of five minutes, every change of a helicopter
 //                                                    written; stops when enemies come into the loaded sector or the
-//                                                    pre-battle panel comes up
+//                                                    pre-battle panel comes up, or after three days
 //       sam <n>                                      the player's SAM sites (and mercs' missiles) fire at it, as when it
 //                                                    moves
-//       look <n> / blast <n> <item>                  at the base: the view goes to its parking tile; the explosive goes
-//                                                    off there
-//       pilot                                        the pilot of a helicopter shot down over the loaded sector appears
+//       look <n> / blast <n> <item>                  at the base: the view goes to its parking tile; forced: the explosive
+//                                                    goes off there
+//       pilot                                        forced: the pilot of a helicopter shot down over the loaded sector appears
 //   manpads <helicopter>                         let the mercs near an enemy helicopter fire their shoulder-launched
 //                                                missiles at it, as the game does when it moves
 //   convoy [report]                              write the enemy's supply convoys (VRConvoys.h) to the log: the settings,

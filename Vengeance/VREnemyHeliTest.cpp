@@ -35,6 +35,7 @@
 #define HELI_REFUELING			0x00000080
 #define HELI_SHOTDOWN			0x00000100
 #define HELI_PARKING_PLACES		2
+#define HELI_RUN_LIMIT			( 3 * 24 * 60 )		// "run" never moves the clock further than this many minutes
 extern INT32 gASDResource[ ASD_RESOURCE_MAX ];
 extern INT32 gASDResource_Ordered[ ASD_RESOURCE_MAX ];
 extern UINT32 gASD_Flags;
@@ -120,6 +121,7 @@ static void Base( INT32 iCount, VREnemyHeliLog Log )
 	}
 	if ( BaseIsLoaded() )
 		HandleEnemyHelicopterOnGroundGraphic();
+	Log( "ARMYHELIS base: %d put there, %s", (INT32)gEnemyHeliVector.size(), BaseIsLoaded() ? "drawn now" : "drawn when the sector is loaded" );
 	Report( Log );
 }
 
@@ -145,6 +147,16 @@ static void Run( INT32 iMinutes, VREnemyHeliLog Log )
 	const INT32 iEnemiesBefore = EnemiesInLoadedSector();
 	std::vector<std::string> last;
 	const char* szWhy = "the time is up";
+	if ( iMinutes > HELI_RUN_LIMIT )
+	{
+		iMinutes = HELI_RUN_LIMIT;
+		szWhy = "the step's own limit of three days is reached";
+	}
+	if ( iMinutes <= 0 )
+	{
+		Log( "ARMYHELIS run FAULT: for how many minutes?" );
+		return;
+	}
 	INT32 iWaited = 0;
 	while ( iWaited < iMinutes )
 	{
@@ -178,7 +190,7 @@ static void Pilot( VREnemyHeliLog Log )
 {
 	if ( !gfWorldLoaded || gbWorldSectorZ )
 	{
-		Log( "ARMYHELIS pilot: no surface sector is loaded" );
+		Log( "ARMYHELIS pilot FAULT: no surface sector is loaded" );
 		return;
 	}
 	for ( INT32 iTry = 1; iTry <= 20; ++iTry )
@@ -199,14 +211,17 @@ static void Pilot( VREnemyHeliLog Log )
 			}
 		}
 	}
-	Log( "ARMYHELIS pilot: none after 20 tries" );
+	Log( "ARMYHELIS pilot FAULT: none after 20 tries" );
 }
 
 void VREnemyHeliTest( const char* szLine, VREnemyHeliLog Log )
 {
 	const std::vector<std::string> words = Words( szLine );
 	if ( words.empty() )
+	{
+		Log( "ARMYHELIS FAULT: no word given" );
 		return;
+	}
 	const std::string& what = words[ 0 ];
 
 	if ( what == "report" )
@@ -227,7 +242,7 @@ void VREnemyHeliTest( const char* szLine, VREnemyHeliLog Log )
 		const INT32 iHeli = Number( words, 1, -1 );
 		if ( iHeli < 0 || iHeli >= (INT32)gEnemyHeliVector.size() )
 		{
-			Log( "ARMYHELIS not understood, or no such helicopter: %s", szLine );
+			Log( "ARMYHELIS FAULT: not understood, or no such helicopter: %s", szLine );
 			return;
 		}
 		ENEMY_HELI& heli = gEnemyHeliVector[ iHeli ];
@@ -264,7 +279,7 @@ void VREnemyHeliTest( const char* szLine, VREnemyHeliLog Log )
 				const INT32 iItem = Number( words, 2, 0 );
 				if ( iItem <= 0 || iItem >= MAXITEMS )
 				{
-					Log( "ARMYHELIS blast: no such item" );
+					Log( "ARMYHELIS blast FAULT: no such item" );
 					return;
 				}
 				INT16 sX = 0, sY = 0;
@@ -274,6 +289,6 @@ void VREnemyHeliTest( const char* szLine, VREnemyHeliLog Log )
 			}
 		}
 		else
-			Log( "ARMYHELIS not understood, or the base is not loaded: %s", szLine );
+			Log( "ARMYHELIS FAULT: not understood, or the base is not loaded: %s", szLine );
 	}
 }
