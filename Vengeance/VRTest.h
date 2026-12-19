@@ -399,6 +399,31 @@
 //       look <n> / blast <n> <item>                  at the base: the view goes to its parking tile; forced: the explosive
 //                                                    goes off there
 //       pilot                                        forced: the pilot of a helicopter shot down over the loaded sector appears
+//   sectorval <what> ...                         values per sector and facility (VRSectorTest.h). FAULT in the log: the
+//                                                step did not work. "Forced": for this run, not the game's own doing:
+//       pmc                                          the private army Kerberus: people to hire, money, the booked
+//                                                    transports and, with its contract page open, the arrival places
+//       pmc page main|contract                       on the laptop: go to the site (with or without a bookmark), then
+//                                                    to its contract page by its own link
+//       pmc order <regulars> <veterans> <column> <row>choose the place and press the page's own buttons; forced: that
+//                                                    many people are there to hire
+//       cells                                        the prison cells and the capacity of every sector; for the loaded
+//                                                    one, the free tiles of every cell
+//       prisoners <n>                                forced: so many soldiers more are held in the loaded sector; the
+//                                                    game puts them on the map; every one's tile and room
+//       capture <profile> [<profile>] [<profile>]    these mercs of the loaded sector are captured as in a lost battle,
+//                                                    quest and all; not in the prison sector itself
+//       captives                                     every captured merc: where, in which room, whether he can walk to
+//                                                    a get-free tile of Tixa; the items on the gear tiles
+//       opendoor <tile>                              forced: the door's lock is open; the door opens and the captives are
+//                                                    checked, then as "captives"
+//       squadto <column> <row>                       forced, on the strategic map: every squad stands in that sector, as
+//                                                    with the cheat Ctrl+T; ESC then enters it
+//       snakes / wealth                              every sector with snakes, or with something to steal
+//       snakebite <times>                            the game's check for snakes that many times: per merc the bites, the
+//                                                    snakes beaten off and his life
+//       thief <profile> <times>                      on the strategic map: the game's hourly thefts that many times;
+//                                                    forced: he is a thief; money and loyalty before and after
 //   manpads <helicopter>                         let the mercs near an enemy helicopter fire their shoulder-launched
 //                                                missiles at it, as the game does when it moves
 //   convoy [report]                              write the enemy's supply convoys (VRConvoys.h) to the log: the settings,
