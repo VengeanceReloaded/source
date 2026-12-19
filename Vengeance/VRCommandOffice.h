@@ -2,8 +2,8 @@
 #define VR_COMMAND_OFFICE_H
 
 // The Arulco War Office: 1.13's "Arulco Rebel Command" (Strategic/Rebel Command.cpp), a site on the laptop from which
-// the player sets the war effort's directive, the policies of the towns he holds, and sends agents on missions. Off by
-// default as in 1.13 (REBEL_COMMAND_ENABLED in Ja2_Options.INI).
+// the player sets the war effort's directive, the policies of the towns he holds, and sends agents on missions. On by
+// default in V:R, off in 1.13 (REBEL_COMMAND_ENABLED in Ja2_Options.INI; Andrzej, 19 December 2026).
 //
 // In V:R the player serves Arulco's lawful government, so the office is the government's and every text says so. The
 // mechanics and numbers are 1.13's (RebelCommand_Settings.ini). What is V:R's own, with hooks marked "// VR:":
@@ -32,6 +32,11 @@ void VRCommandOfficeHourly( void );
 
 // The town can be shown among the regions: it is discovered.
 BOOLEAN VRCommandOfficeShowsTown( INT16 sTown );
+
+// The office's rules hold every town's loyalty under a limit from the first day, long before the office opens. The map's
+// box of a town says the limit (0: there is none to speak of), and the message log says when a town has reached it.
+UINT8 VRLoyaltyLimit( INT16 sTown );
+void VRLoyaltyChanged( INT16 sTown, UINT8 ubBefore );
 
 // After the language is chosen: puts V:R's texts in place of 1.13's. A language without a translation gets English, as
 // in VRText.h.

@@ -21,6 +21,8 @@
 	#include "GameSettings.h"
 	#include "DEBUG.H"
 	#include "Overhead.h"	// added by Flugente
+#include "VRCommandOffice.h"	// VR: the limit of loyalty
+#include "VRText.h"	// VR
 		
 
 #define BOX_BUTTON_WIDTH 100
@@ -428,6 +430,15 @@ void AddTextToTownBox( void )
 		AddMonoString( &hStringHandle, wString );
 		swprintf( wString, L"%d%%%%", gTownLoyalty[ ubTownId ].ubRating );
 		AddSecondColumnMonoString( &hStringHandle, wString );
+
+		// VR: the limit the War Office's rules put on it (VRCommandOffice.h)
+		if ( VRLoyaltyLimit( ubTownId ) )
+		{
+			swprintf( wString, L"%s:", VRText( VR_TEXT_LOYALTY_LIMIT ) );
+			AddMonoString( &hStringHandle, wString );
+			swprintf( wString, L"%d%%%%", VRLoyaltyLimit( ubTownId ) );
+			AddSecondColumnMonoString( &hStringHandle, wString );
+		}
 	}
 
 	// if the town has a mine

@@ -11,6 +11,9 @@
 #include "finances.h"
 #include "laptop.h"
 #include "Text.h"
+#include "VRText.h"
+#include "message.h"
+#include "Font Control.h"
 
 extern BOOLEAN gfTownUsesLoyalty[ MAX_TOWNS ];
 
@@ -58,6 +61,31 @@ BOOLEAN VRCommandOfficeShowsTown( INT16 sTown )
 {
 	// 1.13's name is the wrong way round: TRUE is a town the map shows
 	return( sTown > BLANK_SECTOR && sTown < NUM_TOWNS && gfHiddenTown[ sTown ] );
+}
+
+// --- the limit of loyalty ---------------------------------------------------------------------------------------
+
+UINT8 VRLoyaltyLimit( INT16 sTown )
+{
+	if ( !gGameExternalOptions.fRebelCommandEnabled || sTown < FIRST_TOWN || sTown >= NUM_TOWNS || !gfTownUsesLoyalty[ sTown ] )
+		return( 0 );
+
+	const UINT8 ubLimit = RebelCommand::GetMaxTownLoyalty( (INT8)sTown );
+	return( ubLimit < MAX_LOYALTY_VALUE ? ubLimit : 0 );
+}
+
+void VRLoyaltyChanged( INT16 sTown, UINT8 ubBefore )
+{
+	// the limit last spoken of, per town: taxes take a little loyalty every day, and the next win would say it all again
+	static UINT8 ubSaid[ MAX_TOWNS ] = { 0 };
+
+	const UINT8 ubLimit = VRLoyaltyLimit( sTown );
+	if ( !ubLimit || ubBefore >= ubLimit || gTownLoyalty[ sTown ].ubRating < ubLimit || ubSaid[ sTown ] == ubLimit )
+		return;
+
+	ubSaid[ sTown ] = ubLimit;
+	ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, VRText( VRCommandOfficeOpen() ? VR_TEXT_LOYALTY_AT_LIMIT : VR_TEXT_LOYALTY_AT_LIMIT_EARLY ),
+		pTownNames[ sTown ], (INT32)ubLimit );
 }
 
 // --- its texts --------------------------------------------------------------------------------------------------

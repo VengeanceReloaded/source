@@ -121,6 +121,11 @@ enum VRTextId
 
 	VR_TEXT_MINE_WORKERS,				// under a mine or oil rig on the strategic map, while they need workers; %d there, %d the most
 
+	// the limit the Arulco War Office's rules put on a town's loyalty (VRCommandOffice.h)
+	VR_TEXT_LOYALTY_LIMIT,				// the town's box on the map: the line's name
+	VR_TEXT_LOYALTY_AT_LIMIT_EARLY,		// message log: the limit is reached, the office is not open yet; town, limit
+	VR_TEXT_LOYALTY_AT_LIMIT,			// the same with the office open
+
 	VR_TEXT_COUNT
 };
 
