@@ -174,7 +174,8 @@
 //                                                disability with its delay
 //   hand <profile> <item> [<attached item>]      put a new item into a merc's hand, with another attached to it if
 //                                                one is named (a launcher with its missile); what he held goes
-//                                                elsewhere on him or to the ground
+//                                                elsewhere on him or to the ground, and his figure follows (a gun
+//                                                raised or lowered takes a moment)
 //   photo <profile> <tile>                       the merc takes a photo of a tile with what he holds, as a click with a
 //                                                camera does
 //   sandbag <profile> <0|1> <pile>               the merc gets <pile> empty sandbags in his main hand and a shovel (1) or
@@ -314,7 +315,7 @@
 //       wear <profile> <item>...|none                put a new item of each number on the merc, in the first slot the
 //                                                    game lets it be worn in (armour, face, vest, thighs right first,
 //                                                    combat pack, backpack); what was worn there is gone; "none"
-//                                                    empties these slots; FAULT where no slot takes the item
+//                                                    empties these slots and both hands; FAULT where no slot takes the item
 //       drawn <profile>                              the pictures the game lays over each other for his figure now, one
 //                                                    "DRAWN <layer> <name> <file>" line a layer ("-": none, "NOT
 //                                                    LOADED": chosen, but its file could not be loaded)

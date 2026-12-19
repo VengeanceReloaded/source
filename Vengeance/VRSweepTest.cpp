@@ -763,7 +763,7 @@ static void Kit( const std::vector<std::string>& words, VRSweepLog Log )
 
 // wear <profile> <item>...|none: a new item of each number in the first slot the game lets it be worn in, in the order
 // below (a thigh pack goes to the right thigh first). What was worn there is gone; a slot filled by the same line is
-// not filled again, so two face items go side by side. "none" empties all these slots.
+// not filled again, so two face items go side by side. "none" empties all these slots and both hands.
 static void Wear( const std::vector<std::string>& words, VRSweepLog Log )
 {
 	static const struct { INT8 bSlot; const char* szName; } slots[] =
@@ -785,7 +785,16 @@ static void Wear( const std::vector<std::string>& words, VRSweepLog Log )
 		for ( UINT32 uiSlot = 0; uiSlot < uiSlots; ++uiSlot )
 			if ( pSoldier->inv[ slots[ uiSlot ].bSlot ].exists() )
 				DeleteObj( &pSoldier->inv[ slots[ uiSlot ].bSlot ] );
-		Log( "SWEEP wear %d %ls: nothing worn now", iProfile, gMercProfiles[ iProfile ].zNickname );
+		const UINT16 usHeld = pSoldier->inv[ HANDPOS ].exists() ? pSoldier->inv[ HANDPOS ].usItem : (UINT16)NOTHING;
+		const UINT16 usSecond = pSoldier->inv[ SECONDHANDPOS ].exists() ? pSoldier->inv[ SECONDHANDPOS ].usItem : (UINT16)NOTHING;
+		if ( usHeld != NOTHING )
+			DeleteObj( &pSoldier->inv[ HANDPOS ] );
+		if ( usSecond != NOTHING )
+			DeleteObj( &pSoldier->inv[ SECONDHANDPOS ] );
+		if ( pSoldier->bInSector && ( usHeld != NOTHING || usSecond != NOTHING ) )
+			pSoldier->ReLoadSoldierAnimationDueToHandItemChange( usHeld, NOTHING );
+		Log( "SWEEP wear %d %ls: nothing worn now, both hands empty (he held items %d and %d)", iProfile, gMercProfiles[ iProfile ].zNickname,
+			(INT32)usHeld, (INT32)usSecond );
 		fInterfacePanelDirty = DIRTYLEVEL2;
 		return;
 	}

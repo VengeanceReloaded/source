@@ -4947,15 +4947,21 @@ void VRTestTick( void )
 						fAttached = held.AttachObject( pMerc, &attachment, FALSE );
 				}
 
-				// what he held goes elsewhere on him, or to the ground at his feet
-				if ( pMerc->inv[ HANDPOS ].exists() )
+				// what he held goes elsewhere on him, or to the ground at his feet; the new item takes the hand first, or
+				// the old one could be put right back into it
+				OBJECTTYPE old;
+				const UINT16 usOldItem = pMerc->inv[ HANDPOS ].exists() ? pMerc->inv[ HANDPOS ].usItem : (UINT16)NOTHING;
+				if ( usOldItem != NOTHING )
 				{
-					OBJECTTYPE old = pMerc->inv[ HANDPOS ];
+					old = pMerc->inv[ HANDPOS ];
 					DeleteObj( &pMerc->inv[ HANDPOS ] );
-					if ( !AutoPlaceObject( pMerc, &old, FALSE ) )
-						AutoPlaceObjectToWorld( pMerc, &old );
 				}
 				pMerc->inv[ HANDPOS ] = held;
+				if ( usOldItem != NOTHING && !AutoPlaceObject( pMerc, &old, FALSE ) )
+					AutoPlaceObjectToWorld( pMerc, &old );
+				// his figure and his weapon's mode follow, as when the player changes what he holds
+				if ( pMerc->bInSector )
+					pMerc->ReLoadSoldierAnimationDueToHandItemChange( usOldItem, held.usItem );
 				Log( "HAND profile %d holds item %d \"%ls\" (camera %d, shoulder-launched missile %d)%s", (INT32)step.uiMilliseconds, (INT32)step.uiKey,
 					Item[ step.uiKey ].szItemName, HasItemFlag( (UINT16)step.uiKey, CAMERA ) ? 1 : 0, HasItemFlag( (UINT16)step.uiKey, MANPAD ) ? 1 : 0,
 					( step.uiModifier > 0 ) ? ( fAttached ? ", the second item attached" : ", the second item did NOT attach" ) : "" );
