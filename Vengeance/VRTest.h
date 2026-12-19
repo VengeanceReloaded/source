@@ -436,6 +436,22 @@
 //       snakebite <times>                            the game's check for snakes that many times: per merc the bites, the
 //                                                    snakes beaten off and his life
 //       thief <profile> <times>                      on the strategic map: the game's hourly thefts that many times;
+//       raids                                        night raids: what is on, the raiders ready, every target and
+//                                                    the ones no raid can reach
+//       raid bloodcats|zombies|bandits <column> <row>
+//                                                    forced: fifty raiders are ready and raid that sector now, by the
+//                                                    game's own rules; whether it happened, who met it, the loyalty
+//       workers [<column> <row> <number>]            the mines' workers, per sector and per mine; with a town's sector
+//                                                    forced: so many more (or fewer) at once
+//       volunteers [<hours>]                         the people in the player's sectors, the volunteers an hour and the
+//                                                    pool; with hours, that many hourly gains at once
+//       factories                                    every production line: where, on, off or closed by the script,
+//                                                    progress, price, tile, loyalty, and its items in the sector
+//       factory <column> <row> <type> <line> on|off
+//                                                    a line switched as on the laptop page, or refused as there
+//       factoryhours <number>                        the factories' hourly work that many times; the money
+//       stock <item> <number> <tile>                 forced: things on the ground of the loaded sector, for a line to
+//                                                    use up
 //                                                    forced: he is a thief; money and loyalty before and after
 //   manpads <helicopter>                         let the mercs near an enemy helicopter fire their shoulder-launched
 //                                                missiles at it, as the game does when it moves
