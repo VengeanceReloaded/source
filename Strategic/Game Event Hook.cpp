@@ -1,4 +1,5 @@
 	#include "types.h"
+#include "VREnemyHeli.h"	// VR: the bases of the enemy's helicopters
 	#include "Game Events.h"
 	#include "soundman.h"
 	#include "environment.h"
@@ -548,7 +549,7 @@ BOOLEAN ExecuteStrategicEvent( STRATEGICEVENT *pEvent )
 		case EVENT_ASD_PURCHASE_FUEL:	
 			ASDReduceOrderedStrategicResources( ASD_FUEL, pEvent->uiParam );
 
-			if ( IsSectorEnemyControlled( gModSettings.usASDSupplyArrivalSectorX, gModSettings.usASDSupplyArrivalSectorY, 0 ) )
+			if ( VREnemyFuelArrives() )	// VR: 1.13 asks for the supply sector only; by V:R's second helicopter base as well
 				AddStrategicAIResources( ASD_FUEL, pEvent->uiParam );
 			break;
 
@@ -569,7 +570,7 @@ BOOLEAN ExecuteStrategicEvent( STRATEGICEVENT *pEvent )
 		case EVENT_ASD_PURCHASE_HELI:
 			ASDReduceOrderedStrategicResources( ASD_HELI, pEvent->uiParam );
 
-			if ( IsSectorEnemyControlled( gModSettings.usEnemyHeliBaseSectorX, gModSettings.usEnemyHeliBaseSectorY, 0 ) )
+			if ( VREnemyHeliBase() != VR_NO_HELI_BASE )	// VR: either base; 1.13 has one
 				AddStrategicAIResources( ASD_HELI, pEvent->uiParam );
 			break;
 

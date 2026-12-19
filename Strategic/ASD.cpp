@@ -20,6 +20,7 @@
 #include "Town Militia.h"
 #include "VRGameOptions.h"	// VR: jeeps beside tanks
 #include "VRText.h"	// VR: the message about a captured helicopter
+#include "VREnemyHeli.h"	// VR: the bases of the enemy's helicopters
 
 #include "Campaign.h"
 #include "Strategic AI.h"
@@ -220,8 +221,8 @@ void ASDDecideOnPurchases()
 		}
 
 		// only acquire/replace helis if there is still airspace the AI controls
-		// VR: and while their base is the enemy's; 1.13 went on paying for helis that could not be delivered
-		if ( numenemysams && IsSectorEnemyControlled( gModSettings.usEnemyHeliBaseSectorX, gModSettings.usEnemyHeliBaseSectorY, 0 ) )
+		// VR: and while the enemy has a base for them; 1.13 went on paying for helis that could not be delivered
+		if ( numenemysams && VREnemyHeliBase() != VR_NO_HELI_BASE )
 		{
 			UINT32 activehelis = 0;
 
@@ -231,7 +232,7 @@ void ASDDecideOnPurchases()
 					++activehelis;
 			}
 
-			needed_heli = ENEMYHELI_MAX - activehelis;
+			needed_heli = max( 0, VREnemyHeliMax( VREnemyHeliBase() ) - (INT32)activehelis );	// VR: one at the second base; was ENEMYHELI_MAX
 
 			// for any heli, we need fuel
 			needed_fuel += (activehelis + needed_heli) * gGameExternalOptions.gEnemyHeliMaxFuel;
@@ -278,6 +279,13 @@ void ASDDecideOnPurchases()
 		needed_robot = max( 0, needed_robot - gASDResource[ASD_ROBOT] );
 
 		needed_fuel += needed_robot * ASDResourceCostFuel( ASD_ROBOT );
+	}
+
+	// VR: jeeps, tanks and robots come by the supply sector only; 1.13 went on paying for them, in money and fuel, after it was lost
+	if ( !IsSectorEnemyControlled( gModSettings.usASDSupplyArrivalSectorX, gModSettings.usASDSupplyArrivalSectorY, 0 ) )
+	{
+		needed_fuel -= needed_jeep * ASDResourceCostFuel( ASD_JEEP ) + needed_tank * ASDResourceCostFuel( ASD_TANK ) + needed_robot * ASDResourceCostFuel( ASD_ROBOT );
+		needed_jeep = needed_tank = needed_robot = 0;
 	}
 
 	// how much new fuel do we need?
@@ -674,10 +682,9 @@ void EnemyHeliInit( )
 
 // VR: the whole function. In 1.13 the helis went on refuelling, being repaired and flying raids from a base the player held
 // (Andrzej, 19 December 2026: "The enemy loses them"). Those in the air are dealt with in UpdateEnemyHeli.
-void EnemyHeliBaseLost( )
+// base: the base that was taken, either of the two (Vengeance/VREnemyHeli.h)
+void EnemyHeliBaseLost( UINT8 base )
 {
-	const UINT8 base = SECTOR( gModSettings.usEnemyHeliBaseSectorX, gModSettings.usEnemyHeliBaseSectorY );
-
 	for ( std::vector<ENEMY_HELI>::iterator it = gEnemyHeliVector.begin( ); it != gEnemyHeliVector.end( ); ++it )
 	{
 		if ( ((*it).flagmask & ENEMYHELI_DESTROYED) || (*it).sector_current != base || (*it).sector_home != base )
@@ -695,11 +702,20 @@ void EnemyHeliBaseLost( )
 }
 
 
+static void AddNewHeliAtSecondBase( UINT8 aBase );	// VR: below
+
 void AddNewHeli( )
 {
 	while ( gASDResource[ASD_HELI] > 0 )
 	{
 		--gASDResource[ASD_HELI];
+
+		// VR: while the second base is in use, the heli comes there
+		if ( VREnemyHeliIsSecondBase( VREnemyHeliBase( ) ) )
+		{
+			AddNewHeliAtSecondBase( (UINT8)VREnemyHeliBase( ) );
+			continue;
+		}
 
 		BOOLEAN fHeliReplaced = FALSE;
 
@@ -710,6 +726,10 @@ void AddNewHeli( )
 		for ( std::vector<ENEMY_HELI>::iterator it = gEnemyHeliVector.begin( ); it != itend; ++it )
 		{
 			++id;
+
+			// VR: the places behind the first two have no parking tile at the first base
+			if ( id >= ENEMYHELI_MAX )
+				break;
 
 			if ( (*it).flagmask & ENEMYHELI_DESTROYED )
 			{
@@ -731,7 +751,7 @@ void AddNewHeli( )
 		}
 
 		// otherwise, create a new one
-		if ( !fHeliReplaced )
+		if ( !fHeliReplaced && gEnemyHeliVector.size( ) < ENEMYHELI_MAX )	// VR: the size; see above
 		{
 			ENEMY_HELI data;
 
@@ -751,6 +771,92 @@ void AddNewHeli( )
 			UpdateEnemyHeli( id );
 		}
 	}
+}
+
+// VR: the whole function. How many of the enemy's helis are at home at a base, flying or not
+static INT32 NumEnemyHelisOfBase( INT32 aBase )
+{
+	INT32 num = 0;
+
+	for ( std::vector<ENEMY_HELI>::iterator it = gEnemyHeliVector.begin( ); it != gEnemyHeliVector.end( ); ++it )
+	{
+		if ( !((*it).flagmask & ENEMYHELI_DESTROYED) && (*it).sector_home == aBase )
+			++num;
+	}
+
+	return num;
+}
+
+// VR: the whole function. The second base has one parking place: what is left there of an earlier heli goes when the next one comes
+static void ClearSecondEnemyHeliBase( INT32 aBase )
+{
+	for ( std::vector<ENEMY_HELI>::iterator it = gEnemyHeliVector.begin( ); it != gEnemyHeliVector.end( ); ++it )
+	{
+		if ( ((*it).flagmask & ENEMYHELI_DESTROYED) && (*it).sector_home == aBase )
+		{
+			(*it).sector_home = SECTOR( gModSettings.usEnemyHeliBaseSectorX, gModSettings.usEnemyHeliBaseSectorY );
+			(*it).sector_current = 0;
+		}
+	}
+}
+
+// VR: the whole function. A new heli for the second base gets a place in the list behind the first base's two, whose places are tied
+// to parking tiles there
+static void AddNewHeliAtSecondBase( UINT8 aBase )
+{
+	if ( NumEnemyHelisOfBase( aBase ) >= VREnemyHeliMax( aBase ) )
+		return;
+
+	ClearSecondEnemyHeliBase( aBase );
+
+	ENEMY_HELI data;
+	data.flagmask = ENEMYHELI_DESTROYED;
+	data.sector_home = SECTOR( gModSettings.usEnemyHeliBaseSectorX, gModSettings.usEnemyHeliBaseSectorY );
+	data.sector_destination = 0;
+	data.sector_waypoint = 0;
+	data.sector_current = 0;
+	data.troopcount = 0;
+	data.hp = 0;
+	data.fuel = 0;
+
+	size_t id = ENEMYHELI_MAX;
+	while ( id < gEnemyHeliVector.size( ) && !(gEnemyHeliVector[id].flagmask & ENEMYHELI_DESTROYED) )
+		++id;
+
+	while ( gEnemyHeliVector.size( ) <= id )
+		gEnemyHeliVector.push_back( data );
+
+	data.flagmask = 0;
+	data.sector_home = aBase;
+	data.sector_current = aBase;
+	data.hp = gGameExternalOptions.gEnemyHeliMaxHP;
+	gEnemyHeliVector[id] = data;
+
+	UpdateEnemyHeli( (INT16)id );
+}
+
+// VR: the whole function. The base of a heli in the air has fallen: it flies to the base in use if that one has room for it and its
+// fuel lasts. FALSE: the enemy has lost it.
+static BOOLEAN EnemyHeliChangesBase( ENEMY_HELI& heli )
+{
+	const INT32 base = VREnemyHeliBase( );
+
+	if ( base == VR_NO_HELI_BASE || NumEnemyHelisOfBase( base ) >= VREnemyHeliMax( base ) )
+		return FALSE;
+
+	if ( abs( SECTORX( heli.sector_current ) - SECTORX( base ) ) + abs( SECTORY( heli.sector_current ) - SECTORY( base ) ) > heli.fuel )
+		return FALSE;
+
+	if ( VREnemyHeliIsSecondBase( base ) )
+		ClearSecondEnemyHeliBase( base );
+
+	heli.sector_home = (UINT8)base;
+	heli.flagmask &= ~ENEMYHELI_ORDERS;
+
+	if ( heli.sector_current != heli.sector_home )
+		heli.SetHeliFlightPath( heli.sector_home );
+
+	return TRUE;
 }
 
 // all enemy helis carrying troops in this sector drop these into combat, and get the order to head home
@@ -913,8 +1019,8 @@ void UpdateEnemyHeli( INT16 id )
 		if ( heli.flagmask & ENEMYHELI_DESTROYED )
 			return;
 
-		// VR: with its base in the player's hands a heli still lands the troops it carries, then the enemy has lost it, as it has nowhere to return to
-		if ( !(heli.flagmask & ENEMYHELI_ORDER_DROPTROOPS) && !IsSectorEnemyControlled( SECTORX( heli.sector_home ), SECTORY( heli.sector_home ), 0 ) )
+		// VR: with its base in the player's hands a heli still lands the troops it carries, then flies to the other base; with no room there the enemy has lost it
+		if ( !(heli.flagmask & ENEMYHELI_ORDER_DROPTROOPS) && !IsSectorEnemyControlled( SECTORX( heli.sector_home ), SECTORY( heli.sector_home ), 0 ) && !EnemyHeliChangesBase( heli ) )
 		{
 			heli.flagmask = ENEMYHELI_DESTROYED;
 			heli.hp = 0;
@@ -1429,7 +1535,7 @@ void HandleEnemyHelicopterOnGroundGraphic( )
 	UINT8 currentsector = SECTOR( gWorldSectorX, gWorldSectorY );
 
 	// only relevant if this is the enemies' heli hub
-	if ( currentsector != SECTOR( gModSettings.usEnemyHeliBaseSectorX, gModSettings.usEnemyHeliBaseSectorY ) )
+	if ( !VREnemyHeliIsBase( currentsector ) )	// VR: either base
 		return;
 
 	INT16 id = -1;
@@ -1439,11 +1545,12 @@ void HandleEnemyHelicopterOnGroundGraphic( )
 	{
 		++id;
 
-		// we can only provide graphics for ENEMYHELI_MAX helis
-		if ( id >= ENEMYHELI_MAX )
-			break;
+		// VR: each base's own parking tiles (1.13: the first ENEMYHELI_MAX helis only)
+		const INT32 parktile = VREnemyHeliParkTile( currentsector, id, (*it).sector_home );
+		if ( parktile < 0 )
+			continue;
 
-		AddEnemyHelicopterToMaps( ((*it).sector_current == currentsector), ((*it).flagmask & ENEMYHELI_DESTROYED) && !((*it).flagmask & ENEMYHELI_CAPTURED), gModSettings.sEnemyHeliBaseParkGridno[id], VRTileFrom113( gModSettings.sEnemyHeliBaseParkTileIndex ) );	// VR: the setting holds 1.13's tile number
+		AddEnemyHelicopterToMaps( ((*it).sector_current == currentsector), ((*it).flagmask & ENEMYHELI_DESTROYED) && !((*it).flagmask & ENEMYHELI_CAPTURED), parktile, VRTileFrom113( gModSettings.sEnemyHeliBaseParkTileIndex ) );	// VR: the setting holds 1.13's tile number
 	}
 
 	// Invalidate rendering (if we have any helis at all)
@@ -1460,7 +1567,7 @@ void UpdateAndDamageEnemyHeliIfFound( INT16 sSectorX, INT16 sSectorY, INT16 sSec
 	UINT8 currentsector = SECTOR( gWorldSectorX, gWorldSectorY );
 
 	// only relevant if this is the enemies' heli hub
-	if ( currentsector != SECTOR( gModSettings.usEnemyHeliBaseSectorX, gModSettings.usEnemyHeliBaseSectorY ) )
+	if ( !VREnemyHeliIsBase( currentsector ) )	// VR: either base
 		return;
 
 	// helicopter tiles are multi-tiled. Search for the base gridno
@@ -1493,12 +1600,13 @@ void UpdateAndDamageEnemyHeliIfFound( INT16 sSectorX, INT16 sSectorY, INT16 sSec
 	{
 		++id;
 
-		// we can only provide graphics for ENEMYHELI_MAX helis
-		if ( id >= ENEMYHELI_MAX )
+		// VR: each base's own parking tiles (1.13: the first ENEMYHELI_MAX helis only)
+		const INT32 parktile = VREnemyHeliParkTile( currentsector, id, (*it).sector_home );
+		if ( parktile < 0 )
 			continue;
 
 		// VR: a captured heli that is blown up is a wreck from now on
-		if ( aDestroyed && ((*it).flagmask & ENEMYHELI_CAPTURED) && (*it).sector_current == currentsector && gModSettings.sEnemyHeliBaseParkGridno[id] == sBaseGridNo )
+		if ( aDestroyed && ((*it).flagmask & ENEMYHELI_CAPTURED) && (*it).sector_current == currentsector && parktile == sBaseGridNo )
 			(*it).flagmask &= ~ENEMYHELI_CAPTURED;
 
 		// if the heli is already destroyed, nothing to do here
@@ -1507,7 +1615,7 @@ void UpdateAndDamageEnemyHeliIfFound( INT16 sSectorX, INT16 sSectorY, INT16 sSec
 
 		if ( (*it).sector_current == currentsector )
 		{
-			if ( gModSettings.sEnemyHeliBaseParkGridno[id] == sBaseGridNo )
+			if ( parktile == sBaseGridNo )
 			{
 				if ( aDestroyed )
 				{

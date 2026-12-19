@@ -1,5 +1,6 @@
 	#include	"types.h"
 #include "VRGameOptions.h"	// VR: summary lines of V:R's options
+#include "VREnemyHeli.h"	// VR: the second base of the enemy's helicopters
 	#include	"GameSettings.h"
 	#include	"FileMan.h"
 	#include	"string.h"
@@ -3165,6 +3166,7 @@ void LoadModSettings(){
 	gModSettings.sEnemyHeliBaseParkGridno[0] = iniReader.ReadInteger( "Enemy Heli", "ENEMYHELI_BASE_PARKPOSITION_1", 18475, -1, 2147483647 );
 	gModSettings.sEnemyHeliBaseParkGridno[1] = iniReader.ReadInteger( "Enemy Heli", "ENEMYHELI_BASE_PARKPOSITION_2", 18469, -1, 2147483647 );
 	gModSettings.sEnemyHeliBaseParkTileIndex = iniReader.ReadInteger( "Enemy Heli", "ENEMYHELI_BASE_PARK_TILEINDEX", 1689, -1, 50000 );
+	VRLoadEnemyHeliBase();	// VR: the second base
 }
 
 // silversurfer: load item property modifiers

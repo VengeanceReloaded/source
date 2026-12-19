@@ -1,5 +1,6 @@
 #include "VREnemyHeliTest.h"
 #include "ASD.h"
+#include "VREnemyHeli.h"
 #include "GameSettings.h"
 #include "Game Clock.h"
 #include "Game Events.h"
@@ -69,7 +70,7 @@ static std::string HeliText( size_t i )
 {
 	const ENEMY_HELI& heli = gEnemyHeliVector[ i ];
 	std::ostringstream out;
-	out << "number " << i << " over " << SectorText( heli.sector_current );
+	out << "number " << i << " over " << SectorText( heli.sector_current ) << ", home " << SectorText( heli.sector_home );
 	if ( heli.flagmask & HELI_GOTODESTINATION )
 		out << ", on its way to " << SectorText( heli.sector_destination ) << " by " << SectorText( heli.sector_waypoint );
 	out << ", hit points " << (INT32)heli.hp << ", fuel " << (INT32)heli.fuel << ", troops " << (INT32)heli.troopcount << ",";
@@ -92,13 +93,37 @@ static void Report( VREnemyHeliLog Log )
 		gASDResource_Ordered[ ASD_HELI ], gASDResource[ ASD_MONEY ], gASDResource[ ASD_FUEL ], (char)( 'A' + sY - 1 ), (INT32)sX,
 		(INT32)IsSectorEnemyControlled( sX, sY, 0 ), gModSettings.sEnemyHeliBaseParkGridno[ 0 ], gModSettings.sEnemyHeliBaseParkGridno[ 1 ],
 		(INT32)gEnemyHeliVector.size(), (INT32)GetWorldDay(), (INT32)GetWorldHour(), (INT32)guiMin );
+	const INT32 iBase = VREnemyHeliBase();
+	Log( "ARMYHELIS base in use now: %s, meant for %d; fuel arrives %d", iBase == VR_NO_HELI_BASE ? "none" : SectorText( (UINT8)iBase ).c_str(),
+		VREnemyHeliMax( iBase ), (INT32)VREnemyFuelArrives() );
 	for ( size_t i = 0; i < gEnemyHeliVector.size(); ++i )
 		Log( "ARMYHELIS %s", HeliText( i ).c_str() );
 }
 
 static BOOLEAN BaseIsLoaded( void )
 {
-	return( gfWorldLoaded && !gbWorldSectorZ && gWorldSectorX == gModSettings.usEnemyHeliBaseSectorX && gWorldSectorY == gModSettings.usEnemyHeliBaseSectorY );
+	return( gfWorldLoaded && !gbWorldSectorZ && VREnemyHeliIsBase( SECTOR( gWorldSectorX, gWorldSectorY ) ) );
+}
+
+static void DrawIfLoaded( void )
+{
+	if ( BaseIsLoaded() )
+		HandleEnemyHelicopterOnGroundGraphic();
+}
+
+// deliver: a new helicopter comes as one that was ordered does, to the base in use
+static void Deliver( VREnemyHeliLog Log )
+{
+	const size_t uiBefore = gEnemyHeliVector.size();
+	if ( VREnemyHeliBase() == VR_NO_HELI_BASE )
+	{
+		Log( "ARMYHELIS deliver FAULT: the enemy has no base" );
+		return;
+	}
+	AddStrategicAIResources( ASD_HELI, 1 );
+	DrawIfLoaded();
+	Log( "ARMYHELIS deliver: one came to %s; the list had %d places, now %d", SectorText( (UINT8)VREnemyHeliBase() ).c_str(), (INT32)uiBefore, (INT32)gEnemyHeliVector.size() );
+	Report( Log );
 }
 
 // base <count>: so many helicopters stand at the base, whole and full, unknown to the player; nothing else is on the list
@@ -121,8 +146,7 @@ static void Base( INT32 iCount, VREnemyHeliLog Log )
 		heli.fuel = (UINT8)gGameExternalOptions.gEnemyHeliMaxFuel;
 		gEnemyHeliVector.push_back( heli );
 	}
-	if ( BaseIsLoaded() )
-		HandleEnemyHelicopterOnGroundGraphic();
+	DrawIfLoaded();
 	Log( "ARMYHELIS base: %d put there, %s", (INT32)gEnemyHeliVector.size(), BaseIsLoaded() ? "drawn now" : "drawn when the sector is loaded" );
 	Report( Log );
 }
@@ -235,6 +259,8 @@ void VREnemyHeliTest( const char* szLine, VREnemyHeliLog Log )
 	}
 	else if ( what == "base" )
 		Base( Number( words, 1, HELI_PARKING_PLACES ), Log );
+	else if ( what == "deliver" )
+		Deliver( Log );
 	else if ( what == "run" )
 		Run( Number( words, 1, 0 ), Log );
 	else if ( what == "pilot" )
@@ -267,9 +293,9 @@ void VREnemyHeliTest( const char* szLine, VREnemyHeliLog Log )
 			EnemyHeliSAMCheck( (INT16)iHeli );
 			Log( "ARMYHELIS sam: the player's working SAM sites cover the sector %d; hit points %d -> %d; %s", (INT32)fCover, iBefore, (INT32)heli.hp, HeliText( iHeli ).c_str() );
 		}
-		else if ( ( what == "look" || what == "blast" ) && iHeli < HELI_PARKING_PLACES && BaseIsLoaded() )
+		else if ( ( what == "look" || what == "blast" ) && BaseIsLoaded() && VREnemyHeliParkTile( SECTOR( gWorldSectorX, gWorldSectorY ), iHeli, heli.sector_home ) >= 0 )
 		{
-			const INT32 sTile = gModSettings.sEnemyHeliBaseParkGridno[ iHeli ];
+			const INT32 sTile = VREnemyHeliParkTile( SECTOR( gWorldSectorX, gWorldSectorY ), iHeli, heli.sector_home );
 			if ( what == "look" )
 			{
 				LocateGridNo( sTile );

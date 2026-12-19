@@ -386,8 +386,10 @@
 //       report                                       unlocked or not, ordered, money, fuel, the base, and every helicopter:
 //                                                    where it is and goes, hit points, fuel, troops, what it is doing
 //       unlock                                       forced: as if the progress had reached the minimum
-//       base <count>                                 forced: this many (0 to 2) stand at the base, whole, full and unknown to the
+//       base <count>                                 forced: this many (0 to 2) stand at Burton Airport, whole, full and unknown to the
 //                                                    player, and no others exist; drawn if the base is the loaded sector
+//       deliver                                      forced: a bought helicopter comes to the base in use (Burton
+//                                                    Airport, or Tracona's once Burton has fallen: VREnemyHeli.h)
 //       set <n> <hit points> <fuel> <0|1>            forced: a helicopter's state; 1: the player knows of it
 //       raid <n> <column> <row>                      forced: sent with its troops as the strategic AI sends one, which would
 //                                                    choose the sector itself and leave a strong squad alone
