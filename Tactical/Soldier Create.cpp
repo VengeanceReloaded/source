@@ -3888,6 +3888,7 @@ void CreatePrisonerOfWar()
 		UINT16 room = SectorExternalData[ubSectorId][0].prisonroomvector[roomcnt];
 
 		insertiongridno = GetSittableGridNoInRoom( room, TRUE );
+		if ( TileIsOutOfBounds(insertiongridno) ) insertiongridno = GetSittableGridNoInRoom( room, FALSE );	// VR: a cell of 2 x 2 tiles (the cages in B2) has no tile deep in the room; any free tile in it will do
 
 		// invalid gridno? Get out of here
 		if ( TileIsOutOfBounds(insertiongridno) )
