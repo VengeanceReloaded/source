@@ -10,6 +10,7 @@
 #include "Strategic Town Loyalty.h"
 #include "Assignments.h"
 #include "Items.h"
+#include "VRFacilities.h"
 #include "mapscreen.h"
 
 extern SECTOR_EXT_DATA SectorExternalData[ 256 ][ 4 ];
@@ -35,6 +36,19 @@ static BOOLEAN CouldTrainMilitia( void )
 	return( FALSE );
 }
 
+static BOOLEAN HoldsFactory( void )
+{
+	for ( INT32 iSector = 0; iSector < 256; ++iSector )
+	{
+		if ( StrategicMap[ SECTOR_INFO_TO_STRATEGIC_INDEX( iSector ) ].fEnemyControlled || !SectorInfo[ iSector ].fSurfaceWasEverPlayerControlled )
+			continue;
+		for ( UINT16 usType = 0; usType < NUM_FACILITY_TYPES; ++usType )
+			if ( gFacilityLocations[ iSector ][ usType ].fFacilityHere && VRProducesHere( usType, iSector ) )
+				return( TRUE );
+	}
+	return( FALSE );
+}
+
 void VRNewRulesHourly( void )
 {
 	if ( gGameExternalOptions.fMineRequiresWorkers && !gubFact[ VR_FACT_TOLD_ABOUT_WORKERS ] && HoldsMine() )
@@ -46,5 +60,10 @@ void VRNewRulesHourly( void )
 	{
 		gubFact[ VR_FACT_TOLD_ABOUT_VOLUNTEERS ] = TRUE;
 		AddEmail( VR_EMAIL_VOLUNTEERS, VR_EMAIL_VOLUNTEERS_LENGTH, MAIL_ENRICO, GetWorldTotalMin(), -1, -1, TYPE_EMAIL_EMAIL_EDT );
+	}
+	if ( gGameExternalOptions.fFactories && !gubFact[ VR_FACT_TOLD_ABOUT_FACTORIES ] && HoldsFactory() )
+	{
+		gubFact[ VR_FACT_TOLD_ABOUT_FACTORIES ] = TRUE;
+		AddEmail( VR_EMAIL_FACTORIES, VR_EMAIL_FACTORIES_LENGTH, MAIL_ENRICO, GetWorldTotalMin(), -1, -1, TYPE_EMAIL_EMAIL_EDT );
 	}
 }

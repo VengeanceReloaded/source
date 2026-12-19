@@ -42,7 +42,11 @@ BOOLEAN VRFacilityRiskIsNotRolled( INT32 iRiskType, UINT8 ubAssignmentType );
 // the number of a sector written as "H2"; -1 if it is none
 INT16 VRProductionSector( const char* szSector );
 
-// TRUE if this production line of a facility is in this sector, which has the facility
+// TRUE if this production line of a facility is in this sector, which has the facility. A line that makes food is
+// nowhere while the player plays without food (FOOD in Ja2_Options.INI): nobody could use what it makes.
 BOOLEAN VRProductionLineIsHere( const PRODUCTION_LINE& line, INT32 iSector );
+
+// TRUE if a facility type has any production line in this sector, which has the facility
+BOOLEAN VRProducesHere( UINT16 usFacilityType, INT32 iSector );
 
 #endif

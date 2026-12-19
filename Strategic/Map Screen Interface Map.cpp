@@ -8671,7 +8671,7 @@ void DetermineMapIntelData( INT32 asSectorZ )
 							if ( StrategicMap[SECTOR_INFO_TO_STRATEGIC_INDEX( sector )].fEnemyControlled )
 							{
 								// if it's an enemy controlled sector, just check whether there are production lines at all
-								if ( !gFacilityTypes[cnt].ProductionData.empty() )
+								if ( VRProducesHere( cnt, sector ) )	// VR: was !gFacilityTypes[cnt].ProductionData.empty(); some lines belong to one sector only
 								{
 									productionfound = TRUE;
 									productionunderenemycontrol = TRUE;

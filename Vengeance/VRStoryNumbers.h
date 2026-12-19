@@ -139,9 +139,10 @@ enum VRFact
 
 	VR_FACT_TOLD_ABOUT_WORKERS				= 638,	// The Agency's email about mine workers has been sent (VRNewRules.h)
 	VR_FACT_TOLD_ABOUT_VOLUNTEERS			= 639,	//        ... about militia volunteers
+	VR_FACT_TOLD_ABOUT_FACTORIES			= 640,	//        ... about factories
 
 	VR_FACT_FIRST = VR_FACT_IVAN_SPEAKING_OR_NEARBY,
-	VR_FACT_LAST = VR_FACT_TOLD_ABOUT_VOLUNTEERS,
+	VR_FACT_LAST = VR_FACT_TOLD_ABOUT_FACTORIES,
 	VR_FACT_FIRST_CLONED = VR_FACT_HANK_NEIGHBOURS_KILLED
 };
 
@@ -236,6 +237,8 @@ enum VREmail
 	VR_EMAIL_MINE_WORKERS_LENGTH			= 5,
 	VR_EMAIL_VOLUNTEERS						= 1501,	//        ... that militia need volunteers
 	VR_EMAIL_VOLUNTEERS_LENGTH				= 5,
+	VR_EMAIL_FACTORIES						= 1511,	//        ... what the laptop's page "Factories" is for
+	VR_EMAIL_FACTORIES_LENGTH				= 5,
 	VR_EMAIL_MERC_MISSING					= 1233,	// A.I.M.: a merc has gone missing in action (VRMissing.h)
 	VR_EMAIL_MERC_MISSING_FOUND_ALIVE		= 1238,	//        ... was found alive
 	VR_EMAIL_MERC_MISSING_FOUND_DEAD		= 1243,	//        ... was found dead
