@@ -27,6 +27,7 @@
 #include "lua_state.h"
 #include "ASD.h"
 #include "Handle Items.h"
+#include "DynamicDialogue.h"
 #include "VRIntel.h"
 #include "VRArrival.h"
 #include "VRSandbags.h"
@@ -173,7 +174,7 @@ extern BOOLEAN gfQueenAIAwake;	// Strategic/Strategic AI.cpp: the strategic AI m
 #define VR_TEST_NO_VALUE			0xFFFF	// a step's optional number was left out
 #define VR_TEST_NO_RECORD			255		// givemoney: the game named no record
 
-enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SAVESLOT, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_TALKNEAR, VRSTEP_PLACEMENTS, VRSTEP_HISTORYTEXT, VRSTEP_MERGE, VRSTEP_TEAMTURN, VRSTEP_DRINK, VRSTEP_DRINKHOURS, VRSTEP_SWAPSTATE, VRSTEP_CONSUME, VRSTEP_VOICES, VRSTEP_TAUNT, VRSTEP_INTOROOM, VRSTEP_COVERT, VRSTEP_DOORMESS, VRSTEP_BLOWWALL, VRSTEP_MINES, VRSTEP_BACKGROUND, VRSTEP_STAFF, VRSTEP_TAKEMINE, VRSTEP_VEHICLES, VRSTEP_BOARD, VRSTEP_UNBOARD, VRSTEP_TRAIT, VRSTEP_ASLEEP, VRSTEP_HELI, VRSTEP_HELISETUP, VRSTEP_HELIAIR, VRSTEP_HELIENTER, VRSTEP_HELIBILL, VRSTEP_PILOTLINE, VRSTEP_PILOTRULES, VRSTEP_HELIHOME, VRSTEP_SECTOROWNER, VRSTEP_FILES, VRSTEP_CLEARENEMIES, VRSTEP_PHOSPHORUS, VRSTEP_BLASTAT, VRSTEP_PANELS, VRSTEP_BOSSLISTS, VRSTEP_BOSSDIED, VRSTEP_WALK, VRSTEP_TEAMLINES, VRSTEP_TEAMTALK, VRSTEP_SPOKEN, VRSTEP_DOOR, VRSTEP_PATH, VRSTEP_DRUGSTATE, VRSTEP_DRUGTURNS, VRSTEP_DRUGLATER, VRSTEP_DRUGDATA, VRSTEP_DRUGSENSES, VRSTEP_LUA, VRSTEP_HAND, VRSTEP_PHOTO, VRSTEP_ENEMYHELI, VRSTEP_ENEMYHELIS, VRSTEP_MANPADS, VRSTEP_ITEMFEATURES, VRSTEP_MOVESEE, VRSTEP_RECRUIT, VRSTEP_ADDRESS, VRSTEP_MORRIS, VRSTEP_HITAT, VRSTEP_INTEL, VRSTEP_UPLOAD, VRSTEP_BUYINTEL, VRSTEP_RIS, VRSTEP_ARRIVAL, VRSTEP_SANDBAG, VRSTEP_SANDBAGS, VRSTEP_MILITIA, VRSTEP_OVERVIEW, VRSTEP_GROWTH, VRSTEP_TRAITVALUES, VRSTEP_ASD, VRSTEP_ASDGROUP, VRSTEP_ASDARRIVE, VRSTEP_ENEMYUNITS, VRSTEP_AUTORESOLVEDONE, VRSTEP_GARRISON, VRSTEP_COMMONTILES, VRSTEP_SAMTERMINAL, VRSTEP_SNITCH, VRSTEP_MISSING, VRSTEP_BUBBA, VRSTEP_PORTED, VRSTEP_SWEEP, VRSTEP_CONVOY, VRSTEP_VEHICLELIST, VRSTEP_VIEWDRAG, VRSTEP_VIEWZOOM, VRSTEP_ARMYHELIS, VRSTEP_QUIT };
+enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SAVESLOT, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_TALKNEAR, VRSTEP_PLACEMENTS, VRSTEP_HISTORYTEXT, VRSTEP_MERGE, VRSTEP_TEAMTURN, VRSTEP_DRINK, VRSTEP_DRINKHOURS, VRSTEP_SWAPSTATE, VRSTEP_CONSUME, VRSTEP_VOICES, VRSTEP_TAUNT, VRSTEP_INTOROOM, VRSTEP_COVERT, VRSTEP_DOORMESS, VRSTEP_BLOWWALL, VRSTEP_MINES, VRSTEP_BACKGROUND, VRSTEP_BACKGROUNDUSE, VRSTEP_STAFF, VRSTEP_TAKEMINE, VRSTEP_VEHICLES, VRSTEP_BOARD, VRSTEP_UNBOARD, VRSTEP_TRAIT, VRSTEP_ASLEEP, VRSTEP_HELI, VRSTEP_HELISETUP, VRSTEP_HELIAIR, VRSTEP_HELIENTER, VRSTEP_HELIBILL, VRSTEP_PILOTLINE, VRSTEP_PILOTRULES, VRSTEP_HELIHOME, VRSTEP_SECTOROWNER, VRSTEP_FILES, VRSTEP_CLEARENEMIES, VRSTEP_PHOSPHORUS, VRSTEP_BLASTAT, VRSTEP_PANELS, VRSTEP_BOSSLISTS, VRSTEP_BOSSDIED, VRSTEP_WALK, VRSTEP_TEAMLINES, VRSTEP_TEAMTALK, VRSTEP_SPOKEN, VRSTEP_DOOR, VRSTEP_PATH, VRSTEP_DRUGSTATE, VRSTEP_DRUGTURNS, VRSTEP_DRUGLATER, VRSTEP_DRUGDATA, VRSTEP_DRUGSENSES, VRSTEP_LUA, VRSTEP_HAND, VRSTEP_PHOTO, VRSTEP_ENEMYHELI, VRSTEP_ENEMYHELIS, VRSTEP_MANPADS, VRSTEP_ITEMFEATURES, VRSTEP_MOVESEE, VRSTEP_RECRUIT, VRSTEP_ADDRESS, VRSTEP_MORRIS, VRSTEP_HITAT, VRSTEP_INTEL, VRSTEP_UPLOAD, VRSTEP_BUYINTEL, VRSTEP_RIS, VRSTEP_ARRIVAL, VRSTEP_SANDBAG, VRSTEP_SANDBAGS, VRSTEP_MILITIA, VRSTEP_OVERVIEW, VRSTEP_GROWTH, VRSTEP_TRAITVALUES, VRSTEP_ASD, VRSTEP_ASDGROUP, VRSTEP_ASDARRIVE, VRSTEP_ENEMYUNITS, VRSTEP_AUTORESOLVEDONE, VRSTEP_GARRISON, VRSTEP_COMMONTILES, VRSTEP_SAMTERMINAL, VRSTEP_SNITCH, VRSTEP_MISSING, VRSTEP_BUBBA, VRSTEP_PORTED, VRSTEP_SWEEP, VRSTEP_CONVOY, VRSTEP_VEHICLELIST, VRSTEP_VIEWDRAG, VRSTEP_VIEWZOOM, VRSTEP_ARMYHELIS, VRSTEP_QUIT };
 enum VRTestStateKind { VRSTATE_SCREEN, VRSTATE_MSGBOX, VRSTATE_NOMSGBOX, VRSTATE_FLYING, VRSTATE_LANDED, VRSTATE_SAVEABLE, VRSTATE_COMPRESSING, VRSTATE_COMBAT, VRSTATE_OURTURN, VRSTATE_THEIRTURN, VRSTATE_NOTALK, VRSTATE_NOSPEECH };
 enum VRTestMode { VRMODE_UNCHECKED, VRMODE_OFF, VRMODE_RUNNING, VRMODE_FAILED, VRMODE_DONE };
 
@@ -735,6 +736,16 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
 		pStep->uiKey = ( words.size() == 3 ) ? (UINT32)atoi( words[2].c_str() ) : VR_TEST_NO_VALUE;
 		return( pStep->uiMilliseconds < NUM_PROFILES && ( pStep->uiKey < NUM_BACKGROUND || pStep->uiKey == VR_TEST_NO_VALUE ) );
+	}
+	if ( Same( words[0], "backgrounduse" ) )
+	{
+		// backgrounduse <profile> [<other profile>]: the profiles go into uiMilliseconds and uiKey
+		pStep->kind = VRSTEP_BACKGROUNDUSE;
+		if ( words.size() != 2 && words.size() != 3 )
+			return( FALSE );
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
+		pStep->uiKey = ( words.size() == 3 ) ? (UINT32)atoi( words[2].c_str() ) : VR_TEST_NO_VALUE;
+		return( pStep->uiMilliseconds < NUM_PROFILES && ( pStep->uiKey < NUM_PROFILES || pStep->uiKey == VR_TEST_NO_VALUE ) );
 	}
 	if ( Same( words[0], "staff" ) )
 	{
@@ -1340,10 +1351,11 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "consume" ) )
 	{
-		// two numbers: the profile goes into uiMilliseconds, the item into uiKey
+		// two numbers: the profile goes into uiMilliseconds, the item into uiKey; "asks" (kept in text): he may refuse
 		pStep->kind = VRSTEP_CONSUME;
-		if ( words.size() != 3 )
+		if ( words.size() != 3 && !( words.size() == 4 && Same( words[3], "asks" ) ) )
 			return( FALSE );
+		pStep->text = ( words.size() == 4 ) ? "asks" : "";
 		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
 		pStep->uiKey = (UINT32)atoi( words[2].c_str() );
 		return( pStep->uiMilliseconds < NUM_PROFILES && pStep->uiKey > 0 && pStep->uiKey < MAXITEMS );
@@ -2475,6 +2487,97 @@ static SOLDIERTYPE* NearestMerc( SOLDIERTYPE* pSoldier, INT32* piDistance )
 		}
 	}
 	return( pNearest );
+}
+
+// The names of 1.13's background properties, in the order of its list (BG_POLAR and on, Tactical/Interface.h).
+static const char* const gszBackgroundValues[] =
+{
+	"BG_POLAR", "BG_DESERT", "BG_SWAMP", "BG_URBAN", "BG_FOREST", "BG_PLAINS",
+	"BG_RIVER", "BG_TROPICAL", "BG_COASTAL", "BG_MOUNTAIN", "BG_AGILITY", "BG_DEXTERITY",
+	"BG_STRENGTH", "BG_LEADERSHIP", "BG_MARKSMANSHIP", "BG_MECHANICAL", "BG_EXPLOSIVE_ASSIGN", "BG_MEDICAL",
+	"BG_WISDOM", "BG_HEIGHT", "BG_SWIMMING", "BG_FORTIFY", "BG_ARTILLERY", "BG_INVENTORY",
+	"BG_AIRDROP", "BG_ASSAULT", "BG_TRAVEL_FOOT", "BG_TRAVEL_CAR", "BG_TRAVEL_AIR", "BG_TRAVEL_BOAT",
+	"BG_RESI_FEAR", "BG_RESI_SUPPRESSION", "BG_RESI_PHYSICAL", "BG_RESI_ALCOHOL", "BG_RESI_DISEASE", "BG_PERC_INTERROGATION",
+	"BG_PERC_GUARD", "BG_PERC_PRICES_GUNS", "BG_PERC_PRICES", "BG_PERC_CAPITULATION", "BG_PERC_SPEED_RUNNING", "BG_PERC_BANDAGING",
+	"BG_PERC_REGEN_ENERGY", "BG_PERC_CARRYSTRENGTH", "BG_PERC_FOOD", "BG_PERC_WATER", "BG_PERC_SLEEP", "BG_PERC_DAMAGE_MELEE",
+	"BG_PERC_CTH_BLADE", "BG_PERC_CAMO", "BG_PERC_STEALTH", "BG_PERC_CTH_MAX", "BG_PERC_HEARING_NIGHT", "BG_PERC_HEARING_DAY",
+	"BG_PERC_DISARM", "BG_PERC_SAM_CTH", "BG_PERC_APPROACH_FRIENDLY", "BG_PERC_APPROACH_DIRECT", "BG_PERC_APPROACH_THREATEN", "BG_PERC_APPROACH_RECRUIT",
+	"BG_BONUS_BREACHINGCHARGE", "BG_PERC_CTH_CREATURE", "BG_PERC_INSURANCE", "BG_PERC_SPOTTER", "BG_PERC_DISEASE_DIAGNOSE", "BG_PERC_DISEASE_TREAT",
+	"BG_TRACKER_ABILITY", "BG_AMBUSH_RADIUS", "BG_SNAKEDEFENSE", "BG_DISLIKEBG", "BG_SMOKERTYPE", "BG_CROUCHEDDEFENSE",
+	"BG_FORTIFY_ASSIGNMENT", "BG_HACKERSKILL", "BG_BURIAL_ASSIGNMENT", "BG_ADMINISTRATION_ASSIGNMENT", "BG_EXPLORATION_ASSIGNMENT",
+};
+static_assert( sizeof( gszBackgroundValues ) / sizeof( gszBackgroundValues[ 0 ] ) == BG_MAX, "1.13's list of background properties changed" );
+
+static const CHAR16* NationalityName( INT32 iNationality )
+{
+	return( ( iNationality >= 0 && iNationality < NUM_NATIONALITIES ) ? szNationalityText[ iNationality ] : L"none" );
+}
+
+// "background": every property of the character's background that is not 0, by name, and the values of his own that
+// 1.13 weighs with them. Reads the tables only, so it works for anybody.
+static void WriteBackgroundValues( UINT32 uiProfile )
+{
+	const MERCPROFILESTRUCT& profile = gMercProfiles[ uiProfile ];
+	std::string values;
+	char szOne[ 64 ];
+	if ( profile.usBackground < NUM_BACKGROUND )
+	{
+		const BACKGROUND_VALUES& background = zBackground[ profile.usBackground ];
+		for ( UINT32 uiValue = 0; uiValue < BG_MAX; ++uiValue )
+			if ( background.value[ uiValue ] != 0 )
+			{
+				sprintf( szOne, " %s=%d", gszBackgroundValues[ uiValue ], (INT32)background.value[ uiValue ] );
+				values += szOne;
+			}
+		if ( background.uiFlags & BACKGROUND_ANIMALFRIEND )
+			values += " BACKGROUND_ANIMALFRIEND";
+		sprintf( szOne, "; all flags 0x%I64x", (unsigned __int64)background.uiFlags );
+		values += szOne;
+	}
+	Log( "BACKGROUND profile %u values:%s", uiProfile, values.c_str() );
+	Log( "BACKGROUND profile %u \"%ls\": traits %d %d %d %d, disability %d, character %d, nationality %d \"%ls\", hated nationality %d \"%ls\" (care %d)",
+		uiProfile, profile.zNickname, (INT32)profile.bSkillTraits[ 0 ], (INT32)profile.bSkillTraits[ 1 ], (INT32)profile.bSkillTraits[ 2 ],
+		(INT32)profile.bSkillTraits[ 3 ], (INT32)profile.bDisability, (INT32)profile.bCharacterTrait, (INT32)profile.bNationality,
+		NationalityName( profile.bNationality ), (INT32)profile.bHatedNationality, NationalityName( profile.bHatedNationality ),
+		(INT32)profile.bHatedNationalityCareLevel );
+}
+
+static SOLDIERTYPE* MercOnTeam( UINT32 uiProfile )
+{
+	SOLDIERTYPE* pSoldier = FindSoldierByProfileID( (ProfileID)uiProfile, FALSE );
+	return( ( pSoldier && pSoldier->bActive && pSoldier->bTeam == OUR_TEAM ) ? pSoldier : NULL );
+}
+
+// "backgrounduse": what 1.13's own functions make of a merc's background. GetAdministrationModifier is the help the
+// merc gets from others' administration of his sector; the background's own worth is in GetAdministrationPoints,
+// which answers for a merc on that assignment only, so he is put on it for the question and back at once.
+static void WriteBackgroundUse( UINT32 uiProfile, UINT32 uiOther )
+{
+	SOLDIERTYPE* pSoldier = MercOnTeam( uiProfile );
+	if ( !pSoldier )
+	{
+		Log( "BACKGROUNDUSE profile %u: FAULT, not on the team", uiProfile );
+		return;
+	}
+	const INT8 bAssignment = pSoldier->bAssignment;
+	pSoldier->bAssignment = ADMINISTRATION;
+	const UINT32 uiPoints = pSoldier->GetAdministrationPoints();
+	pSoldier->bAssignment = bAssignment;
+	Log( "BACKGROUNDUSE profile %u \"%ls\": water snake defence %d%%, disease diagnosis %d, administration modifier %.2f, administration points %u (as if on that assignment), hacking %d",
+		uiProfile, gMercProfiles[ uiProfile ].zNickname, (INT32)pSoldier->GetWaterSnakeDefenseChance(), (INT32)pSoldier->GetDiseaseDiagnosePoints(),
+		(double)pSoldier->GetAdministrationModifier(), uiPoints,
+		(INT32)pSoldier->GetInteractiveActionSkill( pSoldier->sGridNo, (UINT8)pSoldier->pathing.bLevel, INTERACTIVE_STRUCTURE_HACKABLE ) );
+	if ( uiOther == VR_TEST_NO_VALUE )
+		return;
+	SOLDIERTYPE* pOther = MercOnTeam( uiOther );
+	if ( !pOther )
+	{
+		Log( "BACKGROUNDUSE profile %u: FAULT, the other one is not on the team", uiOther );
+		return;
+	}
+	Log( "BACKGROUNDUSE profile %u \"%ls\" (smoker type %d) thinks %d of profile %u \"%ls\" (smoker type %d), who thinks %d of him", uiProfile,
+		gMercProfiles[ uiProfile ].zNickname, (INT32)pSoldier->GetBackgroundValue( BG_SMOKERTYPE ), (INT32)SoldierRelation( pSoldier, pOther ), uiOther,
+		gMercProfiles[ uiOther ].zNickname, (INT32)pOther->GetBackgroundValue( BG_SMOKERTYPE ), (INT32)SoldierRelation( pOther, pSoldier ) );
 }
 
 // Lets one generated soldier shout "alert" as a voice taunt: of a civilian group, of the army (1000) or of the
@@ -4680,9 +4783,15 @@ void VRTestTick( void )
 			Log( "BACKGROUND profile %d has background %d \"%ls\": worth %d at a mine, %d at an oil rig; backgrounds in use %d", (INT32)step.uiMilliseconds,
 				(INT32)usBackground, ( usBackground < NUM_BACKGROUND ) ? zBackground[ usBackground ].szName : L"?", (INT32)sMine, (INT32)sRig,
 				(INT32)UsingBackGroundSystem() );
+			WriteBackgroundValues( step.uiMilliseconds );
 			fDone = TRUE;
 			break;
 		}
+
+		case VRSTEP_BACKGROUNDUSE:
+			WriteBackgroundUse( step.uiMilliseconds, step.uiKey );
+			fDone = TRUE;
+			break;
 
 		case VRSTEP_STAFF:
 			TakeStaffJob( (ProfileID)step.uiMilliseconds, (UINT8)step.uiKey );
@@ -4750,7 +4859,12 @@ void VRTestTick( void )
 			OBJECTTYPE bottle;
 			if ( pDrinker && CreateItem( usTaken, 100, &bottle ) )
 			{
-				BOOLEAN fTaken = ApplyConsumable( pDrinker, &bottle, TRUE, FALSE );
+				const BOOLEAN fAsks = ( step.kind == VRSTEP_CONSUME && step.text == "asks" );
+				const INT32 iMorale = pDrinker->aiData.bMorale;
+				BOOLEAN fTaken = ApplyConsumable( pDrinker, &bottle, !fAsks, FALSE );
+				if ( fAsks )
+					Log( "CONSUME profile %d is asked, not forced: %s; morale %d -> %d", (INT32)step.uiMilliseconds, fTaken ? "taken" : "refused",
+						iMorale, (INT32)pDrinker->aiData.bMorale );
 				Log( "CONSUME profile %d takes item %d (kind of drug %d): %s; the soldier's profile is now %d", (INT32)step.uiMilliseconds, (INT32)usTaken,
 					(INT32)Item[ usTaken ].drugtype, fTaken ? "taken" : "not taken", (INT32)pDrinker->ubProfile );
 			}

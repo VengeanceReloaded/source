@@ -83,6 +83,12 @@
 //                                                with the head miner
 //   background <profile> [<background>]          write a character's background and its worth at a mine and at an oil rig
 //                                                to the log; with a number, give him that background for this run
+//                                                (then every property of that background that is not 0, by 1.13's
+//                                                name; and the character's traits 1 to 4, disability, character,
+//                                                nationality and hated nationality; for anybody, hired or not)
+//   backgrounduse <profile> [<other profile>]    what 1.13's own functions make of the background of a merc on the
+//                                                team: water snakes, disease diagnosis, administration, hacking; with
+//                                                a second merc, what each thinks of the other (smokers)
 //   staff <profile> <facility type>              a merc takes the staff job of a facility in his sector (the manager's
 //                                                job at a mine or an oil rig), if the game lets him
 //   voices <label>                               write the voices of the generated people in the sector to the log: per
@@ -153,6 +159,8 @@
 //                                                do not run): 0 the player's, 1 the army's
 //   drink <profile>                              the merc with this profile drinks a bottle of alcohol
 //   consume <profile> <item>                     the merc with this profile takes an item (a drug, a drink)
+//   consume <profile> <item> asks                the same, but he may refuse, as when the player gives it to him by hand;
+//                                                writes taken or refused and his morale before and after
 //   drugstate <profile>                          write to the log the disabilities drugs have given a merc: the one in
 //                                                1.13's place, V:R's list beside it, and for every disability whether
 //                                                the game says he has it
