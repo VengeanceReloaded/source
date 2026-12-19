@@ -345,6 +345,19 @@
 //                                                hideouts (VRIntel.h)
 //   upload <photo fact>                          what the R.I.S. page's Upload button does for a taken photo
 //   buyintel <offer>|all                         buy one of the offers "intel" lists, or all of them, as a click on it does
+//   ris <what> [<number>]                        the screens of the intel feature, through the callbacks of their own
+//                                                buttons and links (VRIntel.h):
+//       email                                    on the laptop: open The Agency's email "Intelligence", as a click on it does
+//       page buy|sell|about                      on the laptop: the R.I.S. site by its bookmark (refused without one), or by
+//                                                the links at its top
+//       press previous|next|upload               on its photo page: the buttons beside the photo to upload
+//       offer <place>                            on its first page: the link of the offer at that place of the list (0 on)
+//       region [detailed]                        on its first page: buy the map region the drop-down list shows
+//       dealer <dealer>                          in tactical: the shop of a trader without a profile, as talking to him does,
+//                                                for the squad's nearest merc
+//       wares                                    in the shop: everything he has out, with its number on his table
+//       take <number>                            in the shop, his first page: a click on that ware
+//       pay                                      in the shop: the transaction button
 //   enemyheli <column> <row>                     for a test: an enemy helicopter that the player knows of is over a
 //                                                sector (the army's own ones are bought by its strategic AI)
 //   enemyhelis                                   write the enemy's helicopters to the log: sector, hit points, flags

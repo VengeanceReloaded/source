@@ -6,10 +6,24 @@
 #include "LuaInitNPCs.h"
 #include "Intelmarket.h"
 #include "laptop.h"
+#include "LaptopSave.h"
 #include "Quests.h"
 #include "Game Event Hook.h"
 #include "Game Clock.h"
 #include "random.h"
+#include "email.h"
+#include "Button System.h"
+#include "mousesystem.h"
+#include "Overhead.h"
+#include "Isometric Utils.h"
+#include "Soldier Control.h"
+#include "Arms Dealer Init.h"
+#include "ShopKeeper Interface.h"
+#include "screenids.h"
+#include "jascreens.h"
+#include "Item Types.h"
+#include <sstream>
+#include <string>
 #include <vector>
 #include <utility>
 
@@ -135,4 +149,212 @@ void VRIntelTestBuy( INT32 iOffer, VRIntelLog pLog )
 	BuyIntelInfo( iOffer );
 	AddIntel( (FLOAT)-iCost, TRUE );
 	pLog( "BUYINTEL %d: bought for %d: %ls; pool now %.2f", iOffer, iCost, text, GetIntel() );
+}
+
+// 1.13's, in email.cpp, laptop.cpp, Intelmarket.cpp and ShopKeeper Interface.cpp
+extern INT32 giMessageId;
+extern INT32 giPrevMessageId;
+extern INT32 giMessagePage;
+extern BOOLEAN fNewMailFlag;
+extern void GoToWebPage( INT32 iPageId );
+extern INT32 gIntelBuyButton[ 2 ];
+extern BOOLEAN gIntelBuyButtonCreated[ 2 ];
+extern INT32 gIntelSellButton[ 5 ];
+extern BOOLEAN gIntelSellButtonCreated[ 5 ];
+extern MOUSE_REGION gIntelmarketbuyLinkRegion[ INTELINFO_MAXNUMBER ];
+extern BOOLEAN gIntelmarketbuyLinkRegion_Exists[ INTELINFO_MAXNUMBER ];
+extern void BuyLinkRegionCallBack( MOUSE_REGION* pRegion, INT32 iReason );
+extern void SelectLinkRegionCallBack_IM( MOUSE_REGION* pRegion, INT32 iReason );
+extern void IntelBuyButtonCallback( GUI_BUTTON* btn, INT32 reason );
+extern void IntelSellButtonCallback( GUI_BUTTON* btn, INT32 reason );
+extern std::vector<INVENTORY_IN_SLOT> gpTempDealersInventory;
+extern INT8 gbSelectedArmsDealerID;
+extern UINT32 guiSKI_TransactionButton;
+extern UINT32 CalculateTotalArmsDealerCost();
+extern void SelectDealersInventoryRegionCallBack( MOUSE_REGION* pRegion, INT32 iReason );
+extern void BtnSKI_TransactionButtonCallback( GUI_BUTTON* btn, INT32 reason );
+
+static void PressButton( INT32 iButton, void ( *pCallback )( GUI_BUTTON*, INT32 ) )
+{
+	pCallback( ButtonList[ iButton ], MSYS_CALLBACK_REASON_LBUTTON_DWN );
+	pCallback( ButtonList[ iButton ], MSYS_CALLBACK_REASON_LBUTTON_UP );
+}
+
+// A click on a region whose callback only reads the number the region carries.
+static void ClickRegionNumber( INT32 iNumber, void ( *pCallback )( MOUSE_REGION*, INT32 ) )
+{
+	MOUSE_REGION region;
+	memset( &region, 0, sizeof( region ) );
+	MSYS_SetRegionUserData( &region, 0, iNumber );
+	pCallback( &region, MSYS_CALLBACK_REASON_LBUTTON_UP );
+}
+
+static void RisEmail( VRIntelLog pLog )
+{
+	for ( EmailPtr pEmail = pEmailList; pEmail; pEmail = pEmail->Next )
+	{
+		if ( pEmail->usOffset != INTEL_ENRICO_INTRO )
+			continue;
+
+		// the "new mail" box is answered first; then as EmailBtnCallBack does for a click on the line
+		fNewMailFlag = FALSE;
+		CreateDestroyNewMailButton();
+		fDisplayMessageFlag = TRUE;
+		giMessagePage = 0;
+		giPrevMessageId = giMessageId;
+		giMessageId = pEmail->iId;
+		pLog( "RIS email: opened \"%ls\"; R.I.S. bookmark before it is shown: %d", pEmail->pSubject ? pEmail->pSubject : L"", (INT32)IsBookMarkSet( INTELMARKET_BOOKMARK ) );
+		return;
+	}
+	pLog( "RIS email: The Agency's email about intelligence is not in the inbox" );
+}
+
+static void RisPage( const std::string& which, VRIntelLog pLog )
+{
+	if ( which == "buy" )
+	{
+		if ( !IsBookMarkSet( INTELMARKET_BOOKMARK ) )
+		{
+			pLog( "RIS page: the laptop has no R.I.S. bookmark" );
+			return;
+		}
+		GoToWebPage( INTELMARKET_BOOKMARK );
+	}
+	else if ( guiCurrentLaptopMode < LAPTOP_MODE_INTELMARKET_BUYINFO || guiCurrentLaptopMode > LAPTOP_MODE_INTELMARKET_ABOUT )
+	{
+		pLog( "RIS page: the laptop does not show the R.I.S. site (page %d)", (INT32)guiCurrentLaptopMode );
+		return;
+	}
+	else if ( which == "sell" )
+		ClickRegionNumber( 1, SelectLinkRegionCallBack_IM );
+	else if ( which == "about" )
+		ClickRegionNumber( 2, SelectLinkRegionCallBack_IM );
+	else
+	{
+		pLog( "RIS page: not understood: %s", which.c_str() );
+		return;
+	}
+	pLog( "RIS page %s: the laptop goes to page %d", which.c_str(), (INT32)guiCurrentLaptopMode );
+}
+
+static void RisPress( const std::string& which, VRIntelLog pLog )
+{
+	const INT32 iButton = ( which == "previous" ) ? 0 : ( ( which == "next" ) ? 1 : ( ( which == "upload" ) ? 2 : -1 ) );
+	if ( iButton < 0 || !gIntelSellButtonCreated[ iButton ] )
+	{
+		pLog( "RIS press %s: no such button on the screen", which.c_str() );
+		return;
+	}
+	PressButton( gIntelSellButton[ iButton ], IntelSellButtonCallback );
+	pLog( "RIS press %s: pressed", which.c_str() );
+}
+
+static void RisDealer( INT32 iDealer, VRIntelLog pLog )
+{
+	for ( UINT32 i = gTacticalStatus.Team[ CIV_TEAM ].bFirstID; i <= gTacticalStatus.Team[ CIV_TEAM ].bLastID; ++i )
+	{
+		SOLDIERTYPE* pSoldier = MercPtrs[ i ];
+		if ( iDealer > 0 && pSoldier && pSoldier->bActive && pSoldier->bInSector && pSoldier->stats.bLife >= OKLIFE && pSoldier->sNonNPCTraderID == iDealer )
+		{
+			// the trade is with the selected merc, who has to stand near him: the squad's nearest one
+			SOLDIERTYPE* pNearest = NULL;
+			for ( UINT32 j = gTacticalStatus.Team[ gbPlayerNum ].bFirstID; j <= gTacticalStatus.Team[ gbPlayerNum ].bLastID; ++j )
+			{
+				SOLDIERTYPE* pMerc = MercPtrs[ j ];
+				if ( pMerc && pMerc->bActive && pMerc->bInSector && pMerc->stats.bLife >= OKLIFE &&
+					 ( !pNearest || PythSpacesAway( pMerc->sGridNo, pSoldier->sGridNo ) < PythSpacesAway( pNearest->sGridNo, pSoldier->sGridNo ) ) )
+					pNearest = pMerc;
+			}
+			if ( !pNearest )
+			{
+				pLog( "RIS dealer %d: no merc in the sector", iDealer );
+				return;
+			}
+			SelectSoldier( pNearest->ubID, FALSE, TRUE );
+			pLog( "RIS dealer %d: person %d on tile %d opens his shop to profile %d, %d tiles away", iDealer, (INT32)i, (INT32)pSoldier->sGridNo,
+				(INT32)pNearest->ubProfile, (INT32)PythSpacesAway( pNearest->sGridNo, pSoldier->sGridNo ) );
+			EnterShopKeeperInterfaceScreen_NonNPC( pSoldier->sNonNPCTraderID, pSoldier->ubID );
+			return;
+		}
+	}
+	pLog( "RIS dealer %d: nobody in the sector keeps that shop", iDealer );
+}
+
+static void RisWares( VRIntelLog pLog )
+{
+	for ( size_t i = 0; i < gpTempDealersInventory.size(); ++i )
+	{
+		OBJECTTYPE& object = gpTempDealersInventory[ i ].ItemObject;
+		if ( object.exists() )
+			pLog( "  ware %d: %d x item %d %ls", (INT32)i, (INT32)object.ubNumberOfObjects, (INT32)object.usItem, Item[ object.usItem ].szLongItemName );
+	}
+	pLog( "RIS wares: dealer %d has %d lines out; the pool holds %.2f intel", (INT32)gbSelectedArmsDealerID, (INT32)gpTempDealersInventory.size(), GetIntel() );
+}
+
+void VRIntelTestScreen( const char* szLine, VRIntelLog pLog )
+{
+	std::istringstream line( szLine );
+	std::string what, which;
+	line >> what >> which;
+	const INT32 iNumber = which.empty() ? -1 : atoi( which.c_str() );
+
+	const BOOLEAN fLaptopStep = ( what == "email" || what == "page" || what == "press" || what == "offer" || what == "region" );
+	const BOOLEAN fShopStep = ( what == "wares" || what == "take" || what == "pay" );
+	const UINT32 uiScreen = fLaptopStep ? LAPTOP_SCREEN : ( fShopStep ? SHOPKEEPER_SCREEN : GAME_SCREEN );
+	if ( guiCurrentScreen != uiScreen )
+	{
+		pLog( "RIS %s: not on the screen this is for", szLine );
+		return;
+	}
+
+	if ( what == "email" )
+		RisEmail( pLog );
+	else if ( what == "page" )
+		RisPage( which, pLog );
+	else if ( what == "press" )
+		RisPress( which, pLog );
+	else if ( what == "offer" )
+	{
+		if ( iNumber < 0 || iNumber >= INTELINFO_MAXNUMBER || !gIntelmarketbuyLinkRegion_Exists[ iNumber ] )
+		{
+			pLog( "RIS offer %d: no link there", iNumber );
+			return;
+		}
+		const FLOAT dBefore = GetIntel();
+		BuyLinkRegionCallBack( &gIntelmarketbuyLinkRegion[ iNumber ], MSYS_CALLBACK_REASON_LBUTTON_UP );
+		pLog( "RIS offer %d: clicked; pool %.2f, then %.2f", iNumber, dBefore, GetIntel() );
+	}
+	else if ( what == "region" )
+	{
+		const INT32 iButton = ( which == "detailed" ) ? 1 : 0;
+		if ( !gIntelBuyButtonCreated[ iButton ] )
+		{
+			pLog( "RIS region: no such button on the screen" );
+			return;
+		}
+		const FLOAT dBefore = GetIntel();
+		PressButton( gIntelBuyButton[ iButton ], IntelBuyButtonCallback );
+		pLog( "RIS region: pressed; pool %.2f, then %.2f; regions bought %08x", dBefore, GetIntel(), (UINT32)LaptopSaveInfo.usMapIntelFlags );
+	}
+	else if ( what == "dealer" )
+		RisDealer( iNumber, pLog );
+	else if ( what == "wares" )
+		RisWares( pLog );
+	else if ( what == "take" )
+	{
+		if ( iNumber < 0 || (size_t)iNumber >= gpTempDealersInventory.size() )
+		{
+			pLog( "RIS take %d: he has no such ware", iNumber );
+			return;
+		}
+		ClickRegionNumber( iNumber, SelectDealersInventoryRegionCallBack );
+		pLog( "RIS take %d: the wares picked now cost %d", iNumber, (INT32)CalculateTotalArmsDealerCost() );
+	}
+	else if ( what == "pay" )
+	{
+		pLog( "RIS pay: %d to pay, the pool holds %.2f", (INT32)CalculateTotalArmsDealerCost(), GetIntel() );
+		BtnSKI_TransactionButtonCallback( ButtonList[ guiSKI_TransactionButton ], MSYS_CALLBACK_REASON_LBUTTON_UP );
+	}
+	else
+		pLog( "RIS: not understood: %s", szLine );
 }
