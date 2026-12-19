@@ -40,6 +40,7 @@ set(VengeanceSrc
 "${CMAKE_CURRENT_SOURCE_DIR}/VRMendax.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRMilitiaCommand.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRMilitiaCommander.cpp"
+"${CMAKE_CURRENT_SOURCE_DIR}/VRMiniEventTest.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRMissing.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRMorris.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRMusic.cpp"

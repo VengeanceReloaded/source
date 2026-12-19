@@ -404,6 +404,14 @@
 //       look <n> / blast <n> <item>                  at the base: the view goes to its parking tile; forced: the explosive
 //                                                    goes off there
 //       pilot                                        forced: the pilot of a helicopter shot down over the loaded sector appears
+//   minievent <what> ...                         1.13's mini events with V:R's script (VRMiniEventTest.h); they must be on
+//                                                in the setup. FAULT in the log: the step did not work
+//       fire <number>                                an event of the script's open list (Events) comes up now
+//       follow <number>                              one of its follow-ups (HiddenEvents) comes up now
+//       answer top|bottom                            press that button; the result is an OK box (key ENTER)
+//       clear                                        forced: no mini event is queued any more
+//       report <label>                               money, intel, militia, loyalty; every merc's stats, traits (the
+//                                                    soldier's against his profile's), hours away; what is queued
 //   sectorval <what> ...                         values per sector and facility (VRSectorTest.h). FAULT in the log: the
 //                                                step did not work. "Forced": for this run, not the game's own doing:
 //       pmc                                          the private army Kerberus: people to hire, money, the booked
