@@ -19,6 +19,7 @@
 #include "Game Event Hook.h"
 #include "Town Militia.h"
 #include "VRGameOptions.h"	// VR: jeeps beside tanks
+#include "VRText.h"	// VR: the message about a captured helicopter
 
 #include "Campaign.h"
 #include "Strategic AI.h"
@@ -62,6 +63,7 @@ UINT32 gASD_Flags = 0;
 #define	ENEMYHELI_REFUELING					0x00000080
 
 #define ENEMYHELI_SHOTDOWN					0x00000100			// heli was destroyed by a SAM (instead of being bombed on the ground etc.)
+#define ENEMYHELI_CAPTURED					0x00000200			// VR: together with ENEMYHELI_DESTROYED: lost to the enemy with its base, it stands there undamaged
 
 #define	ENEMYHELI_ORDERS					(ENEMYHELI_ORDER_GOTODESTINATION|ENEMYHELI_ORDER_DROPTROOPS|ENEMYHELI_ORDER_PICKUPTROOPS|ENEMYHELI_REPAIRING|ENEMYHELI_REFUELING)
 
@@ -218,7 +220,8 @@ void ASDDecideOnPurchases()
 		}
 
 		// only acquire/replace helis if there is still airspace the AI controls
-		if ( numenemysams )
+		// VR: and while their base is the enemy's; 1.13 went on paying for helis that could not be delivered
+		if ( numenemysams && IsSectorEnemyControlled( gModSettings.usEnemyHeliBaseSectorX, gModSettings.usEnemyHeliBaseSectorY, 0 ) )
 		{
 			UINT32 activehelis = 0;
 
@@ -669,6 +672,28 @@ void EnemyHeliInit( )
 	gEnemyHeliVector.clear( );
 }
 
+// VR: the whole function. In 1.13 the helis went on refuelling, being repaired and flying raids from a base the player held
+// (Andrzej, 19 December 2026: "The enemy loses them"). Those in the air are dealt with in UpdateEnemyHeli.
+void EnemyHeliBaseLost( )
+{
+	const UINT8 base = SECTOR( gModSettings.usEnemyHeliBaseSectorX, gModSettings.usEnemyHeliBaseSectorY );
+
+	for ( std::vector<ENEMY_HELI>::iterator it = gEnemyHeliVector.begin( ); it != gEnemyHeliVector.end( ); ++it )
+	{
+		if ( ((*it).flagmask & ENEMYHELI_DESTROYED) || (*it).sector_current != base || (*it).sector_home != base )
+			continue;
+
+		(*it).flagmask = ENEMYHELI_DESTROYED | ENEMYHELI_CAPTURED;
+		(*it).hp = 0;
+		(*it).fuel = 0;
+		(*it).troopcount = 0;
+
+		CHAR16 pStr[128];
+		GetSectorIDString( SECTORX( base ), SECTORY( base ), 0, pStr, FALSE );
+		MapScreenMessage( FONT_MCOLOR_LTGREEN, MSG_INTERFACE, (STR16)VRText( VR_TEXT_ENEMY_HELI_CAPTURED ), pStr );
+	}
+}
+
 
 void AddNewHeli( )
 {
@@ -887,6 +912,16 @@ void UpdateEnemyHeli( INT16 id )
 		// if the heli is already destroyed, nothing to do here
 		if ( heli.flagmask & ENEMYHELI_DESTROYED )
 			return;
+
+		// VR: with its base in the player's hands a heli still lands the troops it carries, then the enemy has lost it, as it has nowhere to return to
+		if ( !(heli.flagmask & ENEMYHELI_ORDER_DROPTROOPS) && !IsSectorEnemyControlled( SECTORX( heli.sector_home ), SECTORY( heli.sector_home ), 0 ) )
+		{
+			heli.flagmask = ENEMYHELI_DESTROYED;
+			heli.hp = 0;
+			heli.fuel = 0;
+			heli.troopcount = 0;
+			return;
+		}
 
 		if ( heli.flagmask & ENEMYHELI_ORDER_GOTODESTINATION )
 		{
@@ -1408,7 +1443,7 @@ void HandleEnemyHelicopterOnGroundGraphic( )
 		if ( id >= ENEMYHELI_MAX )
 			break;
 
-		AddEnemyHelicopterToMaps( ((*it).sector_current == currentsector), ((*it).flagmask & ENEMYHELI_DESTROYED), gModSettings.sEnemyHeliBaseParkGridno[id], VRTileFrom113( gModSettings.sEnemyHeliBaseParkTileIndex ) );	// VR: the setting holds 1.13's tile number
+		AddEnemyHelicopterToMaps( ((*it).sector_current == currentsector), ((*it).flagmask & ENEMYHELI_DESTROYED) && !((*it).flagmask & ENEMYHELI_CAPTURED), gModSettings.sEnemyHeliBaseParkGridno[id], VRTileFrom113( gModSettings.sEnemyHeliBaseParkTileIndex ) );	// VR: the setting holds 1.13's tile number
 	}
 
 	// Invalidate rendering (if we have any helis at all)
@@ -1461,6 +1496,10 @@ void UpdateAndDamageEnemyHeliIfFound( INT16 sSectorX, INT16 sSectorY, INT16 sSec
 		// we can only provide graphics for ENEMYHELI_MAX helis
 		if ( id >= ENEMYHELI_MAX )
 			continue;
+
+		// VR: a captured heli that is blown up is a wreck from now on
+		if ( aDestroyed && ((*it).flagmask & ENEMYHELI_CAPTURED) && (*it).sector_current == currentsector && gModSettings.sEnemyHeliBaseParkGridno[id] == sBaseGridNo )
+			(*it).flagmask &= ~ENEMYHELI_CAPTURED;
 
 		// if the heli is already destroyed, nothing to do here
 		if ( (*it).flagmask & ENEMYHELI_DESTROYED )

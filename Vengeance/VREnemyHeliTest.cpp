@@ -34,6 +34,7 @@
 #define HELI_REPAIRING			0x00000040
 #define HELI_REFUELING			0x00000080
 #define HELI_SHOTDOWN			0x00000100
+#define HELI_CAPTURED			0x00000200
 #define HELI_PARKING_PLACES		2
 #define HELI_RUN_LIMIT			( 3 * 24 * 60 )		// "run" never moves the clock further than this many minutes
 extern INT32 gASDResource[ ASD_RESOURCE_MAX ];
@@ -74,6 +75,7 @@ static std::string HeliText( size_t i )
 	out << ", hit points " << (INT32)heli.hp << ", fuel " << (INT32)heli.fuel << ", troops " << (INT32)heli.troopcount << ",";
 	if ( heli.flagmask & HELI_DESTROYED )		out << " destroyed";
 	if ( heli.flagmask & HELI_SHOTDOWN )		out << " shot-down";
+	if ( heli.flagmask & HELI_CAPTURED )		out << " captured";
 	if ( heli.flagmask & HELI_DROPTROOPS )		out << " to-drop-troops";
 	if ( heli.flagmask & HELI_REPAIRING )		out << " repairing";
 	if ( heli.flagmask & HELI_REFUELING )		out << " refuelling";
