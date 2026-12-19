@@ -119,6 +119,9 @@
 //                                                the game reads them, and whether each holds now
 //   quest <number> start|end                     start or end a quest, as a script would
 //   questtext <number>                           write a quest's name, state and its two texts to the log
+//   questmap <label>                             write the strategic map's intel and quest markers (key q on the map
+//                                                screen shows them): a line per sector with its symbols and text, worked
+//                                                out anew, then how many sectors; from the map or the tactical screen
 //   dealers                                      write the shopkeeper profile of every arms dealer to the log
 //   escort <profile>                             take a character along as an escort, as answering "yes" does
 //   kill <profile>                               deal a character a deadly wound
