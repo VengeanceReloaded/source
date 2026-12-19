@@ -215,6 +215,8 @@ static const VRTextRow gVRText[ VR_TEXT_COUNT ] =
 	{ L"Not now", NULL, NULL, NULL, L"Nie teraz", NULL, NULL, NULL },
 	// VR_TEXT_ENEMY_HELI_CAPTURED
 	{ L"Enemy helicopter captured in %s!", NULL, NULL, NULL, L"Wrogi śmigłowiec przejęty w %s!", NULL, NULL, NULL },
+	// VR_TEXT_MINE_WORKERS
+	{ L"%d/%d workers", NULL, NULL, NULL, L"%d/%d robotników", NULL, NULL, NULL },
 	// VR_TEXT_LOYALTY_LIMIT
 	{ L"Loyalty Limit", NULL, NULL, NULL, L"Limit lojalności", NULL, NULL, NULL },
 	// VR_TEXT_LOYALTY_AT_LIMIT_EARLY
@@ -225,8 +227,6 @@ static const VRTextRow gVRText[ VR_TEXT_COUNT ] =
 	{ L"%s: loyalty has reached its limit of %d percent. A Supply Line raises it (War Office, regional page).",
 	  NULL, NULL, NULL,
 	  L"%s: lojalność osiągnęła limit %d procent. Podnosi go Supply Line (War Office, strona regionalna).", NULL, NULL, NULL },
-	// VR_TEXT_MINE_WORKERS
-	{ L"%d/%d workers", NULL, NULL, NULL, L"%d/%d robotników", NULL, NULL, NULL },
 };
 
 const CHAR16* VRText( VRTextId id )
