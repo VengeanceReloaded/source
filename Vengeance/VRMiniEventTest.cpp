@@ -26,6 +26,10 @@ extern BOOLEAN gfInMsgBox;
 // V:R's script plays number n of its open events for 1000 + n
 #define OPEN_EVENTS_FROM	1000
 
+// how many of each the script has; another number would stop the game with a script error
+#define OPEN_EVENTS			31
+#define FOLLOW_UPS			16
+
 static std::string MercTraits( const SOLDIERTYPE* pSoldier )
 {
 	// what the soldier has, and what his profile has if that is something else
@@ -102,8 +106,14 @@ void VRMiniEventTest( const char* szLine, VRMiniEventLog Log )
 	{
 		if ( !gGameExternalOptions.fMiniEventsEnabled )
 			Log( "MINIEVENT %s: FAULT, mini events are off in this setup", what.c_str() );
-		else if ( gfInMsgBox || iNumber < 1 )
-			Log( "MINIEVENT %s: FAULT, needs a number and no box on the screen", what.c_str() );
+		else if ( iNumber < 1 || iNumber > ( what == "fire" ? OPEN_EVENTS : FOLLOW_UPS ) )
+			Log( "MINIEVENT %s: FAULT, needs a number from 1 to %d", what.c_str(), what == "fire" ? OPEN_EVENTS : FOLLOW_UPS );
+		else if ( gfInMsgBox )
+			Log( "MINIEVENT %s %d: FAULT, another box is on the screen", what.c_str(), iNumber );
+		else if ( gTacticalStatus.uiFlags & INCOMBAT )
+			Log( "MINIEVENT %s %d: FAULT, no event comes up during a fight", what.c_str(), iNumber );
+		else if ( gTacticalStatus.fEnemyInSector )
+			Log( "MINIEVENT %s %d: FAULT, no event comes up with enemies in the loaded sector", what.c_str(), iNumber );
 		else
 		{
 			gzUserDefinedButton1[ 0 ] = gzUserDefinedButton2[ 0 ] = 0;
@@ -111,7 +121,7 @@ void VRMiniEventTest( const char* szLine, VRMiniEventLog Log )
 			if ( gzUserDefinedButton1[ 0 ] )
 				Log( "MINIEVENT %s %d: \"%ls\" or \"%ls\"", what.c_str(), iNumber, gzUserDefinedButton1, gzUserDefinedButton2 );
 			else
-				Log( "MINIEVENT %s %d: FAULT, no event came up (a fight, or enemies in the loaded sector)", what.c_str(), iNumber );
+				Log( "MINIEVENT %s %d: FAULT, no event came up", what.c_str(), iNumber );
 		}
 	}
 	else if ( what == "answer" && ( word == "top" || word == "bottom" ) )
