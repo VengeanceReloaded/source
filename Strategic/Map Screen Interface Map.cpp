@@ -57,6 +57,7 @@
 #include "BufferMan.h"
 #include <language.hpp>
 #include "VRFacilities.h"	// VR: which sector a production line is in
+#include "VRText.h"	// VR: the workers under a mine
 
 // added by Flugente
 extern CHAR16 gzSectorNames[256][4][MAX_SECTOR_NAME_LENGTH];
@@ -4891,7 +4892,7 @@ void BlitMineText( INT16 sMapX, INT16 sMapY )
 
 			if ( maxworkforce > 0 )
 			{
-				swprintf( wString, L"%d/%d workers", workforce, maxworkforce );
+				swprintf( wString, VRText( VR_TEXT_MINE_WORKERS ), workforce, maxworkforce );	// VR: was L"%d/%d workers", English in every language
 				AdjustXForLeftMapEdge(wString, &sScreenX, MapMineLabelsFont);
 				mprintf( ( sScreenX - StringPixLength( wString, MapMineLabelsFont ) / 2 ) , sScreenY + ubLineCnt * GetFontHeight( MapMineLabelsFont ) , wString );
 				++ubLineCnt;

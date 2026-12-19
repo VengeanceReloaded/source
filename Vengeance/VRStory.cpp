@@ -15,6 +15,7 @@
 #include "VRMilitiaCommand.h"
 #include "VRMilitiaCommander.h"
 #include "VRMorris.h"
+#include "VRNewRules.h"
 #include "VRPilot.h"
 #include "VRRoles.h"
 #include "VRSpecialEnemies.h"
@@ -202,6 +203,9 @@ void VRHourlyUpdate( void )
 
 	// the militia commanders whose hour has come look at the map
 	VRMilitiaCommandersHourly();
+
+	// The Agency explains workers and volunteers once; it never holds back the story's emails, which have their hour of the day
+	VRNewRulesHourly();
 
 	// the War Office on the laptop, for who has switched it on
 	VRCommandOfficeHourly();

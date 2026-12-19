@@ -119,6 +119,8 @@ enum VRTextId
 
 	VR_TEXT_ENEMY_HELI_CAPTURED,		// the player took the base an enemy helicopter stood at (Strategic/ASD.cpp); %s is the sector
 
+	VR_TEXT_MINE_WORKERS,				// under a mine or oil rig on the strategic map, while they need workers; %d there, %d the most
+
 	VR_TEXT_COUNT
 };
 

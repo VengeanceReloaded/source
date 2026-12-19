@@ -137,8 +137,11 @@ enum VRFact
 
 	VR_FACT_WAR_OFFICE_OPEN					= 637,	// the Arulco War Office is on the laptop (VRCommandOffice.h)
 
+	VR_FACT_TOLD_ABOUT_WORKERS				= 638,	// The Agency's email about mine workers has been sent (VRNewRules.h)
+	VR_FACT_TOLD_ABOUT_VOLUNTEERS			= 639,	//        ... about militia volunteers
+
 	VR_FACT_FIRST = VR_FACT_IVAN_SPEAKING_OR_NEARBY,
-	VR_FACT_LAST = VR_FACT_WAR_OFFICE_OPEN,
+	VR_FACT_LAST = VR_FACT_TOLD_ABOUT_VOLUNTEERS,
 	VR_FACT_FIRST_CLONED = VR_FACT_HANK_NEIGHBOURS_KILLED
 };
 
@@ -229,6 +232,10 @@ enum VREmail
 	VR_EMAIL_CONMAN_SPOTTED_2				= 1476,	//               ... in Doran
 	VR_EMAIL_CONMAN_SPOTTED_3				= 1481,	//               ... in Burton
 	VR_EMAIL_CONMAN_SPOTTED_LENGTH			= 5,
+	VR_EMAIL_MINE_WORKERS					= 1491,	// The Agency explains that mines need workers (VRNewRules.h)
+	VR_EMAIL_MINE_WORKERS_LENGTH			= 5,
+	VR_EMAIL_VOLUNTEERS						= 1501,	//        ... that militia need volunteers
+	VR_EMAIL_VOLUNTEERS_LENGTH				= 5,
 	VR_EMAIL_MERC_MISSING					= 1233,	// A.I.M.: a merc has gone missing in action (VRMissing.h)
 	VR_EMAIL_MERC_MISSING_FOUND_ALIVE		= 1238,	//        ... was found alive
 	VR_EMAIL_MERC_MISSING_FOUND_DEAD		= 1243,	//        ... was found dead
