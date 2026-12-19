@@ -1,5 +1,6 @@
 #include "types.h"
 	#include "ShopKeeper Interface.h"
+#include "VRRoles.h"	// VR: whose rules a shop of V:R's follows
 	#include "Utilities.h"
 	#include "Game Clock.h"
 	#include "Render Dirty.h"
@@ -5586,7 +5587,7 @@ void EvaluateItemAddedToPlayersOfferArea( INT8 bSlotID, BOOLEAN fFirstOne )
 #ifdef JA2UB
 //no UB
 #else
-	if( !gfDealerHasSaidTheEvaluateQuoteOnceThisSession && ( gbSelectedArmsDealerID != ARMS_DEALER_DEVIN ) )
+	if( !gfDealerHasSaidTheEvaluateQuoteOnceThisSession && ( VRDealerTradesLike( gbSelectedArmsDealerID ) != ARMS_DEALER_DEVIN ) )	// VR: nor does TNT
 	{
 		gfDealerHasSaidTheEvaluateQuoteOnceThisSession = TRUE;
 		StartShopKeeperTalking( SK_QUOTES_PLAYER_REQUESTED_EVALUATION );

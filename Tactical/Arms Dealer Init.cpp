@@ -1230,7 +1230,7 @@ BOOLEAN CanDealerTransactItem( UINT8 ubArmsDealer, UINT16 usItemIndex, BOOLEAN f
 			break;
 
 		case ARMS_DEALER_BUYS_SELLS:
-			switch ( ubArmsDealer )
+			switch ( VRDealerTradesLike( ubArmsDealer ) )	// VR: Hank's shop trades like Keith's
 			{
 				case ARMS_DEALER_JAKE:
 				case ARMS_DEALER_KEITH:
@@ -2109,7 +2109,7 @@ UINT16 CalcValueOfItemToDealer( UINT8 ubArmsDealer, UINT16 usItemIndex, BOOLEAN 
 	}
 	
 	// figure out the price class this dealer prefers
-	switch ( ubArmsDealer )
+	switch ( VRDealerTradesLike( ubArmsDealer ) )	// VR: Hank's shop trades like Keith's
 	{
 		case ARMS_DEALER_JAKE:
 			ubDealerPriceClass = PRICE_CLASS_JUNK;
@@ -2144,7 +2144,7 @@ UINT16 CalcValueOfItemToDealer( UINT8 ubArmsDealer, UINT16 usItemIndex, BOOLEAN 
 	}
 
 	if ( VRDealerWontBuy( ubArmsDealer, usItemIndex ) ) return( 0 );	// VR: what V:R's own dealers refuse
-	if ( ( ubArmsDealer == ARMS_DEALER_KEITH ) && !VRRunsDealer( ubArmsDealer ) && ( Item [ usItemIndex].usItemClass & ( IC_GUN | IC_LAUNCHER ) ) )	// VR: not when a V:R character runs this shop
+	if ( ( ubArmsDealer == ARMS_DEALER_KEITH ) && ( Item [ usItemIndex].usItemClass & ( IC_GUN | IC_LAUNCHER ) ) )
 	{
 		// Keith won't buy guns until the Hillbillies are vanquished
 		if( CheckFact( FACT_HILLBILLIES_KILLED, KEITH ) == FALSE )

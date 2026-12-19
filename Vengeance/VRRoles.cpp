@@ -136,9 +136,17 @@ BOOLEAN VRRolesShopKeepHasBeenShutDown( ProfileID ubCharNum )
 	return( FALSE );
 }
 
-BOOLEAN VRRunsDealer( UINT8 ubArmsDealer )
+UINT8 VRDealerTradesLike( UINT8 ubArmsDealer )
 {
-	return( ubArmsDealer < NUM_ARMS_DEALERS && VRIsVRProfile( armsDealerInfo[ ubArmsDealer ].ubShopKeeperID ) );
+	if ( ubArmsDealer >= NUM_ARMS_DEALERS )
+		return( ubArmsDealer );
+
+	if ( armsDealerInfo[ ubArmsDealer ].ubShopKeeperID == VR_HANK )
+		return( ARMS_DEALER_KEITH );
+	if ( armsDealerInfo[ ubArmsDealer ].ubShopKeeperID == VR_TNT )
+		return( ARMS_DEALER_DEVIN );
+
+	return( ubArmsDealer );
 }
 
 BOOLEAN VRDealerWontBuy( UINT8 ubArmsDealer, UINT16 usItemIndex )

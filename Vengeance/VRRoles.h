@@ -161,9 +161,13 @@ BOOLEAN VRIsRunawayBoy( ProfileID profile );
 BOOLEAN VRPlaysAnotherPart( ProfileID ub113Profile );
 
 // CalcValueOfItemToDealer (Tactical/Arms Dealer Init.cpp).
-// TRUE if the shop is run by one of V:R's characters; 1.13's rule for the 1.13
-// character who had the shop then does not apply.
-BOOLEAN VRRunsDealer( UINT8 ubArmsDealer );
+// The dealer whose rules a shop follows where 1.13 goes by the dealer's number. Hank
+// and TNT have shops of their own in V:R's Merchants.xml, 38 and 39, with their stock
+// in AdditionalDealer_19_Inventory.xml and AdditionalDealer_20_Inventory.xml, so that
+// Keith's and Devin's (2 and 5) are free for Keith and Devin. Hank's still trades like
+// Keith's (he buys nearly anything, cheap things at full price), TNT's like Devin's (no
+// "let's see" before he values an item). Any other shop follows its own number.
+UINT8 VRDealerTradesLike( UINT8 ubArmsDealer );
 // TRUE if the V:R character who runs the shop will not buy this item now.
 BOOLEAN VRDealerWontBuy( UINT8 ubArmsDealer, UINT16 usItemIndex );
 
