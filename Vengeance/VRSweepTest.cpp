@@ -704,6 +704,59 @@ static void InventoryOf( SOLDIERTYPE* pSoldier, INT32 iProfile, VRSweepLog Log )
 		items.c_str() );
 }
 
+// kit <profile> [<kit 1 to 5>]: the starting kits as the game holds them after reading the data (gMercProfileGear).
+// One line per item: slot, item, number, condition; an item at 0% is marked. The price is worked out as A.I.M.'s
+// page does (WeaponKitSelectionUpdate in Laptop/AimMembers.cpp): the kit's own price if it has one, else the
+// items' prices by number, changed by the kit's price modifier.
+static void Kit( const std::vector<std::string>& words, VRSweepLog Log )
+{
+	const INT32 iProfile = Number( words, 1, -1 );
+	const INT32 iOnly = Number( words, 2, 0 );
+	if ( !ValidProfile( iProfile ) || ( words.size() > 2 && ( iOnly < 1 || iOnly > NUM_MERCSTARTINGGEAR_KITS ) ) )
+	{
+		Log( "SWEEP kit: no such profile, or a kit number that is not 1 to %d", (INT32)NUM_MERCSTARTINGGEAR_KITS );
+		return;
+	}
+	for ( INT32 iKit = 1; iKit <= NUM_MERCSTARTINGGEAR_KITS; ++iKit )
+	{
+		if ( iOnly > 0 && iKit != iOnly )
+			continue;
+		const MERCPROFILEGEAR& gear = gMercProfileGear[ iProfile ][ iKit - 1 ];
+		INT32 iItems = 0, iZero = 0, iUnknown = 0;
+		UINT32 uiCost = 0;
+		// the load-bearing gear has a list of its own; the game puts it into the slots from VESTPOCKPOS on
+		for ( size_t uiEntry = 0; uiEntry < gear.inv.size() + gear.lbe.size(); ++uiEntry )
+		{
+			const BOOLEAN fLBE = ( uiEntry >= gear.inv.size() );
+			const size_t uiPlace = fLBE ? uiEntry - gear.inv.size() : uiEntry;
+			const INT32 iItem = fLBE ? gear.lbe[ uiPlace ] : gear.inv[ uiPlace ];
+			if ( iItem == NOTHING )
+				continue;
+			const std::vector<int>& status = fLBE ? gear.lStatus : gear.iStatus;
+			const INT32 iStatus = ( uiPlace < status.size() ) ? status[ uiPlace ] : 0;
+			const INT32 iNumber = fLBE ? 1 : ( ( uiPlace < gear.iNumber.size() ) ? gear.iNumber[ uiPlace ] : 0 );
+			const BOOLEAN fKnown = ( iItem > 0 && iItem < MAXITEMS );
+			const BOOLEAN fTaken = fKnown && ( fLBE ? UsingNewInventorySystem() : VRKitItemTaken( (UINT16)iItem ) );
+			++iItems;
+			if ( iStatus <= 0 )
+				++iZero;
+			if ( !fKnown )
+				++iUnknown;
+			if ( fTaken )
+				uiCost += (UINT32)__max( 1, iNumber ) * Item[ iItem ].usPrice;
+			Log( "SWEEP kit %d.%d slot %u: item %d \"%ls\", number %d, condition %d%%%s%s%s", iProfile, iKit,
+				(UINT32)( fLBE ? VESTPOCKPOS + uiPlace : uiPlace ), iItem, fKnown ? Item[ iItem ].szItemName : L"NO SUCH ITEM", iNumber, iStatus,
+				fLBE ? " (load-bearing)" : "", ( iStatus <= 0 ) ? " ZERO" : "", fTaken ? "" : " NOT TAKEN under this inventory" );
+		}
+		const BOOLEAN fOwnPrice = ( gear.AbsolutePrice >= 0 && gear.AbsolutePrice <= 32000 );
+		const BOOLEAN fModified = ( gear.PriceModifier != 0 && gear.PriceModifier <= 200 && gear.PriceModifier >= -100 );
+		const UINT32 uiPrice = fOwnPrice ? (UINT32)gear.AbsolutePrice : ( fModified ? (UINT32)( uiCost * ( gear.PriceModifier + 100 ) / 100 ) : uiCost );
+		Log( "SWEEP kit %d.%d %ls \"%ls\": %d items, %d at 0%% condition, %d unknown; price %u (own price %d, modifier %d, the items together %u)%s",
+			iProfile, iKit, gMercProfiles[ iProfile ].zNickname, gear.mGearKitName, iItems, iZero, iUnknown, uiPrice, (INT32)gear.AbsolutePrice,
+			(INT32)gear.PriceModifier, uiCost, ( !fOwnPrice && uiCost > 65535 ) ? "; OVER 65535: the game's own sum wraps round" : "" );
+	}
+}
+
 // giveitem <profile> <item>: the merc on the team who carries the item hands it to the character, as giving it by
 // hand does once he stands next to him: the item leaves his hands and the game looks for a record of the
 // character's script that takes it
@@ -883,6 +936,8 @@ void VRSweepTest( const char* szLine, VRSweepLog Log )
 		Hire( words, Log );
 	else if ( what == "inv" )
 		Inventory( words, Log );
+	else if ( what == "kit" )
+		Kit( words, Log );
 	else if ( what == "giveitem" )
 		GiveItem( words, Log );
 	else if ( what == "quest" )
