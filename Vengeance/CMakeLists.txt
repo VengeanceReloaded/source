@@ -10,6 +10,8 @@ set(VengeanceSrc
 "${CMAKE_CURRENT_SOURCE_DIR}/VRSnitchLines.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRTilePool.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRTilePoolEditor.cpp"
+"${CMAKE_CURRENT_SOURCE_DIR}/VRCommandOffice.cpp"
+"${CMAKE_CURRENT_SOURCE_DIR}/VRCommandOfficeTest.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRConman.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRConvoys.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRDriving.cpp"

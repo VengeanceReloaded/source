@@ -412,6 +412,18 @@
 //       clear                                        forced: no mini event is queued any more
 //       report <label>                               money, intel, militia, loyalty; every merc's stats, traits (the
 //                                                    soldier's against his profile's), hours away; what is queued
+//   office <what> ...                            the Arulco War Office on the laptop (VRCommandOfficeTest.h). FAULT in the
+//                                                log: the step did not work. "Forced": not the game's own doing:
+//       report                                       open or not, supplies, directive, every region with its policies,
+//                                                    missions and what they change, mercs away on one
+//       page                                         on the laptop: go to the site by its bookmark
+//       buttons                                      the buttons of the page shown
+//       press <n> <text>                             press the page's n-th button with this text, or one that begins so;
+//                                                    a question it asks is answered with "key ENTER" (yes)
+//       directive <n>                                choose a directive in the page's list, if it is offered
+//       supplies <n> / loyalty <town> <percent>      forced: the office's supplies, a town's loyalty
+//       offer <n> <n>                                forced: these two missions are on offer
+//       sure                                         forced: every mission sent from now on succeeds
 //   sectorval <what> ...                         values per sector and facility (VRSectorTest.h). FAULT in the log: the
 //                                                step did not work. "Forced": for this run, not the game's own doing:
 //       pmc                                          the private army Kerberus: people to hire, money, the booked

@@ -1,4 +1,5 @@
 #include "VRStory.h"
+#include "VRCommandOffice.h"
 #include "GameSettings.h"
 #include "strategicmap.h"
 #include "VRArtillery.h"
@@ -201,6 +202,9 @@ void VRHourlyUpdate( void )
 
 	// the militia commanders whose hour has come look at the map
 	VRMilitiaCommandersHourly();
+
+	// the War Office on the laptop, for who has switched it on
+	VRCommandOfficeHourly();
 }
 
 BOOLEAN VRIsVictoryPalaceSector( void )

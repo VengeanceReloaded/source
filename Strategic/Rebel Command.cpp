@@ -103,6 +103,7 @@ Points of interest:
 #include "Vehicles.h"
 #include "WCheck.h"
 #include "WordWrap.h"
+#include "VRCommandOffice.h"	// VR: when the office opens, its towns and texts
 
 #include <unordered_map>
 #include <unordered_set>
@@ -363,6 +364,7 @@ enum RebelCommandText // keep this synced with szRebelCommandText in the text fi
 	RCT_MISSION_EXPIRED,
 
 };
+static_assert( RCT_MISSION_EXPIRED + 1 == VR_WAR_OFFICE_TEXTS, "V:R's copy of these texts needs the new one (VRCommandOffice.cpp)" );	// VR
 
 enum RebelCommandHelpText // keep this synced with szRebelCommandHelpText in the text files
 {
@@ -377,6 +379,7 @@ enum RebelCommandHelpText // keep this synced with szRebelCommandHelpText in the
 	RCHT_AA_TOWN_PLUS_TWO,
 	RCHT_AA_TOWN_PLUS_THREE,
 };
+static_assert( RCHT_AA_TOWN_PLUS_THREE + 1 == VR_WAR_OFFICE_HELP_TEXTS, "V:R's copy of these texts needs the new one (VRCommandOffice.cpp)" );	// VR
 
 // this must be kept in the same order as RebelCommandDirectives in the header
 enum RebelCommandDirectivesText // keep this synced with szRebelCommandDirectivesText in the text files
@@ -569,7 +572,7 @@ INT16 iCurrentRegionId = 1;
 INT32 iIncomingSuppliesPerDay = 0;
 SaveInfo rebelCommandSaveInfo;
 WebsiteState websiteState;
-INT8 agentIndex[NUM_ARC_AGENT_SLOTS];
+INT16 agentIndex[NUM_ARC_AGENT_SLOTS];	// VR: was INT8; V:R allows 254 mercs
 std::unordered_map<RebelCommandAgentMissions, UINT32> missionMap;
 MissionOverviewSubview missionOverviewSubview = MOS_MISSION_LIST;
 
@@ -886,7 +889,7 @@ void RegionNavNext()
 
 			if (iCurrentRegionId >= NUM_TOWNS)
 				iCurrentRegionId = 1;
-		} while (gfTownUsesLoyalty[iCurrentRegionId] == FALSE);
+		} while (gfTownUsesLoyalty[iCurrentRegionId] == FALSE || !VRCommandOfficeShowsTown(iCurrentRegionId));	// VR: nor a town nobody has discovered yet
 
 		UpdateAdminActionChangeList(iCurrentRegionId);
 	}
@@ -902,7 +905,7 @@ void RegionNavPrev()
 
 			if (iCurrentRegionId <= 0)
 				iCurrentRegionId = NUM_TOWNS - 1;
-		} while (gfTownUsesLoyalty[iCurrentRegionId] == FALSE);
+		} while (gfTownUsesLoyalty[iCurrentRegionId] == FALSE || !VRCommandOfficeShowsTown(iCurrentRegionId));	// VR: nor a town nobody has discovered yet
 
 		UpdateAdminActionChangeList(iCurrentRegionId);
 	}
@@ -2108,7 +2111,7 @@ void RenderRegionalOverview()
 		// reactivate team button (when retaking a lost town)
 		usPosX = WEBSITE_LEFT + 100;
 		usPosY = WEBSITE_TOP + 150;
-		swprintf(sText, szRebelCommandText[RCT_REACTIVATE_ADMIN_TEAM], adminReactivateCost / 2);
+		swprintf(sText, szRebelCommandText[RCT_REACTIVATE_ADMIN_TEAM], adminReactivateCost);	// VR: the page said half of what it takes
 		btnId = CreateTextButton(sText, FONT10ARIAL, FONT_MCOLOR_LTYELLOW, FONT_BLACK, BUTTON_USE_DEFAULT, usPosX, usPosY, 300, 100, BUTTON_TOGGLE, MSYS_PRIORITY_HIGH, DEFAULT_MOVE_CALLBACK, [](GUI_BUTTON* btn, INT32 reason)
 			{
 				ButtonHelper(btn, reason, [btn]() { DeployOrReactivateAdminTeam(MSYS_GetBtnUserData(btn, 0)); });
@@ -2204,8 +2207,8 @@ BOOLEAN SetupMissionAgentBox(UINT16 x, UINT16 y, INT8 index)
 
 	// clamp indices
 	// we're reserving an index for the generic rebel agent, so no need to subtract 1 from size here
-	if (agentIndex[index] < 0) agentIndex[index] = static_cast<INT8>(mercs.size());
-	else if (agentIndex[index] > static_cast<INT8>(mercs.size())) agentIndex[index] = 0;
+	if (agentIndex[index] < 0) agentIndex[index] = static_cast<INT16>(mercs.size());
+	else if (agentIndex[index] > static_cast<INT16>(mercs.size())) agentIndex[index] = 0;
 
 	if (rebelCommandSaveInfo.availableMissions[index] == RCAM_NONE)
 	{
@@ -2399,7 +2402,7 @@ BOOLEAN SetupMissionAgentBox(UINT16 x, UINT16 y, INT8 index)
 	UINT32 durationBonus = 0;
 	int durationBonusSkill = 0;
 	std::vector<std::wstring> agentBonusText;
-	if (agentIndex[index] < static_cast<INT8>(mercs.size()))
+	if (agentIndex[index] < static_cast<INT16>(mercs.size()))
 	{
 		const MERCPROFILESTRUCT merc = gMercProfiles[mercs[agentIndex[index]]->ubProfile];
 		const INT8 successBonus_expLevel = GetMissionSuccessChanceBonus(&merc);
@@ -2589,7 +2592,7 @@ BOOLEAN SetupMissionAgentBox(UINT16 x, UINT16 y, INT8 index)
 
 	// draw "start mission" button
 	BOOLEAN canStartMission = TRUE;
-	if (agentIndex[index] < static_cast<INT8>(mercs.size()))
+	if (agentIndex[index] < static_cast<INT16>(mercs.size()))
 	{
 		const UINT8 townId = GetTownIdForSector(mercs[agentIndex[index]]->sSectorX, mercs[agentIndex[index]]->sSectorY);
 		const UINT8 townLoyalty = GetRegionLoyalty(townId);
@@ -2922,7 +2925,7 @@ void PrepareMission(INT8 index)
 		missionTitle = RCAMT_SEND_SUPPLIES_TO_TOWN_TITLE;
 		missionSuccessChance = gRebelCommandSettings.iSendSuppliesToTownSuccessChance;
 		missionDuration = gRebelCommandSettings.iSendSuppliesToTownDuration + SendSuppliesToTownDurationBonus(merc);
-		extraBits = SECTOR(merc->sSectorX, merc->sSectorY);
+		extraBits = GetTownIdForSector(mercs[agentIndex[index]]->sSectorX, mercs[agentIndex[index]]->sSectorY);	// VR: the town the agent is in; was the sector of his profile, which does not fit in the event's 6 bits and was dropped on the way
 	}
 	break;
 
@@ -3330,7 +3333,7 @@ FLOAT GetHarriersSpeedPenalty(UINT8 sector)
 	std::vector<std::tuple<INT16, INT16, INT16>> townSectors;
 	for (INT16 x = MINIMUM_VALID_X_COORDINATE; x <= MAXIMUM_VALID_X_COORDINATE; ++x)
 	{
-		for (INT16 y = MINIMUM_VALID_Y_COORDINATE; y < MAXIMUM_VALID_Y_COORDINATE; ++y)
+		for (INT16 y = MINIMUM_VALID_Y_COORDINATE; y <= MAXIMUM_VALID_Y_COORDINATE; ++y)
 		{
 			const UINT8 townId = GetTownIdForSector(x, y);
 			// not a town
@@ -3432,7 +3435,7 @@ void HandleScouting()
 	std::vector<std::tuple<INT16, INT16, INT16>> townSectors;
 	for (INT16 x = MINIMUM_VALID_X_COORDINATE; x <= MAXIMUM_VALID_X_COORDINATE; ++x)
 	{
-		for (INT16 y = MINIMUM_VALID_Y_COORDINATE; y < MAXIMUM_VALID_Y_COORDINATE; ++y)
+		for (INT16 y = MINIMUM_VALID_Y_COORDINATE; y <= MAXIMUM_VALID_Y_COORDINATE; ++y)
 		{
 			const UINT8 townId = GetTownIdForSector(x, y);
 			// not a town
@@ -3496,7 +3499,7 @@ FLOAT GetPathfindersSpeedBonus(UINT8 sector)
 	std::vector<std::tuple<INT16, INT16, INT16>> townSectors;
 	for (INT16 x = MINIMUM_VALID_X_COORDINATE; x <= MAXIMUM_VALID_X_COORDINATE; ++x)
 	{
-		for (INT16 y = MINIMUM_VALID_Y_COORDINATE; y < MAXIMUM_VALID_Y_COORDINATE; ++y)
+		for (INT16 y = MINIMUM_VALID_Y_COORDINATE; y <= MAXIMUM_VALID_Y_COORDINATE; ++y)
 		{
 			const UINT8 townId = GetTownIdForSector(x, y);
 			// not a town
@@ -3697,6 +3700,7 @@ void DailyUpdate()
 				const UINT8 maxAdmins = selectedGroupPtr->pEnemyGroup->ubNumAdmins - selectedGroupPtr->pEnemyGroup->ubNumAdmins_Turncoat;
 				const UINT8 maxTroops = selectedGroupPtr->pEnemyGroup->ubNumTroops - selectedGroupPtr->pEnemyGroup->ubNumTroops_Turncoat;
 				const UINT8 maxElites = selectedGroupPtr->pEnemyGroup->ubNumElites - selectedGroupPtr->pEnemyGroup->ubNumElites_Turncoat;
+				turncoatsToCreate = static_cast<UINT8>(min(static_cast<INT32>(turncoatsToCreate), maxAdmins + maxTroops + maxElites));	// VR: the count above adds where it should take away; with too few left the choice below had nothing to choose from
 
 				UINT8 admins = 0;
 				UINT8 troops = 0;
@@ -3799,7 +3803,7 @@ void DailyUpdate()
 		// clunky... get town coolness. just get the top/left most sector
 		for (int x = MINIMUM_VALID_X_COORDINATE ; x <= MAXIMUM_VALID_X_COORDINATE ; ++x)
 		{
-			for(int y = MINIMUM_VALID_Y_COORDINATE ; y < MAXIMUM_VALID_Y_COORDINATE ; ++y)
+			for(int y = MINIMUM_VALID_Y_COORDINATE ; y <= MAXIMUM_VALID_Y_COORDINATE ; ++y)
 			{
 				if (GetTownIdForSector(x, y) == a)
 				{
@@ -3876,7 +3880,7 @@ void DailyUpdate()
 		}
 	}
 
-	if (rebelCommandSaveInfo.iSupplies <= 0)
+	if (rebelCommandSaveInfo.iSupplies <= 0 && VRCommandOfficeOpen())	// VR: not while the player knows nothing of the office
 	{
 		ScreenMsg(FONT_MCOLOR_RED, MSG_INTERFACE, szRebelCommandText[RCT_INSUFFICIENT_SUPPLIES_ADMIN_ACTIONS_DISABLED]);
 	}
@@ -3957,7 +3961,8 @@ void DailyUpdate()
 			}
 		}
 
-		ScreenMsg(FONT_MCOLOR_LTGREEN, MSG_INTERFACE, szRebelCommandText[RCT_NEW_MISSIONS_AVAILABLE_NOTIFICATION]);
+		if (VRCommandOfficeOpen())	// VR: not while the player knows nothing of the office
+			ScreenMsg(FONT_MCOLOR_LTGREEN, MSG_INTERFACE, szRebelCommandText[RCT_NEW_MISSIONS_AVAILABLE_NOTIFICATION]);
 	}
 }
 
@@ -3977,6 +3982,10 @@ void HourlyUpdate()
 
 void Init()
 {
+	// VR: nothing is left of a game played before this one in the same run
+	rebelCommandSaveInfo = SaveInfo();
+	missionMap.clear();
+
 	if (!gGameExternalOptions.fRebelCommandEnabled)
 		return;
 
@@ -4098,6 +4107,10 @@ BOOLEAN Load(CHAR8** ppBuffer)
 			return(FALSE);
 		}
 		SetupInfo();
+
+		// VR: a game begun with the feature off has nothing set up; without this every town's loyalty would be held at 0
+		if ( gGameExternalOptions.fRebelCommandEnabled && rebelCommandSaveInfo.regions[OMERTA].ubMaxLoyalty == 0 )
+			Init();
 	}
 	else
 	{
@@ -4487,7 +4500,11 @@ void ApplySoldierBounty(const SOLDIERTYPE* pSoldier)
 	FLOAT floatModifier = 0.f;
 	int floatModifierSkill = 0;
 	UINT16 extraBits = 0;
-	MissionHelpers::GetMissionInfo(RCAM_SOLDIER_BOUNTIES_KINGPIN, &gMercProfiles[evt.mercProfileId], durationBonus, floatModifier, intModifier, durationBonusSkill, floatModifierSkill, intModifierSkill, extraBits);
+	MissionHelpers::GetMissionInfo(RCAM_SOLDIER_BOUNTIES_KINGPIN, evt.sentGenericRebelAgent ? nullptr : &gMercProfiles[evt.mercProfileId], durationBonus, floatModifier, intModifier, durationBonusSkill, floatModifierSkill, intModifierSkill, extraBits);
+
+	// VR: an agent's higher payout, which the page promises and nothing paid
+	if (floatModifier > 1.f)
+		payout = static_cast<UINT16>(min(65535.f, payout * floatModifier));
 
 	const INT32 payoutLimit = max(gRebelCommandSettings.iSoldierBountiesKingpinPayout_Limit, intModifier);
 	// clamp payout like this in case the player maxes out payouts in config and we have to deal with a uint overflow
@@ -4714,7 +4731,7 @@ FLOAT GetASDIncomeModifier()
 
 	if (evt.isSecondEvent)
 	{
-		const MERCPROFILESTRUCT* merc = &gMercProfiles[evt.mercProfileId];
+		const MERCPROFILESTRUCT* merc = evt.sentGenericRebelAgent ? nullptr : &gMercProfiles[evt.mercProfileId];	// VR: the office's own agent is not profile 0
 		UINT32 durationBonus;
 		FLOAT floatModifier;
 		INT16 intModifier;
@@ -4724,7 +4741,7 @@ FLOAT GetASDIncomeModifier()
 		UINT16 extraBits;
 		MissionHelpers::GetMissionInfo(RCAM_DISRUPT_ASD, merc, durationBonus, floatModifier, intModifier, durSkill, floatSkill, intSkill, extraBits);
 
-		return 1.f - floatModifier;
+		return 1.f - max(floatModifier, gRebelCommandSettings.fDisruptAsdIncomeReductionModifier);	// VR: an agent without the right trait brings the mission's own share, as the page says; was nothing
 	}
 
 	return 1.f;
@@ -4903,7 +4920,7 @@ void HandleStrategicEvent(const UINT32 eventParam)
 			const RebelCommandAgentMissions mission = static_cast<RebelCommandAgentMissions>(evt1.missionId);
 			const MERCPROFILESTRUCT merc = gMercProfiles[evt1.mercProfileId];
 
-			if (!foundMerc)
+			if (!foundMerc && !evt1.sentGenericRebelAgent)	// VR: the office's own agent is nobody's merc; his every mission failed here
 				goto MissionFailed_MercNoLongerOnTeam;
 
 			// what mission did we do? apply bonuses here, and don't forget to check them later when checking to see if a mission bonus should be applied
@@ -4914,7 +4931,10 @@ void HandleStrategicEvent(const UINT32 eventParam)
 			FLOAT floatModifier = 0.f;
 			int floatModifierSkill = 0;
 			UINT16 extraBits = 0;
-			MissionHelpers::GetMissionInfo(mission, &merc, durationBonus, floatModifier, intModifier, durationBonusSkill, floatModifierSkill, intModifierSkill, extraBits);
+			MissionHelpers::GetMissionInfo(mission, evt1.sentGenericRebelAgent ? nullptr : &merc, durationBonus, floatModifier, intModifier, durationBonusSkill, floatModifierSkill, intModifierSkill, extraBits);
+
+			if (mission == RCAM_SEND_SUPPLIES_TO_TOWN)
+				extraBits = evt1.extraBits;	// VR: the town the supplies go to; it was lost here
 
 			BOOLEAN validMission = FALSE;
 			switch (mission)

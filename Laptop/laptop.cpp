@@ -95,6 +95,7 @@
 #include "BriefingRoom.h"
 #include "BriefingRoomM.h"
 #include "BufferMan.h"
+#include "VRCommandOffice.h"	// VR: when the War Office opens
 
 
 #ifdef JA2UB
@@ -1075,7 +1076,7 @@ INT32 EnterLaptop()
 		else
 			RemoveBookmark( PRODUCTION_BOOKMARK );
 
-		if (gGameExternalOptions.fRebelCommandEnabled && gubQuest[QUEST_FOOD_ROUTE] == QUESTDONE)
+		if (gGameExternalOptions.fRebelCommandEnabled && VRCommandOfficeOpen())	// VR: V:R has no food delivery; was gubQuest[QUEST_FOOD_ROUTE] == QUESTDONE (VRCommandOffice.h)
 			SetBookMark( REBELCOMMAND_BOOKMARK );
 		else
 			RemoveBookmark( REBELCOMMAND_BOOKMARK );
