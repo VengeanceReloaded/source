@@ -133,6 +133,8 @@ static void Base( INT32 iCount, VREnemyHeliLog Log )
 	DeleteAllStrategicEventsOfType( EVENT_ENEMY_HELI_UPDATE );
 	DeleteAllStrategicEventsOfType( EVENT_ENEMY_HELI_REPAIR );
 	DeleteAllStrategicEventsOfType( EVENT_ENEMY_HELI_REFUEL );
+	// a mini event's question box would stop a script that runs over days, and its answer can send a merc away
+	DeleteAllStrategicEventsOfType( EVENT_MINIEVENT );
 	for ( INT32 i = 0; i < iCount && i < HELI_PARKING_PLACES; ++i )
 	{
 		ENEMY_HELI heli;
