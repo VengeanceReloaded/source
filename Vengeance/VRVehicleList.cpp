@@ -342,8 +342,8 @@ static void WriteState( const char* szLabel, VRVehicleListLog Log )
 		if ( pSoldier && pSoldier->bInSector )
 			++iOnMap;
 
-		Log( "  vehicle %d: profile %d, soldier %d on team %d (in the loaded sector %d), sector %c%d, travel group %d (the table's entry: %d; exists %d, a vehicle's %d, kept when empty %d, members %d)",
-			iSlot, (INT32)vehicle.ubProfileID, pSoldier ? (INT32)pSoldier->ubID : -1, pSoldier ? (INT32)pSoldier->bTeam : -1, pSoldier ? (INT32)pSoldier->bInSector : 0,
+		Log( "  vehicle %d: profile %d, soldier %d on team %d facing %d (in the loaded sector %d), sector %c%d, travel group %d (the table's entry: %d; exists %d, a vehicle's %d, kept when empty %d, members %d)",
+			iSlot, (INT32)vehicle.ubProfileID, pSoldier ? (INT32)pSoldier->ubID : -1, pSoldier ? (INT32)pSoldier->bTeam : -1, pSoldier ? (INT32)pSoldier->ubDirection : -1, pSoldier ? (INT32)pSoldier->bInSector : 0,
 			(char)( 'A' + vehicle.sSectorY - 1 ), (INT32)vehicle.sSectorX, (INT32)vehicle.ubMovementGroup, iTable,
 			(INT32)( pGroup != NULL ), pGroup ? (INT32)pGroup->fVehicle : 0, pGroup ? (INT32)pGroup->fPersistant : 0, iMembers );
 

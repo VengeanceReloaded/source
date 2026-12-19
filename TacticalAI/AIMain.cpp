@@ -580,7 +580,9 @@ void HandleSoldierAI( SOLDIERTYPE *pSoldier ) // FIXME - this function is named 
 		return;
 	}
 
-	if ( (!gGameExternalOptions.fEnemyTanksCanMoveInTactical && ((pSoldier->flags.uiStatusFlags & SOLDIER_VEHICLE) && !ARMED_VEHICLE( pSoldier ))) || AM_A_ROBOT( pSoldier ) )
+	// VR: was "!gGameExternalOptions.fEnemyTanksCanMoveInTactical && ( vehicle && not armed )": with ENEMY_TANKS_CAN_MOVE_IN_TACTICAL on,
+	// a parked car on the civilians' team went on into the civilians' AI and turned on the spot. A vehicle without a gun never thinks.
+	if ( ((pSoldier->flags.uiStatusFlags & SOLDIER_VEHICLE) && !ARMED_VEHICLE( pSoldier )) || AM_A_ROBOT( pSoldier ) )
 	{
 		// bail out!
 #ifdef TESTAICONTROL
