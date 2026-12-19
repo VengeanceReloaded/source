@@ -300,6 +300,9 @@
 //       hire <profile>|first|first254 [<days>]       hire a merc as A.I.M.'s contract page does, with his kit; "first":
 //                                                    the first A.I.M. merc who can be hired, "first254": above 254
 //       inv <profile>                                what the merc carries, and the Mission Briefing and used parachutes
+//       kit <profile> [<kit 1 to 5>]                 the starting kits as read from the data, one line per item: slot,
+//                                                    item, number, condition ("ZERO" at 0%), then the kit's name and
+//                                                    price as A.I.M.'s page works it out; all five without a number
 //       giveitem <profile> <item>                    the merc who carries the item hands it to the character (the game
 //                                                    looks for a record of his script that takes it)
 //       quest <number>                               a quest's state
@@ -361,6 +364,24 @@
 //   enemyheli <column> <row>                     for a test: an enemy helicopter that the player knows of is over a
 //                                                sector (the army's own ones are bought by its strategic AI)
 //   enemyhelis                                   write the enemy's helicopters to the log: sector, hit points, flags
+//   armyhelis <what> ...                         the enemy's helicopters (VREnemyHeliTest.h; "heli" steps are the
+//                                                player's own):
+//       report                                       unlocked or not, ordered, money, fuel, the base, and every helicopter:
+//                                                    where it is and goes, hit points, fuel, troops, what it is doing
+//       unlock                                       as if the progress had reached the minimum
+//       base <count>                                 this many (0 to 2) stand at the base, whole, full and unknown to the
+//                                                    player, and no others exist; drawn if the base is the loaded sector
+//       set <n> <hit points> <fuel> <0|1>            a helicopter's state; 1: the player knows of it
+//       raid <n> <column> <row>                      sent with its troops as the strategic AI sends one, which would
+//                                                    choose the sector itself and leave a strong squad alone
+//       run <minutes>                                the clock in steps of five minutes, every change of a helicopter
+//                                                    written; stops when enemies come into the loaded sector or the
+//                                                    pre-battle panel comes up
+//       sam <n>                                      the player's SAM sites (and mercs' missiles) fire at it, as when it
+//                                                    moves
+//       look <n> / blast <n> <item>                  at the base: the view goes to its parking tile; the explosive goes
+//                                                    off there
+//       pilot                                        the pilot of a helicopter shot down over the loaded sector appears
 //   manpads <helicopter>                         let the mercs near an enemy helicopter fire their shoulder-launched
 //                                                missiles at it, as the game does when it moves
 //   convoy [report]                              write the enemy's supply convoys (VRConvoys.h) to the log: the settings,

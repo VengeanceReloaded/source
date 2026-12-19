@@ -953,7 +953,8 @@ void UpdateEnemyHeli( INT16 id )
 					INT32 time = (gGameExternalOptions.gEnemyHeliMaxHP - heli.hp) * gGameExternalOptions.gEnemyHeliTimePerHPRepair;
 
 					// are we able to fund this?
-					if ( gGameExternalOptions.gEnemyHeliMaxHP - heli.hp * gGameExternalOptions.gEnemyHeliCostPerRepair1HP <= gASDResource[ASD_MONEY] )
+					// VR: brackets around the lost hit points; without them the repair always counted as paid for
+					if ( (gGameExternalOptions.gEnemyHeliMaxHP - heli.hp) * gGameExternalOptions.gEnemyHeliCostPerRepair1HP <= gASDResource[ASD_MONEY] )
 					{
 						heli.flagmask |= ENEMYHELI_REPAIRING;
 
@@ -1071,6 +1072,10 @@ void EnemyHeliSAMCheck( INT16 id )
 		{
 			for ( int i = 0; i < NUMBER_OF_SAMS; ++i )
 			{
+				// VR: 1.13 let the next SAM site fire at the heli already shot down
+				if ( heli.flagmask & ENEMYHELI_DESTROYED )
+					break;
+
 				BOOLEAN samworking = FALSE;
 				if ( DoesSamCoverSector( i, heli.sector_current, &samworking ) && samworking )
 				{
@@ -1172,12 +1177,17 @@ void EnemyHeliMANPADSCheck( INT16 id )
 
 		for ( uiCnt = 0, pSoldier = MercPtrs[uiCnt]; uiCnt <= gTacticalStatus.Team[gbPlayerNum].bLastID; ++uiCnt, ++pSoldier )
 		{
+			// VR: 1.13 went on after the heli was shot down: the next merc wasted a missile on it and it crashed a second time
+			if ( heli.flagmask & ENEMYHELI_DESTROYED )
+				break;
+
+			// VR: the places in brackets of their own; in 1.13 a merc beside the heli's sector fired also when dead, unconscious or underground
 			if ( pSoldier && pSoldier->bActive && pSoldier->stats.bLife >= OKLIFE && !pSoldier->bSectorZ &&
-				 (pSoldier->sSectorX == heli_x && pSoldier->sSectorY == heli_y) ||
+				 ((pSoldier->sSectorX == heli_x && pSoldier->sSectorY == heli_y) ||
 				 (pSoldier->sSectorX == heli_x + 1 && pSoldier->sSectorY == heli_y) ||
 				 (pSoldier->sSectorX == heli_x - 1 && pSoldier->sSectorY == heli_y) ||
 				 (pSoldier->sSectorX == heli_x && pSoldier->sSectorY == heli_y + 1) ||
-				 (pSoldier->sSectorX == heli_x && pSoldier->sSectorY == heli_y - 1)
+				 (pSoldier->sSectorX == heli_x && pSoldier->sSectorY == heli_y - 1))
 				 )
 			{
 				// look for a SAM in our inventory
