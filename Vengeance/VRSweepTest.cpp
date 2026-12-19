@@ -52,6 +52,10 @@
 #include "Weapons.h"
 #include "Vehicles.h"
 #include "Assignments.h"
+#include "Animation Data.h"
+#include "Animation Control.h"
+#include "VRArrival.h"
+#include "LogicalBodyTypes/BodyTypeDB.h"
 #include <string>
 #include <vector>
 #include <sstream>
@@ -757,6 +761,113 @@ static void Kit( const std::vector<std::string>& words, VRSweepLog Log )
 	}
 }
 
+// wear <profile> <item>...|none: a new item of each number in the first slot the game lets it be worn in, in the order
+// below (a thigh pack goes to the right thigh first). What was worn there is gone; a slot filled by the same line is
+// not filled again, so two face items go side by side. "none" empties all these slots.
+static void Wear( const std::vector<std::string>& words, VRSweepLog Log )
+{
+	static const struct { INT8 bSlot; const char* szName; } slots[] =
+	{
+		{ HELMETPOS, "helmet" }, { VESTPOS, "vest" }, { LEGPOS, "leggings" }, { HEAD1POS, "face 1" }, { HEAD2POS, "face 2" },
+		{ VESTPOCKPOS, "load-bearing vest" }, { RTHIGHPOCKPOS, "right thigh" }, { LTHIGHPOCKPOS, "left thigh" },
+		{ CPACKPOCKPOS, "combat pack" }, { BPACKPOCKPOS, "backpack" },
+	};
+	const UINT32 uiSlots = sizeof( slots ) / sizeof( slots[ 0 ] );
+	const INT32 iProfile = Number( words, 1, -1 );
+	SOLDIERTYPE* pSoldier = ValidProfile( iProfile ) ? FindSoldierByProfileID( (ProfileID)iProfile, FALSE ) : NULL;
+	if ( !pSoldier || words.size() < 3 )
+	{
+		Log( "SWEEP wear %d: FAULT, no soldier with that profile, or no item named", iProfile );
+		return;
+	}
+	if ( words[ 2 ] == "none" )
+	{
+		for ( UINT32 uiSlot = 0; uiSlot < uiSlots; ++uiSlot )
+			if ( pSoldier->inv[ slots[ uiSlot ].bSlot ].exists() )
+				DeleteObj( &pSoldier->inv[ slots[ uiSlot ].bSlot ] );
+		Log( "SWEEP wear %d %ls: nothing worn now", iProfile, gMercProfiles[ iProfile ].zNickname );
+		fInterfacePanelDirty = DIRTYLEVEL2;
+		return;
+	}
+	BOOLEAN fFilled[ uiSlots ] = { FALSE };
+	for ( size_t uiWord = 2; uiWord < words.size(); ++uiWord )
+	{
+		const INT32 iItem = Number( words, uiWord, 0 );
+		OBJECTTYPE object;
+		if ( iItem <= 0 || iItem >= MAXITEMS || !CreateItem( (UINT16)iItem, 100, &object ) )
+		{
+			Log( "SWEEP wear %d: item %d FAULT, it cannot be made", iProfile, iItem );
+			continue;
+		}
+		UINT32 uiSlot = 0;
+		while ( uiSlot < uiSlots && ( fFilled[ uiSlot ] || !CanItemFitInPosition( pSoldier, &object, slots[ uiSlot ].bSlot, FALSE ) ) )
+			++uiSlot;
+		if ( uiSlot == uiSlots )
+		{
+			Log( "SWEEP wear %d: item %d \"%ls\" FAULT, no slot takes it (class 0x%x)", iProfile, iItem, Item[ iItem ].szItemName, (UINT32)Item[ iItem ].usItemClass );
+			continue;
+		}
+		OBJECTTYPE& worn = pSoldier->inv[ slots[ uiSlot ].bSlot ];
+		const INT32 iBefore = worn.exists() ? (INT32)worn.usItem : 0;
+		if ( iBefore )
+			DeleteObj( &worn );
+		worn = object;
+		fFilled[ uiSlot ] = TRUE;
+		Log( "SWEEP wear %d %ls: item %d \"%ls\" in slot %d (%s), in place of item %d", iProfile, gMercProfiles[ iProfile ].zNickname, iItem,
+			Item[ iItem ].szItemName, (INT32)slots[ uiSlot ].bSlot, slots[ uiSlot ].szName, iBefore );
+	}
+	fInterfacePanelDirty = DIRTYLEVEL2;
+}
+
+// drawn <profile>: the pictures the game lays over each other for his figure now (Tactical/LogicalBodyTypes, as
+// TileEngine/renderworld.cpp asks for them): one line per layer
+static void Drawn( const std::vector<std::string>& words, VRSweepLog Log )
+{
+	using namespace LogicalBodyTypes;
+	const INT32 iProfile = Number( words, 1, -1 );
+	SOLDIERTYPE* pSoldier = ValidProfile( iProfile ) ? FindSoldierByProfileID( (ProfileID)iProfile, FALSE ) : NULL;
+	if ( !pSoldier || !pSoldier->bInSector )
+	{
+		Log( "SWEEP drawn %d: FAULT, he is not in the loaded sector", iProfile );
+		return;
+	}
+	if ( pSoldier->usAnimState >= NUMANIMATIONSTATES || pSoldier->usAnimSurface >= NUMANIMATIONSURFACETYPES )
+	{
+		Log( "SWEEP drawn %d: FAULT, no animation surface (state %d, surface %d)", iProfile, (INT32)pSoldier->usAnimState, (INT32)pSoldier->usAnimSurface );
+		return;
+	}
+	BodyType* pBody = BodyTypeDB::Instance().Find( pSoldier );
+	const size_t uiLayers = Layers::Instance().GetCount();
+	Log( "SWEEP drawn %d %ls: body %d, animation state %d, surface %d \"%s\", facing %d; the option is %s, drawn whole (parachute) %d; %s", iProfile,
+		gMercProfiles[ iProfile ].zNickname, (INT32)pSoldier->ubBodyType, (INT32)pSoldier->usAnimState, (INT32)pSoldier->usAnimSurface,
+		gAnimSurfaceDatabase[ pSoldier->usAnimSurface ].Filename, (INT32)pSoldier->ubDirection,
+		gGameSettings.fOptions[ TOPTION_USE_LOGICAL_BODYTYPES ] ? "on" : "OFF", (INT32)VRDrawnWhole( pSoldier ),
+		pBody ? "drawn in layers" : "no layers for him: drawn as that one surface" );
+	if ( !pBody )
+		return;
+	INT32 iDrawn = 0, iMissing = 0;
+	for ( size_t uiLayer = 0; uiLayer < uiLayers; ++uiLayer )
+	{
+		const char* szLayer = Layers::Instance().GetLayerProperties( uiLayer ).identifier;
+		const AnimationSurfaceType* pChosen = pBody->VRChosenSurface( uiLayer, pSoldier );
+		if ( !pChosen )
+		{
+			Log( "DRAWN %u %s -", (UINT32)uiLayer, szLayer );
+			continue;
+		}
+		BodyType::LogicalSurfaceType* pSurface = pBody->GetLogicalSurfaceType( uiLayer, pSoldier );
+		const BOOLEAN fLoaded = ( pSurface && pSurface->physicalSurfaceType && pSurface->physicalSurfaceType->hVideoObject );
+		const Layers::LayerProperties* pProperties = pBody->GetLayerProperties( uiLayer );
+		const BOOLEAN fRendered = ( pProperties && pProperties->render );
+		if ( !fLoaded )
+			++iMissing;
+		else if ( fRendered )
+			++iDrawn;
+		Log( "DRAWN %u %s %s%s%s", (UINT32)uiLayer, szLayer, pChosen->Filename, fLoaded ? "" : " NOT LOADED", fRendered ? "" : " (layer switched off)" );
+	}
+	Log( "SWEEP drawn %d: %d layers drawn, %d chosen but not loaded, of %u", iProfile, iDrawn, iMissing, (UINT32)uiLayers );
+}
+
 // giveitem <profile> <item>: the merc on the team who carries the item hands it to the character, as giving it by
 // hand does once he stands next to him: the item leaves his hands and the game looks for a record of the
 // character's script that takes it
@@ -938,6 +1049,10 @@ void VRSweepTest( const char* szLine, VRSweepLog Log )
 		Inventory( words, Log );
 	else if ( what == "kit" )
 		Kit( words, Log );
+	else if ( what == "wear" )
+		Wear( words, Log );
+	else if ( what == "drawn" )
+		Drawn( words, Log );
 	else if ( what == "giveitem" )
 		GiveItem( words, Log );
 	else if ( what == "quest" )

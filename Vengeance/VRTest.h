@@ -311,6 +311,13 @@
 //       kit <profile> [<kit 1 to 5>]                 the starting kits as read from the data, one line per item: slot,
 //                                                    item, number, condition ("ZERO" at 0%), then the kit's name and
 //                                                    price as A.I.M.'s page works it out; all five without a number
+//       wear <profile> <item>...|none                put a new item of each number on the merc, in the first slot the
+//                                                    game lets it be worn in (armour, face, vest, thighs right first,
+//                                                    combat pack, backpack); what was worn there is gone; "none"
+//                                                    empties these slots; FAULT where no slot takes the item
+//       drawn <profile>                              the pictures the game lays over each other for his figure now, one
+//                                                    "DRAWN <layer> <name> <file>" line a layer ("-": none, "NOT
+//                                                    LOADED": chosen, but its file could not be loaded)
 //       giveitem <profile> <item>                    the merc who carries the item hands it to the character (the game
 //                                                    looks for a record of his script that takes it)
 //       quest <number>                               a quest's state
