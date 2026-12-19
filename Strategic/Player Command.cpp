@@ -31,6 +31,7 @@
 #include "PostalService.h"
 
 #include "GameInitOptionsScreen.h"
+#include "VRFacilities.h"	// VR: which sector a production line is in
 
 extern BOOLEAN fMapScreenBottomDirty;
 extern CPostalService gPostalService;
@@ -91,7 +92,7 @@ void AddFacilitiesToBox( INT16 sMapX, INT16 sMapY, UINT32 *uiHandle, BOOLEAN fCi
 				{
 					for ( std::vector<PRODUCTION_LINE>::iterator prodit = gFacilityTypes[cnt].ProductionData.begin(), proditend = gFacilityTypes[cnt].ProductionData.end(); prodit != proditend; ++prodit )
 					{
-						if ( wcslen( ( *prodit ).szAdditionalRequirementTips ) > 0 )
+						if ( wcslen( ( *prodit ).szAdditionalRequirementTips ) > 0 && VRProductionLineIsHere( *prodit, SECTOR( sMapX, sMapY ) ) )	// VR: some lines belong to one sector only (VRFacilities.h)
 						{
 							// Add empty line on the left size to make room for text on the right.
 							AddMonoString( uiHandle, L"" );

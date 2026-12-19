@@ -11,6 +11,7 @@
 
 	#include "sgp.h"
 #include "VRForemen.h"	// VR: mine foremen and oil rig managers
+#include "VRFacilities.h"	// VR: which sector a production line is in
 	#include "Debug Control.h"
 	#include "expat.h"
 	#include "GameSettings.h"
@@ -146,6 +147,7 @@ void InitProductionDataArray( facilitytypeParseData *pData )
 	pData->curProductionData.sHourlyCost = 0;
 	pData->curProductionData.usOptional_LoyaltyRequired = 0;
 	pData->curProductionData.usOptional_PreProducts.clear();
+	pData->curProductionData.sVRSector = -1;	// VR: in every sector with the facility (VRFacilities.h)
 }
 
 static void XMLCALL
@@ -228,6 +230,7 @@ facilitytypeStartElementHandle(void *userData, const XML_Char *name, const XML_C
 		// Encountered production data
 		else if ( pData->curElement == FACILITYTYPE_PRODUCTION &&
 			( strcmp( name, "szProductionName" ) == 0 ||
+				strcmp( name, "VRSector" ) == 0 ||	// VR: the one sector of a production line (VRFacilities.h)
 				strcmp( name, "szAdditionalRequirementTips" ) == 0 ||
 				strcmp( name, "usItemToCreate" ) == 0 ||
 				strcmp( name, "sMinutesRequired" ) == 0 ||
@@ -425,6 +428,7 @@ facilitytypeStartElementHandle(void *userData, const XML_Char *name, const XML_C
 
 		else if ( pData->curElement == FACILITYTYPE_PRODUCTION &&
 			( strcmp( name, "szProductionName" ) == 0 ||
+			strcmp( name, "VRSector" ) == 0 ||	// VR: the one sector of a production line (VRFacilities.h)
 			strcmp( name, "szAdditionalRequirementTips" ) == 0 ||
 			strcmp( name, "usItemToCreate" ) == 0 ||
 			strcmp( name, "sMinutesRequired" ) == 0 ||
@@ -1204,6 +1208,7 @@ facilitytypeEndElementHandle(void *userData, const XML_Char *name)
 			pData->curAssignmentData.Risk[pData->curRisk].ubRange = (UINT8) atol(pData->szCharData);
 		}
 		
+		else if ( strcmp( name, "VRSector" ) == 0 ) { pData->curElement = FACILITYTYPE_PRODUCTION; pData->curProductionData.sVRSector = VRProductionSector( pData->szCharData ); }	// VR: the one sector of a production line (VRFacilities.h)
 		else if ( strcmp( name, "szProductionName" ) == 0 )
 		{
 			pData->curElement = FACILITYTYPE_PRODUCTION;

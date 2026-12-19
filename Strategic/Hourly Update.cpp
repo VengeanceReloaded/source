@@ -42,6 +42,7 @@
 #include "Map Screen Helicopter.h" 
 #include "gameloop.h" // anv: transition to save screen in extreme iron man mode
 #include <random> // anv: shuffle drug items in hourly update
+#include "VRFacilities.h"	// VR: which sector a production line is in
 
 void HourlyQuestUpdate();
 void HourlyLarryUpdate();
@@ -1074,6 +1075,7 @@ void HourlyFactoryUpdate()
 					UINT16 productioncnt = 0;
 					for ( std::vector<PRODUCTION_LINE>::iterator prodit = gFacilityTypes[cnt].ProductionData.begin(), proditend = gFacilityTypes[cnt].ProductionData.end(); prodit != proditend; ++prodit, ++productioncnt )
 					{
+						if ( !VRProductionLineIsHere( *prodit, sector ) ) continue;	// VR: some lines belong to one sector only (VRFacilities.h)
 						// get production progress from the previous hour
 						INT32 productiontime = GetFactoryLeftoverProgress( SECTORX( sector ), SECTORY( sector ), 0, cnt, productioncnt );
 

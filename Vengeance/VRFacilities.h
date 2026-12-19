@@ -22,10 +22,27 @@
 // two chances in a hundred an hour for each merc, and always meant alcohol; in
 // 1.13 today it would hand out the coca leaves.
 
+//
+// Factories (FACTORIES in Ja2_Options.INI, off by default as in 1.13): a facility type's
+// production lines are in every sector that has the facility, and drop what they make on
+// one tile number. V:R has its munitions factory in three sectors and its oil rig in
+// three, on maps of their own, so a line can name the one sector it is in:
+// <VRSector>H2</VRSector> inside <PRODUCTIONLINE>. Without it a line is everywhere, as
+// in 1.13. A line keeps its number within the facility type, by which the script stores
+// its progress (Scripts/strategicmap.lua). What V:R's factories make and why:
+// docs/design-factories.md.
+
 #include "types.h"
+#include "Campaign Types.h"
 
 // HandleRisksForSoldierFacilityAssignment (Strategic/Facilities.cpp): TRUE if this
 // risk of this kind of assignment is not to be rolled.
 BOOLEAN VRFacilityRiskIsNotRolled( INT32 iRiskType, UINT8 ubAssignmentType );
+
+// the number of a sector written as "H2"; -1 if it is none
+INT16 VRProductionSector( const char* szSector );
+
+// TRUE if this production line of a facility is in this sector, which has the facility
+BOOLEAN VRProductionLineIsHere( const PRODUCTION_LINE& line, INT32 iSector );
 
 #endif

@@ -15,6 +15,11 @@
 #include "Map Screen Interface Map.h"
 #include "Strategic Movement.h"
 #include "Strategic Town Loyalty.h"
+#include "Strategic Mines.h"
+#include "Creature Spreading.h"
+#include "Town Militia.h"
+#include "finances.h"
+#include "VRFacilities.h"
 #include "Assignments.h"
 #include "Overhead.h"
 #include "Soldier Control.h"
@@ -46,6 +51,10 @@
 extern SECTOR_EXT_DATA SectorExternalData[ 256 ][ 4 ];
 extern INT32 GetSittableGridNoInRoom( UINT16 usRoom, BOOLEAN fEnoughSpace );
 extern void HourlyStealUpdate();
+extern void HourlyFactoryUpdate();
+extern INT32 GetAvailableWorkForceForMineForPlayer( INT8 bMineIndex );
+extern INT32 GetFactoryLeftoverProgress( INT16 sSectorX, INT16 sSectorY, INT8 bSectorZ, UINT16 usFacilityType, UINT16 usProductionNumber );
+extern void SetFacilityProductionState( INT16 sSectorX, INT16 sSectorY, INT8 bSectorZ, UINT16 usFacilityType, UINT16 usProductionNumber, BOOLEAN aOn );
 extern void GoToWebPage( INT32 iPageId );
 extern void SelectLinkRegionCallBack_PMC( MOUSE_REGION* pRegion, INT32 iReason );
 extern void PMCButtonCallback( GUI_BUTTON* btn, INT32 reason );
@@ -540,6 +549,234 @@ static void Thief( INT32 iProfile, INT32 iTimes, VRSectorLog Log )
 		( ubTown != BLANK_SECTOR ) ? (INT32)gTownLoyalty[ ubTown ].ubRating : -1 );
 }
 
+// --- 1.13's features that are off by default: raids, workers, volunteers, factories -------------------------------
+
+static INT32 TownRating( INT32 iSector )
+{
+	const UINT8 ubTown = GetTownIdForSector( SECTORX( iSector ), SECTORY( iSector ) );
+	return( ubTown != BLANK_SECTOR ? (INT32)gTownLoyalty[ ubTown ].ubRating : -1 );
+}
+
+static BOOLEAN IsThePlayers( INT32 iSector )
+{
+	return( !StrategicMap[ SECTOR_INFO_TO_STRATEGIC_INDEX( iSector ) ].fEnemyControlled );
+}
+
+// the rule of CreatureAttackTown_OtherCreatures: raiders come out of a neighbouring sector that is no town and can be crossed
+static INT32 WaysIn( INT32 iSector )
+{
+	static const INT16 sDX[ 4 ] = { 0, 1, 0, -1 }, sDY[ 4 ] = { -1, 0, 1, 0 };		// north, east, south, west
+	INT32 iWays = 0;
+	for ( INT32 i = 0; i < 4; ++i )
+	{
+		const INT16 sX = SECTORX( iSector ) + sDX[ i ], sY = SECTORY( iSector ) + sDY[ i ];
+		if ( sX < 1 || sX > 16 || sY < 1 || sY > 16 || GetTownIdForSector( sX, sY ) != BLANK_SECTOR )
+			continue;
+		const UINT8 ubGround = SectorInfo[ SECTOR( sX, sY ) ].ubTraversability[ i ];
+		iWays += ( ubGround != GROUNDBARRIER && ubGround != TOWN && ubGround != WATER && ubGround != EDGEOFWORLD ) ? 1 : 0;
+	}
+	return( iWays );
+}
+
+static void Raids( VRSectorLog Log )
+{
+	static const char* const szKind[ 3 ] = { "bloodcats", "zombies", "bandits" };
+	const BOOLEAN fOn[ 3 ] = { gGameExternalOptions.gRaid_Bloodcats, gGameExternalOptions.gRaid_Zombies, gGameExternalOptions.gRaid_Bandits };
+	INT32 iReady[ 3 ];
+	GetRaidPersonnel( iReady[ 0 ], iReady[ 1 ], iReady[ 2 ] );
+	for ( INT32 k = 0; k < 3; ++k )
+	{
+		std::string targets, closed;
+		INT32 iTargets = 0;
+		for ( INT32 iSector = 0; iSector < 256; ++iSector )
+			if ( SectorExternalData[ iSector ][ 0 ].usSectorFlagMask & ( SECTORFLAG_RAIDPOSSIBLE_BLOODCAT << k ) )
+			{
+				++iTargets;
+				targets += " " + SectorText( iSector );
+				if ( !WaysIn( iSector ) )
+					closed += " " + SectorText( iSector );
+			}
+		Log( "SECTORVAL raids by %s: on %d, ready to raid %d, %d targets:%s%s%s", szKind[ k ], (INT32)fOn[ k ], iReady[ k ], iTargets, targets.c_str(),
+			closed.empty() ? "" : "; FAULT, no way in:", closed.c_str() );
+	}
+}
+
+static void Raid( const std::string& kind, INT32 iColumn, INT32 iRow, VRSectorLog Log )
+{
+	const INT32 k = ( kind == "bloodcats" ) ? 0 : ( kind == "zombies" ) ? 1 : ( kind == "bandits" ) ? 2 : -1;
+	if ( k < 0 || iColumn < 1 || iColumn > 16 || iRow < 1 || iRow > 16 )
+	{
+		Log( "SECTORVAL raid: FAULT, needs bloodcats, zombies or bandits, a column and a row" );
+		return;
+	}
+	const INT32 iSector = SECTOR( iColumn, iRow );
+	AddRaidPersonnel( k == 0 ? 50 : 0, k == 1 ? 50 : 0, k == 2 ? 50 : 0 );		// forced: enough raiders are ready
+	SectorInfo[ iSector ].ubDayOfLastCreatureAttack = 0;
+	gubNumCreaturesAttackingTown = 0;
+	const INT32 iLoyalty = TownRating( iSector );
+	CreatureAttackTown_OtherCreatures( (UINT8)iSector, (UINT8)( k == 0 ? CREATURE_ATTACK_TYPE_BLOODCAT : k == 1 ? CREATURE_ATTACK_TYPE_ZOMBIE : CREATURE_ATTACK_TYPE_BANDIT ) );
+	// a raid that happened leaves its day in the sector, whoever met it
+	const BOOLEAN fRaid = SectorInfo[ iSector ].ubDayOfLastCreatureAttack != 0;
+	Log( "SECTORVAL raid by %s on %s: happened %d, raiders %d, kind of battle %d; the player's %d, militia there %d, mercs there %d; town loyalty %d before, %d after%s",
+		kind.c_str(), SectorText( iSector ).c_str(), (INT32)fRaid, (INT32)gubNumCreaturesAttackingTown, (INT32)gubCreatureBattleCode, (INT32)IsThePlayers( iSector ),
+		(INT32)NumNonPlayerTeamMembersInSector( iColumn, iRow, MILITIA_TEAM ), (INT32)NumPlayerTeamMembersInSector( iColumn, iRow, 0 ), iLoyalty, TownRating( iSector ),
+		fRaid ? "" : " (no raid)" );
+}
+
+static void Workers( INT32 iColumn, INT32 iRow, INT32 iAdd, VRSectorLog Log )
+{
+	if ( iColumn >= 1 && iColumn <= 16 && iRow >= 1 && iRow <= 16 )
+	{
+		const UINT8 ubTown = GetTownIdForSector( iColumn, iRow );
+		if ( ubTown == BLANK_SECTOR )
+			Log( "SECTORVAL workers: FAULT, no town there" );
+		else
+			AddTownWorkers( ubTown, (INT16)iAdd );		// as a merc training them does, here at once
+	}
+	Log( "SECTORVAL workers: mines need them %d, part there at once %.2f", (INT32)gGameExternalOptions.fMineRequiresWorkers, gGameExternalOptions.dInitialWorkerRate );
+	for ( INT32 iSector = 0; iSector < 256; ++iSector )
+		if ( SectorExternalData[ iSector ][ 0 ].maxworkers )
+			Log( "SECTORVAL workers %s: room for %d, there %d, the player's %d", SectorText( iSector ).c_str(), (INT32)SectorExternalData[ iSector ][ 0 ].maxworkers,
+				(INT32)SectorInfo[ iSector ].usWorkers, (INT32)IsThePlayers( iSector ) );
+	for ( INT8 bMine = 0; bMine < (INT8)gMineStatus.size(); ++bMine )
+	{
+		const INT8 bTown = GetTownAssociatedWithMine( bMine );
+		UINT16 usMost = 0;
+		const UINT16 usThere = GetTownWorkers( bTown, usMost );
+		Log( "SECTORVAL workers mine %d: town %d, workers %d of %d in the player's sectors, work force %d%%", (INT32)bMine, (INT32)bTown, (INT32)usThere, (INT32)usMost,
+			(INT32)GetAvailableWorkForceForMineForPlayer( bMine ) );
+	}
+}
+
+static void Volunteers( INT32 iHours, VRSectorLog Log )
+{
+	INT32 iSectors = 0, iPeople = 0, iOurs = 0;
+	for ( INT32 iSector = 0; iSector < 256; ++iSector )
+	{
+		const INT32 iHere = SectorExternalData[ iSector ][ 0 ].usCivilianPopulation;
+		iSectors += iHere ? 1 : 0;
+		iPeople += iHere;
+		if ( iHere && IsThePlayers( iSector ) )
+		{
+			iOurs += iHere;
+			Log( "SECTORVAL volunteers %s: %d people, loyalty %d (-1: no town)", SectorText( iSector ).c_str(), iHere, TownRating( iSector ) );
+		}
+	}
+	const FLOAT dBefore = LaptopSaveInfo.dMilitiaVolunteerPool, dGain = CalcHourlyVolunteerGain();
+	for ( INT32 i = 0; i < iHours; ++i )
+		UpdateVolunteers();
+	Log( "SECTORVAL volunteers: pool on %d; %d people in %d sectors, %d of them in the player's; %.3f volunteers an hour; pool %.2f before, %.2f after %d hours, the game counts %d",
+		(INT32)gGameExternalOptions.fMilitiaVolunteerPool, iPeople, iSectors, iOurs, dGain, dBefore, LaptopSaveInfo.dMilitiaVolunteerPool, iHours, (INT32)GetVolunteerPool() );
+}
+
+static INT32 ItemsIn( INT32 iSector, UINT16 usItem )
+{
+	std::vector<WORLDITEM> items;
+	if ( SurfaceLoaded() && SECTOR( gWorldSectorX, gWorldSectorY ) == iSector )
+		items = gWorldItems;
+	else
+	{
+		UINT32 uiItems = 0;
+		if ( GetNumberOfWorldItemsFromTempItemFile( SECTORX( iSector ), SECTORY( iSector ), 0, &uiItems, FALSE ) && uiItems )
+		{
+			items.resize( uiItems );
+			if ( !LoadWorldItemsFromTempItemFile( SECTORX( iSector ), SECTORY( iSector ), 0, items ) )
+				items.clear();
+		}
+	}
+	INT32 iCount = 0;
+	for ( size_t i = 0; i < items.size(); ++i )
+		iCount += ( items[ i ].fExists && items[ i ].object.usItem == usItem ) ? (INT32)items[ i ].object.ubNumberOfObjects : 0;
+	return( iCount );
+}
+
+static std::string LineName( const PRODUCTION_LINE& line )
+{
+	CHAR8 szName[ 96 ];
+	sprintf( szName, "%.80ls", wcslen( line.szProductionName ) ? line.szProductionName : line.usItemToCreate != NOTHING ? Item[ line.usItemToCreate ].szItemName : L"--" );
+	return( szName );
+}
+
+static void Factories( VRSectorLog Log )
+{
+	INT32 iLines = 0;
+	for ( INT32 iSector = 0; iSector < 256; ++iSector )
+		for ( UINT16 usType = 0; usType < NUM_FACILITY_TYPES; ++usType )
+		{
+			if ( !gFacilityLocations[ iSector ][ usType ].fFacilityHere )
+				continue;
+			const std::vector<PRODUCTION_LINE>& lines = gFacilityTypes[ usType ].ProductionData;
+			for ( size_t i = 0; i < lines.size(); ++i )
+			{
+				if ( !VRProductionLineIsHere( lines[ i ], iSector ) )
+					continue;
+				++iLines;
+				const INT32 iProgress = GetFactoryLeftoverProgress( SECTORX( iSector ), SECTORY( iSector ), 0, usType, (UINT16)i );
+				const INT32 iLoyalty = TownRating( iSector );
+				Log( "SECTORVAL factory %s type %d line %d \"%s\": the player's %d, %s, progress %d of %d minutes, $%d an hour, tile %d, loyalty %d of %d, staff needed %d, made so far %d",
+					SectorText( iSector ).c_str(), (INT32)usType, (INT32)i, LineName( lines[ i ] ).c_str(), (INT32)IsThePlayers( iSector ),
+					iProgress < -10 ? "closed by the script" : iProgress < 0 ? "off" : "on", iProgress, lines[ i ].sMinutesRequired, lines[ i ].sHourlyCost, lines[ i ].sGridNo_Creation,
+					iLoyalty, (INT32)lines[ i ].usOptional_LoyaltyRequired, ( lines[ i ].usProductionFlags & REQUIRES_STAFFING ) ? 1 : 0,
+					lines[ i ].usItemToCreate != NOTHING ? ItemsIn( iSector, lines[ i ].usItemToCreate ) : 0 );
+			}
+		}
+	Log( "SECTORVAL factories: on %d, %d production lines", (INT32)gGameExternalOptions.fFactories, iLines );
+}
+
+static void Factory( INT32 iColumn, INT32 iRow, INT32 iType, INT32 iLine, const std::string& how, VRSectorLog Log )
+{
+	const INT32 iSector = ( iColumn >= 1 && iColumn <= 16 && iRow >= 1 && iRow <= 16 ) ? SECTOR( iColumn, iRow ) : -1;
+	if ( iSector < 0 || iType < 0 || iType >= NUM_FACILITY_TYPES || !gFacilityLocations[ iSector ][ iType ].fFacilityHere || iLine < 0 ||
+		 iLine >= (INT32)gFacilityTypes[ iType ].ProductionData.size() || !VRProductionLineIsHere( gFacilityTypes[ iType ].ProductionData[ iLine ], iSector ) || ( how != "on" && how != "off" ) )
+	{
+		Log( "SECTORVAL factory: FAULT, needs a column, a row, a facility type there, one of its lines, and on or off" );
+		return;
+	}
+	// as a click on the laptop's production page does, which refuses what the script or the town's loyalty closes
+	const PRODUCTION_LINE& line = gFacilityTypes[ iType ].ProductionData[ iLine ];
+	const INT32 iBefore = GetFactoryLeftoverProgress( iColumn, iRow, 0, iType, iLine ), iLoyalty = TownRating( iSector );
+	if ( !IsThePlayers( iSector ) || iBefore < -10 || ( iLoyalty >= 0 && iLoyalty < line.usOptional_LoyaltyRequired ) )
+	{
+		Log( "SECTORVAL factory %s type %d line %d \"%s\": refused; the player's %d, script %d, loyalty %d of %d", SectorText( iSector ).c_str(), iType, iLine,
+			LineName( line ).c_str(), (INT32)IsThePlayers( iSector ), iBefore, iLoyalty, (INT32)line.usOptional_LoyaltyRequired );
+		return;
+	}
+	SetFacilityProductionState( iColumn, iRow, 0, iType, iLine, how == "on" );
+	const INT32 iAfter = GetFactoryLeftoverProgress( iColumn, iRow, 0, iType, iLine );
+	Log( "SECTORVAL factory %s type %d line %d \"%s\": %s, progress %d before, %d after%s", SectorText( iSector ).c_str(), iType, iLine, LineName( line ).c_str(), how.c_str(),
+		iBefore, iAfter, ( iAfter >= 0 ) == ( how == "on" ) ? "" : " FAULT" );
+}
+
+static void FactoryHours( INT32 iHours, VRSectorLog Log )
+{
+	if ( iHours < 1 || iHours > 100 )
+	{
+		Log( "SECTORVAL factoryhours: FAULT, needs a number from 1 to 100" );
+		return;
+	}
+	const INT32 iBefore = LaptopSaveInfo.iCurrentBalance;
+	for ( INT32 i = 0; i < iHours; ++i )
+		HourlyFactoryUpdate();
+	Log( "SECTORVAL factoryhours %d: money %d before, %d after", iHours, iBefore, (INT32)LaptopSaveInfo.iCurrentBalance );
+}
+
+// forced: things in quantity on the ground where a sector's factory makes its own, so that a line has what it uses up
+static void Stock( INT32 iItem, INT32 iCount, INT32 iGridNo, VRSectorLog Log )
+{
+	if ( !SurfaceLoaded() || iItem < 1 || iItem >= (INT32)gMAXITEMS_READ || iCount < 1 || iCount > 50 || TileIsOutOfBounds( iGridNo ) )
+	{
+		Log( "SECTORVAL stock: FAULT, needs an item, a number from 1 to 50, a tile and a loaded surface sector" );
+		return;
+	}
+	for ( INT32 i = 0; i < iCount; ++i )
+	{
+		OBJECTTYPE object;
+		CreateItem( (UINT16)iItem, 100, &object );
+		AddItemToPool( iGridNo, &object, VISIBLE, 0, WORLD_ITEM_REACHABLE, 0 );
+	}
+	Log( "SECTORVAL stock: %d of item %d put on tile %d", iCount, iItem, iGridNo );
+}
+
 void VRSectorTest( const char* szLine, VRSectorLog Log )
 {
 	const std::vector<std::string> words = Words( szLine );
@@ -570,6 +807,22 @@ void VRSectorTest( const char* szLine, VRSectorLog Log )
 		SnakeBite( Number( words, 1, 0 ), Log );
 	else if ( what == "wealth" )
 		Values( FALSE, Log );
+	else if ( what == "raids" )
+		Raids( Log );
+	else if ( what == "raid" )
+		Raid( which, Number( words, 2, 0 ), Number( words, 3, 0 ), Log );
+	else if ( what == "workers" )
+		Workers( Number( words, 1, 0 ), Number( words, 2, 0 ), Number( words, 3, 0 ), Log );
+	else if ( what == "volunteers" )
+		Volunteers( Number( words, 1, 0 ), Log );
+	else if ( what == "factories" )
+		Factories( Log );
+	else if ( what == "factory" )
+		Factory( Number( words, 1, 0 ), Number( words, 2, 0 ), Number( words, 3, -1 ), Number( words, 4, -1 ), words.size() > 5 ? words[ 5 ] : "", Log );
+	else if ( what == "factoryhours" )
+		FactoryHours( Number( words, 1, 0 ), Log );
+	else if ( what == "stock" )
+		Stock( Number( words, 1, 0 ), Number( words, 2, 0 ), Number( words, 3, NOWHERE ), Log );
 	else if ( what == "thief" )
 		Thief( Number( words, 1, -1 ), Number( words, 2, 0 ), Log );
 	else

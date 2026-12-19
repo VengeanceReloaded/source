@@ -317,6 +317,8 @@ typedef struct PRODUCTION_LINE
 
 	// this vector contains all the items we need to create what we want in what quantity
 	std::vector<PRODUCTION_LINE_PREPRODUCT> usOptional_PreProducts;
+
+	INT16 sVRSector;	// VR: the only sector this line is in, -1 for every sector with the facility (VRFacilities.h)
 } PRODUCTION_LINE;
 
 // Flugente: facilitytype properties

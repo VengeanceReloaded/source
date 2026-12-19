@@ -56,6 +56,7 @@
 #include "LaptopSave.h"
 #include "BufferMan.h"
 #include <language.hpp>
+#include "VRFacilities.h"	// VR: which sector a production line is in
 
 // added by Flugente
 extern CHAR16 gzSectorNames[256][4][MAX_SECTOR_NAME_LENGTH];
@@ -8681,6 +8682,7 @@ void DetermineMapIntelData( INT32 asSectorZ )
 								for ( std::vector<PRODUCTION_LINE>::iterator prodit = gFacilityTypes[cnt].ProductionData.begin(), proditend = gFacilityTypes[cnt].ProductionData.end(); prodit != proditend;
 									++prodit, ++productioncnt )
 								{
+									if ( !VRProductionLineIsHere( *prodit, sector ) ) continue;	// VR: some lines belong to one sector only (VRFacilities.h)
 									if ( GetFacilityProductionState( SECTORX( sector ), SECTORY( sector ), 0, cnt, productioncnt ) )
 										activeproductionfound = TRUE;
 									else
