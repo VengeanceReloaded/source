@@ -425,6 +425,8 @@
 //       face <profile> <profile> to|away             the first one turns to the second, or his back on him
 //       fire <merc> <profile>|enemy                  one aimed shot with the gun in his hand
 //       bare <merc>                                  forced: all he carries lies at his feet
+//       down <merc>                                  forced: he collapses from loss of blood, 10 life left; "kill" then
+//                                                    leaves a body (a merc who dies standing of a bare wound leaves none)
 //       clothes <merc> <item>                        he puts on clothes, and whom they disguise him as
 //       assign <merc> doctor|patient|diagnose|treat|bury|fortify|squad
 //                                                    the assignment, if the game lets him ("treat": the sector's disease)
@@ -444,7 +446,10 @@
 //       weather forecast                             the weather the game has queued, by sector
 //       weather set none|rain|thunderstorm|sandstorm|snow
 //                                                    forced: this weather in the loaded sector
-//       plant <merc> <item> <for profile>            he lays a mine or trap on a clear tile the other one can reach
+//       plant <merc> <item> <for profile> [hidden]   he lays a mine or trap on a clear tile the other one can reach;
+//                                                    "hidden": forced: his side forgets it and nobody finds it (a merc
+//                                                    stops before a trap his side knows of)
+//       aside <merc> [<merc> ...]                    forced: they stand 14 to 24 tiles away from that tile
 //       planted [<label>]                            what is on that tile now
 //       turncoat report [<label>]                    every enemy here, who is a turncoat, the militia
 //       turncoat ask <merc>                          he talks to the nearest soldier; the log foretells the answer; then
@@ -458,6 +463,7 @@
 //       kit compare <merc> [<label>]                 what he carries against what was saved
 //       plan add <merc> <item> <count>               a row of what is built with the item goes on the sector's plan
 //       plan supply <merc> <item> <count>            forced: so many of them lie at his feet
+//       plan take <item>                             forced: every one of these lying in the sector is gone
 //       plan clear|demolish|report [<label>]         the plan emptied; all of it to be taken down; every tile of it
 //   office <what> ...                            the Arulco War Office on the laptop (VRCommandOfficeTest.h). FAULT in the
 //                                                log: the step did not work. "Forced": not the game's own doing:

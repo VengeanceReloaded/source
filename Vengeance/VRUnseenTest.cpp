@@ -310,6 +310,20 @@ static void Bare( const Line& words, VRUnseenLog Log )
 	Log( "UNSEEN bare: %d things of profile %d lie on tile %d", iItems, (INT32)pMerc->ubProfile, (INT32)pMerc->sGridNo );
 }
 
+// down <merc>: forced: he loses blood until he collapses with 10 life left. A merc who dies of a wound nobody inflicted
+// while he still stands leaves no body in 1.13 (CheckForAndHandleSoldierDeath has no such animation), so "down" goes
+// before "kill" where a body is wanted
+static void Down( const Line& words, VRUnseenLog Log )
+{
+	SOLDIERTYPE* pMerc = Merc( words, 1, TRUE, Log );
+	if ( !pMerc )
+		return;
+	if ( pMerc->stats.bLife > 10 )
+		pMerc->SoldierTakeDamage( ANIM_STAND, (INT16)( pMerc->stats.bLife - 10 ), 0, TAKE_DAMAGE_BLOODLOSS, NOBODY, NOWHERE, 0, TRUE );
+	Log( "UNSEEN down: profile %d has %d life, collapsed %d; blood and gore on %d (without it he leaves no body)", (INT32)pMerc->ubProfile, (INT32)pMerc->stats.bLife,
+		(INT32)pMerc->bCollapsed, (INT32)gGameSettings.fOptions[ TOPTION_BLOOD_N_GORE ] );
+}
+
 // clothes <merc> <item>: he puts on these clothes, as with a click on him, and is disguised by them if the game lets him
 static void PutOnClothes( const Line& words, VRUnseenLog Log )
 {
@@ -589,9 +603,9 @@ static void Forecast( VRUnseenLog Log )
 			const INT32 iChance = k < 2 ? (INT32)data.rainchance : k == 2 ? (INT32)data.sandstormchance : (INT32)data.snowchance;
 			++iCount;
 			iWrong += iChance ? 0 : 1;
+			const INT32 iMinutes = (INT32)( pEvent->uiTimeStamp / 60 );	// the queue counts in seconds
 			char part[ 48 ];
-			sprintf( part, " %s(day %d %02d:%02d)", SectorText( iSector ).c_str(), (INT32)( pEvent->uiTimeStamp / 1440 ), (INT32)( pEvent->uiTimeStamp % 1440 / 60 ),
-				(INT32)( pEvent->uiTimeStamp % 60 ) );
+			sprintf( part, " %s(day %d %02d:%02d)", SectorText( iSector ).c_str(), iMinutes / 1440, iMinutes % 1440 / 60, iMinutes % 60 );
 			if ( iCount <= 25 )
 				where << part;
 		}
@@ -664,8 +678,9 @@ static INT32 BombsAt( INT32 sTile )
 	return( iBombs );
 }
 
-// plant <merc> <item> <for profile>: the merc is put beside a clear tile that the other one can reach, and lays the item
-// there, as at the end of the planting animation; it can fail, then he tries again
+// plant <merc> <item> <for profile> [hidden]: the merc is put beside a clear tile that the other one can reach, and lays
+// the item there, as at the end of the planting animation; it can fail, then he tries again. "hidden": forced: the
+// player's side forgets it and nobody finds it, because in 1.13 a merc always stops before a trap his side knows of
 static void Plant( const Line& words, VRUnseenLog Log )
 {
 	SOLDIERTYPE* pMerc = Merc( words, 1, TRUE, Log );
@@ -688,6 +703,19 @@ static void Plant( const Line& words, VRUnseenLog Log )
 		DeleteObj( &pMerc->inv[ HANDPOS ] );
 		CreateItem( (UINT16)iItem, 100, &pMerc->inv[ HANDPOS ] );
 		HandleSoldierDropBomb( pMerc, sTile );
+	}
+	const BOOLEAN fHidden = Word( words, 4 ) == "hidden";
+	if ( fHidden )
+	{
+		RemoveBlueFlag( sTile, 0 );
+		for ( UINT32 i = 0; gWorldBombs && i < guiNumWorldBombs; ++i )
+		{
+			if ( !gWorldBombs[ i ].fExists || gWorldItems[ gWorldBombs[ i ].iItemIndex ].sGridNo != sTile )
+				continue;
+			OBJECTTYPE& object = gWorldItems[ gWorldBombs[ i ].iItemIndex ].object;
+			object.fFlags &= ~OBJECT_KNOWN_TO_BE_TRAPPED;
+			object[ 0 ]->data.bTrap = 100;	// above what any merc can notice
+		}
 	}
 	// he steps aside, out of the blast
 	const INT32 sAway = FreeTile( pMerc, sTile, 9, 16, FALSE, FALSE, FALSE );
@@ -712,6 +740,20 @@ static void PlantReport( const Line& words, VRUnseenLog Log )
 	const SoldierID id = WhoIsThere2( gsMarked, 0 );
 	Log( "UNSEEN planted %s: tile %d: armed things %d; on the ground there:%s; someone stands on it: %d (-1: nobody)", Word( words, 1 ).c_str(), gsMarked, BombsAt( gsMarked ),
 		items.str().empty() ? " nothing" : items.str().c_str(), id == NOBODY ? -1 : (INT32)id );
+}
+
+// aside <merc> [<merc> ...]: forced: they stand 14 to 24 tiles from the tile last planted, out of the way and the blast
+static void Aside( const Line& words, VRUnseenLog Log )
+{
+	for ( size_t i = 1; i < words.size(); ++i )
+	{
+		SOLDIERTYPE* pMerc = Merc( words, i, TRUE, Log );
+		if ( !pMerc )
+			continue;
+		const INT32 sTile = gsMarked == NOWHERE ? NOWHERE : FreeTile( pMerc, gsMarked, 14, 24, FALSE, FALSE, FALSE );
+		const BOOLEAN fGone = sTile != NOWHERE && TeleportSoldier( pMerc, sTile, TRUE );
+		Log( "UNSEEN aside: profile %d %s tile %d", (INT32)pMerc->ubProfile, fGone ? "stands on" : "FAULT, stays on", (INT32)pMerc->sGridNo );
+	}
 }
 
 // go <profile>|enemy planted|enemy|far|<tile> [ram]: a merc walks there, or the player's vehicle drives there, as a click
@@ -771,7 +813,17 @@ static void Go( const Line& words, VRUnseenLog Log )
 	const BOOLEAN fOff = pWho->EVENT_InternalGetNewSoldierPath( sTile, WALKING, pWho->bTeam == OUR_TEAM, TRUE );
 	gfKeyState[ SHIFT ] = fShift;
 	Log( "UNSEEN go: id %d, profile %d, from tile %d to tile %d, %d tiles%s; the path costs %d (0: there is none); %s; action points %d", (INT32)pWho->ubID, (INT32)pWho->ubProfile,
-		sFrom, sTile, (INT32)PythSpacesAway( sFrom, sTile ), fRam ? ", ramming" : "", iCost, fOff ? "off" : "HE DOES NOT GO", (INT32)pWho->bActionPoints );
+		sFrom, sTile, (INT32)PythSpacesAway( sFrom, sTile ), fRam ? ", ramming" : "", iCost, fOff ? "off" : "FAULT, HE DOES NOT GO", (INT32)pWho->bActionPoints );
+	if ( fOff )
+		return;
+	// who may be in the way
+	for ( INT32 iTeam = 0; iTeam < MAXTEAMS; ++iTeam )
+	{
+		const std::vector<SOLDIERTYPE*> team = TeamOf( iTeam );
+		for ( size_t i = 0; i < team.size(); ++i )
+			if ( team[ i ] != pWho && team[ i ]->bInSector && PythSpacesAway( team[ i ]->sGridNo, sTile ) <= 4 )
+				Log( "UNSEEN   near that tile: id %d, profile %d, on tile %d", (INT32)team[ i ]->ubID, (INT32)team[ i ]->ubProfile, (INT32)team[ i ]->sGridNo );
+	}
 }
 
 // --- turncoats --------------------------------------------------------------------------------------------------
@@ -1082,6 +1134,23 @@ static void Plan( const Line& words, VRUnseenLog Log )
 		Log( "UNSEEN plan clear: %d tiles were on the plan, now %d", (INT32)nodes.size(), (INT32)GetAllForticationGridNo().size() );
 		return;
 	}
+	if ( what == "take" )
+	{
+		// forced: every one of these lying in the sector is gone
+		const INT32 iGone = Number( words, 2, 0 );
+		INT32 iTaken = 0;
+		for ( UINT32 i = 0; i < guiNumWorldItems && iGone > 0; ++i )
+		{
+			if ( !gWorldItems[ i ].fExists || gWorldItems[ i ].object.usItem != iGone )
+				continue;
+			if ( gWorldItems[ i ].sGridNo != NOWHERE )
+				RemoveItemFromPool( gWorldItems[ i ].sGridNo, (INT32)i, gWorldItems[ i ].ubLevel );
+			gWorldItems[ i ].fExists = FALSE;
+			++iTaken;
+		}
+		Log( "UNSEEN plan take: %d heaps of item %d are gone from the sector", iTaken, iGone );
+		return;
+	}
 	if ( what == "demolish" )
 	{
 		// every tile of the plan becomes one to take down: the first mark takes it off the plan, the second puts it on again
@@ -1167,6 +1236,8 @@ void VRUnseenTest( const char* szLine, VRUnseenLog Log )
 		Fire( words, Log );
 	else if ( what == "bare" )
 		Bare( words, Log );
+	else if ( what == "down" )
+		Down( words, Log );
 	else if ( what == "clothes" )
 		PutOnClothes( words, Log );
 	else if ( what == "assign" )
@@ -1183,6 +1254,8 @@ void VRUnseenTest( const char* szLine, VRUnseenLog Log )
 		Plant( words, Log );
 	else if ( what == "planted" )
 		PlantReport( words, Log );
+	else if ( what == "aside" )
+		Aside( words, Log );
 	else if ( what == "go" )
 		Go( words, Log );
 	else if ( what == "fight" )
