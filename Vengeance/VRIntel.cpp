@@ -193,7 +193,8 @@ static void RisEmail( VRIntelLog pLog )
 {
 	for ( EmailPtr pEmail = pEmailList; pEmail; pEmail = pEmail->Next )
 	{
-		if ( pEmail->usOffset != INTEL_ENRICO_INTRO )
+		// an email from Emails.xml keeps its old number in the third data (AddEmailFromXML), and the game goes by that too
+		if ( pEmail->usOffset != INTEL_ENRICO_INTRO && !( pEmail->EmailVersion == TYPE_EMAIL_XML && pEmail->iThirdData == INTEL_ENRICO_INTRO ) )
 			continue;
 
 		// the "new mail" box is answered first; then as EmailBtnCallBack does for a click on the line
