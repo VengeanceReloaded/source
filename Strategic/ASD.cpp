@@ -383,7 +383,7 @@ void ASDDecideHeliOperations()
 		// safety: make sure heli has fuel and is repaired (player might have sabotaged us...)
 		UpdateEnemyHeli( id );
 
-		if ( (*it).flagmask & ENEMYHELI_ORDERS )
+		if ( (*it).flagmask & (ENEMYHELI_ORDERS|ENEMYHELI_DESTROYED) )	// VR: or lost in that update
 			continue;
 
 		// if we dont have enough soldiers left to staff a helicopter, don't send one out
@@ -836,16 +836,17 @@ static void AddNewHeliAtSecondBase( UINT8 aBase )
 }
 
 // VR: the whole function. The base of a heli in the air has fallen: it flies to the base in use if that one has room for it and its
-// fuel lasts. FALSE: the enemy has lost it.
-static BOOLEAN EnemyHeliChangesBase( ENEMY_HELI& heli )
+// fuel lasts. Returns its place in the list, which can be a new one, or -1: the enemy has lost it.
+static INT16 EnemyHeliChangesBase( INT16 id )
 {
+	ENEMY_HELI& heli = gEnemyHeliVector[id];
 	const INT32 base = VREnemyHeliBase( );
 
 	if ( base == VR_NO_HELI_BASE || NumEnemyHelisOfBase( base ) >= VREnemyHeliMax( base ) )
-		return FALSE;
+		return -1;
 
 	if ( abs( SECTORX( heli.sector_current ) - SECTORX( base ) ) + abs( SECTORY( heli.sector_current ) - SECTORY( base ) ) > heli.fuel )
-		return FALSE;
+		return -1;
 
 	if ( VREnemyHeliIsSecondBase( base ) )
 		ClearSecondEnemyHeliBase( base );
@@ -856,7 +857,30 @@ static BOOLEAN EnemyHeliChangesBase( ENEMY_HELI& heli )
 	if ( heli.sector_current != heli.sector_home )
 		heli.SetHeliFlightPath( heli.sector_home );
 
-	return TRUE;
+	// the first base has parking tiles for the first two places of the list only: a heli bought for the second base takes one of
+	// those, or it would stand there unseen. Events still waiting for its old place find a destroyed heli and do nothing
+	if ( !VREnemyHeliIsSecondBase( base ) && id >= ENEMYHELI_MAX )
+	{
+		for ( INT16 place = 0; place < ENEMYHELI_MAX; ++place )
+		{
+			if ( gEnemyHeliVector[place].flagmask & ENEMYHELI_DESTROYED )
+			{
+				gEnemyHeliVector[place] = heli;
+
+				heli.flagmask = ENEMYHELI_DESTROYED;
+				heli.sector_current = 0;
+				heli.sector_destination = 0;
+				heli.sector_waypoint = 0;
+				heli.troopcount = 0;
+				heli.hp = 0;
+				heli.fuel = 0;
+
+				return place;
+			}
+		}
+	}
+
+	return id;
 }
 
 // all enemy helis carrying troops in this sector drop these into combat, and get the order to head home
@@ -1020,13 +1044,21 @@ void UpdateEnemyHeli( INT16 id )
 			return;
 
 		// VR: with its base in the player's hands a heli still lands the troops it carries, then flies to the other base; with no room there the enemy has lost it
-		if ( !(heli.flagmask & ENEMYHELI_ORDER_DROPTROOPS) && !IsSectorEnemyControlled( SECTORX( heli.sector_home ), SECTORY( heli.sector_home ), 0 ) && !EnemyHeliChangesBase( heli ) )
+		if ( !(heli.flagmask & ENEMYHELI_ORDER_DROPTROOPS) && !IsSectorEnemyControlled( SECTORX( heli.sector_home ), SECTORY( heli.sector_home ), 0 ) )
 		{
-			heli.flagmask = ENEMYHELI_DESTROYED;
-			heli.hp = 0;
-			heli.fuel = 0;
-			heli.troopcount = 0;
-			return;
+			const INT16 place = EnemyHeliChangesBase( id );
+
+			if ( place < 0 )
+			{
+				heli.flagmask = ENEMYHELI_DESTROYED;
+				heli.hp = 0;
+				heli.fuel = 0;
+				heli.troopcount = 0;
+				return;
+			}
+
+			if ( place != id )
+				return UpdateEnemyHeli( place );
 		}
 
 		if ( heli.flagmask & ENEMYHELI_ORDER_GOTODESTINATION )

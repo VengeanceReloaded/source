@@ -13,6 +13,7 @@
 // - If the enemy takes Burton Airport back, it buys there again, two helicopters in all; one at Tracona's stays there.
 // - Burton's parking tiles belong to the first two places of the list of helicopters, as in 1.13. A helicopter bought for
 //   Tracona's airport gets a later place, so that those captured at Burton stay where they stand.
+//   One that moves from Tracona's to Burton takes one of the first two places again.
 //
 // Mod_Settings.ini, [Enemy Heli]; without the keys V:R's values hold:
 //   ENEMYHELI_SECOND_BASE_X = 16, ENEMYHELI_SECOND_BASE_Y = 14		(X = 0: no second base)
