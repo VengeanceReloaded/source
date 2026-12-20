@@ -55,9 +55,16 @@ static void TurnHostile( SOLDIERTYPE* pIggy )
 	VRMeetingTurnHostile( pIggy );
 }
 
+// There has been a fight while the talk was open. Not saved: the game cannot be saved during a talk.
+static BOOLEAN gfFightDuringTalk = FALSE;
+
 void VRIggyCheckMeeting( void )
 {
 	UINT8& ubMeeting = gubFact[ VR_FACT_IGGY_MEETING ];
+
+	// noted before the waiting below, which can outlast a short fight
+	if ( ubMeeting == MEETING_TALKING && ( gTacticalStatus.uiFlags & INCOMBAT ) )
+		gfFightDuringTalk = TRUE;
 
 	if ( ubMeeting == MEETING_OVER || ubMeeting == MEETING_ON_HOLD )
 		return;
@@ -96,7 +103,10 @@ void VRIggyCheckMeeting( void )
 			// his talk all the same, and opens when the merc has finished (seen on 28 November 2026:
 			// left at "not held", the talk ran untracked and closing it did nothing)
 			if ( InitiateConversation( pIggy, MercPtrs[ ubMerc ], NPC_INITIAL_QUOTE, 0 ) || gfConversationPending )
+			{
 				ubMeeting = MEETING_TALKING;
+				gfFightDuringTalk = FALSE;
+			}
 			break;
 		}
 
@@ -106,6 +116,16 @@ void VRIggyCheckMeeting( void )
 			if ( DefusedByADolvich() )
 			{
 				ubMeeting = MEETING_ON_HOLD;
+				break;
+			}
+			// The player's closing it goes another way (VRIggyTalkEndsWithAWord). A fight takes the panel down
+			// too (CommonEnterCombatModeCode), and the player cannot start one from the talk: such a talk does
+			// not count, the same as Bubba's (Andrzej, 20 December 2026). He is as he was before it: he can be
+			// addressed, and walks up again once the fight is over.
+			if ( gfFightDuringTalk )
+			{
+				ubMeeting = MEETING_NOT_HELD;
+				gubFact[ VR_FACT_IGGY_WANTS_TO_TALK ] = FALSE;
 				break;
 			}
 			ubMeeting = MEETING_ENDING;
@@ -177,6 +197,7 @@ BOOLEAN VRIggyTalksWhenAddressed( SOLDIERTYPE* pSoldier )
 			// walks up, because his script goes by it once he has turned on the squad.
 			gubFact[ VR_FACT_IGGY_WANTS_TO_TALK ] = TRUE;
 			gubFact[ VR_FACT_IGGY_MEETING ] = MEETING_TALKING;
+			gfFightDuringTalk = FALSE;
 			return( TRUE );
 
 		case MEETING_TALKING:

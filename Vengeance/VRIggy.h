@@ -28,6 +28,9 @@
 //     record 0 is triggered: his apology, and with it he turns hostile. Closing with
 //     Done keeps the panel open for that line. Nothing is said twice: he is never on
 //     1.13's list during the meeting.
+//   - A talk that somebody else's fight breaks off does not count (Andrzej, 20 December
+//     2026: "same as Bubba"): he is as he was before it, can be addressed, and walks up
+//     again once the fight is over. His opening line is not said a second time.
 //   - Threaten ends it at once through his script (two lines, then the action below).
 //
 // What is script and what is code:
