@@ -180,7 +180,16 @@ void UnMarkMovementReserved( SOLDIERTYPE *pSoldier )
 	}
 }
 
+// VR: the body of TileIsClear, with the directions already looked at from where the soldier stands (one bit each). The way
+// "round" another person can lead straight back to him, and the function then called itself for ever.
+static INT8 TileIsClearFrom( SOLDIERTYPE *pSoldier, INT8 bDirection,  INT32 sGridNo, INT8 bLevel, UINT8 ubLookedAt );
+
 INT8 TileIsClear( SOLDIERTYPE *pSoldier, INT8 bDirection,  INT32 sGridNo, INT8 bLevel )
+{
+	return( TileIsClearFrom( pSoldier, bDirection, sGridNo, bLevel, 0 ) );	// VR
+}
+
+static INT8 TileIsClearFrom( SOLDIERTYPE *pSoldier, INT8 bDirection,  INT32 sGridNo, INT8 bLevel, UINT8 ubLookedAt )
 {
 	INT32		sTempDestGridNo;
 	INT32 sNewGridNo;
@@ -237,6 +246,8 @@ INT8 TileIsClear( SOLDIERTYPE *pSoldier, INT8 bDirection,  INT32 sGridNo, INT8 b
 						if ( PlotPath( pSoldier, pSoldier->pathing.sFinalDestination, NO_COPYROUTE, NO_PLOT, TEMPORARY, pSoldier->usUIMovementMode, NOT_STEALTH, FORWARD, pSoldier->bActionPoints ) )
 						{
 							pSoldier->pathing.bPathStored = FALSE;
+							// VR: left set from an earlier wait, this would lead him through buddy again, not round him
+							pSoldier->ubDelayedMovementFlags &= (~DELAYED_MOVEMENT_FLAG_PATH_THROUGH_PEOPLE);
 							// OK, make guy go here...
 							pSoldier->EVENT_GetNewSoldierPath( pSoldier->pathing.sFinalDestination, pSoldier->usUIMovementMode );
 							// Restore final dest....
@@ -246,7 +257,17 @@ INT8 TileIsClear( SOLDIERTYPE *pSoldier, INT8 bDirection,  INT32 sGridNo, INT8 b
 							// Is the next tile blocked too?
 							sNewGridNo = NewGridNo( pSoldier->sGridNo, DirectionInc( (UINT8)guiPathingData[ 0 ] ) );
 
-							return( TileIsClear( pSoldier, (UINT8)guiPathingData[ 0 ], sNewGridNo, pSoldier->pathing.bLevel ) );
+							// VR: that way was looked at already and is blocked: wait, as for anyone who is moving. The flag and
+							// the direction are set as they would be on finding it blocked, so that the other one can give way.
+							ubLookedAt |= (UINT8)( 1 << bDirection );
+							if ( ubLookedAt & ( 1 << ( guiPathingData[ 0 ] & 7 ) ) )
+							{
+								pSoldier->flags.fBlockedByAnotherMerc = TRUE;
+								pSoldier->bBlockedByAnotherMercDirection = (INT8)guiPathingData[ 0 ];
+								return( MOVE_TILE_TEMP_BLOCKED );
+							}
+
+							return( TileIsClearFrom( pSoldier, (UINT8)guiPathingData[ 0 ], sNewGridNo, pSoldier->pathing.bLevel, ubLookedAt ) );	// VR
 						}
 						else
 						{

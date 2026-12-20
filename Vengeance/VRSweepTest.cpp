@@ -45,6 +45,8 @@
 #include "worldman.h"
 #include "Isometric Utils.h"
 #include "PATHAI.H"
+#include "soldier tile.h"
+#include "ai.h"
 #include "Tile Animation.h"
 #include "TileDat.h"
 #include "tiledef.h"
@@ -71,6 +73,7 @@ BOOLEAN IsAnyMercMercsHired( );
 UINT8 CountNumberOfMercMercsHired();
 INT32 GetNumberOfHiredMercs();
 extern INT32 giMercTotalContractCharge;
+extern BOOLEAN gfGetNewPathThroughPeople;	// Tactical/Soldier Control.cpp
 
 static std::vector<std::string> Words( const char* szLine )
 {
@@ -1067,6 +1070,125 @@ static void Approach( const std::vector<std::string>& words, VRSweepLog Log )
 		p.ubApproachMod[2][0], p.ubApproachMod[2][1], p.ubApproachMod[2][2], p.ubApproachMod[2][3] );
 }
 
+// faceoff / faceoff report: two civilians walk into each other, the state in which 1.13's TileIsClear called itself
+// for ever (crash report 024 of 20 December 2026). "Forced": the two are put there by the test.
+static SoldierID gFaceOff[ 2 ] = { NOBODY, NOBODY };
+static INT32 gsFaceOffFrom[ 2 ], gsFaceOffTo[ 2 ];
+
+static BOOLEAN FaceOffGround( SOLDIERTYPE* pSoldier, INT32 sGridNo )
+{
+	// two steps before the first, four behind the second, and a free row on both sides to go round by
+	for ( INT32 y = -1; y <= 1; ++y )
+	{
+		for ( INT32 x = -4; x <= 5; ++x )
+		{
+			const INT32 sTile = sGridNo + y * WORLD_COLS + x;
+			if ( TileIsOutOfBounds( sTile ) || !GridNoOnVisibleWorldTile( sTile ) || WhoIsThere2( sTile, 0 ) != NOBODY || !NewOKDestination( pSoldier, sTile, TRUE, 0 ) )
+				return( FALSE );
+		}
+	}
+	return( TRUE );
+}
+
+static void FaceOffBlocked( SOLDIERTYPE* pSoldier, INT8 bDirection, INT32 sOther, INT32 sTo )
+{
+	pSoldier->usUIMovementMode = WALKING;
+	pSoldier->pathing.sFinalDestination = sTo;
+	pSoldier->flags.fBlockedByAnotherMerc = TRUE;
+	pSoldier->bBlockedByAnotherMercDirection = bDirection;
+	SetDelayedTileWaiting( pSoldier, sOther, 1 );
+	// as the AI leaves one whom it has sent somewhere
+	pSoldier->aiData.bAction = AI_ACTION_WALK;
+	pSoldier->aiData.usActionData = sTo;
+	pSoldier->aiData.bActionInProgress = TRUE;
+}
+
+static void FaceOff( const std::vector<std::string>& words, VRSweepLog Log )
+{
+	if ( words.size() > 1 && words[1] == "report" )
+	{
+		for ( INT32 i = 0; i < 2; ++i )
+		{
+			if ( gFaceOff[ i ] == NOBODY )
+			{
+				Log( "SWEEP faceoff report: FAULT, the two were never set up" );
+				return;
+			}
+			SOLDIERTYPE* pSoldier = gFaceOff[ i ];
+			Log( "SWEEP faceoff report: person %d is on tile %d, %d tiles from where he met the other (tile %d), %d from where he was going; waiting %d", i + 1,
+				pSoldier->sGridNo, (INT32)PythSpacesAway( pSoldier->sGridNo, gsFaceOffFrom[ i ] ), gsFaceOffFrom[ i ],
+				(INT32)PythSpacesAway( pSoldier->sGridNo, gsFaceOffTo[ i ] ), (INT32)pSoldier->flags.fDelayedMovement );
+		}
+		return;
+	}
+
+	SOLDIERTYPE* pTwo[ 2 ] = { NULL, NULL };
+	INT32 iFound = 0;
+	for ( SoldierID id = gTacticalStatus.Team[ CIV_TEAM ].bFirstID; id <= gTacticalStatus.Team[ CIV_TEAM ].bLastID && iFound < 2; ++id )
+	{
+		SOLDIERTYPE* pSoldier = id;
+		if ( pSoldier->bActive && pSoldier->bInSector && pSoldier->stats.bLife >= OKLIFE && pSoldier->aiData.bNeutral && pSoldier->pathing.bLevel == 0 &&
+			 pSoldier->ubProfile == NO_PROFILE && !( pSoldier->flags.uiStatusFlags & ( SOLDIER_MULTITILE | SOLDIER_VEHICLE ) ) &&
+			 ( IS_MERC_BODY_TYPE( pSoldier ) || IS_CIV_BODY_TYPE( pSoldier ) ) )
+			pTwo[ iFound++ ] = pSoldier;
+	}
+	if ( iFound < 2 )
+	{
+		Log( "SWEEP faceoff: FAULT, fewer than two civilians to use" );
+		return;
+	}
+
+	INT32 sGround = NOWHERE;
+	INT32 iNearest = 10000;
+	for ( INT32 sTile = 0; sTile < WORLD_MAX; ++sTile )
+	{
+		const INT32 iDistance = PythSpacesAway( sTile, pTwo[ 0 ]->sGridNo );
+		if ( iDistance < iNearest && FaceOffGround( pTwo[ 0 ], sTile ) )
+		{
+			sGround = sTile;
+			iNearest = iDistance;
+		}
+	}
+	if ( sGround == NOWHERE )
+	{
+		Log( "SWEEP faceoff: FAULT, no open ground" );
+		return;
+	}
+
+	for ( INT32 i = 0; i < 2; ++i )
+	{
+		pTwo[ i ]->EVENT_StopMerc( pTwo[ i ]->sGridNo, pTwo[ i ]->ubDirection );
+		gFaceOff[ i ] = pTwo[ i ]->ubID;
+		gsFaceOffFrom[ i ] = sGround + i;
+		if ( !TeleportSoldier( pTwo[ i ], sGround + i, TRUE ) || pTwo[ i ]->sGridNo != sGround + i )
+		{
+			Log( "SWEEP faceoff: FAULT, person %d could not be put on tile %d", i + 1, sGround + i );
+			gFaceOff[ 0 ] = NOBODY;
+			return;
+		}
+	}
+	gsFaceOffTo[ 0 ] = sGround + 5;
+	gsFaceOffTo[ 1 ] = sGround - 4;
+
+	// Twice the first one asks about the tile where the second stands, as HandleNextTileWaiting asks for one who waits.
+	// 1: every way he is given leads through people, so also round the second one straight back to him: he must be told to
+	//    wait (-1). 2: only his own mark for it is left over from an earlier wait, as in the crash: he must get round (1).
+	for ( INT32 iRound = 1; iRound <= 2; ++iRound )
+	{
+		FaceOffBlocked( pTwo[ 1 ], WEST, sGround, gsFaceOffTo[ 1 ] );
+		FaceOffBlocked( pTwo[ 0 ], EAST, sGround + 1, gsFaceOffTo[ 0 ] );
+		pTwo[ 0 ]->ubDelayedMovementFlags |= DELAYED_MOVEMENT_FLAG_PATH_THROUGH_PEOPLE;
+
+		Log( "SWEEP faceoff %d: forced, persons %d and %d on tiles %d and %d; asking", iRound, (INT32)pTwo[ 0 ]->ubID.i, (INT32)pTwo[ 1 ]->ubID.i, sGround, sGround + 1 );
+		gfGetNewPathThroughPeople = ( iRound == 1 );
+		const INT8 bAnswer = TileIsClear( pTwo[ 0 ], EAST, sGround + 1, 0 );
+		gfGetNewPathThroughPeople = FALSE;
+
+		const INT8 bExpected = ( iRound == 1 ) ? MOVE_TILE_TEMP_BLOCKED : MOVE_TILE_CLEAR;
+		Log( "SWEEP faceoff %d: answer %d, expected %d%s", iRound, (INT32)bAnswer, (INT32)bExpected, bAnswer == bExpected ? "" : " FAULT" );
+	}
+}
+
 void VRSweepTest( const char* szLine, VRSweepLog Log )
 {
 	const std::vector<std::string> words = Words( szLine );
@@ -1138,6 +1260,8 @@ void VRSweepTest( const char* szLine, VRSweepLog Log )
 		SeatBoard( words, Log );
 	else if ( what == "seat" )
 		Seat( words, Log );
+	else if ( what == "faceoff" )
+		FaceOff( words, Log );
 	else
 		Log( "  sweep: not understood: %s", szLine );
 }
