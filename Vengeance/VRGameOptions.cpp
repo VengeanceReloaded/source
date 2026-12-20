@@ -171,6 +171,8 @@ void VRLoadExternalOptions( void )
 	gVRExternalOptions.fLightVegetationStopsHEAmmo = iniReader.ReadBoolean( "Tactical Gameplay Settings", "LIGHT_VEGETATION_STOPS_HE_AMMO", FALSE );
 	gVRExternalOptions.fHeatIntolerantColdDesertNights = iniReader.ReadBoolean( "Strategic Gameplay Settings", "HEAT_INTOLERANT_COLD_DESERT_NIGHTS", TRUE );
 	gVRExternalOptions.fHeatIntolerantColdTropicalNights = iniReader.ReadBoolean( "Strategic Gameplay Settings", "HEAT_INTOLERANT_COLD_TROPICAL_NIGHTS", FALSE );
+	// old V:R's key, V:R's value as default (Andrzej, 20 December 2026: "All as recommended", gun pictures brought back)
+	gVRExternalOptions.fExtendedItemImages = iniReader.ReadBoolean( "Extended Options", "EXTENDED_ITEM_IMAGES", TRUE );
 
 	// the enemy's supply convoys: their bases (VRConvoys.h)
 	VRLoadConvoyBases();

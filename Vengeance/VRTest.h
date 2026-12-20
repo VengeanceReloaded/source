@@ -583,6 +583,12 @@
 //                                                tile, two to five tiles away unless <near> and <far> are given, from which each tile sees the other; both
 //                                                are turned to face each other and look. (`move` puts a character
 //                                                near a tile whatever stands between.)
+//   gunpicture <gun> [<part> ...] [expect <file> ...|expect plain]
+//                                                a new gun with those parts attached (default attachments
+//                                                too): which parts are on and which pictures it is drawn from
+//                                                in the description box and the zoomed sector inventory
+//                                                (VRGunPictures.h), "plain" for 1.13's picture. FAULT in the
+//                                                log: a part that does not attach, or not the pictures expected
 //   itemfeatures <item>                          write to the log what an item has of the features 1.13 added after
 //                                                V:R's branch: what it gives the robot, fire resistance, climbing with
 //                                                it on the back, an explosion-proof pouch, a bloodied version,

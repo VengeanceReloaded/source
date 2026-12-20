@@ -76,6 +76,7 @@ struct VR_EXTERNAL_OPTIONS
 	// [Strategic Gameplay Settings] HEAT_INTOLERANT_COLD_*_NIGHTS: a heat intolerant merc does not suffer at night there
 	BOOLEAN	fHeatIntolerantColdDesertNights;	// HEAT_INTOLERANT_COLD_DESERT_NIGHTS (V:R TRUE)
 	BOOLEAN	fHeatIntolerantColdTropicalNights;	// HEAT_INTOLERANT_COLD_TROPICAL_NIGHTS (V:R FALSE)
+	BOOLEAN	fExtendedItemImages;	// [Extended Options] EXTENDED_ITEM_IMAGES: guns drawn with their parts on (VRGunPictures.h; V:R TRUE)
 };
 extern VR_EXTERNAL_OPTIONS gVRExternalOptions;
 

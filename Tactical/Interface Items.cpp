@@ -1,5 +1,6 @@
 	#include "mapscreen.h"
 	#include "VRInterface.h"	// VR: V:R's own pictures
+	#include "VRGunPictures.h"	// VR: guns drawn with their parts
 	#include <stdio.h>
 	#include "sgp.h"
 	#include "himage.h"
@@ -4517,11 +4518,12 @@ void MAPINVRenderItem( UINT32 uiBuffer, SOLDIERTYPE * pSoldier, OBJECTTYPE  *pOb
 	sCenY =  sY + (INT16)( abs( sHeight - (double)usHeight ) / 2 ) - pTrav->sOffsetY;
 
 	// If option, draw item shadow.
-	if(gGameSettings.fOptions[ TOPTION_SHOW_ITEM_SHADOW ])
+	if(gGameSettings.fOptions[ TOPTION_SHOW_ITEM_SHADOW ] && !VRHasGunPicture( pObject ))	// VR: was without the gun picture test
 	{
 		BltVideoObjectOutlineShadow( guiSAVEBUFFER, hVObject, 0, sCenX - 2, sCenY + 2  );
 	}
 	// Draw the item on-screen.
+	if ( !VRDrawGunPicture( uiBuffer, pObject, sX + sWidth/2, sY + sHeight/2 ) )	// VR: a gun drawn with its parts (VRGunPictures.h)
 	BltVideoObject( uiBuffer , hVObject, 0, sCenX, sCenY , VO_BLT_SRCTRANSPARENCY,NULL );
 
 	// OUTLINE
@@ -6940,10 +6942,11 @@ void RenderItemDescriptionBox( )
 		}
 
 		// Display item
-		if(gGameSettings.fOptions[ TOPTION_SHOW_ITEM_SHADOW ])
+		if(gGameSettings.fOptions[ TOPTION_SHOW_ITEM_SHADOW ] && !VRHasGunPicture( gpItemDescObject ))	// VR: was without the gun picture test
 		{
 			BltVideoObjectOutlineShadowFromIndex( guiSAVEBUFFER, guiItemGraphic, 0, sCenX - 2, sCenY + 2  );
 		}
+		if ( !VRDrawGunPicture( guiSAVEBUFFER, gpItemDescObject, ITEMDESC_ITEM_X + ITEMDESC_ITEM_WIDTH/2, ITEMDESC_ITEM_Y + ITEMDESC_ITEM_HEIGHT/2 ) )	// VR: a gun drawn with its parts (VRGunPictures.h)
 		BltVideoObjectFromIndex( guiSAVEBUFFER, guiItemGraphic, 0, sCenX, sCenY, VO_BLT_SRCTRANSPARENCY, NULL );
 
 		// HEADROCK HAM 5: Superimpose with Transform Icon graphic
