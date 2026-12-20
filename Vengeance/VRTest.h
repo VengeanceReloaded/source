@@ -413,6 +413,48 @@
 //       clear                                        forced: no mini event is queued any more
 //       report <label>                               money, intel, militia, loyalty; every merc's stats, traits (the
 //                                                    soldier's against his profile's), hours away; what is queued
+//   unseen <what> ...                            1.13's features nobody had seen in V:R (VRUnseenTest.h). FAULT in the
+//                                                log: the step did not work. "Forced": not the game's own doing:
+//       state <profile>|enemies [<label>]            one line each: tile, facing, life, breath, action points, what is in
+//                                                    his hands and how whole, a shield up, collapsed, at the wheel, disguise
+//       enemy <merc> <near> <far> [<n>]              forced: the army's n-th soldier on the map stands in sight of the merc
+//       face <profile> <profile> to|away             the first one turns to the second, or his back on him
+//       fire <merc> <profile>|enemy                  one aimed shot with the gun in his hand
+//       bare <merc>                                  forced: all he carries lies at his feet
+//       clothes <merc> <item>                        he puts on clothes, and whom they disguise him as
+//       assign <merc> doctor|patient|diagnose|treat|bury|fortify|squad
+//                                                    the assignment, if the game lets him ("treat": the sector's disease)
+//       go <profile>|enemy planted|enemy|far|<tile> [ram]
+//                                                    a merc walks or the player's vehicle drives there; "ram": as with Shift
+//       fight                                        turn-based combat begins with the player's turn
+//       disease report [<label>]                     every merc's illnesses, the sector's disease and corpses, the W.H.O.
+//       disease odds <merc> [<times>]                the game's check for handling a corpse that many times, per illness
+//       disease infect <merc> <disease>              forced: he catches it (numbers of Disease.xml)
+//       disease points <merc> <disease> <points>     forced: so many points more, or fewer
+//       disease age <hours>                          forced: the corpses on the map are that much older
+//       who main|link <n>|press                      on the laptop: the W.H.O.'s site by its bookmark, its links (0 to 2), the
+//                                                    subscription's button
+//       melody main|link <n>                         the same for MeLoDY's site (0 to 3)
+//       opinion <merc> <merc> [<label>]              what each thinks of the other, by birth, by day and by event
+//       weather report [<label>]                     the loaded sector's weather, what it takes, every merc's sight and hearing
+//       weather forecast                             the weather the game has queued, by sector
+//       weather set none|rain|thunderstorm|sandstorm|snow
+//                                                    forced: this weather in the loaded sector
+//       plant <merc> <item> <for profile>            he lays a mine or trap on a clear tile the other one can reach
+//       planted [<label>]                            what is on that tile now
+//       turncoat report [<label>]                    every enemy here, who is a turncoat, the militia
+//       turncoat ask <merc>                          he talks to the nearest soldier; the log foretells the answer; then
+//       turncoat choose <1 to 4>                     recruit, seduce, money, intel: the box's list and its button
+//       turncoat switch <merc>                       he gives the nearest turncoat the sign to change sides
+//       use <merc> <tile>                            he walks to a computer, a shelf or a tap and uses it, as by a click
+//       kit save <merc> <name>                       a gear template of what he carries
+//       kit open <merc>                              on the map screen: the sector's inventory and his
+//       kit strip <merc>                             forced: all he carries goes into the sector's inventory
+//       kit load <merc> <name>                       he takes up the template from the sector's inventory
+//       kit compare <merc> [<label>]                 what he carries against what was saved
+//       plan add <merc> <item> <count>               a row of what is built with the item goes on the sector's plan
+//       plan supply <merc> <item> <count>            forced: so many of them lie at his feet
+//       plan clear|demolish|report [<label>]         the plan emptied; all of it to be taken down; every tile of it
 //   office <what> ...                            the Arulco War Office on the laptop (VRCommandOfficeTest.h). FAULT in the
 //                                                log: the step did not work. "Forced": not the game's own doing:
 //       report                                       open or not, supplies, directive, every region with its policies,
