@@ -16,6 +16,7 @@
 #include "types.h"
 
 class SOLDIERTYPE;
+class OBJECTTYPE;
 
 #include "Overhead Types.h"	// SoldierID; after the line above, which is how V:R's files name the class
 
@@ -26,6 +27,10 @@ void VRUpdateComputedFact( UINT16 usFact, ProfileID ubProfileID );
 // HandleNPCDoAction (Tactical/Interface Dialogue.cpp), for an action code 1.13 does not
 // know. TRUE if one of V:R's quests carried it out.
 BOOLEAN VRHandleNPCDoAction( ProfileID ubTargetNPC, UINT16 usActionCode, UINT8 ubQuoteNum );
+
+// HandleNPCItemGiven (Tactical/Interface Dialogue.cpp): a script record gives the player an
+// item, and the character is about to walk up with it. TRUE: V:R's quest has handed it over.
+BOOLEAN VRHandsOverItem( ProfileID ubNPC, OBJECTTYPE* pObject );
 
 // Every tactical tick, beside 1.13's check of its hostile-or-say-quote list
 // (ExecuteOverhead, Tactical/Overhead.cpp): characters who open a talk of their own,

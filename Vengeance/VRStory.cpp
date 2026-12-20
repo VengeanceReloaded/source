@@ -122,6 +122,11 @@ BOOLEAN VRCannotMoveStrategically( const SOLDIERTYPE* pSoldier )
 	return( VRConmanCannotMoveStrategically( pSoldier ) );
 }
 
+BOOLEAN VRHandsOverItem( ProfileID ubNPC, OBJECTTYPE* pObject )
+{
+	return( VRConmanHandsOverItem( ubNPC, pObject ) );
+}
+
 BOOLEAN VRTakesItemsWhileHostile( ProfileID ubNPC )
 {
 	return( VRConmanBuyerTakesItemsWhileHostile( ubNPC ) );

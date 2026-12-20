@@ -82,25 +82,33 @@ static SOLDIERTYPE* NearestPlayerMerc( SOLDIERTYPE* pFrom )
 	return( id );
 }
 
-// The giver takes that much money out of thin air and hands it over.
-static void HandMoney( SOLDIERTYPE* pFrom, SOLDIERTYPE* pTo, UINT32 uiAmount )
+// What this affair's characters hand over goes straight into the merc's pockets, or to his feet if they are
+// full. In 1.13 a character walks up to the merc and hands the thing across, which needs a free tile straight
+// beside the merc; in the middle of a squad there is none, and the thing is then lost or left lying at the
+// character's feet, without a word.
+static void PutIntoPockets( SOLDIERTYPE* pMerc, OBJECTTYPE* pObject )
 {
-	if ( !pFrom || !pTo )
-		return;
+	UINT16 usItem = pObject->usItem;
 
-	INT8 bEmptySlot = FindObj( pFrom, NOTHING );
-	if ( bEmptySlot == NO_SLOT )
-		return;
-
-	CreateMoney( uiAmount, &( pFrom->inv[ bEmptySlot ] ) );
-	SoldierGiveItem( pFrom, pTo, &( pFrom->inv[ bEmptySlot ] ), bEmptySlot );
+	if ( AutoPlaceObject( pMerc, pObject, TRUE ) )
+		ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, TacticalStr[ ITEM_HAS_BEEN_GIVEN_TO_STR ], ShortItemNames[ usItem ], pMerc->GetName() );
+	else
+	{
+		AddItemToPool( pMerc->sGridNo, pObject, 1, pMerc->pathing.bLevel, 0, -1 );
+		ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, TacticalStr[ ITEM_HAS_BEEN_PLACED_ON_GROUND_STR ], ShortItemNames[ usItem ] );
+	}
 }
 
 static void PayNearestMerc( ProfileID ubPayer, UINT32 uiAmount )
 {
 	SOLDIERTYPE* pPayer = FindSoldierByProfileID( ubPayer, FALSE );
-	if ( pPayer )
-		HandMoney( pPayer, NearestPlayerMerc( pPayer ), uiAmount );
+	SOLDIERTYPE* pMerc = pPayer ? NearestPlayerMerc( pPayer ) : NULL;
+	if ( !pMerc )
+		return;
+
+	OBJECTTYPE money;
+	CreateMoney( uiAmount, &money );
+	PutIntoPockets( pMerc, &money );
 }
 
 // What Dwight hands over is gone from what he carries (the sum in his profile). He pays in full even if he
@@ -111,30 +119,6 @@ static void DwightPaysNearestMerc( UINT32 uiAmount )
 
 	SetMoneyInSoldierProfile( VR_DWIGHT, ( uiHas > uiAmount ) ? uiHas - uiAmount : 0 );
 	PayNearestMerc( VR_DWIGHT, uiAmount );
-}
-
-// The same at the farm, where he leaves the team right after his next line. If he had to walk over and hand
-// the money across, it would be gone whenever the line is cut short or the merc stands too far away, so it
-// goes straight into the merc's pockets, or at his feet.
-static void DwightPaysAndLeaves( UINT32 uiAmount )
-{
-	SOLDIERTYPE* pDwight = FindSoldierByProfileID( VR_DWIGHT, FALSE );
-	SOLDIERTYPE* pMerc = pDwight ? NearestPlayerMerc( pDwight ) : NULL;
-	if ( !pMerc )
-		return;
-
-	UINT32 uiHas = gMercProfiles[ VR_DWIGHT ].uiMoney;
-	SetMoneyInSoldierProfile( VR_DWIGHT, ( uiHas > uiAmount ) ? uiHas - uiAmount : 0 );
-
-	OBJECTTYPE money;
-	CreateMoney( uiAmount, &money );
-	if ( AutoPlaceObject( pMerc, &money, TRUE ) )
-		ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, TacticalStr[ ITEM_HAS_BEEN_GIVEN_TO_STR ], ShortItemNames[ MONEY ], pMerc->GetName() );
-	else
-	{
-		AddItemToPool( pMerc->sGridNo, &money, 1, pMerc->pathing.bLevel, 0, -1 );
-		ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, TacticalStr[ ITEM_HAS_BEEN_PLACED_ON_GROUND_STR ], ShortItemNames[ MONEY ] );
-	}
 }
 
 static BOOLEAN IsDead( ProfileID ubProfile )
@@ -269,7 +253,7 @@ BOOLEAN VRConmanDoAction( ProfileID ubTargetNPC, UINT16 usActionCode )
 
 		case VR_NPC_ACTION_DWIGHT_GIVES_FIRST_HALF_TO_PLAYER:
 			DeleteTalkingMenu();
-			DwightPaysAndLeaves( MONEY_DWIGHT_PAYS_PLAYER );
+			DwightPaysNearestMerc( MONEY_DWIGHT_PAYS_PLAYER );
 			return( TRUE );
 
 		case VR_NPC_ACTION_DWIGHT_GIVES_MOST_OF_SECOND_HALF_TO_PLAYER:
@@ -302,6 +286,25 @@ BOOLEAN VRConmanConsiderMoney( ProfileID ubNPC, UINT32 uiMoneyAmount, UINT8 ubRe
 		return( FALSE );
 
 	*pubQuoteNum = ( uiMoneyAmount >= MONEY_RAJEEV_WANTS_BACK ) ? RAJEEV_RECORD_PAID_BACK : RAJEEV_RECORD_WANTS_ALL_OF_IT;
+	return( TRUE );
+}
+
+BOOLEAN VRConmanHandsOverItem( ProfileID ubNPC, OBJECTTYPE* pObject )
+{
+	// Rajeev gives the fake sample back
+	if ( ubNPC != VR_RAJEEV || pObject->usItem != VR_ITEM_SAMPLE )
+		return( FALSE );
+
+	SOLDIERTYPE* pRajeev = FindSoldierByProfileID( VR_RAJEEV, FALSE );
+	SOLDIERTYPE* pMerc = pRajeev ? NearestPlayerMerc( pRajeev ) : NULL;
+	if ( !pMerc )
+		return( FALSE );
+
+	DeleteTalkingMenu();
+
+	OBJECTTYPE sample;
+	pObject->MoveThisObjectTo( sample );
+	PutIntoPockets( pMerc, &sample );
 	return( TRUE );
 }
 

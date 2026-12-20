@@ -1464,6 +1464,7 @@ BOOLEAN SourceSoldierPointerIsValidAndReachableForGive( SOLDIERTYPE * pGiver )
 void HandleNPCItemGiven( ProfileID ubNPC, OBJECTTYPE *pObject, INT8 bInvPos )
 {
 	DebugQuestInfo(String("HandleNPCItemGiven: <%d> item %d inv %d", ubNPC, pObject->usItem, bInvPos));
+	if ( VRHandsOverItem( ubNPC, pObject ) ) return;	// VR: Rajeev's sample goes straight into a merc's pocket
 	// Give it to the NPC soldier
 //	AutoPlaceObject( gpDestSoldier, pObject, FALSE );
 

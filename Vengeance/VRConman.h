@@ -57,6 +57,8 @@
 //   - After the sale he shouted "You idiot!" and stayed instead of walking off.
 //   - He refused Rajeev's 20,000 as a gift, kept the sample he had handed over, and in
 //     his hideout would have stood on the tile where he had stood in the farm.
+//   - Money and the sample reach the squad however close together it stands: they go
+//     straight into a merc's pockets instead of being carried over.
 //   - The second act also ends if Rajeev dies, the third if both buyers are dead.
 //
 // Still missing, because the old executable has no script records for it: what
@@ -69,10 +71,12 @@
 #include "types.h"
 
 class SOLDIERTYPE;
+class OBJECTTYPE;
 
 void VRConmanUpdateComputedFact( UINT16 usFact );
 BOOLEAN VRConmanConsiderMoney( ProfileID ubNPC, UINT32 uiMoneyAmount, UINT8 ubRecordFound, UINT8* pubQuoteNum );	// TRUE if the sum picks the record that answers
 BOOLEAN VRConmanDoAction( ProfileID ubTargetNPC, UINT16 usActionCode );
+BOOLEAN VRConmanHandsOverItem( ProfileID ubNPC, OBJECTTYPE* pObject );	// TRUE if the item a script gives away has reached the player
 void VRConmanBeforeEscortStarts( ProfileID ubProfile );
 void VRConmanNowEscorted( ProfileID ubProfile );
 void VRConmanSeenBy( SOLDIERTYPE* pViewer, SOLDIERTYPE* pSeen );
