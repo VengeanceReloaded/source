@@ -4973,6 +4973,7 @@ void VRTestTick( void )
 		case VRSTEP_TEAMTURN:
 			// V:R's part of the beginning of a team's turn (1.13's own part is not run)
 			VRTeamTurnBegins( (UINT8)step.uiMilliseconds );
+			VRTeamTurnStarts( (UINT8)step.uiMilliseconds );
 			Log( "  V:R's rules for the beginning of team %d's turn have run", (INT32)step.uiMilliseconds );
 			fDone = TRUE;
 			break;

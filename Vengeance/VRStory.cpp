@@ -113,8 +113,12 @@ void VRSoldierFirstSeesPlayerSide( SOLDIERTYPE* pViewer, SOLDIERTYPE* pSeen )
 
 void VRTeamTurnBegins( UINT8 ubTeam )
 {
-	VRConmanTeamTurnBegins( ubTeam );
 	VRArtilleryTeamTurnBegins( ubTeam );
+}
+
+void VRTeamTurnStarts( UINT8 ubTeam )
+{
+	VRConmanTeamTurnBegins( ubTeam );
 }
 
 BOOLEAN VRCannotMoveStrategically( const SOLDIERTYPE* pSoldier )

@@ -86,8 +86,15 @@ void VRNPCNowEscorted( ProfileID ubProfile );
 // moment ago (ManSeesMan, Tactical/opplist.cpp).
 void VRSoldierFirstSeesPlayerSide( SOLDIERTYPE* pViewer, SOLDIERTYPE* pSeen );
 
-// A team's turn begins in turn-based combat (Tactical/TeamTurns.cpp).
+// A team's turn begins in turn-based combat (BeginTeamTurn, Tactical/TeamTurns.cpp): the team
+// 1.13 was asked to start, which may have nobody in the sector.
 void VRTeamTurnBegins( UINT8 ubTeam );
+
+// A team that has men in the sector starts its turn, in the loop of BeginTeamTurn. Unlike the
+// hook above, this also runs for a team that is reached by skipping teams with nobody in the
+// sector: in a sector without the army the civilians' turn comes that way every round after
+// the first.
+void VRTeamTurnStarts( UINT8 ubTeam );
 
 // TRUE if this member of the player's team may not be moved on the strategic map now
 // (Strategic/Map Screen Interface.cpp).

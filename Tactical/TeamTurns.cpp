@@ -563,6 +563,8 @@ void BeginTeamTurn( UINT8 ubTeam )
 			continue;
 		}
 
+		VRTeamTurnStarts( ubTeam );	// VR: also for a team reached by skipping the teams with nobody in the sector
+
 		if ( gTacticalStatus.uiFlags & TURNBASED )
 		{
 			BeginLoggingForBleedMeToos( TRUE );

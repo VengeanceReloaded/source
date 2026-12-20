@@ -376,7 +376,9 @@ void VRConmanTeamTurnBegins( UINT8 ubTeam )
 {
 	// While the fight over Dwight lasts, Stanley calls out through his loudhailer once a round: at the
 	// start of the civilians' turn, which is his own. The old executable used the army's turn, so he
-	// was silent wherever the army had no soldier in the sector.
+	// was silent wherever the army had no soldier in the sector. Each call is followed by a record without
+	// a line that closes his talk panel, so he speaks every other round; a call whose conditions do not
+	// hold is skipped.
 	if ( ubTeam != CIV_TEAM || gubQuest[ VR_QUEST_ESCORT_CONMAN ] != QUESTINPROGRESS )
 		return;
 

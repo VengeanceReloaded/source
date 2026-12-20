@@ -59,6 +59,9 @@
 //     his hideout would have stood on the tile where he had stood in the farm.
 //   - Money and the sample reach the squad however close together it stands: they go
 //     straight into a merc's pockets instead of being carried over.
+//   - Stanley's loudhailer calls go on round by round. Called from the first team to
+//     start a turn only, they stopped after the first in a sector without the army,
+//     where the civilians' turn is reached by skipping the army's.
 //   - The second act also ends if Rajeev dies, the third if both buyers are dead.
 //
 // Still missing, because the old executable has no script records for it: what
