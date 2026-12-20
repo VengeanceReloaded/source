@@ -175,8 +175,9 @@
 //                                                ...) with a size, or a disability (size 0)
 //   drugdata <drug>                              write to the log what Drugs.xml gives a drug: every effect and
 //                                                disability with its delay
-//   hand <profile> <item> [<attached item>]      put a new item into a merc's hand, with another attached to it if
-//                                                one is named (a launcher with its missile); what he held goes
+//   hand <profile> <item> [<attached item> ...]  put a new item into a merc's hand, with the items named attached to
+//                                                it in their order (a launcher with its missile; a gun, its grenade
+//                                                launcher, then the grenade), each said in the log; what he held goes
 //                                                elsewhere on him or to the ground, and his figure follows (a gun
 //                                                raised or lowered takes a moment)
 //   photo <profile> <tile>                       the merc takes a photo of a tile with what he holds, as a click with a
@@ -424,10 +425,12 @@
 //   unseen <what> ...                            1.13's features nobody had seen in V:R (VRUnseenTest.h). FAULT in the
 //                                                log: the step did not work. "Forced": not the game's own doing:
 //       state <profile>|enemies [<label>]            one line each: tile, facing, life, breath, action points, what is in
-//                                                    his hands and how whole, a shield up, collapsed, at the wheel, disguise
+//                                                    his hands and how whole, a shield up, collapsed, at the wheel, disguise;
+//                                                    a second line with what is attached to the item in his hand
 //       enemy <merc> <near> <far> [<n>]              forced: the army's n-th soldier on the map stands in sight of the merc
 //       face <profile> <profile> to|away             the first one turns to the second, or his back on him
-//       fire <merc> <profile>|enemy                  one aimed shot with the gun in his hand
+//       fire <merc> <profile>|enemy [gl]             one aimed shot with the gun in his hand; with "gl" the grenade
+//                                                    launcher on the gun fires its grenade (launcher and grenade logged)
 //       bare <merc>                                  forced: all he carries lies at his feet
 //       down <merc>                                  forced: he collapses from loss of blood, 10 life left; "kill" then
 //                                                    leaves a body (a merc who dies standing of a bare wound leaves none)

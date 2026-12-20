@@ -145,6 +145,7 @@
 #include <string.h>
 #include <time.h>
 #include <string>
+#include <sstream>
 #include <vector>
 #include <algorithm>
 #include <map>
@@ -1068,14 +1069,23 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "hand" ) )
 	{
-		// the profile goes into uiMilliseconds, the item into uiKey, the attached item into uiModifier
+		// the profile goes into uiMilliseconds, the item into uiKey, the number of attached items into uiModifier and
+		// the attached items themselves, in their order, into text
 		pStep->kind = VRSTEP_HAND;
-		if ( words.size() != 3 && words.size() != 4 )
+		if ( words.size() < 3 )
 			return( FALSE );
 		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
 		pStep->uiKey = (UINT32)atoi( words[2].c_str() );
-		pStep->uiModifier = ( words.size() == 4 ) ? (UINT32)atoi( words[3].c_str() ) : 0;
-		return( pStep->uiMilliseconds < NUM_PROFILES && pStep->uiKey > 0 && pStep->uiKey < MAXITEMS && pStep->uiModifier < MAXITEMS );
+		pStep->uiModifier = (UINT32)( words.size() - 3 );
+		pStep->text.clear();
+		for ( size_t uiWord = 3; uiWord < words.size(); ++uiWord )
+		{
+			const INT32 iAttached = atoi( words[ uiWord ].c_str() );
+			if ( iAttached <= 0 || iAttached >= MAXITEMS )
+				return( FALSE );
+			pStep->text += ( uiWord > 3 ? " " : "" ) + words[ uiWord ];
+		}
+		return( pStep->uiMilliseconds < NUM_PROFILES && pStep->uiKey > 0 && pStep->uiKey < MAXITEMS );
 	}
 	if ( Same( words[0], "photo" ) )
 	{
@@ -5042,12 +5052,19 @@ void VRTestTick( void )
 			OBJECTTYPE held;
 			if ( pMerc && CreateItem( (UINT16)step.uiKey, 100, &held ) )
 			{
-				BOOLEAN fAttached = FALSE;
-				if ( step.uiModifier > 0 )
+				// the attached items go on in the order given (a launcher first, then its grenade)
+				std::string attached;
 				{
-					OBJECTTYPE attachment;
-					if ( CreateItem( (UINT16)step.uiModifier, 100, &attachment ) )
-						fAttached = held.AttachObject( pMerc, &attachment, FALSE );
+					std::istringstream items( step.text );
+					INT32 iAttached = 0;
+					while ( items >> iAttached )
+					{
+						OBJECTTYPE attachment;
+						const BOOLEAN fOn = CreateItem( (UINT16)iAttached, 100, &attachment ) && held.AttachObject( pMerc, &attachment, FALSE );
+						char szOne[ 160 ];
+						sprintf( szOne, ", item %d \"%ls\" %s", iAttached, Item[ iAttached ].szItemName, fOn ? "attached" : "did NOT attach" );
+						attached += szOne;
+					}
 				}
 
 				// what he held goes elsewhere on him, or to the ground at his feet; the new item takes the hand first, or
@@ -5067,7 +5084,7 @@ void VRTestTick( void )
 					pMerc->ReLoadSoldierAnimationDueToHandItemChange( usOldItem, held.usItem );
 				Log( "HAND profile %d holds item %d \"%ls\" (camera %d, shoulder-launched missile %d)%s", (INT32)step.uiMilliseconds, (INT32)step.uiKey,
 					Item[ step.uiKey ].szItemName, HasItemFlag( (UINT16)step.uiKey, CAMERA ) ? 1 : 0, HasItemFlag( (UINT16)step.uiKey, MANPAD ) ? 1 : 0,
-					( step.uiModifier > 0 ) ? ( fAttached ? ", the second item attached" : ", the second item did NOT attach" ) : "" );
+					attached.c_str() );
 			}
 			else
 				Log( "  profile %d is not in the sector, or item %d cannot be made", (INT32)step.uiMilliseconds, (INT32)step.uiKey );

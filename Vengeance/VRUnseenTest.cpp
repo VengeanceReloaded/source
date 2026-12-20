@@ -178,6 +178,21 @@ static void State( SOLDIERTYPE* p, const std::string& label, VRUnseenLog Log )
 		hands.str().c_str(), (INT32)p->IsRiotShieldEquipped(), (INT32)p->bCollapsed,
 		(INT32)( ( p->flags.uiStatusFlags & SOLDIER_DRIVER ) != 0 ), (INT32)( ( p->flags.uiStatusFlags & SOLDIER_PASSENGER ) != 0 ),
 		(INT32)( ( p->usSoldierFlagMask & SOLDIER_COVERT_CIV ) ? 1 : ( p->usSoldierFlagMask & SOLDIER_COVERT_SOLDIER ) ? 2 : 0 ) );
+	OBJECTTYPE& held = p->inv[ HANDPOS ];
+	if ( held.exists() )
+	{
+		std::ostringstream attached;
+		INT32 iCount = 0;
+		for ( attachmentList::iterator iter = held[ 0 ]->attachments.begin(); iter != held[ 0 ]->attachments.end(); ++iter )
+		{
+			if ( !iter->exists() )
+				continue;
+			attached << " " << iter->usItem << "(" << (INT32)( *iter )[ 0 ]->data.objectStatus << "%)";
+			++iCount;
+		}
+		Log( "UNSEEN state %s: id %d, attached to item %d in his hand: %d item(s)%s", label.c_str(), (INT32)p->ubID, (INT32)held.usItem, iCount,
+			attached.str().c_str() );
+	}
 }
 
 // the nearest tile to another one, within a range, where this soldier can stand; with fSee both tiles see each other,
@@ -264,8 +279,10 @@ static void FaceEachOther( const Line& words, VRUnseenLog Log )
 		fAway ? "away from" : "toward", (INT32)pOther->ubProfile, (INT32)PythSpacesAway( pWho->sGridNo, pOther->sGridNo ) );
 }
 
-// fire <merc> <profile>|enemy: one aimed shot with the gun in his hand, through the game's own handling of a gun used on
-// a tile (HandleItem, as the army's soldiers fire); a player's click adds only the merc's refusals
+// fire <merc> <profile>|enemy [gl]: one aimed shot with the gun in his hand, through the game's own handling of a gun
+// used on a tile (HandleItem, as the army's soldiers fire); a player's click adds only the merc's refusals. With "gl" the
+// grenade launcher attached to the gun fires, in its weapon mode, as a player's click does (Handle UI: HandleItem with the
+// launcher in place of the gun)
 static void Fire( const Line& words, VRUnseenLog Log )
 {
 	SOLDIERTYPE* pShooter = Merc( words, 1, TRUE, Log );
@@ -278,15 +295,31 @@ static void Fire( const Line& words, VRUnseenLog Log )
 		Log( "UNSEEN fire: FAULT, no target, or no gun in the hand of profile %d (item %d)", (INT32)pShooter->ubProfile, (INT32)usGun );
 		return;
 	}
+	const BOOLEAN fLauncher = Word( words, 3 ) == "gl";
+	UINT16 usLauncher = NOTHING, usGrenade = NOTHING;
+	if ( fLauncher )
+	{
+		usLauncher = IsGrenadeLauncherAttached( &pShooter->inv[ HANDPOS ] ) ? GetAttachedGrenadeLauncher( &pShooter->inv[ HANDPOS ] ) : (UINT16)NOTHING;
+		OBJECTTYPE* pGrenade = ( usLauncher != NOTHING ) ? FindLaunchableAttachment( &pShooter->inv[ HANDPOS ], usLauncher ) : NULL;
+		usGrenade = ( pGrenade && pGrenade->exists() ) ? pGrenade->usItem : (UINT16)NOTHING;
+		Log( "UNSEEN fire gl: on item %d the launcher is item %d \"%ls\", its grenade item %d \"%ls\"", (INT32)usGun, (INT32)usLauncher,
+			usLauncher != NOTHING ? Item[ usLauncher ].szItemName : L"-", (INT32)usGrenade, usGrenade != NOTHING ? Item[ usGrenade ].szItemName : L"-" );
+		if ( usLauncher == NOTHING || usGrenade == NOTHING )
+		{
+			Log( "UNSEEN fire gl: FAULT, no grenade launcher with a grenade on the gun of profile %d", (INT32)pShooter->ubProfile );
+			return;
+		}
+	}
 	pShooter->bDoBurst = 0;
 	pShooter->bDoAutofire = 0;
-	pShooter->bWeaponMode = WM_NORMAL;
+	pShooter->bWeaponMode = fLauncher ? WM_ATTACHED_GL : WM_NORMAL;
 	pShooter->bAimShotLocation = AIM_SHOT_TORSO;
 	pShooter->aiData.bAimTime = 4;
 	pShooter->bTargetLevel = pTarget->pathing.bLevel;
 	const INT32 iRounds = pShooter->inv[ HANDPOS ][ 0 ]->data.gun.ubGunShotsLeft;
-	const INT32 iResult = HandleItem( pShooter, pTarget->sGridNo, pTarget->pathing.bLevel, usGun, FALSE );
-	Log( "UNSEEN fire: profile %d fires item %d (%d rounds) at id %d, %d tiles away: %s (%d)", (INT32)pShooter->ubProfile, (INT32)usGun, iRounds, (INT32)pTarget->ubID,
+	const INT32 iResult = HandleItem( pShooter, pTarget->sGridNo, pTarget->pathing.bLevel, fLauncher ? usLauncher : usGun, FALSE );
+	Log( fLauncher ? "UNSEEN fire: profile %d fires the grenade launcher on item %d (gun's own rounds %d) at id %d, %d tiles away: %s (%d)"
+		: "UNSEEN fire: profile %d fires item %d (%d rounds) at id %d, %d tiles away: %s (%d)", (INT32)pShooter->ubProfile, (INT32)usGun, iRounds, (INT32)pTarget->ubID,
 		(INT32)PythSpacesAway( pShooter->sGridNo, pTarget->sGridNo ), iResult == ITEM_HANDLE_OK ? "under way" : "NOT FIRED", iResult );
 }
 
