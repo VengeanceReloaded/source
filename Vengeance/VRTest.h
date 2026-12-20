@@ -425,6 +425,12 @@
 //       supplies <n> / loyalty <town> <percent>      forced: the office's supplies, a town's loyalty
 //       offer <n> <n>                                forced: these two missions are on offer
 //       sure                                         forced: every mission sent from now on succeeds
+//   computer <tile> [<skill>]                    computers to hack and papers to read (VRComputerTest.h): what a click on
+//                                                that tile offers, by which row of InteractiveActions.xml; with a skill,
+//                                                also the end of a finished hack or read with it (the script's answer)
+//   computer below <column> <row> <level> <tile> forced, on the strategic map: the squads in that sector are on one of its
+//                                                lower levels, near that tile, and the army has nobody there; ESC
+//                                                then enters it
 //   sectorval <what> ...                         values per sector and facility (VRSectorTest.h). FAULT in the log: the
 //                                                step did not work. "Forced": for this run, not the game's own doing:
 //       pmc                                          the private army Kerberus: people to hire, money, the booked
