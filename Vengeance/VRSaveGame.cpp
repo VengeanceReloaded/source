@@ -4,6 +4,11 @@
 #include "VRDrugs.h"
 #include "VRMilitiaCommand.h"
 #include "VRMilitiaCommander.h"
+#include "VROldSave.h"
+#include "VRText.h"
+#include "SaveLoadScreen.h"
+#include "MessageBoxScreen.h"
+#include "screenids.h"
 #include "Quests.h"
 #include "SaveLoadGame.h"
 #include <cstddef>
@@ -20,6 +25,55 @@ UINT8 gubVRLoadingSaveGameVersion = VR_SAVE_GAME_VERSION;
 BOOLEAN VRCanLoadSaveGameVersion( UINT8 ubVRSaveGameVersion )
 {
 	return( ubVRSaveGameVersion >= VR_SAVE_OLDEST_LOADABLE && ubVRSaveGameVersion <= VR_SAVE_GAME_VERSION );
+}
+
+VRSaveRefusal VRWhyCannotLoad( UINT32 uiSavedGameVersion, UINT8 ubVRSaveGameVersion )
+{
+	if ( ubVRSaveGameVersion > VR_SAVE_GAME_VERSION )
+		return( VR_SAVE_REFUSED_NEWER );
+
+	if ( ubVRSaveGameVersion == VR_SAVE_PLAIN_113 )
+	{
+		if ( uiSavedGameVersion != VR_OLD_VR_SAVE_GAME_VERSION )
+			return( VR_SAVE_REFUSED_PLAIN_113 );
+
+		return( VR_OLD_VR_SAVES_LOADABLE ? VR_SAVE_LOADABLE : VR_SAVE_REFUSED_OLD_VR_NOT_YET );
+	}
+
+	if ( !VRCanLoadSaveGameVersion( ubVRSaveGameVersion ) )
+		return( VR_SAVE_REFUSED_PORT_VERSION );
+
+	return( VR_SAVE_LOADABLE );
+}
+
+const CHAR16* VRSaveRefusalText( VRSaveRefusal eRefusal )
+{
+	switch ( eRefusal )
+	{
+		case VR_SAVE_REFUSED_OLD_VR_NOT_YET:	return( VRText( VR_TEXT_SAVE_OLD_VR_NOT_YET ) );
+		case VR_SAVE_REFUSED_PLAIN_113:			return( VRText( VR_TEXT_SAVE_PLAIN_113 ) );
+		case VR_SAVE_REFUSED_PORT_VERSION:		return( VRText( VR_TEXT_SAVE_PORT_VERSION ) );
+		case VR_SAVE_REFUSED_NEWER:				return( VRText( VR_TEXT_SAVE_NEWER ) );
+		default:								return( NULL );
+	}
+}
+
+// Ja2/SaveLoadScreen.cpp
+extern BOOLEAN LoadSavedGameHeader( INT32 bEntry, SAVED_GAME_HEADER *pSaveGameHeader );
+extern void RedrawSaveLoadScreenAfterMessageBox( UINT8 bExitValue );
+
+BOOLEAN VRRefuseLoadOnSaveLoadScreen( INT32 bSaveGameID )
+{
+	SAVED_GAME_HEADER header;
+	if ( !LoadSavedGameHeader( bSaveGameID, &header ) )
+		return( FALSE );
+
+	const CHAR16* pText = VRSaveRefusalText( VRWhyCannotLoad( header.uiSavedGameVersion, header.ubVRSaveGameVersion ) );
+	if ( !pText )
+		return( FALSE );
+
+	DoSaveLoadMessageBox( MSG_BOX_BASIC_STYLE, (STR16)pText, SAVE_LOAD_SCREEN, MSG_BOX_FLAG_OK, RedrawSaveLoadScreenAfterMessageBox );
+	return( TRUE );
 }
 
 BOOLEAN VRSaveOwnBlocks( HWFILE hFile )

@@ -592,6 +592,11 @@
 //                                                tile, two to five tiles away unless <near> and <far> are given, from which each tile sees the other; both
 //                                                are turned to face each other and look. (`move` puts a character
 //                                                near a tile whatever stands between.)
+//   oldsave copy <file> <slot>                   copy oldsaves\<file> of the test install (old V:R saves, kept out of git)
+//                                                into save slot <slot> (1 to 18, as saveslot numbers them), before the
+//                                                load screen opens (VROldSaveTest.h)
+//   oldsave header <slot>                        write what the load screen reads from that slot's header, and
+//                                                whether the game loads it or why not
 //   gunpicture <gun> [<part> ...] [expect <file> ...|expect plain]
 //                                                a new gun with those parts attached (default attachments
 //                                                too): which parts are on and which pictures it is drawn from

@@ -1,0 +1,34 @@
+#ifndef VR_OLD_SAVE_H
+#define VR_OLD_SAVE_H
+
+// Campaigns saved in old V:R, the 2014 build, loaded in this one. The design is
+// docs/old-saves.md; the byte layouts of an old save are in docs/old-saves/, and
+// tools/oldsave_reader.py walks a save without the game.
+//
+// An old V:R save carries 1.13's save version 151 (SNITCH_TRAIT_EXTENDED) and no
+// V:R save version (VRSaveGame.h: version 0). Plain 1.13 saves are version 0 too;
+// only 151 is taken for old V:R.
+//
+// Built so far (docs/old-saves.md, "What is built"): stage 1, the header. Loading an
+// old save is still refused, with a message that says so (VRWhyCannotLoad,
+// VRSaveGame.h).
+
+#include "types.h"
+#include "SaveLoadGame.h"
+
+// 1.13's save version of every old V:R save.
+#define VR_OLD_VR_SAVE_GAME_VERSION	151
+
+// TRUE for the header of a game saved by old V:R, read as it is in the file or
+// already turned into today's layout by VRReadOldSaveHeader.
+BOOLEAN VRIsOldVRSaveHeader( const SAVED_GAME_HEADER* pHeader );
+
+// The header of an old V:R save has the same size as today's, but its merc count
+// was one byte, which moves every later field: the money, the screen, whether a
+// sector was loaded, the load screen and the game options. Called right after a
+// header is read from a file (LoadSavedGame, and LoadSavedGameHeader for the load
+// screen): an old V:R header is turned into today's layout in place, anything else
+// is left alone. Call it once per read.
+void VRReadOldSaveHeader( SAVED_GAME_HEADER* pHeader );
+
+#endif

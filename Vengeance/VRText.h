@@ -130,6 +130,13 @@ enum VRTextId
 	VR_TEXT_UNJAM,
 	VR_TEXT_UNJAM_AP,
 
+	// the load screen: why a saved game cannot be loaded (VROldSave.h)
+	VR_TEXT_SAVE_OLD_VR_NOT_YET,		// saved by old V:R (the 2014 build); loading those is not finished yet
+	VR_TEXT_SAVE_OLD_VR_UNREADABLE,		// saved by old V:R, but something in it cannot be read
+	VR_TEXT_SAVE_PLAIN_113,				// saved by plain 1.13 or another game
+	VR_TEXT_SAVE_PORT_VERSION,			// saved by an unreleased test build of the new V:R
+	VR_TEXT_SAVE_NEWER,					// saved by a newer V:R than this one
+
 	VR_TEXT_COUNT
 };
 

@@ -77,6 +77,32 @@ extern UINT8 gubVRLoadingSaveGameVersion;
 // VR_SAVE_OLDEST_LOADABLE (which includes every save written by plain 1.13).
 BOOLEAN VRCanLoadSaveGameVersion( UINT8 ubVRSaveGameVersion );
 
+// Whether a save can be loaded, and if not, why not. Asked by LoadSavedGame, and by the
+// load screen before it starts a load, so that the player is told why instead of
+// getting the general load error. The header must have been read through
+// VRReadOldSaveHeader (VROldSave.h).
+enum VRSaveRefusal
+{
+	VR_SAVE_LOADABLE,
+	VR_SAVE_REFUSED_OLD_VR_NOT_YET,		// old V:R (2014), while VR_OLD_VR_SAVES_LOADABLE is FALSE
+	VR_SAVE_REFUSED_PLAIN_113,			// V:R save version 0 but not old V:R's 1.13 version
+	VR_SAVE_REFUSED_PORT_VERSION,		// a V:R save version of the port older than VR_SAVE_OLDEST_LOADABLE
+	VR_SAVE_REFUSED_NEWER				// a V:R save version newer than this executable's
+};
+
+// FALSE until the old save resolver reads everything an old V:R save holds
+// (docs/old-saves.md, stage 2).
+#define VR_OLD_VR_SAVES_LOADABLE	FALSE
+
+VRSaveRefusal VRWhyCannotLoad( UINT32 uiSavedGameVersion, UINT8 ubVRSaveGameVersion );
+
+// The message the load screen shows for a refusal; NULL for VR_SAVE_LOADABLE.
+const CHAR16* VRSaveRefusalText( VRSaveRefusal eRefusal );
+
+// The load screen, before it starts loading slot bSaveGameID: if the save cannot be
+// loaded, shows why and returns TRUE (SaveLoadGameNumber, Ja2/SaveLoadScreen.cpp).
+BOOLEAN VRRefuseLoadOnSaveLoadScreen( INT32 bSaveGameID );
+
 // Number of quest facts stored in the save game that is being loaded.
 UINT32 VRNumFactsInLoadingSaveGame( void );
 

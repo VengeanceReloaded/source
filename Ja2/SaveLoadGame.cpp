@@ -151,6 +151,7 @@ CHAR			gzNameOfMapTempFile[128];
 #endif
 
 #include "VRSaveGame.h"	// VR: V:R's own save version
+#include "VROldSave.h"	// VR: campaigns saved in old V:R
 #include "VRProfileOpinions.h"	// VR: opinion tables are saved without their empty rows
 #include "VRCivGroups.h"	// VR: civilian group numbers of old maps
 #include "VRProfiles.h"	// VR: profile numbers of old maps
@@ -6385,6 +6386,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 		MemFree(gpLoadBufferStart);
 		return(FALSE);
 	}
+	VRReadOldSaveHeader( &SaveGameHeader );	// VR: an old V:R save's header has another layout, see Vengeance/VROldSave.h
 
 #ifdef JA2BETAVERSION
 	LoadGameFilePosition(GetBufferPosition(fileBuffer, gpLoadBufferStart), "Save Game Header");
@@ -6395,7 +6397,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 	guiBrokenSaveGameVersion = SaveGameHeader.uiSavedGameVersion;
 
 	// VR: plain 1.13 saves and saves from another V:R generation are refused, see Vengeance/VRSaveGame.h
-	if ( !VRCanLoadSaveGameVersion( SaveGameHeader.ubVRSaveGameVersion ) )
+	if ( VRWhyCannotLoad( SaveGameHeader.uiSavedGameVersion, SaveGameHeader.ubVRSaveGameVersion ) != VR_SAVE_LOADABLE )
 	{
 		DebugMsg(TOPIC_JA2, DBG_LEVEL_3, String("Save game has V:R save version %d, which this executable cannot load", SaveGameHeader.ubVRSaveGameVersion));
 		MemFree(gpLoadBufferStart);

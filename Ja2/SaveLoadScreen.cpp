@@ -6,6 +6,8 @@
 	#include	"Render Dirty.h"
 	#include	"Text Input.h"
 	#include	"SaveLoadGame.h"
+#include "VRSaveGame.h"	// VR: why a save cannot be loaded
+#include "VROldSave.h"	// VR: campaigns saved in old V:R
 	#include "BufferMan.h"
 	#include	"stdio.h"
 	#include	"WordWrap.h"
@@ -1295,6 +1297,8 @@ void SaveLoadGameNumber( INT32 bSaveGameID )
 	}
 	else
 	{
+		if ( VRRefuseLoadOnSaveLoadScreen( bSaveGameID ) ) return;	// VR: says why a save cannot be loaded, see Vengeance/VRSaveGame.h
+
 		//Check to see if the save game headers are the same
 		ubRetVal = CompareSaveGameVersion( bSaveGameID );
 		if( ubRetVal != SLS_HEADER_OK )
@@ -1820,6 +1824,7 @@ BOOLEAN LoadSavedGameHeader( INT32 bEntry, SAVED_GAME_HEADER *pSaveGameHeader )
 			gbSaveGameArray[ VAL_SLOT_START + bEntry ] = FALSE;
 			return(FALSE);
 		}
+		VRReadOldSaveHeader( pSaveGameHeader );	// VR: an old V:R save's header has another layout, see Vengeance/VROldSave.h
 
 		FileClose( hFile );
 

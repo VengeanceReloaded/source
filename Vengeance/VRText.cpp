@@ -231,6 +231,22 @@ static const VRTextRow gVRText[ VR_TEXT_COUNT ] =
 	{ L"Unjam", NULL, NULL, NULL, L"Odblokuj", NULL, NULL, NULL },
 	// VR_TEXT_UNJAM_AP
 	{ L"Unjam (%d AP)", NULL, NULL, NULL, L"Odblokuj (%d PA)", NULL, NULL, NULL },
+
+	// VR_TEXT_SAVE_OLD_VR_NOT_YET (new in this version; the Polish is new too)
+	{ L"This campaign was saved by the old Vengeance: Reloaded. This version cannot load it yet: loading old campaigns is still being built.", NULL, NULL, NULL,
+	  L"Ta kampania została zapisana w starej wersji Vengeance: Reloaded. Ta wersja nie potrafi jej jeszcze wczytać: wczytywanie starych kampanii jest dopiero budowane.", NULL, NULL, NULL },
+	// VR_TEXT_SAVE_OLD_VR_UNREADABLE
+	{ L"This campaign was saved by the old Vengeance: Reloaded, but part of it cannot be read. The file is left as it is.", NULL, NULL, NULL,
+	  L"Ta kampania została zapisana w starej wersji Vengeance: Reloaded, ale części zapisu nie da się odczytać. Plik pozostaje nietknięty.", NULL, NULL, NULL },
+	// VR_TEXT_SAVE_PLAIN_113
+	{ L"This game was not saved by Vengeance: Reloaded (it may come from plain 1.13). It cannot be loaded here.", NULL, NULL, NULL,
+	  L"Ta gra nie została zapisana w Vengeance: Reloaded (być może pochodzi z czystego 1.13). Nie można jej tu wczytać.", NULL, NULL, NULL },
+	// VR_TEXT_SAVE_PORT_VERSION
+	{ L"This game was saved by an unreleased test build of Vengeance: Reloaded. It cannot be loaded here.", NULL, NULL, NULL,
+	  L"Ta gra została zapisana w niewydanej wersji testowej Vengeance: Reloaded. Nie można jej tu wczytać.", NULL, NULL, NULL },
+	// VR_TEXT_SAVE_NEWER
+	{ L"This game was saved by a newer version of Vengeance: Reloaded. Update the game to load it.", NULL, NULL, NULL,
+	  L"Ta gra została zapisana w nowszej wersji Vengeance: Reloaded. Zaktualizuj grę, aby ją wczytać.", NULL, NULL, NULL },
 };
 
 const CHAR16* VRText( VRTextId id )
