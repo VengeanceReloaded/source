@@ -73,7 +73,6 @@ BOOLEAN IsAnyMercMercsHired( );
 UINT8 CountNumberOfMercMercsHired();
 INT32 GetNumberOfHiredMercs();
 extern INT32 giMercTotalContractCharge;
-extern BOOLEAN gfGetNewPathThroughPeople;	// Tactical/Soldier Control.cpp
 
 static std::vector<std::string> Words( const char* szLine )
 {
@@ -1070,8 +1069,9 @@ static void Approach( const std::vector<std::string>& words, VRSweepLog Log )
 		p.ubApproachMod[2][0], p.ubApproachMod[2][1], p.ubApproachMod[2][2], p.ubApproachMod[2][3] );
 }
 
-// faceoff / faceoff report: two civilians walk into each other, the state in which 1.13's TileIsClear called itself
-// for ever (crash report 024 of 20 December 2026). "Forced": the two are put there by the test.
+// faceoff around|into / faceoff report: two civilians walk into each other. "into": the second one stands on the very
+// tile the first is going to, the state in which 1.13's TileIsClear called itself for ever (crash report 024 of
+// 20 December 2026). "Forced": the two are put there by the test.
 static SoldierID gFaceOff[ 2 ] = { NOBODY, NOBODY };
 static INT32 gsFaceOffFrom[ 2 ], gsFaceOffTo[ 2 ];
 
@@ -1122,6 +1122,13 @@ static void FaceOff( const std::vector<std::string>& words, VRSweepLog Log )
 		return;
 	}
 
+	if ( words.size() != 2 || ( words[1] != "around" && words[1] != "into" ) )
+	{
+		Log( "SWEEP faceoff: FAULT, \"around\", \"into\" or \"report\" is missing" );
+		return;
+	}
+	const BOOLEAN fInto = ( words[1] == "into" );
+
 	SOLDIERTYPE* pTwo[ 2 ] = { NULL, NULL };
 	INT32 iFound = 0;
 	for ( SoldierID id = gTacticalStatus.Team[ CIV_TEAM ].bFirstID; id <= gTacticalStatus.Team[ CIV_TEAM ].bLastID && iFound < 2; ++id )
@@ -1167,26 +1174,21 @@ static void FaceOff( const std::vector<std::string>& words, VRSweepLog Log )
 			return;
 		}
 	}
-	gsFaceOffTo[ 0 ] = sGround + 5;
+	// "around": the first is going to a tile beyond the second. "into": to the second one's own tile, as someone on a
+	// schedule does, whose goal is an absolute one; without that the game lets him stop where he is.
+	gsFaceOffTo[ 0 ] = fInto ? sGround + 1 : sGround + 5;
 	gsFaceOffTo[ 1 ] = sGround - 4;
 
-	// Twice the first one asks about the tile where the second stands, as HandleNextTileWaiting asks for one who waits.
-	// 1: every way he is given leads through people, so also round the second one straight back to him: he must be told to
-	//    wait (-1). 2: only his own mark for it is left over from an earlier wait, as in the crash: he must get round (1).
-	for ( INT32 iRound = 1; iRound <= 2; ++iRound )
-	{
-		FaceOffBlocked( pTwo[ 1 ], WEST, sGround, gsFaceOffTo[ 1 ] );
-		FaceOffBlocked( pTwo[ 0 ], EAST, sGround + 1, gsFaceOffTo[ 0 ] );
-		pTwo[ 0 ]->ubDelayedMovementFlags |= DELAYED_MOVEMENT_FLAG_PATH_THROUGH_PEOPLE;
+	// the first asks about the tile where the second stands, as HandleNextTileWaiting asks for one who waits
+	FaceOffBlocked( pTwo[ 1 ], WEST, sGround, gsFaceOffTo[ 1 ] );
+	FaceOffBlocked( pTwo[ 0 ], EAST, sGround + 1, gsFaceOffTo[ 0 ] );
+	pTwo[ 0 ]->sAbsoluteFinalDestination = fInto ? gsFaceOffTo[ 0 ] : NOWHERE;
+	pTwo[ 1 ]->sAbsoluteFinalDestination = NOWHERE;
 
-		Log( "SWEEP faceoff %d: forced, persons %d and %d on tiles %d and %d; asking", iRound, (INT32)pTwo[ 0 ]->ubID.i, (INT32)pTwo[ 1 ]->ubID.i, sGround, sGround + 1 );
-		gfGetNewPathThroughPeople = ( iRound == 1 );
-		const INT8 bAnswer = TileIsClear( pTwo[ 0 ], EAST, sGround + 1, 0 );
-		gfGetNewPathThroughPeople = FALSE;
-
-		const INT8 bExpected = ( iRound == 1 ) ? MOVE_TILE_TEMP_BLOCKED : MOVE_TILE_CLEAR;
-		Log( "SWEEP faceoff %d: answer %d, expected %d%s", iRound, (INT32)bAnswer, (INT32)bExpected, bAnswer == bExpected ? "" : " FAULT" );
-	}
+	Log( "SWEEP faceoff %s: forced, persons %d and %d on tiles %d and %d; asking", words[1].c_str(), (INT32)pTwo[ 0 ]->ubID.i, (INT32)pTwo[ 1 ]->ubID.i, sGround, sGround + 1 );
+	const INT8 bAnswer = TileIsClear( pTwo[ 0 ], EAST, sGround + 1, 0 );
+	const INT8 bExpected = fInto ? MOVE_TILE_STATIONARY_BLOCKED : MOVE_TILE_CLEAR;
+	Log( "SWEEP faceoff %s: answer %d, expected %d%s", words[1].c_str(), (INT32)bAnswer, (INT32)bExpected, bAnswer == bExpected ? "" : " FAULT" );
 }
 
 void VRSweepTest( const char* szLine, VRSweepLog Log )
