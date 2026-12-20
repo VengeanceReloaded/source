@@ -7,6 +7,7 @@
 #include "BufferMan.h"
 #include "strategicmap.h"
 #include "Soldier Profile.h"
+#include "laptopsave.h"
 #include <cstddef>
 #include <cstring>
 
@@ -248,4 +249,63 @@ BOOLEAN VRLoadOldTacticalStatus( CHAR8** ppBuffer )
 	LoadDataFromBuffer( &gbWorldSectorZ, *ppBuffer, sizeof( gbWorldSectorZ ), "WorldSectorZ" );
 
 	return( !gfBufferLoadFailed );
+}
+
+// ---------------------------------------------------------------------------------------------
+// Laptop (docs/old-saves/layout-1-header-to-soldiers.md, section 6)
+
+void VRFixOldLaptopInfo( void )
+{
+	// the second byte of today's two-byte number was padding then
+	LaptopSaveInfo.ubLastMercAvailableId = (ProfileID)( LaptopSaveInfo.ubLastMercAvailableId & 0xFF );
+
+	// what today's layout keeps where the old one had padding starts empty, as in a new game
+	LaptopSaveInfo.dMilitiaVolunteerPool = 0;
+	LaptopSaveInfo.dMilitiaGunPool = 0;
+	LaptopSaveInfo.dMilitiaArmourPool = 0;
+	LaptopSaveInfo.dMilitiaMiscPool = 0;
+	LaptopSaveInfo.dIntelPool = 0;
+	LaptopSaveInfo.usMapIntelFlags = 0;
+	memset( LaptopSaveInfo.sIntelInfoForThisHour, 0, sizeof( LaptopSaveInfo.sIntelInfoForThisHour ) );
+	LaptopSaveInfo.sRaidBloodcats = 0;
+	LaptopSaveInfo.sRaidZombies = 0;
+	LaptopSaveInfo.sRaidBandits = 0;
+	memset( LaptopSaveInfo.bPadding, 0, sizeof( LaptopSaveInfo.bPadding ) );
+
+	// the personnel pages' lists of the dead, the departed and the others hold profile numbers
+	for ( UINT32 i = 0; i < 256; ++i )
+	{
+		if ( LaptopSaveInfo.ubDeadCharactersList[ i ] >= 0 )
+			LaptopSaveInfo.ubDeadCharactersList[ i ] = (INT16)VROldProfileNumber( LaptopSaveInfo.ubDeadCharactersList[ i ] );
+		if ( LaptopSaveInfo.ubLeftCharactersList[ i ] >= 0 )
+			LaptopSaveInfo.ubLeftCharactersList[ i ] = (INT16)VROldProfileNumber( LaptopSaveInfo.ubLeftCharactersList[ i ] );
+		if ( LaptopSaveInfo.ubOtherCharactersList[ i ] >= 0 )
+			LaptopSaveInfo.ubOtherCharactersList[ i ] = (INT16)VROldProfileNumber( LaptopSaveInfo.ubOtherCharactersList[ i ] );
+	}
+	if ( LaptopSaveInfo.sLastHiredMerc.iIdOfMerc >= 0 )
+		LaptopSaveInfo.sLastHiredMerc.iIdOfMerc = VROldProfileNumber( LaptopSaveInfo.sLastHiredMerc.iIdOfMerc );
+}
+
+BOOLEAN VRLoadOldLifeInsurancePayouts( CHAR8** ppBuffer, LIFE_INSURANCE_PAYOUT* pPayouts, UINT32 uiCount )
+{
+	struct VROldLifeInsurancePayout		// 8 bytes: one-byte soldier and profile numbers
+	{
+		BOOLEAN	fActive;
+		UINT8	ubSoldierID;
+		UINT8	ubMercID;
+		INT32	iPayOutPrice;
+	};
+	static_assert( sizeof( VROldLifeInsurancePayout ) == 8, "old life insurance payout" );
+
+	for ( UINT32 i = 0; i < uiCount; ++i )
+	{
+		VROldLifeInsurancePayout old;
+		if ( !LoadDataFromBuffer( &old, *ppBuffer, sizeof( old ), "old LifeInsurancePayout" ) )
+			return( FALSE );
+		pPayouts[ i ].fActive = old.fActive;
+		pPayouts[ i ].ubSoldierID = VROldSoldierSlot( old.ubSoldierID );
+		pPayouts[ i ].ubMercID = VROldProfileNumber( old.ubMercID );
+		pPayouts[ i ].iPayOutPrice = old.iPayOutPrice;
+	}
+	return( TRUE );
 }

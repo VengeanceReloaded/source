@@ -41,6 +41,11 @@ OLD_CONSTANTS = {
     'MAXTEAMS': 11,
     'NUM_CIV_GROUPS': 255,            # the old enum ends at UNNAMED_CIV_GROUP_254
     'NUM_PANIC_TRIGGERS': 3,
+    'NAME_LENGTH': 30,
+    'NICKNAME_LENGTH': 10,
+    'NUMBER_OF_OPINIONS': 255,
+    'MAX_NUM_SOLDIERS': 246,
+    'MAXPATROLGRIDS': 10,             # OLD_MAXPATROLGRIDS
 }
 
 # Types whose values are copied as they are. Anything else is not copied (named in a comment).
@@ -83,10 +88,29 @@ SPECS = [
                             'bNumFoughtInBattle': 613, 'ubLastRequesterSurgeryTargetID': 660},
          soldier_fields=('ubEngagedInConvFromActionMercID', 'ubEnemyKilledOnAttack', 'ubEnemyKilledOnAttackKiller'),
          target='TacticalStatusType'),
+    dict(name='STRUCT_AIData',
+         old=r'Tactical\Soldier Control.h', old_typedef='STRUCT_AIData',
+         new=r'Tactical\Soldier Control.h', new_typedef='STRUCT_AIData',
+         size=624, offsets={'ubLastMercToRadio': 272, 'ubXRayedBy': 322, 'ubCaller': 359, 'ubInterruptCounter': 375},
+         # sight lists and interrupt counters are by soldier slot: started empty, worked out again in the sector
+         keep_new=('bOppList', 'ubInterruptCounter'),
+         soldier_fields=('ubLastMercToRadio', 'ubXRayedBy', 'ubCaller'),
+         target='STRUCT_AIData'),
+    dict(name='MERCPROFILESTRUCT',
+         old=r'Tactical\soldier profile type.h', old_start=r'^class MERCPROFILESTRUCT\b', old_first=r'\bzName\s*\[', old_end=r'\bendOfPOD\s*;',
+         new=r'Tactical\soldier profile type.h', new_start=r'^class MERCPROFILESTRUCT\b', new_first=r'\bzName\s*\[', new_end=r'\bendOfPOD\s*;',
+         size=840, offsets={'ubFaceIndex': 108, 'bEvolution': 232, 'bLearnToHate': 235, 'bBuddy': 358, 'bHated': 363,
+                            'bLearnToLike': 494, 'bMercOpinion': 516, 'usStrategicInsertionData': 790, 'uiProfileChecksum': 816},
+         # who the character is comes from today's data, what happened to him from the save (docs/old-saves.md)
+         keep_new=('zName', 'zNickname', 'ubFaceIndex', 'PANTS', 'VEST', 'SKIN', 'HAIR', 'bSex', 'ubBodyType', 'uiBodyTypeSubFlags',
+                   'bBuddy', 'bHated', 'bLearnToLike', 'bLearnToHate', 'sSalary', 'uiWeeklySalary', 'uiBiWeeklySalary',
+                   'bMedicalDeposit', 'sMedicalDepositAmount', 'usOptionalGearCost', 'ubCivilianGroup', 'ubMiscFlags3_unused',
+                   'bMercOpinion'),
+         target='MERCPROFILESTRUCT'),
 ]
 
 # Today's headers of the target structures.
-INCLUDES = ['Soldier Control.h', 'Overhead.h']
+INCLUDES = ['Soldier Control.h', 'Overhead.h', 'soldier profile type.h']
 
 # Old types inside old structures that are themselves old structures above.
 OLD_SUBTYPES = {'TacticalTeamType': 'VROldTacticalTeamType'}
@@ -289,7 +313,7 @@ def generate():
         if not spec['target']:
             continue
         # the copy
-        copied, dropped, skipped, translated, widened = [], [], [], [], []
+        copied, dropped, skipped, translated, widened, kept = [], [], [], [], [], []
         body = []
         for t, n, d, p in old:
             if SKIP_NAMES.match(n):
@@ -298,6 +322,9 @@ def generate():
                 continue
             if n not in new_by_name:
                 dropped.append(n)
+                continue
+            if n in spec.get('keep_new', ()):
+                kept.append(n)
                 continue
             nt, nd, np_ = new_by_name[n]
             if np_:
@@ -344,6 +371,7 @@ def generate():
         out.append('//   one byte then, two now, copied as they are (none may hold a soldier slot or profile): %s' % (', '.join(widened) or 'none'))
         out.append('//   dropped (only the old structure has them): %s' % (', '.join(dropped) or 'none'))
         out.append('//   left alone (not plain values): %s' % (', '.join(skipped) or 'none'))
+        out.append('//   kept from today\'s data (who the character is, or copied by hand): %s' % (', '.join(kept) or 'none'))
         out.append('//   only today\'s structure has: %s' % (', '.join(only_new) or 'none'))
         out.append('inline void VRCopyOld%s( const %s& o, %s& n )' % (spec['name'], sname, spec['target']))
         out.append('{')

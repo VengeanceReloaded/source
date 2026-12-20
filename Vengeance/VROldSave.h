@@ -17,6 +17,7 @@
 #include "SaveLoadGame.h"
 #include "Overhead Types.h"
 #include "VRProfileID.h"
+#include "laptopsave.h"
 
 // 1.13's save version of every old V:R save.
 #define VR_OLD_VR_SAVE_GAME_VERSION	151
@@ -53,5 +54,25 @@ void VRSetOldProfileNumber( UINT32 uiOldProfile, ProfileID usNew );
 // The readers of old blocks, each in place of 1.13's for the same block. Each sets
 // gfBufferLoadFailed when it fails, as 1.13's do.
 BOOLEAN VRLoadOldTacticalStatus( CHAR8** ppBuffer );	// in place of LoadTacticalStatusFromSavedGame
+
+// The laptop block reads the same, except: after the main structure, VRFixOldLaptopInfo
+// clears what today's layout keeps in the old padding and renumbers the profiles of the
+// personnel lists; the life insurance payouts were 8 bytes each, 12 today.
+void VRFixOldLaptopInfo( void );
+// An item as the old game wrote it (in a soldier's or a dealer's inventory, on the ground...).
+class OBJECTTYPE;
+// With fKeep FALSE the item is only read past (its pockets are not added to the list of carrying
+// gear).
+BOOLEAN VRLoadOldObject( CHAR8** ppBuffer, OBJECTTYPE* pObj, BOOLEAN fKeep = TRUE );
+
+// In place of LoadSoldierStructure: 254 slots then. Only the player's team is kept, in its
+// slots; everybody else is read past (docs/old-saves.md, question 1).
+BOOLEAN VRLoadOldSoldiers( CHAR8** ppBuffer );
+
+// In place of LoadSavedMercProfiles: 255 profiles then, each going to today's number of its
+// character (VROldProfileNumber); profiles the old game did not have keep today's data.
+BOOLEAN VRLoadOldMercProfiles( CHAR8** ppBuffer );
+
+BOOLEAN VRLoadOldLifeInsurancePayouts( CHAR8** ppBuffer, LIFE_INSURANCE_PAYOUT* pPayouts, UINT32 uiCount );
 
 #endif

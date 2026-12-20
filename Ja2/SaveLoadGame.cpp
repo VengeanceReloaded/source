@@ -6623,7 +6623,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 	//
 	// Load all the saved Merc profiles
 	//
-	LoadSavedMercProfiles(&fileBuffer);
+	VRLoadingOldSave() ? VRLoadOldMercProfiles( &fileBuffer ) : LoadSavedMercProfiles(&fileBuffer);	// VR: an old V:R save, see Vengeance/VROldSave.h
 	if ( gfBufferLoadFailed )
 	{
 		DebugMsg(TOPIC_JA2, DBG_LEVEL_3, String("LoadSavedMercProfiles failed"));
@@ -6642,7 +6642,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 	//
 	// Load the soldier structure info
 	// 
-	LoadSoldierStructure(&fileBuffer);
+	VRLoadingOldSave() ? VRLoadOldSoldiers( &fileBuffer ) : LoadSoldierStructure(&fileBuffer);	// VR: an old V:R save, see Vengeance/VROldSave.h
 	if ( gfBufferLoadFailed )
 	{
 		DebugMsg(TOPIC_JA2, DBG_LEVEL_3, String("LoadSoldierStructure failed"));

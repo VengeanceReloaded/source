@@ -56,6 +56,7 @@
 	#include "Music Control.h"
 	#include "SaveLoadGame.h"
 	#include "LaptopSave.h"
+#include "VROldSave.h"	// VR: campaigns saved in old V:R
 	#include "renderworld.h"
 	#include "gameloop.h"
 	#include "english.h"
@@ -7225,6 +7226,7 @@ BOOLEAN LoadLaptopInfoFromSavedGame(CHAR8** ppBuffer)
 
 	// Load The laptop information
 	LoadDataFromBuffer(&LaptopSaveInfo, *ppBuffer, sizeof(LaptopSaveInfoStruct), "LaptopSaveInfo");
+	if ( VRLoadingOldSave() ) VRFixOldLaptopInfo();	// VR: an old V:R save, see Vengeance/VROldSave.h
 
 	//If there is anything in the Bobby Ray Orders on Delivery
 	if ( LaptopSaveInfo.usNumberOfBobbyRayOrderUsed )
@@ -7254,7 +7256,7 @@ BOOLEAN LoadLaptopInfoFromSavedGame(CHAR8** ppBuffer)
 		Assert(LaptopSaveInfo.pLifeInsurancePayouts);
 
 		// Load The laptop information
-		LoadDataFromBuffer(LaptopSaveInfo.pLifeInsurancePayouts, *ppBuffer, uiSize, "LifeInsurancePayouts");
+		VRLoadingOldSave() ? VRLoadOldLifeInsurancePayouts( ppBuffer, LaptopSaveInfo.pLifeInsurancePayouts, LaptopSaveInfo.ubNumberLifeInsurancePayouts ) : LoadDataFromBuffer(LaptopSaveInfo.pLifeInsurancePayouts, *ppBuffer, uiSize, "LifeInsurancePayouts");	// VR: 8 bytes each in an old V:R save
 	}
 	else
 	{

@@ -11,6 +11,7 @@
 #include "types.h"
 #include "Soldier Control.h"
 #include "Overhead.h"
+#include "soldier profile type.h"
 #include <cstddef>
 #include <cstring>
 #include <type_traits>
@@ -368,6 +369,7 @@ static_assert( offsetof( VROldSOLDIERTYPE, usSoldierFlagMask2 ) == 1412, "old SO
 //   one byte then, two now, copied as they are (none may hold a soldier slot or profile): none
 //   dropped (only the old structure has them): bPoisonBleeding, bPoisonLife, bPoisonSum, bPoisonResistance, bPoisonAbsorption
 //   left alone (not plain values): AnimCache (AnimationSurfaceCacheType)
+//   kept from today's data (who the character is, or copied by hand): none
 //   only today's structure has: sWalkToAttackMovementMode, sWalkToAttackEndDirection, bAimMeleeLocation, ubMilitiaAssists, sNonNPCTraderID, usDragPersonID, sDragCorpseID, usChatPartnerID, sDiseasePoints, sDiseaseFlag, ubHoursRemainingOnMiniEvent, usGLDelayMode, usBarrelMode, usBarrelCounter, sFocusGridNo, usIndividualMilitiaID, usDisabilityFlagMask, sDragGridNo
 inline void VRCopyOldSOLDIERTYPE( const VROldSOLDIERTYPE& o, SOLDIERTYPE& n )
 {
@@ -809,6 +811,7 @@ static_assert( offsetof( VROldTacticalStatusType, ubLastRequesterSurgeryTargetID
 //   one byte then, two now, copied as they are (none may hold a soldier slot or profile): none
 //   dropped (only the old structure has them): sSlideReason
 //   left alone (not plain values): Team (TacticalTeamType)
+//   kept from today's data (who the character is, or copied by hand): none
 //   only today's structure has: sSlideReason_UNUSED
 inline void VRCopyOldTacticalStatusType( const VROldTacticalStatusType& o, TacticalStatusType& n )
 {
@@ -909,6 +912,456 @@ inline void VRCopyOldTacticalStatusType( const VROldTacticalStatusType& o, Tacti
 	n.ubLastRequesterSurgeryTargetID = VROldSoldierSlot( o.ubLastRequesterSurgeryTargetID );
 	n.ubInterruptPending = static_cast<decltype( n.ubInterruptPending )>( o.ubInterruptPending );
 	n.ubDisablePlayerInterrupts = static_cast<decltype( n.ubDisablePlayerInterrupts )>( o.ubDisablePlayerInterrupts );
+}
+
+// STRUCT_AIData as old V:R wrote it (source\Tactical\Soldier Control.h), 624 bytes
+#pragma pack( push, 4 )
+struct VROldSTRUCT_AIData
+{
+	INT8 bOppList[246];
+	INT8 bLastAction;
+	INT8 bAction;
+	INT32 usActionData;
+	INT8 bNextAction;
+	INT32 usNextActionData;
+	INT8 bActionInProgress;
+	INT8 bAlertStatus;
+	INT8 bOppCnt;
+	INT8 bNeutral;
+	INT8 bNewSituation;
+	INT8 bNextTargetLevel;
+	INT8 bOrders;
+	INT8 bAttitude;
+	INT8 bUnderFire;
+	INT8 bShock;
+	INT8 bUnderEscort;
+	INT8 bBypassToGreen;
+	UINT8 ubLastMercToRadio;
+	INT8 bDominantDir;
+	INT8 bPatrolCnt;
+	INT8 bNextPatrolPnt;
+	INT32 sPatrolGrid[10];
+	INT32 sNoiseGridno;
+	UINT8 ubNoiseVolume;
+	INT8 bLastAttackHit;
+	UINT8 ubXRayedBy;
+	FLOAT dHeightAdjustment;
+	INT8 bMorale;
+	INT8 bTeamMoraleMod;
+	INT8 bTacticalMoraleMod;
+	INT8 bStrategicMoraleMod;
+	INT8 bAIMorale;
+	UINT8 ubPendingAction;
+	UINT8 ubPendingActionAnimCount;
+	UINT32 uiPendingActionData1;
+	INT32 sPendingActionData2;
+	INT8 bPendingActionData3;
+	INT8 ubDoorHandleCode;
+	UINT32 uiPendingActionData4;
+	INT8 bInterruptDuelPts;
+	INT8 bPassedLastInterrupt;
+	INT16 bIntStartAPs;
+	INT8 bMoved;
+	INT8 bHunting;
+	UINT8 ubLastCall;
+	UINT8 ubCaller;
+	INT32 sCallerGridNo;
+	UINT8 bCallPriority;
+	INT8 bCallActedUpon;
+	INT8 bFrenzied;
+	INT8 bNormalSmell;
+	INT8 bMonsterSmell;
+	INT8 bMobility;
+	INT8 bRTPCombat;
+	INT8 fAIFlags;
+	INT16 bAimTime;
+	INT8 bShownAimTime;
+	UINT8 ubInterruptCounter[246];
+};
+#pragma pack( pop )
+static_assert( sizeof( VROldSTRUCT_AIData ) == 624, "old STRUCT_AIData: size measured in the old saves" );
+static_assert( offsetof( VROldSTRUCT_AIData, ubLastMercToRadio ) == 272, "old STRUCT_AIData: offset measured in the old saves" );
+static_assert( offsetof( VROldSTRUCT_AIData, ubXRayedBy ) == 322, "old STRUCT_AIData: offset measured in the old saves" );
+static_assert( offsetof( VROldSTRUCT_AIData, ubCaller ) == 359, "old STRUCT_AIData: offset measured in the old saves" );
+static_assert( offsetof( VROldSTRUCT_AIData, ubInterruptCounter ) == 375, "old STRUCT_AIData: offset measured in the old saves" );
+
+// Copies the 54 fields old and new STRUCT_AIData share. Not copied: pointers, fillers, and
+//   translated: soldier slots and profile numbers (ubLastMercToRadio, ubXRayedBy, ubCaller)
+//   one byte then, two now, copied as they are (none may hold a soldier slot or profile): none
+//   dropped (only the old structure has them): none
+//   left alone (not plain values): none
+//   kept from today's data (who the character is, or copied by hand): bOppList, ubInterruptCounter
+//   only today's structure has: none
+inline void VRCopyOldSTRUCT_AIData( const VROldSTRUCT_AIData& o, STRUCT_AIData& n )
+{
+	n.bLastAction = static_cast<decltype( n.bLastAction )>( o.bLastAction );
+	n.bAction = static_cast<decltype( n.bAction )>( o.bAction );
+	n.usActionData = static_cast<decltype( n.usActionData )>( o.usActionData );
+	n.bNextAction = static_cast<decltype( n.bNextAction )>( o.bNextAction );
+	n.usNextActionData = static_cast<decltype( n.usNextActionData )>( o.usNextActionData );
+	n.bActionInProgress = static_cast<decltype( n.bActionInProgress )>( o.bActionInProgress );
+	n.bAlertStatus = static_cast<decltype( n.bAlertStatus )>( o.bAlertStatus );
+	n.bOppCnt = static_cast<decltype( n.bOppCnt )>( o.bOppCnt );
+	n.bNeutral = static_cast<decltype( n.bNeutral )>( o.bNeutral );
+	n.bNewSituation = static_cast<decltype( n.bNewSituation )>( o.bNewSituation );
+	n.bNextTargetLevel = static_cast<decltype( n.bNextTargetLevel )>( o.bNextTargetLevel );
+	n.bOrders = static_cast<decltype( n.bOrders )>( o.bOrders );
+	n.bAttitude = static_cast<decltype( n.bAttitude )>( o.bAttitude );
+	n.bUnderFire = static_cast<decltype( n.bUnderFire )>( o.bUnderFire );
+	n.bShock = static_cast<decltype( n.bShock )>( o.bShock );
+	n.bUnderEscort = static_cast<decltype( n.bUnderEscort )>( o.bUnderEscort );
+	n.bBypassToGreen = static_cast<decltype( n.bBypassToGreen )>( o.bBypassToGreen );
+	n.ubLastMercToRadio = static_cast<decltype( n.ubLastMercToRadio )>( (UINT16)VROldSoldierSlot( o.ubLastMercToRadio ) );
+	n.bDominantDir = static_cast<decltype( n.bDominantDir )>( o.bDominantDir );
+	n.bPatrolCnt = static_cast<decltype( n.bPatrolCnt )>( o.bPatrolCnt );
+	n.bNextPatrolPnt = static_cast<decltype( n.bNextPatrolPnt )>( o.bNextPatrolPnt );
+	for ( size_t i = 0; i < VR_OLD_MIN( VR_OLD_COUNT( n.sPatrolGrid ), VR_OLD_COUNT( o.sPatrolGrid ) ); ++i ) n.sPatrolGrid[i] = static_cast<std::remove_reference<decltype( n.sPatrolGrid[0] )>::type>( o.sPatrolGrid[i] );
+	n.sNoiseGridno = static_cast<decltype( n.sNoiseGridno )>( o.sNoiseGridno );
+	n.ubNoiseVolume = static_cast<decltype( n.ubNoiseVolume )>( o.ubNoiseVolume );
+	n.bLastAttackHit = static_cast<decltype( n.bLastAttackHit )>( o.bLastAttackHit );
+	n.ubXRayedBy = static_cast<decltype( n.ubXRayedBy )>( (UINT16)VROldSoldierSlot( o.ubXRayedBy ) );
+	n.dHeightAdjustment = static_cast<decltype( n.dHeightAdjustment )>( o.dHeightAdjustment );
+	n.bMorale = static_cast<decltype( n.bMorale )>( o.bMorale );
+	n.bTeamMoraleMod = static_cast<decltype( n.bTeamMoraleMod )>( o.bTeamMoraleMod );
+	n.bTacticalMoraleMod = static_cast<decltype( n.bTacticalMoraleMod )>( o.bTacticalMoraleMod );
+	n.bStrategicMoraleMod = static_cast<decltype( n.bStrategicMoraleMod )>( o.bStrategicMoraleMod );
+	n.bAIMorale = static_cast<decltype( n.bAIMorale )>( o.bAIMorale );
+	n.ubPendingAction = static_cast<decltype( n.ubPendingAction )>( o.ubPendingAction );
+	n.ubPendingActionAnimCount = static_cast<decltype( n.ubPendingActionAnimCount )>( o.ubPendingActionAnimCount );
+	n.uiPendingActionData1 = static_cast<decltype( n.uiPendingActionData1 )>( o.uiPendingActionData1 );
+	n.sPendingActionData2 = static_cast<decltype( n.sPendingActionData2 )>( o.sPendingActionData2 );
+	n.bPendingActionData3 = static_cast<decltype( n.bPendingActionData3 )>( o.bPendingActionData3 );
+	n.ubDoorHandleCode = static_cast<decltype( n.ubDoorHandleCode )>( o.ubDoorHandleCode );
+	n.uiPendingActionData4 = static_cast<decltype( n.uiPendingActionData4 )>( o.uiPendingActionData4 );
+	n.bInterruptDuelPts = static_cast<decltype( n.bInterruptDuelPts )>( o.bInterruptDuelPts );
+	n.bPassedLastInterrupt = static_cast<decltype( n.bPassedLastInterrupt )>( o.bPassedLastInterrupt );
+	n.bIntStartAPs = static_cast<decltype( n.bIntStartAPs )>( o.bIntStartAPs );
+	n.bMoved = static_cast<decltype( n.bMoved )>( o.bMoved );
+	n.bHunting = static_cast<decltype( n.bHunting )>( o.bHunting );
+	n.ubLastCall = static_cast<decltype( n.ubLastCall )>( o.ubLastCall );
+	n.ubCaller = static_cast<decltype( n.ubCaller )>( (UINT16)VROldSoldierSlot( o.ubCaller ) );
+	n.sCallerGridNo = static_cast<decltype( n.sCallerGridNo )>( o.sCallerGridNo );
+	n.bCallPriority = static_cast<decltype( n.bCallPriority )>( o.bCallPriority );
+	n.bCallActedUpon = static_cast<decltype( n.bCallActedUpon )>( o.bCallActedUpon );
+	n.bFrenzied = static_cast<decltype( n.bFrenzied )>( o.bFrenzied );
+	n.bNormalSmell = static_cast<decltype( n.bNormalSmell )>( o.bNormalSmell );
+	n.bMonsterSmell = static_cast<decltype( n.bMonsterSmell )>( o.bMonsterSmell );
+	n.bMobility = static_cast<decltype( n.bMobility )>( o.bMobility );
+	n.bRTPCombat = static_cast<decltype( n.bRTPCombat )>( o.bRTPCombat );
+	n.fAIFlags = static_cast<decltype( n.fAIFlags )>( o.fAIFlags );
+	n.bAimTime = static_cast<decltype( n.bAimTime )>( o.bAimTime );
+	n.bShownAimTime = static_cast<decltype( n.bShownAimTime )>( o.bShownAimTime );
+}
+
+// MERCPROFILESTRUCT as old V:R wrote it (source\Tactical\soldier profile type.h), 840 bytes
+#pragma pack( push, 4 )
+struct VROldMERCPROFILESTRUCT
+{
+	CHAR16 zName[30];
+	CHAR16 zNickname[10];
+	UINT32 uiAttnSound;
+	UINT32 uiCurseSound;
+	UINT32 uiDieSound;
+	UINT32 uiGoodSound;
+	UINT32 uiGruntSound;
+	UINT32 uiGrunt2Sound;
+	UINT32 uiOkSound;
+	UINT8 ubFaceIndex;
+	PaletteRepID PANTS;
+	PaletteRepID VEST;
+	PaletteRepID SKIN;
+	PaletteRepID HAIR;
+	INT8 bSex;
+	INT8 bArmourAttractiveness;
+	UINT8 ubMiscFlags2;
+	INT8 bEvolution;
+	UINT8 ubMiscFlags;
+	UINT8 bSexist;
+	UINT8 bLearnToHate;
+	INT8 bStealRate;
+	INT8 bVocalVolume;
+	UINT8 ubQuoteRecord;
+	INT8 bDeathRate;
+	INT8 bScientific;
+	INT16 sExpLevelGain;
+	INT16 sLifeGain;
+	INT16 sAgilityGain;
+	INT16 sDexterityGain;
+	INT16 sWisdomGain;
+	INT16 sMarksmanshipGain;
+	INT16 sMedicalGain;
+	INT16 sMechanicGain;
+	INT16 sExplosivesGain;
+	UINT8 ubBodyType;
+	INT8 bMedical;
+	UINT16 usEyesX;
+	UINT16 usEyesY;
+	UINT16 usMouthX;
+	UINT16 usMouthY;
+	UINT32 uiEyeDelay;
+	UINT32 uiMouthDelay;
+	UINT32 uiBlinkFrequency;
+	UINT32 uiExpressionFrequency;
+	UINT16 sSectorX;
+	UINT16 sSectorY;
+	UINT32 uiDayBecomesAvailable;
+	INT8 bStrength;
+	INT8 bLifeMax;
+	INT8 bExpLevelDelta;
+	INT8 bLifeDelta;
+	INT8 bAgilityDelta;
+	INT8 bDexterityDelta;
+	INT8 bWisdomDelta;
+	INT8 bMarksmanshipDelta;
+	INT8 bMedicalDelta;
+	INT8 bMechanicDelta;
+	INT8 bExplosivesDelta;
+	INT8 bStrengthDelta;
+	INT8 bLeadershipDelta;
+	UINT16 usTotalDaysServed;
+	INT16 sLeadershipGain;
+	INT16 sStrengthGain;
+	UINT32 uiBodyTypeSubFlags;
+	INT16 sSalary;
+	INT8 bLife;
+	INT8 bDexterity;
+	INT8 bDisability;
+	INT8 bSkillTraits[30];
+	INT8 bReputationTolerance;
+	INT8 bExplosive;
+	INT8 bLeadership;
+	UINT8 bBuddy[5];
+	UINT8 bHated[5];
+	INT8 bExpLevel;
+	INT8 bMarksmanship;
+	UINT8 bMinService;
+	INT8 bWisdom;
+	UINT8 bResigned;
+	UINT8 bActive;
+	UINT16 usApproachFactor[4];
+	INT8 bMainGunAttractiveness;
+	INT8 bAgility;
+	BOOLEAN fUseProfileInsertionInfo;
+	INT16 _old_sGridNo;
+	UINT8 ubQuoteActionID;
+	INT8 bMechanical;
+	UINT8 ubInvUndroppable;
+	UINT16 usRoomRangeStart[2];
+	INT8 bMercTownReputation[20];
+	UINT16 usStatChangeChances[12];
+	UINT16 usStatChangeSuccesses[12];
+	UINT8 ubStrategicInsertionCode;
+	UINT16 usRoomRangeEnd[2];
+	UINT8 ubLastQuoteSaid;
+	INT8 bRace;
+	INT8 bNationality;
+	INT8 bAppearance;
+	INT8 bAppearanceCareLevel;
+	INT8 bRefinement;
+	INT8 bRefinementCareLevel;
+	INT8 bHatedNationality;
+	INT8 bHatedNationalityCareLevel;
+	INT8 bRacist;
+	UINT32 uiWeeklySalary;
+	UINT32 uiBiWeeklySalary;
+	INT8 bMedicalDeposit;
+	INT8 bAttitude;
+	INT8 bCharacterTrait;
+	INT8 bBaseMorale;
+	UINT16 sMedicalDepositAmount;
+	UINT8 bLearnToLike;
+	UINT8 ubApproachVal[4];
+	UINT8 ubApproachMod[3][4];
+	INT8 bTown;
+	INT8 bTownAttachment;
+	UINT16 usOptionalGearCost;
+	INT8 bMercOpinion[255];
+	INT8 bApproached;
+	INT8 bMercStatus;
+	INT8 bHatedTime[5];
+	INT8 bLearnToLikeTime;
+	INT8 bLearnToHateTime;
+	INT8 bHatedCount[5];
+	INT8 bLearnToLikeCount;
+	INT8 bLearnToHateCount;
+	UINT8 ubLastDateSpokenTo;
+	UINT8 bLastQuoteSaidWasSpecial;
+	INT8 bSectorZ;
+	UINT16 usStrategicInsertionData;
+	INT8 bFriendlyOrDirectDefaultResponseUsedRecently;
+	INT8 bRecruitDefaultResponseUsedRecently;
+	INT8 bThreatenDefaultResponseUsedRecently;
+	INT8 bNPCData;
+	INT32 iBalance;
+	INT16 sTrueSalary;
+	UINT8 ubCivilianGroup;
+	UINT8 ubNeedForSleep;
+	UINT32 uiMoney;
+	INT8 bNPCData2;
+	UINT8 ubMiscFlags3;
+	UINT8 ubDaysOfMoraleHangover;
+	UINT8 ubNumTimesDrugUseInLifetime;
+	UINT32 uiPrecedentQuoteSaid;
+	UINT32 uiProfileChecksum;
+	INT16 _old_sPreCombatGridNo;
+	UINT8 ubTimeTillNextHatedComplaint;
+	UINT8 ubSuspiciousDeath;
+	INT32 iMercMercContractLength;
+	UINT32 uiTotalCostToDate;
+	INT32 sGridNo;
+	INT32 sPreCombatGridNo;
+};
+#pragma pack( pop )
+static_assert( sizeof( VROldMERCPROFILESTRUCT ) == 840, "old MERCPROFILESTRUCT: size measured in the old saves" );
+static_assert( offsetof( VROldMERCPROFILESTRUCT, ubFaceIndex ) == 108, "old MERCPROFILESTRUCT: offset measured in the old saves" );
+static_assert( offsetof( VROldMERCPROFILESTRUCT, bEvolution ) == 232, "old MERCPROFILESTRUCT: offset measured in the old saves" );
+static_assert( offsetof( VROldMERCPROFILESTRUCT, bLearnToHate ) == 235, "old MERCPROFILESTRUCT: offset measured in the old saves" );
+static_assert( offsetof( VROldMERCPROFILESTRUCT, bBuddy ) == 358, "old MERCPROFILESTRUCT: offset measured in the old saves" );
+static_assert( offsetof( VROldMERCPROFILESTRUCT, bHated ) == 363, "old MERCPROFILESTRUCT: offset measured in the old saves" );
+static_assert( offsetof( VROldMERCPROFILESTRUCT, bLearnToLike ) == 494, "old MERCPROFILESTRUCT: offset measured in the old saves" );
+static_assert( offsetof( VROldMERCPROFILESTRUCT, bMercOpinion ) == 516, "old MERCPROFILESTRUCT: offset measured in the old saves" );
+static_assert( offsetof( VROldMERCPROFILESTRUCT, usStrategicInsertionData ) == 790, "old MERCPROFILESTRUCT: offset measured in the old saves" );
+static_assert( offsetof( VROldMERCPROFILESTRUCT, uiProfileChecksum ) == 816, "old MERCPROFILESTRUCT: offset measured in the old saves" );
+
+// Copies the 130 fields old and new MERCPROFILESTRUCT share. Not copied: pointers, fillers, and
+//   translated: soldier slots and profile numbers (none)
+//   one byte then, two now, copied as they are (none may hold a soldier slot or profile): none
+//   dropped (only the old structure has them): bEvolution
+//   left alone (not plain values): none
+//   kept from today's data (who the character is, or copied by hand): zName, zNickname, ubFaceIndex, PANTS, VEST, SKIN, HAIR, bSex, bLearnToHate, ubBodyType, uiBodyTypeSubFlags, sSalary, bBuddy, bHated, uiWeeklySalary, uiBiWeeklySalary, bMedicalDeposit, sMedicalDepositAmount, bLearnToLike, usOptionalGearCost, bMercOpinion, ubCivilianGroup
+//   only today's structure has: fRegresses
+inline void VRCopyOldMERCPROFILESTRUCT( const VROldMERCPROFILESTRUCT& o, MERCPROFILESTRUCT& n )
+{
+	n.uiAttnSound = static_cast<decltype( n.uiAttnSound )>( o.uiAttnSound );
+	n.uiCurseSound = static_cast<decltype( n.uiCurseSound )>( o.uiCurseSound );
+	n.uiDieSound = static_cast<decltype( n.uiDieSound )>( o.uiDieSound );
+	n.uiGoodSound = static_cast<decltype( n.uiGoodSound )>( o.uiGoodSound );
+	n.uiGruntSound = static_cast<decltype( n.uiGruntSound )>( o.uiGruntSound );
+	n.uiGrunt2Sound = static_cast<decltype( n.uiGrunt2Sound )>( o.uiGrunt2Sound );
+	n.uiOkSound = static_cast<decltype( n.uiOkSound )>( o.uiOkSound );
+	n.bArmourAttractiveness = static_cast<decltype( n.bArmourAttractiveness )>( o.bArmourAttractiveness );
+	n.ubMiscFlags2 = static_cast<decltype( n.ubMiscFlags2 )>( o.ubMiscFlags2 );
+	n.ubMiscFlags = static_cast<decltype( n.ubMiscFlags )>( o.ubMiscFlags );
+	n.bSexist = static_cast<decltype( n.bSexist )>( o.bSexist );
+	n.bStealRate = static_cast<decltype( n.bStealRate )>( o.bStealRate );
+	n.bVocalVolume = static_cast<decltype( n.bVocalVolume )>( o.bVocalVolume );
+	n.ubQuoteRecord = static_cast<decltype( n.ubQuoteRecord )>( o.ubQuoteRecord );
+	n.bDeathRate = static_cast<decltype( n.bDeathRate )>( o.bDeathRate );
+	n.bScientific = static_cast<decltype( n.bScientific )>( o.bScientific );
+	n.sExpLevelGain = static_cast<decltype( n.sExpLevelGain )>( o.sExpLevelGain );
+	n.sLifeGain = static_cast<decltype( n.sLifeGain )>( o.sLifeGain );
+	n.sAgilityGain = static_cast<decltype( n.sAgilityGain )>( o.sAgilityGain );
+	n.sDexterityGain = static_cast<decltype( n.sDexterityGain )>( o.sDexterityGain );
+	n.sWisdomGain = static_cast<decltype( n.sWisdomGain )>( o.sWisdomGain );
+	n.sMarksmanshipGain = static_cast<decltype( n.sMarksmanshipGain )>( o.sMarksmanshipGain );
+	n.sMedicalGain = static_cast<decltype( n.sMedicalGain )>( o.sMedicalGain );
+	n.sMechanicGain = static_cast<decltype( n.sMechanicGain )>( o.sMechanicGain );
+	n.sExplosivesGain = static_cast<decltype( n.sExplosivesGain )>( o.sExplosivesGain );
+	n.bMedical = static_cast<decltype( n.bMedical )>( o.bMedical );
+	n.usEyesX = static_cast<decltype( n.usEyesX )>( o.usEyesX );
+	n.usEyesY = static_cast<decltype( n.usEyesY )>( o.usEyesY );
+	n.usMouthX = static_cast<decltype( n.usMouthX )>( o.usMouthX );
+	n.usMouthY = static_cast<decltype( n.usMouthY )>( o.usMouthY );
+	n.uiEyeDelay = static_cast<decltype( n.uiEyeDelay )>( o.uiEyeDelay );
+	n.uiMouthDelay = static_cast<decltype( n.uiMouthDelay )>( o.uiMouthDelay );
+	n.uiBlinkFrequency = static_cast<decltype( n.uiBlinkFrequency )>( o.uiBlinkFrequency );
+	n.uiExpressionFrequency = static_cast<decltype( n.uiExpressionFrequency )>( o.uiExpressionFrequency );
+	n.sSectorX = static_cast<decltype( n.sSectorX )>( o.sSectorX );
+	n.sSectorY = static_cast<decltype( n.sSectorY )>( o.sSectorY );
+	n.uiDayBecomesAvailable = static_cast<decltype( n.uiDayBecomesAvailable )>( o.uiDayBecomesAvailable );
+	n.bStrength = static_cast<decltype( n.bStrength )>( o.bStrength );
+	n.bLifeMax = static_cast<decltype( n.bLifeMax )>( o.bLifeMax );
+	n.bExpLevelDelta = static_cast<decltype( n.bExpLevelDelta )>( o.bExpLevelDelta );
+	n.bLifeDelta = static_cast<decltype( n.bLifeDelta )>( o.bLifeDelta );
+	n.bAgilityDelta = static_cast<decltype( n.bAgilityDelta )>( o.bAgilityDelta );
+	n.bDexterityDelta = static_cast<decltype( n.bDexterityDelta )>( o.bDexterityDelta );
+	n.bWisdomDelta = static_cast<decltype( n.bWisdomDelta )>( o.bWisdomDelta );
+	n.bMarksmanshipDelta = static_cast<decltype( n.bMarksmanshipDelta )>( o.bMarksmanshipDelta );
+	n.bMedicalDelta = static_cast<decltype( n.bMedicalDelta )>( o.bMedicalDelta );
+	n.bMechanicDelta = static_cast<decltype( n.bMechanicDelta )>( o.bMechanicDelta );
+	n.bExplosivesDelta = static_cast<decltype( n.bExplosivesDelta )>( o.bExplosivesDelta );
+	n.bStrengthDelta = static_cast<decltype( n.bStrengthDelta )>( o.bStrengthDelta );
+	n.bLeadershipDelta = static_cast<decltype( n.bLeadershipDelta )>( o.bLeadershipDelta );
+	n.usTotalDaysServed = static_cast<decltype( n.usTotalDaysServed )>( o.usTotalDaysServed );
+	n.sLeadershipGain = static_cast<decltype( n.sLeadershipGain )>( o.sLeadershipGain );
+	n.sStrengthGain = static_cast<decltype( n.sStrengthGain )>( o.sStrengthGain );
+	n.bLife = static_cast<decltype( n.bLife )>( o.bLife );
+	n.bDexterity = static_cast<decltype( n.bDexterity )>( o.bDexterity );
+	n.bDisability = static_cast<decltype( n.bDisability )>( o.bDisability );
+	for ( size_t i = 0; i < VR_OLD_MIN( VR_OLD_COUNT( n.bSkillTraits ), VR_OLD_COUNT( o.bSkillTraits ) ); ++i ) n.bSkillTraits[i] = static_cast<std::remove_reference<decltype( n.bSkillTraits[0] )>::type>( o.bSkillTraits[i] );
+	n.bReputationTolerance = static_cast<decltype( n.bReputationTolerance )>( o.bReputationTolerance );
+	n.bExplosive = static_cast<decltype( n.bExplosive )>( o.bExplosive );
+	n.bLeadership = static_cast<decltype( n.bLeadership )>( o.bLeadership );
+	n.bExpLevel = static_cast<decltype( n.bExpLevel )>( o.bExpLevel );
+	n.bMarksmanship = static_cast<decltype( n.bMarksmanship )>( o.bMarksmanship );
+	n.bMinService = static_cast<decltype( n.bMinService )>( o.bMinService );
+	n.bWisdom = static_cast<decltype( n.bWisdom )>( o.bWisdom );
+	n.bResigned = static_cast<decltype( n.bResigned )>( o.bResigned );
+	n.bActive = static_cast<decltype( n.bActive )>( o.bActive );
+	for ( size_t i = 0; i < VR_OLD_MIN( VR_OLD_COUNT( n.usApproachFactor ), VR_OLD_COUNT( o.usApproachFactor ) ); ++i ) n.usApproachFactor[i] = static_cast<std::remove_reference<decltype( n.usApproachFactor[0] )>::type>( o.usApproachFactor[i] );
+	n.bMainGunAttractiveness = static_cast<decltype( n.bMainGunAttractiveness )>( o.bMainGunAttractiveness );
+	n.bAgility = static_cast<decltype( n.bAgility )>( o.bAgility );
+	n.fUseProfileInsertionInfo = static_cast<decltype( n.fUseProfileInsertionInfo )>( o.fUseProfileInsertionInfo );
+	n._old_sGridNo = static_cast<decltype( n._old_sGridNo )>( o._old_sGridNo );
+	n.ubQuoteActionID = static_cast<decltype( n.ubQuoteActionID )>( o.ubQuoteActionID );
+	n.bMechanical = static_cast<decltype( n.bMechanical )>( o.bMechanical );
+	n.ubInvUndroppable = static_cast<decltype( n.ubInvUndroppable )>( o.ubInvUndroppable );
+	for ( size_t i = 0; i < VR_OLD_MIN( VR_OLD_COUNT( n.usRoomRangeStart ), VR_OLD_COUNT( o.usRoomRangeStart ) ); ++i ) n.usRoomRangeStart[i] = static_cast<std::remove_reference<decltype( n.usRoomRangeStart[0] )>::type>( o.usRoomRangeStart[i] );
+	for ( size_t i = 0; i < VR_OLD_MIN( VR_OLD_COUNT( n.bMercTownReputation ), VR_OLD_COUNT( o.bMercTownReputation ) ); ++i ) n.bMercTownReputation[i] = static_cast<std::remove_reference<decltype( n.bMercTownReputation[0] )>::type>( o.bMercTownReputation[i] );
+	for ( size_t i = 0; i < VR_OLD_MIN( VR_OLD_COUNT( n.usStatChangeChances ), VR_OLD_COUNT( o.usStatChangeChances ) ); ++i ) n.usStatChangeChances[i] = static_cast<std::remove_reference<decltype( n.usStatChangeChances[0] )>::type>( o.usStatChangeChances[i] );
+	for ( size_t i = 0; i < VR_OLD_MIN( VR_OLD_COUNT( n.usStatChangeSuccesses ), VR_OLD_COUNT( o.usStatChangeSuccesses ) ); ++i ) n.usStatChangeSuccesses[i] = static_cast<std::remove_reference<decltype( n.usStatChangeSuccesses[0] )>::type>( o.usStatChangeSuccesses[i] );
+	n.ubStrategicInsertionCode = static_cast<decltype( n.ubStrategicInsertionCode )>( o.ubStrategicInsertionCode );
+	for ( size_t i = 0; i < VR_OLD_MIN( VR_OLD_COUNT( n.usRoomRangeEnd ), VR_OLD_COUNT( o.usRoomRangeEnd ) ); ++i ) n.usRoomRangeEnd[i] = static_cast<std::remove_reference<decltype( n.usRoomRangeEnd[0] )>::type>( o.usRoomRangeEnd[i] );
+	n.ubLastQuoteSaid = static_cast<decltype( n.ubLastQuoteSaid )>( o.ubLastQuoteSaid );
+	n.bRace = static_cast<decltype( n.bRace )>( o.bRace );
+	n.bNationality = static_cast<decltype( n.bNationality )>( o.bNationality );
+	n.bAppearance = static_cast<decltype( n.bAppearance )>( o.bAppearance );
+	n.bAppearanceCareLevel = static_cast<decltype( n.bAppearanceCareLevel )>( o.bAppearanceCareLevel );
+	n.bRefinement = static_cast<decltype( n.bRefinement )>( o.bRefinement );
+	n.bRefinementCareLevel = static_cast<decltype( n.bRefinementCareLevel )>( o.bRefinementCareLevel );
+	n.bHatedNationality = static_cast<decltype( n.bHatedNationality )>( o.bHatedNationality );
+	n.bHatedNationalityCareLevel = static_cast<decltype( n.bHatedNationalityCareLevel )>( o.bHatedNationalityCareLevel );
+	n.bRacist = static_cast<decltype( n.bRacist )>( o.bRacist );
+	n.bAttitude = static_cast<decltype( n.bAttitude )>( o.bAttitude );
+	n.bCharacterTrait = static_cast<decltype( n.bCharacterTrait )>( o.bCharacterTrait );
+	n.bBaseMorale = static_cast<decltype( n.bBaseMorale )>( o.bBaseMorale );
+	for ( size_t i = 0; i < VR_OLD_MIN( VR_OLD_COUNT( n.ubApproachVal ), VR_OLD_COUNT( o.ubApproachVal ) ); ++i ) n.ubApproachVal[i] = static_cast<std::remove_reference<decltype( n.ubApproachVal[0] )>::type>( o.ubApproachVal[i] );
+	for ( size_t i = 0; i < VR_OLD_MIN( VR_OLD_COUNT( n.ubApproachMod ), VR_OLD_COUNT( o.ubApproachMod ) ); ++i ) for ( size_t j = 0; j < VR_OLD_MIN( VR_OLD_COUNT( n.ubApproachMod[0] ), VR_OLD_COUNT( o.ubApproachMod[0] ) ); ++j ) n.ubApproachMod[i][j] = static_cast<std::remove_reference<decltype( n.ubApproachMod[0][0] )>::type>( o.ubApproachMod[i][j] );
+	n.bTown = static_cast<decltype( n.bTown )>( o.bTown );
+	n.bTownAttachment = static_cast<decltype( n.bTownAttachment )>( o.bTownAttachment );
+	n.bApproached = static_cast<decltype( n.bApproached )>( o.bApproached );
+	n.bMercStatus = static_cast<decltype( n.bMercStatus )>( o.bMercStatus );
+	for ( size_t i = 0; i < VR_OLD_MIN( VR_OLD_COUNT( n.bHatedTime ), VR_OLD_COUNT( o.bHatedTime ) ); ++i ) n.bHatedTime[i] = static_cast<std::remove_reference<decltype( n.bHatedTime[0] )>::type>( o.bHatedTime[i] );
+	n.bLearnToLikeTime = static_cast<decltype( n.bLearnToLikeTime )>( o.bLearnToLikeTime );
+	n.bLearnToHateTime = static_cast<decltype( n.bLearnToHateTime )>( o.bLearnToHateTime );
+	for ( size_t i = 0; i < VR_OLD_MIN( VR_OLD_COUNT( n.bHatedCount ), VR_OLD_COUNT( o.bHatedCount ) ); ++i ) n.bHatedCount[i] = static_cast<std::remove_reference<decltype( n.bHatedCount[0] )>::type>( o.bHatedCount[i] );
+	n.bLearnToLikeCount = static_cast<decltype( n.bLearnToLikeCount )>( o.bLearnToLikeCount );
+	n.bLearnToHateCount = static_cast<decltype( n.bLearnToHateCount )>( o.bLearnToHateCount );
+	n.ubLastDateSpokenTo = static_cast<decltype( n.ubLastDateSpokenTo )>( o.ubLastDateSpokenTo );
+	n.bLastQuoteSaidWasSpecial = static_cast<decltype( n.bLastQuoteSaidWasSpecial )>( o.bLastQuoteSaidWasSpecial );
+	n.bSectorZ = static_cast<decltype( n.bSectorZ )>( o.bSectorZ );
+	n.usStrategicInsertionData = static_cast<decltype( n.usStrategicInsertionData )>( o.usStrategicInsertionData );
+	n.bFriendlyOrDirectDefaultResponseUsedRecently = static_cast<decltype( n.bFriendlyOrDirectDefaultResponseUsedRecently )>( o.bFriendlyOrDirectDefaultResponseUsedRecently );
+	n.bRecruitDefaultResponseUsedRecently = static_cast<decltype( n.bRecruitDefaultResponseUsedRecently )>( o.bRecruitDefaultResponseUsedRecently );
+	n.bThreatenDefaultResponseUsedRecently = static_cast<decltype( n.bThreatenDefaultResponseUsedRecently )>( o.bThreatenDefaultResponseUsedRecently );
+	n.bNPCData = static_cast<decltype( n.bNPCData )>( o.bNPCData );
+	n.iBalance = static_cast<decltype( n.iBalance )>( o.iBalance );
+	n.sTrueSalary = static_cast<decltype( n.sTrueSalary )>( o.sTrueSalary );
+	n.ubNeedForSleep = static_cast<decltype( n.ubNeedForSleep )>( o.ubNeedForSleep );
+	n.uiMoney = static_cast<decltype( n.uiMoney )>( o.uiMoney );
+	n.bNPCData2 = static_cast<decltype( n.bNPCData2 )>( o.bNPCData2 );
+	n.ubMiscFlags3 = static_cast<decltype( n.ubMiscFlags3 )>( o.ubMiscFlags3 );
+	n.ubDaysOfMoraleHangover = static_cast<decltype( n.ubDaysOfMoraleHangover )>( o.ubDaysOfMoraleHangover );
+	n.ubNumTimesDrugUseInLifetime = static_cast<decltype( n.ubNumTimesDrugUseInLifetime )>( o.ubNumTimesDrugUseInLifetime );
+	n.uiPrecedentQuoteSaid = static_cast<decltype( n.uiPrecedentQuoteSaid )>( o.uiPrecedentQuoteSaid );
+	n.uiProfileChecksum = static_cast<decltype( n.uiProfileChecksum )>( o.uiProfileChecksum );
+	n._old_sPreCombatGridNo = static_cast<decltype( n._old_sPreCombatGridNo )>( o._old_sPreCombatGridNo );
+	n.ubTimeTillNextHatedComplaint = static_cast<decltype( n.ubTimeTillNextHatedComplaint )>( o.ubTimeTillNextHatedComplaint );
+	n.ubSuspiciousDeath = static_cast<decltype( n.ubSuspiciousDeath )>( o.ubSuspiciousDeath );
+	n.iMercMercContractLength = static_cast<decltype( n.iMercMercContractLength )>( o.iMercMercContractLength );
+	n.uiTotalCostToDate = static_cast<decltype( n.uiTotalCostToDate )>( o.uiTotalCostToDate );
+	n.sGridNo = static_cast<decltype( n.sGridNo )>( o.sGridNo );
+	n.sPreCombatGridNo = static_cast<decltype( n.sPreCombatGridNo )>( o.sPreCombatGridNo );
 }
 
 #endif
