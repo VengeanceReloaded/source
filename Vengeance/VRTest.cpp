@@ -4816,6 +4816,10 @@ void VRTestTick( void )
 			SOLDIERTYPE* pTarget = FindSoldierByProfileID( (ProfileID)step.uiMilliseconds, FALSE );
 			if ( !pTarget || !pTarget->bInSector )
 				Log( "  profile %d is not in the sector", (INT32)step.uiMilliseconds );
+			else if ( TileIsOutOfBounds( pTarget->sGridNo ) )
+				// a dead man is taken off the map (tile -1); a blast there reads outside the map and the game crashes
+				Log( "BLASTAT FAULT: profile %d is on no tile (%d, life %d), nothing goes off", (INT32)step.uiMilliseconds, (INT32)pTarget->sGridNo,
+					(INT32)pTarget->stats.bLife );
 			else
 			{
 				INT16 sX = 0, sY = 0;
