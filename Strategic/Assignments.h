@@ -346,6 +346,10 @@ FLOAT GetBestSAMOperatorCTH_Player( INT16 sSectorX, INT16 sSectorY, INT16 sSecto
 INT16 GetTrainWorkerPts(SOLDIERTYPE *pSoldier);
 
 // Flugente: intel shenanigans
+// VR: 128 in 1.13, kept in Assignments.cpp. The player's team alone takes 286 places of this list (it has a place for
+// every slot), so the wanted men's hideouts and the raids after them were never offered. Not a multiple of 163,
+// the step in which CalcIntelInfoOfferings goes through it.
+#define INTEL_MAXINFO	512
 void BuildIntelInfoArray();
 void CalcIntelInfoOfferings();
 void GetIntelInfoOfferings( int aInfo[] );

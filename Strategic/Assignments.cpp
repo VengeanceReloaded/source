@@ -8382,7 +8382,6 @@ void HandlePrisonerProcessingInSector( INT16 sMapX, INT16 sMapY, INT8 bZ )
 // It thus follows that we first need a huge array for numbering the info.
 // We then select up to INTELINFO_MAXNUMBER out of that array, depending on the hour and some number-crunching.
 // As a result, the player can only change what is offered by progressing time.
-#define INTEL_MAXINFO	128
 int intelarray[INTEL_MAXINFO];
 
 void BuildIntelInfoArray()
@@ -8495,7 +8494,8 @@ void CalcIntelInfoOfferings()
 	int prime = 163;
 	int iteratornumber = 0;
 	int safetycounter = 0;
-	int maxchecks = min( 45, INTEL_MAXINFO );		// we only do this until a certain point - so it is possible to not get a result
+	int maxchecks = INTEL_MAXINFO * 45 / 128;	// VR: 45 in 1.13, of its 128 places; the same share of the longer list
+									// we only do this until a certain point - so it is possible to not get a result
 	int checkcounter = 0;
 
 	for ( int i = 0; i < INTELINFO_MAXNUMBER; ++i )

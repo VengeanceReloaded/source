@@ -28,8 +28,7 @@
 #include <utility>
 
 // 1.13's, in Assignments.cpp, Intelmarket.cpp and Quests.cpp
-#define VR_INTEL_MAXINFO	128	// INTEL_MAXINFO in Assignments.cpp
-extern int intelarray[ VR_INTEL_MAXINFO ];
+extern int intelarray[ INTEL_MAXINFO ];
 extern std::vector<std::pair<INT16, STR16> > gPhotoFactsTakenVector;
 extern std::vector<std::pair<INT16, STR16> > gPhotoFactsVerifiedVector;
 extern INT32 gubModderLuaData[ MODDER_LUA_DATA_MAX ];
@@ -79,7 +78,7 @@ void VRIntelTestWrite( const char* pLabel, VRIntelLog pLog )
 		pLog( "  paid for, fact %d: %ls", (INT32)gPhotoFactsVerifiedVector[ i ].first, gPhotoFactsVerifiedVector[ i ].second );
 
 	BuildIntelInfoArray();
-	for ( INT32 i = 0; i < VR_INTEL_MAXINFO; ++i )
+	for ( INT32 i = 0; i < INTEL_MAXINFO; ++i )
 	{
 		if ( intelarray[ i ] > -1 )
 		{
@@ -121,7 +120,7 @@ void VRIntelTestBuy( INT32 iOffer, VRIntelLog pLog )
 	{
 		// everything on the list, each bought as a click on it would
 		std::vector<INT32> offers;
-		for ( INT32 i = 0; i < VR_INTEL_MAXINFO; ++i )
+		for ( INT32 i = 0; i < INTEL_MAXINFO; ++i )
 		{
 			if ( intelarray[ i ] > -1 )
 				offers.push_back( i );
@@ -131,7 +130,7 @@ void VRIntelTestBuy( INT32 iOffer, VRIntelLog pLog )
 			VRIntelTestBuy( offers[ i ], pLog );
 		return;
 	}
-	if ( iOffer < 0 || iOffer >= VR_INTEL_MAXINFO || intelarray[ iOffer ] < 0 )
+	if ( iOffer < 0 || iOffer >= INTEL_MAXINFO || intelarray[ iOffer ] < 0 )
 	{
 		pLog( "BUYINTEL %d: nothing on offer there", iOffer );
 		return;
@@ -154,6 +153,8 @@ void VRIntelTestBuy( INT32 iOffer, VRIntelLog pLog )
 // 1.13's, in email.cpp, laptop.cpp, Intelmarket.cpp and ShopKeeper Interface.cpp
 extern INT32 giMessageId;
 extern INT32 giPrevMessageId;
+extern INT32 gLaptopButton[ 7 ];
+extern void EmailRegionButtonCallback( GUI_BUTTON* btn, INT32 reason );
 extern INT32 giMessagePage;
 extern BOOLEAN fNewMailFlag;
 extern void GoToWebPage( INT32 iPageId );
@@ -191,6 +192,13 @@ static void ClickRegionNumber( INT32 iNumber, void ( *pCallback )( MOUSE_REGION*
 
 static void RisEmail( VRIntelLog pLog )
 {
+	// an email is only drawn, and only then does what it brings, on the e-mail page
+	if ( guiCurrentLaptopMode != LAPTOP_MODE_EMAIL )
+	{
+		pLog( "RIS email: the laptop does not show the e-mail page (page %d)", (INT32)guiCurrentLaptopMode );
+		return;
+	}
+
 	for ( EmailPtr pEmail = pEmailList; pEmail; pEmail = pEmail->Next )
 	{
 		// an email from Emails.xml keeps its old number in the third data (AddEmailFromXML), and the game goes by that too
@@ -299,7 +307,7 @@ void VRIntelTestScreen( const char* szLine, VRIntelLog pLog )
 	line >> what >> which;
 	const INT32 iNumber = which.empty() ? -1 : atoi( which.c_str() );
 
-	const BOOLEAN fLaptopStep = ( what == "email" || what == "page" || what == "press" || what == "offer" || what == "region" );
+	const BOOLEAN fLaptopStep = ( what == "mail" || what == "email" || what == "page" || what == "press" || what == "offer" || what == "region" );
 	const BOOLEAN fShopStep = ( what == "wares" || what == "take" || what == "pay" );
 	const UINT32 uiScreen = fLaptopStep ? LAPTOP_SCREEN : ( fShopStep ? SHOPKEEPER_SCREEN : GAME_SCREEN );
 	if ( guiCurrentScreen != uiScreen )
@@ -308,7 +316,15 @@ void VRIntelTestScreen( const char* szLine, VRIntelLog pLog )
 		return;
 	}
 
-	if ( what == "email" )
+	if ( what == "mail" )
+	{
+		// the "new mail" box is answered first
+		fNewMailFlag = FALSE;
+		CreateDestroyNewMailButton();
+		PressButton( gLaptopButton[ 0 ], EmailRegionButtonCallback );
+		pLog( "RIS mail: pressed; the laptop goes to page %d (e-mail is %d)", (INT32)guiCurrentLaptopMode, (INT32)LAPTOP_MODE_EMAIL );
+	}
+	else if ( what == "email" )
 		RisEmail( pLog );
 	else if ( what == "page" )
 		RisPage( which, pLog );
@@ -336,6 +352,11 @@ void VRIntelTestScreen( const char* szLine, VRIntelLog pLog )
 		const FLOAT dBefore = GetIntel();
 		PressButton( gIntelBuyButton[ iButton ], IntelBuyButtonCallback );
 		pLog( "RIS region: pressed; pool %.2f, then %.2f; regions bought %08x", dBefore, GetIntel(), (UINT32)LaptopSaveInfo.usMapIntelFlags );
+	}
+	else if ( what == "restock" )
+	{
+		DailyUpdateOfArmsDealersInventory();
+		pLog( "RIS restock: the shops' daily update has run" );
 	}
 	else if ( what == "dealer" )
 		RisDealer( iNumber, pLog );
