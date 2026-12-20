@@ -391,15 +391,30 @@ static void OpenDoor( INT32 iGridNo, VRSectorLog Log )
 		Log( "SECTORVAL opendoor %d: FAULT, no closed door on that tile", iGridNo );
 		return;
 	}
+	// a merc opens it, as in play: the player's mercs find their way by what the team knows of a door, and a door that nobody
+	// opens and nobody sees stays closed for them
+	SOLDIERTYPE* pOpener = NULL;
+	const std::vector<SOLDIERTYPE*> mercs = Team( OUR_TEAM );
+	for ( size_t i = 0; i < mercs.size() && !pOpener; ++i )
+		if ( mercs[ i ]->bInSector && mercs[ i ]->bAssignment != ASSIGNMENT_POW && mercs[ i ]->stats.bLife >= OKLIFE )
+			pOpener = mercs[ i ];
+	if ( !pOpener )
+	{
+		Log( "SECTORVAL opendoor %d: FAULT, no free merc here to open it", iGridNo );
+		return;
+	}
 	DOOR* pDoor = FindDoorInfoAtGridNo( iGridNo );
 	const INT32 iLocked = pDoor ? (INT32)pDoor->fLocked : -1;
 	if ( pDoor )
 		pDoor->fLocked = FALSE;		// forced: the lock is open
-	HandleDoorChangeFromGridNo( NULL, iGridNo, TRUE );
+	const auto ubNoise = pOpener->ubDoorOpeningNoise;
+	pOpener->ubDoorOpeningNoise = 0;		// no noise: the merc stands elsewhere
+	HandleDoorChangeFromGridNo( pOpener, iGridNo, FALSE );		// the game itself looks at the captives in here
+	pOpener->ubDoorOpeningNoise = ubNoise;
 	pStructure = FindStructure( iGridNo, STRUCTURE_ANYDOOR );
-	Log( "SECTORVAL opendoor %d: locked before %d (-1: no lock), open now %d", iGridNo, iLocked, (INT32)( pStructure && ( pStructure->fFlags & STRUCTURE_OPEN ) ) );
-	// the door's own code looks only at what was open before its picture changed, so the captives are looked at once more
-	DoPOWPathChecks();
+	DOOR_STATUS* pStatus = GetDoorStatus( iGridNo );
+	Log( "SECTORVAL opendoor %d: opened by \"%ls\", locked before %d (-1: no lock), open now %d, known as open %d", iGridNo, pOpener->GetName(), iLocked,
+		(INT32)( pStructure && ( pStructure->fFlags & STRUCTURE_OPEN ) ), pStatus ? (INT32)( ( pStatus->ubFlags & DOOR_PERCEIVED_OPEN ) != 0 ) : -1 );
 	Captives( Log );
 }
 

@@ -371,12 +371,14 @@
 //   buyintel <offer>|all                         buy one of the offers "intel" lists, or all of them, as a click on it does
 //   ris <what> [<number>]                        the screens of the intel feature, through the callbacks of their own
 //                                                buttons and links (VRIntel.h):
-//       email                                    on the laptop: open The Agency's email "Intelligence", as a click on it does
+//       mail                                     on the laptop: the e-mail button at its left
+//       email                                    on its e-mail page: open The Agency's email "Intelligence", as a click on it does
 //       page buy|sell|about                      on the laptop: the R.I.S. site by its bookmark (refused without one), or by
 //                                                the links at its top
 //       press previous|next|upload               on its photo page: the buttons beside the photo to upload
 //       offer <place>                            on its first page: the link of the offer at that place of the list (0 on)
 //       region [detailed]                        on its first page: buy the map region the drop-down list shows
+//       restock                                  in tactical: the shops' daily update; what one run orders, the next brings
 //       dealer <dealer>                          in tactical: the shop of a trader without a profile, as talking to him does,
 //                                                for the squad's nearest merc
 //       wares                                    in the shop: everything he has out, with its number on his table
@@ -491,8 +493,8 @@
 //                                                    quest and all; not in the prison sector itself
 //       captives                                     every captured merc: where, in which room, whether he can walk to
 //                                                    a get-free tile of Tixa; the items on the gear tiles
-//       opendoor <tile>                              forced: the door's lock is open; the door opens and the captives are
-//                                                    checked, then as "captives"
+//       opendoor <tile>                              forced: the door's lock is open and a free merc opens the door from
+//                                                    where he stands; the game frees who can get out, then as "captives"
 //       squadto <column> <row>                       forced, on the strategic map: every squad stands in that sector, as
 //                                                    with the cheat Ctrl+T; ESC then enters it
 //       snakes / wealth                              every sector with snakes, or with something to steal
