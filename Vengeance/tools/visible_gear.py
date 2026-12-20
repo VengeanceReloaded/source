@@ -171,10 +171,10 @@ WORN = {
     "DesertCamoLongsleeves": {"VESTPOS": [2509, 2510]},  # Desert Camo Jacket, Dragon Skin Desert
     "Longsleeves": {"VESTPOS": [2512, 2513, 2532, 2533, 2534]},  # Night Ops Jacket and Dragon Skin Night Ops, Pilot
                                                          # Jacket and Kevlar Pilot Jacket, Straight Jacket
-    "DyneemaVest": {"VESTPOS": [2501, 2504, 2523]},      # Dragon Skin, Dragon Skin Woodland, FrackTac: green, whole chest
+    "DyneemaVest": {"VESTPOS": [2501, 2504, 2519, 2523]},    # Dragon Skin, Dragon Skin Woodland, KAZAK-6 (not the Twaron
+                                                         # vest with its bright patches: Andrzej, 20 Dec 2026), FrackTac
     "SpectraVest": {"VESTPOS": [2507, 2513]},            # Dragon Skin Urban and Night Ops: dark
     "ZylonVest": {"VESTPOS": [2510, 2539, 2540]},        # Dragon Skin Desert; Treated and Coated Zylon Combat Vest
-    "TwaronVest": {"VESTPOS": [2519]},                   # KAZAK-6 Body Armor: green
     "SWATVest": {"VESTPOS": [2527, 2528, 2529]},         # MilEx Polyurethane Vest, Spec-18 and Coated: black, with shoulders
     "FurHat": {"HELMETPOS": [2514]},                     # Ushanka
     "EODhelmet": {"HELMETPOS": [2522]},                  # FrackTac Helmet: green, with a face shield
