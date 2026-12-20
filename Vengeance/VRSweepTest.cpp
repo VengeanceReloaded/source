@@ -34,6 +34,7 @@
 #include "strategic.h"
 #include "VRInventory.h"
 #include "GameSettings.h"
+#include "Points.h"
 #include "Arms Dealer Init.h"
 #include "ArmsDealerInvInit.h"
 #include "Store Inventory.h"
@@ -828,6 +829,35 @@ static void Wear( const std::vector<std::string>& words, VRSweepLog Log )
 	fInterfacePanelDirty = DIRTYLEVEL2;
 }
 
+// worn <profile>: each piece he wears with what the game makes of it, then what all of it does to him: the action
+// points taken off at the start of a turn (in hundredths, as CalcActionPoints counts, and in points of the game's own
+// scale), the action points he would get now, and his stealth. The weight he carries counts only from his next turn on,
+// so two of these lines in the same turn differ by the pieces' own cost alone.
+static void Worn( const std::vector<std::string>& words, VRSweepLog Log )
+{
+	const INT32 iProfile = Number( words, 1, -1 );
+	SOLDIERTYPE* pSoldier = ValidProfile( iProfile ) ? FindSoldierByProfileID( (ProfileID)iProfile, FALSE ) : NULL;
+	if ( !pSoldier )
+	{
+		Log( "SWEEP worn %d: FAULT, no soldier with that profile", iProfile );
+		return;
+	}
+	static const INT8 slots[] = { HELMETPOS, VESTPOS, LEGPOS, HEAD1POS, HEAD2POS, VESTPOCKPOS, LTHIGHPOCKPOS, RTHIGHPOCKPOS, CPACKPOCKPOS, BPACKPOCKPOS };
+	for ( UINT32 uiSlot = 0; uiSlot < sizeof( slots ) / sizeof( slots[ 0 ] ); ++uiSlot )
+	{
+		OBJECTTYPE& worn = pSoldier->inv[ slots[ uiSlot ] ];
+		if ( !worn.exists() )
+			continue;
+		Log( "SWEEP worn %d slot %d: item %d \"%ls\", condition %d%%, %s; action points shown %d, stealth %d", iProfile, (INT32)slots[ uiSlot ],
+			(INT32)worn.usItem, Item[ worn.usItem ].szItemName, (INT32)worn[ 0 ]->data.objectStatus,
+			ItemIsDamageable( worn.usItem ) ? "wears" : "does not wear", (INT32)GetAPBonus( &worn ), (INT32)GetStealthBonus( &worn ) );
+	}
+	const INT16 sGear = GetGearAPBonus( pSoldier );
+	Log( "SWEEP worn %d %ls: gear %d in hundredths, %d of %d points; he would get %d action points; stealth %d", iProfile,
+		gMercProfiles[ iProfile ].zNickname, (INT32)sGear, (INT32)DynamicAdjustAPConstants( sGear, sGear ), (INT32)APBPConstants[ AP_MAXIMUM ],
+		(INT32)pSoldier->CalcActionPoints(), (INT32)GetWornStealth( pSoldier ) );
+}
+
 // drawn <profile>: the pictures the game lays over each other for his figure now (Tactical/LogicalBodyTypes, as
 // TileEngine/renderworld.cpp asks for them): one line per layer
 static void Drawn( const std::vector<std::string>& words, VRSweepLog Log )
@@ -1060,6 +1090,8 @@ void VRSweepTest( const char* szLine, VRSweepLog Log )
 		Kit( words, Log );
 	else if ( what == "wear" )
 		Wear( words, Log );
+	else if ( what == "worn" )
+		Worn( words, Log );
 	else if ( what == "drawn" )
 		Drawn( words, Log );
 	else if ( what == "giveitem" )

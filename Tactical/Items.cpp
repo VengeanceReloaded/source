@@ -10619,6 +10619,9 @@ INT16 GetGearAPBonus( SOLDIERTYPE * pSoldier )
 		{
 			OBJECTTYPE* pObj = &pSoldier->inv[j];
 
+			// VR: the worn piece itself counts again, not only what is attached to it (lost in 1.13 in May 2012)
+			bonus += Item[pObj->usItem].APBonus;
+
 			for (attachmentList::iterator iter = (*pObj)[0]->attachments.begin(); iter != (*pObj)[0]->attachments.end(); ++iter) 
 			{
 				if(iter->exists())
@@ -10629,7 +10632,9 @@ INT16 GetGearAPBonus( SOLDIERTYPE * pSoldier )
 		}
 	}
 
-	return( bonus );
+	// VR: the items' values were brought to the scale of AP_MAXIMUM when they were read; CalcActionPoints counts in
+	// hundredths and does the same to its sum. Without turning them back they would be scaled twice (V:R plays with 25).
+	return( DynamicAdjustAPConstants( bonus, bonus, TRUE ) );
 }
 
 UINT32 FindRangeBonusAttachment( OBJECTTYPE * pObj )

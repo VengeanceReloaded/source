@@ -319,6 +319,8 @@
 //                                                    game lets it be worn in (armour, face, vest, thighs right first,
 //                                                    combat pack, backpack); what was worn there is gone; "none"
 //                                                    empties these slots and both hands; FAULT where no slot takes the item
+//       worn <profile>                               what he wears: condition, whether it wears out, action points and
+//                                                    stealth of each piece, then what all of it costs him
 //       drawn <profile>                              the pictures the game lays over each other for his figure now, one
 //                                                    "DRAWN <layer> <name> <file>" line a layer ("-": none, "NOT
 //                                                    LOADED": chosen, but its file could not be loaded)
