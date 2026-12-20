@@ -113,6 +113,30 @@ static void DwightPaysNearestMerc( UINT32 uiAmount )
 	PayNearestMerc( VR_DWIGHT, uiAmount );
 }
 
+// The same at the farm, where he leaves the team right after his next line. If he had to walk over and hand
+// the money across, it would be gone whenever the line is cut short or the merc stands too far away, so it
+// goes straight into the merc's pockets, or at his feet.
+static void DwightPaysAndLeaves( UINT32 uiAmount )
+{
+	SOLDIERTYPE* pDwight = FindSoldierByProfileID( VR_DWIGHT, FALSE );
+	SOLDIERTYPE* pMerc = pDwight ? NearestPlayerMerc( pDwight ) : NULL;
+	if ( !pMerc )
+		return;
+
+	UINT32 uiHas = gMercProfiles[ VR_DWIGHT ].uiMoney;
+	SetMoneyInSoldierProfile( VR_DWIGHT, ( uiHas > uiAmount ) ? uiHas - uiAmount : 0 );
+
+	OBJECTTYPE money;
+	CreateMoney( uiAmount, &money );
+	if ( AutoPlaceObject( pMerc, &money, TRUE ) )
+		ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, TacticalStr[ ITEM_HAS_BEEN_GIVEN_TO_STR ], ShortItemNames[ MONEY ], pMerc->GetName() );
+	else
+	{
+		AddItemToPool( pMerc->sGridNo, &money, 1, pMerc->pathing.bLevel, 0, -1 );
+		ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, TacticalStr[ ITEM_HAS_BEEN_PLACED_ON_GROUND_STR ], ShortItemNames[ MONEY ] );
+	}
+}
+
 static BOOLEAN IsDead( ProfileID ubProfile )
 {
 	return( gMercProfiles[ ubProfile ].bMercStatus == MERC_IS_DEAD );
@@ -245,7 +269,7 @@ BOOLEAN VRConmanDoAction( ProfileID ubTargetNPC, UINT16 usActionCode )
 
 		case VR_NPC_ACTION_DWIGHT_GIVES_FIRST_HALF_TO_PLAYER:
 			DeleteTalkingMenu();
-			DwightPaysNearestMerc( MONEY_DWIGHT_PAYS_PLAYER );
+			DwightPaysAndLeaves( MONEY_DWIGHT_PAYS_PLAYER );
 			return( TRUE );
 
 		case VR_NPC_ACTION_DWIGHT_GIVES_MOST_OF_SECOND_HALF_TO_PLAYER:
