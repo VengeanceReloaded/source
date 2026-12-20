@@ -16,7 +16,7 @@ gun is listed here only where a picture of its own kind is nearer than the gener
 
 How the soldier holds a gun follows its TwoHanded tag, and each picture is drawn for one of the two ways: a gun listed
 beside a picture of the other way is not drawn. 1.13's one-handed guns that are not pistols are in HasPistolInHand by
-number for the same reason; V:R's follow that example (ONE_HANDED), and V:R's two-handed pistols are kept out of it.
+number for the same reason; V:R's follow that example (ONE_HANDED). "check" says when an item's TwoHanded tag no longer suits its picture.
 """
 import collections
 import os
@@ -152,13 +152,9 @@ MOVED = [
     # item, pictures left, picture taken
     (711, ["SawnOff"], "HandMortar"),       # Sawed-Off Shotgun, two-handed in V:R: short barrels and wood
     (732, ["Shorty"], "Masterkey"),         # Super-Shorty Mini Shotgun, two-handed: a short black pump gun
-    (764, ["CMMG"], "ColtCommando"),        # CMMG 7.3, two-handed
-    (765, ["OA93"], "ColtCommando"),        # OA-93, two-handed
-    (1352, ["HandMortar"], "SawnOff"),      # Hand Mortar, one-handed
 ]
 TWO_HANDED_SHOTGUNS = [711, 732]            # out of HasPistolInHand, where 1.13 names them
-TWO_HANDED_PISTOLS = [764, 765]             # pistols by type, held as rifles
-ONE_HANDED = [681, 1352, 2006, 2080]        # no pistols by type, held as pistols: Jati-Matic, Hand Mortar, KRISS, flare launcher
+ONE_HANDED = [681, 2006, 2080]              # no pistols by type, held as pistols: Jati-Matic, KRISS, flare launcher
 
 # filter -> {criterion: items}. A jacket over a vest is in both lists, as 1.13's Recon and Field Operative vests are.
 WORN = {
@@ -269,12 +265,7 @@ def make():
     text = edit(text, "HasPistolInHand", "HANDPOS", ONE_HANDED, TWO_HANDED_SHOTGUNS)
     text = edit(text, "HasPistolInLeftHand", "SECONDHANDPOS", ONE_HANDED, TWO_HANDED_SHOTGUNS)
     text = edit(text, "HasPistolOrMPistolInRightHand", "SECONDHANDPOS", ONE_HANDED, TWO_HANDED_SHOTGUNS, negated=True)
-    text = text.replace("<!-- Sawn-off shotgun and Super-Shorty -->", "<!-- VR: Jati-Matic, Hand Mortar, KRISS, flare launcher; 1.13's two shotguns are two-handed in V:R -->")
-    two = ", ".join(map(str, TWO_HANDED_PISTOLS))
-    m = re.search(r'<Filter name="HasPistolInHand">.*?</Filter>', text, re.S)
-    block = m.group(0).replace("</OR>", '</OR>\r\n\t\t<AND><!-- VR: two-handed in V:R -->\r\n\t\t\t<HANDPOS not="" op="in">%s</HANDPOS>\r\n\t\t</AND>' % two)
-    text = text[:m.start()] + block + text[m.end():]
-    text = edit(text, "HasRifleTypeWeaponInHand", "HANDPOS", TWO_HANDED_PISTOLS)
+    text = text.replace("<!-- Sawn-off shotgun and Super-Shorty -->", "<!-- VR: Jati-Matic, KRISS, flare launcher; 1.13's two shotguns are two-handed in V:R -->")
     for name, crits in WORN.items():
         for crit, ids in crits.items():
             drop = DROPPED.get(name, []) if crit == "HELMETPOS" else []
@@ -475,6 +466,18 @@ def check(listing=False):
                 got = look(filters, weapons, layers, i, items[i], "HANDPOS")["RGM"]
                 if got != "Has%sInHand" % pic:
                     faults.append("%d %s: meant %s, drawn %s" % (i, name_of(i), pic, got or "nothing"))
+    # 5. a gun named beside a picture is drawn with a picture that names it, and not with a general one because it is held
+    #    the other way
+    named = collections.defaultdict(set)
+    for name, crit in filters.items():
+        if name.endswith("InHand") and not name.startswith("HasDualRight"):
+            for op, tag, negated, how, text in crit:
+                if tag == "HANDPOS" and how == "in" and not negated:
+                    for i in numbers(text):
+                        named[i].add(name)
+    for i, n, slot, pic in lines:
+        if slot == "HANDPOS" and i in named and pic not in named[i]:
+            faults.append("%d %s: named beside %s, drawn %s (TwoHanded %s)" % (i, n, ", ".join(sorted(named[i])), pic or "nothing", items[i].get("TwoHanded", "0")))
     if listing:
         for i, n, slot, pic in lines:
             print("%d\t%s\t%s\t%s" % (i, n, slot, pic or "-"))
