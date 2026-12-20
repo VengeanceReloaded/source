@@ -362,6 +362,15 @@
 //                                                    first asks whether his next tile is clear (1.13's TileIsClear); he is
 //                                                    going past the other one, or to the very tile the other stands on
 //       faceoff report                               where the two are now
+//       unjam <what> <profile> ...                   unjamming a gun by hand (VRUnjam.h), the gun in the merc's main hand:
+//         load / jam [<condition>] / unchamber         a full magazine and a round chambered / it jams (and has that
+//                                                    condition) / the chambered round is gone
+//         select                                     he becomes the selected merc, for the u key ("key u")
+//         try [<times>]                              what the u key does, again while it stays jammed; each try's outcome
+//         menu [choose]                              the item description box's entry: its text, whether it is available;
+//                                                    "choose": what choosing it does
+//         state [<label>]                            jammed, rounds, chambered, condition, reliability, the cost, his action
+//                                                    points, breath, mechanical and dexterity, combat or not
 //   overview on|off                             open the sector's overview as the Insert key does in the tactical
 //                                                view, or leave it; writes whether it is open and how much address
 //                                                space is free (the figure is from before the step acts)

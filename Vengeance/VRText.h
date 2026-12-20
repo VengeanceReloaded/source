@@ -126,6 +126,10 @@ enum VRTextId
 	VR_TEXT_LOYALTY_AT_LIMIT_EARLY,		// message log: the limit is reached, the office is not open yet; town, limit
 	VR_TEXT_LOYALTY_AT_LIMIT,			// the same with the office open
 
+	// unjamming a gun by hand (VRUnjam.h): the item description box's menu entry; %d is the action points
+	VR_TEXT_UNJAM,
+	VR_TEXT_UNJAM_AP,
+
 	VR_TEXT_COUNT
 };
 

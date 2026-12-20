@@ -1,5 +1,6 @@
 	#include "mapscreen.h"
 	#include "VRInterface.h"	// VR: V:R's own pictures
+	#include "VRUnjam.h"	// VR: "Unjam" in the transformation menu
 	#include "VRGunPictures.h"	// VR: guns drawn with their parts
 	#include <stdio.h>
 	#include "sgp.h"
@@ -13408,6 +13409,8 @@ void ItemDescTransformRegionCallback( MOUSE_REGION *pRegion, INT32 reason )
 		gItemDescTransformPopup->setCallback(POPUP_CALLBACK_HIDE, new popupCallbackFunction<void,void>( &TransformationMenuPopup_Hide ) );
 		
 		BOOLEAN fFoundTransformations = false;
+
+		VRUnjamAddMenuOption( gItemDescTransformPopup, fFoundTransformations );	// VR: "Unjam" for a jammed gun, as in old V:R (VRUnjam.h)
 
 		/*
 		// Test the item for Gun Jams. If it's a gun and is jammed, add a Transformation Menu option to unjam it.

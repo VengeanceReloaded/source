@@ -6,6 +6,7 @@
 #include "VRFaces.h"
 #include "VRRoles.h"
 #include "VRText.h"
+#include "VRUnjam.h"
 #include "Music Control.h"
 #include "FileMan.h"
 #include "Game Clock.h"
@@ -1264,6 +1265,8 @@ void VRSweepTest( const char* szLine, VRSweepLog Log )
 		Seat( words, Log );
 	else if ( what == "faceoff" )
 		FaceOff( words, Log );
+	else if ( what == "unjam" )
+		VRUnjamTest( szLine, Log );
 	else
 		Log( "  sweep: not understood: %s", szLine );
 }

@@ -227,6 +227,10 @@ static const VRTextRow gVRText[ VR_TEXT_COUNT ] =
 	{ L"%s: loyalty has reached its limit of %d percent. A Supply Line raises it (War Office, regional page).",
 	  NULL, NULL, NULL,
 	  L"%s: lojalność osiągnęła limit %d procent. Podnosi go Supply Line (War Office, strona regionalna).", NULL, NULL, NULL },
+	// VR_TEXT_UNJAM
+	{ L"Unjam", NULL, NULL, NULL, L"Odblokuj", NULL, NULL, NULL },
+	// VR_TEXT_UNJAM_AP
+	{ L"Unjam (%d AP)", NULL, NULL, NULL, L"Odblokuj (%d PA)", NULL, NULL, NULL },
 };
 
 const CHAR16* VRText( VRTextId id )

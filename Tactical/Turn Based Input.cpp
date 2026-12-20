@@ -94,6 +94,7 @@
 #include "Map Edgepoints.h"
 #endif // JA2EDITOR
 #include "VRViewDrag.h"	// VR: dragging the view with the middle mouse button
+#include "VRUnjam.h"	// VR: the u key clears a jammed gun by hand
 
 
 //forward declarations of common classes to eliminate includes
@@ -4530,7 +4531,7 @@ void GetKeyboardInput( UINT32 *puiNewEvent )
 				}
 
 				else if ( gusSelectedSoldier != NOBODY )
-					*puiNewEvent = M_CHANGE_TO_ACTION;
+					VRUnjamKey( MercPtrs[ gusSelectedSoldier ] );	// VR: clears a jam by hand, as in old V:R (VRUnjam.h); was *puiNewEvent = M_CHANGE_TO_ACTION;
 				break;
 
 			case 'U':
