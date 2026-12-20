@@ -130,12 +130,19 @@ static BOOLEAN TalkClosed( SOLDIERTYPE* pBubba )
 	return( !DialogueQueueIsEmpty() );
 }
 
+// There has been a fight while the talk was open. Not saved: the game cannot be saved during a talk.
+static BOOLEAN gfFightDuringTalk = FALSE;
+
 void VRBubbaCheckMeeting( void )
 {
 	UINT8& ubMeeting = gubFact[ VR_FACT_BUBBA_MEETING ];
 
 	if ( ubMeeting != MEETING_TALKING && ubMeeting != MEETING_ENDING )
 		return;
+
+	// noted before the waiting below, which can outlast a short fight
+	if ( ubMeeting == MEETING_TALKING && ( gTacticalStatus.uiFlags & INCOMBAT ) )
+		gfFightDuringTalk = TRUE;
 
 	// a talk is open, something is being said, a talk waits to open, or a question box is up
 	if ( VRMeetingMustWait() )
@@ -147,7 +154,16 @@ void VRBubbaCheckMeeting( void )
 
 	if ( ubMeeting == MEETING_TALKING )
 	{
-		// the talk was closed by some other way than the player's closing it (VRBubbaTalkEndsWithAWord)
+		// The talk was closed by some other way than the player's closing it (VRBubbaTalkEndsWithAWord). A fight
+		// does that: 1.13 takes every open panel down when one begins (CommonEnterCombatModeCode). The player
+		// cannot start one from the talk, so it is someone else's, and such a talk does not count: "Doesn't
+		// count" (Andrzej, 20 December 2026). He stays neutral and the one talk is still to come; one who had
+		// stood down waits for his answer, as after any talk.
+		if ( gfFightDuringTalk && !gubFact[ VR_FACT_BUBBA_STOOD_DOWN ] )
+		{
+			ubMeeting = MEETING_NOT_HELD;
+			return;
+		}
 		TalkClosed( pBubba );
 		return;
 	}
@@ -166,7 +182,10 @@ void VRBubbaTalksWhenAddressed( SOLDIERTYPE* pSoldier )
 	// the first talk, or a talk with a Bubba who has stood down and waits for an answer: closing this
 	// one does what closing the first does
 	if ( ubMeeting == MEETING_NOT_HELD || ubMeeting == MEETING_WAITS )
+	{
 		ubMeeting = MEETING_TALKING;
+		gfFightDuringTalk = FALSE;
+	}
 }
 
 BOOLEAN VRBubbaTalkEndsWithAWord( SOLDIERTYPE* pNPC )

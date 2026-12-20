@@ -24,6 +24,8 @@
 //     now, and he waits and can be asked again (also when the team is full).
 //   - Without such a merc the talk cannot win him. When it is closed without his having
 //     stood down, his script has a last word and he turns on the squad; so does Threaten.
+//     A talk that somebody else's fight breaks off does not count ("Doesn't count", 20
+//     December 2026): he stays neutral and can be talked to again.
 //   - Attacked before any talk, 1.13's rules apply: he turns hostile and fights.
 //   - "If spared or recruited, he should behave like a normal MERC merc": from then on
 //     his profile is a M.E.R.C. merc's, with 1.13's stats and three points more on each
