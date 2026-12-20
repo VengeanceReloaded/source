@@ -84,7 +84,8 @@ static void Report( const std::string& label, VRMiniEventLog Log )
 		if ( pEvent->ubCallbackID != EVENT_MINIEVENT )
 			continue;
 		++iQueued;
-		Log( "MINIEVENT   queued: day %d %02d:%02d, %s %d", (INT32)( pEvent->uiTimeStamp / 1440 ), (INT32)( pEvent->uiTimeStamp % 1440 / 60 ), (INT32)( pEvent->uiTimeStamp % 60 ),
+		const UINT32 uiMinutes = pEvent->uiTimeStamp / 60;	// the queue counts in seconds
+		Log( "MINIEVENT   queued: day %d %02d:%02d, %s %d", (INT32)( uiMinutes / 1440 ), (INT32)( uiMinutes % 1440 / 60 ), (INT32)( uiMinutes % 60 ),
 			pEvent->uiParam ? "follow-up" : "any event", (INT32)pEvent->uiParam );
 	}
 	if ( !iQueued )
