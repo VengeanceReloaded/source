@@ -15,6 +15,8 @@
 
 #include "types.h"
 #include "SaveLoadGame.h"
+#include "Overhead Types.h"
+#include "VRProfileID.h"
 
 // 1.13's save version of every old V:R save.
 #define VR_OLD_VR_SAVE_GAME_VERSION	151
@@ -30,5 +32,26 @@ BOOLEAN VRIsOldVRSaveHeader( const SAVED_GAME_HEADER* pHeader );
 // screen): an old V:R header is turned into today's layout in place, anything else
 // is left alone. Call it once per read.
 void VRReadOldSaveHeader( SAVED_GAME_HEADER* pHeader );
+
+// The load of an old save: LoadSavedGame calls VRBeginOldSaveLoad right after the header
+// (it starts nothing for any other save) and VREndOldSaveLoad when the load is over, whether it
+// worked or not. In between, VRLoadingOldSave() is TRUE and the blocks whose layout differs are
+// read by the readers below instead of 1.13's. An old save always opens on the strategic map:
+// VRBeginOldSaveLoad clears the header's "sector loaded".
+void VRBeginOldSaveLoad( SAVED_GAME_HEADER* pHeader );
+void VREndOldSaveLoad( void );
+BOOLEAN VRLoadingOldSave( void );
+
+// Today's numbers for old ones (also declared in VROldSaveStructs.h for its copies): a soldier
+// slot (254 slots then, by team; the player's team keeps its slots), and a profile number
+// (VRProfiles.h). VRSetOldProfileNumber corrects the map for one old number, where the save
+// itself shows what it meant.
+SoldierID VROldSoldierSlot( UINT32 uiOldSlot );
+ProfileID VROldProfileNumber( UINT32 uiOldProfile );
+void VRSetOldProfileNumber( UINT32 uiOldProfile, ProfileID usNew );
+
+// The readers of old blocks, each in place of 1.13's for the same block. Each sets
+// gfBufferLoadFailed when it fails, as 1.13's do.
+BOOLEAN VRLoadOldTacticalStatus( CHAR8** ppBuffer );	// in place of LoadTacticalStatusFromSavedGame
 
 #endif

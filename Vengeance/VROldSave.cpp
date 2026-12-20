@@ -1,5 +1,12 @@
 #include "VROldSave.h"
 #include "VRSaveGame.h"
+#include "VROldSaveStructs.h"
+#include "VRProfiles.h"
+#include "Overhead.h"
+#include "GameSettings.h"
+#include "BufferMan.h"
+#include "strategicmap.h"
+#include "Soldier Profile.h"
 #include <cstddef>
 #include <cstring>
 
@@ -91,4 +98,154 @@ void VRReadOldSaveHeader( SAVED_GAME_HEADER* pHeader )
 	VRFixOldGameOptions( &pHeader->sInitialGameOptions );
 	pHeader->uiRandom = old.uiRandom;
 	pHeader->ubVRSaveGameVersion = VR_SAVE_PLAIN_113;
+}
+
+
+// ---------------------------------------------------------------------------------------------
+// The load of an old save, and the maps from old numbers to today's (docs/old-saves.md, "The
+// number maps").
+
+static BOOLEAN gfVRLoadingOldSave = FALSE;
+
+// Today's profile number of each old one (255 profiles then).
+static ProfileID gusVROldProfileMap[ 256 ];
+
+// The old teams' soldier slots, as the save's tactical status gives them: the player, the enemy,
+// the creatures, the militia, the civilians and the planning team.
+#define VR_OLD_TEAMS			6
+#define VR_OLD_TOTAL_SOLDIERS	254		// old NOBODY; 255 meant nobody as well
+static UINT32 guiVROldTeamFirst[ VR_OLD_TEAMS ] = { 0, 38, 102, 142, 206, 246 };
+static UINT32 guiVROldTeamLast[ VR_OLD_TEAMS ] = { 37, 101, 141, 205, 245, 253 };
+
+extern UINT16 bDefaultTeamRanges[ MAXTEAMS_SP ][ 2 ];	// Tactical/Overhead.cpp
+
+BOOLEAN VRLoadingOldSave( void )
+{
+	return( gfVRLoadingOldSave );
+}
+
+void VRBeginOldSaveLoad( SAVED_GAME_HEADER* pHeader )
+{
+	gfVRLoadingOldSave = VRIsOldVRSaveHeader( pHeader );
+	if ( !gfVRLoadingOldSave )
+		return;
+
+	// profiles: V:R's characters had slots of the 1.13 cast and 202 to 219 (VRProfiles.h)
+	for ( UINT32 i = 0; i < 256; ++i )
+		gusVROldProfileMap[ i ] = (ProfileID)i;
+	for ( UINT32 p = 0; p < NUM_PROFILES; ++p )
+	{
+		if ( VRIsVRProfile( (ProfileID)p ) )
+		{
+			const ProfileID old = VROldSlot( (ProfileID)p );
+			if ( old < 256 )
+				gusVROldProfileMap[ old ] = (ProfileID)p;
+		}
+	}
+
+	// An old save opens on the strategic map, whatever screen it was saved in (docs/old-saves.md,
+	// question 1): the sector it was made in is loaded from today's map when it is next entered.
+	pHeader->fWorldLoaded = FALSE;
+}
+
+void VREndOldSaveLoad( void )
+{
+	gfVRLoadingOldSave = FALSE;
+}
+
+SoldierID VROldSoldierSlot( UINT32 uiOldSlot )
+{
+	if ( uiOldSlot >= VR_OLD_TOTAL_SOLDIERS )
+		return( NOBODY );
+
+	for ( UINT32 t = 0; t < VR_OLD_TEAMS - 1; ++t )		// the planning team has no place today
+	{
+		if ( uiOldSlot >= guiVROldTeamFirst[ t ] && uiOldSlot <= guiVROldTeamLast[ t ] )
+		{
+			// The player's team keeps its slots: it starts at 0 in both, and its vehicles in slots
+			// of today's merc range are found like any other soldier of the team.
+			if ( t == OUR_TEAM )
+				return( SoldierID( (UINT16)uiOldSlot ) );
+
+			const UINT32 uiNew = bDefaultTeamRanges[ t ][ 0 ] + ( uiOldSlot - guiVROldTeamFirst[ t ] );
+			return( uiNew <= bDefaultTeamRanges[ t ][ 1 ] ? SoldierID( (UINT16)uiNew ) : NOBODY );
+		}
+	}
+
+	return( NOBODY );
+}
+
+ProfileID VROldProfileNumber( UINT32 uiOldProfile )
+{
+	return( uiOldProfile < 256 ? gusVROldProfileMap[ uiOldProfile ] : (ProfileID)uiOldProfile );
+}
+
+void VRSetOldProfileNumber( UINT32 uiOldProfile, ProfileID usNew )
+{
+	if ( uiOldProfile < 256 )
+		gusVROldProfileMap[ uiOldProfile ] = usNew;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Tactical status (docs/old-saves/layout-1-header-to-soldiers.md, section 3)
+
+BOOLEAN VRLoadOldTacticalStatus( CHAR8** ppBuffer )
+{
+	VROldTacticalStatusType old;
+	if ( !LoadDataFromBuffer( &old, *ppBuffer, sizeof( old ), "old TacticalStatus" ) )
+		return( FALSE );
+
+	// The old teams' slots, for every soldier number read from here on. Kept only if they make
+	// sense; otherwise the old defaults stay.
+	BOOLEAN fTeamsSane = TRUE;
+	for ( UINT32 t = 0; t < VR_OLD_TEAMS; ++t )
+	{
+		if ( old.Team[ t ].bFirstID > old.Team[ t ].bLastID || old.Team[ t ].bLastID >= VR_OLD_TOTAL_SOLDIERS )
+			fTeamsSane = FALSE;
+	}
+	if ( fTeamsSane )
+	{
+		for ( UINT32 t = 0; t < VR_OLD_TEAMS; ++t )
+		{
+			guiVROldTeamFirst[ t ] = old.Team[ t ].bFirstID;
+			guiVROldTeamLast[ t ] = old.Team[ t ].bLastID;
+		}
+	}
+
+	VRCopyOldTacticalStatusType( old, gTacticalStatus );
+
+	// Today's teams have today's slots, as InitOverhead and the loader's widening give them.
+	const UINT32 uiTeamSize[ MAXTEAMS_SP ] = {
+		(UINT32)gGameExternalOptions.ubGameMaximumNumberOfPlayerMercs + gGameExternalOptions.ubGameMaximumNumberOfPlayerVehicles,
+		gGameExternalOptions.ubGameMaximumNumberOfEnemies, gGameExternalOptions.ubGameMaximumNumberOfCreatures,
+		gGameExternalOptions.ubGameMaximumNumberOfRebels, gGameExternalOptions.ubGameMaximumNumberOfCivilians,
+		(UINT32)( bDefaultTeamRanges[ MAXTEAMS_SP - 1 ][ 1 ] - bDefaultTeamRanges[ MAXTEAMS_SP - 1 ][ 0 ] + 1 ) };
+	for ( UINT32 t = 0; t < MAXTEAMS; ++t )
+	{
+		TacticalTeamType& team = gTacticalStatus.Team[ t ];
+		const VROldTacticalTeamType& oldTeam = old.Team[ t ];
+		if ( t < MAXTEAMS_SP )
+		{
+			team.bFirstID = bDefaultTeamRanges[ t ][ 0 ];
+			UINT32 uiLast = bDefaultTeamRanges[ t ][ 0 ] + uiTeamSize[ t ] - 1;
+			if ( t == OUR_TEAM && uiLast < guiVROldTeamLast[ OUR_TEAM ] )
+				uiLast = guiVROldTeamLast[ OUR_TEAM ];		// every old slot of the player's team stays a slot of it
+			if ( uiLast > bDefaultTeamRanges[ t ][ 1 ] )
+				uiLast = bDefaultTeamRanges[ t ][ 1 ];
+			team.bLastID = (UINT16)uiLast;
+		}
+		team.RadarColor = oldTeam.RadarColor;
+		team.bSide = oldTeam.bSide;
+		team.bMenInSector = oldTeam.bMenInSector;
+		team.ubLastMercToRadio = VROldSoldierSlot( oldTeam.ubLastMercToRadio );
+		team.bTeamActive = oldTeam.bTeamActive;
+		team.bAwareOfOpposition = oldTeam.bAwareOfOpposition;
+		team.bHuman = oldTeam.bHuman;
+	}
+
+	LoadDataFromBuffer( &gWorldSectorX, *ppBuffer, sizeof( gWorldSectorX ), "WorldSectorX" );
+	LoadDataFromBuffer( &gWorldSectorY, *ppBuffer, sizeof( gWorldSectorY ), "WorldSectorY" );
+	LoadDataFromBuffer( &gbWorldSectorZ, *ppBuffer, sizeof( gbWorldSectorZ ), "WorldSectorZ" );
+
+	return( !gfBufferLoadFailed );
 }

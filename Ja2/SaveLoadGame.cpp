@@ -6404,6 +6404,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 		return(FALSE);
 	}
 	gubVRLoadingSaveGameVersion = SaveGameHeader.ubVRSaveGameVersion;
+	VRBeginOldSaveLoad( &SaveGameHeader );	// VR: an old V:R save is read by Vengeance/VROldSave.h's readers
 
 	// WANNE: Store the info
 	lastLoadedSaveGameDay = SaveGameHeader.uiDay;
@@ -6482,7 +6483,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 
 
 	//Load the gtactical status structure plus the current sector x,y,z
-	LoadTacticalStatusFromSavedGame(&fileBuffer);
+	VRLoadingOldSave() ? VRLoadOldTacticalStatus( &fileBuffer ) : LoadTacticalStatusFromSavedGame(&fileBuffer);	// VR: an old V:R save, see Vengeance/VROldSave.h
 	if( gfBufferLoadFailed )
 	{
 		DebugMsg( TOPIC_JA2, DBG_LEVEL_3, String("LoadTacticalStatusFromSavedGame failed" ) );
@@ -8267,6 +8268,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 	//now change the savegame format so that temp files are saved and loaded correctly
 	guiCurrentSaveGameVersion = SAVE_GAME_VERSION;
 	gubVRLoadingSaveGameVersion = VR_SAVE_GAME_VERSION;	// VR: the same for V:R's save version
+	VREndOldSaveLoad();	// VR: the load of an old V:R save is over
 
 	// player team character fixes
 	SOLDIERTYPE	*pTeamSoldier;
