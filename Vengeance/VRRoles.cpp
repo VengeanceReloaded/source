@@ -1,5 +1,6 @@
 #include "VRRoles.h"
 #include "VRProfiles.h"
+#include "VRConman.h"
 #include "VRStoryNumbers.h"
 #include "Soldier Profile.h"
 #include "Soldier Control.h"
@@ -677,7 +678,7 @@ BOOLEAN VRRolesConsiderMoney( ProfileID ubNPC, UINT32 uiMoneyAmount, INT16 sReco
 		return( TRUE );
 	}
 
-	return( FALSE );
+	return( VRConmanConsiderMoney( ubNPC, uiMoneyAmount, ubRecordFound, pubQuoteNum ) );
 }
 
 BOOLEAN VRRolesNPCSystemEvent( UINT32 uiEvent )

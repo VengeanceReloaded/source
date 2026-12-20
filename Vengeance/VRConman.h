@@ -20,9 +20,13 @@
 // Second act. The sample is a fake.
 //   - The morning after the sale Rajeev sends an email and wants his 20,000 back
 //     (VR_QUEST_RETURN_BUYER_MONEY). Dwight has left for Drassen, Doran or Burton.
-//   - The player finds Dwight and gets the money out of him, pays Rajeev, and gets
-//     the fake sample back (VR_QUEST_SELL_FAKE_SAMPLE): it can still be sold to the
-//     CIA or to Tracona.
+//   - The player talks to Rajeev (the quest starts), finds Dwight and gets the money
+//     out of him: 9,000 for a good threat, the rest when he is attacked and then
+//     spoken to. He has spent 425, so the player adds that, or pays it all himself.
+//   - Rajeev takes 20,000 in one hand-over and nothing less, and gives the fake sample
+//     back (VR_QUEST_SELL_FAKE_SAMPLE).
+//
+// Third act. The fake can be sold once more, to the CIA or to Tracona.
 //   - If the CIA bought it, Stanley finds out a day later and sends an email.
 //
 // What is fixed here against the old V:R executable, where the second act could never
@@ -43,6 +47,18 @@
 //     (A stopgap: there is no failed state for a quest, and nothing reacts to his
 //     death yet.)
 //
+//   - Rajeev never took the money: his two answers ("I want all of it", "here is your
+//     sample back") waited for a trigger that neither the scripts nor the code had.
+//     He now takes money (703.npc record 12), and the sum picks the answer.
+//   - Dwight never gave any back: in his script the excuse stood before the two lines
+//     for a good threat, and the line for any enemy before the one for being beaten,
+//     and the first that fits is said. The actions with the sums (813, 814) existed,
+//     but no record named them.
+//   - After the sale he shouted "You idiot!" and stayed instead of walking off.
+//   - He refused Rajeev's 20,000 as a gift, kept the sample he had handed over, and in
+//     his hideout would have stood on the tile where he had stood in the farm.
+//   - The second act also ends if Rajeev dies, the third if both buyers are dead.
+//
 // Still missing, because the old executable has no script records for it: what
 // Stanley does after his email (his lines exist), and anything Tracona does after
 // buying a fake.
@@ -55,6 +71,7 @@
 class SOLDIERTYPE;
 
 void VRConmanUpdateComputedFact( UINT16 usFact );
+BOOLEAN VRConmanConsiderMoney( ProfileID ubNPC, UINT32 uiMoneyAmount, UINT8 ubRecordFound, UINT8* pubQuoteNum );	// TRUE if the sum picks the record that answers
 BOOLEAN VRConmanDoAction( ProfileID ubTargetNPC, UINT16 usActionCode );
 void VRConmanBeforeEscortStarts( ProfileID ubProfile );
 void VRConmanNowEscorted( ProfileID ubProfile );
