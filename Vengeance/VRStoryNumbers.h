@@ -60,7 +60,7 @@ enum VRFact
 	VR_FACT_NURSE_ASKED_PLAYER_TO_CALM_GORDON  = 516,
 	VR_FACT_GORDON_DEAD                        = 517,
 	VR_FACT_GORDON_RECRUITED                   = 518,
-	VR_FACT_ENRICO_TELLS_PLAYER_TO_KILL_DOUBLE = 541,	// set by Enrico's script; nothing reads it yet
+	VR_FACT_ENRICO_TELLS_PLAYER_TO_KILL_DOUBLE = 541,	// set by Enrico's script; read by the quest marker on Deidranna (Scripts\strategicmap.lua)
 	VR_FACT_PLAYER_SPOKE_TO_CONMAN             = 570,
 	VR_FACT_CONMAN_ESCORTED                    = 571,
 	VR_FACT_CONMAN_ESCORTED_TO_BUYER           = 572,
