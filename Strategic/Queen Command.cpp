@@ -1,6 +1,7 @@
 //Queen Command.c
 
 	#include "Queen Command.h"
+#include "VROldSave.h"	// VR: campaigns saved in old V:R
 #include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
 	#include "Overhead Types.h"
 	#include "strategicmap.h"
@@ -2682,7 +2683,7 @@ BOOLEAN LoadUnderGroundSectorInfoFromSavedGame(CHAR8** ppBuffer)
 
 
 		//read in the new node
-		if (!LoadDataFromBuffer(TempNode, *ppBuffer, sizeof(UNDERGROUND_SECTORINFO), "UNDERGROUND_SECTORINFO"))
+		if ( !( VRLoadingOldSave() ? VRLoadOldUndergroundSector( ppBuffer, TempNode ) : LoadDataFromBuffer(TempNode, *ppBuffer, sizeof(UNDERGROUND_SECTORINFO), "UNDERGROUND_SECTORINFO") ) )	// VR: 72 bytes then, see Vengeance/VROldSave.h
 		{
 			MemFree(TempNode);
 			return false;

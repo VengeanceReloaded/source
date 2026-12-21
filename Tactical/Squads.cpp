@@ -1,5 +1,6 @@
 	#include "types.h"
 	#include "Squads.h"
+#include "VROldSave.h"	// VR: campaigns saved in old V:R
 	#include "Strategic Pathing.h"
 	#include "strategicmap.h"
 	#include "faces.h"
@@ -1214,6 +1215,8 @@ BOOLEAN LoadSquadInfoFromSavedGameFile(CHAR8** ppBuffer)
 	SAVE_SQUAD_INFO_STRUCT sSquadSaveStruct[NUMBER_OF_SQUADS][NUMBER_OF_SOLDIERS_PER_SQUAD];
 	UINT32	uiNumBytesRead = 0;
 	UINT32	uiSaveSize = 0;
+
+	if ( VRLoadingOldSave() ) return( VRLoadOldSquads( ppBuffer ) );	// VR: 20 squads then, see Vengeance/VROldSave.h
 
 	//Reset the current squad info
 	INT32 iCounterB = 0;

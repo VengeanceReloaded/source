@@ -90,6 +90,9 @@ BOOLEAN VRLoadOwnBlocks( CHAR8** ppBuffer )
 
 UINT32 VRNumFactsInLoadingSaveGame( void )
 {
+	if ( VRLoadingOldSave() )	// old V:R had 700 facts already
+		return( NUM_FACTS );
+
 	if ( gubVRLoadingSaveGameVersion < VR_SAVE_FACTS_700 )
 		return( VR_NUM_FACTS_PLAIN_113 );
 

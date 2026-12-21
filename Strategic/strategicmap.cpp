@@ -1,5 +1,6 @@
 
 #include "strategicmap.h"
+#include "VROldSave.h"	// VR: campaigns saved in old V:R
 #include "VRStory.h"	// VR: V:R's quests and scenes
 #include "strategic.h"
 #include "Strategic Mines.h"
@@ -5551,13 +5552,13 @@ BOOLEAN LoadStrategicInfoFromSavedFile(CHAR8** ppBuffer)
 
 	for ( int sectorID = 0; sectorID <= 255; ++sectorID )
 	{
-		if (!LoadDataFromBuffer(&SectorInfo[sectorID], *ppBuffer, uiSize, "SECTORINFO"))
+		if ( !( VRLoadingOldSave() ? VRLoadOldSectorInfo( ppBuffer, &SectorInfo[sectorID] ) : LoadDataFromBuffer(&SectorInfo[sectorID], *ppBuffer, uiSize, "SECTORINFO") ) )	// VR: 116 bytes then, see Vengeance/VROldSave.h
 		{
 			return false;
 		}
 
 		// Flugente: changes in SECTORINFO require a weird-looking remapping
-		if ( guiCurrentSaveGameVersion < PRISONER_EXPANSION )
+		if ( guiCurrentSaveGameVersion < PRISONER_EXPANSION && !VRLoadingOldSave() )	// VR: an old V:R save is read field by field
 		{
 			SectorInfo[sectorID].uiNumberOfPrisonersOfWar[PRISONER_GENERAL] = 0;
 			SectorInfo[sectorID].uiNumberOfPrisonersOfWar[PRISONER_CIVILIAN] = 0;

@@ -1,6 +1,7 @@
 	#include <stdlib.h>
 #include "VRDriving.h"	// VR: what a driver is good for
 	#include "Strategic Movement.h"
+#include "VROldSave.h"	// VR: campaigns saved in old V:R
 	#include "MemMan.h"
 	#include "DEBUG.H"
 	#include "Campaign Types.h"
@@ -4177,7 +4178,7 @@ BOOLEAN LoadStrategicMovementGroupsFromSavedGameFile(CHAR8** ppBuffer)
 		memset(pTemp, 0, sizeof(GROUP));
 
 		//Read in the node
-		if (!LoadDataFromBuffer(pTemp, *ppBuffer, sizeof(GROUP), "GROUP"))
+		if ( !( VRLoadingOldSave() ? VRLoadOldGroup( ppBuffer, pTemp ) : LoadDataFromBuffer(pTemp, *ppBuffer, sizeof(GROUP), "GROUP") ) )	// VR: 84 bytes then, see Vengeance/VROldSave.h
 			return false;
 
 		// Flugente: Up to now, GROUPs were either player-controlled (fPlayer = TRUE) or enemy-controlled (fPlayer = FALSE).
@@ -4426,6 +4427,7 @@ BOOLEAN LoadPlayerGroupListBuffer(CHAR8** ppBuffer, GROUP** ppGroup)
 		// Load the ubProfile ID for this node
 		if ( !LoadDataFromBuffer(&uiProfileID, *ppBuffer, sizeof(UINT32), "PLAYERGROUP id") )
 			return false;
+		if ( VRLoadingOldSave() ) uiProfileID = VROldProfileNumber( uiProfileID );	// VR: old profile numbers, see Vengeance/VROldSave.h
 
 		//Set up the current node
 		pTemp->ubProfileID = (ProfileID)uiProfileID;
@@ -4509,7 +4511,7 @@ BOOLEAN LoadEnemyGroupStructFromSavedGameBuffer(CHAR8** ppBuffer, GROUP* pGroup)
 	memset(pEnemyGroup, 0, sizeof(ENEMYGROUP));
 
 	//Load the enemy struct
-	if ( !LoadDataFromBuffer(pEnemyGroup, *ppBuffer, sizeof(ENEMYGROUP), "ENEMYGROUP") )
+	if ( !( VRLoadingOldSave() ? VRLoadOldEnemyGroup( ppBuffer, pEnemyGroup ) : LoadDataFromBuffer(pEnemyGroup, *ppBuffer, sizeof(ENEMYGROUP), "ENEMYGROUP") ) )	// VR: 29 bytes then, see Vengeance/VROldSave.h
 		return false;
 
 	//Assign the struct to the group list

@@ -12,6 +12,8 @@
 #include "Soldier Control.h"
 #include "Overhead.h"
 #include "soldier profile type.h"
+#include "Campaign Types.h"
+#include "Strategic Movement.h"
 #include <cstddef>
 #include <cstring>
 #include <type_traits>
@@ -1051,6 +1053,294 @@ inline void VRCopyOldSTRUCT_AIData( const VROldSTRUCT_AIData& o, STRUCT_AIData& 
 	n.fAIFlags = static_cast<decltype( n.fAIFlags )>( o.fAIFlags );
 	n.bAimTime = static_cast<decltype( n.bAimTime )>( o.bAimTime );
 	n.bShownAimTime = static_cast<decltype( n.bShownAimTime )>( o.bShownAimTime );
+}
+
+// SECTORINFO as old V:R wrote it (source\Strategic\Campaign Types.h), 116 bytes
+#pragma pack( push, 4 )
+struct VROldSECTORINFO
+{
+	UINT32 uiFlags;
+	UINT8 ubInvestigativeState;
+	UINT8 ubGarrisonID;
+	INT8 ubPendingReinforcements;
+	BOOLEAN fMilitiaTrainingPaid;
+	UINT8 ubMilitiaTrainingPercentDone;
+	UINT8 ubMilitiaTrainingHundredths;
+	BOOLEAN fPlayer[4];
+	UINT8 ubNumTroops;
+	UINT8 ubNumElites;
+	UINT8 ubNumAdmins;
+	UINT8 ubNumCreatures;
+	UINT8 ubTroopsInBattle;
+	UINT8 ubElitesInBattle;
+	UINT8 ubAdminsInBattle;
+	UINT8 ubCreaturesInBattle;
+	INT8 bLastKnownEnemies;
+	UINT32 ubDayOfLastCreatureAttack;
+	UINT32 uiFacilitiesFlags;
+	UINT8 ubTraversability[5];
+	INT8 bNameId;
+	INT8 bUSUSED;
+	INT8 bBloodCats;
+	INT8 bBloodCatPlacements;
+	INT8 UNUSEDbSAMCondition;
+	UINT8 ubTravelRating;
+	UINT8 ubNumberOfCivsAtLevel[3];
+	UINT8 ubMobileMilitiaTrainingPercentDone;
+	UINT8 ubMobileMilitiaTrainingHundredths;
+	BOOLEAN fMobileMilitiaTrainingPaid;
+	UINT32 uiTimeCurrentSectorWasLastLoaded;
+	UINT8 ubUNUSEDNumberOfEnemiesThoughtToBeHere;
+	UINT32 uiTimeLastPlayerLiberated;
+	BOOLEAN fSurfaceWasEverPlayerControlled;
+	UINT8 ubDetectionLevel;
+	UINT8 bFiller2;
+	UINT8 bFiller3;
+	UINT32 uiNumberOfWorldItemsInTempFileThatCanBeSeenByPlayer;
+	UINT8 uiNumberOfPrisonersOfWar[4];
+	UINT8 uiInterrogationHundredsLeft;
+	UINT32 uiTimeAIArtillerywasOrdered;
+	INT8 bPadding[29];
+};
+#pragma pack( pop )
+static_assert( sizeof( VROldSECTORINFO ) == 116, "old SECTORINFO: size measured in the old saves" );
+static_assert( offsetof( VROldSECTORINFO, bLastKnownEnemies ) == 22, "old SECTORINFO: offset measured in the old saves" );
+static_assert( offsetof( VROldSECTORINFO, ubNumberOfCivsAtLevel ) == 43, "old SECTORINFO: offset measured in the old saves" );
+static_assert( offsetof( VROldSECTORINFO, uiTimeCurrentSectorWasLastLoaded ) == 52, "old SECTORINFO: offset measured in the old saves" );
+
+// Copies the 34 fields old and new SECTORINFO share. Not copied: pointers, fillers, and
+//   translated: soldier slots and profile numbers (none)
+//   one byte then, two now, copied as they are (none may hold a soldier slot or profile): ubNumTroops, ubNumElites, ubNumAdmins, ubNumCreatures, ubTroopsInBattle, ubElitesInBattle, ubAdminsInBattle, ubCreaturesInBattle, bBloodCats, bBloodCatPlacements, ubNumberOfCivsAtLevel
+//   dropped (only the old structure has them): bLastKnownEnemies, ubMobileMilitiaTrainingPercentDone, ubMobileMilitiaTrainingHundredths, fMobileMilitiaTrainingPaid
+//   left alone (not plain values): uiInterrogationHundredsLeft (dimensions differ)
+//   kept from today's data (who the character is, or copied by hand): none
+//   only today's structure has: usFiller3, usFiller1, fFiller2, usSectorInfoFlag, ubNumTanks, ubTanksInBattle, usNumCorpses, fDiseasePoints, usInfectionFlag, dFortification_MaxPossible, dFortification_UnappliedProgress, ubNumJeeps, ubJeepsInBattle, usWorkers, ubWorkerTrainingHundredths, usWeather, dBurial_UnappliedProgress, ubNumAdmins_Turncoat, ubNumTroops_Turncoat, ubNumElites_Turncoat, usExplorationProgress, ubNumRobots, ubRobotsInBattle
+inline void VRCopyOldSECTORINFO( const VROldSECTORINFO& o, SECTORINFO& n )
+{
+	n.uiFlags = static_cast<decltype( n.uiFlags )>( o.uiFlags );
+	n.ubInvestigativeState = static_cast<decltype( n.ubInvestigativeState )>( o.ubInvestigativeState );
+	n.ubGarrisonID = static_cast<decltype( n.ubGarrisonID )>( o.ubGarrisonID );
+	n.ubPendingReinforcements = static_cast<decltype( n.ubPendingReinforcements )>( o.ubPendingReinforcements );
+	n.fMilitiaTrainingPaid = static_cast<decltype( n.fMilitiaTrainingPaid )>( o.fMilitiaTrainingPaid );
+	n.ubMilitiaTrainingPercentDone = static_cast<decltype( n.ubMilitiaTrainingPercentDone )>( o.ubMilitiaTrainingPercentDone );
+	n.ubMilitiaTrainingHundredths = static_cast<decltype( n.ubMilitiaTrainingHundredths )>( o.ubMilitiaTrainingHundredths );
+	for ( size_t i = 0; i < VR_OLD_MIN( VR_OLD_COUNT( n.fPlayer ), VR_OLD_COUNT( o.fPlayer ) ); ++i ) n.fPlayer[i] = static_cast<std::remove_reference<decltype( n.fPlayer[0] )>::type>( o.fPlayer[i] );
+	n.ubNumTroops = static_cast<decltype( n.ubNumTroops )>( o.ubNumTroops );
+	n.ubNumElites = static_cast<decltype( n.ubNumElites )>( o.ubNumElites );
+	n.ubNumAdmins = static_cast<decltype( n.ubNumAdmins )>( o.ubNumAdmins );
+	n.ubNumCreatures = static_cast<decltype( n.ubNumCreatures )>( o.ubNumCreatures );
+	n.ubTroopsInBattle = static_cast<decltype( n.ubTroopsInBattle )>( o.ubTroopsInBattle );
+	n.ubElitesInBattle = static_cast<decltype( n.ubElitesInBattle )>( o.ubElitesInBattle );
+	n.ubAdminsInBattle = static_cast<decltype( n.ubAdminsInBattle )>( o.ubAdminsInBattle );
+	n.ubCreaturesInBattle = static_cast<decltype( n.ubCreaturesInBattle )>( o.ubCreaturesInBattle );
+	n.ubDayOfLastCreatureAttack = static_cast<decltype( n.ubDayOfLastCreatureAttack )>( o.ubDayOfLastCreatureAttack );
+	n.uiFacilitiesFlags = static_cast<decltype( n.uiFacilitiesFlags )>( o.uiFacilitiesFlags );
+	for ( size_t i = 0; i < VR_OLD_MIN( VR_OLD_COUNT( n.ubTraversability ), VR_OLD_COUNT( o.ubTraversability ) ); ++i ) n.ubTraversability[i] = static_cast<std::remove_reference<decltype( n.ubTraversability[0] )>::type>( o.ubTraversability[i] );
+	n.bNameId = static_cast<decltype( n.bNameId )>( o.bNameId );
+	n.bUSUSED = static_cast<decltype( n.bUSUSED )>( o.bUSUSED );
+	n.bBloodCats = static_cast<decltype( n.bBloodCats )>( o.bBloodCats );
+	n.bBloodCatPlacements = static_cast<decltype( n.bBloodCatPlacements )>( o.bBloodCatPlacements );
+	n.UNUSEDbSAMCondition = static_cast<decltype( n.UNUSEDbSAMCondition )>( o.UNUSEDbSAMCondition );
+	n.ubTravelRating = static_cast<decltype( n.ubTravelRating )>( o.ubTravelRating );
+	for ( size_t i = 0; i < VR_OLD_MIN( VR_OLD_COUNT( n.ubNumberOfCivsAtLevel ), VR_OLD_COUNT( o.ubNumberOfCivsAtLevel ) ); ++i ) n.ubNumberOfCivsAtLevel[i] = static_cast<std::remove_reference<decltype( n.ubNumberOfCivsAtLevel[0] )>::type>( o.ubNumberOfCivsAtLevel[i] );
+	n.uiTimeCurrentSectorWasLastLoaded = static_cast<decltype( n.uiTimeCurrentSectorWasLastLoaded )>( o.uiTimeCurrentSectorWasLastLoaded );
+	n.ubUNUSEDNumberOfEnemiesThoughtToBeHere = static_cast<decltype( n.ubUNUSEDNumberOfEnemiesThoughtToBeHere )>( o.ubUNUSEDNumberOfEnemiesThoughtToBeHere );
+	n.uiTimeLastPlayerLiberated = static_cast<decltype( n.uiTimeLastPlayerLiberated )>( o.uiTimeLastPlayerLiberated );
+	n.fSurfaceWasEverPlayerControlled = static_cast<decltype( n.fSurfaceWasEverPlayerControlled )>( o.fSurfaceWasEverPlayerControlled );
+	n.ubDetectionLevel = static_cast<decltype( n.ubDetectionLevel )>( o.ubDetectionLevel );
+	n.uiNumberOfWorldItemsInTempFileThatCanBeSeenByPlayer = static_cast<decltype( n.uiNumberOfWorldItemsInTempFileThatCanBeSeenByPlayer )>( o.uiNumberOfWorldItemsInTempFileThatCanBeSeenByPlayer );
+	for ( size_t i = 0; i < VR_OLD_MIN( VR_OLD_COUNT( n.uiNumberOfPrisonersOfWar ), VR_OLD_COUNT( o.uiNumberOfPrisonersOfWar ) ); ++i ) n.uiNumberOfPrisonersOfWar[i] = static_cast<std::remove_reference<decltype( n.uiNumberOfPrisonersOfWar[0] )>::type>( o.uiNumberOfPrisonersOfWar[i] );
+	n.uiTimeAIArtillerywasOrdered = static_cast<decltype( n.uiTimeAIArtillerywasOrdered )>( o.uiTimeAIArtillerywasOrdered );
+}
+
+// UNDERGROUND_SECTORINFO as old V:R wrote it (source\Strategic\Campaign Types.h), 72 bytes
+#pragma pack( push, 4 )
+struct VROldUNDERGROUND_SECTORINFO
+{
+	UINT32 uiFlags;
+	UINT8 ubSectorX;
+	UINT8 ubSectorY;
+	UINT8 ubSectorZ;
+	UINT8 ubNumElites;
+	UINT8 ubNumTroops;
+	UINT8 ubNumAdmins;
+	UINT8 ubNumCreatures;
+	UINT8 fVisited;
+	INT8 ubTravelRating;
+	UINT32 uiTimeCurrentSectorWasLastLoaded;
+	void* next;
+	UINT8 ubNumBloodcats;
+	UINT8 ubCreatureHabitat;
+	UINT8 ubElitesInBattle;
+	UINT8 ubTroopsInBattle;
+	UINT8 ubAdminsInBattle;
+	UINT8 ubCreaturesInBattle;
+	UINT8 ubMusicMode;
+	UINT8 ubUnsed;
+	UINT32 uiNumberOfWorldItemsInTempFileThatCanBeSeenByPlayer;
+	UINT8 uiNumberOfPrisonersOfWar[4];
+	INT8 bPadding[32];
+};
+#pragma pack( pop )
+static_assert( sizeof( VROldUNDERGROUND_SECTORINFO ) == 72, "old UNDERGROUND_SECTORINFO: size measured in the old saves" );
+static_assert( offsetof( VROldUNDERGROUND_SECTORINFO, ubNumElites ) == 7, "old UNDERGROUND_SECTORINFO: offset measured in the old saves" );
+static_assert( offsetof( VROldUNDERGROUND_SECTORINFO, uiTimeCurrentSectorWasLastLoaded ) == 16, "old UNDERGROUND_SECTORINFO: offset measured in the old saves" );
+static_assert( offsetof( VROldUNDERGROUND_SECTORINFO, ubNumBloodcats ) == 24, "old UNDERGROUND_SECTORINFO: offset measured in the old saves" );
+
+// Copies the 21 fields old and new UNDERGROUND_SECTORINFO share. Not copied: pointers, fillers, and
+//   translated: soldier slots and profile numbers (none)
+//   one byte then, two now, copied as they are (none may hold a soldier slot or profile): ubNumElites, ubNumTroops, ubNumAdmins, ubNumCreatures, ubNumBloodcats, ubElitesInBattle, ubTroopsInBattle, ubAdminsInBattle, ubCreaturesInBattle, uiNumberOfPrisonersOfWar
+//   dropped (only the old structure has them): none
+//   left alone (not plain values): none
+//   kept from today's data (who the character is, or copied by hand): none
+//   only today's structure has: ubNumTanks, ubTanksInBattle, dFortification_MaxPossible, dFortification_UnappliedProgress, ubNumJeeps, ubJeepsInBattle, usExplorationProgress, ubNumRobots, ubRobotsInBattle
+inline void VRCopyOldUNDERGROUND_SECTORINFO( const VROldUNDERGROUND_SECTORINFO& o, UNDERGROUND_SECTORINFO& n )
+{
+	n.uiFlags = static_cast<decltype( n.uiFlags )>( o.uiFlags );
+	n.ubSectorX = static_cast<decltype( n.ubSectorX )>( o.ubSectorX );
+	n.ubSectorY = static_cast<decltype( n.ubSectorY )>( o.ubSectorY );
+	n.ubSectorZ = static_cast<decltype( n.ubSectorZ )>( o.ubSectorZ );
+	n.ubNumElites = static_cast<decltype( n.ubNumElites )>( o.ubNumElites );
+	n.ubNumTroops = static_cast<decltype( n.ubNumTroops )>( o.ubNumTroops );
+	n.ubNumAdmins = static_cast<decltype( n.ubNumAdmins )>( o.ubNumAdmins );
+	n.ubNumCreatures = static_cast<decltype( n.ubNumCreatures )>( o.ubNumCreatures );
+	n.fVisited = static_cast<decltype( n.fVisited )>( o.fVisited );
+	n.ubTravelRating = static_cast<decltype( n.ubTravelRating )>( o.ubTravelRating );
+	n.uiTimeCurrentSectorWasLastLoaded = static_cast<decltype( n.uiTimeCurrentSectorWasLastLoaded )>( o.uiTimeCurrentSectorWasLastLoaded );
+	n.ubNumBloodcats = static_cast<decltype( n.ubNumBloodcats )>( o.ubNumBloodcats );
+	n.ubCreatureHabitat = static_cast<decltype( n.ubCreatureHabitat )>( o.ubCreatureHabitat );
+	n.ubElitesInBattle = static_cast<decltype( n.ubElitesInBattle )>( o.ubElitesInBattle );
+	n.ubTroopsInBattle = static_cast<decltype( n.ubTroopsInBattle )>( o.ubTroopsInBattle );
+	n.ubAdminsInBattle = static_cast<decltype( n.ubAdminsInBattle )>( o.ubAdminsInBattle );
+	n.ubCreaturesInBattle = static_cast<decltype( n.ubCreaturesInBattle )>( o.ubCreaturesInBattle );
+	n.ubMusicMode = static_cast<decltype( n.ubMusicMode )>( o.ubMusicMode );
+	n.ubUnsed = static_cast<decltype( n.ubUnsed )>( o.ubUnsed );
+	n.uiNumberOfWorldItemsInTempFileThatCanBeSeenByPlayer = static_cast<decltype( n.uiNumberOfWorldItemsInTempFileThatCanBeSeenByPlayer )>( o.uiNumberOfWorldItemsInTempFileThatCanBeSeenByPlayer );
+	for ( size_t i = 0; i < VR_OLD_MIN( VR_OLD_COUNT( n.uiNumberOfPrisonersOfWar ), VR_OLD_COUNT( o.uiNumberOfPrisonersOfWar ) ); ++i ) n.uiNumberOfPrisonersOfWar[i] = static_cast<std::remove_reference<decltype( n.uiNumberOfPrisonersOfWar[0] )>::type>( o.uiNumberOfPrisonersOfWar[i] );
+}
+
+// ENEMYGROUP as old V:R wrote it (source\Strategic\Strategic Movement.h), 29 bytes
+#pragma pack( push, 4 )
+struct VROldENEMYGROUP
+{
+	UINT8 ubNumTroops;
+	UINT8 ubNumElites;
+	UINT8 ubNumAdmins;
+	UINT8 ubLeaderProfileID;
+	UINT8 ubPendingReinforcements;
+	UINT8 ubAdminsInBattle;
+	UINT8 ubIntention;
+	UINT8 ubTroopsInBattle;
+	UINT8 ubElitesInBattle;
+	UINT8 numTanks;
+	INT8 bPadding[19];
+};
+#pragma pack( pop )
+static_assert( sizeof( VROldENEMYGROUP ) == 29, "old ENEMYGROUP: size measured in the old saves" );
+static_assert( offsetof( VROldENEMYGROUP, ubLeaderProfileID ) == 3, "old ENEMYGROUP: offset measured in the old saves" );
+
+// Copies the 9 fields old and new ENEMYGROUP share. Not copied: pointers, fillers, and
+//   translated: soldier slots and profile numbers (none)
+//   one byte then, two now, copied as they are (none may hold a soldier slot or profile): ubNumTroops, ubNumElites, ubNumAdmins, ubPendingReinforcements, ubAdminsInBattle, ubTroopsInBattle, ubElitesInBattle
+//   dropped (only the old structure has them): numTanks
+//   left alone (not plain values): none
+//   kept from today's data (who the character is, or copied by hand): none
+//   only today's structure has: ubNumTanks, ubTanksInBattle, ubNumJeeps, ubJeepsInBattle, ubNumAdmins_Turncoat, ubNumTroops_Turncoat, ubNumElites_Turncoat, ubNumRobots, ubRobotsInBattle
+inline void VRCopyOldENEMYGROUP( const VROldENEMYGROUP& o, ENEMYGROUP& n )
+{
+	n.ubNumTroops = static_cast<decltype( n.ubNumTroops )>( o.ubNumTroops );
+	n.ubNumElites = static_cast<decltype( n.ubNumElites )>( o.ubNumElites );
+	n.ubNumAdmins = static_cast<decltype( n.ubNumAdmins )>( o.ubNumAdmins );
+	n.ubLeaderProfileID = static_cast<decltype( n.ubLeaderProfileID )>( o.ubLeaderProfileID );
+	n.ubPendingReinforcements = static_cast<decltype( n.ubPendingReinforcements )>( o.ubPendingReinforcements );
+	n.ubAdminsInBattle = static_cast<decltype( n.ubAdminsInBattle )>( o.ubAdminsInBattle );
+	n.ubIntention = static_cast<decltype( n.ubIntention )>( o.ubIntention );
+	n.ubTroopsInBattle = static_cast<decltype( n.ubTroopsInBattle )>( o.ubTroopsInBattle );
+	n.ubElitesInBattle = static_cast<decltype( n.ubElitesInBattle )>( o.ubElitesInBattle );
+}
+
+// GROUP as old V:R wrote it (source\Strategic\Strategic Movement.h), 84 bytes
+#pragma pack( push, 4 )
+struct VROldGROUP
+{
+	BOOLEAN fDebugGroup;
+	BOOLEAN fPlayer;
+	BOOLEAN fVehicle;
+	BOOLEAN fPersistant;
+	UINT8 ubGroupID;
+	UINT8 ubGroupSize;
+	UINT8 ubSectorX;
+	UINT8 ubSectorY;
+	UINT8 ubSectorZ;
+	UINT8 ubNextX;
+	UINT8 ubNextY;
+	UINT8 ubPrevX;
+	UINT8 ubPrevY;
+	UINT8 ubOriginalSector;
+	BOOLEAN fBetweenSectors;
+	UINT8 ubMoveType;
+	UINT8 ubNextWaypointID;
+	UINT8 ubFatigueLevel;
+	UINT8 ubRestAtFatigueLevel;
+	UINT8 ubRestToFatigueLevel;
+	UINT32 uiArrivalTime;
+	UINT32 uiTraverseTime;
+	BOOLEAN fRestAtNight;
+	BOOLEAN fWaypointsCancelled;
+	void* pWaypoints;
+	UINT8 ubTransportationMask;
+	UINT32 uiFlags;
+	UINT8 ubCreatedSectorID;
+	UINT8 ubSectorIDOfLastReassignment;
+	INT8 bPadding[29];
+	union
+	{
+		void* pPlayerList;
+		void* pEnemyGroup;
+	} vrUnion0;
+	void* next;
+};
+#pragma pack( pop )
+static_assert( sizeof( VROldGROUP ) == 84, "old GROUP: size measured in the old saves" );
+static_assert( offsetof( VROldGROUP, ubGroupID ) == 4, "old GROUP: offset measured in the old saves" );
+static_assert( offsetof( VROldGROUP, ubGroupSize ) == 5, "old GROUP: offset measured in the old saves" );
+
+// Copies the 27 fields old and new GROUP share. Not copied: pointers, fillers, and
+//   translated: soldier slots and profile numbers (none)
+//   one byte then, two now, copied as they are (none may hold a soldier slot or profile): ubGroupSize
+//   dropped (only the old structure has them): fPlayer
+//   left alone (not plain values): vrUnion0 (an unnamed union: pPlayerList, pEnemyGroup)
+//   kept from today's data (who the character is, or copied by hand): none
+//   only today's structure has: usGroupTeam
+inline void VRCopyOldGROUP( const VROldGROUP& o, GROUP& n )
+{
+	n.fDebugGroup = static_cast<decltype( n.fDebugGroup )>( o.fDebugGroup );
+	n.fVehicle = static_cast<decltype( n.fVehicle )>( o.fVehicle );
+	n.fPersistant = static_cast<decltype( n.fPersistant )>( o.fPersistant );
+	n.ubGroupID = static_cast<decltype( n.ubGroupID )>( o.ubGroupID );
+	n.ubGroupSize = static_cast<decltype( n.ubGroupSize )>( o.ubGroupSize );
+	n.ubSectorX = static_cast<decltype( n.ubSectorX )>( o.ubSectorX );
+	n.ubSectorY = static_cast<decltype( n.ubSectorY )>( o.ubSectorY );
+	n.ubSectorZ = static_cast<decltype( n.ubSectorZ )>( o.ubSectorZ );
+	n.ubNextX = static_cast<decltype( n.ubNextX )>( o.ubNextX );
+	n.ubNextY = static_cast<decltype( n.ubNextY )>( o.ubNextY );
+	n.ubPrevX = static_cast<decltype( n.ubPrevX )>( o.ubPrevX );
+	n.ubPrevY = static_cast<decltype( n.ubPrevY )>( o.ubPrevY );
+	n.ubOriginalSector = static_cast<decltype( n.ubOriginalSector )>( o.ubOriginalSector );
+	n.fBetweenSectors = static_cast<decltype( n.fBetweenSectors )>( o.fBetweenSectors );
+	n.ubMoveType = static_cast<decltype( n.ubMoveType )>( o.ubMoveType );
+	n.ubNextWaypointID = static_cast<decltype( n.ubNextWaypointID )>( o.ubNextWaypointID );
+	n.ubFatigueLevel = static_cast<decltype( n.ubFatigueLevel )>( o.ubFatigueLevel );
+	n.ubRestAtFatigueLevel = static_cast<decltype( n.ubRestAtFatigueLevel )>( o.ubRestAtFatigueLevel );
+	n.ubRestToFatigueLevel = static_cast<decltype( n.ubRestToFatigueLevel )>( o.ubRestToFatigueLevel );
+	n.uiArrivalTime = static_cast<decltype( n.uiArrivalTime )>( o.uiArrivalTime );
+	n.uiTraverseTime = static_cast<decltype( n.uiTraverseTime )>( o.uiTraverseTime );
+	n.fRestAtNight = static_cast<decltype( n.fRestAtNight )>( o.fRestAtNight );
+	n.fWaypointsCancelled = static_cast<decltype( n.fWaypointsCancelled )>( o.fWaypointsCancelled );
+	n.ubTransportationMask = static_cast<decltype( n.ubTransportationMask )>( o.ubTransportationMask );
+	n.uiFlags = static_cast<decltype( n.uiFlags )>( o.uiFlags );
+	n.ubCreatedSectorID = static_cast<decltype( n.ubCreatedSectorID )>( o.ubCreatedSectorID );
+	n.ubSectorIDOfLastReassignment = static_cast<decltype( n.ubSectorIDOfLastReassignment )>( o.ubSectorIDOfLastReassignment );
 }
 
 // MERCPROFILESTRUCT as old V:R wrote it (source\Tactical\soldier profile type.h), 840 bytes

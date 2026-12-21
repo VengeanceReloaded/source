@@ -6684,6 +6684,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 	// Load the History Data and write it to a new file
 	//
 	LoadFilesFromSavedGame(HISTORY_DATA_FILE, &fileBuffer);
+	if ( VRLoadingOldSave() ) VRRewriteOldFinancesAndHistory();	// VR: an old V:R save's logs hold one-byte profile numbers, see Vengeance/VROldSave.h
 	if ( gfBufferLoadFailed )
 	{
 		DebugMsg(TOPIC_JA2, DBG_LEVEL_3, String("LoadFilesFromSavedGame HISTORY_DATA_FILE failed"));
@@ -9049,6 +9050,7 @@ BOOLEAN LoadEmailFromSavedGame(CHAR8** ppBuffer)
 		numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &SavedEmail.usOffset, sizeof(SavedEmail.usOffset), sizeof(UINT16), numBytesRead);
 		numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &SavedEmail.usLength, sizeof(SavedEmail.usLength), sizeof(UINT16), numBytesRead);
 		numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &SavedEmail.ubSender, sizeof(SavedEmail.ubSender), sizeof(ProfileID), numBytesRead);
+		if ( VRLoadingOldSave() ) SavedEmail.ubSender &= 0xFF;	// VR: one byte and padding in an old V:R save
 		numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &SavedEmail.iDate, sizeof(SavedEmail.iDate), sizeof(UINT32), numBytesRead);
 		numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &SavedEmail.iId, sizeof(SavedEmail.iId), sizeof(INT32), numBytesRead);
 		numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &SavedEmail.iFirstData, sizeof(SavedEmail.iFirstData), sizeof(INT32), numBytesRead);

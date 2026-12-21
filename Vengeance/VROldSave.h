@@ -18,6 +18,8 @@
 #include "Overhead Types.h"
 #include "VRProfileID.h"
 #include "laptopsave.h"
+#include "Campaign Types.h"
+#include "Strategic Movement.h"
 
 // 1.13's save version of every old V:R save.
 #define VR_OLD_VR_SAVE_GAME_VERSION	151
@@ -72,6 +74,31 @@ BOOLEAN VRLoadOldSoldiers( CHAR8** ppBuffer );
 // In place of LoadSavedMercProfiles: 255 profiles then, each going to today's number of its
 // character (VROldProfileNumber); profiles the old game did not have keep today's data.
 BOOLEAN VRLoadOldMercProfiles( CHAR8** ppBuffer );
+
+// The strategic layer (VROldSaveStrategic.cpp), each in place of 1.13's read of one record:
+// a sector (116 bytes then), an underground sector (72), a travel group (84) and an enemy group
+// (29); and the squads, 20 then (in place of LoadSquadInfoFromSavedGameFile). At the end of the
+// load VRResolveOldSquads gives the squads the old game did not have their travel groups.
+BOOLEAN VRLoadOldSectorInfo( CHAR8** ppBuffer, SECTORINFO* pSector );
+BOOLEAN VRLoadOldUndergroundSector( CHAR8** ppBuffer, UNDERGROUND_SECTORINFO* pSector );
+BOOLEAN VRLoadOldGroup( CHAR8** ppBuffer, GROUP* pGroup );
+BOOLEAN VRLoadOldEnemyGroup( CHAR8** ppBuffer, ENEMYGROUP* pEnemyGroup );
+BOOLEAN VRLoadOldSquads( CHAR8** ppBuffer );
+void VRResolveOldSquads( void );
+
+// The story's numbers (VROldSaveStory.cpp, VRStoryNumbers.h): V:R's own quests, facts and
+// history lines moved, and those V:R's characters borrowed from 1.13's for the slot they sat in
+// have copies of their own today.
+UINT16 VROldQuestNumber( UINT16 usOld );
+UINT16 VROldFactNumber( UINT16 usOld );
+UINT8 VROldHistoryCode( UINT8 ubOld );
+// After the quests and facts are read: each moved to today's number, 1.13's own started afresh.
+void VRMoveOldQuestsAndFacts( void );
+// After the finance and history logs are written out of the save: their records rewritten in
+// today's layout, with today's numbers.
+BOOLEAN VRRewriteOldFinancesAndHistory( void );
+// At the end of the load: email records, senders and the profiles emails name.
+void VRResolveOldEmails( void );
 
 BOOLEAN VRLoadOldLifeInsurancePayouts( CHAR8** ppBuffer, LIFE_INSURANCE_PAYOUT* pPayouts, UINT32 uiCount );
 

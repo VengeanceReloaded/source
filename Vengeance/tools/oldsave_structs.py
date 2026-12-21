@@ -46,6 +46,8 @@ OLD_CONSTANTS = {
     'NUMBER_OF_OPINIONS': 255,
     'MAX_NUM_SOLDIERS': 246,
     'MAXPATROLGRIDS': 10,             # OLD_MAXPATROLGRIDS
+    'MAX_MILITIA_LEVELS': 3,
+    'PRISONER_MAX': 4,
 }
 
 # Types whose values are copied as they are. Anything else is not copied (named in a comment).
@@ -96,6 +98,26 @@ SPECS = [
          keep_new=('bOppList', 'ubInterruptCounter'),
          soldier_fields=('ubLastMercToRadio', 'ubXRayedBy', 'ubCaller'),
          target='STRUCT_AIData'),
+    dict(name='SECTORINFO',
+         old=r'Strategic\Campaign Types.h', old_typedef='SECTORINFO',
+         new=r'Strategic\Campaign Types.h', new_typedef='SECTORINFO',
+         size=116, offsets={'bLastKnownEnemies': 22, 'ubNumberOfCivsAtLevel': 43, 'uiTimeCurrentSectorWasLastLoaded': 52},
+         target='SECTORINFO'),
+    dict(name='UNDERGROUND_SECTORINFO',
+         old=r'Strategic\Campaign Types.h', old_typedef='UNDERGROUND_SECTORINFO',
+         new=r'Strategic\Campaign Types.h', new_typedef='UNDERGROUND_SECTORINFO',
+         size=72, offsets={'ubNumElites': 7, 'uiTimeCurrentSectorWasLastLoaded': 16, 'ubNumBloodcats': 24},
+         target='UNDERGROUND_SECTORINFO'),
+    dict(name='ENEMYGROUP',
+         old=r'Strategic\Strategic Movement.h', old_typedef='ENEMYGROUP',
+         new=r'Strategic\Strategic Movement.h', new_typedef='ENEMYGROUP',
+         size=29, offsets={'ubLeaderProfileID': 3},
+         target='ENEMYGROUP'),
+    dict(name='GROUP',
+         old=r'Strategic\Strategic Movement.h', old_typedef='GROUP',
+         new=r'Strategic\Strategic Movement.h', new_typedef='GROUP',
+         size=84, offsets={'ubGroupID': 4, 'ubGroupSize': 5},
+         target='GROUP'),
     dict(name='MERCPROFILESTRUCT',
          old=r'Tactical\soldier profile type.h', old_start=r'^class MERCPROFILESTRUCT\b', old_first=r'\bzName\s*\[', old_end=r'\bendOfPOD\s*;',
          new=r'Tactical\soldier profile type.h', new_start=r'^class MERCPROFILESTRUCT\b', new_first=r'\bzName\s*\[', new_end=r'\bendOfPOD\s*;',
@@ -110,15 +132,15 @@ SPECS = [
 ]
 
 # Today's headers of the target structures.
-INCLUDES = ['Soldier Control.h', 'Overhead.h', 'soldier profile type.h']
+INCLUDES = ['Soldier Control.h', 'Overhead.h', 'soldier profile type.h', 'Campaign Types.h', 'Strategic Movement.h']
 
 # Old types inside old structures that are themselves old structures above.
 OLD_SUBTYPES = {'TacticalTeamType': 'VROldTacticalTeamType'}
 
 
 def strip_comments(text):
-    text = re.sub(r'/\*.*?\*/', ' ', text, flags=re.S)
-    return re.sub(r'//[^\n]*', '', text)
+    text = re.sub(r'//[^\n]*', '', text)
+    return re.sub(r'/\*.*?\*/', ' ', text, flags=re.S)
 
 
 def typedef_region(path, name):
@@ -185,15 +207,31 @@ def declarations(lines):
     out = []
     depth = 0
     statement = ''
+    body = ''
+    union_count = 0
     for ch in text:
         if ch == '{':
             depth += 1
+            if depth == 1:
+                body = ''
+                opened_by = statement.split()[-1] if statement.split() else ''
+            else:
+                body += ch
+            continue
         elif ch == '}':
             depth -= 1
             if depth == 0:
+                if opened_by == 'union':
+                    # an unnamed union: kept as one member of the size of its largest member
+                    members = declarations_of_union(body)
+                    out.append(('union', 'vrUnion%d' % union_count, [], members))
+                    union_count += 1
                 statement = ''     # a function body or a nested definition: dropped
+            else:
+                body += ch
             continue
         if depth:
+            body += ch
             continue
         if ch == ';':
             out.extend(parse_statement(statement))
@@ -201,6 +239,13 @@ def declarations(lines):
         else:
             statement += ch
     return out
+
+
+def declarations_of_union(body):
+    members = []
+    for st in body.split(';'):
+        members.extend(parse_statement(st))
+    return members
 
 
 def parse_statement(s):
@@ -285,7 +330,7 @@ def generate():
     for spec in SPECS:
         old = declarations(spec_region(spec, 'old'))
         new = declarations(spec_region(spec, 'new'))
-        new_by_name = {n: (t, d, p) for t, n, d, p in new}
+        new_by_name = {n: (t, d, p) for t, n, d, p in new if t != 'union'}
         old_names = {n for t, n, d, p in old}
         sname = 'VROld' + spec['name']
         out.append('// %s as old V:R wrote it (source\\%s), %d bytes' % (spec['name'], spec['old'], spec['size']))
@@ -293,6 +338,14 @@ def generate():
         out.append('struct %s' % sname)
         out.append('{')
         for t, n, d, p in old:
+            if t == 'union':
+                out.append('\tunion')
+                out.append('\t{')
+                for ut, un, ud, up in p:
+                    utyp = 'void*' if up else (OLD_SUBTYPES.get(ut, ut.replace('struct ', '')))
+                    out.append('\t\t%s %s%s;' % (utyp, un, ''.join('[%d]' % evaluate(x, constants) for x in ud)))
+                out.append('\t} %s;' % n)
+                continue
             typ = t
             if p:
                 typ = 'void*'       # every pointer is 4 bytes in both builds; never copied
@@ -316,6 +369,9 @@ def generate():
         copied, dropped, skipped, translated, widened, kept = [], [], [], [], [], []
         body = []
         for t, n, d, p in old:
+            if t == 'union':
+                skipped.append('%s (an unnamed union: %s)' % (n, ', '.join(m[1] for m in p)))
+                continue
             if SKIP_NAMES.match(n):
                 continue
             if p:
@@ -365,7 +421,7 @@ def generate():
                 skipped.append('%s (more than two dimensions)' % n)
                 continue
             copied.append(n)
-        only_new = [n for t, n, d, p in new if n not in old_names and not SKIP_NAMES.match(n) and not p]
+        only_new = [n for t, n, d, p in new if t != 'union' and n not in old_names and not SKIP_NAMES.match(n) and not p]
         out.append('// Copies the %d fields old and new %s share. Not copied: pointers, fillers, and' % (len(copied), spec['name']))
         out.append('//   translated: soldier slots and profile numbers (%s)' % (', '.join(translated) or 'none'))
         out.append('//   one byte then, two now, copied as they are (none may hold a soldier slot or profile): %s' % (', '.join(widened) or 'none'))
