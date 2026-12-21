@@ -4,7 +4,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import npcscript_lib as L
 sys.stdout.reconfigure(encoding='utf-8')
 
-VR = 'C:/Vengeance/vr'
+VR = L.VR
 STOCK = '--stock' in sys.argv
 if STOCK:
     L.LAYERS = L.LAYERS[:3]

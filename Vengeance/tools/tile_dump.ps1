@@ -13,8 +13,8 @@
 # Ja2.ini is put back afterwards. Nothing in gamedir, gamedir-vr or Fixes is written.
 # The logs end in <TestDir>\reports\tiledump\<Label>; compare two labels with tile_dump_compare.py.
 #
-#   & tile_dump.ps1 -Label before -Exe C:\Vengeance\stock-test\vr-build-tiles-baseline\JA2MAPEDITOR.exe
-#   & tile_dump.ps1 -Label after  -Exe C:\Vengeance\stock-test\vr-build-tiles\JA2MAPEDITOR.exe -Overlay <folder>
+#   & tile_dump.ps1 -Label before -Exe <build before>\JA2MAPEDITOR.exe
+#   & tile_dump.ps1 -Label after  -Exe <build after>\JA2MAPEDITOR.exe -Overlay <folder>
 # Run it under pwsh 7. Exit code: 0 done; 1 still running at the give-up time; 2 an editor or game is already
 # running; 5 it stalled.
 param(
@@ -23,7 +23,7 @@ param(
   [string] $Overlay = "",
   [string] $Detail = "",
   [string] $Place = "",
-  [string] $TestDir = "C:\Vengeance\stock-test",
+  [string] $TestDir = (Join-Path $PSScriptRoot "..\..\..\stock-test"),
   [int] $GiveUpSeconds = 2400,
   [int] $MaxStarts = 8,
   [int] $StallSeconds = 120

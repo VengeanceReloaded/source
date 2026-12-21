@@ -2,9 +2,8 @@
 
     python Vengeance\\tools\\tile_pool_extra.py [--check]
 
-Andrzej, 12 December 2026, told that 63 graphics of 1.13 are in no V:R tileset and so not in the tile pool (the snow
-and mining tilesets, whose numbers V:R uses for tilesets of its own, and vanilla pictures V:R's table no longer
-names), and asked "Add 1.13's snow and mining tiles to the pool?": "Yes, add them".
+Those are 1.13's snow and mining tilesets, whose numbers V:R uses for tilesets of its own, and vanilla pictures V:R's
+table no longer names.
 
 Reads   plain 1.13's tileset table and graphics through stock-test's vfs_config.StockControl.ini (vanilla libraries
         and 1.13's data alone)

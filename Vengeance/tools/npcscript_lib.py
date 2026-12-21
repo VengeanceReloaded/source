@@ -3,19 +3,24 @@
 Used by npcscript_audit.py (scripts against the code: facts, actions, quests, triggers; add --stock for plain
 1.13's scripts, to tell 1.13's own loose ends from V:R's), npcscript_moved.py (1.13 code that names a character,
 reached from a V:R character's script) and npcscript_lines.py (texts and recordings of the lines; add --old for
-the old V:R install). The layers below are this machine's folders, lowest first, as in stock-test's vfs configs.
+the old V:R install). The layers below are lowest first; the folder that holds them is
+taken from the environment variable VR_ROOT, else from where this checkout lies.
 """
 import os, re, struct
 
+# the folder that holds gamedir, gamedir-vr, upstream and stock-test side by side
+ROOT = os.environ.get('VR_ROOT') or os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
+VR = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+
 LAYERS = [
-    ('vanilla', 'C:/Vengeance/gamedir/Data'),
-    ('1.13 Base', 'C:/Vengeance/upstream/gamedir/Base'),
-    ('1.13', 'C:/Vengeance/upstream/gamedir/Data-1.13'),
-    ('V:R', 'C:/Vengeance/gamedir-vr/Data-Vengeance'),
-    ('V:R maps', 'C:/Vengeance/gamedir-vr/Data-Maps-Tiles'),
-    ('V:R AIM', 'C:/Vengeance/gamedir-vr/Data-AIMv53'),
-    ('V:R UI', 'C:/Vengeance/gamedir-vr/Data-UI'),
-    ('Fixes', 'C:/Vengeance/stock-test/Fixes'),
+    ('vanilla', ROOT + '/gamedir/Data'),
+    ('1.13 Base', ROOT + '/upstream/gamedir/Base'),
+    ('1.13', ROOT + '/upstream/gamedir/Data-1.13'),
+    ('V:R', ROOT + '/gamedir-vr/Data-Vengeance'),
+    ('V:R maps', ROOT + '/gamedir-vr/Data-Maps-Tiles'),
+    ('V:R AIM', ROOT + '/gamedir-vr/Data-AIMv53'),
+    ('V:R UI', ROOT + '/gamedir-vr/Data-UI'),
+    ('Fixes', ROOT + '/stock-test/Fixes'),
 ]
 NO16 = 0xFFFF
 

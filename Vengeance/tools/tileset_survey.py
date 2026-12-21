@@ -1,4 +1,4 @@
-"""Read-only survey of V:R's tilesets and maps, for the merged tileset question (10 December 2026).
+"""Read-only survey of V:R's tilesets and maps.
 
     python tileset_survey.py [<out dir>] [<vfs config>]
 
@@ -27,7 +27,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 VR = os.path.dirname(os.path.dirname(HERE))
-TEST = r"C:\Vengeance\stock-test"
+TEST = os.environ.get("VR_TEST") or os.path.join(os.path.dirname(VR), "stock-test")
 sys.path.insert(0, os.path.join(TEST, "tools"))
 sys.dont_write_bytecode = True
 import fixlib as L  # noqa: E402  (read-only helpers: vfstree listing, library reader)

@@ -10,7 +10,7 @@ sys.path.insert(0,'Vengeance/tools')
 import oldsave_reader as o
 if len(sys.argv)<2: sys.exit(__doc__)
 D=sys.argv[1]
-SAVES=sys.argv[2] if len(sys.argv)>2 else 'C:/Vengeance/stock-test/oldsaves'
+SAVES=sys.argv[2] if len(sys.argv)>2 else '../stock-test/oldsaves'
 bad=False
 src=''.join(open(f,encoding='latin1').read() for f in glob.glob('Vengeance/VR*.h')+glob.glob('Strategic/Quests.h')+glob.glob('Ja2/*.h'))
 st=open('Vengeance/VROldSaveStory.cpp',encoding='latin1').read()

@@ -1,5 +1,5 @@
-"""Questions asked of the survey tables (run tileset_survey.py first), for the merged tileset question
-(10 December 2026).
+"""Questions asked of the survey tables (run tileset_survey.py first), for merging
+the tilesets.
 
     python tileset_questions.py [<tables dir>]
 

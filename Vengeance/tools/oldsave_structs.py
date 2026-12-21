@@ -3,7 +3,7 @@ copies each into today's structure of the same name, field by field.
 
 Old V:R wrote many structures to its saves as raw bytes. Today's structures have the same fields in
 another layout: soldier and profile numbers are wider, fields were added and removed. This program
-copies the declarations from the old source (C:\\Vengeance\\source, read only) into structures of
+copies the declarations from old V:R's source (environment variable VR_OLD_SOURCE, else ../source beside this checkout) into structures of
 V:R's own (VROld<name>), with the old values of the constants that size their arrays, and writes for
 each a function that copies every field both structures have, by name. The compiler then checks the
 old structures against the sizes and offsets measured in the real old saves
@@ -23,8 +23,8 @@ import os
 import re
 import sys
 
-OLD = r'C:\Vengeance\source'
 NEW = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+OLD = os.environ.get('VR_OLD_SOURCE') or os.path.join(os.path.dirname(NEW), 'source')
 OUT = os.path.join(NEW, 'Vengeance', 'VROldSaveStructs.h')
 
 # Values of the old build's constants that size arrays in the structures below. Each was read from

@@ -30,7 +30,7 @@ def names_in(folder):
 
 
 if '--old' in sys.argv:
-    L.LAYERS = [('vanilla', 'C:/Vengeance/gamedir/Data'), ('old 1.13', 'C:/Vengeance/gamedir/Data-1.13'), ('V:R', 'C:/Vengeance/gamedir/Data-Vengeance'), ('V:R', 'C:/Vengeance/gamedir/Data-PCM')]
+    L.LAYERS = [(n, L.ROOT + '/gamedir/' + d) for n, d in (('vanilla', 'Data'), ('old 1.13', 'Data-1.13'), ('V:R', 'Data-Vengeance'), ('V:R', 'Data-PCM'))]
 speech = {os.path.splitext(x)[0] for x in names_in('NPC_Speech')}
 edt = L.stack_files('NPCData', '.edt')
 items = set()

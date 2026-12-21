@@ -4,7 +4,7 @@ import collections, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import npcscript_lib as L
 sys.stdout.reconfigure(encoding='utf-8')
-VR = 'C:/Vengeance/vr'
+VR = L.VR
 E = {}
 for h in ('Strategic/Quests.h', 'Tactical/interface Dialogue.h', 'Tactical/Soldier Profile.h', 'Vengeance/VRStoryNumbers.h', 'Vengeance/VRProfiles.h'):
     E = L.enum_values(os.path.join(VR, h), E)

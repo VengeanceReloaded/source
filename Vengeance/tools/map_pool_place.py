@@ -8,8 +8,7 @@
     pool number  the pool type's own number, the first column of Vengeance\\docs\\tilesets\\pool.tsv
     picture      which picture of the graphic, counted from 1 (what the map editor calls the sub index)
 
-First use (12 December 2026): the control terminal of V:R's fifth SAM on N16's map, which never had one (Andrzej:
-"N16 - yeah, we could."; asked where it stands: "North building"):
+Example, the control terminal of V:R's fifth SAM on N16's map:
 
     python Vengeance\\tools\\map_pool_place.py <n16.dat> <out n16.dat> struct:5984:404:4
 
