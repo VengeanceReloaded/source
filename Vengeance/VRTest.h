@@ -108,6 +108,7 @@
 // samterminal                              SAM control terminals: sector, tileset, tile type, condition
 // samterminal look                         the view goes to the loaded sector's terminal
 // samterminal blast <item>                 the explosive goes off on the terminal
+// samterminal damage <points>             blast damage to the terminal's tile, without the blast's roll
 // samterminal repair                       condition 100, then the game's own repair step
 // samterminal hack <skill>                 what a click on each tile offers, then the end of a hack
 // snitch table                             which report variants have text (T) and recording (R), per voice set

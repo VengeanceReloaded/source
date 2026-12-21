@@ -168,6 +168,16 @@ void VRSamTerminalTest( const char* szWhat, INT32 iItem, VRSamTerminalLog Log )
 		IgniteExplosion( NOBODY, sCellX, sCellY, 0, sA, (UINT16)iItem, 0 );
 		return;
 	}
+	if ( szWhat && !_stricmp( szWhat, "damage" ) )
+	{
+		// a blast's damage to the tile without its roll (Explosion Control.cpp: damage times 1 + 0..99 per cent)
+		BOOLEAN fRecompile = FALSE;
+		Log( "SAMTERMINAL %d points of blast damage on tile %d; the SAM's condition before: %d", iItem, sA, (INT32)StrategicMap[ iStrategic ].bSAMCondition );
+		ExplosiveDamageGridNo( sA, (INT16)iItem, 0, &fRecompile, FALSE, -1, 0, NOBODY, 0, STRUCTURE_DAMAGE_EXPLOSION );
+		if ( fRecompile )
+			RecompileLocalMovementCostsFromRadius( sA, 2 );
+		return;
+	}
 	if ( szWhat && !_stricmp( szWhat, "hack" ) )
 	{
 		// what a click on each tile finds (InteractiveActions.xml)
