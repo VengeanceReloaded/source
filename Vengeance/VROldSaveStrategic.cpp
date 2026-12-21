@@ -18,10 +18,13 @@ extern INT8 SquadMovementGroups[ NUMBER_OF_SQUADS ];	// Tactical/Squads.cpp
 
 BOOLEAN VRLoadOldSectorInfo( CHAR8** ppBuffer, SECTORINFO* pSector )
 {
+	VRNoteOldBlock( "Sector records", ppBuffer );
 	VROldSECTORINFO old;
 	if ( !LoadDataFromBuffer( &old, *ppBuffer, sizeof( old ), "old SECTORINFO" ) )
 		return( FALSE );
 
+	// what the old game did not keep starts empty, not as the game played before left it
+	memset( pSector, 0, sizeof( *pSector ) );
 	VRCopyOldSECTORINFO( old, *pSector );
 
 	// one interrogation counter then, one per kind of prisoner today
@@ -40,6 +43,7 @@ BOOLEAN VRLoadOldSectorInfo( CHAR8** ppBuffer, SECTORINFO* pSector )
 
 BOOLEAN VRLoadOldUndergroundSector( CHAR8** ppBuffer, UNDERGROUND_SECTORINFO* pSector )
 {
+	VRNoteOldBlock( "Underground sectors", ppBuffer );
 	VROldUNDERGROUND_SECTORINFO old;
 	if ( !LoadDataFromBuffer( &old, *ppBuffer, sizeof( old ), "old UNDERGROUND_SECTORINFO" ) )
 		return( FALSE );
@@ -55,6 +59,7 @@ BOOLEAN VRLoadOldUndergroundSector( CHAR8** ppBuffer, UNDERGROUND_SECTORINFO* pS
 
 BOOLEAN VRLoadOldSquads( CHAR8** ppBuffer )
 {
+	VRNoteOldBlock( "Squads", ppBuffer );
 	for ( INT32 iSquad = 0; iSquad < NUMBER_OF_SQUADS; ++iSquad )
 	{
 		for ( INT32 iSlot = 0; iSlot < NUMBER_OF_SOLDIERS_PER_SQUAD; ++iSlot )
@@ -110,6 +115,7 @@ void VRResolveOldSquads( void )
 
 BOOLEAN VRLoadOldGroup( CHAR8** ppBuffer, GROUP* pGroup )
 {
+	VRNoteOldBlock( "Travel groups", ppBuffer );
 	VROldGROUP old;
 	if ( !LoadDataFromBuffer( &old, *ppBuffer, sizeof( old ), "old GROUP" ) )
 		return( FALSE );
@@ -147,6 +153,7 @@ static UINT16 VROldVehicleType( UINT32 uiOld )
 
 BOOLEAN VRLoadOldVehicle( CHAR8** ppBuffer, VEHICLETYPE* pVehicle )
 {
+	VRNoteOldBlock( "Vehicles", ppBuffer );
 	VROldVEHICLETYPE old;
 	if ( !LoadDataFromBuffer( &old, *ppBuffer, sizeof( old ), "old VEHICLETYPE" ) )
 		return( FALSE );

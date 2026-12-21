@@ -597,6 +597,11 @@
 //                                                load screen opens (VROldSaveTest.h)
 //   oldsave header <slot>                        write what the load screen reads from that slot's header, and
 //                                                whether the game loads it or why not
+//   oldsave version <slot> <1.13 version> <V:R version>
+//                                                rewrite the versions in the header of a save in the slot (to see the
+//                                                refusals)
+//   oldsave report                               after an old V:R save is loaded: where its blocks began and what
+//                                                came across (team, quests, facts, groups, militia, options)
 //   gunpicture <gun> [<part> ...] [expect <file> ...|expect plain]
 //                                                a new gun with those parts attached (default attachments
 //                                                too): which parts are on and which pictures it is drawn from

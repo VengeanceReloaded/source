@@ -42,6 +42,18 @@ static const VROldStoryCopy gVROldHistoryCopies[] = {
 	{ HISTORY_KEITH_OUT_OF_BUSINESS, VR_HISTORY_HANK_OUT_OF_BUSINESS }, { HISTORY_WALTER, VR_HISTORY_CALU },
 };
 
+// NPC actions of 1.13's that V:R's characters borrowed and have copies of today. V:R's own
+// actions (800 to 816) kept their numbers.
+static const VROldStoryCopy gVROldActionCopies[] = {
+	{ 269, VR_NPC_ACTION_HISTORY_TNT }, { 234, VR_NPC_ACTION_START_TIMER_ON_HANK_GOING_OUT_OF_BUSINESS },
+	{ 235, VR_NPC_ACTION_HANK_GOING_BACK_IN_BUSINESS }, { 276, VR_NPC_ACTION_HISTORY_HANK_OUT_OF_BUSINESS },
+	{ 278, VR_NPC_ACTION_HISTORY_HANK }, { 226, VR_NPC_ACTION_TRIGGER_MARRY_DICK_PROMPT },
+	{ 227, VR_NPC_ACTION_HAVE_MARRIED_NPC_LEAVE_TEAM }, { 136, VR_NPC_ACTION_ADD_PACOS_TO_WORLD },
+	{ 140, VR_NPC_ACTION_MANUEL_DIES }, { 257, VR_NPC_ACTION_24_HOURS_SINCE_PACOS_RESCUED },
+	{ 195, VR_NPC_ACTION_CALU_GIVEN_MONEY_INITIALLY }, { 196, VR_NPC_ACTION_CALU_GIVEN_MONEY },
+	{ 288, VR_NPC_ACTION_HISTORY_CALU },
+};
+
 template <size_t N>
 static UINT16 VRMapStoryNumber( const VROldStoryCopy ( &copies )[ N ], UINT16 usOld )
 {
@@ -53,6 +65,7 @@ static UINT16 VRMapStoryNumber( const VROldStoryCopy ( &copies )[ N ], UINT16 us
 	return( usOld );
 }
 
+UINT16 VROldNPCAction( UINT16 usOld )		{ return( VRMapStoryNumber( gVROldActionCopies, usOld ) ); }
 UINT16 VROldQuestNumber( UINT16 usOld )		{ return( VRMapStoryNumber( gVROldQuestCopies, usOld ) ); }
 UINT16 VROldFactNumber( UINT16 usOld )		{ return( VRMapStoryNumber( gVROldFactCopies, usOld ) ); }
 UINT8 VROldHistoryCode( UINT8 ubOld )		{ return( (UINT8)VRMapStoryNumber( gVROldHistoryCopies, ubOld ) ); }
@@ -250,6 +263,7 @@ static void VRCopySaidMarks( NPCQuoteInfo* pNew, const NPCQuoteInfo* pOld )
 
 BOOLEAN VRLoadOldNPCInfo( CHAR8** ppBuffer )
 {
+	VRNoteOldBlock( "NPC records", ppBuffer );
 	static NPCQuoteInfo old[ NUM_NPC_QUOTE_RECORDS ];
 
 	for ( UINT32 p = 0; p < NUM_PROFILES; ++p )
@@ -303,6 +317,7 @@ BOOLEAN VRLoadOldNPCInfo( CHAR8** ppBuffer )
 // backup from today's script the next time it needs one (EnsureQuoteFileLoaded).
 BOOLEAN VRLoadOldBackedUpNPCInfo( CHAR8** ppBuffer )
 {
+	VRNoteOldBlock( "NPC backups", ppBuffer );
 	static NPCQuoteInfo old[ NUM_NPC_QUOTE_RECORDS ];
 	for ( UINT32 p = 0; p < NUM_PROFILES; ++p )
 	{
@@ -331,6 +346,7 @@ BOOLEAN VRLoadOldBackedUpNPCInfo( CHAR8** ppBuffer )
 
 BOOLEAN VRLoadOldOppList( CHAR8** ppBuffer )
 {
+	VRNoteOldBlock( "Sight lists", ppBuffer );
 	InitOpponentKnowledgeSystem();
 	if ( ( *ppBuffer - gpLoadBufferStart ) + VR_OLD_OPPLIST_BYTES > giLoadBufferSize )
 	{

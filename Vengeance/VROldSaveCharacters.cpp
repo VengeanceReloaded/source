@@ -129,6 +129,14 @@ BOOLEAN VRLoadOldObject( CHAR8** ppBuffer, OBJECTTYPE* pObj, BOOLEAN fKeep )
 
 BOOLEAN VRLoadOldMercProfiles( CHAR8** ppBuffer )
 {
+	VRNoteOldBlock( "Merc profiles", ppBuffer );
+
+	// characters the old game did not have start as in a new game, whatever was played before
+	if ( !LoadMercProfiles() )
+	{
+		gfBufferLoadFailed = TRUE;
+		return( FALSE );
+	}
 	static_assert( sizeof( STRUCT_Records ) == 104, "a profile's records were 104 bytes" );
 
 	for ( UINT32 cnt = 0; cnt < 255; ++cnt )
@@ -209,6 +217,7 @@ static_assert( sizeof( STRUCT_Flags ) == 88, "a soldier's flags were 88 bytes" )
 static_assert( sizeof( STRUCT_TimeChanges ) == 44, "a soldier's time changes were 44 bytes" );
 static_assert( sizeof( STRUCT_TimeCounters ) == 40, "a soldier's time counters were 40 bytes" );
 static_assert( sizeof( STRUCT_Pathing ) == 92, "a soldier's pathing was 92 bytes" );
+static_assert( sizeof( KEY_ON_RING ) * NUM_KEYS_OLD == 128, "a soldier's keys were 128 bytes" );
 #define VR_OLD_SOLDIER_DRUGS		192
 #define VR_OLD_SOLDIER_STATISTICS	43
 #define VR_OLD_SOLDIER_AIDATA		624
@@ -229,6 +238,7 @@ static INT8 VROldAssignment( INT8 bOld )
 
 BOOLEAN VRLoadOldSoldiers( CHAR8** ppBuffer )
 {
+	VRNoteOldBlock( "Soldiers", ppBuffer );
 	for ( UINT16 cnt = 0; cnt < TOTAL_SOLDIERS; ++cnt )
 		TacticalRemoveSoldier( cnt );
 
@@ -256,6 +266,7 @@ BOOLEAN VRLoadOldSoldiers( CHAR8** ppBuffer )
 			VRCopyOldSOLDIERTYPE( old, soldier );
 			soldier.bAssignment = VROldAssignment( old.bAssignment );
 			soldier.bOldAssignment = VROldAssignment( old.bOldAssignment );
+			soldier.ubCivilianGroup = VROldCivGroup( old.ubCivilianGroup );
 		}
 
 		// inventory

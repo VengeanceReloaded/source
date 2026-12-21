@@ -2535,7 +2535,7 @@ void DoneFadeOutForSaveLoadScreen( void )
 			}
 			else
 			{
-				DoSaveLoadMessageBox( MSG_BOX_BASIC_STYLE, zSaveLoadText[SLG_LOAD_GAME_ERROR], SAVE_LOAD_SCREEN, MSG_BOX_FLAG_OK, FailedLoadingGameCallBack );
+				DoSaveLoadMessageBox( MSG_BOX_BASIC_STYLE, VRLoadErrorText( zSaveLoadText[SLG_LOAD_GAME_ERROR] ), SAVE_LOAD_SCREEN, MSG_BOX_FLAG_OK, FailedLoadingGameCallBack );	// VR: says so when an old V:R save could not be read
 				NextLoopCheckForEnoughFreeHardDriveSpace();
 			}
 		}

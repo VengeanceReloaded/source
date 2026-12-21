@@ -7,6 +7,8 @@ Vengeance/docs/old-saves/ (layout-1..3); the design of the resolver is Vengeance
     python oldsave_reader.py SAVE.sav [SAVE2.sav ...]     header and block table
     python oldsave_reader.py --brief SAVE.sav ...          one line per save
     python oldsave_reader.py --check SAVE.sav ...          only: does the walk end at the end of the file
+    python oldsave_reader.py --starts SAVE.sav             where the game's own readers of old blocks should begin,
+                                                           to compare with the test step "oldsave report"
 
 Read only. A save that is not old V:R's (another 1.13 version, or a V:R save version byte) is
 named as such and not walked.
@@ -21,7 +23,6 @@ VR_BYTE = 1321                  # V:R's save version in the last byte of the hea
 OLD_NUM_PROFILES = 255
 OLD_TOTAL_SOLDIERS = 254        # 32 mercs + 6 vehicles + 64 + 40 + 64 + 40, + 8 planning
 OLD_PLAYER_SLOTS = 38
-OLD_TEAMS = ('mercs', 'vehicles?', 'enemies', 'creatures', 'militia', 'civilians')
 
 # Sizes of the old layout (see the layout files for where each comes from)
 GAME_OPTIONS = 515
@@ -156,11 +157,13 @@ def header(data):
 def walk(data):
     """Returns a list of (block, start, size, note) from the end of the header to the end of the file."""
     blocks = []
+    starts = []
     r = Reader(data, HEADER_SIZE)
 
     def block(name, start, note=''):
         blocks.append((name, start, r.o - start, note))
 
+    starts.append(('Tactical status', r.o + GAME_OPTIONS))
     s = r.o; r.skip(GAME_OPTIONS); block('Game options', s, 'Die Hard %d' % data[s + 20])
     s = r.o
     teams = [(data[s + 4 + t * 16], data[s + 5 + t * 16]) for t in range(6)]
@@ -177,7 +180,7 @@ def walk(data):
     if payouts_used:
         r.skip(LAPTOP_PAYOUT * payouts_n)
     block('Laptop', s, 'orders %d, insurance payouts %d' % (orders_n if orders_used else 0, payouts_n if payouts_used else 0))
-    s = r.o
+    s = r.o; starts.append(('Merc profiles', s))
     for _ in range(OLD_NUM_PROFILES):
         r.skip(PROFILE_POD)
         inv = r.i32()
@@ -185,7 +188,7 @@ def walk(data):
             raise Fail('profile inventory of %d' % inv)
         r.skip(PROFILE_INV_ITEM * inv + PROFILE_TAIL)
     block('Merc profiles', s, '%d profiles' % OLD_NUM_PROFILES)
-    s = r.o; active = []
+    s = r.o; active = []; starts.append(('Soldiers', s))
     for slot in range(OLD_TOTAL_SOLDIERS):
         if not r.u8():
             continue
@@ -207,16 +210,16 @@ def walk(data):
     for _ in range(n):
         r.skip(r.u32() + 52)
     block('Email', s, '%d emails' % n)
-    s = r.o
+    s = r.o; starts.append(('Sector records', s + STRATEGIC_MAP))
     sector_flags = [r.peek_u32(s + STRATEGIC_MAP + k * SECTOR_INFO) for k in range(256)]
     r.skip(STRATEGIC_MAP + 256 * SECTOR_INFO + STRATEGIC_INFO_TAIL)
     block('Strategic information', s)
-    s = r.o; n = r.u32()
+    s = r.o; n = r.u32(); starts.append(('Underground sectors', r.o))
     underground_flags = [r.peek_u32(r.o + k * UNDERGROUND) for k in range(n)]
     r.skip(UNDERGROUND * n)
     block('Underground sectors', s, '%d sectors' % n)
-    s = r.o; r.skip(SQUADS); block('Squads', s)
-    s = r.o; n = r.u32(); players = enemies = 0
+    s = r.o; starts.append(('Squads', s)); r.skip(SQUADS); block('Squads', s)
+    s = r.o; n = r.u32(); players = enemies = 0; starts.append(('Travel groups', r.o))
     for _ in range(n):
         g = data[r.o:r.o + GROUP]
         r.skip(GROUP)
@@ -242,7 +245,7 @@ def walk(data):
     quests_set = sum(1 for k in range(255) if data[s + k])
     r.skip(QUESTS)
     block('Quests and facts', s, '%d quests begun, %d facts set' % (quests_set, facts_set))
-    s = r.o; r.skip(OPPLIST); block('Sight lists', s)
+    s = r.o; starts.append(('Sight lists', s)); r.skip(OPPLIST); block('Sight lists', s)
     s = r.o; r.skip(3); messages = 0
     for _ in range(256):
         size = r.u32()
@@ -250,7 +253,7 @@ def walk(data):
             r.skip(size + 28)
             messages += 1
     block('Message log', s, '%d messages' % messages)
-    s = r.o; npcs = 0
+    s = r.o; npcs = 0; starts.append(('NPC records', s))
     for _ in range(OLD_NUM_PROFILES + 20):
         if r.u8():
             r.skip(NPC_QUOTES)
@@ -271,7 +274,7 @@ def walk(data):
             read_object(r)
         stock += n
     block('Dealers', s, '%d dealers, %d items' % (dealers, stock))
-    s = r.o; r.skip(MISC_INFO); block('General information', s)
+    s = r.o; starts.append(('General information', s)); r.skip(MISC_INFO); block('General information', s)
     s = r.o
     for record in (52, 4, 8):
         r.skip(record * r.i32())
@@ -280,6 +283,8 @@ def walk(data):
     s = r.o; n = r.u8(); vehicles = 0
     for _ in range(n):
         if r.u8():
+            if not vehicles:
+                starts.append(('Vehicles', r.o))
             vehicles += 1
             r.skip(VEHICLE)
             r.skip(PATH_NODE * r.u32())
@@ -290,7 +295,7 @@ def walk(data):
             raise Fail('%s in flight: %d (not described)' % (name, n))
         block(name, s)
     s = r.o; r.skip(132); block('Air raid', s)
-    s = r.o; r.skip(OLD_TOTAL_SOLDIERS - 8 + 26); block('Team turn', s)
+    s = r.o; starts.append(('Team turn', s)); r.skip(OLD_TOTAL_SOLDIERS - 8 + 26); block('Team turn', s)
     s = r.o; r.skip(4 + 40 * 12); n = r.u32()
     if n:
         raise Fail('explosions in flight: %d (not described)' % n)
@@ -304,19 +309,19 @@ def walk(data):
         raise Fail('strategic AI sizes %d %d' % (garrisons, patrols))
     r.skip(144 + 60 * 20 + 50 * 20 + 256 * 14 + patrols + garrisons)
     block('Strategic AI', s, '%d garrisons, %d patrols' % (garrisons, patrols))
-    s = r.o; r.skip(OLD_TOTAL_SOLDIERS * 3 * 5); block('Watched places', s)
-    s = r.o; r.skip(3); read_object(r); block('Item cursor', s)
+    s = r.o; starts.append(('Watched places', s)); r.skip(OLD_TOTAL_SOLDIERS * 3 * 5); block('Watched places', s)
+    s = r.o; starts.append(('Item cursor', s)); r.skip(3); read_object(r); block('Item cursor', s)
     s = r.o; r.skip(4160); block('Civilian quotes', s)
-    s = r.o; n = 0
+    s = r.o; n = 0; starts.append(('NPC backups', s))
     for _ in range(OLD_NUM_PROFILES):
         if r.u8():
             r.skip(NPC_QUOTES)
             n += 1
     block('NPC backups', s, '%d characters' % n)
-    s = r.o; r.skip(17 * 8); block('Meanwhiles', s)
-    s = r.o; n = r.u8(); r.skip(52 * n); block('Schedules', s, '%d schedules' % n)
+    s = r.o; starts.append(('Meanwhiles', s)); r.skip(17 * 8); block('Meanwhiles', s)
+    s = r.o; starts.append(('Schedules', s)); n = r.u8(); r.skip(52 * n); block('Schedules', s, '%d schedules' % n)
     s = r.o; r.skip(10); block('Vehicle travel groups', s)
-    s = r.o; r.skip(OLD_PLAYER_SLOTS * 4 + 1); block('Contract renewals', s)
+    s = r.o; starts.append(('Contract renewals', s)); r.skip(OLD_PLAYER_SLOTS * 4 + 1); block('Contract renewals', s)
     s = r.o; lists = 0
     for _ in range(OLD_PLAYER_SLOTS):
         if r.u8():
@@ -331,7 +336,7 @@ def walk(data):
         packages = r.peek_u32(r.o + 8)
         r.skip(24 + 4 * packages)
     block('Shipments', s, '%d shipments' % n)
-    s = r.o; r.skip(OLD_NUM_PROFILES * 12); block('Merc profile extras', s)
+    s = r.o; starts.append(('Merc profile extras', s)); r.skip(OLD_NUM_PROFILES * 12); block('Merc profile extras', s)
     s = r.o; r.skip(OLD_NUM_PROFILES * 6); block('Profile types', s)
     s = r.o; r.skip(8000); block('Lua globals', s)
     s = r.o; r.skip(5); block('Save data', s)
@@ -341,7 +346,8 @@ def walk(data):
     s = r.o; r.skip(16001); block('Encyclopedia', s)
     s = r.o; n = r.peek_u32(r.o + 212); r.skip(260 + 212 * n); block('Campaign statistics', s, '%d incidents' % n)
     s = r.o; r.skip(212); block('Current incident', s)
-    return blocks, r.o
+    starts.append(('end of the file', r.o))
+    return blocks, r.o, starts
 
 
 def describe(path, mode):
@@ -352,13 +358,18 @@ def describe(path, mode):
         print('%s: not an old V:R save (1.13 save version %d, V:R save version %d)' % (name, h['version'], h['vr_byte']))
         return False
     try:
-        blocks, end = walk(data)
+        blocks, end, starts = walk(data)
         error = None
     except (Fail, struct.error, IndexError) as e:
-        blocks, end, error = [], 0, str(e)
+        blocks, end, starts, error = [], 0, [], str(e)
     ok = error is None and end == len(data)
     if mode == 'check':
         print('%s: %s' % (name, 'walks to the end' if ok else 'FAILS: %s' % (error or 'ends at %d of %d' % (end, len(data)))))
+        return ok
+    if mode == 'starts':
+        print("%s: where the game's readers of old blocks begin" % name)
+        for block_name, start in starts:
+            print('  %-24s %10d' % (block_name, start))
         return ok
     if mode == 'brief':
         print('%s: day %d %02d:%02d, sector %d,%d,%d, %d mercs, $%d, %s' % (
@@ -391,6 +402,8 @@ def main(argv):
             mode = 'brief'
         elif a == '--check':
             mode = 'check'
+        elif a == '--starts':
+            mode = 'starts'
         else:
             paths.append(a)
     if not paths:

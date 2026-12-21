@@ -51,6 +51,16 @@ void VRTakeOldGameOptions( GAME_OPTIONS* pOptions );
 // VRBeginOldSaveLoad clears the header's "sector loaded".
 void VRBeginOldSaveLoad( SAVED_GAME_HEADER* pHeader );
 void VREndOldSaveLoad( void );
+
+// Each of V:R's readers notes where its block begins in the file; at the end of an old save the
+// reader of V:R's own blocks (VRLoadOwnBlocks) checks that every byte was read, and the load
+// fails if not (VROldSaveReadToItsEnd; the load screen then says part of the save cannot be read,
+// VROldSaveWasUnreadable). VRReportOldBlocks: the notes, for the test step "oldsave report".
+void VRNoteOldBlock( const CHAR8* szName, CHAR8** ppBuffer );
+BOOLEAN VROldSaveReadToItsEnd( CHAR8** ppBuffer );
+BOOLEAN VROldSaveWasUnreadable( void );
+typedef void ( *VROldSaveReportLine )( const CHAR8* szBlock, INT32 iStart );
+void VRReportOldBlocks( VROldSaveReportLine Line );
 BOOLEAN VRLoadingOldSave( void );
 
 // Today's numbers for old ones (also declared in VROldSaveStructs.h for its copies): a soldier
@@ -60,6 +70,14 @@ BOOLEAN VRLoadingOldSave( void );
 SoldierID VROldSoldierSlot( UINT32 uiOldSlot );
 ProfileID VROldProfileNumber( UINT32 uiOldProfile );
 void VRSetOldProfileNumber( UINT32 uiOldProfile, ProfileID usNew );
+
+// A civilian group's number (VRCivGroups.h: V:R's own moved from 31 to 37 to 131 to 137).
+UINT8 VROldCivGroup( UINT8 ubOldGroup );
+
+// At the end of the load of an old save, just before it is over (LoadSavedGame): the story's
+// numbers, the emails, the strategic events, the new squads' groups, where the mercs of the
+// sector stand that the save was made in, and airspace control.
+void VRResolveOldSave( void );
 
 // The readers of old blocks, each in place of 1.13's for the same block. Each sets
 // gfBufferLoadFailed when it fails, as 1.13's do.
@@ -127,6 +145,7 @@ void VRFixOldLeaveListOwners( void );
 // have copies of their own today.
 UINT16 VROldQuestNumber( UINT16 usOld );
 UINT16 VROldFactNumber( UINT16 usOld );
+UINT16 VROldNPCAction( UINT16 usOld );
 UINT8 VROldHistoryCode( UINT8 ubOld );
 // After the quests and facts are read: each moved to today's number, 1.13's own started afresh.
 void VRMoveOldQuestsAndFacts( void );

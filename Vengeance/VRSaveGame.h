@@ -90,9 +90,9 @@ enum VRSaveRefusal
 	VR_SAVE_REFUSED_NEWER				// a V:R save version newer than this executable's
 };
 
-// FALSE until the old save resolver reads everything an old V:R save holds
-// (docs/old-saves.md, stage 2).
-#define VR_OLD_VR_SAVES_LOADABLE	FALSE
+// TRUE since the old save resolver reads everything an old V:R save holds (docs/old-saves.md,
+// stage 2); FALSE refuses them again, with the message that they cannot be loaded yet.
+#define VR_OLD_VR_SAVES_LOADABLE	TRUE
 
 VRSaveRefusal VRWhyCannotLoad( UINT32 uiSavedGameVersion, UINT8 ubVRSaveGameVersion );
 
@@ -102,6 +102,10 @@ const CHAR16* VRSaveRefusalText( VRSaveRefusal eRefusal );
 // The load screen, before it starts loading slot bSaveGameID: if the save cannot be
 // loaded, shows why and returns TRUE (SaveLoadGameNumber, Ja2/SaveLoadScreen.cpp).
 BOOLEAN VRRefuseLoadOnSaveLoadScreen( INT32 bSaveGameID );
+
+// The load screen, when a load failed: its general error text, or V:R's when the save was an old
+// V:R save that could not be read to its end.
+STR16 VRLoadErrorText( STR16 szGeneralError );
 
 // Number of quest facts stored in the save game that is being loaded.
 UINT32 VRNumFactsInLoadingSaveGame( void );

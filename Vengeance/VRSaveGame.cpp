@@ -76,6 +76,17 @@ BOOLEAN VRRefuseLoadOnSaveLoadScreen( INT32 bSaveGameID )
 	return( TRUE );
 }
 
+STR16 VRLoadErrorText( STR16 szGeneralError )
+{
+	// the load of an old save that did not come to its end
+	if ( VRLoadingOldSave() || VROldSaveWasUnreadable() )
+	{
+		VREndOldSaveLoad();
+		return( (STR16)VRText( VR_TEXT_SAVE_OLD_VR_UNREADABLE ) );
+	}
+	return( szGeneralError );
+}
+
 BOOLEAN VRSaveOwnBlocks( HWFILE hFile )
 {
 	return( VRSaveGameOptions( hFile ) && VRSaveSightingLists( hFile ) && VRSaveDrugLists( hFile ) && VRSaveWaitingDrugEffects( hFile )
@@ -86,6 +97,8 @@ BOOLEAN VRLoadOwnBlocks( CHAR8** ppBuffer )
 {
 	// an old V:R save has none of these blocks: its game options came with the old ones
 	// (VRTakeOldGameOptions); the rest start empty, as for any save from before their version
+	if ( VRLoadingOldSave() && !VROldSaveReadToItsEnd( ppBuffer ) )
+		return( FALSE );
 	return( ( VRLoadingOldSave() || VRLoadGameOptions( ppBuffer ) ) && VRLoadSightingLists( ppBuffer ) && VRLoadDrugLists( ppBuffer ) && VRLoadWaitingDrugEffects( ppBuffer )
 		&& VRLoadMilitiaCommand( ppBuffer ) && VRLoadMilitiaCommanders( ppBuffer ) );
 }

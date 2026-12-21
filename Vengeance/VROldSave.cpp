@@ -8,6 +8,11 @@
 #include "BufferMan.h"
 #include "strategicmap.h"
 #include "Soldier Profile.h"
+#include "Game Event Hook.h"
+#include "Game Events.h"
+#include "VRCivGroups.h"
+#include "strategic.h"
+#include "Strategic Status.h"
 #include "laptopsave.h"
 #include <cstddef>
 #include <cstring>
@@ -129,13 +134,64 @@ static UINT32 guiVROldTeamLast[ VR_OLD_TEAMS ] = { 37, 101, 141, 205, 245, 253 }
 
 extern UINT16 bDefaultTeamRanges[ MAXTEAMS_SP ][ 2 ];	// Tactical/Overhead.cpp
 
+// The sector the save was made in.
+static INT16 gsVROldWorldSectorX = 0;
+static INT16 gsVROldWorldSectorY = 0;
+static INT8 gbVROldWorldSectorZ = 0;
+
 BOOLEAN VRLoadingOldSave( void )
 {
 	return( gfVRLoadingOldSave );
 }
 
+// Where each block began that the readers below read, for the report of the test step
+// "oldsave report" (compare with tools/oldsave_reader.py) and for the check at the end.
+#define VR_MAX_OLD_BLOCKS	64
+static const CHAR8* gszVROldBlock[ VR_MAX_OLD_BLOCKS ];
+static INT32 giVROldBlockStart[ VR_MAX_OLD_BLOCKS ];
+static UINT32 guiVROldBlocks = 0;
+static BOOLEAN gfVROldSaveUnreadable = FALSE;
+
+void VRNoteOldBlock( const CHAR8* szName, CHAR8** ppBuffer )
+{
+	// a reader called once per record notes its block once
+	if ( guiVROldBlocks > 0 && !strcmp( gszVROldBlock[ guiVROldBlocks - 1 ], szName ) )
+		return;
+	if ( guiVROldBlocks < VR_MAX_OLD_BLOCKS )
+	{
+		gszVROldBlock[ guiVROldBlocks ] = szName;
+		giVROldBlockStart[ guiVROldBlocks ] = (INT32)( *ppBuffer - gpLoadBufferStart );
+		++guiVROldBlocks;
+	}
+}
+
+BOOLEAN VROldSaveReadToItsEnd( CHAR8** ppBuffer )
+{
+	VRNoteOldBlock( "end of the file", ppBuffer );
+	const BOOLEAN fEnd = !gfBufferLoadFailed && ( *ppBuffer == gpLoadBufferStart + giLoadBufferSize );
+	if ( !fEnd )
+	{
+		DebugMsg( TOPIC_JA2, DBG_LEVEL_3, String( "Old V:R save read to %d of %d bytes", (INT32)( *ppBuffer - gpLoadBufferStart ), giLoadBufferSize ) );
+		gfVROldSaveUnreadable = TRUE;
+	}
+	return( fEnd );
+}
+
+BOOLEAN VROldSaveWasUnreadable( void )
+{
+	return( gfVROldSaveUnreadable );
+}
+
+void VRReportOldBlocks( VROldSaveReportLine Line )
+{
+	for ( UINT32 i = 0; i < guiVROldBlocks; ++i )
+		Line( gszVROldBlock[ i ], giVROldBlockStart[ i ] );
+}
+
 void VRBeginOldSaveLoad( SAVED_GAME_HEADER* pHeader )
 {
+	guiVROldBlocks = 0;
+	gfVROldSaveUnreadable = FALSE;
 	gfVRLoadingOldSave = VRIsOldVRSaveHeader( pHeader );
 	if ( !gfVRLoadingOldSave )
 		return;
@@ -201,6 +257,7 @@ void VRSetOldProfileNumber( UINT32 uiOldProfile, ProfileID usNew )
 
 BOOLEAN VRLoadOldTacticalStatus( CHAR8** ppBuffer )
 {
+	VRNoteOldBlock( "Tactical status", ppBuffer );
 	VROldTacticalStatusType old;
 	if ( !LoadDataFromBuffer( &old, *ppBuffer, sizeof( old ), "old TacticalStatus" ) )
 		return( FALSE );
@@ -253,11 +310,120 @@ BOOLEAN VRLoadOldTacticalStatus( CHAR8** ppBuffer )
 		team.bHuman = oldTeam.bHuman;
 	}
 
+	// civilian groups: V:R's own moved from 31 to 37 to 131 to 137 (VRCivGroups.h)
+	for ( UINT32 g = VR_OLD_CIV_GROUP_FIRST; g <= VR_OLD_CIV_GROUP_LAST; ++g )
+	{
+		gTacticalStatus.fCivGroupHostile[ VROldCivGroup( (UINT8)g ) ] = gTacticalStatus.fCivGroupHostile[ g ];
+		gTacticalStatus.fCivGroupHostile[ g ] = CIV_GROUP_NEUTRAL;
+	}
+
 	LoadDataFromBuffer( &gWorldSectorX, *ppBuffer, sizeof( gWorldSectorX ), "WorldSectorX" );
 	LoadDataFromBuffer( &gWorldSectorY, *ppBuffer, sizeof( gWorldSectorY ), "WorldSectorY" );
 	LoadDataFromBuffer( &gbWorldSectorZ, *ppBuffer, sizeof( gbWorldSectorZ ), "WorldSectorZ" );
+	gsVROldWorldSectorX = gWorldSectorX;
+	gsVROldWorldSectorY = gWorldSectorY;
+	gbVROldWorldSectorZ = gbWorldSectorZ;
 
 	return( !gfBufferLoadFailed );
+}
+
+UINT8 VROldCivGroup( UINT8 ubOldGroup )
+{
+	return( VRCivGroupFromOldMap( ubOldGroup, 7.0f ) );
+}
+
+// ---------------------------------------------------------------------------------------------
+// The end of the load (docs/old-saves.md): what could not be translated while the blocks were
+// read. LoadSavedGame calls it just before the load is over.
+
+// Strategic events (layout-1, section 5): the paratroopers' two events are gone, the helicopter's
+// two that followed them moved down by two; per kind, the soldier, profile, fact, NPC action or
+// civilian group an event carries.
+static void VRResolveOldEvents( void )
+{
+	DeleteAllStrategicEventsOfType( 80 );	// old EVENT_PARATROOPERS_FLIGHT, before the ids below move
+	DeleteAllStrategicEventsOfType( 81 );	// old EVENT_PARATROOPERS_ATTACK
+
+	for ( STRATEGICEVENT* pEvent = gpEventList; pEvent; pEvent = pEvent->next )
+	{
+		if ( pEvent->ubCallbackID == 82 )
+			pEvent->ubCallbackID = EVENT_HELICOPTER_HOVER_FOR_A_MINUTE;
+		else if ( pEvent->ubCallbackID == 83 )
+			pEvent->ubCallbackID = EVENT_HELICOPTER_REFUEL_FOR_A_MINUTE;
+
+		switch ( pEvent->ubCallbackID )
+		{
+			case EVENT_DELAYED_HIRING_OF_MERC:
+			case EVENT_MERC_CONTRACT_OVER:
+			case EVENT_ADDSOLDIER_TO_UPDATE_BOX:
+			case EVENT_RPC_WHINE_ABOUT_PAY:
+				pEvent->uiParam = VROldSoldierSlot( pEvent->uiParam ).i;
+				break;
+
+			case EVENT_AIM_RESET_MERC_ANNOYANCE:
+			case EVENT_MERC_COMPLAIN_EQUIPMENT:
+			case EVENT_REMOVE_ASSASSIN:
+			case EVENT_MERC_MERC_WENT_UP_LEVEL_EMAIL_DELAY:
+				pEvent->uiParam = VROldProfileNumber( pEvent->uiParam );
+				break;
+
+			case EVENT_SET_BY_NPC_SYSTEM:
+				if ( pEvent->uiParam < NPC_SYSTEM_EVENT_ACTION_PARAM_BONUS )
+					pEvent->uiParam = VROldFactNumber( (UINT16)pEvent->uiParam );
+				else
+					pEvent->uiParam = NPC_SYSTEM_EVENT_ACTION_PARAM_BONUS + VROldNPCAction( (UINT16)( pEvent->uiParam - NPC_SYSTEM_EVENT_ACTION_PARAM_BONUS ) );
+				break;
+
+			case EVENT_MAKE_CIV_GROUP_HOSTILE_ON_NEXT_SECTOR_ENTRANCE:
+				if ( pEvent->uiParam < NUM_CIV_GROUPS )
+					pEvent->uiParam = VROldCivGroup( (UINT8)pEvent->uiParam );
+				break;
+		}
+	}
+}
+
+// The mercs of the sector the save was made in, which today's map is loaded for when it is next
+// entered: they stand on the tile they stood on.
+static void VRResolveOldPositions( void )
+{
+	for ( SoldierID id = gTacticalStatus.Team[ OUR_TEAM ].bFirstID; id <= gTacticalStatus.Team[ OUR_TEAM ].bLastID; ++id )
+	{
+		SOLDIERTYPE* pSoldier = MercPtrs[ id ];
+		if ( !pSoldier || !pSoldier->bActive )
+			continue;
+		if ( pSoldier->sSectorX != gsVROldWorldSectorX || pSoldier->sSectorY != gsVROldWorldSectorY || pSoldier->bSectorZ != gbVROldWorldSectorZ || pSoldier->flags.fBetweenSectors )
+			continue;
+		pSoldier->bInSector = FALSE;
+		pSoldier->aiData.ubPendingAction = NO_PENDING_ACTION;
+		if ( pSoldier->sGridNo > 0 )
+		{
+			pSoldier->ubStrategicInsertionCode = INSERTION_CODE_GRIDNO;
+			pSoldier->usStrategicInsertionData = pSoldier->sGridNo;
+		}
+		else
+			pSoldier->ubStrategicInsertionCode = INSERTION_CODE_CENTER;
+	}
+}
+
+// A save made in a sector, perhaps in a fight: the sector is not loaded, so nothing of the fight
+// is left (docs/old-saves.md, question 1).
+static void VREndOldTacticalState( void )
+{
+	gTacticalStatus.uiFlags &= ~INCOMBAT;
+	gTacticalStatus.fEnemyInSector = FALSE;
+	gTacticalStatus.ubCurrentTeam = OUR_TEAM;
+	gTacticalStatus.ubAttackBusyCount = 0;
+}
+
+void VRResolveOldSave( void )
+{
+	VREndOldTacticalState();
+	VRMoveOldQuestsAndFacts();
+	VRResolveOldEmails();
+	VRResolveOldEvents();
+	VRResolveOldSquads();
+	VRResolveOldPositions();
+	UpdateAirspaceControl();	// the old save kept only who controls the air, today's flags say more
 }
 
 // ---------------------------------------------------------------------------------------------

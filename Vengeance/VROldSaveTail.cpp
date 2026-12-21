@@ -35,6 +35,7 @@ extern SoldierID gsWhoThrewRock;
 
 BOOLEAN VRLoadOldTeamTurns( CHAR8** ppBuffer )
 {
+	VRNoteOldBlock( "Team turn", ppBuffer );
 	if ( !VRSkipOldBlock( ppBuffer, 246 + 26, "old team turns" ) )
 		return( FALSE );
 
@@ -52,6 +53,7 @@ BOOLEAN VRLoadOldTeamTurns( CHAR8** ppBuffer )
 // (VRLoadOldOppList calls InitOpponentKnowledgeSystem).
 BOOLEAN VRLoadOldWatchedLocs( CHAR8** ppBuffer )
 {
+	VRNoteOldBlock( "Watched places", ppBuffer );
 	return( VRSkipOldBlock( ppBuffer, 254 * 3 * 5, "old watched locations" ) );
 }
 
@@ -59,6 +61,7 @@ BOOLEAN VRLoadOldWatchedLocs( CHAR8** ppBuffer )
 // a saved game; read past and left inactive.
 BOOLEAN VRLoadOldItemCursor( CHAR8** ppBuffer, ITEM_CURSOR_SAVE_INFO* pInfo )
 {
+	VRNoteOldBlock( "Item cursor", ppBuffer );
 	if ( !VRSkipOldBlock( ppBuffer, 3, "old item cursor" ) )
 		return( FALSE );
 	OBJECTTYPE object;
@@ -73,6 +76,7 @@ BOOLEAN VRLoadOldItemCursor( CHAR8** ppBuffer, ITEM_CURSOR_SAVE_INFO* pInfo )
 // Meanwhile scenes (section 14): 17 records of 8 bytes then, the character one byte.
 BOOLEAN VRLoadOldMeanwhileDefs( CHAR8** ppBuffer )
 {
+	VRNoteOldBlock( "Meanwhiles", ppBuffer );
 	for ( UINT32 i = 0; i < NUM_MEANWHILES; ++i )
 	{
 		VROldMEANWHILE_DEFINITION old;
@@ -87,6 +91,7 @@ BOOLEAN VRLoadOldMeanwhileDefs( CHAR8** ppBuffer )
 // map and that sector is loaded from today's map, with its own schedules.
 BOOLEAN VRLoadOldSchedules( CHAR8** ppBuffer )
 {
+	VRNoteOldBlock( "Schedules", ppBuffer );
 	UINT8 ubCount = 0;
 	if ( !LoadDataFromBuffer( &ubCount, *ppBuffer, sizeof( ubCount ), "old schedule count" ) )
 		return( FALSE );
@@ -96,6 +101,7 @@ BOOLEAN VRLoadOldSchedules( CHAR8** ppBuffer )
 // Contract renewals waiting (section 17): 38 player slots then, one-byte profiles.
 BOOLEAN VRLoadOldContractRenewals( CHAR8** ppBuffer, CONTRACT_NEWAL_LIST_NODE* pList, UINT32 uiSlots, UINT8* pubCount )
 {
+	VRNoteOldBlock( "Contract renewals", ppBuffer );
 	struct VROldRenewal { UINT8 ubProfileID; UINT8 ubFiller[ 3 ]; };
 	static_assert( sizeof( VROldRenewal ) == 4, "old contract renewal" );
 
@@ -118,6 +124,7 @@ BOOLEAN VRLoadOldContractRenewals( CHAR8** ppBuffer, CONTRACT_NEWAL_LIST_NODE* p
 // M.E.R.C.'s availability of mercs (section 22): 255 records of 12 bytes then, one-byte profiles.
 BOOLEAN VRLoadOldMercAvailability( CHAR8** ppBuffer, CONTITION_FOR_MERC_AVAILABLE* pList, UINT32 uiEntries )
 {
+	VRNoteOldBlock( "Merc profile extras", ppBuffer );
 	struct VROldMercAvailable
 	{
 		UINT16	usMoneyPaid;

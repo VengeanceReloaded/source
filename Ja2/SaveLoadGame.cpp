@@ -8272,6 +8272,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 	if(guiMilitiaReinforceTurn)
 		guiMilitiaReinforceTurn = guiTurnCnt + gGameExternalOptions.sMinDelayMilitiaReinforcements/2 + Random(gGameExternalOptions.sRndDelayMilitiaReinforcements+1);
 
+	if ( VRLoadingOldSave() ) VRResolveOldSave();	// VR: the numbers of an old V:R save, see Vengeance/VROldSave.h
 	//now change the savegame format so that temp files are saved and loaded correctly
 	guiCurrentSaveGameVersion = SAVE_GAME_VERSION;
 	gubVRLoadingSaveGameVersion = VR_SAVE_GAME_VERSION;	// VR: the same for V:R's save version

@@ -12,6 +12,16 @@
 //                                  header (day, time, sector, mercs, money, difficulty, whether a
 //                                  sector was loaded) and whether the game would load it or why not
 
+//   oldsave version <slot> <1.13 version> <V:R version>
+//                                  rewrite the versions in the header of a save copied into the slot,
+//                                  to see how the game refuses saves it cannot load
+//   oldsave report                 after a loaded old save: where each block that V:R's readers read
+//                                  began, and what came across: the day and money, every member of
+//                                  the player's team (slot, profile, life, assignment, sector,
+//                                  insertion, squad, items), the quests begun and facts set, the
+//                                  number of emails, the travel groups, the militia, the enemies
+//                                  stationed, and the game options
+
 typedef void ( *VROldSaveLog )( const char* format, ... );
 void VROldSaveTest( const char* szLine, VROldSaveLog Log );
 

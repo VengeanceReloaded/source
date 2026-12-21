@@ -9,10 +9,12 @@
 #include "VROldSaveStructs.h"
 #include "Interface.h"
 #include "BufferMan.h"
+#include "screenids.h"
 
 template <class T>
 BOOLEAN VRReadOldGeneralInfo( CHAR8** ppBuffer, T& n )
 {
+	VRNoteOldBlock( "General information", ppBuffer );
 	static VROldGENERAL_SAVE_INFO old;
 	if ( !LoadDataFromBuffer( &old, *ppBuffer, sizeof( old ), "old GENERAL_SAVE_INFO" ) )
 		return( FALSE );
@@ -47,6 +49,10 @@ BOOLEAN VRReadOldGeneralInfo( CHAR8** ppBuffer, T& n )
 
 	// the meanwhile scene in progress names a character
 	VRCopyOldMEANWHILE_DEFINITION( old.gCurrentMeanwhileDef, n.gCurrentMeanwhileDef );
+
+	// an old save opens on the strategic map, whatever screen it was saved in (VRBeginOldSaveLoad)
+	if ( n.uiCurrentScreen == GAME_SCREEN )
+		n.uiCurrentScreen = MAP_SCREEN;
 
 	// the old layout's map flags of aircraft and mobile militia were where today's colour mode is
 	n.usMapDisplayColourMode = 0;
