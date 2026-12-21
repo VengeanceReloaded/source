@@ -8,8 +8,8 @@
 
 
 	#include "Campaign Types.h"
-#include "VRFacilities.h"	// VR: where V:R's facilities part from 1.13
-#include "VRForemen.h"	// VR: mine foremen and oil rig managers
+#include "VRFacilities.h"	// VR: own facilities
+#include "VRForemen.h"	// VR: foremen
 	#include "Facilities.h"
 	#include "Soldier Control.h"
 	#include "Map Screen Interface.h"
@@ -696,7 +696,7 @@ INT32 MineIncomeModifierFromFacility( UINT8 ubMine )
 	Assert (ubMine >= 0 && ubMine < MAX_NUMBER_OF_MINES);
 
 	SOLDIERTYPE *pSoldier;
-	INT32 iModifier = VRMineManagerModifier( ubMine );	// VR: was 0; what the lack of a manager costs the mine and what its manager adds
+	INT32 iModifier = VRMineManagerModifier( ubMine );	// VR: was 0; the manager's effect
 
 	UINT8 ubCounter = 0;
 	while (gCharactersList[ubCounter].fValid)
@@ -723,7 +723,7 @@ INT32 MineIncomeModifierFromFacility( UINT8 ubMine )
 			if ( CanCharacterFacility( pSoldier, ubFacilityType, ubAssignmentType ) &&
 				GetWorldTotalMin() - pSoldier->uiLastAssignmentChangeMin >= (UINT32)gGameExternalOptions.ubMinutesForAssignmentToCount )
 			{
-				if (!VRIsManagerJob( ubFacilityType, ubAssignmentType ) &&	// VR: a manager counts by his background, above, not by the job's figure
+				if (!VRIsManagerJob( ubFacilityType, ubAssignmentType ) &&	// VR: managers are counted above, by background
 					GetFacilityModifier( FACILITY_MINE_INCOME_MOD, ubFacilityType, ubAssignmentType ) && // Facility adjusts mine income
 					(gFacilityTypes[ubFacilityType].AssignmentData[ubAssignmentType].fOnlyLocalMineAffected == 0 || // All mines affected
 					GetMineIndexForSector( pSoldier->sSectorX, pSoldier->sSectorY ) == ubMine ) ) // This mine is here
@@ -1172,7 +1172,7 @@ void HandleRisksForSoldierFacilityAssignment( SOLDIERTYPE *pSoldier, UINT8 ubFac
 	for (iCounter; iCounter < NUM_RISKS; iCounter++)
 	{
 		fBadResult = FALSE;
-		if ( VRFacilityRiskIsNotRolled( iCounter, ubAssignmentType ) ) continue;	// VR: an ambient "drunk" entry says where drink or a drug can be found; it does not happen to whoever is in the sector
+		if ( VRFacilityRiskIsNotRolled( iCounter, ubAssignmentType ) ) continue;	// VR: ambient "drunk" only marks where drink or drugs are found
 
 		if (gFacilityTypes[ubFacilityType].AssignmentData[ubAssignmentType].Risk[iCounter].usChance > 0)
 		{

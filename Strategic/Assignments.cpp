@@ -1,10 +1,10 @@
 #include "Assignments.h"
-#include "VRMilitiaCommander.h"	// VR: a merc can be told to command the militia
-#include "VRForemen.h"	// VR: mine foremen and oil rig managers
+#include "VRMilitiaCommander.h"	// VR: militia command
+#include "VRForemen.h"	// VR: foremen
 #include "VRDriving.h"	// VR: who drives
-#include "VRPilot.h"	// VR: the helicopter needs a pilot
-#include "VRIntel.h"	// VR: V:R's wanted men at the R.I.S. website
-#include "VRVehicleList.h"	// VR: more than ten vehicles at once
+#include "VRPilot.h"	// VR: helicopter pilot
+#include "VRIntel.h"	// VR: own wanted men
+#include "VRVehicleList.h"	// VR: more than ten vehicles
 #include "strategic.h"
 #include "Items.h"
 #include "Overhead.h"
@@ -111,7 +111,7 @@ enum{
 	REPAIR_MENU_VEHICLE1 = 0,
 	REPAIR_MENU_VEHICLE2,
 	REPAIR_MENU_VEHICLE3,
-	REPAIR_MENU_SAM_SITE = VR_MAX_VEHICLES_AT_ONCE,	// VR: was 3. A line's choice is a vehicle's number in the vehicle list or one of these four, so they must lie above every vehicle number
+	REPAIR_MENU_SAM_SITE = VR_MAX_VEHICLES_AT_ONCE,	// VR: was 3; these four must lie above every vehicle number
 	REPAIR_MENU_ROBOT,
 	REPAIR_MENU_ITEMS,
 	REPAIR_MENU_CANCEL,
@@ -124,7 +124,7 @@ enum{
 	VEHICLE_MENU_VEHICLE4,	// WANNE: Allow up to 6 vehicles
 	VEHICLE_MENU_VEHICLE5,
 	VEHICLE_MENU_VEHICLE6,
-	VEHICLE_MENU_CANCEL = VR_MAX_VEHICLES_AT_ONCE,	// VR: was 6, so the seventh vehicle's line cancelled the menu
+	VEHICLE_MENU_CANCEL = VR_MAX_VEHICLES_AT_ONCE,	// VR: was 6, so the seventh vehicle cancelled the menu
 };
 
 enum{
@@ -232,11 +232,11 @@ MOUSE_REGION	gSquadMenuRegion[ MAX_SQUAD_MENU_STRING_COUNT ];
 MOUSE_REGION	gContractMenuRegion[ MAX_CONTRACT_MENU_STRING_COUNT ];
 MOUSE_REGION	gRemoveMercAssignRegion[ MAX_REMOVE_MERC_COUNT ];
 MOUSE_REGION	gEpcMenuRegion[ MAX_EPC_MENU_STRING_COUNT ];
-MOUSE_REGION	gRepairMenuRegion[ VR_MAX_VEHICLES_AT_ONCE + 4 ];	// VR: was 20; every vehicle, the SAM site, the robot, items and cancel
+MOUSE_REGION	gRepairMenuRegion[ VR_MAX_VEHICLES_AT_ONCE + 4 ];	// VR: was 20; vehicles, SAM site, robot, items, cancel
 MOUSE_REGION	gMoveItem[MOVEITEM_MAX_SECTORS_WITH_MODIFIER + 1];
 MOUSE_REGION	gDisease[DISEASE_MENU_CANCEL + 1];
 MOUSE_REGION	gSpy[INTEL_MENU_CANCEL + 1];
-MOUSE_REGION	gMilitia[MILITIA_MENU_MAX + VR_MILITIA_MENU_LINES];	// VR: room for the lines of the militia command
+MOUSE_REGION	gMilitia[MILITIA_MENU_MAX + VR_MILITIA_MENU_LINES];	// VR: militia command lines
 
 UINT16			usMoveItemSectors[MOVEITEM_MAX_SECTORS_WITH_MODIFIER];
 
@@ -244,10 +244,10 @@ UINT16			usMoveItemSectors[MOVEITEM_MAX_SECTORS_WITH_MODIFIER];
 #define MOVEITEM_SECTOR_OFFSET	10
 
 // mouse region for vehicle menu
-MOUSE_REGION		gVehicleMenuRegion[ VR_MAX_VEHICLES_AT_ONCE + 1 ];	// VR: was 20; every vehicle and cancel
+MOUSE_REGION		gVehicleMenuRegion[ VR_MAX_VEHICLES_AT_ONCE + 1 ];	// VR: was 20; vehicles and cancel
 // HEADROCK HAM 3.6: Facility Menu
 MOUSE_REGION	gFacilityMenuRegion[ MAX_NUM_FACILITY_TYPES ];
-MOUSE_REGION	gFacilityAssignmentMenuRegion[ NUM_FACILITY_ASSIGNMENTS + VR_MAX_VEHICLES_AT_ONCE + 1 ];	// VR: was NUM_FACILITY_ASSIGNMENTS; "repair vehicle" is one line per vehicle, and cancel is a line too
+MOUSE_REGION	gFacilityAssignmentMenuRegion[ NUM_FACILITY_ASSIGNMENTS + VR_MAX_VEHICLES_AT_ONCE + 1 ];	// VR: plus one line per vehicle, and cancel
 // anv: snitch menus
 MOUSE_REGION	gSnitchMenuRegion[ MAX_SNITCH_MENU_STRING_COUNT ];
 MOUSE_REGION	gSnitchToggleMenuRegion[ MAX_SNITCH_TOGGLE_MENU_STRING_COUNT ];
@@ -776,7 +776,7 @@ void ChangeSoldiersAssignment( SOLDIERTYPE *pSoldier, INT8 bAssignment )
 static BOOLEAN BasicCanCharacterAssignment( SOLDIERTYPE * pSoldier, BOOLEAN fNotInCombat )
 {
 	AssertNotNIL(pSoldier);
-	if ( VRPilotCannotBeReassigned( pSoldier, FALSE ) ) return( FALSE );	// VR: the pilot of a helicopter in the air stays its pilot
+	if ( VRPilotCannotBeReassigned( pSoldier, FALSE ) ) return( FALSE );	// VR: not a pilot in the air
 	// global conditions restricting all assignment changes
 	if ( SectorIsImpassable( (INT16) SECTOR( pSoldier->sSectorX, pSoldier->sSectorY ) ) )
 	{
@@ -2466,7 +2466,7 @@ BOOLEAN CanCharacterSleep( SOLDIERTYPE *pSoldier, BOOLEAN fExplainWhyNot )
 	CHAR16 sString[ 128 ];
 
 	AssertNotNIL(pSoldier);
-	if ( VRPilotCannotSleep( pSoldier, fExplainWhyNot ) ) return( FALSE );	// VR: not at the controls of a helicopter in the air
+	if ( VRPilotCannotSleep( pSoldier, fExplainWhyNot ) ) return( FALSE );	// VR: not a pilot in the air
 
 	// dead or dying?
 	if( pSoldier->stats.bLife < OKLIFE )
@@ -2691,7 +2691,7 @@ INT8 CanCharacterSquad( SOLDIERTYPE *pSoldier, INT8 bSquadValue )
 	{
 		return( CHARACTER_CANT_JOIN_SQUAD_ALREADY_IN_IT );
 	}
-	if ( VRPilotCannotBeReassigned( pSoldier, FALSE ) ) return( CHARACTER_CANT_JOIN_SQUAD );	// VR: the pilot of a helicopter in the air stays its pilot
+	if ( VRPilotCannotBeReassigned( pSoldier, FALSE ) ) return( CHARACTER_CANT_JOIN_SQUAD );	// VR: not a pilot in the air
 
 	// is the character alive and well?
 	if( pSoldier->stats.bLife < OKLIFE )
@@ -8119,7 +8119,7 @@ void DoInterrogation( INT16 sMapX, INT16 sMapY, FLOAT aChanceModifier, INT16 aPr
 		for ( int i = 0; i < turnedmilitia[PRISONER_ELITE] + turnedmilitia[PRISONER_OFFICER]; ++i )
 			CreateNewIndividualMilitia( ELITE_MILITIA, MO_DEFECTOR, SECTOR( sMapX, sMapY ) );
 
-		if ( gGameExternalOptions.fIndividualMilitia && !IsBookMarkSet( MILITIAROSTER_BOOKMARK ) )	// VR: 1.13 sent this email with the option off too, and the website it opens was empty
+		if ( gGameExternalOptions.fIndividualMilitia && !IsBookMarkSet( MILITIAROSTER_BOOKMARK ) )	// VR: 1.13 sent it with the option off too
 			AddStrategicEvent( EVENT_MILITIAROSTER_EMAIL, GetWorldTotalMin() + 60 * ( 1 + Random( 4 ) ), 0 );
 		
 		HandleMilitiaPromotions();
@@ -8445,7 +8445,7 @@ void BuildIntelInfoArray()
 			else if ( cnt == 3 )	profile = TIFFANY;
 			else if ( cnt == 4 )	profile = T_REX;
 			else if ( cnt == 5 )	profile = DRUGGIST;
-			profile = VRWantedManForIntel( cnt, profile );	// VR: V:R's four wanted men, not 1.13's six
+			profile = VRWantedManForIntel( cnt, profile );	// VR: four wanted men, not six
 
 			if ( !( gMercProfiles[profile].ubMiscFlags & PROFILE_MISC_FLAG_RECRUITED ) &&
 				gMercProfiles[profile].bMercStatus != MERC_IS_DEAD &&
@@ -8494,7 +8494,7 @@ void CalcIntelInfoOfferings()
 	int prime = 163;
 	int iteratornumber = 0;
 	int safetycounter = 0;
-	int maxchecks = INTEL_MAXINFO * 45 / 128;	// VR: 45 in 1.13, of its 128 places; the same share of the longer list
+	int maxchecks = INTEL_MAXINFO * 45 / 128;	// VR: was 45 of 128; same share of the longer list
 									// we only do this until a certain point - so it is possible to not get a result
 	int checkcounter = 0;
 
@@ -10285,7 +10285,7 @@ void RepairMenuBtnCallback( MOUSE_REGION * pRegion, INT32 iReason )
 
 	if ( pSoldier && pSoldier->bActive && ( iReason & MSYS_CALLBACK_REASON_LBUTTON_UP ) )
 	{
-		if( ( iRepairWhat >= REPAIR_MENU_VEHICLE1 ) && ( iRepairWhat < REPAIR_MENU_SAM_SITE ) )	// VR: was <= REPAIR_MENU_VEHICLE3, so only the first three vehicles of the list could be picked
+		if( ( iRepairWhat >= REPAIR_MENU_VEHICLE1 ) && ( iRepairWhat < REPAIR_MENU_SAM_SITE ) )	// VR: was <= REPAIR_MENU_VEHICLE3
 		{
 			// repair VEHICLE
 
@@ -12763,7 +12763,7 @@ static void BeginRemoveMercFromContract( SOLDIERTYPE *pSoldier )
 				}
 			}
 
-			VRPilotIsLeavingTheTeam( pSoldier );	// VR: dismissed in the air, he flies the helicopter back to base
+			VRPilotIsLeavingTheTeam( pSoldier );	// VR: dismissed in the air, he flies back to base
 
 			if( ( GetWorldTotalMin() - pSoldier->uiTimeOfLastContractUpdate ) < 60 * 3 )
 			{
@@ -18035,7 +18035,7 @@ BOOLEAN SetMercAsleep( SOLDIERTYPE *pSoldier, BOOLEAN fGiveWarning )
 	{
 		// put him to sleep
 		PutMercInAsleepState( pSoldier );
-		VRDriverSleepsOrWakes( pSoldier );	// VR: someone else takes the wheel
+		VRDriverSleepsOrWakes( pSoldier );	// VR: someone else drives
 
 		// successful
 		return( TRUE );
@@ -20390,7 +20390,7 @@ BOOLEAN DisplayFacilityAssignmentMenu( SOLDIERTYPE *pSoldier, UINT8 ubFacilityTy
 	INT32 iCounterB = 0;
 	INT32 hStringHandle=0;
 	CHAR16 sTempString[128];
-	BOOLEAN fFoundVehicle = FALSE;	// VR: was not set before it is read
+	BOOLEAN fFoundVehicle = FALSE;	// VR: was uninitialised
 
 	// first, clear pop up box
 	RemoveBox(ghFacilityAssignmentBox);
@@ -20450,7 +20450,7 @@ BOOLEAN DisplayFacilityAssignmentMenu( SOLDIERTYPE *pSoldier, UINT8 ubFacilityTy
 			}
 			else
 			{
-				AddMonoString((UINT32 *)&hStringHandle, VRFacilityJobName( ubFacilityType, iCounter, gzFacilityAssignmentStrings[ iCounter ] ));	// VR: a manager's job has a name of its own
+				AddMonoString((UINT32 *)&hStringHandle, VRFacilityJobName( ubFacilityType, iCounter, gzFacilityAssignmentStrings[ iCounter ] ));	// VR: manager jobs have own names
 			}
 
 			fAssignmentsFound = TRUE;
@@ -20754,11 +20754,11 @@ BOOLEAN CanCharacterFacility( SOLDIERTYPE *pSoldier, UINT8 ubFacilityType, UINT8
 		return( FALSE );
 	}
 
-	if ( VRManagerJobIsTaken( pSoldier, ubFacilityType, ubAssignmentType, FALSE ) ) return( FALSE );	// VR: a mine's head miner runs it himself while he can
+	if ( VRManagerJobIsTaken( pSoldier, ubFacilityType, ubAssignmentType, FALSE ) ) return( FALSE );	// VR: the head miner runs it while he can
 
 	//////////////////////////////////////////
 	// Does character have sufficient skill?
-	if ( !VRBornManager( pSoldier, ubFacilityType, ubAssignmentType ) )	// VR: a merc with the background for a manager's job needs none of this
+	if ( !VRBornManager( pSoldier, ubFacilityType, ubAssignmentType ) )	// VR: born managers need none of this
 	if (pSoldier->stats.bStrength < gFacilityTypes[ubFacilityType].AssignmentData[ubAssignmentType].ubMinimumStrength ||
 		pSoldier->stats.bLife < gFacilityTypes[ubFacilityType].AssignmentData[ubAssignmentType].ubMinimumHealth ||
 		pSoldier->stats.bWisdom < gFacilityTypes[ubFacilityType].AssignmentData[ubAssignmentType].ubMinimumWisdom ||
@@ -20783,7 +20783,7 @@ BOOLEAN CanCharacterFacility( SOLDIERTYPE *pSoldier, UINT8 ubFacilityType, UINT8
 	// Check town loyalty
 
 	UINT8 ubTownID = GetTownIdForSector( pSoldier->sSectorX, pSoldier->sSectorY );
-	if (ubTownID != BLANK_SECTOR && !VRBornManager( pSoldier, ubFacilityType, ubAssignmentType ))	// VR: nor the town's loyalty
+	if (ubTownID != BLANK_SECTOR && !VRBornManager( pSoldier, ubFacilityType, ubAssignmentType ))	// VR: nor loyalty
 	{
 		if (gTownLoyalty[ ubTownID ].ubRating < gFacilityTypes[ubFacilityType].AssignmentData[ubAssignmentType].ubMinimumLoyaltyHere )
 		{
@@ -21062,12 +21062,12 @@ BOOLEAN CanCharacterFacilityWithErrorReport( SOLDIERTYPE *pSoldier, UINT8 ubFaci
 		return( FALSE );
 	}
 
-	if ( VRManagerJobIsTaken( pSoldier, ubFacilityType, ubAssignmentType, TRUE ) ) return( FALSE );	// VR: a mine's head miner runs it himself while he can
+	if ( VRManagerJobIsTaken( pSoldier, ubFacilityType, ubAssignmentType, TRUE ) ) return( FALSE );	// VR: the head miner runs it while he can
 
 	//////////////////////////////////////////
 	// Skill/Condition check
 
-	if ( !VRBornManager( pSoldier, ubFacilityType, ubAssignmentType ) ) {	// VR: a merc with the background for a manager's job needs none of this, down to the closing bracket
+	if ( !VRBornManager( pSoldier, ubFacilityType, ubAssignmentType ) ) {	// VR: born managers skip this block
 	if (pSoldier->stats.bStrength < gFacilityTypes[ubFacilityType].AssignmentData[ubAssignmentType].ubMinimumStrength)
 	{
 		swprintf(sString, gzFacilityErrorMessage[0], pSoldier->GetName());
@@ -21146,13 +21146,13 @@ BOOLEAN CanCharacterFacilityWithErrorReport( SOLDIERTYPE *pSoldier, UINT8 ubFaci
 		DoScreenIndependantMessageBox( sString, MSG_BOX_FLAG_OK, NULL );
 		return( FALSE );
 	}
-	}	// VR: end of the conditions a born manager is spared
+	}	// VR: end of that block
 	
 	////////////////////////////////////////
 	// Check town loyalty
 
 	UINT8 ubTownID = GetTownIdForSector( pSoldier->sSectorX, pSoldier->sSectorY );
-	if (ubTownID != BLANK_SECTOR && !VRBornManager( pSoldier, ubFacilityType, ubAssignmentType ))	// VR: nor the town's loyalty
+	if (ubTownID != BLANK_SECTOR && !VRBornManager( pSoldier, ubFacilityType, ubAssignmentType ))	// VR: nor loyalty
 	{
 		if (gTownLoyalty[ ubTownID ].ubRating < gFacilityTypes[ubFacilityType].AssignmentData[ubAssignmentType].ubMinimumLoyaltyHere )
 		{
@@ -22037,7 +22037,7 @@ void HandleShadingOfLinesForFacilityAssignmentMenu( void )
 				// Test to see whether there are any.
 				for ( INT32 iCounterB = 0; iCounterB < ubNumberOfVehicles; ++iCounterB )
 				{
-					if ( pVehicleList[iCounterB].fValid == TRUE && IsThisVehicleAccessibleToSoldier( pSoldier, iCounterB ) )	// VR: only the vehicles that have a line in the menu; 1.13 counted a line for every vehicle in the world
+					if ( pVehicleList[iCounterB].fValid == TRUE && IsThisVehicleAccessibleToSoldier( pSoldier, iCounterB ) )	// VR: only vehicles with a menu line; 1.13 counted all
 					{
 						if ( IsThisVehicleAccessibleToSoldier( pSoldier, iCounterB ) &&
 							CanCharacterFacility( pSoldier, ubFacilityType, iCounter ) )
@@ -23306,7 +23306,7 @@ BOOLEAN DisplayMilitiaMenu( SOLDIERTYPE *pSoldier )
 		}
 	}
 
-	VRMilitiaMenuAddLines();	// VR: command the militia, and how
+	VRMilitiaMenuAddLines();	// VR: militia command
 	AddMonoString( (UINT32 *)&hStringHandle, szMilitiaText[MILITIA_MENU_CANCEL] );
 
 	SetBoxFont( ghMilitiaBox, MAP_SCREEN_FONT );
@@ -23381,7 +23381,7 @@ void HandleShadingOfLinesForMilitiaMenu( void )
 		}
 	}
 
-	VRMilitiaMenuShade( ghMilitiaBox, pSoldier );	// VR: marks how the merc commands the militia
+	VRMilitiaMenuShade( ghMilitiaBox, pSoldier );	// VR: militia command
 }
 
 void CreateDestroyMouseRegionForMilitiaMenu( void )
@@ -23452,7 +23452,7 @@ void CreateDestroyMouseRegionForMilitiaMenu( void )
 			}
 		}
 
-		iCount = VRMilitiaMenuRegions( gMilitia, iCount, iBoxXPosition, iBoxYPosition + GetTopMarginSize( ghAssignmentBox ), iBoxWidth, iFontHeight, MILITIA_MENU_MAX, MilitiaMenuMvtCallback, MilitiaMenuBtnCallback );	// VR: the lines of the militia command
+		iCount = VRMilitiaMenuRegions( gMilitia, iCount, iBoxXPosition, iBoxYPosition + GetTopMarginSize( ghAssignmentBox ), iBoxWidth, iFontHeight, MILITIA_MENU_MAX, MilitiaMenuMvtCallback, MilitiaMenuBtnCallback );	// VR: militia command
 
 		// cancel
 		MSYS_DefineRegion( &gMilitia[iCount], (INT16)( iBoxXPosition ), (INT16)( iBoxYPosition + GetTopMarginSize( ghAssignmentBox ) + (iFontHeight)* iCount ), (INT16)( iBoxXPosition + iBoxWidth ), (INT16)( iBoxYPosition + GetTopMarginSize( ghAssignmentBox ) + ( iFontHeight )* ( iCount + 1 ) ), MSYS_PRIORITY_HIGHEST - 4,
@@ -23504,7 +23504,7 @@ void MilitiaMenuBtnCallback( MOUSE_REGION * pRegion, INT32 iReason )
 
 	// WHAT is being repaired is stored in the second user data argument
 	INT32 iWhat = MSYS_GetRegionUserData( pRegion, 1 );
-	if ( iWhat >= MILITIA_MENU_MAX ) { VRMilitiaMenuClicked( GetSelectedAssignSoldier( FALSE ), iWhat - MILITIA_MENU_MAX, iReason ); return; }	// VR: one of the lines of the militia command
+	if ( iWhat >= MILITIA_MENU_MAX ) { VRMilitiaMenuClicked( GetSelectedAssignSoldier( FALSE ), iWhat - MILITIA_MENU_MAX, iReason ); return; }	// VR: militia command
 
 	SOLDIERTYPE* pSoldier = GetSelectedAssignSoldier( FALSE );
 

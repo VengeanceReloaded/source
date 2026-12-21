@@ -1,9 +1,9 @@
 	#include "Vehicles.h"
-#include "VROldSave.h"	// VR: campaigns saved in old V:R
-#include "VRDriving.h"	// VR: who drives
-#include "VRPilot.h"	// VR: the helicopter needs a pilot
-#include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
-#include "VRVehicleList.h"	// VR: more than ten vehicles at once
+#include "VROldSave.h"	// VR: old V:R saves
+#include "VRDriving.h"	// VR: drivers
+#include "VRPilot.h"	// VR: helicopter pilots
+#include "VRRoles.h"	// VR: character roles
+#include "VRVehicleList.h"	// VR: more than ten vehicles
 	#include "Strategic Pathing.h"
 	#include "Assignments.h"
 	#include "Strategic Movement.h"
@@ -203,7 +203,7 @@ void InitAVehicle(int index, int x, int y)
 // Loop through and create a few soldier squad ID's for vehicles
 void InitAllVehicles( )
 {
-	VRResetVehicleGroups( );	// VR: a new game starts with the ten travel groups again; the table grows with the vehicle list
+	VRResetVehicleGroups( );	// VR: back to ten travel groups; the table grows with the list
 	for( int cnt = 0; cnt <	MAX_VEHICLES; ++cnt )
 		InitAVehicle(cnt, 1, 1);
 }
@@ -234,7 +234,7 @@ INT32 AddVehicleToList( INT16 sMapX, INT16 sMapY, INT32 sGridNo, ProfileID ubTyp
 	BOOLEAN fFoundEmpty = FALSE;
 	GROUP *pGroup;
 
-	if ( !VRVehicleListTakesAnother( ) ) return( -1 );	// VR: the list is full or its next slot would get no travel group; says so in the message log
+	if ( !VRVehicleListTakesAnother( ) ) return( -1 );	// VR: list full or no travel group left; logs it
 
 	if( pVehicleList != NULL )
 	{
@@ -257,7 +257,7 @@ INT32 AddVehicleToList( INT16 sMapX, INT16 sMapY, INT32 sGridNo, ProfileID ubTyp
 		iCount = ubNumberOfVehicles;
 	}
 
-	if( iCount == 0 && fFoundEmpty == FALSE )	// VR: only for an empty list. 1.13 also came here when the free place it found was place 0, and replaced the whole list by a new one of one vehicle
+	if( iCount == 0 && fFoundEmpty == FALSE )	// VR: empty list only; 1.13 also replaced the whole list when slot 0 was free
 	{
 		pVehicleList = (VEHICLETYPE *) MemAlloc( sizeof( VEHICLETYPE ) );
 
@@ -310,7 +310,7 @@ INT32 AddVehicleToList( INT16 sMapX, INT16 sMapY, INT32 sGridNo, ProfileID ubTyp
 	pVehicleList[ iCount ].iMoveSound			= gNewVehicle[ ubType ].iNewMoveVehicleSndID;
 	pVehicleList[ iCount ].iOutOfSound			= gNewVehicle[ ubType ].iNewEnterVehicleSndID;
 	pVehicleList[ iCount ].ubProfileID			= ubType; //gNewVehicle[ ubType ].ubNewVehicleTypeProfileID;//gNewVehicle[ ubType ].uiIndex;  //gNewVehicle[ ubType ].ubNewVehicleTypeProfileID;  //
-	pVehicleList[ iCount ].ubMovementGroup	= VRVehicleGroupForSlot( iCount );	// VR: was gubVehicleMovementGroups[ iCount ], read without a look at the table's ten entries
+	pVehicleList[ iCount ].ubMovementGroup	= VRVehicleGroupForSlot( iCount );	// VR: was unchecked past the table's ten entries
 	pVehicleList[ iCount ].ubDriver = NOBODY;
 
 	// ATE: Add movement mask to group...
@@ -499,7 +499,7 @@ BOOLEAN AddSoldierToVehicle( SOLDIERTYPE *pSoldier, INT32 iId, UINT8 ubSeatIndex
 			vCount ++;
 	}
 
-	if ( VRVehicleGetsNoSquad( iId, pSoldier, pVehicleSoldier ) ) return( FALSE );	// VR: all squads are in use; 1.13 went on with the vehicle on no squad
+	if ( VRVehicleGetsNoSquad( iId, pSoldier, pVehicleSoldier ) ) return( FALSE );	// VR: all squads in use; 1.13 went on without one
 
 	if( pVehicleSoldier )
 	{
@@ -698,7 +698,7 @@ BOOLEAN AddSoldierToVehicle( SOLDIERTYPE *pSoldier, INT32 iId, UINT8 ubSeatIndex
 				}
 			}
 
-			VRSeatBestDriver( iId );	// VR: on the map screen the best driver takes the wheel
+			VRSeatBestDriver( iId );	// VR: best driver, map screen only
 			return( TRUE );
 		}
 	}
@@ -922,7 +922,7 @@ BOOLEAN RemoveSoldierFromVehicle( SOLDIERTYPE *pSoldier, INT32 iId )
 
 	}
 
-	VRSeatBestDriver( iId );	// VR: on the map screen the best driver takes the wheel
+	VRSeatBestDriver( iId );	// VR: best driver, map screen only
 
 	// soldier successfully removed
 	return( TRUE );
@@ -2401,7 +2401,7 @@ BOOLEAN LoadVehicleInformationFromSavedGame(CHAR8** ppBuffer, UINT32 uiSavedGame
 			if ( pVehicleList[cnt].fValid )
 			{
 				//load the vehicle info
-				VRLoadingOldSave() ? VRLoadOldVehicle( ppBuffer, &pVehicleList[cnt] ) : LoadDataFromBuffer(&pVehicleList[cnt], *ppBuffer, sizeof(VEHICLETYPE), "VEHICLETYPE");	// VR: another layout then, see Vengeance/VROldSave.h
+				VRLoadingOldSave() ? VRLoadOldVehicle( ppBuffer, &pVehicleList[cnt] ) : LoadDataFromBuffer(&pVehicleList[cnt], *ppBuffer, sizeof(VEHICLETYPE), "VEHICLETYPE");	// VR: other layout in old V:R
 
 				//
 				// Build the passenger list
@@ -2677,8 +2677,8 @@ BOOLEAN NewSaveVehicleMovementInfoToSavedGameFile( HWFILE hFile )
 //	{
 //		return(FALSE);
 //	}
-	if ( !VRSaveVehicleGroupCount( hFile ) ) return( FALSE );	// VR: the table's length comes first
-	for (int cnt=0; cnt<(int)gubVehicleMovementGroups.size(); ++cnt) {	// VR: the whole table; was MAX_VEHICLES
+	if ( !VRSaveVehicleGroupCount( hFile ) ) return( FALSE );	// VR: table length first
+	for (int cnt=0; cnt<(int)gubVehicleMovementGroups.size(); ++cnt) {	// VR: was MAX_VEHICLES
 		FileWrite( hFile, &gubVehicleMovementGroups[cnt], sizeof( INT8 ), &uiNumBytesWritten );
 		if( uiNumBytesWritten != sizeof( INT8 ) ) {
 			return(FALSE);
@@ -2691,8 +2691,8 @@ BOOLEAN NewSaveVehicleMovementInfoToSavedGameFile( HWFILE hFile )
 
 BOOLEAN NewLoadVehicleMovementInfoFromSavedGame(CHAR8** ppBuffer)
 {
-	if ( !VRLoadVehicleGroupCount( ppBuffer ) ) return( FALSE );	// VR: the table's length comes first; the table is made that long
-	for ( int cnt = 0; cnt < (int)gubVehicleMovementGroups.size(); ++cnt ) {	// VR: the whole table; was MAX_VEHICLES
+	if ( !VRLoadVehicleGroupCount( ppBuffer ) ) return( FALSE );	// VR: table length first
+	for ( int cnt = 0; cnt < (int)gubVehicleMovementGroups.size(); ++cnt ) {	// VR: was MAX_VEHICLES
 		if (!LoadDataFromBuffer(&gubVehicleMovementGroups[cnt], *ppBuffer, sizeof(INT8), "NewVehicleMovementInfo"))
 		{
 			break;
@@ -2708,7 +2708,7 @@ BOOLEAN NewLoadVehicleMovementInfoFromSavedGame(CHAR8** ppBuffer)
 
 BOOLEAN OKUseVehicle( ProfileID ubProfile )
 {
-	if ( !VRMayUseVehicle( ubProfile ) ) return( FALSE );	// VR: vehicles of V:R's that need their owner's leave
+	if ( !VRMayUseVehicle( ubProfile ) ) return( FALSE );	// VR: some need their owner's leave
 	if ( ubProfile == PROF_HUMMER )
 	{
 		return( CheckFact( FACT_OK_USE_HUMMER, NO_PROFILE ) );
@@ -2820,7 +2820,7 @@ BOOLEAN CanSoldierDriveVehicle( SOLDIERTYPE *pSoldier, INT32 iVehicleId, BOOLEAN
 	if ( iVehicleId == iHelicopterVehicleId )
 	{
 		// only Skyrider can pilot the helicopter
-		return( VRMayFlyHelicopter( pSoldier, fIgnoreAsleep ) );	// VR: was FALSE; a pilot aboard flies it, and it has no driver's seat
+		return( VRMayFlyHelicopter( pSoldier, fIgnoreAsleep ) );	// VR: was FALSE; a pilot flies without a driver's seat
 	}
 
 	if( !fIgnoreAsleep && ( pSoldier->flags.fMercAsleep == TRUE ) )

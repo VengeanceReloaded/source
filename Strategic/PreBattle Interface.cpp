@@ -1,7 +1,7 @@
 	#include <stdio.h>
 	#include "PreBattle Interface.h"
-	#include "VRGameOptions.h"	// VR: V:R's own settings
-	#include "VRInterface.h"	// VR: the colours for V:R's panel picture
+	#include "VRGameOptions.h"	// VR: own settings
+	#include "VRInterface.h"	// VR: panel colours
 	#include "Button System.h"
 	#include "mousesystem.h"
 	#include "Map Screen Interface.h"
@@ -562,9 +562,9 @@ void InitPreBattleInterface( GROUP *pBattleGroup, BOOLEAN fPersistantPBI )
 	iPBButton[1] = QuickCreateButton( iPBButtonImage[1], 98 + xOffset, 54 + yOffset, BUTTON_NO_TOGGLE, MSYS_PRIORITY_HIGHEST, DEFAULT_MOVE_CALLBACK, GoToSectorCallback );
 	iPBButton[2] = QuickCreateButton( iPBButtonImage[2], 169 + xOffset, 54 + yOffset, BUTTON_NO_TOGGLE, MSYS_PRIORITY_HIGHEST, DEFAULT_MOVE_CALLBACK, RetreatMercsCallback );
 
-	SpecifyGeneralButtonTextAttributes( iPBButton[0], gpStrategicString[ STR_PB_AUTORESOLVE_BTN ], BLOCKFONT, VRPreBattleColour( FONT_BEIGE ), 141 );	// VR: V:R's panel picture
-	SpecifyGeneralButtonTextAttributes( iPBButton[1], gpStrategicString[ STR_PB_GOTOSECTOR_BTN ], BLOCKFONT, VRPreBattleColour( FONT_BEIGE ), 141 );	// VR: V:R's panel picture
-	SpecifyGeneralButtonTextAttributes( iPBButton[2], gpStrategicString[ STR_PB_RETREATMERCS_BTN ], BLOCKFONT, VRPreBattleColour( FONT_BEIGE ), 141 );	// VR: V:R's panel picture
+	SpecifyGeneralButtonTextAttributes( iPBButton[0], gpStrategicString[ STR_PB_AUTORESOLVE_BTN ], BLOCKFONT, VRPreBattleColour( FONT_BEIGE ), 141 );	// VR: panel colour
+	SpecifyGeneralButtonTextAttributes( iPBButton[1], gpStrategicString[ STR_PB_GOTOSECTOR_BTN ], BLOCKFONT, VRPreBattleColour( FONT_BEIGE ), 141 );	// VR: panel colour
+	SpecifyGeneralButtonTextAttributes( iPBButton[2], gpStrategicString[ STR_PB_RETREATMERCS_BTN ], BLOCKFONT, VRPreBattleColour( FONT_BEIGE ), 141 );	// VR: panel colour
 	SpecifyButtonHilitedTextColors( iPBButton[0], FONT_WHITE, FONT_NEARBLACK );
 	SpecifyButtonHilitedTextColors( iPBButton[1], FONT_WHITE, FONT_NEARBLACK );
 	SpecifyButtonHilitedTextColors( iPBButton[2], FONT_WHITE, FONT_NEARBLACK );
@@ -1296,7 +1296,7 @@ void RenderPBHeader( INT32 *piX, INT32 *piWidth)
 	}
 	else
 	{
-		SetFontForeground( VRPreBattleColour( FONT_BEIGE ) );	// VR: V:R's panel picture
+		SetFontForeground( VRPreBattleColour( FONT_BEIGE ) );	// VR: panel colour
 	}
 	SetFontShadow( FONT_NEARBLACK );
 	if( !gfPersistantPBI )
@@ -1433,7 +1433,7 @@ void RenderPreBattleInterface()
 
 		// header
 		SetFont( BLOCKFONT );
-		SetFontForeground( VRPreBattleColour( FONT_BEIGE ) );	// VR: V:R's panel picture
+		SetFontForeground( VRPreBattleColour( FONT_BEIGE ) );	// VR: panel colour
 		swprintf( str, gpStrategicString[ STR_PB_LOCATION ] );
 		width = StringPixLength( str, BLOCKFONT );
 		if( width > 64 )
@@ -1496,7 +1496,7 @@ void RenderPreBattleInterface()
 		mprintf( 224 + xOffset - width , 38 + yOffset, str );
 
 		ubDesiredParticipantsListHeight = guiNumInvolved * ROW_HEIGHT;
-		ubDesiredUninvolvedListHeight = VRBattlePanelHidesUninvolved() ? 0 : UNINVOLVED_RELEVANT_HEIGHT + max(guiNumUninvolved, 1) * ROW_HEIGHT;	// VR: V:R's panel can leave out the uninvolved, and the participants' rows fill the list
+		ubDesiredUninvolvedListHeight = VRBattlePanelHidesUninvolved() ? 0 : UNINVOLVED_RELEVANT_HEIGHT + max(guiNumUninvolved, 1) * ROW_HEIGHT;	// VR: the panel can hide the uninvolved
 
 		ubDesiredListHeight = ubDesiredParticipantsListHeight + ubDesiredUninvolvedListHeight;
 
@@ -1536,7 +1536,7 @@ void RenderPreBattleInterface()
 
 		//location
 		SetFont( FONT10ARIAL );
-		SetFontForeground( VRPreBattleColour( FONT_YELLOW ) );	// VR: V:R's panel picture
+		SetFontForeground( VRPreBattleColour( FONT_YELLOW ) );	// VR: panel colour
 		SetFontShadow( FONT_NEARBLACK );
 
 		GetSectorIDString( gubPBSectorX, gubPBSectorY, gubPBSectorZ, pSectorName, TRUE );
@@ -1544,7 +1544,7 @@ void RenderPreBattleInterface()
 
 		//enemy
 		SetFont( FONT14ARIAL );
-		SetFontForeground( VRPreBattleCountColour() );	// VR: the three counts in V:R's colour (1.13 keeps the location's)
+		SetFontForeground( VRPreBattleCountColour() );	// VR: own colour for the counts
 		if( GetEnemyEncounterCode() == CREATURE_ATTACK_CODE ||
 			GetEnemyEncounterCode() == BLOODCAT_AMBUSH_CODE ||
 			GetEnemyEncounterCode() == ENTERING_BLOODCAT_LAIR_CODE ||
@@ -1576,7 +1576,7 @@ void RenderPreBattleInterface()
 		SetFontShadow( FONT_NEARBLACK );
 
 		SetFont( BLOCKFONT2 );
-		SetFontForeground( VRPreBattleColour( FONT_YELLOW ) );	// VR: V:R's panel picture
+		SetFontForeground( VRPreBattleColour( FONT_YELLOW ) );	// VR: panel colour
 
 		SetFontDestBuffer( guiSAVEBUFFER, xOffset, yOffset + TOP_Y,
 			xOffset + PREBATTLE_INTERFACE_WIDTH, yOffset + TOP_Y + ubAllowedListHeight, FALSE );

@@ -1,7 +1,7 @@
 	#include "email.h"
-#include "VRExec.h"	// VR: V:R's merc with two profiles
-#include "VRMissing.h"	// VR: mercs missing in action
-#include "VRInventory.h"	// VR: kits under the old inventory too
+#include "VRExec.h"	// VR: Exec's two profiles
+#include "VRMissing.h"	// VR: missing mercs
+#include "VRInventory.h"	// VR: kits under the old inventory
 	#include "laptop.h"
 	#include "AimMembers.h"
 	#include "aim.h"
@@ -1219,7 +1219,7 @@ BOOLEAN RenderAIMMembers()
 //	InitCreateDeleteAimPopUpBox( AIM_POPUP_DISPLAY, NULL, NULL, 0, 0, 0);
 
 	//check to see if the merc is dead if so disable the contact button
-	if( IsMercDead( gbCurrentSoldier ) || VRMercIsMissing( gbCurrentSoldier ) )	// VR: or missing in action
+	if( IsMercDead( gbCurrentSoldier ) || VRMercIsMissing( gbCurrentSoldier ) )	// VR: missing
 	{
 		DisableButton( giContactButton );
 	}
@@ -1271,7 +1271,7 @@ void SelectFaceRegionCallBack(MOUSE_REGION * pRegion, INT32 iReason )
 	else if (iReason & MSYS_CALLBACK_REASON_LBUTTON_UP)
 	{
 		//if the merc is not dead, video conference with the merc
-		if( !IsMercDead( gbCurrentSoldier ) && !VRMercIsMissing( gbCurrentSoldier ) )	// VR: nor missing in action
+		if( !IsMercDead( gbCurrentSoldier ) && !VRMercIsMissing( gbCurrentSoldier ) )	// VR: missing
 		{
 			gubVideoConferencingMode = AIM_VIDEO_POPUP_MODE;
 			gfFirstTimeInContactScreen = TRUE;
@@ -1867,7 +1867,7 @@ BOOLEAN DisplayMercsFace()
 	VOBJECT_DESC	VObjectDesc;
 	SOLDIERTYPE			*pSoldier=NULL;
 
-	gbCurrentSoldier = VRActiveHalf( gbCurrentSoldier );	// VR: Exec's page is that of the profile he has now
+	gbCurrentSoldier = VRActiveHalf( gbCurrentSoldier );	// VR: Exec's current profile
 	//See if the merc is currently hired
 	pSoldier = FindSoldierByProfileID( gbCurrentSoldier, TRUE );
 
@@ -1914,7 +1914,7 @@ BOOLEAN DisplayMercsFace()
 			//if the merc is dead, display it
 			DrawTextToScreen(AimPopUpText[AIM_MEMBER_DEAD], FACE_X_NSGI+1, FACE_Y_NSGI+107, FACE_WIDTH_NSGI, FONT14ARIAL, 145, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED	);
 		}
-		else if( VRMercIsMissing( gbCurrentSoldier ) ) VRMissingDrawAimFace( FACE_X_NSGI, FACE_Y_NSGI, FACE_WIDTH_NSGI, FACE_HEIGHT_NSGI );	// VR: missing in action
+		else if( VRMercIsMissing( gbCurrentSoldier ) ) VRMissingDrawAimFace( FACE_X_NSGI, FACE_Y_NSGI, FACE_WIDTH_NSGI, FACE_HEIGHT_NSGI );	// VR: missing
 
 		//else if the merc is currently a POW or, the merc was fired as a pow
 		else if( gMercProfiles[ gbCurrentSoldier ].bMercStatus == MERC_FIRED_AS_A_POW || ( pSoldier &&	pSoldier->bAssignment == ASSIGNMENT_POW ) )
@@ -1962,7 +1962,7 @@ BOOLEAN DisplayMercsFace()
 			//if the merc is dead, display it
 			DrawTextToScreen(AimPopUpText[AIM_MEMBER_DEAD], FACE_X+1, FACE_Y+107, FACE_WIDTH, FONT14ARIAL, 145, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED	);
 		}
-		else if( VRMercIsMissing( gbCurrentSoldier ) ) VRMissingDrawAimFace( FACE_X, FACE_Y, FACE_WIDTH, FACE_HEIGHT );	// VR: missing in action
+		else if( VRMercIsMissing( gbCurrentSoldier ) ) VRMissingDrawAimFace( FACE_X, FACE_Y, FACE_WIDTH, FACE_HEIGHT );	// VR: missing
 
 		//else if the merc is currently a POW or, the merc was fired as a pow
 		else if( gMercProfiles[ gbCurrentSoldier ].bMercStatus == MERC_FIRED_AS_A_POW || ( pSoldier &&	pSoldier->bAssignment == ASSIGNMENT_POW ) )
@@ -4620,7 +4620,7 @@ void ResetMercAnnoyanceAtPlayer( ProfileID ubMercID )
 			ubMercID = LARRY_NORMAL;
 		}
 	}
-	ubMercID = VRActiveHalf( ubMercID );	// VR: the same for V:R's Exec
+	ubMercID = VRActiveHalf( ubMercID );	// VR: Exec
 	if( ( gMercProfiles[ ubMercID ].bMercStatus == MERC_ANNOYED_WONT_CONTACT ) || ( gMercProfiles[ ubMercID ].bMercStatus == MERC_ANNOYED_BUT_CAN_STILL_CONTACT ) )
 		gMercProfiles[ ubMercID ].bMercStatus = 0;
 }
@@ -5069,7 +5069,7 @@ void HandleAimMemberKeyBoardInput()
 				case ENTER:
 				case 'e':
 					// contact only if merc alive & no popup box
-					if( !IsMercDead( gbCurrentSoldier ) && !VRMercIsMissing( gbCurrentSoldier ) && gubPopUpBoxAction != AIM_POPUP_DISPLAY )	// VR: nor missing in action
+					if( !IsMercDead( gbCurrentSoldier ) && !VRMercIsMissing( gbCurrentSoldier ) && gubPopUpBoxAction != AIM_POPUP_DISPLAY )	// VR: missing
 					{
 						if( !gubVideoConferencingMode)
 						{
@@ -5114,7 +5114,7 @@ void HandleAimMemberKeyBoardInput()
 				case '3':
 				case '4':
 				case '5':
-					if((gGameExternalOptions.gfUseNewStartingGearInterface) && VRKitsOffered())	// VR: was UsingNewInventorySystem()
+					if((gGameExternalOptions.gfUseNewStartingGearInterface) && VRKitsOffered())	// VR: old inventory too
 					{
 						gbCurrentSoldier = gAimAvailability[AimMercArray[gbCurrentIndex]].ProfilId;
 
@@ -5634,7 +5634,7 @@ void DisableWeaponKitSelectionButtons()
 void EnableWeaponKitSelectionButtons()
 {
 	//tais: weaponbox gear selection buttons
-	if ( VRKitsOffered() )	// VR: was UsingNewInventorySystem()
+	if ( VRKitsOffered() )	// VR: old inventory too
 	{
 		if ( !(gMercProfiles[gbCurrentSoldier].ubMiscFlags & PROFILE_MISC_FLAG_ALREADY_USED_ITEMS) || gGameExternalOptions.fGearKitsAlwaysAvailable )
 		{
@@ -5657,7 +5657,7 @@ void WeaponKitSelectionUpdate(UINT8 selectedInventory = 0)
 {	
 	UINT32 uiLoop;
 	INT16 usItem;
-	if(VRKitsOffered()){	// VR: was UsingNewInventorySystem() == true
+	if(VRKitsOffered()){	// VR: old inventory too
 		// Start by resetting all profile inventory values to 0
 		gMercProfiles[gbCurrentSoldier].clearInventory();
 		gMercProfiles[gbCurrentSoldier].ubInvUndroppable = 0;

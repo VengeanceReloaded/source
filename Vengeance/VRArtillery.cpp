@@ -19,8 +19,7 @@
 #include "GameSettings.h"
 #include "random.h"
 
-// What the old executable ordered each time: four tubes' worth of 120 shells, as
-// 1.13 counts a militia strike; and what it fired when a wave's time was up.
+// Each strike: four tubes' worth of 120 shells, as 1.13 counts a militia strike.
 #define ARTILLERY_TUBES					4
 #define ARTILLERY_SHELLS_ORDERED		120
 #define ARTILLERY_SHELLS_PER_WAVE		8
@@ -31,9 +30,9 @@
 struct VRSupportSector
 {
 	INT16	sSectorX, sSectorY;
-	UINT16	usFact;									// the support is there once this fact is set
+	UINT16	usFact;									// support is there once this fact is set
 	UINT8	ubNumTargets;
-	INT32	sTargets[ ARTILLERY_MAX_TARGETS ];		// tiles of V:R's map of the sector
+	INT32	sTargets[ ARTILLERY_MAX_TARGETS ];		// tiles of V:R's map
 };
 
 static const VRSupportSector gSupportSectors[] =
@@ -48,7 +47,6 @@ static const VRSupportSector gSupportSectors[] =
 static UINT32 guiStrikesOrdered = 0;
 static UINT32 guiShellsFired = 0;
 
-// The loaded sector, if the allied artillery supports the player there now.
 static const VRSupportSector* SupportedSector( void )
 {
 	if ( gbWorldSectorZ != 0 )
@@ -64,7 +62,7 @@ static const VRSupportSector* SupportedSector( void )
 	return( NULL );
 }
 
-// Leaves timed shells at the map's north entry point, one object for each wave.
+// Leaves timed shells at the map's north entry point, one object per wave.
 static void OrderStrike( void )
 {
 	INT32 sStartingGridNo = gMapInformation.sNorthGridNo;
@@ -75,7 +73,7 @@ static void OrderStrike( void )
 		return;
 	}
 
-	// 1.13's option says how many shells a "mortar point" is worth
+	// 1.13's option: shells per "mortar point"
 	INT32 iShellsPerWave = gSkillTraitValues.usVOMortarShellDivisor * ARTILLERY_TUBES;
 	INT32 iWaves = ( iShellsPerWave > 0 ) ? ARTILLERY_SHELLS_ORDERED / iShellsPerWave : 0;
 	if ( iWaves < 1 )
@@ -90,10 +88,10 @@ static void OrderStrike( void )
 	shell.fFlags |= OBJECT_ARMED_BOMB;
 	shell[0]->data.misc.bDetonatorType = BOMB_TIMED;
 	shell[0]->data.misc.usBombItem = shell.usItem;
-	shell[0]->data.misc.ubBombOwner = 0;	// nobody: that is how the shells are told from a radio operator's
+	shell[0]->data.misc.ubBombOwner = 0;	// nobody: tells them from a radio operator's shells
 	shell[0]->data.ubWireNetworkFlag = ARTILLERY_STRIKE_COUNT_4;
 
-	// one turn; two outside turn-based combat, as for 1.13's own strikes
+	// one turn; two outside turn-based combat, as 1.13's strikes
 	shell[0]->data.misc.bDelay = 1;
 	if ( !( ( gTacticalStatus.uiFlags & TURNBASED ) && ( gTacticalStatus.uiFlags & INCOMBAT ) ) )
 		shell[0]->data.misc.bDelay += 1;
@@ -112,7 +110,7 @@ static void OrderStrike( void )
 
 void VRArtilleryTeamTurnBegins( UINT8 ubTeam )
 {
-	(void)ubTeam;	// every team's turn, as in the old executable
+	(void)ubTeam;
 
 	if ( SupportedSector() )
 		OrderStrike();

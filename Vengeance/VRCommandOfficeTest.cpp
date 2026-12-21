@@ -27,7 +27,7 @@
 #include <unordered_map>
 #include <stdlib.h>
 
-// 1.13's, which no header names
+// no header names it
 extern BOOLEAN gfTownUsesLoyalty[ MAX_TOWNS ];
 extern void GoToWebPage( INT32 iPageId );
 template<> void DropDownTemplate<DROPDOWN_REBEL_COMMAND_DIRECTIVE>::SetRefresh();
@@ -141,7 +141,7 @@ static void Buttons( VROfficeLog Log )
 	}
 }
 
-// a press as the mouse gives it: down, then up, to the button's own function
+// as the mouse: down, then up, to the button's own function
 static void Press( INT32 iWhich, const std::string& text, VROfficeLog Log )
 {
 	if ( !PageShown() )
@@ -149,7 +149,7 @@ static void Press( INT32 iWhich, const std::string& text, VROfficeLog Log )
 		Log( "OFFICE press: FAULT, the laptop does not show the War Office" );
 		return;
 	}
-	for ( INT32 iPass = 0; iPass < 2; ++iPass )		// the whole text first, then its beginning
+	for ( INT32 iPass = 0; iPass < 2; ++iPass )		// whole text first, then its beginning
 	{
 		INT32 iFound = 0;
 		for ( size_t i = 0; i < btnIds.size(); ++i )
@@ -166,7 +166,7 @@ static void Press( INT32 iWhich, const std::string& text, VROfficeLog Log )
 			Log( "OFFICE press \"%s\"", label.c_str() );
 			const GUI_CALLBACK callback = pButton->ClickCallback;
 			callback( pButton, MSYS_CALLBACK_REASON_LBUTTON_DWN );
-			callback( pButton, MSYS_CALLBACK_REASON_LBUTTON_UP );	// the page draws itself anew and the button is gone
+			callback( pButton, MSYS_CALLBACK_REASON_LBUTTON_UP );	// the page is redrawn and the button is gone
 			return;
 		}
 	}

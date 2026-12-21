@@ -1,6 +1,6 @@
 	#include	"types.h"
-#include "VRGameOptions.h"	// VR: summary lines of V:R's options
-#include "VREnemyHeli.h"	// VR: the second base of the enemy's helicopters
+#include "VRGameOptions.h"	// VR: options summary
+#include "VREnemyHeli.h"	// VR: second heli base
 	#include	"GameSettings.h"
 	#include	"FileMan.h"
 	#include	"string.h"
@@ -940,7 +940,7 @@ void InitGameOptions()
 // Snap: Read options from an INI file in the default of custom Data directory
 void LoadGameExternalOptions()
 {
-	VRLoadExternalOptions();	// VR: V:R's own keys in Ja2_Options.ini
+	VRLoadExternalOptions();	// VR: own keys in Ja2_Options.ini
 
 	//Kaiden: Setting Ja2_Options.ini file to be read
 	CIniReader iniReader(GAME_EXTERNAL_OPTIONS_FILE);
@@ -3166,7 +3166,7 @@ void LoadModSettings(){
 	gModSettings.sEnemyHeliBaseParkGridno[0] = iniReader.ReadInteger( "Enemy Heli", "ENEMYHELI_BASE_PARKPOSITION_1", 18475, -1, 2147483647 );
 	gModSettings.sEnemyHeliBaseParkGridno[1] = iniReader.ReadInteger( "Enemy Heli", "ENEMYHELI_BASE_PARKPOSITION_2", 18469, -1, 2147483647 );
 	gModSettings.sEnemyHeliBaseParkTileIndex = iniReader.ReadInteger( "Enemy Heli", "ENEMYHELI_BASE_PARK_TILEINDEX", 1689, -1, 50000 );
-	VRLoadEnemyHeliBase();	// VR: the second base
+	VRLoadEnemyHeliBase();	// VR: second heli base
 }
 
 // silversurfer: load item property modifiers
@@ -4388,7 +4388,7 @@ void DisplayGameSettings( )
 	if (!is_networked)
 		ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, gzLateLocalizedString[58], CurrentPlayerProgressPercentage(), HighestPlayerProgressPercentage() );
 
-	VRDisplayGameSettings();	// VR: V:R's own options
+	VRDisplayGameSettings();	// VR: own options
 
 //#ifdef _DEBUG
 //	// WDS - Add debug output here

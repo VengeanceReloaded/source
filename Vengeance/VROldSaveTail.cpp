@@ -1,5 +1,5 @@
-// Old V:R saves (VROldSave.h): the blocks after the vehicles. Layouts:
-// docs/old-saves/layout-3-bullets-to-end-and-sector-files.md, sections 3 to 32.
+// Old V:R saves: the blocks after the vehicles. Layouts and section numbers:
+// docs/old-saves/layout-3-bullets-to-end-and-sector-files.md
 
 #include "VROldSave.h"
 #include "VRLoadNotes.h"
@@ -24,10 +24,8 @@ BOOLEAN VRSkipOldBlock( CHAR8** ppBuffer, UINT32 uiBytes, const CHAR8* szLabel )
 	return( TRUE );
 }
 
-// Bullets, thrown things and explosions (sections 1, 2 and 5) are read by 1.13's readers as long
-// as there are none: a count of 0, at uiCountAt from where the block begins. Their records named
-// soldiers in one byte. None of the saves at hand has any, and no way was found to save a game with
-// something in the air; a save that has it is not read, and the load fails saying so.
+// Bullets, thrown things and explosions (sections 1, 2, 5): only a count of 0 can be read, as their
+// records name soldiers in one byte. Anything in flight fails the load. uiCountAt: offset in the block.
 BOOLEAN VRNothingInFlight( CHAR8** ppBuffer, UINT32 uiCountAt )
 {
 	if ( !VRLoadingOldSave() )
@@ -41,9 +39,7 @@ BOOLEAN VRNothingInFlight( CHAR8** ppBuffer, UINT32 uiCountAt )
 	return( FALSE );
 }
 
-// ---------------------------------------------------------------------------------------------
-// Team turns (section 4): who interrupts whom, by old soldier slot. Nobody is in the middle of an
-// interrupt in a game saved at a safe moment; the state starts afresh.
+// Team turns (section 4): no interrupt is running in a saved game, so the state starts afresh.
 
 extern UINT16 gubOutOfTurnOrder[ MAXMERCS ];	// Tactical/TeamTurns.cpp
 extern SoldierID InterruptOnlyGuynum;
@@ -67,16 +63,14 @@ BOOLEAN VRLoadOldTeamTurns( CHAR8** ppBuffer )
 	return( TRUE );
 }
 
-// Watched places (section 10): per old soldier slot; emptied with the sight lists
-// (VRLoadOldOppList calls InitOpponentKnowledgeSystem).
+// Watched places (section 10): skipped; VRLoadOldOppList empties them with the sight lists.
 BOOLEAN VRLoadOldWatchedLocs( CHAR8** ppBuffer )
 {
 	VRNoteOldBlock( "Watched places", ppBuffer );
 	return( VRSkipOldBlock( ppBuffer, 254 * 3 * 5, "old watched locations" ) );
 }
 
-// The item on the cursor (section 11): three one-byte fields then, and the item. Never active in
-// a saved game; read past and left inactive.
+// Item on the cursor (section 11): never active in a save; skipped.
 BOOLEAN VRLoadOldItemCursor( CHAR8** ppBuffer, ITEM_CURSOR_SAVE_INFO* pInfo )
 {
 	VRNoteOldBlock( "Item cursor", ppBuffer );
@@ -91,7 +85,7 @@ BOOLEAN VRLoadOldItemCursor( CHAR8** ppBuffer, ITEM_CURSOR_SAVE_INFO* pInfo )
 	return( TRUE );
 }
 
-// Meanwhile scenes (section 14): 17 records of 8 bytes then, the character one byte.
+// Meanwhile scenes (section 14): 17 records of 8 bytes, one-byte profile.
 BOOLEAN VRLoadOldMeanwhileDefs( CHAR8** ppBuffer )
 {
 	VRNoteOldBlock( "Meanwhiles", ppBuffer );
@@ -105,8 +99,7 @@ BOOLEAN VRLoadOldMeanwhileDefs( CHAR8** ppBuffer )
 	return( TRUE );
 }
 
-// Schedules (section 15) belong to the sector that was loaded; an old save opens on the strategic
-// map and that sector is loaded from today's map, with its own schedules.
+// Schedules (section 15): skipped; the sector is loaded from today's map with its own schedules.
 BOOLEAN VRLoadOldSchedules( CHAR8** ppBuffer )
 {
 	VRNoteOldBlock( "Schedules", ppBuffer );
@@ -116,7 +109,7 @@ BOOLEAN VRLoadOldSchedules( CHAR8** ppBuffer )
 	return( VRSkipOldBlock( ppBuffer, 52 * ubCount, "old schedules" ) );
 }
 
-// Contract renewals waiting (section 17): 38 player slots then, one-byte profiles.
+// Contract renewals (section 17): 38 player slots, one-byte profiles.
 BOOLEAN VRLoadOldContractRenewals( CHAR8** ppBuffer, CONTRACT_NEWAL_LIST_NODE* pList, UINT32 uiSlots, UINT8* pubCount )
 {
 	VRNoteOldBlock( "Contract renewals", ppBuffer );
@@ -139,7 +132,7 @@ BOOLEAN VRLoadOldContractRenewals( CHAR8** ppBuffer, CONTRACT_NEWAL_LIST_NODE* p
 	return( LoadDataFromBuffer( pubCount, *ppBuffer, sizeof( UINT8 ), "old contract renewal count" ) );
 }
 
-// M.E.R.C.'s availability of mercs (section 22): 255 records of 12 bytes then, one-byte profiles.
+// M.E.R.C. availability (section 22): 255 records of 12 bytes, one-byte profiles.
 BOOLEAN VRLoadOldMercAvailability( CHAR8** ppBuffer, CONTITION_FOR_MERC_AVAILABLE* pList, UINT32 uiEntries )
 {
 	VRNoteOldBlock( "Merc profile extras", ppBuffer );
@@ -180,7 +173,7 @@ BOOLEAN VRLoadOldMercAvailability( CHAR8** ppBuffer, CONTITION_FOR_MERC_AVAILABL
 	return( TRUE );
 }
 
-// The leave list's owners (section 18) are profiles; the list had 38 slots then.
+// Leave list owners (section 18): profiles, 38 slots.
 extern UINT32 guiLeaveListOwnerProfileId[ CODE_MAXIMUM_NUMBER_OF_PLAYER_SLOTS ];	// Strategic/Map Screen Interface.cpp
 
 UINT32 VRLeaveListSlotsInSave( UINT32 uiSlots )

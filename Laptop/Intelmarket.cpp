@@ -307,7 +307,7 @@ void ExitIntelmarket()
 		gIntelmarketbuyLinkRegion_Exists[i] = FALSE;
 	}
 
-	for ( int i = 0; i < 2; ++i )	// VR: 1.13 went to 3, one past the two buttons
+	for ( int i = 0; i < 2; ++i )	// VR: was 3, past the end
 	{
 		if ( gIntelBuyButtonCreated[i] )
 		{
@@ -348,7 +348,7 @@ void RenderIntelmarket()
 		gIntelmarketbuyLinkRegion_Exists[i] = FALSE;
 	}
 
-	for ( int i = 0; i < 2; ++i )	// VR: 1.13 went to 3, one past the two buttons
+	for ( int i = 0; i < 2; ++i )	// VR: was 3, past the end
 	{
 		if ( gIntelBuyButtonCreated[i] )
 		{

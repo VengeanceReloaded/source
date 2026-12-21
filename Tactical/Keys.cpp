@@ -1,6 +1,6 @@
 	#include "types.h"
 	#include "Keys.h"
-#include "VROldSave.h"	// VR: campaigns saved in old V:R
+#include "VROldSave.h"	// VR: old V:R saves
 	#include "DEBUG.H"
 	#include "SkillCheck.h"
 	#include "opplist.h"
@@ -2007,7 +2007,7 @@ BOOLEAN LoadDoorStatusArrayFromDoorStatusTempFile()
 
 	FileClose( hFile );
 
-	VRDropOldDoorStates();	// VR: states of a sector from an old V:R save whose tile has no door today, see Vengeance/VROldSave.h
+	VRDropOldDoorStates();	// VR: old saves' states for tiles with no door today
 
 	// the graphics will be updated later in the loading process.
 

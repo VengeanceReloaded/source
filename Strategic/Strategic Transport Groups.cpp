@@ -41,7 +41,7 @@ and the difficulty of the game.
 #include "Strategic Mines.h"
 #include "Strategic Movement.h"
 #include "Strategic Town Loyalty.h"
-#include "VRConvoys.h"	// VR: V:R's convoy bases
+#include "VRConvoys.h"	// VR: convoy bases
 
 #define TRANSPORT_GROUP_DEBUG(x, ...) if (gGameExternalOptions.fStrategicTransportGroupsDebug) {ScreenMsg(FONT_RED, MSG_INTERFACE, x, __VA_ARGS__);}
 
@@ -67,7 +67,7 @@ BOOLEAN DeployTransportGroup()
 	if (giReinforcementPool <= 0)
 		return FALSE;
 
-	if (VRConvoyDepartureSector() == 255) return FALSE;	// VR: no convoy leaves without a base the enemy holds (VRConvoys.h)
+	if (VRConvoyDepartureSector() == 255) return FALSE;	// VR: needs an enemy-held base
 
 	const UINT8 difficulty = gGameOptions.ubDifficultyLevel;
 
@@ -137,7 +137,7 @@ BOOLEAN DeployTransportGroup()
 	PopulateTransportGroup(admins, troops, elites, jeeps, tanks, robots, progress, difficulty, mineSectorIds.size() == 1);
 
 	// varying transport group quality/compositions
-	pGroup = CreateNewEnemyGroupDepartingFromSector( VRConvoyDepartureSector(), admins, troops, elites, robots, tanks, jeeps );	// VR: from V:R's convoy bases (VRConvoys.h); was the strategic AI's headquarters
+	pGroup = CreateNewEnemyGroupDepartingFromSector( VRConvoyDepartureSector(), admins, troops, elites, robots, tanks, jeeps );	// VR: convoy base; was the AI's headquarters
 
 	//Madd: unlimited reinforcements?
 	if ( !gfUnlimitedTroops )
@@ -156,7 +156,7 @@ BOOLEAN DeployTransportGroup()
 
 BOOLEAN ForceDeployTransportGroup(UINT8 sectorId)
 {
-	if (VRConvoyDepartureSector() == 255) return FALSE;	// VR: no convoy leaves without a base the enemy holds (VRConvoys.h)
+	if (VRConvoyDepartureSector() == 255) return FALSE;	// VR: needs an enemy-held base
 
 	UINT16 admins, troops, elites, robots, jeeps, tanks;
 	const INT8 recentLossCount = min(5, GetAllStrategicEventsOfType(EVENT_TRANSPORT_GROUP_DEFEATED).size());
@@ -165,7 +165,7 @@ BOOLEAN ForceDeployTransportGroup(UINT8 sectorId)
 	PopulateTransportGroup(admins, troops, elites, jeeps, tanks, robots, progress, difficulty, FALSE);
 
 	// varying transport group quality/compositions
-	GROUP* pGroup = CreateNewEnemyGroupDepartingFromSector( VRConvoyDepartureSector(), admins, troops, elites, robots, tanks, jeeps );	// VR: from V:R's convoy bases (VRConvoys.h); was the strategic AI's headquarters
+	GROUP* pGroup = CreateNewEnemyGroupDepartingFromSector( VRConvoyDepartureSector(), admins, troops, elites, robots, tanks, jeeps );	// VR: convoy base; was the AI's headquarters
 
 	//Madd: unlimited reinforcements?
 	if ( !gfUnlimitedTroops )
@@ -189,7 +189,7 @@ BOOLEAN ReturnTransportGroup(INT32 groupId)
 	{
 		if (pGroup->ubGroupID == groupId)
 		{
-			MoveSAIGroupToSector( &pGroup, VRConvoyHomeSector( pGroup ), EVASIVE, TRANSPORT );	// VR: home to its own base (VRConvoys.h); was the strategic AI's headquarters
+			MoveSAIGroupToSector( &pGroup, VRConvoyHomeSector( pGroup ), EVASIVE, TRANSPORT );	// VR: its own base; was the AI's headquarters
 			if (pGroup)
 				pGroup->uiFlags &= ~GROUPFLAG_TRANSPORT_ENROUTE;
 			break;
@@ -367,7 +367,7 @@ void ProcessTransportGroupReachedDestination(GROUP* pGroup)
 	const UINT8 difficulty = gGameOptions.ubDifficultyLevel;
 
 	// just arrived, let's go home
-	if (VRConvoyOutbound(pGroup))	// VR: by the convoy's own flag; 1.13 tested x != home x && y != home y, and took a town in the headquarters' row or column (Doran, I3) for home
+	if (VRConvoyOutbound(pGroup))	// VR: 1.13's x/y test took a town in the headquarters' row or column for home
 	{
 		pGroup->ubSectorIDOfLastReassignment = (UINT8)SECTOR( pGroup->ubSectorX, pGroup->ubSectorY );
 
@@ -388,7 +388,7 @@ void ProcessTransportGroupReachedDestination(GROUP* pGroup)
 	}
 	else
 	{
-		if (VRConvoyHomeLost(&pGroup)) return;	// VR: a home the enemy has lost pays nothing (VRConvoys.h)
+		if (VRConvoyHomeLost(&pGroup)) return;	// VR: a lost home pays nothing
 
 		// asd income injection and bonus update
 		if (gGameExternalOptions.fASDActive)
@@ -440,7 +440,7 @@ void ProcessTransportGroupReachedDestination(GROUP* pGroup)
 		}
 
 		// successfully returned home. give the strategic ai some rewards!
-		VRConvoyEnds(&pGroup);	// VR: taken off the map at its base; SendGroupToPool sent a group home anywhere but the headquarters on to it as reinforcements
+		VRConvoyEnds(&pGroup);	// VR: SendGroupToPool sent it on to the headquarters as reinforcements
 
 		if (difficulty != DIF_LEVEL_EASY)
 		{
@@ -458,7 +458,7 @@ void UpdateTransportGroupInventory()
 
 	const SoldierID firstSlot = gTacticalStatus.Team[ ENEMY_TEAM ].bFirstID;
 	const SoldierID lastSlot = gTacticalStatus.Team[ ENEMY_TEAM ].bLastID;
-	const UINT8 progress = VRConvoyLootProgress();	// VR: the player's current progress, or the test driver's (VRConvoys.h)
+	const UINT8 progress = VRConvoyLootProgress();	// VR: player's progress, or the test driver's
 
 	enum ItemTypes
 	{

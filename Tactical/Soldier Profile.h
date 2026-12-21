@@ -278,7 +278,7 @@ typedef struct
 {
 	CHAR16 zName[NAME_LENGTH];
 	CHAR16 zNickname[ NICKNAME_LENGTH ];
-	UINT16		ubFaceIndex;	// VR: was one byte; V:R's faces are numbered like its profiles
+	UINT16		ubFaceIndex;	// VR: was UINT8
 	UINT16	usEyesX;
 	UINT16	usEyesY;
 	UINT16	usMouthX;

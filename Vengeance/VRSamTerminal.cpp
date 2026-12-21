@@ -29,7 +29,7 @@ extern INT8 gbSAMGraphicList[ MAX_NUMBER_OF_SAMS ];
 
 static const char* TERMINAL_FILE = "control.sti";
 
-// The tileset of a surface sector's map: the loaded one, or the one its map file names. -1: not found.
+// The loaded tileset, or the one the sector's map file names; -1: not found.
 static INT32 TilesetOfSector( INT16 sSectorX, INT16 sSectorY )
 {
 	if ( gfWorldLoaded && sSectorX == gWorldSectorX && sSectorY == gWorldSectorY && gbWorldSectorZ == 0 )
@@ -43,8 +43,7 @@ static INT32 TilesetOfSector( INT16 sSectorX, INT16 sSectorY )
 	HWFILE hFile = FileOpen( szPath, FILE_ACCESS_READ, FALSE );
 	if ( !hFile )
 		return( -1 );
-	// the head of a map file (LoadWorld, TileEngine/worlddef.cpp): the version, from 7.0 on the map's rows and
-	// columns, the flags, the tileset
+	// head of a map file: version, rows and columns (from 7.0), flags, tileset
 	UINT8 ubHead[ 21 ];
 	UINT32 uiRead = 0;
 	INT32 iSet = -1;
@@ -76,9 +75,8 @@ UINT32 VRSamTerminalType( INT16 sSectorX, INT16 sSectorY )
 	return( EIGHTISTRUCT );
 }
 
-// ---- for tests
+// --- for tests
 
-// What stands on a tile: every structure-layer graphic with its type and picture number, and the structures.
 static void DescribeTile( INT32 sGridNo, UINT16 usGood, UINT16 usDamaged, VRSamTerminalLog Log )
 {
 	INT32 iNodes = 0;
@@ -150,7 +148,7 @@ void VRSamTerminalTest( const char* szWhat, INT32 iItem, VRSamTerminalLog Log )
 	const INT32 sA = pSamGridNoAList[ iHere ], sB = pSamGridNoBList[ iHere ];
 	UINT16 usGood = 0;
 	GetTileIndexFromTypeSubIndex( VRSamTerminalType( sX, sY ), (UINT16)gbSAMGraphicList[ iHere ], &usGood );
-	const UINT16 usDamaged = (UINT16)( usGood - 2 );	// as UpdateSAMDoneRepair has it: the damaged one is 2 less
+	const UINT16 usDamaged = (UINT16)( usGood - 2 );	// as in UpdateSAMDoneRepair
 	const INT32 iStrategic = CALCULATE_STRATEGIC_INDEX( sX, sY );
 
 	if ( szWhat && !_stricmp( szWhat, "look" ) )
@@ -172,7 +170,7 @@ void VRSamTerminalTest( const char* szWhat, INT32 iItem, VRSamTerminalLog Log )
 	}
 	if ( szWhat && !_stricmp( szWhat, "hack" ) )
 	{
-		// what a click on each of the two tiles finds (InteractiveActions.xml through 1.13's own search)
+		// what a click on each tile finds (InteractiveActions.xml)
 		UINT16 usAction = INTERACTIVE_STRUCTURE_NO_ACTION, usRow = 0;
 		const INT32 sTiles[ 2 ] = { sA, sB };
 		for ( INT32 i = 0; i < 2; ++i )
@@ -198,8 +196,7 @@ void VRSamTerminalTest( const char* szWhat, INT32 iItem, VRSamTerminalLog Log )
 			Log( "SAMTERMINAL hack: the base tile has no hacking row with a script action; nothing is run" );
 			return;
 		}
-		// the end of a finished hack (SOLDIERTYPE::UpdateMultiTurnAction, MTA_HACK), with the skill the script names
-		// in place of the merc's own (a merc can hack only with a hacker's background)
+		// end of a finished hack (MTA_HACK) with the script's skill; a merc needs a hacker's background
 		SOLDIERTYPE* pMerc = NULL;
 		for ( SoldierID id = gTacticalStatus.Team[ gbPlayerNum ].bFirstID; id <= gTacticalStatus.Team[ gbPlayerNum ].bLastID && !pMerc; ++id )
 		{

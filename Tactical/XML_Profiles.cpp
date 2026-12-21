@@ -12,10 +12,10 @@
 
 	#include "sgp.h"
 #include "VRProfileLists.h"	// VR: buddy and hated lists
-#include "VRTalkValues.h"	// VR: talk values, which 1.13 reads from Prof.dat alone
-#include "VRGrowth.h"	// VR: slow learners' levels
-#include "VRKeepsOn.h"	// VR: what a character will not take off
-#include "VRStartCamo.h"	// VR: starting camouflaged
+#include "VRTalkValues.h"	// VR: talk values
+#include "VRGrowth.h"	// VR: slow learners
+#include "VRKeepsOn.h"	// VR: items never taken off
+#include "VRStartCamo.h"	// VR: starting camouflage
 	#include "Debug Control.h"
 	#include "expat.h"
 	#include "GameSettings.h"
@@ -196,8 +196,8 @@ profileStartElementHandle(void *userData, const XML_Char *name, const XML_Char *
 				strcmp(name, "usApproachFactorRecruit") == 0 ||
 				VRIsTalkValuesTag( name ) ||	// VR: talk values
 				VRIsGrowthTag( name ) ||	// VR: level growth
-				VRIsKeepsOnTag( name ) ||	// VR: what a character will not take off
-				VRIsStartCamoTag( name ) ||	// VR: starting camouflaged
+				VRIsKeepsOnTag( name ) ||	// VR: items never taken off
+				VRIsStartCamoTag( name ) ||	// VR: starting camouflage
 				
 				//new tag
 				strcmp(name, "Type")  == 0 ||				
@@ -243,10 +243,10 @@ profileEndElementHandle(void *userData, const XML_Char *name)
 
 	if(pData->currentDepth <= pData->maxReadDepth) //we're at the end of an element that we've been reading
 	{
-		if ( VRReadTalkValuesTag( name, pData->szCharData ) ) pData->curElement = ELEMENT;	// VR: talk values; apart from the chain below, which is as long as the compiler allows
-		if ( VRReadGrowthTag( name, pData->szCharData ) ) pData->curElement = ELEMENT;	// VR: level growth, the same way
-		if ( VRReadKeepsOnTag( name, pData->szCharData ) ) pData->curElement = ELEMENT;	// VR: what a character will not take off, the same way
-		if ( VRReadStartCamoTag( name, pData->szCharData ) ) pData->curElement = ELEMENT;	// VR: starting camouflaged, the same way
+		if ( VRReadTalkValuesTag( name, pData->szCharData ) ) pData->curElement = ELEMENT;	// VR: not in the chain below: compiler nesting limit
+		if ( VRReadGrowthTag( name, pData->szCharData ) ) pData->curElement = ELEMENT;	// VR: level growth
+		if ( VRReadKeepsOnTag( name, pData->szCharData ) ) pData->curElement = ELEMENT;	// VR: items never taken off
+		if ( VRReadStartCamoTag( name, pData->szCharData ) ) pData->curElement = ELEMENT;	// VR: starting camouflage
 
 		if(strcmp(name, "MERCPROFILES") == 0)
 		{
@@ -257,8 +257,8 @@ profileEndElementHandle(void *userData, const XML_Char *name)
 			pData->curElement = ELEMENT_LIST;
 			VRTalkValuesEndOfProfile( pData->curIndex, MercProfiles_TextOnly );	// VR: talk values
 			VRGrowthEndOfProfile( pData->curIndex, MercProfiles_TextOnly );	// VR: level growth
-			VRKeepsOnEndOfProfile( pData->curIndex, MercProfiles_TextOnly );	// VR: what a character will not take off
-			VRStartCamoEndOfProfile( pData->curIndex, MercProfiles_TextOnly );	// VR: starting camouflaged
+			VRKeepsOnEndOfProfile( pData->curIndex, MercProfiles_TextOnly );	// VR: items never taken off
+			VRStartCamoEndOfProfile( pData->curIndex, MercProfiles_TextOnly );	// VR: starting camouflage
 
 			if(pData->curIndex < pData->maxArraySize)
 			{
@@ -1288,7 +1288,7 @@ BOOLEAN ReadInMercProfiles(STR fileName, BOOLEAN localizedVersion)
 
 
 	memset(&pData,0,sizeof(pData));
-	pData.maxArraySize = NUM_PROFILES;	// VR: was MAXITEMS, far beyond the profile table
+	pData.maxArraySize = NUM_PROFILES;	// VR: was MAXITEMS
 	pData.curIndex = -1;
 
 	XML_SetUserData(parser, &pData);
@@ -1776,8 +1776,8 @@ BOOLEAN WriteMercProfiles()
 			FilePrintf(hFile,"\t\t<usApproachFactorRecruit>%d</usApproachFactorRecruit>\r\n", gMercProfiles[ cnt ].usApproachFactor[3]);
 			VRWriteTalkValues( hFile, cnt );	// VR: talk values
 			VRWriteGrowth( hFile, cnt );	// VR: level growth
-			VRWriteKeepsOn( hFile, cnt );	// VR: what a character will not take off
-			VRWriteStartCamo( hFile, cnt );	// VR: starting camouflaged
+			VRWriteKeepsOn( hFile, cnt );	// VR: items never taken off
+			VRWriteStartCamo( hFile, cnt );	// VR: starting camouflage
 			
 			FilePrintf(hFile,"\t\t<sSectorX>%d</sSectorX>\r\n", gMercProfiles[ cnt ].sSectorX);
 			FilePrintf(hFile,"\t\t<sSectorY>%d</sSectorY>\r\n", gMercProfiles[ cnt ].sSectorY);

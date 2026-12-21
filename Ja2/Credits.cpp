@@ -1,6 +1,6 @@
 	#include "types.h"
 	#include "Credits.h"
-	#include "VRMusic.h"	// VR: V:R's credits screen
+	#include "VRMusic.h"	// VR: credits screen
 	#include "vsurface.h"
 	#include "mousesystem.h"
 	#include "Text.h"
@@ -311,7 +311,7 @@ BOOLEAN		EnterCreditsScreen()
 		MSYS_AddRegion( &gCrdtMouseRegions[uiCnt] );
 
 		MSYS_SetRegionUserData( &gCrdtMouseRegions[uiCnt], 0, uiCnt );
-		if ( VRCreditsWithoutDeveloperFaces() ) MSYS_DisableRegion( &gCrdtMouseRegions[uiCnt] );	// VR: V:R's credits picture has no developer faces
+		if ( VRCreditsWithoutDeveloperFaces() ) MSYS_DisableRegion( &gCrdtMouseRegions[uiCnt] );	// VR: no developer faces
 	}
 
 	giCurrentlySelectedFace = -1;
@@ -362,7 +362,7 @@ void HandleCreditScreen()
 	HandleCreditNodes();
 
 	//Handle the blinkng eyes
-	if ( !VRCreditsWithoutDeveloperFaces() )	// VR: no developer faces on V:R's picture
+	if ( !VRCreditsWithoutDeveloperFaces() )	// VR: no developer faces
 	HandleCreditEyeBlinking();
 
 	//is it time to get a new node

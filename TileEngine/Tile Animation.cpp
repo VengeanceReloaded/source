@@ -26,8 +26,8 @@ ANITILE *CreateAnimationTile( ANITILE_PARAMS *pAniParams )
 	INT32			iCachedTile=-1;
 	INT32 sGridNo;
 	UINT8			ubLevel;
-	UINT16			usTileType;	// VR: was INT16, like the next one
-	UINT16			usTileIndex;	// VR: was INT16: a tile number above 32767 turned negative and gTileDatabase was read before its start (the assertion below, on the first bullet that hit the ground). 1.13's animated tiles lie below 32767; the tile pool's 16790 tiles put the miss tiles, the window shatter and the rest of 1.13's special tiles above it
+	UINT16			usTileType;	// VR: was INT16
+	UINT16			usTileIndex;	// VR: was INT16; the tile pool pushes 1.13's special tiles above 32767
 	INT16			sDelay;
 	INT16			sStartFrame=-1;
 	UINT32		uiFlags;

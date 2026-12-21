@@ -1,5 +1,5 @@
 	#include "Strategic Event Handler.h"
-#include "VRStory.h"	// VR: V:R's quests
+#include "VRStory.h"	// VR: quests
 	#include <Windows.h>
 	#include "Items.h"
 	#include "Handle Items.h"
@@ -645,7 +645,7 @@ void CheckForKingpinsMoneyMissing( BOOLEAN fFirstCheck )
 
 void HandleNPCSystemEvent( UINT32 uiEvent )
 {
-	if ( VRNPCSystemEvent( uiEvent ) ) return;	// VR: delayed facts and actions of V:R's characters
+	if ( VRNPCSystemEvent( uiEvent ) ) return;	// VR: delayed facts and actions
 
 //   LetLuaHandleNPCSystemEvent( uiEvent, 0 );
 //#if 0
@@ -947,7 +947,7 @@ void HandleEarlyMorningEvents( void )
 		}
 	}
 
-	VREarlyMorning();	// VR: the morning business of V:R's characters that is not in the scripts
+	VREarlyMorning();	// VR: characters' morning business not in the scripts
 
 #ifdef LUA_STRATEGY_EVENT_HANDLER
 	LetLuaHandleEarlyMorningEvents(0);

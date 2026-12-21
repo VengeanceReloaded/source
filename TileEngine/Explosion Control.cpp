@@ -1,9 +1,9 @@
-#include "VRItems.h"	// VR: V:R's item rules (phosphorus)
-#include "VRTilePool.h"	// VR: the tile pool
-#include "VRSamTerminal.h"	// VR: a SAM terminal that is a tile of the pool
+#include "VRItems.h"	// VR: phosphorus
+#include "VRTilePool.h"	// VR: tile pool
+#include "VRSamTerminal.h"	// VR: pool SAM terminal
 #include "WorldDat.h"
 #include "VRArtillery.h"	// VR: allied artillery
-#include "VRKingpinFort.h"	// VR: the rooms of Kingpin's fort
+#include "VRKingpinFort.h"	// VR: Kingpin's fort
 #include "DEBUG.H"
 #include "Weapons.h"
 #include "worldman.h"
@@ -1233,7 +1233,7 @@ INT8 ExplosiveDamageStructureAtGridNo( STRUCTURE * pCurrent, STRUCTURE **ppNextC
 							CivilianGroupChangesSides( KINGPIN_CIV_GROUP );
 						}
 					}
-					VRFortWallDestroyed( sGridNo );	// VR: the same for a wall of Kingpin's fort
+					VRFortWallDestroyed( sGridNo );	// VR: walls of Kingpin's fort
 
 				}
 
@@ -1242,7 +1242,7 @@ INT8 ExplosiveDamageStructureAtGridNo( STRUCTURE * pCurrent, STRUCTURE **ppNextC
 				// Get tile type
 				GetTileType( pNode->usIndex, &uiTileType );
 				// Check if we are a fountain!
-				if ( _stricmp( VRTilePoolFileName( uiTileType, giCurrentTilesetID ), "fount1.sti" ) == 0/* VR: was gTilesets[ giCurrentTilesetID ].TileSurfaceFilenames[ uiTileType ]; a pool tile has its name on every map */ )
+				if ( _stricmp( VRTilePoolFileName( uiTileType, giCurrentTilesetID ), "fount1.sti" ) == 0/* VR: pool tiles keep their name on every map */ )
 				{
 					// Yes we are!
 					// Remove water....
@@ -4229,7 +4229,7 @@ void HandleExplosionQueue( void )
 					if ( (*pObj)[0]->data.misc.ubBombOwner > 1 )
 						usOwner = (*pObj)[0]->data.misc.ubBombOwner - 2;
 
-					if ( VRAlliedArtilleryFires( pObj->usItem, usOwner != NOBODY, sGridNo ) ) cnt = 0;	// VR: allied artillery has fired on its own targets; nothing is left for the loop below
+					if ( VRAlliedArtilleryFires( pObj->usItem, usOwner != NOBODY, sGridNo ) ) cnt = 0;	// VR: artillery has fired; skips the loop below
 					INT32 sTargetGridNo = NOWHERE;
 					if ( GetRandomSignalSmokeGridNo( &sTargetGridNo ) || GetRadioOperatorSignal( usOwner, &sTargetGridNo ) || (sTargetGridNo = RandomGridNo( )) )
 					{
@@ -5259,7 +5259,7 @@ void UpdateSAMDoneRepair( INT16 sSectorX, INT16 sSectorY, INT16 sSectorZ	)
 		if ( pSamList[ cnt ] == sSectorNo )
 		{
 			// get graphic.......
-			GetTileIndexFromTypeSubIndex( VRSamTerminalType( sSectorX, sSectorY ), (UINT16)( gbSAMGraphicList[ cnt ] ), &usGoodGraphic );	// VR: was EIGHTISTRUCT; the pool's terminal where the map's tileset has none
+			GetTileIndexFromTypeSubIndex( VRSamTerminalType( sSectorX, sSectorY ), (UINT16)( gbSAMGraphicList[ cnt ] ), &usGoodGraphic );	// VR: was EIGHTISTRUCT; the pool's where the tileset has none
 
 			// Damaged one ( current ) is 2 less...
 			usDamagedGraphic = usGoodGraphic - 2;

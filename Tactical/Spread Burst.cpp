@@ -1,5 +1,5 @@
 	#include "stdlib.h"
-#include "VRZoom.h"	// VR: zoom of the tactical view
+#include "VRZoom.h"	// VR: zoom
 	#include "DEBUG.H"
 	#include "Weapons.h"
 	#include "Soldier Find.h"

@@ -36,8 +36,8 @@
 	#include "GameSettings.h"
 	#include "DynamicDialogue.h"// added by Flugente
 #include "connect.h"
-#include "VRArrival.h"	// VR: the parachute of hired arrivals
-#include "VRStoryNumbers.h"	// VR: the Mission Briefing
+#include "VRArrival.h"	// VR: parachute arrival
+#include "VRStoryNumbers.h"	// VR: Mission Briefing
 #include "VRMissing.h"	// VR: mercs missing in action
 #include "Map Information.h"
 
@@ -195,7 +195,7 @@ INT8 HireMerc( MERC_HIRE_STRUCT *pHireMerc)
 		{
 			// OK, give this item to our merc!
 			// make an objecttype
-			CreateItem(VR_ITEM_MISSION_BRIEFING, 100, &gTempObject);	// VR: was LETTER; the first merc carries V:R's Mission Briefing
+			CreateItem(VR_ITEM_MISSION_BRIEFING, 100, &gTempObject);	// VR: was LETTER
 			// Give it
 			fReturn = AutoPlaceObject( iNewIndex, &gTempObject, FALSE );
 			// CHRISL: This condition should resolve the issue of the letter not being issued to the first merc
@@ -222,7 +222,7 @@ INT8 HireMerc( MERC_HIRE_STRUCT *pHireMerc)
 	}
 #endif
 
-	VRMercHired( iNewIndex );	// VR: every merc hired lands with his used parachute in his pack
+	VRMercHired( iNewIndex );	// VR: used parachute in his pack
 
 	//record how long the merc will be gone for
 	pMerc->bMercStatus = (UINT8)pHireMerc->iTotalContractLength;
@@ -502,7 +502,8 @@ void MercArrivesCallback( SoldierID ubSoldierID )
 		}
 	}
 
-	// VR: the landing zone first, the squad after. 1.13 added the merc to a squad while he still had the sector he was hired for, and set the landing zone's sector on him only afterwards: when the two differ (a hire by GameInit.lua rerouted off an enemy-held sector, then the landing zone reset by InitNewGame), the squad's group stayed in the old sector, the next merc no longer matched the first and got a squad of his own, and no enemy group ever met the squad on its map
+	// VR: landing zone before squad: 1.13's order left the squad's group in the old sector when the two
+	// differ, so later mercs got their own squads and enemy groups never met them
 	if ( pSoldier->flags.fUseLandingZoneForArrival )
 	{
 		pSoldier->sSectorX	= gsMercArriveSectorX;

@@ -236,9 +236,8 @@ INT8 TileIsClear( SOLDIERTYPE *pSoldier, INT8 bDirection,  INT32 sGridNo, INT8 b
 
 						if ( PlotPath( pSoldier, pSoldier->pathing.sFinalDestination, NO_COPYROUTE, NO_PLOT, TEMPORARY, pSoldier->usUIMovementMode, NOT_STEALTH, FORWARD, pSoldier->bActionPoints ) )
 						{
-							// VR: that leads straight into buddy again: he stands on the very tile this one is going to, which
-							// the path finder lets pass. It is no way round, and this function called itself for ever over it.
-							// Wait for the tile, as behind anyone who stands on it; buddy can still go round.
+							// VR: leads straight into buddy again: he stands on this one's destination, which the path finder
+							// lets pass. Not waiting here recursed for ever.
 							if ( (UINT8)guiPathingData[ 0 ] == (UINT8)bDirection )
 							{
 								ubPerson->pathing.sFinalDestination = sTempDestGridNo;

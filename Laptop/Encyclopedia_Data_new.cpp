@@ -1,5 +1,5 @@
 	#include "types.h"
-#include "VRQuests.h"	// VR: names of quests beyond 1.13's table
+#include "VRQuests.h"	// VR: quest names
 	#include "WCheck.h"
 	#include <string.h>
 	#include "GameSettings.h"
@@ -138,7 +138,7 @@ UINT8 guiEncyclopedia_TextPage;								///< Current text page.
 
 //////////////
 // external data to save includes
-extern ProfileID gubMercArray[ NUM_PROFILES ];	// VR: was one byte per merc
+extern ProfileID gubMercArray[ NUM_PROFILES ];	// VR: was UINT8
 extern UINT8 gubQuest[MAX_QUESTS];
 //extern 	STR16 QuestDescText[];
 //////////////
@@ -330,7 +330,7 @@ INT16 GetNextPreviousLocation( INT16 curLoc, BOOLEAN next, ENC_DATA_FILTER_LOCAT
 */
 INT16 GetNextPreviousCharacter( INT16 curChar, BOOLEAN next, ENC_DATA_FILTER_CHARACTER filterClass, UINT16 filterSubClass )
 {
-	extern ProfileID gubMercArray[ NUM_PROFILES ];	// VR: was one byte per merc
+	extern ProfileID gubMercArray[ NUM_PROFILES ];	// VR: was UINT8
 	BOOLEAN notFound = TRUE;
 
 	//reset to -1 if out of bounds
@@ -841,7 +841,7 @@ BOOLEAN CreateData( INT16 newID )
 	case ENC_QUESTS :
 		// set name
 		CHAR16 questStartedString[160],questCompletedString[160];
-		wcscpy_s( gstEncyclopediaDataEntry.sName, sizeof(gstEncyclopediaDataEntry.sName)/sizeof(CHAR16), VRQuestName( newID ) );	// VR: 1.13 reads QuestDescText[ newID ], which has 30 entries
+		wcscpy_s( gstEncyclopediaDataEntry.sName, sizeof(gstEncyclopediaDataEntry.sName)/sizeof(CHAR16), VRQuestName( newID ) );	// VR: QuestDescText has only 30 entries
 		// set description
 		GetQuestStartedString( (ProfileID)newID, questStartedString );
 		wcscpy_s( gstEncyclopediaDataEntry.sDescr, sizeof(gstEncyclopediaDataEntry.sDescr)/sizeof(CHAR16), questStartedString );

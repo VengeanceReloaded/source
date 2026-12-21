@@ -1,6 +1,6 @@
 	#include "Assignments.h"
-#include "VRStory.h"	// VR: V:R's quests
-#include "VRExec.h"	// VR: V:R's merc with two profiles
+#include "VRStory.h"	// VR: quests
+#include "VRExec.h"	// VR: Exec's two profiles
 	#include "Strategic Town Loyalty.h"
 	#include "Strategic Merc Handler.h"
 	#include "Strategic Mines.h"
@@ -42,7 +42,7 @@
 #include "Map Screen Helicopter.h" 
 #include "gameloop.h" // anv: transition to save screen in extreme iron man mode
 #include <random> // anv: shuffle drug items in hourly update
-#include "VRFacilities.h"	// VR: which sector a production line is in
+#include "VRFacilities.h"	// VR: production by sector
 
 void HourlyQuestUpdate();
 void HourlyLarryUpdate();
@@ -93,7 +93,7 @@ CHAR16	zString[128];
 		SetGameTimeCompressionLevel( TIME_COMPRESS_X0);
 	}	
 
-	VRHourlyUpdate();	// VR: what V:R's quests do once an hour
+	VRHourlyUpdate();	// VR: quests
 
 	// hourly update of town loyalty
 	HandleTownLoyalty();
@@ -386,7 +386,7 @@ void HourlyLarryUpdate()
 	{
 		pSoldier = id;
 
-		if ( pSoldier && pSoldier->bActive && !pSoldier->flags.fMercAsleep && ( pSoldier->ubProfile == LARRY_NORMAL || pSoldier->ubProfile == LARRY_DRUNK || pSoldier->HasBackgroundFlag( BACKGROUND_DRUGUSE ) || VRIsRelapser( pSoldier->ubProfile ) ) )	// VR: and V:R's Exec
+		if ( pSoldier && pSoldier->bActive && !pSoldier->flags.fMercAsleep && ( pSoldier->ubProfile == LARRY_NORMAL || pSoldier->ubProfile == LARRY_DRUNK || pSoldier->HasBackgroundFlag( BACKGROUND_DRUGUSE ) || VRIsRelapser( pSoldier->ubProfile ) ) )	// VR: and Exec
 		{
 			fTookDrugs = FALSE;
 
@@ -617,7 +617,7 @@ void HourlyLarryUpdate()
 					}
 				}
 			}
-			VRRelapserHourly( pSoldier, fTookDrugs, usTemptation );	// VR: the same for V:R's Exec
+			VRRelapserHourly( pSoldier, fTookDrugs, usTemptation );	// VR: Exec
 		}
 	}
 }
@@ -1075,7 +1075,7 @@ void HourlyFactoryUpdate()
 					UINT16 productioncnt = 0;
 					for ( std::vector<PRODUCTION_LINE>::iterator prodit = gFacilityTypes[cnt].ProductionData.begin(), proditend = gFacilityTypes[cnt].ProductionData.end(); prodit != proditend; ++prodit, ++productioncnt )
 					{
-						if ( !VRProductionLineIsHere( *prodit, sector ) ) continue;	// VR: some lines belong to one sector only (VRFacilities.h)
+						if ( !VRProductionLineIsHere( *prodit, sector ) ) continue;	// VR: some lines belong to one sector
 						// get production progress from the previous hour
 						INT32 productiontime = GetFactoryLeftoverProgress( SECTORX( sector ), SECTORY( sector ), 0, cnt, productioncnt );
 

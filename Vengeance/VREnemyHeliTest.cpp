@@ -26,7 +26,7 @@
 #include <sstream>
 #include <stdlib.h>
 
-// Strategic/ASD.cpp keeps these to itself
+// private to Strategic/ASD.cpp
 #define HELI_DESTROYED			0x00000001
 #define HELI_GOTODESTINATION	0x00000002
 #define HELI_KNOWNBYINTEL		0x00000004
@@ -37,7 +37,7 @@
 #define HELI_SHOTDOWN			0x00000100
 #define HELI_CAPTURED			0x00000200
 #define HELI_PARKING_PLACES		2
-#define HELI_RUN_LIMIT			( 3 * 24 * 60 )		// "run" never moves the clock further than this many minutes
+#define HELI_RUN_LIMIT			( 3 * 24 * 60 )		// minutes "run" may move the clock
 extern INT32 gASDResource[ ASD_RESOURCE_MAX ];
 extern INT32 gASDResource_Ordered[ ASD_RESOURCE_MAX ];
 extern UINT32 gASD_Flags;
@@ -111,7 +111,7 @@ static void DrawIfLoaded( void )
 		HandleEnemyHelicopterOnGroundGraphic();
 }
 
-// deliver: a new helicopter comes as one that was ordered does, to the base in use
+// deliver: a new helicopter comes to the base in use
 static void Deliver( VREnemyHeliLog Log )
 {
 	const size_t uiBefore = gEnemyHeliVector.size();
@@ -126,14 +126,14 @@ static void Deliver( VREnemyHeliLog Log )
 	Report( Log );
 }
 
-// base <count>: so many helicopters stand at the base, whole and full, unknown to the player; nothing else is on the list
+// base <count>: so many whole, full helicopters unknown to the player, and no others
 static void Base( INT32 iCount, VREnemyHeliLog Log )
 {
 	gEnemyHeliVector.clear();
 	DeleteAllStrategicEventsOfType( EVENT_ENEMY_HELI_UPDATE );
 	DeleteAllStrategicEventsOfType( EVENT_ENEMY_HELI_REPAIR );
 	DeleteAllStrategicEventsOfType( EVENT_ENEMY_HELI_REFUEL );
-	// a mini event's question box would stop a script that runs over days, and its answer can send a merc away
+	// a mini event's question box would stop the script, and its answer can send a merc away
 	DeleteAllStrategicEventsOfType( EVENT_MINIEVENT );
 	for ( INT32 i = 0; i < iCount && i < HELI_PARKING_PLACES; ++i )
 	{
@@ -153,7 +153,7 @@ static void Base( INT32 iCount, VREnemyHeliLog Log )
 	Report( Log );
 }
 
-// raid <number> <column> <row>: the orders ASDDecideHeliOperations gives, without its choice of a target
+// raid <number> <column> <row>: ASDDecideHeliOperations' orders with a given target
 static void Raid( INT32 iHeli, INT32 iX, INT32 iY, VREnemyHeliLog Log )
 {
 	ENEMY_HELI& heli = gEnemyHeliVector[ iHeli ];
@@ -169,7 +169,7 @@ static INT32 EnemiesInLoadedSector( void )
 	return( gfWorldLoaded ? (INT32)NumNonPlayerTeamMembersInSector( gWorldSectorX, gWorldSectorY, ENEMY_TEAM ) : 0 );
 }
 
-// run <minutes>: the clock in steps of five minutes, every change of a helicopter written; never through a fight
+// run <minutes>: in steps of five, logging every change; never through a fight
 static void Run( INT32 iMinutes, VREnemyHeliLog Log )
 {
 	const INT32 iEnemiesBefore = EnemiesInLoadedSector();
@@ -212,8 +212,7 @@ static void Run( INT32 iMinutes, VREnemyHeliLog Log )
 	Log( "ARMYHELIS run: %d minutes, stopped because %s; enemies in the loaded sector %d, %d before", iWaited, szWhy, EnemiesInLoadedSector(), iEnemiesBefore );
 }
 
-// pilot: the loaded sector counts as one where a helicopter was shot down; the game's own chance (75 of 100) is
-// tried until a pilot stands there
+// pilot: as if a helicopter was shot down here; the game's 75 percent chance is retried until he stands there
 static void Pilot( VREnemyHeliLog Log )
 {
 	if ( !gfWorldLoaded || gbWorldSectorZ )

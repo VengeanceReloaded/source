@@ -1,4 +1,4 @@
-	#include "VRItems.h"	// VR: V:R's item rules (phosphorus)
+	#include "VRItems.h"	// VR: phosphorus
 	#include "sgp.h"
 	#include "Overhead Types.h"
 	#include "Soldier Control.h"
@@ -110,7 +110,7 @@ itemStartElementHandle(void *userData, const XML_Char *name, const XML_Char **at
 		}
 		else if(pData->curElement == ELEMENT &&
 				(strcmp(name, "uiIndex") == 0 ||
-				VRIsItemTag( name ) ||	// VR: V:R's own item tags
+				VRIsItemTag( name ) ||	// VR: V:R's tags
 				strcmp(name, "szItemName") == 0 ||
 				strcmp(name, "szLongItemName") == 0 ||
 				strcmp(name, "szItemDesc") == 0 ||
@@ -288,7 +288,7 @@ itemStartElementHandle(void *userData, const XML_Char *name, const XML_Char **at
 				strcmp(name, "sBackpackWeightModifier") == 0 ||
 				strcmp(name, "AllowClimbing") == 0 ||
 				strcmp(name, "cigarette" ) == 0 ||
-				strcmp(name, "Cigarette" ) == 0 ||	// VR: the spelling 1.13's own Items.xml uses, which this reader skipped
+				strcmp(name, "Cigarette" ) == 0 ||	// VR: the spelling in 1.13's Items.xml
 				strcmp(name, "usPortionSize" ) == 0 ||
 				strcmp(name, "DiseaseprotectionFace" ) == 0 ||
 				strcmp(name, "DiseaseprotectionHand" ) == 0||
@@ -426,7 +426,7 @@ itemEndElementHandle(void *userData, const XML_Char *name)
 		else if(strcmp(name, "ITEM") == 0)
 		{
 			pData->curElement = ELEMENT_LIST;
-			VRItemRead( pData->curItem.uiIndex, localizedTextOnly || pData->curItem.usItemClass == 0 );	// VR: files V:R's values under the item's number
+			VRItemRead( pData->curItem.uiIndex, localizedTextOnly || pData->curItem.usItemClass == 0 );	// VR: files V:R's values
 
 			if(pData->curItem.uiIndex < pData->maxArraySize) 
 			{

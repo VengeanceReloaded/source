@@ -29,26 +29,24 @@
 #include <wchar.h>
 
 void MakeHeliReturnToBase( UINT8 ubReturnReason );	// Strategic/Map Screen Helicopter.cpp
-extern INT32 iRefuelHeliGridNo[ MAX_NUMBER_OF_REFUEL_SITES ];	// the same file: where the helicopter is drawn
+extern INT32 iRefuelHeliGridNo[ MAX_NUMBER_OF_REFUEL_SITES ];	// same file: where the helicopter is drawn
 
 // that file's reasons for flying back to base
 #define RETURN_REASON_NONE		0
 #define RETURN_REASON_DAMAGE	2
 
-// chance in a hundred that a drunk pilot flies into the ground, per sector
+// per cent, per sector
 #define DRUNK_PILOT_CRASH_CHANCE	33
 
-// Skyrider's arrival at the helicopter: how near he must come (the old game's figure), and the lines of
-// his NPC-style set that he says (record 15 of his script)
+// how near Skyrider must come to the helicopter, and his NPC lines then (script record 15)
 #define SKYRIDER_ARRIVAL_DISTANCE		11
 #define SKYRIDER_ARRIVAL_FIRST_QUOTE	15
 #define SKYRIDER_ARRIVAL_QUOTES			5
 
-// what he says when talked to afterwards with the helicopter there (record 17 of his script)
+// when talked to later beside the helicopter (script record 17)
 #define SKYRIDER_SHOW_ME_QUOTE			37
 
-// ---------------------------------------------------------------------------------------
-// Who flies
+// --- who flies
 
 static BOOLEAN HelicopterExists( void )
 {
@@ -109,7 +107,6 @@ BOOLEAN VRSkyriderCanTalk( void )
 			( gMercProfiles[ SKYRIDER ].ubMiscFlags & PROFILE_MISC_FLAG_RECRUITED ) != 0 );
 }
 
-// The trait level that decides a pilot's chances. Skyrider has his from his profile like anyone.
 static INT32 FlyingSkill( const SOLDIERTYPE* pPilot )
 {
 	if ( !pPilot || pPilot->ubProfile == NO_PROFILE )
@@ -118,8 +115,6 @@ static INT32 FlyingSkill( const SOLDIERTYPE* pPilot )
 	return( ProfileHasSkillTrait( pPilot->ubProfile, PILOT_NT ) );
 }
 
-// ---------------------------------------------------------------------------------------
-// Messages
 
 static void Message( VRTextId id )
 {
@@ -158,19 +153,18 @@ STR16 VRHelicopterText( UINT32 uiSkyriderTextIndex, STR16 szDefault )
 	return( szDefault );
 }
 
-// ---------------------------------------------------------------------------------------
-// Whose helicopter it is
+// --- whose helicopter it is
 
 void VRHelicopterHomeSector( INT16* psX, INT16* psY )
 {
-	// where 1.13 draws the helicopter before the service has started
+	// where 1.13 draws it before the service has started
 	*psX = sRefuelSectorX[ DRASSEN_REFUELING_SITE ];
 	*psY = sRefuelSectorY[ DRASSEN_REFUELING_SITE ];
 }
 
 void VRTakeOverHelicopter( void )
 {
-	// taken over already (also if it has been shot down since)
+	// taken over already, even if shot down since
 	if ( fSkyRiderSetUp || fHelicopterDestroyed )
 		return;
 
@@ -181,7 +175,7 @@ void VRTakeOverHelicopter( void )
 	if ( StrategicMap[ CALCULATE_STRATEGIC_INDEX( sX, sY ) ].fEnemyControlled )
 		return;
 
-	// 1.13's own start of the service; the profile is the one its leftover code keeps for "the pilot"
+	// 1.13's own start of the service
 	SetUpHelicopterForPlayer( sX, sY, SKYRIDER, HELICOPTER );
 
 	CHAR16 sSector[ 16 ];
@@ -191,8 +185,7 @@ void VRTakeOverHelicopter( void )
 	ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, L"%s", sString );
 }
 
-// ---------------------------------------------------------------------------------------
-// What the pilot may not do in the air
+// --- what the pilot may not do in the air
 
 BOOLEAN VRPilotCannotBeReassigned( SOLDIERTYPE* pSoldier, BOOLEAN fTellPlayer )
 {
@@ -216,7 +209,7 @@ BOOLEAN VRPilotCannotSleep( SOLDIERTYPE* pSoldier, BOOLEAN fExplainWhyNot )
 
 void VRPilotIsLeavingTheTeam( SOLDIERTYPE* pSoldier )
 {
-	// he will not jump out: the helicopter goes back to base with him
+	// he will not jump out: the helicopter takes him back to base
 	if ( VRPilotIsFlying( pSoldier ) )
 		MakeHeliReturnToBase( RETURN_REASON_NONE );
 }
@@ -241,8 +234,7 @@ UINT8 VRMoveAllOutOfHelicopter( void )
 	return( ubGroup );
 }
 
-// ---------------------------------------------------------------------------------------
-// Speech
+// --- speech
 
 struct PilotLine
 {
@@ -250,16 +242,15 @@ struct PilotLine
 	UINT16		usQuote;
 };
 
-// helicopter lines that have been queued and not spoken yet
 static std::vector<PilotLine> gWaitingLines;
 
-// the character whose line, being spoken now, comes from his NPC-style set
+// whose line, being spoken now, comes from his NPC-style set
 static ProfileID gusNPCSetSpeaker = NO_PROFILE;
 
-// for tests: the queued lines that have begun to be spoken
+// for tests: queued lines that have begun
 static std::vector<PilotLine> gSpokenLines;
 
-// for tests: every line that has begun to be spoken, by anyone
+// for tests: every line begun, by anyone
 struct AnyLine
 {
 	ProfileID	usProfile;
@@ -270,7 +261,7 @@ static std::vector<AnyLine> gAllLines;
 
 static BOOLEAN Say( SOLDIERTYPE* pSpeaker, UINT16 usQuoteNum )
 {
-	// lines that never came up (a queue that was emptied) must not pile up
+	// lines from an emptied queue must not pile up
 	if ( gWaitingLines.size() >= 8 )
 		gWaitingLines.erase( gWaitingLines.begin() );
 
@@ -286,7 +277,7 @@ static BOOLEAN Say( SOLDIERTYPE* pSpeaker, UINT16 usQuoteNum )
 
 BOOLEAN VRPilotSpeaks( UINT16 usQuoteNum, BOOLEAN* pfSaid )
 {
-	// whoever is at the controls; with nobody there, Skyrider himself if he is on the team
+	// nobody at the controls: Skyrider, if on the team
 	SOLDIERTYPE* pSpeaker = VRHelicopterPilot();
 	if ( !pSpeaker )
 		pSpeaker = FindSoldierByProfileID( SKYRIDER, TRUE );
@@ -333,8 +324,7 @@ void VRDialogueStarts( ProfileID usProfile, UINT16 usQuoteNum, UINT8 ubUIHandler
 		}
 	}
 
-	// A line shown with a face of its own beside the map is a character's NPC line also after he has
-	// joined the team: Skyrider's monologues.
+	// A line with its own face beside the map is an NPC line even after he has joined: Skyrider's monologues.
 	if ( ubUIHandlerID == DIALOGUE_EXTERNAL_NPC_UI )
 		gusNPCSetSpeaker = usProfile;
 }
@@ -371,16 +361,15 @@ INT32 VRSpokenLines( INT32 iPlace, ProfileID* pusProfile, UINT16* pusQuote, UINT
 	return( (INT32)gAllLines.size() );
 }
 
-// ---------------------------------------------------------------------------------------
-// Skyrider comes to his helicopter
+// --- Skyrider comes to his helicopter
 
-// The tile the helicopter is drawn on in the loaded sector, if it stands there on the ground.
+// The helicopter's tile, if it is on the ground in the loaded sector.
 static BOOLEAN HelicopterStandsHere( INT32* piGridNo )
 {
 	if ( gbWorldSectorZ != 0 || fHelicopterDestroyed || fHelicopterIsAirBorne )
 		return( FALSE );
 
-	// taken over: where it has landed; before that: where it waits
+	// taken over: where it landed; before that: where it waits
 	INT16 sX = 0, sY = 0;
 	if ( fSkyRiderSetUp && HelicopterExists() )
 	{
@@ -394,7 +383,6 @@ static BOOLEAN HelicopterStandsHere( INT32* piGridNo )
 	if ( sX != gWorldSectorX || sY != gWorldSectorY )
 		return( FALSE );
 
-	// the game draws it only at a refuelling site
 	for ( UINT8 ubSite = 0; ubSite < NUMBER_OF_REFUEL_SITES; ++ubSite )
 	{
 		if ( sRefuelSectorX[ ubSite ] == sX && sRefuelSectorY[ ubSite ] == sY && iRefuelHeliGridNo[ ubSite ] > 0 )
@@ -408,7 +396,6 @@ static BOOLEAN HelicopterStandsHere( INT32* piGridNo )
 
 void VRSoldierReachedTile( SOLDIERTYPE* pSoldier )
 {
-	// Skyrider, hired
 	if ( pSoldier->ubProfile != SKYRIDER || pSoldier->bTeam != gbPlayerNum || AM_AN_EPC( pSoldier ) )
 		return;
 	if ( CheckFact( FACT_SKYRIDER_CLOSE_TO_CHOPPER, SKYRIDER ) )
@@ -420,7 +407,6 @@ void VRSoldierReachedTile( SOLDIERTYPE* pSoldier )
 	if ( PythSpacesAway( pSoldier->sGridNo, iHelicopterGridNo ) >= SKYRIDER_ARRIVAL_DISTANCE )
 		return;
 
-	// once, whether or not he gets all of it out
 	SetFactTrue( FACT_SKYRIDER_CLOSE_TO_CHOPPER );
 	SetFactTrue( FACT_CONVO_SKYRIDER_1 );
 
@@ -435,18 +421,16 @@ BOOLEAN VRTeammateTalkedTo( SOLDIERTYPE* pSoldier )
 	if ( pSoldier->ubProfile != SKYRIDER )
 		return( FALSE );
 
-	// he has seen his helicopter, and it is here
 	INT32 iHelicopterGridNo = 0;
 	if ( !CheckFact( FACT_CONVO_SKYRIDER_1, SKYRIDER ) || !HelicopterStandsHere( &iHelicopterGridNo ) )
 		return( FALSE );
 
-	// (the game does not repeat the line it played last, so asking twice in a row gets one answer)
+	// (the game does not repeat the last line, so asking twice in a row gets one answer)
 	Say( pSoldier, SKYRIDER_SHOW_ME_QUOTE );
 	return( TRUE );
 }
 
-// ---------------------------------------------------------------------------------------
-// Flying
+// --- flying
 
 BOOLEAN VRPilotTakesDestination( void )
 {
@@ -458,7 +442,7 @@ BOOLEAN VRPilotTakesDestination( void )
 		return( FALSE );
 	}
 
-	// he flies nowhere while he is owed money. The old executable refused without a word.
+	// he flies nowhere while he is owed money
 	if ( gMercProfiles[ pPilot->ubProfile ].iBalance < 0 )
 	{
 		PilotSays( OWED_MONEY_TO_SKYRIDER );
@@ -475,7 +459,7 @@ static void HelicopterGoesDown( void )
 	SkyriderDestroyed();
 }
 
-// Why the helicopter was damaged, by what lies below.
+// Why it was damaged, by the terrain below.
 static void ExplainAccident( ProfileID usPilot, INT16 sX, INT16 sY )
 {
 	VRTextId id = VR_TEXT_ACCIDENT_WIND;
@@ -527,7 +511,7 @@ static void ExplainAccident( ProfileID usPilot, INT16 sX, INT16 sY )
 	MessageAbout( id, usPilot );
 }
 
-// A pilot damages the helicopter by accident, also over friendly ground. TRUE if that was the end of it.
+// Also over friendly ground. TRUE if that was the end of the helicopter.
 static BOOLEAN PilotDamagesHelicopter( SOLDIERTYPE* pPilot, INT16 sX, INT16 sY )
 {
 	const INT32 iSkill = FlyingSkill( pPilot );
@@ -546,13 +530,11 @@ static BOOLEAN PilotDamagesHelicopter( SOLDIERTYPE* pPilot, INT16 sX, INT16 sY )
 	}
 	else if ( gubHelicopterHitsTaken == 2 )
 	{
-		// back to base, the line says so
 		PilotSays( HELI_TOOK_MAJOR_DAMAGE );
 		MakeHeliReturnToBase( RETURN_REASON_DAMAGE );
 	}
 	else
 	{
-		// he must still be alive to say it
 		PilotSays( HELI_GOING_DOWN );
 		HelicopterGoesDown();
 		ExplainAccident( usPilot, sX, sY );
@@ -570,8 +552,7 @@ BOOLEAN VRHelicopterCrashesOnTheWay( INT16 sX, INT16 sY )
 
 	SOLDIERTYPE* pPilot = VRHelicopterPilot();
 
-	// nobody at the controls: he died, perhaps, of something nobody foresaw. A helicopter on its way
-	// back to base after its pilot was dismissed is let through.
+	// Nobody at the controls: it comes down, unless flying home after its pilot was dismissed.
 	if ( !pPilot )
 	{
 		if ( !fHelicopterIsAirBorne || fHeliReturnStraightToBase )
@@ -590,7 +571,6 @@ BOOLEAN VRHelicopterCrashesOnTheWay( INT16 sX, INT16 sY )
 
 	const ProfileID usPilot = pPilot->ubProfile;
 
-	// too tired to keep his eyes open
 	if ( pPilot->bBreathMax < BREATHMAX_GOTTA_STOP_MOVING )
 	{
 		StopTimeCompression();
@@ -600,7 +580,6 @@ BOOLEAN VRHelicopterCrashesOnTheWay( INT16 sX, INT16 sY )
 		return( TRUE );
 	}
 
-	// drunk, or the morning after
 	const INT8 bDrunk = GetDrunkLevel( pPilot );
 	if ( ( bDrunk == BORDERLINE || bDrunk == DRUNK || bDrunk == HUNGOVER ) && PreRandom( 100 ) < DRUNK_PILOT_CRASH_CHANCE )
 	{
@@ -618,11 +597,10 @@ UINT8 VRPilotNoticeChance( UINT8 ubNumEnemies, UINT8 ubUsual )
 {
 	const SOLDIERTYPE* pPilot = VRHelicopterPilot();
 
-	// nobody looking
 	if ( !pPilot )
 		return( 0 );
 
-	// Skyrider has always been good at it: 1.13's figure is the ace's
+	// 1.13's figure for Skyrider is the ace's
 	if ( pPilot->ubProfile == SKYRIDER || FlyingSkill( pPilot ) >= 2 )
 		return( (UINT8)__min( 100, ubNumEnemies + gVRSkillValues.ubPILAceNoticeEnemiesChance ) );
 	if ( FlyingSkill( pPilot ) == 1 )
@@ -639,14 +617,12 @@ BOOLEAN VRPilotDodgesMissile( void )
 	return( PreRandom( 100 ) < uiChance );
 }
 
-// ---------------------------------------------------------------------------------------
-// Money
 
 BOOLEAN VRPayPilotBill( void )
 {
 	const ProfileID usPilot = VRPilotProfile();
 
-	// a copy of 1.13's PaySkyriderBill, for whoever flew
+	// copy of 1.13's PaySkyriderBill, for whoever flew
 	if ( iTotalAccumulatedCostByPlayer > 0 )
 	{
 		if ( LaptopSaveInfo.iCurrentBalance >= iTotalAccumulatedCostByPlayer )
@@ -670,7 +646,7 @@ BOOLEAN VRPayPilotBill( void )
 			PilotSays( OWED_MONEY_TO_SKYRIDER );
 			MessageAboutMoney( VR_TEXT_PILOT_OWED, usPilot, -gMercProfiles[ usPilot ].iBalance );
 
-			// everyone out but the pilot, who takes the helicopter home
+			// all but the pilot, who flies it home
 			MoveAllInHelicopterToFootMovementGroup();
 			MakeHeliReturnToBase( RETURN_REASON_NONE );
 		}
@@ -683,7 +659,7 @@ BOOLEAN VRPayPilotBill( void )
 
 BOOLEAN VRPayOffPilotDebts( void )
 {
-	// a copy of 1.13's PayOffSkyriderDebtIfAny, for everyone who can fly
+	// copy of 1.13's PayOffSkyriderDebtIfAny, for everyone who can fly
 	for ( UINT32 uiProfile = 0; uiProfile < NUM_PROFILES; ++uiProfile )
 	{
 		if ( gMercProfiles[ uiProfile ].iBalance >= 0 || LaptopSaveInfo.iCurrentBalance <= 0 )

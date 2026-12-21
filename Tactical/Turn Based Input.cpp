@@ -1,5 +1,5 @@
 #include <stdio.h>
-#include "VRZoom.h"	// VR: zoom of the tactical view
+#include "VRZoom.h"	// VR: zoom
 #include "stdlib.h"
 #include "DEBUG.H"
 #include "jascreens.h"
@@ -93,8 +93,8 @@
 #include "editscreen.h"
 #include "Map Edgepoints.h"
 #endif // JA2EDITOR
-#include "VRViewDrag.h"	// VR: dragging the view with the middle mouse button
-#include "VRUnjam.h"	// VR: the u key clears a jammed gun by hand
+#include "VRViewDrag.h"	// VR: view drag
+#include "VRUnjam.h"	// VR: unjam key
 
 
 //forward declarations of common classes to eliminate includes
@@ -4531,7 +4531,7 @@ void GetKeyboardInput( UINT32 *puiNewEvent )
 				}
 
 				else if ( gusSelectedSoldier != NOBODY )
-					VRUnjamKey( MercPtrs[ gusSelectedSoldier ] );	// VR: clears a jam by hand, as in old V:R (VRUnjam.h); was *puiNewEvent = M_CHANGE_TO_ACTION;
+					VRUnjamKey( MercPtrs[ gusSelectedSoldier ] );	// VR: was M_CHANGE_TO_ACTION
 				break;
 
 			case 'U':
@@ -7084,7 +7084,7 @@ void	QueryTBMButton( UINT32 *puiNewEvent )
 {
 	INT32	sMapPos;
 
-	if ( VRViewDragOwnsMiddleButton( ) ) { fMiddleButtonDown = FALSE; return; }	// VR: a middle-button drag moves the view and is no click
+	if ( VRViewDragOwnsMiddleButton( ) ) { fMiddleButtonDown = FALSE; return; }	// VR: a view drag is no click
 		if (!GetMouseMapPos( &sMapPos ) )
 			return;
 		
@@ -7117,7 +7117,7 @@ void	QueryTBWheel( UINT32 *puiNewEvent )
 	INT32		usMapPos=0;
 
 	gViewportRegion.WheelState = gViewportRegion.WheelState * ( gGameSettings.fOptions[TOPTION_INVERT_WHEEL] ? -1 : 1 );
-	if ( VRZoomWheel( gViewportRegion.WheelState ) ) { ResetWheelState( &gViewportRegion ); return; }	// VR: the wheel zooms, Ctrl + wheel selects the next merc
+	if ( VRZoomWheel( gViewportRegion.WheelState ) ) { ResetWheelState( &gViewportRegion ); return; }	// VR: wheel zooms, Ctrl + wheel next merc
 	// stub
 	if ( gViewportRegion.uiFlags & MSYS_MOUSE_IN_AREA )
 	{

@@ -1,5 +1,5 @@
 #include "VRVehicleList.h"
-#include "VROldSave.h"	// VR: campaigns saved in old V:R
+#include "VROldSave.h"	// VR: old V:R saves
 #include "VRSaveGame.h"
 #include "VRText.h"
 #include "Vehicles.h"
@@ -30,19 +30,19 @@
 #include <cstdlib>
 #include <cstring>
 
-// a soldier's record holds its vehicle's number in one signed byte, -1 meaning none
+// bVehicleID is a signed byte, -1 meaning none
 static_assert( VR_MAX_VEHICLES_AT_ONCE <= 127, "a vehicle's number must fit SOLDIERTYPE::bVehicleID" );
-// the list's length and the table's length are saved in one byte each
+// both lengths are saved in one byte
 static_assert( VR_MAX_VEHICLES_AT_ONCE <= 255, "the number of vehicles is saved in one byte" );
 static_assert( MAX_VEHICLES <= VR_MAX_VEHICLES_AT_ONCE, "1.13's ten travel groups must fit under the ceiling" );
 static_assert( CODE_MAXIMUM_NUMBER_OF_PLAYER_VEHICLES < VR_MAX_VEHICLES_AT_ONCE, "the player's vehicles and the helicopter must fit under the ceiling" );
 
-// travel groups are numbered 1 to 255 (AddGroupToList, Strategic/Strategic Movement.cpp)
+// 1 to 255 (AddGroupToList)
 #define TRAVEL_GROUP_NUMBERS	255
 
 enum { ROOM_YES, ROOM_NO_SLOT, ROOM_NO_GROUP_NUMBER };
 
-// how often a vehicle was refused in this run of the game, and why the last time (for the test step)
+// for the test step
 static INT32 giRefusals = 0;
 static INT32 giLastRefusal = ROOM_YES;
 
@@ -56,18 +56,17 @@ static BOOLEAN TravelGroupNumberFree( void )
 
 static INT32 Room( void )
 {
-	// the slot of a vehicle that is gone is used again, and its travel group with it
+	// a freed slot is reused, with its travel group
 	for ( INT32 iSlot = 0; iSlot < ubNumberOfVehicles; ++iSlot )
 	{
 		if ( !pVehicleList[ iSlot ].fValid )
 			return( ROOM_YES );
 	}
 
-	// the list has to grow
 	if ( ubNumberOfVehicles >= VR_MAX_VEHICLES_AT_ONCE )
 		return( ROOM_NO_SLOT );
 
-	// the new slot's travel group exists already, or the game has no travel groups at all (the map editor)
+	// has a group, or the map editor, which has none
 	if ( (size_t)ubNumberOfVehicles < gubVehicleMovementGroups.size() || !gpGroupList )
 		return( ROOM_YES );
 
@@ -102,11 +101,11 @@ BOOLEAN VRVehicleListTakesAnother( void )
 
 BOOLEAN VRVehicleSoldierMayBeCreated( UINT8 ubBodyType, BOOLEAN fUseGivenVehicle )
 {
-	// a vehicle that changes teams keeps its place in the list
+	// a vehicle changing teams keeps its slot
 	if ( fUseGivenVehicle )
 		return( TRUE );
 
-	// the bodies TacticalCreateSoldier adds to the vehicle list
+	// bodies TacticalCreateSoldier adds to the vehicle list
 	switch ( ubBodyType )
 	{
 		case HUMVEE:
@@ -129,12 +128,11 @@ UINT8 VRVehicleGroupForSlot( INT32 iSlot )
 
 	while ( (size_t)iSlot >= gubVehicleMovementGroups.size() )
 	{
-		// no travel groups at all: the map editor, where a vehicle has none in 1.13 either. (No free number: the
-		// vehicle was refused before it got here, see VRVehicleListTakesAnother.)
+		// the map editor; a vehicle without a free number was refused earlier
 		if ( !gpGroupList || !TravelGroupNumberFree() )
 			return( 0 );
 
-		// as InitAVehicle makes 1.13's ten; AddVehicleToList then moves the group to the vehicle's sector
+		// as InitAVehicle; AddVehicleToList moves it to the right sector
 		const UINT8 ubGroup = CreateNewVehicleGroupDepartingFromSector( 1, 1, (UINT32)gubVehicleMovementGroups.size() );
 		GROUP* pGroup = GetGroup( ubGroup );
 		if ( !pGroup )
@@ -167,11 +165,10 @@ BOOLEAN VRArrivingVehiclesHaveNoRoom( UINT16 usTanks, UINT16 usJeeps, UINT16 usL
 
 BOOLEAN VRVehicleGetsNoSquad( INT32 iVehicleId, SOLDIERTYPE* pSoldier, SOLDIERTYPE* pVehicleSoldier )
 {
-	// as AddSoldierToVehicle decides that the vehicle needs a squad
+	// AddSoldierToVehicle's test for needing a squad
 	if ( !pSoldier || !pVehicleSoldier || pSoldier->bTeam != gbPlayerNum || GetNumberInVehicle( iVehicleId ) != 0 )
 		return( FALSE );
 
-	// a squad the vehicle is on already is given up before the new one is looked for
 	if ( pVehicleSoldier->bTeam == gbPlayerNum && pVehicleSoldier->bAssignment >= 0 && pVehicleSoldier->bAssignment < NUMBER_OF_SQUADS )
 		return( FALSE );
 
@@ -196,8 +193,7 @@ BOOLEAN VRSaveVehicleGroupCount( HWFILE hFile )
 
 BOOLEAN VRLoadVehicleGroupCount( CHAR8** ppBuffer )
 {
-	// saves from before VR_SAVE_VEHICLE_GROUPS, which held ten entries without a length, are not loaded at all
-	// (VR_SAVE_OLDEST_LOADABLE), except old V:R's, which held the ten of 1.13 (VROldSave.h)
+	// only old V:R's saves have 1.13's ten entries without a length
 	if ( VRLoadingOldSave() )
 	{
 		gubVehicleMovementGroups.assign( MAX_VEHICLES, 0 );
@@ -247,12 +243,10 @@ UINT16 VRGroupMemberFromSave( UINT32 uiSaved )
 		}
 	}
 
-	// 1.13's way: the first of the player's soldiers with that profile
 	return( (UINT16)GetSoldierIDFromMercID( usProfile ) );
 }
 
-// ---------------------------------------------------------------------------------------------------------------------
-// the test step
+// test step
 
 static const char* RoomText( INT32 iRoom )
 {
@@ -327,8 +321,8 @@ static void WriteState( const char* szLabel, VRVehicleListLog Log )
 		GROUP* pGroup = GetGroup( vehicle.ubMovementGroup );
 		const INT32 iTable = ( (size_t)iSlot < gubVehicleMovementGroups.size() ) ? (INT32)(UINT8)gubVehicleMovementGroups[ iSlot ] : -1;
 
-		// a vehicle's travel group holds the people in it and, while somebody is in it, the vehicle's own soldier
-		// once; another vehicle's soldier in it is what loading by profile alone did (VRGroupMemberFromSave)
+		// holds its people and, while occupied, its own soldier once; another vehicle's soldier means loading
+		// matched by profile alone
 		INT32 iMembers = 0;
 		INT32 iOwn = 0;
 		INT32 iForeign = -1;
@@ -354,7 +348,7 @@ static void WriteState( const char* szLabel, VRVehicleListLog Log )
 			(char)( 'A' + vehicle.sSectorY - 1 ), (INT32)vehicle.sSectorX, (INT32)vehicle.ubMovementGroup, iTable,
 			(INT32)( pGroup != NULL ), pGroup ? (INT32)pGroup->fVehicle : 0, pGroup ? (INT32)pGroup->fPersistant : 0, iMembers );
 
-		// the faults 1.13's ten-entry table led to: a vehicle without a travel group of its own
+		// the fault of 1.13's ten-entry table
 		if ( gpGroupList && ( vehicle.ubMovementGroup == 0 || !pGroup ) )
 		{
 			++iFaults;
@@ -394,8 +388,7 @@ static void WriteState( const char* szLabel, VRVehicleListLog Log )
 		szLabel, iUsed, iPlayers, iOnMap, iFaults ? "FAULT:" : "ok", faults.c_str() );
 }
 
-// Tiles around the first merc, eight apart, where the vehicles are asked to stand; the game moves each to
-// the nearest tile where its shape fits.
+// Eight tiles apart; the game moves each vehicle to the nearest fit.
 static INT32 SpawnTile( SOLDIERTYPE* pMerc, INT32 iNumber )
 {
 	static const INT32 offsets[][ 2 ] = { { 8, 0 }, { -8, 0 }, { 0, 8 }, { 0, -8 }, { 8, 8 }, { -8, 8 }, { 8, -8 }, { -8, -8 },
@@ -427,7 +420,7 @@ static void Spawn( const std::vector<INT32>& profiles, VRVehicleListLog Log )
 		return;
 	}
 
-	static INT32 iSpawned = 0;	// so that a second "spawn" does not ask for the first one's tiles
+	static INT32 iSpawned = 0;	// so that a second "spawn" uses new tiles
 
 	for ( size_t uiProfile = 0; uiProfile < profiles.size(); ++uiProfile )
 	{
@@ -440,8 +433,7 @@ static void Spawn( const std::vector<INT32>& profiles, VRVehicleListLog Log )
 
 		const INT32 sGridNo = SpawnTile( pMerc, iSpawned++ );
 
-		// as a map placement of the profile is created (AddPlacementToWorld): the body comes from the profile,
-		// the vehicle is a civilian's until a merc gets in
+		// as a map placement: a civilian's until a merc gets in
 		SOLDIERCREATE_STRUCT create;
 		create.initialize();
 		create.bTeam = CIV_TEAM;
@@ -502,13 +494,12 @@ static void Take( INT32 iMercProfile, VRVehicleListLog Log )
 		if ( !pVehicle || !pVehicle->bInSector || pVehicle->bTeam == OUR_TEAM || pVehicle->bTeam == ENEMY_TEAM )
 			continue;
 
-		// as assigning him to the vehicle on the map screen does (the test step "board"), and out again the way
-		// the map screen takes him out (the test step "unboard")
+		// in and out as the map screen does it
 		const INT32 iBefore = CountPlayersVehicles();
 		const BOOLEAN fIn = AddSoldierToVehicle( pMerc, iSlot );
 		const BOOLEAN fOut = ( fIn && pMerc->bAssignment == VEHICLE ) ? ( AddCharacterToAnySquad( pMerc ) != FALSE ) : FALSE;
 
-		// the vehicle changing teams gives it another soldier slot
+		// changing teams gives the vehicle another soldier slot
 		pVehicle = GetSoldierStructureForVehicle( iSlot );
 		const BOOLEAN fOurs = ( pVehicle && pVehicle->bTeam == OUR_TEAM );
 		if ( fOurs )
@@ -527,7 +518,7 @@ static void Take( INT32 iMercProfile, VRVehicleListLog Log )
 
 static void Fill( VRVehicleListLog Log )
 {
-	// vehicles without soldiers, of the first kind Vehicles.xml has; each is taken out again
+	// vehicles without soldiers, of the first kind in Vehicles.xml; removed again afterwards
 	INT32 iKind = -1;
 	for ( INT32 iProfile = 0; iProfile < NUM_PROFILES && iKind < 0; ++iProfile )
 	{

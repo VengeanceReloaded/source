@@ -1,6 +1,6 @@
 	#include "DEBUG.H"
-#include "VRZoom.h"	// VR: zoom of the tactical view
-#include "VRViewDrag.h"	// VR: dragging the view with the middle mouse button
+#include "VRZoom.h"	// VR: zoom
+#include "VRViewDrag.h"	// VR: view drag
 	#include "renderworld.h"
 	#include "Interface.h"
 	#include "worldman.h"
@@ -675,7 +675,7 @@ BOOLEAN GetMouseWorldCoordsInCenter( INT16 *psMouseX, INT16 *psMouseY )
 
 BOOLEAN GetMouseMapPos( INT32	*psMapPos )
 {
-	if ( VRViewDragGrabbedTile( psMapPos ) )	// VR: during a drag of the view the grabbed tile stays highlighted
+	if ( VRViewDragGrabbedTile( psMapPos ) )	// VR: the grabbed tile stays highlighted
 		return( TRUE );
 	INT16				sWorldX, sWorldY;
 	static				INT32	sSameCursorPos;

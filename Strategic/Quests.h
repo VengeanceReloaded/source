@@ -14,7 +14,7 @@
 #define MAX_OLD_QUESTS							30
 #define MAX_FACTS								65536
 #define	NUM_FACTS								700			//If you increase this number, add entries to the fact text list in QuestText.c
-																	// VR: 500 in 1.13. V:R's NPC scripts use facts up to 607; the save layout change is VR_SAVE_FACTS_700 (Vengeance/VRSaveGame.h)
+																	// VR: was 500; V:R's scripts use facts up to 607
 
 
 #define MAP_ROW_A		1

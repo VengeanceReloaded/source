@@ -150,14 +150,14 @@ CHAR			gzNameOfMapTempFile[128];
 #include "TimeLogging.h"
 #endif
 
-#include "VRSaveGame.h"	// VR: V:R's own save version
-#include "VROldSave.h"	// VR: campaigns saved in old V:R
-#include "VRLoadNotes.h"	// VR
-#include "VROldSaveGeneral.h"	// VR: its general information
-#include "VRProfileOpinions.h"	// VR: opinion tables are saved without their empty rows
-#include "VRCivGroups.h"	// VR: civilian group numbers of old maps
-#include "VRProfiles.h"	// VR: profile numbers of old maps
-#include "VRMapItems.h"	// VR: guns in maps older than 8.0
+#include "VRSaveGame.h"	// VR: own save version
+#include "VROldSave.h"	// VR: old V:R saves
+#include "VRLoadNotes.h"	// VR: load notes
+#include "VROldSaveGeneral.h"	// VR: old V:R general info
+#include "VRProfileOpinions.h"	// VR: opinions without empty rows
+#include "VRCivGroups.h"	// VR: old maps' civilian groups
+#include "VRProfiles.h"	// VR: old maps' profiles
+#include "VRMapItems.h"	// VR: guns in maps before 8.0
 
 extern		SOLDIERTYPE		*gpSMCurrentMerc;
 extern		INT32					giSortStateForMapScreenList;
@@ -934,8 +934,8 @@ BOOLEAN DEALER_SPECIAL_ITEM::Load(CHAR8** ppBuffer)
 		{
 			return FALSE;
 		}
-		if ( VRLoadingOldSave() ) this->ubOwnerProfileId = VROldProfileNumber( this->ubOwnerProfileId & 0xFF );	// VR: one byte and padding in an old V:R save
-		if ( !( VRLoadingOldSave() ? VRLoadOldObject( ppBuffer, &this->object ) : this->object.Load(ppBuffer) ) )	// VR: an old item, see Vengeance/VROldSave.h
+		if ( VRLoadingOldSave() ) this->ubOwnerProfileId = VROldProfileNumber( this->ubOwnerProfileId & 0xFF );	// VR: one byte and padding in old V:R saves
+		if ( !( VRLoadingOldSave() ? VRLoadOldObject( ppBuffer, &this->object ) : this->object.Load(ppBuffer) ) )	// VR: old V:R save
 		{
 			return FALSE;
 		}
@@ -1106,7 +1106,7 @@ BOOLEAN MERC_LEAVE_ITEM::Load(CHAR8** ppBuffer)
 	//if we are at the most current version, then fine
 	if ( guiCurrentSaveGameVersion >= NIV_SAVEGAME_DATATYPE_CHANGE )
 	{
-		if ( !( VRLoadingOldSave() ? VRLoadOldObject( ppBuffer, &this->object ) : this->object.Load(ppBuffer) ) )	// VR: an old item, see Vengeance/VROldSave.h
+		if ( !( VRLoadingOldSave() ? VRLoadOldObject( ppBuffer, &this->object ) : this->object.Load(ppBuffer) ) )	// VR: old V:R save
 		{
 			return FALSE;
 		}
@@ -1164,7 +1164,7 @@ BOOLEAN ITEM_CURSOR_SAVE_INFO::Load(CHAR8** ppBuffer)
 	if ( guiCurrentSaveGameVersion >= NIV_SAVEGAME_DATATYPE_CHANGE )
 	{
 		//3 bytes of info, screw being neat
-		if ( VRLoadingOldSave() ) return( VRLoadOldItemCursor( ppBuffer, this ) );	// VR: an old V:R save, see Vengeance/VROldSave.h
+		if ( VRLoadingOldSave() ) return( VRLoadOldItemCursor( ppBuffer, this ) );	// VR: old V:R save
 		if ( !LoadDataFromBuffer(this, *ppBuffer, SIZEOF_ITEM_CURSOR_SAVE_INFO_POD, "ITEM_CURSOR_SAVE_INFO") )
 		{
 			return FALSE;
@@ -1210,7 +1210,7 @@ BOOLEAN SOLDIERCREATE_STRUCT::Save(HWFILE hFile, bool fSavingMap, FLOAT dMajorMa
 {
 	PTR pData = this;
 	UINT32 uiBytesToWrite = SIZEOF_SOLDIERCREATE_STRUCT_POD;
-	// VR: map files keep 1.13's layout, see VRMapProfileToFile in Soldier Create.h
+	// VR: map files keep 1.13's layout, see VRMapProfileToFile
 	SOLDIERTYPE *pKeepExistingSoldier = pExistingSoldier;
 	if(fSavingMap)
 	{
@@ -1249,7 +1249,7 @@ BOOLEAN SOLDIERCREATE_STRUCT::Load(INT8 **hBuffer, FLOAT dMajorMapVersion, UINT8
 		}
 		else
 		{
-			// VR: map files hold 1.13's layout, see VRMapProfileFromFile in Soldier Create.h
+			// VR: 1.13's layout, see VRMapProfileFromFile
 			LOADDATA(this, *hBuffer, SIZEOF_SOLDIERCREATE_STRUCT_POD_113);
 			this->VRMapProfileFromFile();
 		}
@@ -1263,9 +1263,9 @@ BOOLEAN SOLDIERCREATE_STRUCT::Load(INT8 **hBuffer, FLOAT dMajorMapVersion, UINT8
 		OldSavedSoldierInfo101.CopyOldInventoryToNew();
 		*this = OldSavedSoldierInfo101;
 	}
-	// VR: maps made for the old V:R executable use its old civilian group numbers
+	// VR: old maps use old civilian group numbers
 	this->ubCivilianGroup = VRCivGroupFromOldMap( this->ubCivilianGroup, dMajorMapVersion );
-	// VR: ...and name V:R's characters by the slots they had there
+	// VR: and old profile slots
 	this->ubProfile = VRProfileFromOldMap( this->ubProfile, dMajorMapVersion );
 	return(TRUE);
 }
@@ -1685,7 +1685,7 @@ BOOLEAN MERCPROFILESTRUCT::Load(HWFILE hFile, bool forceLoadOldVersion, bool for
 				}
 			}
 
-			// VR: V:R saves hold only the opinion rows that have something in them, see Vengeance/VRProfileOpinions.h
+			// VR: only non-empty opinion rows are saved
 			if ( gubVRLoadingSaveGameVersion >= VR_SAVE_1000_PROFILES )
 			{
 				if ( !VRLoadProfileOpinions( hFile, this ) )
@@ -2163,7 +2163,7 @@ BOOLEAN MERCPROFILESTRUCT::Load(CHAR8 **ppBuffer, bool forceLoadOldVersion, bool
 				LoadDataFromBuffer(&this->ubSnitchExposedCooldown, *ppBuffer, sizeof(ubSnitchExposedCooldown), "MERCPROFILESTRUCT::ubSnitchExposedCooldown");
 			}
 
-			// VR: V:R saves hold only the opinion rows that have something in them, see Vengeance/VRProfileOpinions.h
+			// VR: only non-empty opinion rows are saved
 			if ( gubVRLoadingSaveGameVersion >= VR_SAVE_1000_PROFILES )
 			{
 				if ( !VRLoadProfileOpinions( ppBuffer, this ) )
@@ -2361,8 +2361,7 @@ BOOLEAN MERCPROFILESTRUCT::Save(HWFILE hFile)
 		return(FALSE);
 	}
 
-	// VR: only the opinion rows that hold something are written, see Vengeance/VRProfileOpinions.h.
-	// 1.13 writes usDynamicOpinionFlagmask and sDynamicOpinionLongTerm in full here.
+	// VR: only non-empty rows; 1.13 writes both arrays in full
 	if ( !VRSaveProfileOpinions( hFile, this ) )
 	{
 		return(FALSE);
@@ -4513,7 +4512,7 @@ BOOLEAN StackedObjectData::Load( INT8** hBuffer, float dMajorMapVersion, UINT8 u
 		{
 			// Deal with Increased Team Sizes data
 			LOADDATA(&(this->data), *hBuffer, sizeof(ObjectData) );
-			// VR: in a map file the second byte of the imprint is 1.13's marker byte, not part of a profile number
+			// VR: in a map file the second byte is 1.13's marker, not part of the profile
 			this->data.ubImprintID &= 0xFF;
 		}
 		else if (dMajorMapVersion >= 7 && ubMinorMapVersion >= MINOR_MAP_VERSION)
@@ -4801,7 +4800,7 @@ BOOLEAN OBJECTTYPE::Load( INT8** hBuffer, float dMajorMapVersion, UINT8 ubMinorM
 		objectStack.resize(size);
 		int x = 0;
 		for (StackedObjects::iterator iter = objectStack.begin(); iter != objectStack.end(); ++iter, ++x) {
-			VRMapItemBeingRead( this->usItem );	// VR: a gun's data in a map older than 8.0 is not a bomb's
+			VRMapItemBeingRead( this->usItem );	// VR: before map version 8.0 a gun's data is not a bomb's
 			iter->Load(hBuffer, dMajorMapVersion, ubMinorMapVersion);
 			if (this->IsActiveLBE(x) == true) {
 				LBEArray.push_back(LBENODE());
@@ -5135,7 +5134,7 @@ BOOLEAN SaveGame( int ubSaveGameID, STR16 pGameDesc )
 	//
 
 	SaveGameHeader.uiSavedGameVersion = SAVE_GAME_VERSION;
-	SaveGameHeader.ubVRSaveGameVersion = VR_SAVE_GAME_VERSION;	// VR: V:R's own save version
+	SaveGameHeader.ubVRSaveGameVersion = VR_SAVE_GAME_VERSION;	// VR: own save version
 	wcscpy( SaveGameHeader.sSavedGameDesc, pGameDesc );
 	strcpy( SaveGameHeader.zGameVersionNumber, czVersionString );
 
@@ -6078,7 +6077,7 @@ BOOLEAN SaveGame( int ubSaveGameID, STR16 pGameDesc )
 		goto FAILED_TO_SAVE;
 	}
 
-	// VR: V:R's own data, after everything 1.13 saves
+	// VR: own data, after all of 1.13's
 	if ( !VRSaveOwnBlocks( hFile ) )
 	{
 		ScreenMsg( FONT_MCOLOR_WHITE, MSG_ERROR, L"ERROR writing V:R data" );
@@ -6243,7 +6242,7 @@ static void ReportLoadProgress( STR16 strLabel, UINT32 uiPercentage, BOOLEAN bSe
 	SetRelativeStartAndEndPercentage( 0, uiRelStartPerc, uiRelEndPerc, strLabel );
 	RenderProgressBar( 0, 100 );
 	uiRelStartPerc = uiRelEndPerc;
-	VRNoteLoadStep( strLabel );	// VR: which step a failed load stopped in, see Vengeance/VRLoadNotes.h
+	VRNoteLoadStep( strLabel );	// VR: for the failed load message
 }
 
 BOOLEAN LoadSavedGame( int ubSavedGameID )
@@ -6382,7 +6381,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 	gpLoadBufferStart = fileBuffer;
 	giLoadBufferSize = fileSize;
 	gfBufferLoadFailed = FALSE;
-	VRNoteLoadBegins();	// VR: see Vengeance/VRLoadNotes.h
+	VRNoteLoadBegins();	// VR: load notes
 
 
 	//Load the Save Game header file
@@ -6392,7 +6391,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 		MemFree(gpLoadBufferStart);
 		return(FALSE);
 	}
-	VRReadOldSaveHeader( &SaveGameHeader );	// VR: an old V:R save's header has another layout, see Vengeance/VROldSave.h
+	VRReadOldSaveHeader( &SaveGameHeader );	// VR: old V:R header differs
 
 #ifdef JA2BETAVERSION
 	LoadGameFilePosition(GetBufferPosition(fileBuffer, gpLoadBufferStart), "Save Game Header");
@@ -6402,7 +6401,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 	guiCurrentSaveGameVersion = SaveGameHeader.uiSavedGameVersion;
 	guiBrokenSaveGameVersion = SaveGameHeader.uiSavedGameVersion;
 
-	// VR: plain 1.13 saves and saves from another V:R generation are refused, see Vengeance/VRSaveGame.h
+	// VR: refuse 1.13 saves and other V:R generations
 	if ( VRWhyCannotLoad( SaveGameHeader.uiSavedGameVersion, SaveGameHeader.ubVRSaveGameVersion ) != VR_SAVE_LOADABLE )
 	{
 		DebugMsg(TOPIC_JA2, DBG_LEVEL_3, String("Save game has V:R save version %d, which this executable cannot load", SaveGameHeader.ubVRSaveGameVersion));
@@ -6410,7 +6409,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 		return(FALSE);
 	}
 	gubVRLoadingSaveGameVersion = SaveGameHeader.ubVRSaveGameVersion;
-	VRBeginOldSaveLoad( &SaveGameHeader );	// VR: an old V:R save is read by Vengeance/VROldSave.h's readers
+	VRBeginOldSaveLoad( &SaveGameHeader );	// VR: old V:R save
 
 	// WANNE: Store the info
 	lastLoadedSaveGameDay = SaveGameHeader.uiDay;
@@ -6424,7 +6423,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 			MemFree(gpLoadBufferStart);
 			return(FALSE);
 		}
-		if ( VRLoadingOldSave() ) VRTakeOldGameOptions( &gGameOptions );	// VR: an old V:R save's options, see Vengeance/VROldSave.h
+		if ( VRLoadingOldSave() ) VRTakeOldGameOptions( &gGameOptions );	// VR: old V:R save
 	#ifdef JA2BETAVERSION
 		LoadGameFilePosition(GetBufferPosition(fileBuffer, gpLoadBufferStart), "Game Options");
 	#endif
@@ -6490,7 +6489,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 
 
 	//Load the gtactical status structure plus the current sector x,y,z
-	VRLoadingOldSave() ? VRLoadOldTacticalStatus( &fileBuffer ) : LoadTacticalStatusFromSavedGame(&fileBuffer);	// VR: an old V:R save, see Vengeance/VROldSave.h
+	VRLoadingOldSave() ? VRLoadOldTacticalStatus( &fileBuffer ) : LoadTacticalStatusFromSavedGame(&fileBuffer);	// VR: old V:R save
 	if( gfBufferLoadFailed )
 	{
 		DebugMsg( TOPIC_JA2, DBG_LEVEL_3, String("LoadTacticalStatusFromSavedGame failed" ) );
@@ -6630,7 +6629,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 	//
 	// Load all the saved Merc profiles
 	//
-	VRLoadingOldSave() ? VRLoadOldMercProfiles( &fileBuffer ) : LoadSavedMercProfiles(&fileBuffer);	// VR: an old V:R save, see Vengeance/VROldSave.h
+	VRLoadingOldSave() ? VRLoadOldMercProfiles( &fileBuffer ) : LoadSavedMercProfiles(&fileBuffer);	// VR: old V:R save
 	if ( gfBufferLoadFailed )
 	{
 		DebugMsg(TOPIC_JA2, DBG_LEVEL_3, String("LoadSavedMercProfiles failed"));
@@ -6649,7 +6648,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 	//
 	// Load the soldier structure info
 	// 
-	VRLoadingOldSave() ? VRLoadOldSoldiers( &fileBuffer ) : LoadSoldierStructure(&fileBuffer);	// VR: an old V:R save, see Vengeance/VROldSave.h
+	VRLoadingOldSave() ? VRLoadOldSoldiers( &fileBuffer ) : LoadSoldierStructure(&fileBuffer);	// VR: old V:R save
 	if ( gfBufferLoadFailed )
 	{
 		DebugMsg(TOPIC_JA2, DBG_LEVEL_3, String("LoadSoldierStructure failed"));
@@ -6691,7 +6690,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 	// Load the History Data and write it to a new file
 	//
 	LoadFilesFromSavedGame(HISTORY_DATA_FILE, &fileBuffer);
-	if ( VRLoadingOldSave() ) VRRewriteOldFinancesAndHistory();	// VR: an old V:R save's logs hold one-byte profile numbers, see Vengeance/VROldSave.h
+	if ( VRLoadingOldSave() ) VRRewriteOldFinancesAndHistory();	// VR: old logs have one-byte profiles
 	if ( gfBufferLoadFailed )
 	{
 		DebugMsg(TOPIC_JA2, DBG_LEVEL_3, String("LoadFilesFromSavedGame HISTORY_DATA_FILE failed"));
@@ -6911,7 +6910,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 	ReportLoadProgress( L"OppList Info...", 1 );
 
 
-	VRLoadingOldSave() ? VRLoadOldOppList( &fileBuffer ) : LoadOppListInfoFromSavedGame(&fileBuffer);	// VR: an old V:R save, see Vengeance/VROldSave.h
+	VRLoadingOldSave() ? VRLoadOldOppList( &fileBuffer ) : LoadOppListInfoFromSavedGame(&fileBuffer);	// VR: old V:R save
 	if ( gfBufferLoadFailed )
 	{
 		DebugMsg(TOPIC_JA2, DBG_LEVEL_3, String("LoadOppListInfoFromSavedGame failed"));
@@ -6946,7 +6945,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 
 
 
-	VRLoadingOldSave() ? VRLoadOldNPCInfo( &fileBuffer ) : LoadNPCInfoFromSavedGameFile(&fileBuffer, guiCurrentSaveGameVersion);	// VR: an old V:R save, see Vengeance/VROldSave.h
+	VRLoadingOldSave() ? VRLoadOldNPCInfo( &fileBuffer ) : LoadNPCInfoFromSavedGameFile(&fileBuffer, guiCurrentSaveGameVersion);	// VR: old V:R save
 	if ( gfBufferLoadFailed )
 	{
 		DebugMsg(TOPIC_JA2, DBG_LEVEL_3, String("LoadNPCInfoFromSavedGameFile failed"));
@@ -6980,7 +6979,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 
 
 	LoadTempNpcQuoteArrayToSaveGameFile(&fileBuffer);
-	if ( VRLoadingOldSave() ) VRRebuildOldNpcTempQuoteFile();	// VR: 255 characters then, see Vengeance/VROldSave.h
+	if ( VRLoadingOldSave() ) VRRebuildOldNpcTempQuoteFile();	// VR: 255 characters then
 	if ( gfBufferLoadFailed )
 	{
 		DebugMsg(TOPIC_JA2, DBG_LEVEL_3, String("LoadTempNpcQuoteArrayToSaveGameFile failed"));
@@ -7061,7 +7060,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 
 
 	LoadMineStatusFromSavedGame(&fileBuffer);
-	if ( VRLoadingOldSave() ) VRFixOldMines();	// VR: head miners by old profile numbers, see Vengeance/VROldSave.h
+	if ( VRLoadingOldSave() ) VRFixOldMines();	// VR: head miners' old profiles
 	if ( gfBufferLoadFailed )
 	{
 		DebugMsg(TOPIC_JA2, DBG_LEVEL_3, String("LoadMineStatusFromSavedGame failed"));
@@ -7132,7 +7131,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 
 	if( guiCurrentSaveGameVersion	>= 24 )
 	{
-		if ( VRNothingInFlight( &fileBuffer, 0 ) ) LoadBulletStructureFromSavedGame(&fileBuffer);	// VR: an old V:R save, see Vengeance/VROldSave.h
+		if ( VRNothingInFlight( &fileBuffer, 0 ) ) LoadBulletStructureFromSavedGame(&fileBuffer);	// VR: old V:R save
 		if ( gfBufferLoadFailed )
 		{
 			DebugMsg(TOPIC_JA2, DBG_LEVEL_3, String("LoadBulletStructureFromSavedGameFile failed"));
@@ -7154,7 +7153,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 
 	if( guiCurrentSaveGameVersion	>= 24 )
 	{
-		if ( VRNothingInFlight( &fileBuffer, 0 ) ) LoadPhysicsTableFromSavedGame(&fileBuffer);	// VR: an old V:R save, see Vengeance/VROldSave.h
+		if ( VRNothingInFlight( &fileBuffer, 0 ) ) LoadPhysicsTableFromSavedGame(&fileBuffer);	// VR: old V:R save
 		if ( gfBufferLoadFailed )
 		{
 			DebugMsg(TOPIC_JA2, DBG_LEVEL_3, String("LoadPhysicsTableFromSavedGameFile failed"));
@@ -7216,7 +7215,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 
 	if( guiCurrentSaveGameVersion	>= 25 )
 	{
-		if ( VRNothingInFlight( &fileBuffer, 4 + 40 * 12 ) ) LoadExplosionTableFromSavedGame(&fileBuffer);	// VR: an old V:R save, see Vengeance/VROldSave.h
+		if ( VRNothingInFlight( &fileBuffer, 4 + 40 * 12 ) ) LoadExplosionTableFromSavedGame(&fileBuffer);	// VR: old V:R save
 		if ( gfBufferLoadFailed )
 		{
 			DebugMsg(TOPIC_JA2, DBG_LEVEL_3, String("LoadExplosionTableFromSavedGameFile failed"));
@@ -7320,7 +7319,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 
 	if( guiCurrentSaveGameVersion	>= 38 )
 	{
-		VRLoadingOldSave() ? VRLoadOldWatchedLocs( &fileBuffer ) : LoadWatchedLocsFromSavedGame(&fileBuffer);	// VR: an old V:R save, see Vengeance/VROldSave.h
+		VRLoadingOldSave() ? VRLoadOldWatchedLocs( &fileBuffer ) : LoadWatchedLocsFromSavedGame(&fileBuffer);	// VR: old V:R save
 		if ( gfBufferLoadFailed )
 		{
 			DebugMsg(TOPIC_JA2, DBG_LEVEL_3, String("LoadWatchedLocsFromSavedGame failed"));
@@ -7381,7 +7380,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 
 	if( guiCurrentSaveGameVersion >= 53 )
 	{
-		VRLoadingOldSave() ? VRLoadOldBackedUpNPCInfo( &fileBuffer ) : LoadBackupNPCInfoFromSavedGame(&fileBuffer, guiCurrentSaveGameVersion);	// VR: an old V:R save, see Vengeance/VROldSave.h
+		VRLoadingOldSave() ? VRLoadOldBackedUpNPCInfo( &fileBuffer ) : LoadBackupNPCInfoFromSavedGame(&fileBuffer, guiCurrentSaveGameVersion);	// VR: old V:R save
 		if ( gfBufferLoadFailed )
 		{
 			DebugMsg(TOPIC_JA2, DBG_LEVEL_3, String("LoadBackupNPCInfoFromSavedGame failed"));
@@ -7401,7 +7400,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 
 	if( guiCurrentSaveGameVersion >= 58 )
 	{
-		VRLoadingOldSave() ? VRLoadOldMeanwhileDefs( &fileBuffer ) : LoadMeanwhileDefsFromSaveGame(&fileBuffer);	// VR: an old V:R save, see Vengeance/VROldSave.h
+		VRLoadingOldSave() ? VRLoadOldMeanwhileDefs( &fileBuffer ) : LoadMeanwhileDefsFromSaveGame(&fileBuffer);	// VR: old V:R save
 		if ( gfBufferLoadFailed )
 		{
 			DebugMsg(TOPIC_JA2, DBG_LEVEL_3, String("LoadMeanwhileDefsFromSaveGame failed"));
@@ -7428,7 +7427,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 	{
 		// trash schedules loaded from map
 		DestroyAllSchedulesWithoutDestroyingEvents();
-		VRLoadingOldSave() ? VRLoadOldSchedules( &fileBuffer ) : LoadSchedulesFromSave(&fileBuffer);	// VR: an old V:R save, see Vengeance/VROldSave.h
+		VRLoadingOldSave() ? VRLoadOldSchedules( &fileBuffer ) : LoadSchedulesFromSave(&fileBuffer);	// VR: old V:R save
 		if ( gfBufferLoadFailed )
 		{
 			DebugMsg(TOPIC_JA2, DBG_LEVEL_3, String("LoadSchedulesFromSave failed"));
@@ -7613,7 +7612,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 	{
 		ReportLoadProgress( L"Load New System Mercs Profiles...", 1 );
 
-		VRLoadingOldSave() ? VRSkipOldBlock( &fileBuffer, 6 * 255, "old profile types" ) : LoadNewSystemMercsFromSaveGame(&fileBuffer);	// VR: an old V:R save; which profile is what comes from today's data
+		VRLoadingOldSave() ? VRSkipOldBlock( &fileBuffer, 6 * 255, "old profile types" ) : LoadNewSystemMercsFromSaveGame(&fileBuffer);	// VR: today's data decides the profile types
 		if ( gfBufferLoadFailed )
 		{
 			DebugMsg(TOPIC_JA2, DBG_LEVEL_3, String("LoadNewSystemMercsFromSaveGame failed"));
@@ -7771,7 +7770,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 		#endif
 	}
 
-	if ( guiCurrentSaveGameVersion >= DYNAMIC_DIALOGUE || VRLoadingOldSave() )	// VR: for an old V:R save it only clears what a game played before left
+	if ( guiCurrentSaveGameVersion >= DYNAMIC_DIALOGUE || VRLoadingOldSave() )	// VR: for an old V:R save only clears the last game's
 	{
 		ReportLoadProgress( L"Load Dynamic Dialogue...", 1 );
 
@@ -7859,7 +7858,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 		return(FALSE);
 	}
 
-	// VR: V:R's own data
+	// VR: own data
 	if ( !VRLoadOwnBlocks( &fileBuffer ) || gfBufferLoadFailed )
 	{
 		DebugMsg(TOPIC_JA2, DBG_LEVEL_3, String("Loading V:R data failed"));
@@ -7992,7 +7991,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 		//the current sector has been updated, we need to temporarily change the game version we are loading!
 		UINT32 tempVersion = guiCurrentSaveGameVersion;
 		guiCurrentSaveGameVersion = SAVE_GAME_VERSION;
-		UINT8 ubTempVRVersion = gubVRLoadingSaveGameVersion;	// VR: the same for V:R's save version
+		UINT8 ubTempVRVersion = gubVRLoadingSaveGameVersion;	// VR: own save version
 		gubVRLoadingSaveGameVersion = VR_SAVE_GAME_VERSION;
 
 		// Load the current sectors Information From the temporary files
@@ -8275,12 +8274,12 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 	if(guiMilitiaReinforceTurn)
 		guiMilitiaReinforceTurn = guiTurnCnt + gGameExternalOptions.sMinDelayMilitiaReinforcements/2 + Random(gGameExternalOptions.sRndDelayMilitiaReinforcements+1);
 
-	if ( VRLoadingOldSave() ) VRResolveOldSave();	// VR: the numbers of an old V:R save, see Vengeance/VROldSave.h
+	if ( VRLoadingOldSave() ) VRResolveOldSave();	// VR: old V:R save
 	//now change the savegame format so that temp files are saved and loaded correctly
 	guiCurrentSaveGameVersion = SAVE_GAME_VERSION;
-	gubVRLoadingSaveGameVersion = VR_SAVE_GAME_VERSION;	// VR: the same for V:R's save version
-	VREndOldSaveLoad();	// VR: the load of an old V:R save is over
-	VRNoteLoadIsOver();	// VR: see Vengeance/VRLoadNotes.h
+	gubVRLoadingSaveGameVersion = VR_SAVE_GAME_VERSION;	// VR: own save version
+	VREndOldSaveLoad();	// VR: old V:R save
+	VRNoteLoadIsOver();	// VR: load notes
 
 	// player team character fixes
 	SOLDIERTYPE	*pTeamSoldier;
@@ -9061,7 +9060,7 @@ BOOLEAN LoadEmailFromSavedGame(CHAR8** ppBuffer)
 		numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &SavedEmail.usOffset, sizeof(SavedEmail.usOffset), sizeof(UINT16), numBytesRead);
 		numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &SavedEmail.usLength, sizeof(SavedEmail.usLength), sizeof(UINT16), numBytesRead);
 		numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &SavedEmail.ubSender, sizeof(SavedEmail.ubSender), sizeof(ProfileID), numBytesRead);
-		if ( VRLoadingOldSave() ) SavedEmail.ubSender &= 0xFF;	// VR: one byte and padding in an old V:R save
+		if ( VRLoadingOldSave() ) SavedEmail.ubSender &= 0xFF;	// VR: one byte and padding in old V:R saves
 		numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &SavedEmail.iDate, sizeof(SavedEmail.iDate), sizeof(UINT32), numBytesRead);
 		numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &SavedEmail.iId, sizeof(SavedEmail.iId), sizeof(INT32), numBytesRead);
 		numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &SavedEmail.iFirstData, sizeof(SavedEmail.iFirstData), sizeof(INT32), numBytesRead);
@@ -10227,8 +10226,8 @@ BOOLEAN LoadGeneralInfo(CHAR8** ppBuffer)
 
 	GENERAL_SAVE_INFO sGeneralInfo;
 	memset(&sGeneralInfo, 0, sizeof(GENERAL_SAVE_INFO));
-	if ( VRLoadingOldSave() && !VRReadOldGeneralInfo( ppBuffer, sGeneralInfo ) ) return( FALSE );	// VR: an old V:R save's layout, see Vengeance/VROldSaveGeneral.h
-	if ( !VRLoadingOldSave() ) {	// VR: (the end of this block is marked)
+	if ( VRLoadingOldSave() && !VRReadOldGeneralInfo( ppBuffer, sGeneralInfo ) ) return( FALSE );	// VR: old V:R save
+	if ( !VRLoadingOldSave() ) {	// VR: block end is marked
 
 	numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &sGeneralInfo.uiCurrentScreen, sizeof(sGeneralInfo.uiCurrentScreen), sizeof(UINT32), numBytesRead);
 	numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &sGeneralInfo.uiCurrentUniqueSoldierId, sizeof(sGeneralInfo.uiCurrentUniqueSoldierId), sizeof(UINT32), numBytesRead);
@@ -10433,7 +10432,7 @@ BOOLEAN LoadGeneralInfo(CHAR8** ppBuffer)
 	{
 		return(FALSE);
 	}
-	}	// VR: the end of the block that an old V:R save does not read
+	}	// VR: end of the block old V:R saves skip
 
 	// Sometimes autosaves have invalid screens references esp. when generated on assert
 	EnsureValidLoadScreen(&sGeneralInfo.uiCurrentScreen);

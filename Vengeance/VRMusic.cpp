@@ -32,7 +32,7 @@ STR VRSongForMusicMode( UINT8 ubMusicMode )
 		return NULL;
 	}
 
-	// One of them at random each time a song starts, as the old executable chose.
+	// a new pick each time a song starts
 	return const_cast<STR>( gVRCreditsSongs[ Random( (UINT32)gVRCreditsSongs.size() ) ].c_str() );
 }
 

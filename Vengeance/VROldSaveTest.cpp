@@ -30,8 +30,7 @@ extern UINT8 gubNumDoorStatus;
 #include <string>
 #include <vector>
 
-// A save slot of the test steps: slot N is SaveGame<N + 7>.sav, as "saveslot" numbers it
-// (1.13 numbers the quick save, the timed and the end-of-turn saves first).
+// slot N is SaveGame<N + 7>.sav: 1.13 numbers the quick, timed and end-of-turn saves first
 static UINT8 VROldSaveSlotNumber( int iSlot )
 {
 	return( (UINT8)( iSlot + SAVE__END_TURN_NUM_2 ) );
@@ -68,8 +67,7 @@ static void VROldSaveCopy( const std::string& file, int iSlot, VROldSaveLog Log 
 
 	CHAR8 zName[ 512 ];
 	CreateSavedGameFileNameFromNumber( VROldSaveSlotNumber( iSlot ), zName );
-	// FileOpen does not shorten a file that is there, whatever its flags say: the end of a longer one
-	// would stay behind the copy (SaveGame deletes first as well)
+	// FileOpen does not shorten an existing file
 	if ( FileExists( zName ) )
 		FileDelete( zName );
 	HWFILE hFile = FileOpen( zName, FILE_ACCESS_WRITE | FILE_CREATE_ALWAYS, FALSE );
@@ -84,8 +82,7 @@ static void VROldSaveCopy( const std::string& file, int iSlot, VROldSaveLog Log 
 	Log( "OLDSAVE copy %s to slot %d (%s): %s, %u bytes", file.c_str(), iSlot, zName, fWritten ? "copied" : "FAULT, not written", (UINT32)data.size() );
 }
 
-// Rewrites the versions in the header of a slot's save, to see the refusals: 1.13's save version
-// (bytes 0 to 3) and V:R's (byte 1321).
+// Rewrites 1.13's version (bytes 0 to 3) and V:R's (byte 1321) in a save's header.
 static void VROldSaveVersion( int iSlot, UINT32 ui113Version, UINT8 ubVRVersion, VROldSaveLog Log )
 {
 	CHAR8 zName[ 512 ];
@@ -136,7 +133,7 @@ static void VROldSaveHeader( int iSlot, VROldSaveLog Log )
 	}
 
 	const BOOLEAN fOld = VRIsOldVRSaveHeader( &header );
-	VRReadOldSaveHeader( &header );	// as LoadSavedGameHeader and LoadSavedGame do
+	VRReadOldSaveHeader( &header );
 
 	char szDesc[ 129 ];
 	for ( int i = 0; i < 128; ++i )
@@ -162,7 +159,7 @@ static void ReportBlock( const CHAR8* szBlock, INT32 iStart )
 	gReportLog( "  %-24s %10d", szBlock, iStart );
 }
 
-extern BOOLEAN gfLoadPending;	// Strategic/mapscreen.cpp: 2 loads the selected sector at the next pass
+extern BOOLEAN gfLoadPending;	// Strategic/mapscreen.cpp; 2: load the selected sector at the next pass
 
 static void VROldSaveEnter( INT16 sX, INT16 sY, INT8 bZ, VROldSaveLog Log )
 {
@@ -215,7 +212,7 @@ static void VROldSaveReport( VROldSaveLog Log )
 			for ( int i = 0; i < 30; ++i )
 				szName[ i ] = ( profile.zName[ i ] < 128 ) ? (char)profile.zName[ i ] : '?';
 			szName[ 30 ] = 0;
-			// the soldier has the name of the old game, the profile that of today's number
+			// the soldier has the old game's name, the profile that of today's number
 			if ( wcsncmp( pSoldier->name, profile.zNickname, 10 ) )
 			{
 				char szProfileNick[ 11 ];

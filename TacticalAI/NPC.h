@@ -100,8 +100,7 @@ public:
 	// actions
 	UINT8		ubStartQuest;
 	UINT8		ubEndQuest;
-	// VR: the NPC to trigger is a two-byte profile number. Its low byte is where 1.13 has ubTriggerNPC and its high byte
-	// is where 1.13 has an unused byte, ubFiller (zero in every script file of 1.13 and V:R). The layout is unchanged.
+	// VR: two-byte profile: low byte in 1.13's ubTriggerNPC, high byte in its unused ubFiller.
 	// Use TriggerNPC() and SetTriggerNPC().
 	UINT8		ubTriggerNPCLow;
 	UINT8		ubTriggerNPCRec;
@@ -118,7 +117,7 @@ public:
 
 public:
 	NPCQuoteInfo& operator=(const _old_NPCQuoteInfo& src);
-	// VR: 255 (IRRELEVANT) still means "none", and 0 and 1 keep their special meanings
+	// VR: 255 (IRRELEVANT) is "none"; 0 and 1 stay special
 	ProfileID TriggerNPC() const;
 	void SetTriggerNPC( ProfileID usProfile )	{ ubTriggerNPCLow = (UINT8)(usProfile & 0xFF); ubTriggerNPCHigh = (UINT8)(usProfile >> 8); }
 };

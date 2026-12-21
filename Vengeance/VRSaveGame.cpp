@@ -13,10 +13,8 @@
 #include "SaveLoadGame.h"
 #include <cstddef>
 
-// Existing V:R saves are read from this exact byte. If a merge from 1.13 changes
-// the header (it adds new fields in front of the filler and shrinks the filler),
-// make sure ubVRSaveGameVersion is still the last byte of what used to be the
-// filler: the header must stay 1324 bytes with V:R's byte at offset 1321.
+// V:R saves are read from this byte. If a merge from 1.13 adds header fields, keep the header at 1324
+// bytes and V:R's byte at 1321.
 static_assert( offsetof( SAVED_GAME_HEADER, ubVRSaveGameVersion ) == 1321, "V:R's save version moved inside the save header" );
 static_assert( sizeof( SAVED_GAME_HEADER ) == 1324, "the save header changed size" );
 
@@ -78,7 +76,7 @@ BOOLEAN VRRefuseLoadOnSaveLoadScreen( INT32 bSaveGameID )
 
 STR16 VRLoadErrorText( STR16 szGeneralError )
 {
-	// the load of an old save that did not come to its end
+	// the load of an old save failed midway
 	if ( VRLoadingOldSave() || VROldSaveWasUnreadable() )
 	{
 		VREndOldSaveLoad();
@@ -95,8 +93,7 @@ BOOLEAN VRSaveOwnBlocks( HWFILE hFile )
 
 BOOLEAN VRLoadOwnBlocks( CHAR8** ppBuffer )
 {
-	// an old V:R save has none of these blocks: its game options came with the old ones
-	// (VRTakeOldGameOptions); the rest start empty, as for any save from before their version
+	// old V:R saves have none of these blocks: the options came earlier, the rest starts empty
 	if ( VRLoadingOldSave() && !VROldSaveReadToItsEnd( ppBuffer ) )
 		return( FALSE );
 	return( ( VRLoadingOldSave() || VRLoadGameOptions( ppBuffer ) ) && VRLoadSightingLists( ppBuffer ) && VRLoadDrugLists( ppBuffer ) && VRLoadWaitingDrugEffects( ppBuffer )
@@ -105,7 +102,7 @@ BOOLEAN VRLoadOwnBlocks( CHAR8** ppBuffer )
 
 UINT32 VRNumFactsInLoadingSaveGame( void )
 {
-	if ( VRLoadingOldSave() )	// old V:R had 700 facts already
+	if ( VRLoadingOldSave() )	// old V:R had 700 facts
 		return( NUM_FACTS );
 
 	if ( gubVRLoadingSaveGameVersion < VR_SAVE_FACTS_700 )

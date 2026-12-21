@@ -23,16 +23,16 @@ extern CHAR16 gzUserDefinedButton1[ 128 ];
 extern CHAR16 gzUserDefinedButton2[ 128 ];
 extern BOOLEAN gfInMsgBox;
 
-// V:R's script plays number n of its open events for 1000 + n
+// the script plays open event n for 1000 + n
 #define OPEN_EVENTS_FROM	1000
 
-// how many of each the script has; another number would stop the game with a script error
+// must match the script, or the game stops with a script error
 #define OPEN_EVENTS			31
 #define FOLLOW_UPS			16
 
 static std::string MercTraits( const SOLDIERTYPE* pSoldier )
 {
-	// what the soldier has, and what his profile has if that is something else
+	// the soldier's, and the profile's where it differs
 	std::ostringstream own, filed;
 	for ( INT32 i = 0; i < 30; ++i )
 	{
@@ -84,7 +84,7 @@ static void Report( const std::string& label, VRMiniEventLog Log )
 		if ( pEvent->ubCallbackID != EVENT_MINIEVENT )
 			continue;
 		++iQueued;
-		const UINT32 uiMinutes = pEvent->uiTimeStamp / 60;	// the queue counts in seconds
+		const UINT32 uiMinutes = pEvent->uiTimeStamp / 60;	// seconds to minutes
 		Log( "MINIEVENT   queued: day %d %02d:%02d, %s %d", (INT32)( uiMinutes / 1440 ), (INT32)( uiMinutes % 1440 / 60 ), (INT32)( uiMinutes % 60 ),
 			pEvent->uiParam ? "follow-up" : "any event", (INT32)pEvent->uiParam );
 	}
@@ -127,7 +127,7 @@ void VRMiniEventTest( const char* szLine, VRMiniEventLog Log )
 	}
 	else if ( what == "answer" && ( word == "top" || word == "bottom" ) )
 	{
-		// the box has no keys for its two buttons, so that nobody answers it by accident
+		// the box has no keys, so nobody answers it by accident
 		if ( !gfInMsgBox || !( gMsgBox.usFlags & MSG_BOX_FLAG_WIDE_BUTTONS ) )
 			Log( "MINIEVENT answer: FAULT, no mini event is asking" );
 		else

@@ -37,7 +37,7 @@
 
 #include "GameInitOptionsScreen.h"
 #include "BufferMan.h"
-#include "VRCommandOffice.h"	// VR: the limit of loyalty
+#include "VRCommandOffice.h"	// VR: loyalty limit
 
 extern WorldItems gAllWorldItems;
 
@@ -428,7 +428,7 @@ void UpdateTownLoyaltyRating( INT8 bTownId )
 	}
 
 
-	VRLoyaltyChanged( bTownId, ubOldLoyaltyRating );	// VR: says when a town has reached the War Office's limit
+	VRLoyaltyChanged( bTownId, ubOldLoyaltyRating );	// VR: reports a town at the office's limit
 
 	// check old aginst new, if diff, dirty map panel
 	if( ubOldLoyaltyRating != gTownLoyalty[ bTownId ].ubRating )

@@ -408,8 +408,8 @@ void RenderMercCompareAnalyze()
 		
 	if ( DropDownTemplate<DROPDOWNNR_MERCCOMPARE1>::getInstance( ).HasEntries( ) && DropDownTemplate<DROPDOWNNR_MERCCOMPARE2>::getInstance( ).HasEntries( ) )
 	{
-		gMercCompareProfile1 = (ProfileID)DropDownTemplate<DROPDOWNNR_MERCCOMPARE1>::getInstance( ).GetSelectedEntryKey( );	// VR: was (UINT8)
-		gMercCompareProfile2 = (ProfileID)DropDownTemplate<DROPDOWNNR_MERCCOMPARE2>::getInstance( ).GetSelectedEntryKey( );	// VR: was (UINT8)
+		gMercCompareProfile1 = (ProfileID)DropDownTemplate<DROPDOWNNR_MERCCOMPARE1>::getInstance( ).GetSelectedEntryKey( );	// VR: was UINT8
+		gMercCompareProfile2 = (ProfileID)DropDownTemplate<DROPDOWNNR_MERCCOMPARE2>::getInstance( ).GetSelectedEntryKey( );	// VR: was UINT8
 	
 		DisplayMercData( gMercCompareProfile1, gMercCompareProfile2 );
 
@@ -1160,7 +1160,7 @@ void RenderMercCompareMatrix( )
 
 					// both profilenumbers are combined to a single value which can later be reinterpreted.
 					// Note: this will fail if the profile IDs are bigger than UINT16 (currently UINT8)
-					MSYS_SetRegionUserData( &gMercCompareMatrixLinkRegion[currentmouseregion], 0, ((pSoldierA->ubProfile << 16) | pSoldierB->ubProfile) );	// VR: 16 bits each, was 8
+					MSYS_SetRegionUserData( &gMercCompareMatrixLinkRegion[currentmouseregion], 0, ((pSoldierA->ubProfile << 16) | pSoldierB->ubProfile) );	// VR: was 8 bits each
 					gMercCompareMatrixLinkDefined[currentmouseregion] = TRUE;
 					++currentmouseregion;
 				}
@@ -1210,7 +1210,7 @@ void SelectMercCompareMatrixRegionCallBack( MOUSE_REGION * pRegion, INT32 iReaso
 	{
 		INT32 uiLink = MSYS_GetRegionUserData( pRegion, 0 );
 
-		// VR: 16 bits each, was 8
+		// VR: was 8 bits each
 		gMercCompareProfile1 = (uiLink >> 16) & 0xFFFF;
 		gMercCompareProfile2 = uiLink & 0xFFFF;
 

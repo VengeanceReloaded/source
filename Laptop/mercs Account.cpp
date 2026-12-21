@@ -193,7 +193,7 @@ INT32 GetNumberOfHiredMercs()
 		if (gConditionsForMercAvailability[ i ].Drunk)
 			continue;
 
-		if ( !gConditionsForMercAvailability[ i ].StartMercsAvailable )	// VR: an entry not unlocked yet is not M.E.R.C.'s: a character hired in the country who is listed at M.E.R.C. for later is not billed by M.E.R.C.
+		if ( !gConditionsForMercAvailability[ i ].StartMercsAvailable )	// VR: not unlocked: hired in the country, not billed by M.E.R.C.
 			continue;
 
 		// WANNE.LARRY
@@ -517,7 +517,7 @@ void DisplayHiredMercs()
 		// WANNE: If we have drunken merc, then skip otherwise is will exist 2 times!
 		if (gConditionsForMercAvailability[ i ].Drunk)
 			continue;
-		if ( !gConditionsForMercAvailability[ i ].StartMercsAvailable )	// VR: an entry not unlocked yet is not M.E.R.C.'s: a character hired in the country who is listed at M.E.R.C. for later is not billed by M.E.R.C.
+		if ( !gConditionsForMercAvailability[ i ].StartMercsAvailable )	// VR: not unlocked, not billed
 			continue;
 
 		usMercID = GetMercIDFromMERCArray( i );
@@ -609,7 +609,7 @@ void SettleMercAccounts()
 	//loop through all the MERC mercs the player has on the team
 	for(i=0; i<NUMBER_OF_MERCS; i++)
 	{
-		if ( !gConditionsForMercAvailability[ i ].StartMercsAvailable )	// VR: an entry not unlocked yet is not M.E.R.C.'s: a character hired in the country who is listed at M.E.R.C. for later is not billed by M.E.R.C.
+		if ( !gConditionsForMercAvailability[ i ].StartMercsAvailable )	// VR: not unlocked, not billed
 			continue;
 		ubMercID = GetMercIDFromMERCArray( (ProfileID) i );
 

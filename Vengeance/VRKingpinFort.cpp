@@ -34,7 +34,7 @@ void VRFortManSeesPlayer( SOLDIERTYPE* pViewer, SOLDIERTYPE* pSeen )
 	if ( pViewer->bTeam != CIV_TEAM || pViewer->ubProfile != NO_PROFILE || pViewer->ubCivilianGroup != VR_KINGPIN_FORT_GROUP )
 		return;
 
-	// a group that is turning hostile anyway is 1.13's business
+	// turning hostile anyway: 1.13's business
 	if ( gTacticalStatus.fCivGroupHostile[ VR_KINGPIN_FORT_GROUP ] >= CIV_GROUP_WILL_BECOME_HOSTILE && pViewer->aiData.bNeutral )
 		return;
 
@@ -68,7 +68,7 @@ void VRFortWallDestroyed( INT32 sGridNo )
 	if ( !FortIsLoaded() )
 		return;
 
-	// a wall stands on the edge of its room: on a tile of the room, or on the one north or west of it
+	// a wall stands on a tile of the room, or on the one north or west of it
 	if ( InARoom( sGridNo, &usRoom ) || InARoom( sGridNo + DirectionInc( SOUTH ), &usRoom ) || InARoom( sGridNo + DirectionInc( EAST ), &usRoom ) )
 		CivilianGroupChangesSides( VR_KINGPIN_FORT_GROUP );
 }

@@ -19,19 +19,18 @@
 #include <stdlib.h>
 #include <wchar.h>
 
-// ---------------------------------------------------------------------------------------
-// What the data says
+// Data
 
 enum { MANAGES_NOTHING, MANAGES_MINE, MANAGES_OIL_RIG };
 
-// per facility type: what its staff manages
+// per facility type
 static UINT8 gubManages[ MAX_NUM_FACILITY_TYPES ];
 
-// per background: what it adds to a mine's and to a rig's income, in per cent
+// per background, per cent of income
 static INT16 gsMineIncome[ NUM_BACKGROUND ];
 static INT16 gsOilRigIncome[ NUM_BACKGROUND ];
 
-// the values of the background being read
+// the background being read
 static INT16 gsReadMineIncome = 0;
 static INT16 gsReadOilRigIncome = 0;
 
@@ -75,7 +74,7 @@ BOOLEAN VRReadBackgroundTag( const CHAR8* szName, const CHAR8* szValue )
 
 void VRBackgroundRead( UINT32 uiBackground, BOOLEAN fTextOnly )
 {
-	// a file that only translates the names leaves the values alone
+	// translation files leave the values alone
 	if ( !fTextOnly && uiBackground < NUM_BACKGROUND )
 	{
 		gsMineIncome[ uiBackground ] = gsReadMineIncome;
@@ -115,9 +114,8 @@ BOOLEAN VRSectorHasOilRig( UINT8 ubSector )
 	return( FALSE );
 }
 
-// What a character's background adds to the income of the kind of place he runs. A merc's
-// background counts only while the game uses backgrounds, as all of a merc's background does;
-// a head miner's always counts, or switching backgrounds off would halve every mine.
+// What a character's background adds to the income. A merc's counts only while the game uses
+// backgrounds; a head miner's always, or switching them off would halve every mine.
 static INT32 WorthAsManager( ProfileID profile, UINT8 ubManages, BOOLEAN fOnlyWithBackgrounds )
 {
 	if ( profile == NO_PROFILE || profile >= NUM_PROFILES )
@@ -137,17 +135,15 @@ static INT32 WorthAsManager( ProfileID profile, UINT8 ubManages, BOOLEAN fOnlyWi
 	return( 0 );
 }
 
-// ---------------------------------------------------------------------------------------
 // The head miner
 
-// TRUE if the head miner 1.13 knows for this mine is at work: alive, in the mine's sector on the
-// surface, and not one of the player's.
+// Alive, in the mine's sector on the surface, and not on the player's team.
 static BOOLEAN HeadMinerRunsMine( INT8 bMine, ProfileID* pusProfile )
 {
 	if ( bMine < 0 || bMine >= MAX_NUMBER_OF_MINES )
 		return( FALSE );
 
-	// "none" comes back as the largest number
+	// "none" is the largest number
 	const UINT8 ubIndex = GetHeadMinerIndexForMine( bMine );
 	if ( ubIndex >= gHeadMinerData.size() )
 		return( FALSE );
@@ -168,7 +164,6 @@ static BOOLEAN HeadMinerRunsMine( INT8 bMine, ProfileID* pusProfile )
 	return( TRUE );
 }
 
-// ---------------------------------------------------------------------------------------
 // Income
 
 INT32 VRMineManagerModifier( UINT8 ubMine )
@@ -176,7 +171,7 @@ INT32 VRMineManagerModifier( UINT8 ubMine )
 	INT32 iModifier = -(INT32)gVRExternalOptions.ubMineNoForemanPenalty;
 	BOOLEAN fMercManages = FALSE;
 
-	// the mercs, as 1.13 goes through them for its facility bonuses
+	// the mercs, as 1.13 does for its facility bonuses
 	for ( UINT32 uiCounter = 0; uiCounter < CODE_MAXIMUM_NUMBER_OF_PLAYER_SLOTS && gCharactersList[ uiCounter ].fValid; ++uiCounter )
 	{
 		SOLDIERTYPE* pSoldier = gCharactersList[ uiCounter ].usSolID;
@@ -203,7 +198,7 @@ INT32 VRMineManagerModifier( UINT8 ubMine )
 		fMercManages = TRUE;
 	}
 
-	// nobody of the player's: the head miner, if he is at work
+	// no merc: the head miner
 	ProfileID headMiner = NO_PROFILE;
 	if ( !fMercManages && HeadMinerRunsMine( (INT8)ubMine, &headMiner ) )
 	{
@@ -215,7 +210,6 @@ INT32 VRMineManagerModifier( UINT8 ubMine )
 	return( iModifier );
 }
 
-// ---------------------------------------------------------------------------------------
 // Taking the job
 
 BOOLEAN VRManagerJobIsTaken( SOLDIERTYPE* pSoldier, UINT8 ubFacilityType, UINT8 ubAssignmentType, BOOLEAN fTellPlayer )
@@ -242,7 +236,6 @@ BOOLEAN VRBornManager( SOLDIERTYPE* pSoldier, UINT8 ubFacilityType, UINT8 ubAssi
 			WorthAsManager( pSoldier->ubProfile, WhatStaffManages( ubFacilityType ), TRUE ) != 0 );
 }
 
-// ---------------------------------------------------------------------------------------
 // Names
 
 static STR16 Name( VRTextId id )

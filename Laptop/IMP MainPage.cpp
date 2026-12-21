@@ -22,7 +22,7 @@
 	#include "Overhead.h"		// added by Flugente for OUR_TEAM_SIZE_NO_VEHICLE
 
 #include "IMP Confirm.h"
-#include "VRGameOptions.h"	// VR: the game's cap on I.M.P. characters
+#include "VRGameOptions.h"	// VR: I.M.P. cap
 
 #define MAIN_PAGE_BUTTON_TEXT_WIDTH 95
 
@@ -769,7 +769,7 @@ INT32 CountEmptyIMPSlots()
 	}
 
 	// Return the count of free imp slots
-	return VRFreeIMPSlots( iCount, CountFilledIMPSlots() );	// VR: no more than the game's cap on I.M.P. characters leaves
+	return VRFreeIMPSlots( iCount, CountFilledIMPSlots() );	// VR: I.M.P. cap
 }
 
 INT32 GetFreeIMPSlot(INT32 iDefaultIMPId)

@@ -24,9 +24,8 @@
 #include <cstddef>
 #include <cstring>
 
-// The header as old V:R wrote it (source/SaveLoadGame.h:39-77 of the 2014 build). The
-// game options inside it are the same 515 bytes as today's GAME_OPTIONS, with a few
-// bytes meaning something else (VRFixOldGameOptions).
+// Header as old V:R wrote it. Its game options are also 515 bytes, but a few mean something else
+// (VRFixOldGameOptions).
 typedef struct
 {
 	UINT32			uiSavedGameVersion;
@@ -39,7 +38,7 @@ typedef struct
 	INT16			sSectorX;
 	INT16			sSectorY;
 	INT8			bSectorZ;
-	UINT8			ubNumOfMercsOnPlayersTeam;	// one byte here, two in today's header
+	UINT8			ubNumOfMercsOnPlayersTeam;	// two bytes today
 	INT32			iCurrentBalance;
 	UINT32			uiCurrentScreen;
 	BOOLEAN			fAlternateSector;
@@ -50,7 +49,6 @@ typedef struct
 	UINT8			ubFiller[500];
 } VROldSavedGameHeader;
 
-// Checked against the 13 real old saves (docs/old-saves/layout-1-header-to-soldiers.md, section 1).
 static_assert( sizeof( GAME_OPTIONS ) == 515, "GAME_OPTIONS changed size; the old header no longer matches" );
 static_assert( offsetof( VROldSavedGameHeader, ubNumOfMercsOnPlayersTeam ) == 291, "old save header layout" );
 static_assert( offsetof( VROldSavedGameHeader, iCurrentBalance ) == 292, "old save header layout" );
@@ -58,10 +56,8 @@ static_assert( offsetof( VROldSavedGameHeader, sInitialGameOptions ) == 303, "ol
 static_assert( offsetof( VROldSavedGameHeader, uiRandom ) == 820, "old save header layout" );
 static_assert( sizeof( VROldSavedGameHeader ) == sizeof( SAVED_GAME_HEADER ), "old and new save headers differ in size" );
 
-// Old V:R's GAME_OPTIONS: byte 20 was its Die Hard setting, where 1.13 keeps its iron man
-// level today, and bytes 11, 13 and 15 to 19 held settings 1.13 has since moved out of the
-// game options (docs/old-saves/layout-1-header-to-soldiers.md, section 2). Returns the old
-// Die Hard setting.
+// Byte 20 was Die Hard (iron man level today); 11, 13 and 15 to 19 held settings since moved out of
+// the options. Returns the old Die Hard setting.
 static BOOLEAN VRFixOldGameOptions( GAME_OPTIONS* pOptions )
 {
 	BOOLEAN fDieHard = ( pOptions->ubIronManMode != 0 );
@@ -78,8 +74,7 @@ static BOOLEAN VRFixOldGameOptions( GAME_OPTIONS* pOptions )
 	return( fDieHard );
 }
 
-// Six settings the old game kept with each campaign, which 1.13 has since moved to its settings
-// files (docs/old-saves.md, question 3): as the campaign was begun, for VRTellAboutOldSettings.
+// Six settings kept with each campaign then, in settings files today; for VRTellAboutOldSettings.
 struct VROldSetting { VRTextId text; BOOLEAN fOld; BOOLEAN fNow; };
 static VROldSetting gVROldSettings[ 6 ];
 
@@ -94,10 +89,10 @@ void VRTakeOldGameOptions( GAME_OPTIONS* pOptions )
 		{ VR_TEXT_SETTING_ENEMIES_DROP_ALL, pOptions->ubFiller2 != 0, gGameExternalOptions.fEnemiesDropAllItems != 0 } };
 	memcpy( gVROldSettings, settings, sizeof( gVROldSettings ) );
 
-	// bytes the old layout used for V:R's own options, read before they are cleared
+	// V:R's own bytes, read before they are cleared
 	gVRGameOptions.ubMaxIMPCharacters = pOptions->ubFiller1;
 	gVRGameOptions.fDieHardMode = VRFixOldGameOptions( pOptions );
-	gVRGameOptions.fIncrementalIMPPrice = FALSE;	// as a game saved before that option (VRGameOptions.h)
+	gVRGameOptions.fIncrementalIMPPrice = FALSE;
 }
 
 BOOLEAN VRIsOldVRSaveHeader( const SAVED_GAME_HEADER* pHeader )
@@ -137,25 +132,20 @@ void VRReadOldSaveHeader( SAVED_GAME_HEADER* pHeader )
 }
 
 
-// ---------------------------------------------------------------------------------------------
-// The load of an old save, and the maps from old numbers to today's (docs/old-saves.md, "The
-// number maps").
+// Loading, and the maps from old numbers to today's
 
 static BOOLEAN gfVRLoadingOldSave = FALSE;
 
-// Today's profile number of each old one (255 profiles then).
 static ProfileID gusVROldProfileMap[ 256 ];
 
-// The old teams' soldier slots, as the save's tactical status gives them: the player, the enemy,
-// the creatures, the militia, the civilians and the planning team.
+// player, enemy, creatures, militia, civilians, planning team; slots from the save's tactical status
 #define VR_OLD_TEAMS			6
-#define VR_OLD_TOTAL_SOLDIERS	254		// old NOBODY; 255 meant nobody as well
+#define VR_OLD_TOTAL_SOLDIERS	254		// old NOBODY; 255 meant nobody too
 static UINT32 guiVROldTeamFirst[ VR_OLD_TEAMS ] = { 0, 38, 102, 142, 206, 246 };
 static UINT32 guiVROldTeamLast[ VR_OLD_TEAMS ] = { 37, 101, 141, 205, 245, 253 };
 
-extern UINT16 bDefaultTeamRanges[ MAXTEAMS_SP ][ 2 ];	// Tactical/Overhead.cpp
+extern UINT16 bDefaultTeamRanges[ MAXTEAMS_SP ][ 2 ];
 
-// The sector the save was made in.
 static INT16 gsVROldWorldSectorX = 0;
 static INT16 gsVROldWorldSectorY = 0;
 static INT8 gbVROldWorldSectorZ = 0;
@@ -165,8 +155,7 @@ BOOLEAN VRLoadingOldSave( void )
 	return( gfVRLoadingOldSave );
 }
 
-// Where each block began that the readers below read, for the report of the test step
-// "oldsave report" (compare with tools/oldsave_reader.py) and for the check at the end.
+// Where each block began, for "oldsave report" (compare tools/oldsave_reader.py) and the end check.
 #define VR_MAX_OLD_BLOCKS	64
 static const CHAR8* gszVROldBlock[ VR_MAX_OLD_BLOCKS ];
 static INT32 giVROldBlockStart[ VR_MAX_OLD_BLOCKS ];
@@ -175,7 +164,7 @@ static BOOLEAN gfVROldSaveUnreadable = FALSE;
 
 void VRNoteOldBlock( const CHAR8* szName, CHAR8** ppBuffer )
 {
-	// a reader called once per record notes its block once
+	// once per block, though called per record
 	if ( guiVROldBlocks > 0 && !strcmp( gszVROldBlock[ guiVROldBlocks - 1 ], szName ) )
 		return;
 	if ( guiVROldBlocks < VR_MAX_OLD_BLOCKS )
@@ -194,7 +183,7 @@ BOOLEAN VROldSaveReadToItsEnd( CHAR8** ppBuffer )
 	{
 		DebugMsg( TOPIC_JA2, DBG_LEVEL_3, String( "Old V:R save read to %d of %d bytes", (INT32)( *ppBuffer - gpLoadBufferStart ), giLoadBufferSize ) );
 		gfVROldSaveUnreadable = TRUE;
-		if ( !gfBufferLoadFailed )	// for the note why the load failed (VRLoadNotes.h): how far it was read
+		if ( !gfBufferLoadFailed )	// for the load-failure note (VRLoadNotes.h)
 		{
 			gszBufferLoadFailedAt = "the end of an old V:R save, which the last block should have reached";
 			giBufferLoadFailedOffset = (INT32)( *ppBuffer - gpLoadBufferStart );
@@ -222,22 +211,20 @@ void VRBeginOldSaveLoad( SAVED_GAME_HEADER* pHeader )
 	if ( !gfVRLoadingOldSave )
 		return;
 
-	// profiles: V:R's characters had slots of the 1.13 cast and 202 to 219 (VRProfiles.h)
+	// V:R's characters had 1.13 cast slots and 202 to 219 (VRProfiles.h)
 	for ( UINT32 i = 0; i < 256; ++i )
 		gusVROldProfileMap[ i ] = (ProfileID)i;
 	for ( UINT32 p = 0; p < NUM_PROFILES; ++p )
 	{
-		// ...and the six merged with 1.13's characters have 1.13's numbers today, below the shift
+		// the six merged with 1.13's characters have 1.13's numbers, below the shift
 		const ProfileID old = VROldSlot( (ProfileID)p );
 		if ( ( VRIsVRProfile( (ProfileID)p ) || ( p < VR_PROFILE_SHIFT && old != p ) ) && old < 256 )
 			gusVROldProfileMap[ old ] = (ProfileID)p;
 	}
 
-	// An old save opens on the strategic map, whatever screen it was saved in (docs/old-saves.md,
-	// question 1): the sector it was made in is loaded from today's map when it is next entered.
+	// An old save opens on the strategic map; its sector is loaded from today's map when next entered.
 	pHeader->fWorldLoaded = FALSE;
-	// ...and whether it has its other map stands in the sector's own flags; the header's note would
-	// go to whichever sector is loaded first
+	// kept in the sector's own flags; the header's would go to whichever sector loads first
 	pHeader->fAlternateSector = FALSE;
 }
 
@@ -251,12 +238,11 @@ SoldierID VROldSoldierSlot( UINT32 uiOldSlot )
 	if ( uiOldSlot >= VR_OLD_TOTAL_SOLDIERS )
 		return( NOBODY );
 
-	for ( UINT32 t = 0; t < VR_OLD_TEAMS - 1; ++t )		// the planning team has no place today
+	for ( UINT32 t = 0; t < VR_OLD_TEAMS - 1; ++t )		// no planning team today
 	{
 		if ( uiOldSlot >= guiVROldTeamFirst[ t ] && uiOldSlot <= guiVROldTeamLast[ t ] )
 		{
-			// The player's team keeps its slots: it starts at 0 in both, and its vehicles in slots
-			// of today's merc range are found like any other soldier of the team.
+			// The player's team keeps its slots (starts at 0 in both), vehicles in merc slots included.
 			if ( t == OUR_TEAM )
 				return( SoldierID( (UINT16)uiOldSlot ) );
 
@@ -279,8 +265,6 @@ void VRSetOldProfileNumber( UINT32 uiOldProfile, ProfileID usNew )
 		gusVROldProfileMap[ uiOldProfile ] = usNew;
 }
 
-// ---------------------------------------------------------------------------------------------
-// Tactical status (docs/old-saves/layout-1-header-to-soldiers.md, section 3)
 
 BOOLEAN VRLoadOldTacticalStatus( CHAR8** ppBuffer )
 {
@@ -289,8 +273,7 @@ BOOLEAN VRLoadOldTacticalStatus( CHAR8** ppBuffer )
 	if ( !LoadDataFromBuffer( &old, *ppBuffer, sizeof( old ), "old TacticalStatus" ) )
 		return( FALSE );
 
-	// The old teams' slots, for every soldier number read from here on. Kept only if they make
-	// sense; otherwise the old defaults stay.
+	// The old slots, for every soldier number read from here on; defaults stay if they make no sense.
 	BOOLEAN fTeamsSane = TRUE;
 	for ( UINT32 t = 0; t < VR_OLD_TEAMS; ++t )
 	{
@@ -308,7 +291,6 @@ BOOLEAN VRLoadOldTacticalStatus( CHAR8** ppBuffer )
 
 	VRCopyOldTacticalStatusType( old, gTacticalStatus );
 
-	// Today's teams have today's slots, as InitOverhead and the loader's widening give them.
 	const UINT32 uiTeamSize[ MAXTEAMS_SP ] = {
 		(UINT32)gGameExternalOptions.ubGameMaximumNumberOfPlayerMercs + gGameExternalOptions.ubGameMaximumNumberOfPlayerVehicles,
 		gGameExternalOptions.ubGameMaximumNumberOfEnemies, gGameExternalOptions.ubGameMaximumNumberOfCreatures,
@@ -323,14 +305,14 @@ BOOLEAN VRLoadOldTacticalStatus( CHAR8** ppBuffer )
 			team.bFirstID = bDefaultTeamRanges[ t ][ 0 ];
 			UINT32 uiLast = bDefaultTeamRanges[ t ][ 0 ] + uiTeamSize[ t ] - 1;
 			if ( t == OUR_TEAM && uiLast < guiVROldTeamLast[ OUR_TEAM ] )
-				uiLast = guiVROldTeamLast[ OUR_TEAM ];		// every old slot of the player's team stays a slot of it
+				uiLast = guiVROldTeamLast[ OUR_TEAM ];		// every old player slot stays one
 			if ( uiLast > bDefaultTeamRanges[ t ][ 1 ] )
 				uiLast = bDefaultTeamRanges[ t ][ 1 ];
 			team.bLastID = (UINT16)uiLast;
 		}
 		team.RadarColor = oldTeam.RadarColor;
 		team.bSide = oldTeam.bSide;
-		// only the player's team is kept (VRLoadOldSoldiers): nobody else is on a map now
+		// only the player's team is kept (VRLoadOldSoldiers)
 		team.bMenInSector = ( t == OUR_TEAM ) ? oldTeam.bMenInSector : 0;
 		team.ubLastMercToRadio = VROldSoldierSlot( oldTeam.ubLastMercToRadio );
 		team.bTeamActive = ( t == OUR_TEAM ) ? oldTeam.bTeamActive : FALSE;
@@ -338,7 +320,7 @@ BOOLEAN VRLoadOldTacticalStatus( CHAR8** ppBuffer )
 		team.bHuman = oldTeam.bHuman;
 	}
 
-	// civilian groups: V:R's own moved from 31 to 37 to 131 to 137 (VRCivGroups.h)
+	// V:R's own groups moved from 31-37 to 131-137
 	for ( UINT32 g = VR_OLD_CIV_GROUP_FIRST; g <= VR_OLD_CIV_GROUP_LAST; ++g )
 	{
 		gTacticalStatus.fCivGroupHostile[ VROldCivGroup( (UINT8)g ) ] = gTacticalStatus.fCivGroupHostile[ g ];
@@ -351,7 +333,7 @@ BOOLEAN VRLoadOldTacticalStatus( CHAR8** ppBuffer )
 	gsVROldWorldSectorX = gWorldSectorX;
 	gsVROldWorldSectorY = gWorldSectorY;
 	gbVROldWorldSectorZ = gbWorldSectorZ;
-	gbWorldSectorZ = -1;	// no sector is loaded (the loader clears the other two)
+	gbWorldSectorZ = -1;	// no sector is loaded; the loader clears the other two
 
 	return( !gfBufferLoadFailed );
 }
@@ -361,19 +343,16 @@ UINT8 VROldCivGroup( UINT8 ubOldGroup )
 	return( VRCivGroupFromOldMap( ubOldGroup, 7.0f ) );
 }
 
-// ---------------------------------------------------------------------------------------------
-// The end of the load (docs/old-saves.md): what could not be translated while the blocks were
-// read. LoadSavedGame calls it just before the load is over.
+// What could not be translated while reading. LoadSavedGame calls it just before the load is over.
 
-// Strategic events (layout-1, section 5): the paratroopers' two events are gone, the helicopter's
-// two that followed them moved down by two; per kind, the soldier, profile, fact, NPC action or
-// civilian group an event carries.
+// The two paratrooper events are gone, the helicopter's two moved down by two; numbers inside
+// events are translated per kind.
 static void VRResolveOldEvents( void )
 {
-	DeleteAllStrategicEventsOfType( 80 );	// old EVENT_PARATROOPERS_FLIGHT, before the ids below move
+	DeleteAllStrategicEventsOfType( 80 );	// old EVENT_PARATROOPERS_FLIGHT; before the ids move
 	DeleteAllStrategicEventsOfType( 81 );	// old EVENT_PARATROOPERS_ATTACK
 
-	UINT32 uiHankClosesAt = 0;	// in seconds, as events keep their time
+	UINT32 uiHankClosesAt = 0;	// seconds
 
 	for ( STRATEGICEVENT* pEvent = gpEventList; pEvent; pEvent = pEvent->next )
 	{
@@ -399,7 +378,7 @@ static void VRResolveOldEvents( void )
 				break;
 
 			case EVENT_KEITH_GOING_OUT_OF_BUSINESS:
-				// Hank's, who sat in Keith's slot. Today he counts mornings himself (VRRoles.cpp).
+				// Hank sat in Keith's slot; today he counts mornings himself (VRRoles.cpp)
 				uiHankClosesAt = pEvent->uiTimeStamp;
 				break;
 
@@ -427,8 +406,7 @@ static void VRResolveOldEvents( void )
 	}
 }
 
-// The mercs of the sector the save was made in, which today's map is loaded for when it is next
-// entered: they stand on the tile they stood on.
+// Mercs of the save's sector stand on their old tile when it is next entered.
 static void VRResolveOldPositions( void )
 {
 	for ( SoldierID id = gTacticalStatus.Team[ OUR_TEAM ].bFirstID; id <= gTacticalStatus.Team[ OUR_TEAM ].bLastID; ++id )
@@ -450,8 +428,6 @@ static void VRResolveOldPositions( void )
 	}
 }
 
-// A save made in a sector, perhaps in a fight: the sector is not loaded, so nothing of the fight
-// is left (docs/old-saves.md, question 1).
 static void VREndOldTacticalState( void )
 {
 	gTacticalStatus.uiFlags &= ~INCOMBAT;
@@ -460,10 +436,8 @@ static void VREndOldTacticalState( void )
 	gTacticalStatus.ubAttackBusyCount = 0;
 }
 
-// The War Office's rules (1.13's Rebel Command) cap the loyalty of every town, and start with a cap
-// of 50 to 80 by difficulty. In a campaign that begins with them no town is above it; an old
-// campaign's towns may be, and the next gain would pull such a town down to the cap. So a town's
-// cap starts no lower than the loyalty the player has already won there.
+// Rebel Command caps town loyalty from 50 to 80 up; the next gain would pull an old campaign's town
+// down to the cap. So a cap starts no lower than the loyalty already won.
 static void VRKeepWonLoyalty( void )
 {
 	for ( INT32 iTown = FIRST_TOWN; iTown < NUM_TOWNS; ++iTown )
@@ -476,8 +450,7 @@ static void VRKeepWonLoyalty( void )
 	}
 }
 
-// Once, in the message log: which of the campaign's old settings the settings file decides
-// differently now. The whole list, so that the player can set them again if he wants.
+// Logs once which old campaign settings the settings file now decides differently.
 static void VRTellAboutOldSettings( void )
 {
 	std::wstring list;
@@ -511,18 +484,16 @@ void VRResolveOldSave( void )
 	VRResolveOldPositions();
 	VRKeepWonLoyalty();
 	VRTellAboutOldSettings();
-	UpdateAirspaceControl();	// the old save kept only who controls the air, today's flags say more
+	UpdateAirspaceControl();	// the old save kept only who controls the air
 }
 
-// ---------------------------------------------------------------------------------------------
-// Laptop (docs/old-saves/layout-1-header-to-soldiers.md, section 6)
 
 void VRFixOldLaptopInfo( void )
 {
-	// the second byte of today's two-byte number was padding then
+	// the second byte was padding then
 	LaptopSaveInfo.ubLastMercAvailableId = (ProfileID)( LaptopSaveInfo.ubLastMercAvailableId & 0xFF );
 
-	// what today's layout keeps where the old one had padding starts empty, as in a new game
+	// old padding: starts empty
 	LaptopSaveInfo.dMilitiaVolunteerPool = 0;
 	LaptopSaveInfo.dMilitiaGunPool = 0;
 	LaptopSaveInfo.dMilitiaArmourPool = 0;
@@ -535,7 +506,7 @@ void VRFixOldLaptopInfo( void )
 	LaptopSaveInfo.sRaidBandits = 0;
 	memset( LaptopSaveInfo.bPadding, 0, sizeof( LaptopSaveInfo.bPadding ) );
 
-	// the personnel pages' lists of the dead, the departed and the others hold profile numbers
+	// personnel lists hold profile numbers
 	for ( UINT32 i = 0; i < 256; ++i )
 	{
 		if ( LaptopSaveInfo.ubDeadCharactersList[ i ] >= 0 )

@@ -1,7 +1,5 @@
-// Made by Vengeance\tools\tile_pool_make.py from docs\tilesets\slots.tsv; do not edit by hand.
-// VR_POOL_RECORD( number, block, base type, tileset the file is read from, file, partner's number or 0, tiles, 1 for a shadow,
-//                 a road picture's road pieces: that pool type's number, else 0 )
-// in the order of the list of types: block by block, and inside a block as the types stand.
+// Written by Vengeance/tools/tile_pool_make.py; do not edit by hand. In the order of the type list.
+// VR_POOL_RECORD( number, block, base type, tileset, file, partner or 0, tiles, 1 for a shadow, road pieces or 0 )
 VR_POOL_RECORD( 1, SEVENTHTEXTURE, FIRSTTEXTURE, 0, "earth.sti", 0, 35, 0, 0 )
 VR_POOL_RECORD( 2, SEVENTHTEXTURE, SECONDTEXTURE, 0, "earth2.sti", 0, 35, 0, 0 )
 VR_POOL_RECORD( 3, SEVENTHTEXTURE, THIRDTEXTURE, 0, "sgrass1.sti", 0, 35, 0, 0 )

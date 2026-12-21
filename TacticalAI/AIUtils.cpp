@@ -27,7 +27,7 @@
 	#include "SmokeEffects.h"		// sevenfm
 
 #include "GameInitOptionsScreen.h"
-#include "VRCivSides.h"	// VR: rival civilian groups on one team
+#include "VRCivSides.h"	// VR: rival civilian groups
 
 //////////////////////////////////////////////////////////////////////////////
 // SANDRO - In this file, all APBPConstants[AP_CROUCH] and APBPConstants[AP_PRONE] were changed to GetAPsCrouch() and GetAPsProne()
@@ -2110,7 +2110,7 @@ INT32 ClosestReachableFriendInTrouble(SOLDIERTYPE *pSoldier, BOOLEAN * pfClimbin
 		fCallHelp = FALSE;
 
 		// if this friend is under fire or he called for help recently
-		if (pFriend->aiData.bUnderFire || (pFriend->ubID == VRLastMercToRadio( pFriend ) && GuySawEnemy(pFriend)))	// VR: kept per sighting list
+		if (pFriend->aiData.bUnderFire || (pFriend->ubID == VRLastMercToRadio( pFriend ) && GuySawEnemy(pFriend)))	// VR: per sighting list
 		{
 			fCallHelp = TRUE;
 		}
@@ -2190,7 +2190,7 @@ INT16 DistanceToClosestFriend( SOLDIERTYPE * pSoldier )
 
 		pTargetSoldier = ubLoop;
 
-		// VR: a member of a rival civilian group on the same team is no friend
+		// VR: rival groups share a team
 		if ( !VRAreTeamMates( pSoldier, pTargetSoldier ) )
 		{
 			continue;
@@ -5774,7 +5774,7 @@ INT8 KnownPersonalLevel(SOLDIERTYPE *pSoldier, SoldierID ubOpponentID)
 
 INT8 PublicKnowledge(UINT8 bTeam, SoldierID ubOpponentID)
 {
-	if (bTeam >= VR_SIGHTING_LISTS || ubOpponentID == NOBODY)	// VR: bTeam names a sighting list
+	if (bTeam >= VR_SIGHTING_LISTS || ubOpponentID == NOBODY)	// VR: a sighting list
 	{
 		return NOT_HEARD_OR_SEEN;
 	}
@@ -5784,7 +5784,7 @@ INT8 PublicKnowledge(UINT8 bTeam, SoldierID ubOpponentID)
 
 INT32 KnownPublicLocation(UINT8 bTeam, SoldierID ubOpponentID)
 {
-	if (bTeam >= VR_SIGHTING_LISTS || ubOpponentID == NOBODY)	// VR: bTeam names a sighting list
+	if (bTeam >= VR_SIGHTING_LISTS || ubOpponentID == NOBODY)	// VR: a sighting list
 	{
 		return NOWHERE;
 	}
@@ -5798,7 +5798,7 @@ INT32 KnownPublicLocation(UINT8 bTeam, SoldierID ubOpponentID)
 
 INT8 KnownPublicLevel(UINT8 bTeam, SoldierID ubOpponentID)
 {
-	if (bTeam >= VR_SIGHTING_LISTS || ubOpponentID == NOBODY)	// VR: bTeam names a sighting list
+	if (bTeam >= VR_SIGHTING_LISTS || ubOpponentID == NOBODY)	// VR: a sighting list
 	{
 		return 0;
 	}

@@ -4,14 +4,13 @@
 #include "files.h"
 #include <wchar.h>
 
-// every file with a picture has twelve records of text; the texts follow one another in the order of
-// the file numbers, and file 0 has none
+// text records per picture file; the texts follow in file number order, file 0 has none
 #define RECORDS_PER_FILE	12
 
-// the layout the original game uses for a wanted man's file
+// 1.13's layout for a wanted man's file
 #define FILE_FORMAT_PICTURE_AND_TEXT	3
 
-// whom the MIA files are about, in the order of their texts
+// in the order of their texts
 static const UINT16 gusMIAProfiles[ VR_FILE_MIA_COUNT ] =
 {
 	CONRAD,
@@ -53,8 +52,8 @@ UINT16 VRFilePictureProfile( INT32 iFileCode, const UINT16* pusUsualProfiles )
 
 	const UINT16 usUsual = pusUsualProfiles[ iFileCode + 1 ];
 
-	// V:R's wanted men who have left a 1.13 character's slot. File 4 is about Morris (641), and its picture
-	// stays where it is: V:R's big face 110 is his portrait, and he has none under his own number.
+	// V:R's wanted men no longer in a 1.13 slot. Not file 4: Morris (641) has his portrait as big face 110
+	// and none under his own number.
 	if ( usUsual == T_REX )
 		return( VR_DENTIST );
 	if ( usUsual == DRUGGIST )
@@ -65,9 +64,8 @@ UINT16 VRFilePictureProfile( INT32 iFileCode, const UINT16* pusUsualProfiles )
 
 BOOLEAN VRAddWantedMenFiles( void )
 {
-	// V:R's Files.edt has six files on wanted men, in 1.13's places: 1 Slay, 2 MOM, 3 the Impostor,
-	// 4 Rodrigo Morris (where 1.13 has Tiffany), 5 the Dentist (T-Rex), 6 Mendax (the Druggist).
-	// MOM and the Impostor are dead in V:R's story and are not handed over.
+	// V:R's Files.edt: 1 Slay, 2 MOM, 3 the Impostor, 4 Morris, 5 the Dentist, 6 Mendax. MOM and the
+	// Impostor are dead in V:R's story.
 	static const UINT8 ubFiles[] = { 1, 4, 5, 6 };
 
 	for ( UINT32 i = 0; i < sizeof( ubFiles ) / sizeof( ubFiles[0] ); ++i )
@@ -78,7 +76,7 @@ BOOLEAN VRAddWantedMenFiles( void )
 
 void VRAddMIAFiles( void )
 {
-	// the game does not add a file that is in the laptop already
+	// files already in the laptop are not added again
 	for ( INT32 iFile = 0; iFile < VR_FILE_MIA_COUNT; ++iFile )
 		AddFilesToPlayersLog( (UINT8)( VR_FILE_MIA_FIRST + iFile ), 0, FILE_FORMAT_PICTURE_AND_TEXT, NULL, NULL );
 }

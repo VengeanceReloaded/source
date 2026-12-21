@@ -1,6 +1,6 @@
 
-	#include "VRProfiles.h"	// VR: old profile numbers in maps
-	#include "VRTilePool.h"	// VR: the tile pool
+	#include "VRProfiles.h"	// VR: old profile numbers
+	#include "VRTilePool.h"	// VR: tile pool
 	#include "worlddef.h"
 	#include "WorldDat.h"
 	#include "WCheck.h"
@@ -562,7 +562,7 @@ BOOLEAN AddTileSurface( STR8  cFilename, UINT32 ubType, UINT8 ubTilesetID, BOOLE
 	CHAR8	cFileBPP[128];
 	CHAR8	cAdjustedFile[ 128 ];
 
-	if ( VRTilePoolKeepsSurface( ubType ) ) return( TRUE );	// VR: a pool type's graphic is the same file on every map; loaded once, it stays
+	if ( VRTilePoolKeepsSurface( ubType ) ) return( TRUE );	// VR: same file on every map, stays loaded
 	// Delete the surface first!
 	if ( gTileSurfaceArray[ ubType ] != NULL )
 	{
@@ -579,7 +579,7 @@ BOOLEAN AddTileSurface( STR8  cFilename, UINT32 ubType, UINT8 ubTilesetID, BOOLE
 	if ( !fGetFromRoot )
 	{
 		// Adjust for tileset position
-		sprintf( cAdjustedFile, "TILESETS\\%d\\%s", VRTilePoolFolder( ubType, ubTilesetID ), cFileBPP );	// VR: was ubTilesetID; a pool type is read from its own tileset's folder
+		sprintf( cAdjustedFile, "TILESETS\\%d\\%s", VRTilePoolFolder( ubType, ubTilesetID ), cFileBPP );	// VR: pool types have their own tileset's folder
 	}
 	else
 	{
@@ -852,7 +852,7 @@ static BOOLEAN IsNotRestrictedWindow(STRUCTURE *	pStructure)
 		GetSubIndexFromTileIndex( pNode->usIndex, (UINT16 *)&RestrSubIndex );
 
 		//this type of window is not present in tileset 0, checking tileset 0 is not necessary in this case
-		if ( _stricmp( VRTilePoolFileName( uiTileType, giCurrentTilesetID ), "build_13.sti" ) == 0/* VR: was gTilesets[ giCurrentTilesetID ].TileSurfaceFilenames[ uiTileType ]; a pool tile has its name on every map */ 
+		if ( _stricmp( VRTilePoolFileName( uiTileType, giCurrentTilesetID ), "build_13.sti" ) == 0/* VR: pool tiles keep their name on every map */ 
 			//&& ( pNode->usIndex == 814 || pNode->usIndex == 816 || pNode->usIndex == 817 || pNode->usIndex == 823) - restricts only in particular tileset, doesn't work with others
 			&& (RestrSubIndex == 40 || RestrSubIndex == 41 || RestrSubIndex == 37 || RestrSubIndex == 38 
 				|| RestrSubIndex == 43 || RestrSubIndex == 44 || RestrSubIndex == 46 || RestrSubIndex == 47) //frame numbers in STI
@@ -1828,7 +1828,7 @@ BOOLEAN SaveWorld(const STR8 puiFilename, FLOAT dMajorMapVersion, UINT8 ubMinorM
 	
 
 	sprintf( aFilename, "MAPS\\%s", puiFilename );
-	VRTilePoolMapSaveBegin();	// VR: the pool tiles' numbers are gathered while the layers are written
+	VRTilePoolMapSaveBegin();	// VR: gathers pool tile numbers
 	FileDelete(aFilename);// If file exist FileOpen will not truncate, so delete.
 	// Open file
 	hfile = FileOpen( aFilename, FILE_ACCESS_WRITE | FILE_CREATE_ALWAYS, FALSE );
@@ -2117,7 +2117,7 @@ BOOLEAN SaveWorld(const STR8 puiFilename, FLOAT dMajorMapVersion, UINT8 ubMinorM
 			{
 				// Write out object type and sub-index
 				GetTileType( pTailLand->usIndex, &uiType );
-				ubType = VRTileTypeToMapFile( uiType );	// VR: was (UINT8)uiType; a map file keeps 1.13's numbers, a pool tile is 255 and named at the file's end
+				ubType = VRTileTypeToMapFile( uiType );	// VR: 1.13's number; 255 is a pool tile, named at the file's end
 				GetTypeSubIndexFromTileIndexChar( uiType, pTailLand->usIndex, &ubTypeSubIndex );
 				FileWrite( hfile, &ubType, sizeof( UINT8 ), &uiBytesWritten );
 				FileWrite( hfile, &ubTypeSubIndex, sizeof( UINT8 ), &uiBytesWritten );
@@ -2144,7 +2144,7 @@ BOOLEAN SaveWorld(const STR8 puiFilename, FLOAT dMajorMapVersion, UINT8 ubMinorM
 				{
 					//We are writing 2 bytes for the type subindex in the object layer because the
 					//ROADPIECES slot contains more than 256 subindices.
-					ubType = VRTileTypeToMapFile( uiType );	// VR: was (UINT8)uiType; a map file keeps 1.13's numbers, a pool tile is 255 and named at the file's end
+					ubType = VRTileTypeToMapFile( uiType );	// VR: 255 for pool tiles
 					GetTypeSubIndexFromTileIndex( uiType, pObject->usIndex, &usTypeSubIndex );
 					FileWrite( hfile, &ubType, sizeof( UINT8 ), &uiBytesWritten );
 					FileWrite( hfile, &usTypeSubIndex, sizeof( UINT16 ), &uiBytesWritten );
@@ -2165,7 +2165,7 @@ BOOLEAN SaveWorld(const STR8 puiFilename, FLOAT dMajorMapVersion, UINT8 ubMinorM
 			{
 				// Write out object type and sub-index
 				GetTileType( pStruct->usIndex, &uiType );
-				ubType = VRTileTypeToMapFile( uiType );	// VR: was (UINT8)uiType; a map file keeps 1.13's numbers, a pool tile is 255 and named at the file's end
+				ubType = VRTileTypeToMapFile( uiType );	// VR: 255 for pool tiles
 				GetTypeSubIndexFromTileIndexChar( uiType, pStruct->usIndex, &ubTypeSubIndex );
 					FileWrite( hfile, &ubType, sizeof( UINT8 ), &uiBytesWritten );
 					FileWrite( hfile, &ubTypeSubIndex, sizeof( UINT8 ), &uiBytesWritten );
@@ -2187,7 +2187,7 @@ BOOLEAN SaveWorld(const STR8 puiFilename, FLOAT dMajorMapVersion, UINT8 ubMinorM
 				// Write out object type and sub-index
 				// Write out object type and sub-index
 				GetTileType( pShadow->usIndex, &uiType );
-				ubType = VRTileTypeToMapFile( uiType );	// VR: was (UINT8)uiType; a map file keeps 1.13's numbers, a pool tile is 255 and named at the file's end
+				ubType = VRTileTypeToMapFile( uiType );	// VR: 255 for pool tiles
 				GetTypeSubIndexFromTileIndexChar( uiType, pShadow->usIndex, &ubTypeSubIndex );
 				FileWrite( hfile, &ubType, sizeof( UINT8 ), &uiBytesWritten );
 				FileWrite( hfile, &ubTypeSubIndex, sizeof( UINT8 ), &uiBytesWritten );
@@ -2212,7 +2212,7 @@ BOOLEAN SaveWorld(const STR8 puiFilename, FLOAT dMajorMapVersion, UINT8 ubMinorM
 			{
 				// Write out object type and sub-index
 				GetTileType( pRoof->usIndex, &uiType );
-				ubType = VRTileTypeToMapFile( uiType );	// VR: was (UINT8)uiType; a map file keeps 1.13's numbers, a pool tile is 255 and named at the file's end
+				ubType = VRTileTypeToMapFile( uiType );	// VR: 255 for pool tiles
 				GetTypeSubIndexFromTileIndexChar( uiType, pRoof->usIndex, &ubTypeSubIndex );
 				FileWrite( hfile, &ubType, sizeof( UINT8 ), &uiBytesWritten );
 				FileWrite( hfile, &ubTypeSubIndex, sizeof( UINT8 ), &uiBytesWritten );
@@ -2230,7 +2230,7 @@ BOOLEAN SaveWorld(const STR8 puiFilename, FLOAT dMajorMapVersion, UINT8 ubMinorM
 		{
 			// Write out object type and sub-index
 			GetTileType( pOnRoof->usIndex, &uiType );
-			ubType = VRTileTypeToMapFile( uiType );	// VR: was (UINT8)uiType; a map file keeps 1.13's numbers, a pool tile is 255 and named at the file's end
+			ubType = VRTileTypeToMapFile( uiType );	// VR: 255 for pool tiles
 			GetTypeSubIndexFromTileIndexChar( uiType, pOnRoof->usIndex, &ubTypeSubIndex );
 			FileWrite( hfile, &ubType, sizeof( UINT8 ), &uiBytesWritten );
 			FileWrite( hfile, &ubTypeSubIndex, sizeof( UINT8 ), &uiBytesWritten );
@@ -2300,7 +2300,7 @@ BOOLEAN SaveWorld(const STR8 puiFilename, FLOAT dMajorMapVersion, UINT8 ubMinorM
 		SaveSchedules(hfile, dMajorMapVersion, ubMinorMapVersion);//dnl ch33 240909
 	}
 
-	VRTilePoolMapSaveEnd( hfile );	// VR: the pool tiles' numbers, after everything 1.13 writes
+	VRTilePoolMapSaveEnd( hfile );	// VR: pool tile numbers, after 1.13's data
 	FileClose( hfile );
 
 	sprintf( gubFilename, puiFilename );
@@ -2812,7 +2812,7 @@ extern UINT8 GetCurrentSummaryVersion();
 extern void LoadShadeTablesFromTextFile();
 BOOLEAN LoadWorld(const STR8 puiFilename, FLOAT* pMajorMapVersion, UINT8* pMinorMapVersion)//dnl ch44 290909
 {
-	VRMapBeingLoaded( puiFilename );	// VR: three old profile numbers mean a boss in his home map and a hitman elsewhere
+	VRMapBeingLoaded( puiFilename );	// VR: three old profile numbers depend on the map
 	HWFILE					hfile;
 	FLOAT					dMajorMapVersion;
 	UINT32					uiFlags;
@@ -2827,7 +2827,7 @@ BOOLEAN LoadWorld(const STR8 puiFilename, FLOAT* pMajorMapVersion, UINT8* pMinor
 	INT32					iTilesetID;
 	UINT16					usTileIndex;
 	UINT16					usTypeSubIndex;
-	UINT32					ubType;	// VR: was UINT8; a pool type's number is above 255
+	UINT32					ubType;	// VR: was UINT8
 	UINT8					ubSubIndex;
 	CHAR8					aFilename[2*FILENAME_BUFLEN];//dnl ch81 021213
 	UINT8					ubCombine;
@@ -2870,7 +2870,7 @@ BOOLEAN LoadWorld(const STR8 puiFilename, FLOAT* pMajorMapVersion, UINT8* pMinor
 	pBuffer = (INT8*)MemAlloc(uiFileSize);
 	pBufferHead = pBuffer;
 	FileRead(hfile, pBuffer, uiFileSize, &uiBytesRead);
-	VRTilePoolMapLoadBegin( pBufferHead, uiFileSize );	// VR: the pool tiles' numbers at the file's end
+	VRTilePoolMapLoadBegin( pBufferHead, uiFileSize );	// VR: pool tile numbers at the file's end
 	FileClose(hfile);
 
 	// RESET FLAGS FOR OUTDOORS/INDOORS
@@ -3027,7 +3027,7 @@ BOOLEAN LoadWorld(const STR8 puiFilename, FLOAT* pMajorMapVersion, UINT8* pMinor
 		for(cnt2=0; cnt2<bCounts[cnt][0]; cnt2++)
 		{
 			LOADDATA(&ubType, pBuffer, sizeof(UINT8));
-			ubType = VRTileTypeFromMapFile( (UINT8)ubType );	// VR: 1.13's numbers in the file; 255 is a pool tile, named at the file's end
+			ubType = VRTileTypeFromMapFile( (UINT8)ubType );	// VR: 255 is a pool tile
 			LOADDATA(&ubSubIndex, pBuffer, sizeof(UINT8));
 			// Get tile index
 			GetTileIndexFromTypeSubIndex(ubType, ubSubIndex, &usTileIndex);
@@ -3046,7 +3046,7 @@ BOOLEAN LoadWorld(const STR8 puiFilename, FLOAT* pMajorMapVersion, UINT8* pMinor
 		for(cnt2=0; cnt2<bCounts[cnt][1]; cnt2++)
 		{
 			LOADDATA(&ubType, pBuffer, sizeof(UINT8));
-			ubType = VRTileTypeFromMapFile( (UINT8)ubType );	// VR: 1.13's numbers in the file; 255 is a pool tile, named at the file's end
+			ubType = VRTileTypeFromMapFile( (UINT8)ubType );	// VR: 255 is a pool tile
 			LOADDATA(&usTypeSubIndex, pBuffer, sizeof(UINT16));
 			if(ubType >= FIRSTPOINTERS)
 				continue;
@@ -3066,7 +3066,7 @@ BOOLEAN LoadWorld(const STR8 puiFilename, FLOAT* pMajorMapVersion, UINT8* pMinor
 		for(cnt2=0; cnt2<bCounts[cnt][2]; cnt2++)
 		{
 			LOADDATA(&ubType, pBuffer, sizeof(UINT8));
-			ubType = VRTileTypeFromMapFile( (UINT8)ubType );	// VR: 1.13's numbers in the file; 255 is a pool tile, named at the file's end
+			ubType = VRTileTypeFromMapFile( (UINT8)ubType );	// VR: 255 is a pool tile
 			LOADDATA(&ubSubIndex, pBuffer, sizeof(UINT8));
 			// Get tile index
 			GetTileIndexFromTypeSubIndex(ubType, ubSubIndex, &usTileIndex);
@@ -3089,7 +3089,7 @@ BOOLEAN LoadWorld(const STR8 puiFilename, FLOAT* pMajorMapVersion, UINT8* pMinor
 		for(cnt2=0; cnt2<bCounts[cnt][3]; cnt2++)
 		{
 			LOADDATA(&ubType, pBuffer, sizeof(UINT8));
-			ubType = VRTileTypeFromMapFile( (UINT8)ubType );	// VR: 1.13's numbers in the file; 255 is a pool tile, named at the file's end
+			ubType = VRTileTypeFromMapFile( (UINT8)ubType );	// VR: 255 is a pool tile
 			LOADDATA(&ubSubIndex, pBuffer, sizeof(UINT8));
 			// Get tile index
 			GetTileIndexFromTypeSubIndex(ubType, ubSubIndex, &usTileIndex);
@@ -3106,7 +3106,7 @@ BOOLEAN LoadWorld(const STR8 puiFilename, FLOAT* pMajorMapVersion, UINT8* pMinor
 		for(cnt2=0; cnt2<bCounts[cnt][4]; cnt2++)
 		{
 			LOADDATA(&ubType, pBuffer, sizeof(UINT8));
-			ubType = VRTileTypeFromMapFile( (UINT8)ubType );	// VR: 1.13's numbers in the file; 255 is a pool tile, named at the file's end
+			ubType = VRTileTypeFromMapFile( (UINT8)ubType );	// VR: 255 is a pool tile
 			LOADDATA(&ubSubIndex, pBuffer, sizeof(UINT8));
 			// Get tile index
 			GetTileIndexFromTypeSubIndex(ubType, ubSubIndex, &usTileIndex);
@@ -3123,7 +3123,7 @@ BOOLEAN LoadWorld(const STR8 puiFilename, FLOAT* pMajorMapVersion, UINT8* pMinor
 		for(cnt2=0; cnt2<bCounts[cnt][5]; cnt2++)
 		{
 			LOADDATA(&ubType, pBuffer, sizeof(UINT8));
-			ubType = VRTileTypeFromMapFile( (UINT8)ubType );	// VR: 1.13's numbers in the file; 255 is a pool tile, named at the file's end
+			ubType = VRTileTypeFromMapFile( (UINT8)ubType );	// VR: 255 is a pool tile
 			LOADDATA(&ubSubIndex, pBuffer, sizeof(UINT8));
 			// Get tile index
 			GetTileIndexFromTypeSubIndex(ubType, ubSubIndex, &usTileIndex);
@@ -3963,13 +3963,13 @@ giOldTilesetUsed = giCurrentTilesetID;
 		SetTilesetOneTerrainValues( );
 	}
 
-	VRTilePoolSetTerrain();	// VR: the pool types' terrain, each as its own tileset gives it
+	VRTilePoolSetTerrain();	// VR: pool types' terrain, from their own tilesets
 
 	// RESET TILE DATABASE
 	DeallocateTileDatabase( );
 
 	CreateTileDatabase( iTilesetID );
-	VRTilePoolCheckDatabase();	// VR: 1.13's fixed tile numbers still point at the right tiles
+	VRTilePoolCheckDatabase();	// VR: checks 1.13's fixed tile numbers
 
 	// SET GLOBAL ID FOR TILESET ( FOR SAVING! )
 	giCurrentTilesetID = iTilesetID;

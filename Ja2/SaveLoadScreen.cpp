@@ -6,8 +6,8 @@
 	#include	"Render Dirty.h"
 	#include	"Text Input.h"
 	#include	"SaveLoadGame.h"
-#include "VRSaveGame.h"	// VR: why a save cannot be loaded
-#include "VROldSave.h"	// VR: campaigns saved in old V:R
+#include "VRSaveGame.h"	// VR: refused saves
+#include "VROldSave.h"	// VR: old V:R saves
 	#include "BufferMan.h"
 	#include	"stdio.h"
 	#include	"WordWrap.h"
@@ -1094,8 +1094,7 @@ void GetSaveLoadScreenUserInput()
 
 	while (DequeueSpecificEvent(&Event, KEY_DOWN|KEY_UP|KEY_REPEAT))
 	{
-		// VR: a message box closes when ENTER goes down, and this screen acts when it comes up: the
-		// ENTER that closed a box here loaded the same save again. Only one pressed here counts.
+		// VR: a message box closes on ENTER down, this screen acts on ENTER up: count only one pressed here
 		static BOOLEAN fEnterPressedHere = FALSE;
 		if ( Event.usParam == ENTER && Event.usEvent == KEY_DOWN ) fEnterPressedHere = TRUE;
 		if ( Event.usParam == ENTER && Event.usEvent == KEY_UP )
@@ -1308,7 +1307,7 @@ void SaveLoadGameNumber( INT32 bSaveGameID )
 	}
 	else
 	{
-		if ( VRRefuseLoadOnSaveLoadScreen( bSaveGameID ) ) return;	// VR: says why a save cannot be loaded, see Vengeance/VRSaveGame.h
+		if ( VRRefuseLoadOnSaveLoadScreen( bSaveGameID ) ) return;	// VR: says why
 
 		//Check to see if the save game headers are the same
 		ubRetVal = CompareSaveGameVersion( bSaveGameID );
@@ -1835,7 +1834,7 @@ BOOLEAN LoadSavedGameHeader( INT32 bEntry, SAVED_GAME_HEADER *pSaveGameHeader )
 			gbSaveGameArray[ VAL_SLOT_START + bEntry ] = FALSE;
 			return(FALSE);
 		}
-		VRReadOldSaveHeader( pSaveGameHeader );	// VR: an old V:R save's header has another layout, see Vengeance/VROldSave.h
+		VRReadOldSaveHeader( pSaveGameHeader );	// VR: old V:R header differs
 
 		FileClose( hFile );
 
@@ -2546,7 +2545,7 @@ void DoneFadeOutForSaveLoadScreen( void )
 			}
 			else
 			{
-				DoSaveLoadMessageBox( MSG_BOX_BASIC_STYLE, VRLoadErrorText( zSaveLoadText[SLG_LOAD_GAME_ERROR] ), SAVE_LOAD_SCREEN, MSG_BOX_FLAG_OK, FailedLoadingGameCallBack );	// VR: says so when an old V:R save could not be read
+				DoSaveLoadMessageBox( MSG_BOX_BASIC_STYLE, VRLoadErrorText( zSaveLoadText[SLG_LOAD_GAME_ERROR] ), SAVE_LOAD_SCREEN, MSG_BOX_FLAG_OK, FailedLoadingGameCallBack );	// VR: old V:R save message
 				NextLoopCheckForEnoughFreeHardDriveSpace();
 			}
 		}

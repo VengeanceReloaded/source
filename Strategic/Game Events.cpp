@@ -388,7 +388,7 @@ STRATEGICEVENT* AddAdvancedStrategicEvent( UINT8 ubEventType, UINT8 ubCallbackID
 {
 	STRATEGICEVENT		*pNode, *pNewNode, *pPrevNode;
 
-	if( gfProcessingGameEvents && uiTimeStamp <= guiTimeStampOfCurrentlyExecutingEvent && ubCallbackID != EVENT_GROUP_ARRIVAL )	// VR: a group's arrival may be posted for this minute: rejected, the group never arrived and the next arrivals asserted
+	if( gfProcessingGameEvents && uiTimeStamp <= guiTimeStampOfCurrentlyExecutingEvent && ubCallbackID != EVENT_GROUP_ARRIVAL )	// VR: a group may arrive this very minute; rejected, it never arrived and later arrivals asserted
 	{ //Prevents infinite loops of posting events that are the same time or earlier than the event
 		//currently being processed.
 		#ifdef JA2TESTVERSION

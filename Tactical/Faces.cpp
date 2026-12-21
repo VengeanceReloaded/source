@@ -1,6 +1,6 @@
 	#include <stdio.h>
 #include "VRFaces.h"	// VR: face numbers above 255
-#include "VRSnitchLines.h"	// VR: the parts of a snitch's report without a gap
+#include "VRSnitchLines.h"	// VR: gapless snitch reports
 	
 	#include "worlddef.h"
 	#include "vsurface.h"
@@ -1264,7 +1264,7 @@ void HandleTalkingAutoFace( INT32 iFaceIndex )
 			if ( pFace->fValidSpeech )
 			{
 				// Check if we have finished, set some flags for the final delay down if so!
-				if ( ( !SoundIsPlaying( pFace->uiSoundID ) || ( subsequentsounds.ubMaxSndCounter != 0 && VRSnitchPartTimeIsUp() ) ) && !pFace->fFinishTalking )	// VR: the next part of a report starts when this one's length has run out
+				if ( ( !SoundIsPlaying( pFace->uiSoundID ) || ( subsequentsounds.ubMaxSndCounter != 0 && VRSnitchPartTimeIsUp() ) ) && !pFace->fFinishTalking )	// VR: next part starts when this one's time is up
 				{
 					if( subsequentsounds.ubMaxSndCounter != 0 && subsequentsounds.ubSndCounter < subsequentsounds.ubMaxSndCounter )
 					{	
@@ -1488,11 +1488,11 @@ void GetXYForRightIconPlacement_FaceGear(FACETYPE *pFace, UINT16 ubIndex, INT16 
 	*psY = sY;
 }
 
-void DoRightIcon_FaceGear(UINT32 uiRenderBuffer, FACETYPE *pFace, INT16 sFaceX, INT16 sFaceY, INT8 bNumIcons, UINT16 sIconIndex, UINT32 uIDFaceGear, BOOLEAN isIMP, UINT32 uiFaceShade)	// VR: the frame number was one byte
+void DoRightIcon_FaceGear(UINT32 uiRenderBuffer, FACETYPE *pFace, INT16 sFaceX, INT16 sFaceY, INT8 bNumIcons, UINT16 sIconIndex, UINT32 uIDFaceGear, BOOLEAN isIMP, UINT32 uiFaceShade)	// VR: frame was UINT8
 {
 	INT16 sIconX, sIconY;
 
-	// VR: 1.13 reads the frame without checking that the picture has it
+	// VR: 1.13 does not check the frame exists
 	if ( !VRVideoObjectHasFrame( isIMP ? zNewFaceGearIMP[uIDFaceGear].uiIndex : zNewFaceGear[uIDFaceGear].uiIndex, sIconIndex ) )
 		return;
 
@@ -1629,11 +1629,10 @@ void HandleRenderFaceAdjustments( FACETYPE *pFace, BOOLEAN fDisplayBuffer, BOOLE
 	{
 		pSoldier = pFace->ubSoldierID;
 
-		UINT16 faceProfileId = VRFaceGearFrame( gMercProfiles[pSoldier->ubProfile].ubFaceIndex );	// VR: was one byte; V:R's gear art keeps its old frame numbers
+		UINT16 faceProfileId = VRFaceGearFrame( gMercProfiles[pSoldier->ubProfile].ubFaceIndex );	// VR: was UINT8; gear art keeps old frame numbers
 		BOOLEAN isIMP = gMercProfiles[pSoldier->ubProfile].Type == PROFILETYPE_IMP;
 
-		// VR: closed eyes are part of the face and go under the face gear (they were drawn over a mask or goggles);
-		// the hatches stay after the gear, below
+		// VR: closed eyes go under the face gear; hatches after it, below
 		if ( pSoldier->stats.bLife < CONSCIOUSNESS || pSoldier->flags.fDeadPanel || pSoldier->flags.fMercAsleep == TRUE )
 			BltVideoObjectFromIndex( uiRenderBuffer, pFace->uiVideoObject, 1, usEyesX, usEyesY, VO_BLT_SRCTRANSPARENCY, NULL );
 		if ( pSoldier->usSkillCooldown[SOLDIER_COOLDOWN_CRYO] )
@@ -1822,7 +1821,7 @@ void HandleRenderFaceAdjustments( FACETYPE *pFace, BOOLEAN fDisplayBuffer, BOOLE
 
 		if ( (pSoldier->stats.bLife < CONSCIOUSNESS || pSoldier->flags.fDeadPanel ) )
 		{
-			// VR: closed eyes drawn before the face gear, above
+			// VR: closed eyes are drawn above
 
 			// Blit hatch!
 			BltVideoObjectFromIndex( uiRenderBuffer, guiHATCH, 0, sFaceX, sFaceY, VO_BLT_SRCTRANSPARENCY, NULL );
@@ -1831,7 +1830,7 @@ void HandleRenderFaceAdjustments( FACETYPE *pFace, BOOLEAN fDisplayBuffer, BOOLE
 		// Flugente: frozen soldiers are, well, frozen
 		if ( pSoldier->usSkillCooldown[SOLDIER_COOLDOWN_CRYO] )
 		{
-			// VR: closed eyes drawn before the face gear, above
+			// VR: closed eyes are drawn above
 
 			// Blit hatch!
 			BltVideoObjectFromIndex( uiRenderBuffer, guiHATCH, 0, sFaceX, sFaceY, VO_BLT_SRCTRANSPARENCY, NULL );

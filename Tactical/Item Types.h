@@ -362,7 +362,7 @@ namespace Version101
 		};
 		struct
 		{
-			UINT8 ubOwnerProfile;	// VR: one byte, as in the files of this old format; the next byte is the group
+			UINT8 ubOwnerProfile;	// VR: one byte in this old format; next is the group
 			UINT8 ubOwnerCivGroup;
 			UINT8 ubOwnershipUnused[6];
 		};
@@ -529,8 +529,7 @@ public:
 
 	// Flugente: due do inconsistencies with WF maps, where data from a map is loaded differently, I had to add this marker. 
 	// New values, like bTemperature, have to come after this. And please, don't destroy ObjectData's POD-ness.
-	// VR: 1.13 has "char endOfPOD;" here, one byte after its one-byte ubImprintID. ProfileID is two bytes and takes
-	// over that byte, so every other member stays where 1.13's files have it. See SIZEOF_OBJECTDATA_POD below.
+	// VR: ProfileID takes over the byte of 1.13's "char endOfPOD;", so the file layout is unchanged.
 
 	// these variables should belong to a different position. However, I am forced to put them here, otherwise loading of WF maps and other old data would not work properly
 	FLOAT		bTemperature;	// Flugente FTW 1.2: temperature of gun
@@ -549,7 +548,7 @@ public:
 	UINT64		sObjectFlag;		// used to notify of various states that apply to this object, but not the item in general
 };
 // Flugente: needed for reading WF maps
-#define SIZEOF_OBJECTDATA_POD	(offsetof(ObjectData, bTemperature))	// VR: was the offset of endOfPOD (15), see ObjectData
+#define SIZEOF_OBJECTDATA_POD	(offsetof(ObjectData, bTemperature))	// VR: was offsetof endOfPOD (15)
 static_assert( offsetof(ObjectData, ubImprintID) == 14 && offsetof(ObjectData, bTemperature) == 16 && sizeof(ObjectData) == 48, "ObjectData no longer has the layout of 1.13's files" );
 
 typedef	std::list<OBJECTTYPE>	attachmentList;

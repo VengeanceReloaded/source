@@ -106,7 +106,7 @@ void InitEngineTilesets( )
 		FileClose( hfile );
 	}
 
-	VRTilePoolNameFiles();	// VR: the pool types' files, in the base tileset's row (XML_TileSet.hpp includes VRTilePool.h)
+	VRTilePoolNameFiles();	// VR: pool files go into the base tileset's row
 
 	#ifdef JA2UBMAPS
 	gTilesets[ TLS_CAVES_1 ].MovementCostFnc			= (TILESET_CALLBACK)SetTilesetTwoTerrainValues;

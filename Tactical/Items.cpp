@@ -1,8 +1,8 @@
 	#include "Items.h"
-#include "VRArtillery.h"	// VR: items whose making unlocks allied artillery
-#include "VRDrugs.h"	// VR: V:R's kinds of drug effect
-#include "VRInventory.h"	// VR: default attachments under the old attachment system
-#include "VRSandbags.h"	// VR: the sound of emptying a sandbag
+#include "VRArtillery.h"	// VR: allied artillery
+#include "VRDrugs.h"	// VR: drug effects
+#include "VRInventory.h"	// VR: default attachments, old system
+#include "VRSandbags.h"	// VR: sandbag sound
 	#include "Action Items.h"
 	#include "Weapons.h"
 	#include "Soldier Control.h"
@@ -2093,9 +2093,8 @@ OBJECTTYPE* FindLaunchableAttachment( OBJECTTYPE * pObj, UINT16 usWeapon )
 	return( 0 );
 }
 
-// VR: one grenade taken from a multi-grenade item loaded into pGun's launcher: a share of the pack's status by the
-// launcher's own magazine size, not by the gun's (a rifle with an underbarrel launcher took 100 / 30), and the
-// remainder that cannot make a whole grenade dropped (6 x 16 left 4, a grenade that was not there)
+// VR: one grenade's share of the pack's status, by the launcher's magazine, not the gun's;
+// a remainder too small for a grenade is dropped
 static void VRTakeGrenadeFromPack( OBJECTTYPE* pGun, INT16& objectStatus )
 {
 	UINT16 ubMagSize = Weapon[ pGun->usItem ].ubMagSize;
@@ -4546,7 +4545,7 @@ BOOLEAN OBJECTTYPE::AttachObjectOAS( SOLDIERTYPE * pSoldier, OBJECTTYPE * pAttac
 					RemoveProhibitedAttachments(pSoldier, this, usResult);
 
 					this->usItem = usResult;
-					VRArtilleryItemMerged( usResult );	// VR: what making this item unlocks
+					VRArtilleryItemMerged( usResult );	// VR: may unlock artillery
 					//AutoPlaceObject( pAttachment );
 					//ADB ubWeight has been removed, see comments in OBJECTTYPE
 					//this->ubWeight = CalculateObjectWeight( this );
@@ -4800,7 +4799,7 @@ BOOLEAN OBJECTTYPE::AttachObjectOAS( SOLDIERTYPE * pSoldier, OBJECTTYPE * pAttac
 				RemoveProhibitedAttachments(pSoldier, this, usResult);
 
 				this->usItem = usResult;
-				VRArtilleryItemMerged( usResult );	// VR: what making this item unlocks
+				VRArtilleryItemMerged( usResult );	// VR: may unlock artillery
 				if ( ubType != TREAT_ARMOUR )
 				{
 					(*this)[subObject]->data.objectStatus = ((*this)[subObject]->data.objectStatus + (*pAttachment)[0]->data.objectStatus) / 2;
@@ -5030,7 +5029,7 @@ BOOLEAN OBJECTTYPE::AttachObjectNAS( SOLDIERTYPE * pSoldier, OBJECTTYPE * pAttac
 				newItem = FindLegalGrenade(pAttachment->usItem);
 				if(newItem != pAttachment->usItem){
 					CreateItem(newItem, 100, newAttachment);
-					VRTakeGrenadeFromPack( this, (*pAttachment)[0]->data.objectStatus );	// VR: was objectStatus -= 100 / the gun's magazine size
+					VRTakeGrenadeFromPack( this, (*pAttachment)[0]->data.objectStatus );	// VR: was 100 / the gun's magazine
 					if((*pAttachment)[0]->data.objectStatus <= 0 )
 						pAttachment->RemoveObjectsFromStack(1);
 					newAttachment->MoveThisObjectTo(attachmentObject,1,pSoldier,NUM_INV_SLOTS,1);
@@ -5078,7 +5077,7 @@ BOOLEAN OBJECTTYPE::AttachObjectNAS( SOLDIERTYPE * pSoldier, OBJECTTYPE * pAttac
 				newItem = FindLegalGrenade(pAttachment->usItem);
 				if(newItem != pAttachment->usItem){
 					CreateItem(newItem, 100, newAttachment);
-					VRTakeGrenadeFromPack( this, (*pAttachment)[0]->data.objectStatus );	// VR: was objectStatus -= 100 / the gun's magazine size
+					VRTakeGrenadeFromPack( this, (*pAttachment)[0]->data.objectStatus );	// VR: was 100 / the gun's magazine
 					if((*pAttachment)[0]->data.objectStatus <= 0 )
 						pAttachment->RemoveObjectsFromStack(1);
 					newAttachment->MoveThisObjectTo(attachmentObject,1,pSoldier,NUM_INV_SLOTS,1);
@@ -5363,7 +5362,7 @@ BOOLEAN OBJECTTYPE::AttachObjectNAS( SOLDIERTYPE * pSoldier, OBJECTTYPE * pAttac
 
 					UINT16 usOldItem = this->usItem;
 					this->usItem = usResult;
-					VRArtilleryItemMerged( usResult );	// VR: what making this item unlocks
+					VRArtilleryItemMerged( usResult );	// VR: may unlock artillery
 
 					//WarmSteel - Replaced this with one that also checks default attachments, otherwise you could not replace built-in bonuses with default inseperable attachments.
 					//RemoveProhibitedAttachments(pSoldier, this, usResult);
@@ -5510,7 +5509,7 @@ BOOLEAN OBJECTTYPE::AttachObjectNAS( SOLDIERTYPE * pSoldier, OBJECTTYPE * pAttac
 					
 					UINT16 usOldItem = this->usItem;
 					this->usItem = usResult;
-					VRArtilleryItemMerged( usResult );	// VR: what making this item unlocks
+					VRArtilleryItemMerged( usResult );	// VR: may unlock artillery
 
 					//WarmSteel - Replaced this with one that also checks default attachments, otherwise you could not replace built-in bonuses with default inseperable attachments.
 					//RemoveProhibitedAttachments(pSoldier, this, usResult);
@@ -5678,7 +5677,7 @@ BOOLEAN OBJECTTYPE::AttachObjectNAS( SOLDIERTYPE * pSoldier, OBJECTTYPE * pAttac
 
 				UINT16 usOldItem = this->usItem;
 				this->usItem = usResult;
-				VRArtilleryItemMerged( usResult );	// VR: what making this item unlocks
+				VRArtilleryItemMerged( usResult );	// VR: may unlock artillery
 
 				//WarmSteel - Replaced this with one that also checks default attachments, otherwise you could not replace built-in bonuses with default inseperable attachments.
 				//RemoveProhibitedAttachments(pSoldier, this, usResult);
@@ -7714,7 +7713,7 @@ BOOLEAN AutoPlaceObject( SOLDIERTYPE * pSoldier, OBJECTTYPE * pObj, BOOLEAN fNew
 						{
 							pSoldier->flags.DropPackFlag = FALSE;
 							pSoldier->flags.ZipperFlag = FALSE;
-							if( fRenderBackpackButtons )	// VR: not while the panel's pictures may be unloaded
+							if( fRenderBackpackButtons )	// VR: panel pictures may be unloaded
 								RenderBackpackButtons(ACTIVATE_BUTTON);	/* CHRISL: Needed for new inventory backpack buttons */
 							if(pObj->exists() == false || fStackOrSingleSlot)
 								return( TRUE );
@@ -10619,7 +10618,7 @@ INT16 GetGearAPBonus( SOLDIERTYPE * pSoldier )
 		{
 			OBJECTTYPE* pObj = &pSoldier->inv[j];
 
-			// VR: the worn piece itself counts again, not only what is attached to it (lost in 1.13 in May 2012)
+			// VR: the worn piece itself counts, not only its attachments
 			bonus += Item[pObj->usItem].APBonus;
 
 			for (attachmentList::iterator iter = (*pObj)[0]->attachments.begin(); iter != (*pObj)[0]->attachments.end(); ++iter) 
@@ -10632,8 +10631,7 @@ INT16 GetGearAPBonus( SOLDIERTYPE * pSoldier )
 		}
 	}
 
-	// VR: the items' values were brought to the scale of AP_MAXIMUM when they were read; CalcActionPoints counts in
-	// hundredths and does the same to its sum. Without turning them back they would be scaled twice (V:R plays with 25).
+	// VR: values were scaled to AP_MAXIMUM on reading and CalcActionPoints scales again; undo one
 	return( DynamicAdjustAPConstants( bonus, bonus, TRUE ) );
 }
 
@@ -11909,7 +11907,7 @@ INT16 GetTotalVisionRangeBonus( SOLDIERTYPE * pSoldier, UINT8 bLightLevel )
 
 	// Flugente: add sight range bonus due to disabilities, traits etc. (not equipment)
 	bonus += pSoldier->GetSightRangeBonus();
-	bonus += VRDrugSightRangeBonus( pSoldier );	// VR: a drug that sharpens or dulls the eyes
+	bonus += VRDrugSightRangeBonus( pSoldier );	// VR: drug effect
 
 	// SANDRO - STOMP traits - Scouting bonus for sight range with binoculars and similar
 	if ( gGameOptions.fNewTraitSystem && HAS_SKILL_TRAIT( pSoldier, SCOUTING_NT ) && pSoldier->bSectorZ == 0 )
@@ -12016,7 +12014,7 @@ UINT8 GetPercentTunnelVision( SOLDIERTYPE * pSoldier )
 
 	// Flugente: it would be unreasonable to apply helmet penalties if we already look through a scope, so have those separated
 	bonus = max( bonus_body, bonus_gun );
-	bonus = VRDrugTunnelVision( pSoldier, bonus );	// VR: a drug that narrows the field of view
+	bonus = VRDrugTunnelVision( pSoldier, bonus );	// VR: drug effect
 
 	// SANDRO - STOMP traits - Scouting tunnel vision reduction with binoculars and similar
 	if ( gGameOptions.fNewTraitSystem && HAS_SKILL_TRAIT( pSoldier, SCOUTING_NT ) && pSoldier->bSectorZ == 0 )
@@ -15004,7 +15002,7 @@ BOOLEAN OBJECTTYPE::TransformObject( SOLDIERTYPE * pSoldier, UINT8 ubStatusIndex
 	}
 
 	// Play a gun-cocking sound, it's the best one we've got ATM.
-	if ( !VRPlayTransformSound( pSoldier, usOrigItem ) )	// VR: V:R's sound of emptying a sandbag
+	if ( !VRPlayTransformSound( pSoldier, usOrigItem ) )	// VR: sandbag sound
 	PlayJA2Sample( ATTACH_TO_GUN, RATE_11025, SoundVolume( MIDVOLUME, pSoldier->sGridNo ), 1, SoundDir( pSoldier->sGridNo ) );		
 
 	// Before we continue, lets check whether our object is in the sector inventory.
@@ -15932,7 +15930,7 @@ UINT8 GetInventorySleepModifier( SOLDIERTYPE *pSoldier )
 
 void AttachDefaultAttachments(OBJECTTYPE *pObj, BOOLEAN fAllDefaultAttachments)//dnl ch75 261013
 {
-	if(pObj->usItem && ( gGameOptions.ubAttachmentSystem || VRDefaultAttachmentsUnderOldSystem() ))	// VR: under the old attachment system too
+	if(pObj->usItem && ( gGameOptions.ubAttachmentSystem || VRDefaultAttachmentsUnderOldSystem() ))	// VR: old system too
 	{
 		RemoveProhibitedAttachments(NULL, pObj, pObj->usItem);
 		//Madd: ok, so this drives me nuts -- why bother with default attachments if the map isn't going to load them for you?  

@@ -1,5 +1,5 @@
 #include <iostream>
-#include "VRTilePool.h"	// VR: the tile pool
+#include "VRTilePool.h"	// VR: tile pool
 #include "VRGameOptions.h"	// VR: Die Hard starting cash
 #include <sstream>
 
@@ -3554,7 +3554,7 @@ static int l_GetusTotalDaysServed(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		ProfileID ProfilID = lua_tointeger(L, 1);	// VR: not cut to one byte
+		ProfileID ProfilID = lua_tointeger(L, 1);	// VR: was UINT8
 		UINT32 val = gMercProfiles[ProfilID].usTotalDaysServed;
 		lua_pushinteger(L, val);
 	}
@@ -5208,7 +5208,7 @@ static int l_SetProfileFaceData(lua_State* L)
 	if (lua_gettop(L) >= 6)
 	{
 		ProfileID ubCharNum = lua_tointeger(L, 1);
-		UINT16 ubFaceIndex = lua_tointeger(L, 2);	// VR: was one byte
+		UINT16 ubFaceIndex = lua_tointeger(L, 2);	// VR: was UINT8
 		UINT16 usEyesX = lua_tointeger(L, 3);
 		UINT16 usEyesY = lua_tointeger(L, 4);
 		UINT16 usMouthX = lua_tointeger(L, 5);
@@ -5225,7 +5225,7 @@ static int l_GetProfileFaceData(lua_State* L)
 	{
 		ProfileID ubCharNum = lua_tointeger(L, 1);
 
-		UINT16 ubFaceIndex = gMercProfiles[ubCharNum].ubFaceIndex;	// VR: was one byte
+		UINT16 ubFaceIndex = gMercProfiles[ubCharNum].ubFaceIndex;	// VR: was UINT8
 		UINT16 usEyesX = gMercProfiles[ubCharNum].usEyesX;
 		UINT16 usEyesY = gMercProfiles[ubCharNum].usEyesY;
 		UINT16 usMouthX = gMercProfiles[ubCharNum].usMouthX;
@@ -5991,7 +5991,7 @@ static int l_AddRemoveObjectToUnLoadedMapTempFile(lua_State* L)
 	if (lua_gettop(L) >= 5)
 	{
 		uiMapIndex = lua_tointeger(L, 1);
-		usIndex = (UINT16)VRTileFrom113( lua_tointeger(L, 2) );	// VR: a script names a tile by 1.13's number
+		usIndex = (UINT16)VRTileFrom113( lua_tointeger(L, 2) );	// VR: 1.13's tile number
 		sSectorX = lua_tointeger(L, 3);
 		sSectorY = lua_tointeger(L, 4);
 		ubSectorZ = lua_tointeger(L, 5);
@@ -6014,7 +6014,7 @@ static int l_RemoveStructFromUnLoadedMapTempFile(lua_State* L)
 	if (lua_gettop(L) >= 5)
 	{
 		uiMapIndex = lua_tointeger(L, 1);
-		usIndex = (UINT16)VRTileFrom113( lua_tointeger(L, 2) );	// VR: a script names a tile by 1.13's number
+		usIndex = (UINT16)VRTileFrom113( lua_tointeger(L, 2) );	// VR: 1.13's tile number
 		sSectorX = lua_tointeger(L, 3);
 		sSectorY = lua_tointeger(L, 4);
 		ubSectorZ = lua_tointeger(L, 5);
@@ -6036,7 +6036,7 @@ static int l_AddObjectToUnLoadedMapTempFile(lua_State* L)
 	if (lua_gettop(L) >= 5)
 	{
 		uiMapIndex = lua_tointeger(L, 1);
-		usIndex = (UINT16)VRTileFrom113( lua_tointeger(L, 2) );	// VR: a script names a tile by 1.13's number
+		usIndex = (UINT16)VRTileFrom113( lua_tointeger(L, 2) );	// VR: 1.13's tile number
 		sSectorX = lua_tointeger(L, 3);
 		sSectorY = lua_tointeger(L, 4);
 		ubSectorZ = lua_tointeger(L, 5);
@@ -6058,7 +6058,7 @@ static int l_AddStructToUnLoadedMapTempFile(lua_State* L)
 	if (lua_gettop(L) >= 5)
 	{
 		uiMapIndex = lua_tointeger(L, 1);
-		usIndex = (UINT16)VRTileFrom113( lua_tointeger(L, 2) );	// VR: a script names a tile by 1.13's number
+		usIndex = (UINT16)VRTileFrom113( lua_tointeger(L, 2) );	// VR: 1.13's tile number
 		sSectorX = lua_tointeger(L, 3);
 		sSectorY = lua_tointeger(L, 4);
 		ubSectorZ = lua_tointeger(L, 5);
@@ -6147,7 +6147,7 @@ static int l_RemoveStruct(lua_State* L)
 
 	if (lua_gettop(L) >= 3)
 	{
-		UINT32 uiCheckType = VRTilesetTableSlot( lua_tointeger(L, 1) );	// VR: a script names a tile type by 1.13's number
+		UINT32 uiCheckType = VRTilesetTableSlot( lua_tointeger(L, 1) );	// VR: 1.13's tile type number
 		UINT16 usSubIndex = lua_tointeger(L, 2);
 		UINT32 Gridno = lua_tointeger(L, 3);
 
@@ -6164,7 +6164,7 @@ static int l_AddStructToHead(lua_State* L)
 
 	if (lua_gettop(L) >= 3)
 	{
-		UINT32 uiCheckType = VRTilesetTableSlot( lua_tointeger(L, 1) );	// VR: a script names a tile type by 1.13's number
+		UINT32 uiCheckType = VRTilesetTableSlot( lua_tointeger(L, 1) );	// VR: 1.13's tile type number
 		UINT16 usSubIndex = lua_tointeger(L, 2);
 		UINT32 Gridno = lua_tointeger(L, 3);
 
@@ -7143,7 +7143,7 @@ static int l_EVENT_SoldierGotHit(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		ProfileID UID = lua_tointeger(L, 1);	// VR: not cut to one byte
+		ProfileID UID = lua_tointeger(L, 1);	// VR: was UINT8
 		SOLDIERTYPE* pTarget2;
 
 		if (gMercProfiles[UID].bMercStatus != MERC_IS_DEAD)
@@ -7202,7 +7202,7 @@ static int l_SetSoldierSide(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		ProfileID UID = lua_tointeger(L, 1);	// VR: not cut to one byte
+		ProfileID UID = lua_tointeger(L, 1);	// VR: was UINT8
 		INT8 bNewSide = lua_tointeger(L, 2);
 
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(UID, FALSE);
@@ -7220,7 +7220,7 @@ static int l_CheckSoldierSide(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		ProfileID UID = lua_tointeger(L, 1);	// VR: not cut to one byte
+		ProfileID UID = lua_tointeger(L, 1);	// VR: was UINT8
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(UID, FALSE);
 
 		INT8 bNewSide = -1;
@@ -7240,18 +7240,18 @@ static int l_CheckSoldierNeutral(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		ProfileID UID = lua_tointeger(L, 1);	// VR: not cut to one byte
+		ProfileID UID = lua_tointeger(L, 1);	// VR: was UINT8
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(UID, FALSE);
 
 		if (pSoldier)
 		{
 			BOOLEAN Bool = (pSoldier->aiData.bNeutral);
 			lua_pushboolean(L, Bool);
-			return 1;	// VR: (see the next line)
+			return 1;	// VR: see the next line
 		}
 	}
 
-	lua_pushboolean(L, FALSE);	// VR: nobody with this profile here is not neutral; 1.13 pushed nothing, and the script got its own argument back
+	lua_pushboolean(L, FALSE);	// VR: 1.13 pushed nothing, so the script got its own argument back
 	return 1;
 }
 
@@ -7261,7 +7261,7 @@ static int l_CheckSoldierCivilianGroup(lua_State* L)
 	{
 		INT8 bGroup;
 		SOLDIERTYPE* pSoldier = NULL;
-		ProfileID UID = lua_tointeger(L, 1);	// VR: not cut to one byte
+		ProfileID UID = lua_tointeger(L, 1);	// VR: was UINT8
 
 		pSoldier = FindSoldierByProfileID(UID, FALSE);
 		if (pSoldier)
@@ -7281,7 +7281,7 @@ static int l_CheckSoldierubProfile(lua_State* L)
 	{
 		INT8 bGroup;
 		SOLDIERTYPE* pSoldier = NULL;
-		ProfileID UID = lua_tointeger(L, 1);	// VR: was one byte
+		ProfileID UID = lua_tointeger(L, 1);	// VR: was UINT8
 
 		pSoldier = FindSoldierByProfileID(UID, FALSE);
 		if (pSoldier)
@@ -7300,7 +7300,7 @@ static int l_SetSoldierOrders(lua_State* L)
 	if (lua_gettop(L) >= 2)
 	{
 		SOLDIERTYPE* pSoldier = NULL;
-		ProfileID UID = lua_tointeger(L, 1);	// VR: not cut to one byte
+		ProfileID UID = lua_tointeger(L, 1);	// VR: was UINT8
 		UINT8 Orders = lua_tointeger(L, 2);
 
 		pSoldier = FindSoldierByProfileID(UID, FALSE);
@@ -7317,7 +7317,7 @@ static int l_CheckForPotentialAddToBattleIncrement(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		ProfileID UID = lua_tointeger(L, 1);	// VR: not cut to one byte
+		ProfileID UID = lua_tointeger(L, 1);	// VR: was UINT8
 
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(UID, FALSE);
 
@@ -7332,7 +7332,7 @@ static int l_RecalculateOppCntsDueToNoLongerNeutral(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		ProfileID UID = lua_tointeger(L, 1);	// VR: not cut to one byte
+		ProfileID UID = lua_tointeger(L, 1);	// VR: was UINT8
 
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(UID, FALSE);
 
@@ -7350,7 +7350,7 @@ static int l_CheckSoldierActive(lua_State* L)
 
 	if (lua_gettop(L))
 	{
-		ProfileID UID = lua_tointeger(L, 1);	// VR: not cut to one byte
+		ProfileID UID = lua_tointeger(L, 1);	// VR: was UINT8
 
 		pSoldier = FindSoldierByProfileID(UID, FALSE);
 		if (pSoldier)
@@ -7388,7 +7388,7 @@ static int l_CheckSoldierAssignment(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		ProfileID UID = lua_tointeger(L, 1);	// VR: not cut to one byte
+		ProfileID UID = lua_tointeger(L, 1);	// VR: was UINT8
 
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(UID, FALSE);
 
@@ -7406,7 +7406,7 @@ static int l_GetSoldierTeam(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		ProfileID UID = lua_tointeger(L, 1);	// VR: not cut to one byte
+		ProfileID UID = lua_tointeger(L, 1);	// VR: was UINT8
 
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(UID, FALSE);
 
@@ -7424,7 +7424,7 @@ static int l_ChangeSoldierTeam(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		ProfileID UID = lua_tointeger(L, 1);	// VR: not cut to one byte
+		ProfileID UID = lua_tointeger(L, 1);	// VR: was UINT8
 		INT8 Side = lua_tointeger(L, 2);
 
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(UID, FALSE);
@@ -8672,7 +8672,7 @@ static int l_CheckMercPtrsInCivilianGroup(lua_State* L)
 
 static int l_TileIsOutOfBounds(lua_State* L)
 {
-	// VR: the answer is handed back. 1.13 asked and pushed nothing, so a script got nil
+	// VR: 1.13 pushed nothing, so a script got nil
 	BOOLEAN fOutOfBounds = TRUE;
 	if (lua_gettop(L))
 	{
@@ -8686,9 +8686,8 @@ static int l_TileIsOutOfBounds(lua_State* L)
 
 static int l_ClosestPC(lua_State* L)
 {
-	// VR: two results, the tile of the nearest of the player's mercs and how far away he is; with nobody
-	// there the tile is NOWHERE. 1.13 pushed nothing, and a script cannot be handed the distance through
-	// its second argument as the C++ function is, so every script that used this stopped with an error
+	// VR: returns the nearest merc's tile (NOWHERE if none) and the distance. 1.13 pushed nothing, and Lua
+	// cannot get the distance through an argument.
 	INT32 sGridNo = NOWHERE;
 	INT32 sDistance = 0;
 	if (lua_gettop(L) >= 1)
@@ -10681,7 +10680,7 @@ static int l_SetSoldierbGroupID(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		ProfileID UID = lua_tointeger(L, 1);	// VR: not cut to one byte
+		ProfileID UID = lua_tointeger(L, 1);	// VR: was UINT8
 		INT8 bGroupID = lua_tointeger(L, 2);
 
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(UID, FALSE);
@@ -10698,7 +10697,7 @@ static int l_CheckSoldierbGroupID(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		ProfileID UID = lua_tointeger(L, 1);	// VR: not cut to one byte
+		ProfileID UID = lua_tointeger(L, 1);	// VR: was UINT8
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(UID, FALSE);
 
 		INT8 bGroupID = NUMBER_OF_SQUADS;
@@ -10717,7 +10716,7 @@ static int l_CheckSoldierSectorY(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		ProfileID UID = lua_tointeger(L, 1);	// VR: not cut to one byte
+		ProfileID UID = lua_tointeger(L, 1);	// VR: was UINT8
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(UID, FALSE);
 
 		INT16 SectorY = 0;
@@ -10736,7 +10735,7 @@ static int l_CheckSoldierSectorX(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		ProfileID UID = lua_tointeger(L, 1);	// VR: not cut to one byte
+		ProfileID UID = lua_tointeger(L, 1);	// VR: was UINT8
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(UID, FALSE);
 
 		INT16 SectorX = 0;
@@ -10755,7 +10754,7 @@ static int l_CheckSoldierSectorZ(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		ProfileID UID = lua_tointeger(L, 1);	// VR: not cut to one byte
+		ProfileID UID = lua_tointeger(L, 1);	// VR: was UINT8
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(UID, FALSE);
 
 		INT8 SectorZ = 0;
@@ -10774,7 +10773,7 @@ static int l_SetSoldierSectorY(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		ProfileID UID = lua_tointeger(L, 1);	// VR: not cut to one byte
+		ProfileID UID = lua_tointeger(L, 1);	// VR: was UINT8
 		INT16 SectorY = lua_tointeger(L, 2);
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(UID, FALSE);
 
@@ -10791,7 +10790,7 @@ static int l_SetSoldierSectorX(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		ProfileID UID = lua_tointeger(L, 1);	// VR: not cut to one byte
+		ProfileID UID = lua_tointeger(L, 1);	// VR: was UINT8
 		INT16 SectorX = lua_tointeger(L, 2);
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(UID, FALSE);
 
@@ -10808,7 +10807,7 @@ static int l_SetSoldierSectorZ(lua_State* L)
 {
 	if (lua_gettop(L) >= 2)
 	{
-		ProfileID UID = lua_tointeger(L, 1);	// VR: not cut to one byte
+		ProfileID UID = lua_tointeger(L, 1);	// VR: was UINT8
 		INT8 SectorZ = lua_tointeger(L, 2);
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(UID, FALSE);
 
@@ -11149,7 +11148,7 @@ static int l_SetStartingCashDifLevel(lua_State* L)
 	{
 		INT32 DifficultyLevel = lua_tointeger(L, 1);
 
-		// VR: Die Hard mode starts with less
+		// VR: Die Hard starts with less
 		AddTransactionToPlayersBook(ANONYMOUS_DEPOSIT, 0, GetWorldTotalMin(), VRStartingCash( zDiffSetting[DifficultyLevel].iStartingCash ));
 	}
 
@@ -11769,7 +11768,7 @@ static int l_AddArmsDealerAdditionalIntelDataItem(lua_State* L)
 	return 0;
 }
 
-void LuaAddPhotoData(INT16 sSectorX, INT16 sSectorY, INT8 bSectorZ, INT32 sGridNo, INT8 bLevel, ProfileID ubPhotographerProfile, UINT16 room, ProfileID usTargetProfile)	// VR: the photographed profile is not cut to one byte
+void LuaAddPhotoData(INT16 sSectorX, INT16 sSectorY, INT8 bSectorZ, INT32 sGridNo, INT8 bLevel, ProfileID ubPhotographerProfile, UINT16 room, ProfileID usTargetProfile)	// VR: was UINT8
 {
 	LuaState _LS(LuaState::GET(lua::LUA_STATE_OVERHEAD));
 

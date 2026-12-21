@@ -1055,7 +1055,7 @@ UINT32 uiSound, uiTime, uiPosition;
 	return(0);
 }
 
-// VR: the length of a playing sound, so that the parts of a snitch's report can follow each other without a gap (Vengeance/VRSnitchLines.h)
+// VR: lets a snitch's report play without gaps
 UINT32 SoundGetLengthMs(UINT32 uiSoundID)
 {
 UINT32 uiSound;

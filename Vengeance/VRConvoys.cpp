@@ -11,8 +11,7 @@
 #include <ctype.h>
 #include <stdlib.h>
 
-// 1.13's own, in Strategic/Strategic AI.cpp, not in a header: the group's men go to the reinforcement pool, its
-// vehicles back to the deployment's stock, and the group is removed
+// Strategic AI.cpp, not in a header: men to the reinforcement pool, vehicles to stock, group removed
 void TransferGroupToPool( GROUP **pGroup );
 
 #define VR_CONVOY_MAX_BASES		4
@@ -47,8 +46,7 @@ void VRLoadConvoyBases( void )
 {
 	CIniReader iniReader( "Ja2_Options.ini" );
 	char szBases[ 128 ];
-	// V:R's value as the default: Burton Airport, then the strategic AI's headquarters in Burton (Andrzej, 15 December
-	// 2026: "From P3"; his "N3, then N16." of the day before could not work, see VRConvoys.h)
+	// default: Burton Airport, then the strategic AI's headquarters
 	iniReader.ReadString( "Strategic Gameplay Settings", "STRATEGIC_TRANSPORT_GROUPS_BASES", "N3,P3", szBases, sizeof( szBases ) );
 
 	gubVRConvoyBaseCount = 0;
@@ -113,7 +111,6 @@ UINT8 VRConvoyHomeSector( GROUP* pGroup )
 	if ( pGroup && VRIsConvoyBase( pGroup->ubCreatedSectorID ) && VREnemyHolds( pGroup->ubCreatedSectorID ) )
 		return( pGroup->ubCreatedSectorID );
 
-	// else the first base the enemy still holds, else the strategic AI's headquarters
 	const UINT8 ubBase = VRConvoyDepartureSector();
 	return( ubBase != VR_CONVOY_NO_SECTOR ? ubBase : VRHeadquarters() );
 }
@@ -147,7 +144,7 @@ BOOLEAN VRConvoyHomeLost( GROUP** ppGroup )
 	if ( VREnemyHolds( ubHere ) )
 		return( FALSE );
 
-	// the home was lost while the convoy was on its way back: on to the next home, if the enemy holds one
+	// home lost on the way back: on to the next one the enemy holds
 	const UINT8 ubHome = VRConvoyHomeSector( pGroup );
 	if ( ubHome != ubHere && VREnemyHolds( ubHome ) )
 	{
@@ -156,7 +153,6 @@ BOOLEAN VRConvoyHomeLost( GROUP** ppGroup )
 		return( TRUE );
 	}
 
-	// nowhere left to go: the convoy is broken up, and the enemy is paid nothing
 	TransferGroupToPool( ppGroup );
 	return( TRUE );
 }

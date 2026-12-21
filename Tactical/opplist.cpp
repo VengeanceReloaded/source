@@ -1,7 +1,7 @@
 	#include "sgp.h"
-#include "VRStory.h"	// VR: V:R's quests
-#include "VRDrugs.h"	// VR: V:R's kinds of drug effect
-#include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
+#include "VRStory.h"	// VR: quests
+#include "VRDrugs.h"	// VR: drug effects
+#include "VRRoles.h"	// VR: character roles
 	#include "Isometric Utils.h"
 	#include "Overhead.h"
 	#include "Event Pump.h"
@@ -45,8 +45,8 @@
 	#include "Vehicles.h"
 #include "GameInitOptionsScreen.h"
 #include "connect.h"
-#include "VRCivSides.h"	// VR: rival civilian groups on one team
-#include "VRCivVoices.h"	// VR: the voices of V:R's generated people
+#include "VRCivSides.h"	// VR: rival civilian groups
+#include "VRCivVoices.h"	// VR: civilian voices
 #include "../ModularizedTacticalAI/include/Plan.h"
 #include "../ModularizedTacticalAI/include/PlanFactoryLibrary.h"
 #include "../ModularizedTacticalAI/include/AbstractPlanFactory.h"
@@ -130,15 +130,15 @@ UINT8			gubNumShouldBecomeHostileOrSayQuote;
 // NB this ID is set for someone opening a door
 SoldierID		gubInterruptProvoker = NOBODY;
 
-INT8 gbPublicOpplist[VR_SIGHTING_LISTS][TOTAL_SOLDIERS];	// VR: a list per team and per civilian side of its own
+INT8 gbPublicOpplist[VR_SIGHTING_LISTS][TOTAL_SOLDIERS];	// VR: a list per team and per civilian side
 INT8 gbSeenOpponents[TOTAL_SOLDIERS][TOTAL_SOLDIERS];
 INT32 gsLastKnownOppLoc[TOTAL_SOLDIERS][TOTAL_SOLDIERS];		// merc vs. merc
 INT8 gbLastKnownOppLevel[TOTAL_SOLDIERS][TOTAL_SOLDIERS];
-INT32 gsPublicLastKnownOppLoc[VR_SIGHTING_LISTS][TOTAL_SOLDIERS];	// team vs. merc	// VR: a list per team and per civilian side of its own
-INT8 gbPublicLastKnownOppLevel[VR_SIGHTING_LISTS][TOTAL_SOLDIERS];	// VR: a list per team and per civilian side of its own
-UINT8 gubPublicNoiseVolume[VR_SIGHTING_LISTS];	// VR: a list per team and per civilian side of its own
-INT32 gsPublicNoiseGridNo[VR_SIGHTING_LISTS];	// VR: a list per team and per civilian side of its own
-INT8	gbPublicNoiseLevel[VR_SIGHTING_LISTS];	// VR: a list per team and per civilian side of its own
+INT32 gsPublicLastKnownOppLoc[VR_SIGHTING_LISTS][TOTAL_SOLDIERS];	// team vs. merc	// VR: sighting lists
+INT8 gbPublicLastKnownOppLevel[VR_SIGHTING_LISTS][TOTAL_SOLDIERS];	// VR: sighting lists
+UINT8 gubPublicNoiseVolume[VR_SIGHTING_LISTS];	// VR: sighting lists
+INT32 gsPublicNoiseGridNo[VR_SIGHTING_LISTS];	// VR: sighting lists
+INT8	gbPublicNoiseLevel[VR_SIGHTING_LISTS];	// VR: sighting lists
 
 UINT8 gubKnowledgeValue[10][10] =
  {
@@ -948,7 +948,7 @@ void HandleSight(SOLDIERTYPE *pSoldier, UINT8 ubSightFlags)
 			if (pThem != NULL && pThem->stats.bLife >= OKLIFE)
 			{
 				// if this merc is on the same team as the target soldier
-				if (VRAreTeamMates( pThem, pSoldier ))	// VR: 1.13 tests the team alone; rival civilian groups share a team
+				if (VRAreTeamMates( pThem, pSoldier ))	// VR: rival groups share a team
 					continue;		// he doesn't look (he ALWAYS knows about him)
 
 				// other human team's merc report sightings to their teams now
@@ -1070,7 +1070,7 @@ INT16 TeamNoLongerSeesMan( UINT8 ubTeam, SOLDIERTYPE *pOpponent, SoldierID ubExc
 			continue;			// skip to next teammate, I KNOW I don't see him...
 
 		// if this merc is not on the same team
-		if ( !VRUsesSightingList( pMate, ubTeam ) )	// VR: rival civilian groups share a team, not a list
+		if ( !VRUsesSightingList( pMate, ubTeam ) )	// VR: rival groups have their own lists
 			continue;	// skip him, he's no teammate at all!
 
 		// if this merc is not active, at base, on assignment, dead, unconscious
@@ -1768,7 +1768,7 @@ void ManLooksForOtherTeams(SOLDIERTYPE *pSoldier)
 	if (pOpponent && pOpponent->stats.bLife)
 	{
 	 // and if he's on another team...
-	 if (!VRAreTeamMates( pSoldier, pOpponent ))	// VR: 1.13 tests the team alone; rival civilian groups share a team
+	 if (!VRAreTeamMates( pSoldier, pOpponent ))	// VR: rival groups share a team
 	 {
 
 			// use both sides actual x,y co-ordinates (neither side's moving)
@@ -1975,7 +1975,7 @@ INT16 ManLooksForMan(SOLDIERTYPE *pSoldier, SOLDIERTYPE *pOpponent, UINT8 ubCall
 
 
 	// if he's looking for a guy who is on the same team
-	if (VRAreTeamMates( pSoldier, pOpponent ))	// VR: 1.13 tests the team alone; rival civilian groups share a team
+	if (VRAreTeamMates( pSoldier, pOpponent ))	// VR: rival groups share a team
 	{
 /*
 #ifdef BETAVERSION
@@ -2171,7 +2171,7 @@ void ManSeesMan(SOLDIERTYPE *pSoldier, SOLDIERTYPE *pOpponent, INT32 sOppGridNo,
 	if (!pOpponent->bActive || !pOpponent->bInSector || pOpponent->stats.bLife <= 0)
 		return;
 	// if we're somehow seeing a guy who is on the same team
-	if (VRAreTeamMates( pSoldier, pOpponent ))	// VR: 1.13 tests the team alone; rival civilian groups share a team
+	if (VRAreTeamMates( pSoldier, pOpponent ))	// VR: rival groups share a team
 		return;
 	// Flugente: if the other guy is in med or deep water and wearing scua gear, then we cannot see him as he is submerged
 	if ( pOpponent->UsesScubaGear() )
@@ -2194,7 +2194,7 @@ void ManSeesMan(SOLDIERTYPE *pSoldier, SOLDIERTYPE *pOpponent, INT32 sOppGridNo,
 	{
 		if ( pOpponent->bTeam == gbPlayerNum )
 		{
-			VRSoldierFirstSeesPlayerSide( pSoldier, pOpponent );	// VR: sightings that V:R's quests react to
+			VRSoldierFirstSeesPlayerSide( pSoldier, pOpponent );	// VR: quests
 			if ( pSoldier->ubProfile != NO_PROFILE )
 			{
 				if ( pSoldier->bTeam == CIV_TEAM )
@@ -2464,7 +2464,7 @@ void ManSeesMan(SOLDIERTYPE *pSoldier, SOLDIERTYPE *pOpponent, INT32 sOppGridNo,
 				pSoldier->usQuoteSaidExtFlags |= SOLDIER_QUOTE_SAID_EXT_MIKE;
 			}
 #endif
-			else if ( ( ( pOpponent->ubProfile == JOEY && !VRPlaysAnotherPart( JOEY ) ) || VRIsRunawayBoy( pOpponent->ubProfile ) ) && gfPlayerTeamSawJoey == FALSE )	// VR: V:R's runaway boy, and not its Joey
+			else if ( ( ( pOpponent->ubProfile == JOEY && !VRPlaysAnotherPart( JOEY ) ) || VRIsRunawayBoy( pOpponent->ubProfile ) ) && gfPlayerTeamSawJoey == FALSE )	// VR: V:R's runaway boy, not its Joey
 			{
 				TacticalCharacterDialogue( pSoldier, QUOTE_SPOTTED_JOEY );
 				gfPlayerTeamSawJoey = TRUE;
@@ -2926,7 +2926,7 @@ else
 		if (pSoldier != NULL && pSoldier->stats.bLife >= OKLIFE	&& (pSoldier->ubBodyType != LARVAE_MONSTER))
 		{
 			// if this merc is on the same team as the target soldier
-			if (VRAreTeamMates( pSoldier, pOpponent ))	// VR: 1.13 tests the team alone; rival civilian groups share a team
+			if (VRAreTeamMates( pSoldier, pOpponent ))	// VR: rival groups share a team
 			{
 				continue;		// he doesn't look (he ALWAYS knows about him)
 			}
@@ -3044,7 +3044,7 @@ void RemoveManAsTarget(SOLDIERTYPE *pSoldier)
 	SoldierID ubTarget = pSoldier->ubID;
 
 	// clean up the public opponent lists and locations
-	for (ubLoop = 0; ubLoop < VR_SIGHTING_LISTS; ubLoop++)	// VR: MAXTEAMS in 1.13; the lists of the civilian sides too
+	for (ubLoop = 0; ubLoop < VR_SIGHTING_LISTS; ubLoop++)	// VR: was MAXTEAMS
 	{ 	// never causes any additional looks
 		UpdatePublic(ubLoop, ubTarget, NOT_HEARD_OR_SEEN, NOWHERE, 0);
 	}
@@ -3104,7 +3104,7 @@ void RemoveManAsTarget(SOLDIERTYPE *pSoldier)
 
 	ResetLastKnownLocs(pSoldier);
 
-	if (VRLastMercToRadio( pSoldier ) == ubTarget)	// VR: kept per sighting list
+	if (VRLastMercToRadio( pSoldier ) == ubTarget)	// VR: per sighting list
 		VRLastMercToRadio( pSoldier ) = NOBODY;	// VR
 }
 
@@ -3143,7 +3143,7 @@ void UpdatePublic(UINT8 ubTeam, SoldierID ubID, INT8 bNewOpplist, INT32 sGridNo,
 		for ( ; cnt <= gTacticalStatus.Team[VRSightingListTeam( ubTeam )].bLastID; ++cnt )	// VR
 		{
 			pSoldier = cnt;
-			if ( !VRUsesSightingList( pSoldier, ubTeam ) ) continue;	// VR: rival civilian groups share a team, not a list
+			if ( !VRUsesSightingList( pSoldier, ubTeam ) ) continue;	// VR: rival groups have their own lists
 			// if this soldier is active, in this sector, and well enough to look
 			if (pSoldier->bActive && pSoldier->bInSector && (pSoldier->stats.bLife >= OKLIFE) && !( pSoldier->flags.uiStatusFlags & SOLDIER_GASSED ) )
 			{
@@ -3326,7 +3326,7 @@ void InitOpponentKnowledgeSystem(void)
 
 	memset(gbSeenOpponents,0,sizeof(gbSeenOpponents));
 	memset(gbPublicOpplist,NOT_HEARD_OR_SEEN,sizeof(gbPublicOpplist));
-	VRResetOwnSideLists();	// VR: the loop below empties the teams' lists only
+	VRResetOwnSideLists();	// VR: the loop below does the teams' lists only
 
 	for (iTeam=0; iTeam < MAXTEAMS; iTeam++)
 	{
@@ -3668,7 +3668,7 @@ void RadioSightings(SOLDIERTYPE *pSoldier, UINT16 ubAbout, UINT8 ubTeamToRadioTo
 		fprintf(NetDebugFile,"\tNPC %d(%s) radios his sightings to his team\n",ptr->guynum,ExtMen[ptr->guynum].name);
 #endif
 
-	VRLastMercToRadio( pSoldier ) = pSoldier->ubID;	// VR: kept per sighting list
+	VRLastMercToRadio( pSoldier ) = pSoldier->ubID;	// VR: per sighting list
 
 
 	// who are we radioing about?
@@ -5376,7 +5376,7 @@ UINT8 MovementNoise(SOLDIERTYPE *pSoldier)
 		iStealthSkill -= 20; // 20% penalty
 	}
 
-	iStealthSkill += VRDrugStealthModifier( pSoldier );	// VR: adrenaline makes him easier to notice
+	iStealthSkill += VRDrugStealthModifier( pSoldier );	// VR: drug effect
 
 	iStealthSkill = __max(iStealthSkill, 0);
 
@@ -5539,7 +5539,7 @@ UINT8 DoorOpeningNoise( SOLDIERTYPE *pSoldier )
 
 void MakeNoise(SoldierID ubNoiseMaker, INT32 sGridNo, INT8 bLevel, UINT8 ubTerrType, UINT8 ubVolume, UINT8 ubNoiseType,  STR16 zNoiseMessage )
 {
-	if ( VRNoiseIsMuted( ubNoiseMaker, ubNoiseType ) ) return;	// VR: a scene of V:R's whose shots bring nobody running
+	if ( VRNoiseIsMuted( ubNoiseMaker, ubNoiseType ) ) return;	// VR: scene: shots bring nobody
 	EV_S_NOISE	SNoise;
 
 	SNoise.ubNoiseMaker = ubNoiseMaker;
@@ -5834,7 +5834,7 @@ void ProcessNoise( SoldierID ubNoiseMaker, INT32 sGridNo, INT8 bLevel, UINT8 ubT
 			// CJC: changed to if the side is the same side as the noise maker's!
 			// CJC: changed back!
 
-			if (bTeam == ubNoiseMaker->bTeam && !VRTeamHasOwnSides( bTeam ))	// VR: a team with rival civilian groups hears its own members
+			if (bTeam == ubNoiseMaker->bTeam && !VRTeamHasOwnSides( bTeam ))	// VR: rival groups on a team hear each other
 			{
 				continue;
 			}
@@ -5942,7 +5942,7 @@ void ProcessNoise( SoldierID ubNoiseMaker, INT32 sGridNo, INT8 bLevel, UINT8 ubT
 				continue;			// skip him!
 			}
 
-			// VR: the noise maker's own team is no longer skipped as a whole (see above), so skip his comrades here
+			// VR: own comrades; the team is not skipped above
 			if ( ubNoiseMaker < TOTAL_SOLDIERS && bTeam == ubNoiseMaker->bTeam && VRAreTeamMates( pSoldier, ubNoiseMaker ) )
 			{
 				continue;
@@ -6798,10 +6798,10 @@ void TellPlayerAboutNoise( SOLDIERTYPE *pSoldier, SoldierID ubNoiseMaker, INT32 
 			// sevenfm: play voice taunt (check that noise string is a filename)
 			if (gTauntsSettings.fTauntVoice	 &&
 				strlen(filename) != 0 &&
-				VRHeardVoiceTaunt(filename))	// VR: V:R's recordings lie under Voice, not VoiceTaunts; without this the file's name is shown as the speech and nothing is heard
+				VRHeardVoiceTaunt(filename))	// VR: V:R's recordings are under Voice
 			{
 				UINT32 playResult = PlayJA2SampleFromFile(filename, RATE_11025, SoundVolume(HIGHVOLUME, pSoldier->sGridNo), 1, SoundDir(pSoldier->sGridNo));
-				VRShowVoiceTauntWords( pSoldier, ubNoiseMaker, filename );	// VR: the words of the recording, if it has any, as a written taunt is shown
+				VRShowVoiceTauntWords( pSoldier, ubNoiseMaker, filename );	// VR: the recording's words, if any
 				if (playResult == SOUND_ERROR && gTauntsSettings.fTauntVoiceShowInfo)
 					ScreenMsg(FONT_MCOLOR_LTRED, MSG_INTERFACE, L"Noise: Failed to play taunt");
 			}
@@ -6928,7 +6928,7 @@ void VerifyAndDecayOpplist(SOLDIERTYPE *pSoldier)
 		if (pOpponent != NULL && pOpponent->stats.bLife)
 		{
 			// if this merc is on the same team, he's no opponent, so skip him
-			if (VRAreTeamMates( pSoldier, pOpponent ))	// VR: 1.13 tests the team alone; rival civilian groups share a team
+			if (VRAreTeamMates( pSoldier, pOpponent ))	// VR: rival groups share a team
 			{
 				continue;
 			}
@@ -7026,7 +7026,7 @@ void DecayIndividualOpplist(SOLDIERTYPE *pSoldier)
 		if (pOpponent != NULL && pOpponent->stats.bLife)
 		{
 			// if this merc is on the same team, he's no opponent, so skip him
-			if (VRAreTeamMates( pSoldier, pOpponent ))	// VR: 1.13 tests the team alone; rival civilian groups share a team
+			if (VRAreTeamMates( pSoldier, pOpponent ))	// VR: rival groups share a team
 			{
 				continue;
 			}
@@ -7081,7 +7081,7 @@ void VerifyPublicOpplistDueToDeath(SOLDIERTYPE *pSoldier)
 		if (pOpponent != NULL && pOpponent->stats.bLife)
 		{
 			// if this opponent is on the same team, he's no opponent, so skip him
-			if (VRAreTeamMates( pSoldier, pOpponent ))	// VR: 1.13 tests the team alone; rival civilian groups share a team
+			if (VRAreTeamMates( pSoldier, pOpponent ))	// VR: rival groups share a team
 			{
 				continue;
 			}
@@ -7104,7 +7104,7 @@ void VerifyPublicOpplistDueToDeath(SOLDIERTYPE *pSoldier)
 					if (pTeamMate != NULL && pTeamMate->stats.bLife)
 					{
 						// if this opponent is NOT on the same team, then skip him
-						if (!VRAreTeamMates( pTeamMate, pSoldier ))	// VR: 1.13 tests the team alone; rival civilian groups share a team
+						if (!VRAreTeamMates( pTeamMate, pSoldier ))	// VR: rival groups share a team
 						{
 							continue;
 						}
@@ -7170,7 +7170,7 @@ void DecayPublicOpplist(INT8 bTeam)
 		pSoldier = MercSlots[uiLoop];
 
 		// for every active, living soldier on ANOTHER team
-		if (pSoldier && pSoldier->stats.bLife && !VRUsesSightingList( pSoldier, (UINT8)bTeam ))	// VR: 1.13 tests the team; rival civilian groups are on one
+		if (pSoldier && pSoldier->stats.bLife && !VRUsesSightingList( pSoldier, (UINT8)bTeam ))	// VR: rival groups share a team
 		{
 			// hang a pointer to the byte holding team's public opplist for this merc
 			pbPublOL = &gbPublicOpplist[bTeam][pSoldier->ubID];
@@ -7223,7 +7223,7 @@ void DecayPublicOpplist(INT8 bTeam)
 	// decay watched locs as well
 	DecayWatchedLocs( bTeam );
 
-	VRDecayOwnSideLists( bTeam );	// VR: the lists of the civilian sides on this team
+	VRDecayOwnSideLists( bTeam );	// VR: civilian sides' lists
 }
 
 // bit of a misnomer; this is now decay all opplists
@@ -7270,7 +7270,7 @@ void RecalculateOppCntsDueToNoLongerNeutral( SOLDIERTYPE * pSoldier )
 			pOpponent = MercSlots[uiLoop];
 
 			// for every active, living soldier on ANOTHER team
-			if (pOpponent && pOpponent->stats.bLife && !pOpponent->aiData.bNeutral && !VRAreTeamMates( pOpponent, pSoldier ) && (!CONSIDERED_NEUTRAL( pOpponent, pSoldier ) && !CONSIDERED_NEUTRAL( pSoldier, pOpponent ) && (pSoldier->bSide != pOpponent->bSide)) )	// VR: 1.13 tests the team alone; rival civilian groups share a team
+			if (pOpponent && pOpponent->stats.bLife && !pOpponent->aiData.bNeutral && !VRAreTeamMates( pOpponent, pSoldier ) && (!CONSIDERED_NEUTRAL( pOpponent, pSoldier ) && !CONSIDERED_NEUTRAL( pSoldier, pOpponent ) && (pSoldier->bSide != pOpponent->bSide)) )	// VR: rival groups share a team
 			{
 				if ( pSoldier->aiData.bOppList[pOpponent->ubID] == SEEN_CURRENTLY )
 				{
@@ -7302,7 +7302,7 @@ void RecalculateOppCntsDueToBecomingNeutral( SOLDIERTYPE * pSoldier )
 			pOpponent = MercSlots[uiLoop];
 
 			// for every active, living soldier on ANOTHER team
-			if (pOpponent && pOpponent->stats.bLife && !pOpponent->aiData.bNeutral && !VRAreTeamMates( pOpponent, pSoldier ) && !CONSIDERED_NEUTRAL( pSoldier, pOpponent ) && (pSoldier->bSide != pOpponent->bSide) && pSoldier->RecognizeAsCombatant(pOpponent->ubID) )	// VR: 1.13 tests the team alone; rival civilian groups share a team
+			if (pOpponent && pOpponent->stats.bLife && !pOpponent->aiData.bNeutral && !VRAreTeamMates( pOpponent, pSoldier ) && !CONSIDERED_NEUTRAL( pSoldier, pOpponent ) && (pSoldier->bSide != pOpponent->bSide) && pSoldier->RecognizeAsCombatant(pOpponent->ubID) )	// VR: rival groups share a team
 			{
 				if ( pOpponent->aiData.bOppList[pSoldier->ubID] == SEEN_CURRENTLY )
 				{

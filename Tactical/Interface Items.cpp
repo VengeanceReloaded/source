@@ -1,6 +1,6 @@
 	#include "mapscreen.h"
-	#include "VRInterface.h"	// VR: V:R's own pictures
-	#include "VRUnjam.h"	// VR: "Unjam" in the transformation menu
+	#include "VRInterface.h"	// VR: own pictures
+	#include "VRUnjam.h"	// VR: "Unjam" menu entry
 	#include "VRGunPictures.h"	// VR: guns drawn with their parts
 	#include <stdio.h>
 	#include "sgp.h"
@@ -1482,7 +1482,7 @@ BOOLEAN InitInvSlotInterface( INV_REGION_DESC *pRegionDesc , INV_REGION_DESC *pC
 		FilenameForBPP("INTERFACE\\inventory_figure_Vehicle_h.sti", VObjectDesc.ImageFile);
 		CHECKF( AddVideoObject( &VObjectDesc, &(guiBodyInvVO[ 4 ][ 1 ] ) ) );
 
-		VRLoadVehicleInventoryPictures();	// VR: a picture of its own for each vehicle, where V:R has one
+		VRLoadVehicleInventoryPictures();	// VR: vehicles' own pictures
 	}
 
 	// add gold key graphic
@@ -1629,7 +1629,7 @@ void ShutdownInvSlotInterface( )
 	{
 		DeleteVideoObjectFromIndex( guiBodyInvVO[ 4 ][ 0 ] );
 		DeleteVideoObjectFromIndex( guiBodyInvVO[ 4 ][ 1 ] );
-		VRDeleteVehicleInventoryPictures();	// VR: the vehicles' own pictures
+		VRDeleteVehicleInventoryPictures();	// VR: vehicles' own pictures
 	}
 
 	DeleteVideoObjectFromIndex( guiGoldKeyVO );
@@ -1662,7 +1662,7 @@ void RenderInvBodyPanel( SOLDIERTYPE *pSoldier, INT16 sX, INT16 sY )
 	// the original statement
 	if ( (gGameExternalOptions.fVehicleInventory) && (pSoldier->flags.uiStatusFlags & SOLDIER_VEHICLE) )
 	{
-		if ( !VRDrawVehicleInventoryPicture( pSoldier, bSubImageIndex, sX, sY ) )	// VR: the vehicle's own picture, where V:R has one
+		if ( !VRDrawVehicleInventoryPicture( pSoldier, bSubImageIndex, sX, sY ) )	// VR: vehicles' own pictures
 		BltVideoObjectFromIndex( guiSAVEBUFFER, guiBodyInvVO[4][bSubImageIndex], 0, sX, sY, VO_BLT_SRCTRANSPARENCY, NULL );
 	}
 	else
@@ -4519,12 +4519,12 @@ void MAPINVRenderItem( UINT32 uiBuffer, SOLDIERTYPE * pSoldier, OBJECTTYPE  *pOb
 	sCenY =  sY + (INT16)( abs( sHeight - (double)usHeight ) / 2 ) - pTrav->sOffsetY;
 
 	// If option, draw item shadow.
-	if(gGameSettings.fOptions[ TOPTION_SHOW_ITEM_SHADOW ] && !VRHasGunPicture( pObject ))	// VR: was without the gun picture test
+	if(gGameSettings.fOptions[ TOPTION_SHOW_ITEM_SHADOW ] && !VRHasGunPicture( pObject ))	// VR: no shadow under gun pictures
 	{
 		BltVideoObjectOutlineShadow( guiSAVEBUFFER, hVObject, 0, sCenX - 2, sCenY + 2  );
 	}
 	// Draw the item on-screen.
-	if ( !VRDrawGunPicture( uiBuffer, pObject, sX + sWidth/2, sY + sHeight/2 ) )	// VR: a gun drawn with its parts (VRGunPictures.h)
+	if ( !VRDrawGunPicture( uiBuffer, pObject, sX + sWidth/2, sY + sHeight/2 ) )	// VR: gun drawn with its parts
 	BltVideoObject( uiBuffer , hVObject, 0, sCenX, sCenY , VO_BLT_SRCTRANSPARENCY,NULL );
 
 	// OUTLINE
@@ -6943,11 +6943,11 @@ void RenderItemDescriptionBox( )
 		}
 
 		// Display item
-		if(gGameSettings.fOptions[ TOPTION_SHOW_ITEM_SHADOW ] && !VRHasGunPicture( gpItemDescObject ))	// VR: was without the gun picture test
+		if(gGameSettings.fOptions[ TOPTION_SHOW_ITEM_SHADOW ] && !VRHasGunPicture( gpItemDescObject ))	// VR: no shadow under gun pictures
 		{
 			BltVideoObjectOutlineShadowFromIndex( guiSAVEBUFFER, guiItemGraphic, 0, sCenX - 2, sCenY + 2  );
 		}
-		if ( !VRDrawGunPicture( guiSAVEBUFFER, gpItemDescObject, ITEMDESC_ITEM_X + ITEMDESC_ITEM_WIDTH/2, ITEMDESC_ITEM_Y + ITEMDESC_ITEM_HEIGHT/2 ) )	// VR: a gun drawn with its parts (VRGunPictures.h)
+		if ( !VRDrawGunPicture( guiSAVEBUFFER, gpItemDescObject, ITEMDESC_ITEM_X + ITEMDESC_ITEM_WIDTH/2, ITEMDESC_ITEM_Y + ITEMDESC_ITEM_HEIGHT/2 ) )	// VR: gun drawn with its parts
 		BltVideoObjectFromIndex( guiSAVEBUFFER, guiItemGraphic, 0, sCenX, sCenY, VO_BLT_SRCTRANSPARENCY, NULL );
 
 		// HEADROCK HAM 5: Superimpose with Transform Icon graphic
@@ -7227,7 +7227,7 @@ void RenderItemDescriptionBox( )
 			SetFontForeground( FONT_BLACK );
 			SetFontShadow( ITEMDESC_FONTSHADOW2 );
 			// Caliber
-			if ( ItemHasFingerPrintID(gpItemDescObject->usItem) && (*gpItemDescObject)[gubItemDescStatusIndex]->data.ubImprintID != NO_PROFILE && (*gpItemDescObject)[gubItemDescStatusIndex]->data.ubImprintID != (NO_PROFILE + 1) )	// VR: was "< NO_PROFILE"
+			if ( ItemHasFingerPrintID(gpItemDescObject->usItem) && (*gpItemDescObject)[gubItemDescStatusIndex]->data.ubImprintID != NO_PROFILE && (*gpItemDescObject)[gubItemDescStatusIndex]->data.ubImprintID != (NO_PROFILE + 1) )	// VR: was "<"
 			{
 				// Fingerprint ID
 				swprintf( pStr, L"%s %s (%s)", AmmoCaliber[ Weapon[ gpItemDescObject->usItem ].ubCalibre ], WeaponType[ Weapon[ gpItemDescObject->usItem ].ubWeaponType ], gMercProfiles[ (*gpItemDescObject)[gubItemDescStatusIndex]->data.ubImprintID ].zNickname );
@@ -7264,7 +7264,7 @@ void RenderItemDescriptionBox( )
 			}
 			SetFontShadow( ShadowColor );
 
-			VRDisplayItemDescription( gItemDescTextRegions[0].sLeft, gItemDescTextRegions[0].sTop, gItemDescTextRegions[0].sRight - gItemDescTextRegions[0].sLeft, 2, ITEMDESC_FONT, ForegroundColor,  gzItemDesc, FONT_MCOLOR_BLACK, FALSE, LEFT_JUSTIFIED, gpItemDescObject );	// VR: cut to the lines of its box (was DisplayWrappedString)
+			VRDisplayItemDescription( gItemDescTextRegions[0].sLeft, gItemDescTextRegions[0].sTop, gItemDescTextRegions[0].sRight - gItemDescTextRegions[0].sLeft, 2, ITEMDESC_FONT, ForegroundColor,  gzItemDesc, FONT_MCOLOR_BLACK, FALSE, LEFT_JUSTIFIED, gpItemDescObject );	// VR: cut to the box; was DisplayWrappedString
 
 			/////////// DISPLAY CONDITION
 			ForegroundColor = 6;
@@ -12749,7 +12749,7 @@ void GetHelpTextForItem( STR16 pzStr, OBJECTTYPE *pObject, SOLDIERTYPE *pSoldier
 
 
 		// Fingerprint ID (Soldier Name)
-		if ( ItemHasFingerPrintID(pObject->usItem) && (*pObject)[subObject]->data.ubImprintID != NO_PROFILE && (*pObject)[subObject]->data.ubImprintID != (NO_PROFILE + 1) )	// VR: was "< NO_PROFILE"
+		if ( ItemHasFingerPrintID(pObject->usItem) && (*pObject)[subObject]->data.ubImprintID != NO_PROFILE && (*pObject)[subObject]->data.ubImprintID != (NO_PROFILE + 1) )	// VR: was "<"
 		{
 			CHAR16		pStr2[20];
 			swprintf( pStr2, L" [%s]", gMercProfiles[ (*pObject)[subObject]->data.ubImprintID ].zNickname );
@@ -13410,7 +13410,7 @@ void ItemDescTransformRegionCallback( MOUSE_REGION *pRegion, INT32 reason )
 		
 		BOOLEAN fFoundTransformations = false;
 
-		VRUnjamAddMenuOption( gItemDescTransformPopup, fFoundTransformations );	// VR: "Unjam" for a jammed gun, as in old V:R (VRUnjam.h)
+		VRUnjamAddMenuOption( gItemDescTransformPopup, fFoundTransformations );	// VR: "Unjam"
 
 		/*
 		// Test the item for Gun Jams. If it's a gun and is jammed, add a Transformation Menu option to unjam it.

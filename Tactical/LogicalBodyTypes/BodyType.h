@@ -58,8 +58,8 @@ public:
 		return hasSurfaces;
 	}
 
-	// VR: for the test step "sweep drawn": the picture the game would choose for this layer, whether or not its file
-	// could be loaded. GetLogicalSurfaceType below gives nothing in both cases. Keep the two searches alike.
+	// VR: for tests: the surface chosen for this layer even if its file failed to load.
+	// Keep the search like GetLogicalSurfaceType below.
 	inline const AnimationSurfaceType* VRChosenSurface(Layers::LayerPropertiesVector::size_type layer, SOLDIERTYPE* pSoldier) {
 		FilterSurfaceTypeList* lists[2] = { &animstates[pSoldier->usAnimState][layer], &physAnimSurfaces[pSoldier->usAnimSurface][layer] };
 		for (int n = 0; n < 2; n++) {

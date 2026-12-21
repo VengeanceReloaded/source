@@ -9,7 +9,7 @@ typedef struct
 	UINT16		duration;
 	INT16		size;
 	UINT8		chance;
-	UINT16		delay;	// VR: turns before it starts, <delay> in Drugs.xml (Vengeance/VRDrugs.h)
+	UINT16		delay;	// VR: turns before it starts
 } DRUG_EFFECT;
 
 typedef struct
@@ -24,7 +24,7 @@ typedef struct
 	UINT8		disability;
 	UINT16		duration;
 	UINT8		chance;
-	UINT16		delay;	// VR: turns before it starts, <delay> in Drugs.xml (Vengeance/VRDrugs.h)
+	UINT16		delay;	// VR: turns before it starts
 } DISABILITY_EFFECT;
 
 typedef struct

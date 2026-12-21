@@ -1,6 +1,6 @@
 #include <set>
-#include "VRMendax.h"	// VR: who sells from the start in V:R
-#include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
+#include "VRMendax.h"	// VR: dealers from the start
+#include "VRRoles.h"	// VR: character roles
 	#include "types.h"
 	#include <cstdlib>
 	#include "Arms Dealer Init.h"
@@ -1126,7 +1126,7 @@ UINT32 GetArmsDealerItemTypeFromItemNumber( UINT16 usItem )
 BOOLEAN IsMercADealer( ProfileID ubMercID )
 {
 	// Manny is not actually a valid dealer unless a particular event sets that fact
-	if( ( ubMercID == MANNY ) && !CheckFact( FACT_MANNY_IS_BARTENDER, 0 ) && !VRIsDealerFromStart( ubMercID ) )	// VR: in V:R he tends the bar from the start
+	if( ( ubMercID == MANNY ) && !CheckFact( FACT_MANNY_IS_BARTENDER, 0 ) && !VRIsDealerFromStart( ubMercID ) )	// VR: bartender from the start
 	{
 		return( FALSE );
 	}
@@ -2143,7 +2143,7 @@ UINT16 CalcValueOfItemToDealer( UINT8 ubArmsDealer, UINT16 usItemIndex, BOOLEAN 
 		return( 0 );
 	}
 
-	if ( VRDealerWontBuy( ubArmsDealer, usItemIndex ) ) return( 0 );	// VR: what V:R's own dealers refuse
+	if ( VRDealerWontBuy( ubArmsDealer, usItemIndex ) ) return( 0 );	// VR: what V:R's dealers refuse
 	if ( ( ubArmsDealer == ARMS_DEALER_KEITH ) && ( Item [ usItemIndex].usItemClass & ( IC_GUN | IC_LAUNCHER ) ) )
 	{
 		// Keith won't buy guns until the Hillbillies are vanquished

@@ -27,7 +27,7 @@
 
 BOOLEAN VRIsSandbagToFill( UINT16 usItem )
 {
-	// only where the data has both kinds of sandbag
+	// only if the data has both kinds
 	return( usItem == VR_ITEM_EMPTY_SANDBAG && Item[ VR_ITEM_EMPTY_SANDBAG ].usItemClass != 0 && Item[ VR_ITEM_FILLED_SANDBAG ].usItemClass != 0 );
 }
 
@@ -50,7 +50,7 @@ BOOLEAN VRFillSandbag( SOLDIERTYPE* pSoldier, INT32 sGridNo )
 		return( FALSE );
 	}
 
-	// four fifths of building a piece of wall
+	// four fifths of building a wall piece
 	const INT16 sAPCost = (INT16)( GetAPsForMultiTurnAction( pSoldier, MTA_FORTIFY ) * 4 / 5 );
 	const INT32 iBPCost = APBPConstants[ BP_FORTIFICATION ] * 4 / 5;
 
@@ -68,12 +68,11 @@ BOOLEAN VRFillSandbag( SOLDIERTYPE* pSoldier, INT32 sGridNo )
 
 	if ( pSoldier->inv[ HANDPOS ].ubNumberOfObjects <= 1 )
 	{
-		// the one in his hand
 		pSoldier->inv[ HANDPOS ] = filled;
 	}
 	else
 	{
-		// one from the pile; the filled one into his pack, or to his feet
+		// one from the pile; the filled one goes into his pack or to his feet
 		pSoldier->inv[ HANDPOS ].RemoveObjectsFromStack( 1 );
 		if ( !AutoPlaceObject( pSoldier, &filled, FALSE ) )
 			AddItemToPool( pSoldier->sGridNo, &filled, 1, pSoldier->pathing.bLevel, 0, -1 );
@@ -135,7 +134,6 @@ void VRSandbagTestUse( UINT16 usProfile, BOOLEAN fShovel, INT32 iPile, VRSandbag
 		return;
 	}
 
-	// what he held goes elsewhere on him, or to the ground
 	for ( INT32 hand = HANDPOS; hand <= SECONDHANDPOS; ++hand )
 	{
 		if ( pSoldier->inv[ hand ].exists() )
@@ -146,7 +144,7 @@ void VRSandbagTestUse( UINT16 usProfile, BOOLEAN fShovel, INT32 iPile, VRSandbag
 				AutoPlaceObjectToWorld( pSoldier, &old );
 		}
 	}
-	// he may have got them back into the hands; make sure of the two
+	// it may have landed in the hands again
 	DeleteObj( &pSoldier->inv[ HANDPOS ] );
 	DeleteObj( &pSoldier->inv[ SECONDHANDPOS ] );
 
@@ -160,7 +158,7 @@ void VRSandbagTestUse( UINT16 usProfile, BOOLEAN fShovel, INT32 iPile, VRSandbag
 		pSoldier->inv[ SECONDHANDPOS ] = shovel;
 	}
 
-	const INT32 sTile = pSoldier->sGridNo + 1;	// the tile east of him
+	const INT32 sTile = pSoldier->sGridNo + 1;
 	const INT32 iResult = HandleItem( pSoldier, sTile, pSoldier->pathing.bLevel, VR_ITEM_EMPTY_SANDBAG, FALSE );
 
 	Log( "SANDBAG: profile %d at tile %d uses %d empty sandbag(s) on tile %d (ground type %d; flat ground %d, dirt road %d, low grass %d), shovel in the other hand %d: the game answers %d (1 means it took the order; whether a bag was filled is in the next line)",
@@ -168,11 +166,11 @@ void VRSandbagTestUse( UINT16 usProfile, BOOLEAN fShovel, INT32 iPile, VRSandbag
 		 (int)FLAT_GROUND, (int)DIRT_ROAD, (int)LOW_GRASS, (int)fShovel, (int)iResult );
 }
 
-// --- the sounds of the work -----------------------------------------------------------------------------------------
+// --- sounds
 
 extern char szSoundEffects[ MAX_SAMPLES ][ 255 ];	// Utils/Sound Control.cpp, filled from Sounds.xml
 
-// The number of the sound whose file name ends in szName, or -1; looked up once.
+// Sound whose file name ends in szName, or -1; looked up once.
 static INT32 FindSound( const char* szName, INT32& iCache )
 {
 	if ( iCache != -2 )
@@ -219,7 +217,7 @@ void VRFortificationWorkStarts( SOLDIERTYPE* pSoldier, VRFortificationWork eWork
 		gVRWork[ pSoldier ] = { eWork, GetJA2Clock() };
 }
 
-// The work the soldier is doing now: begun not long ago, and his animation is still the fence cutting it plays.
+// Begun not long ago, and still in the fence cutting animation it plays.
 static VRFortificationWork CurrentWork( SOLDIERTYPE* pSoldier )
 {
 	std::map<const SOLDIERTYPE*, VRWorkRecord>::const_iterator it = gVRWork.find( pSoldier );

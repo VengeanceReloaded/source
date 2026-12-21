@@ -1,6 +1,6 @@
 	#include "sgp.h"
-#include "VRExec.h"	// VR: V:R's merc with two profiles
-#include "VRDrugs.h"	// VR: several disabilities from drugs at a time
+#include "VRExec.h"	// VR: Exec's two profiles
+#include "VRDrugs.h"	// VR: several drug disabilities
 	#include "Soldier Control.h"
 	#include "Soldier Profile.h"
 	#include "Drugs And Alcohol.h"
@@ -68,7 +68,7 @@ BOOLEAN ApplyDrugs_New( SOLDIERTYPE *pSoldier, UINT16 usItem, UINT16 uStatusUsed
 	{
 		if ( !(*drug_effects_it).chance || Chance( (*drug_effects_it).chance ) )
 		{
-			if ( VRDrugEffectStartsLater( pSoldier, (*drug_effects_it).delay, (*drug_effects_it).effect, (*drug_effects_it).duration, (*drug_effects_it).size, effectivepercentage ) ) { complainworthyeffects = TRUE; continue; }	// VR: it waits for its turn
+			if ( VRDrugEffectStartsLater( pSoldier, (*drug_effects_it).delay, (*drug_effects_it).effect, (*drug_effects_it).duration, (*drug_effects_it).size, effectivepercentage ) ) { complainworthyeffects = TRUE; continue; }	// VR: waits its turn
 
 			// if we are already under influence of this effect, merge them, otherwise just add effect
 			if ( pSoldier->newdrugs.duration[(*drug_effects_it).effect] )
@@ -118,8 +118,8 @@ BOOLEAN ApplyDrugs_New( SOLDIERTYPE *pSoldier, UINT16 usItem, UINT16 uStatusUsed
 	{
 		if ( !(*disability_effects_it).chance || Chance( (*disability_effects_it).chance ) )
 		{
-			if ( VRDrugDisabilityStartsLater( pSoldier, (*disability_effects_it).delay, (*disability_effects_it).disability, (*disability_effects_it).duration, effectivepercentage ) ) continue;	// VR: it waits for its turn
-			if ( VRDrugDisabilityTaken( pSoldier, (*disability_effects_it).disability, (*disability_effects_it).duration * effectivepercentage ) ) continue;	// VR: it comes beside the one he has
+			if ( VRDrugDisabilityStartsLater( pSoldier, (*disability_effects_it).delay, (*disability_effects_it).disability, (*disability_effects_it).duration, effectivepercentage ) ) continue;	// VR: waits its turn
+			if ( VRDrugDisabilityTaken( pSoldier, (*disability_effects_it).disability, (*disability_effects_it).duration * effectivepercentage ) ) continue;	// VR: added to the one he has
 
 			if ( pSoldier->newdrugs.drugdisability == (*disability_effects_it).disability )
 			{
@@ -172,7 +172,7 @@ BOOLEAN ApplyDrugs_New( SOLDIERTYPE *pSoldier, UINT16 usItem, UINT16 uStatusUsed
 			gMercProfiles[LARRY_NORMAL].bNPCData = __min( gMercProfiles[LARRY_NORMAL].bNPCData, 24 );
 			gMercProfiles[LARRY_NORMAL].bNPCData = __max( gMercProfiles[LARRY_NORMAL].bNPCData, LARRY_FALLS_OFF_WAGON );
 		}
-		VRRelapserTookDrugs( pSoldier, usItem );	// VR: the same for V:R's Exec, if it was his drug
+		VRRelapserTookDrugs( pSoldier, usItem );	// VR: Exec
 
 		if (gGameExternalOptions.fDynamicOpinions && NewDrug[drugused].opinionevent )
 		{
@@ -292,7 +292,7 @@ void HandleEndTurnDrugAdjustments_New( SOLDIERTYPE *pSoldier )
 	else
 		fStillDrugged = TRUE;
 
-	if ( VRDrugsEndTurn( pSoldier ) ) fStillDrugged = TRUE;	// VR: the disabilities he has beside that one, and effects that start later
+	if ( VRDrugsEndTurn( pSoldier ) ) fStillDrugged = TRUE;	// VR: other disabilities and delayed effects
 
 	if ( !fStillDrugged )
 	{
@@ -336,7 +336,7 @@ BOOLEAN DoesMercHaveDisability( const SOLDIERTYPE *pSoldier, UINT8 aVal )
 		if ( pSoldier->newdrugs.drugdisability == aVal )
 			return TRUE;
 
-		if ( VRHasDrugDisability( pSoldier, aVal ) ) return TRUE;	// VR: or one of the others drugs have given him
+		if ( VRHasDrugDisability( pSoldier, aVal ) ) return TRUE;	// VR: or another from drugs
 
 		// Flugente: if disease with severe limitations is active, we can have multiple disabilities
 		if ( gGameExternalOptions.fDisease

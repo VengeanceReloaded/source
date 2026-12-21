@@ -5,7 +5,7 @@
 	#include "worlddef.h"
 	#include "Font Control.h"
 	#include "World Items.h"
-#include "VRProfiles.h"	// VR: owners named by an old slot in old maps
+#include "VRProfiles.h"	// VR: old owner slots
 	#include "Isometric Utils.h"
 	#include "Sys Globals.h"
 	#include "Tactical Save.h"
@@ -799,7 +799,7 @@ void LoadWorldItemsFromMap( INT8 **hBuffer, float dMajorMapVersion, int ubMinorM
 
 		if( dummyItem.object.usItem == OWNERSHIP )
 		{
-			dummyItem.object[0]->data.owner.ubOwnerProfile = VRProfileFromOldMap( (ProfileID)dummyItem.object[0]->data.owner.ubOwnerProfile, dMajorMapVersion );	// VR: an old map names a V:R owner by his old slot
+			dummyItem.object[0]->data.owner.ubOwnerProfile = VRProfileFromOldMap( (ProfileID)dummyItem.object[0]->data.owner.ubOwnerProfile, dMajorMapVersion );	// VR: old maps name owners by old slot
 			dummyItem.ubNonExistChance = 0;
 		}
 		if( gfEditMode || dummyItem.ubNonExistChance <= PreRandom( 100 ) || 

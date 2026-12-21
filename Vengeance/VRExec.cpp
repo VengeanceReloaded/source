@@ -51,7 +51,7 @@ void VRProfileSwapped( SOLDIERTYPE* pSoldier )
 		SetFactFalse( VR_FACT_EXEC_CHANGED );
 }
 
-// How far gone he is, is kept in the sober profile, whichever he has now.
+// Kept in the sober profile, whichever he has now.
 static void ExecTookMore( UINT16 usUpTo )
 {
 	INT8& bFarGone = gMercProfiles[ VR_EXEC ].bNPCData;
@@ -67,8 +67,7 @@ static void ExecFallsOffTheWagon( SOLDIERTYPE* pSoldier )
 	gMercProfiles[ VR_EXEC ].bNPCData = EXEC_FALLS_OFF_WAGON;
 }
 
-// What his background names as his drug: an item on its list, or a kind of drug on
-// its other list. A background that names nothing means anything will do.
+// An item or a kind of drug his background lists; if it names nothing, anything will do.
 static BOOLEAN IsHisDrug( SOLDIERTYPE* pSoldier, UINT16 usItem )
 {
 	const std::vector<INT16>& items = pSoldier->GetBackgroundValueVector( BackgroundVectorTypes::BG_DRUGUSE_ITEMS );
@@ -107,7 +106,7 @@ void VRRelapserHourly( SOLDIERTYPE* pSoldier, BOOLEAN fTookDrugs, UINT16 usTempt
 	}
 	else if ( pSoldier->ubProfile == VR_EXEC_DRUNK )
 	{
-		// nothing to be had this hour: a little less far gone, and in the end sober
+		// nothing to be had this hour: a little closer to sober
 		gMercProfiles[ VR_EXEC ].bNPCData -= (INT8)Random( 2 );
 		if ( gMercProfiles[ VR_EXEC ].bNPCData <= 0 )
 			SwapToProfile( pSoldier, VR_EXEC );
@@ -120,12 +119,10 @@ void VRExecLeavesTeam( SOLDIERTYPE* pSoldier )
 		SwapToProfile( pSoldier, VR_EXEC );
 }
 
-// --- the swap of his two profiles ---------------------------------------------------------------------------------
+// --- the swap of his two profiles ---
 
-// V:R's own copy of 1.13's SwapToProfile (Tactical/Soldier Profile.cpp), for Exec. Different from 1.13's: each
-// profile keeps its own base stats and takes the growth of all eleven, and his salary goes with him, as in old V:R
-// (SwapLarrysProfiles, da27e99); the soldier's stats are the profile's (1.13 adds the delta a second time); Larry's
-// lines are left out. Copied from 1.13 on 13 December 2026.
+// Copy of 1.13's SwapToProfile, except: each profile keeps its base stats and takes the growth of all
+// eleven, the salary goes along, and the soldier's stats are the profile's (1.13 adds the delta twice).
 SOLDIERTYPE* VRSwapToProfile( SOLDIERTYPE * pSoldier, ProfileID ubDestProfile )
 {
 	MERCPROFILESTRUCT* pNewProfile;
@@ -137,8 +134,6 @@ SOLDIERTYPE* VRSwapToProfile( SOLDIERTYPE * pSoldier, ProfileID ubDestProfile )
 	pNewProfile->sSectorX = gMercProfiles[ ubSrcProfile ].sSectorX;
 	pNewProfile->sSectorY = gMercProfiles[ ubSrcProfile ].sSectorY;
 	pNewProfile->uiDayBecomesAvailable = gMercProfiles[ ubSrcProfile ].uiDayBecomesAvailable;
-	/////////////////////////////////////////////////////////////////////////////////////
-	// SANDRO - experimental - more specific statistics of mercs
 	pNewProfile->records.usKillsElites = gMercProfiles[ ubSrcProfile ].records.usKillsElites;
 	pNewProfile->records.usKillsRegulars = gMercProfiles[ ubSrcProfile ].records.usKillsRegulars;
 	pNewProfile->records.usKillsAdmins = gMercProfiles[ ubSrcProfile ].records.usKillsAdmins;
@@ -186,7 +181,6 @@ SOLDIERTYPE* VRSwapToProfile( SOLDIERTYPE * pSoldier, ProfileID ubDestProfile )
 	pNewProfile->records.usTimesInfected = gMercProfiles[ubSrcProfile].records.usTimesInfected;
 	pNewProfile->records.usPointsHealed = gMercProfiles[ubSrcProfile].records.usPointsHealed;
 
-	/////////////////////////////////////////////////////////////////////////////////////
 	pNewProfile->usTotalDaysServed = gMercProfiles[ ubSrcProfile ].usTotalDaysServed;
 	pNewProfile->bResigned = gMercProfiles[ ubSrcProfile ].bResigned;
 	pNewProfile->bActive = gMercProfiles[ ubSrcProfile ].bActive;
@@ -200,12 +194,12 @@ SOLDIERTYPE* VRSwapToProfile( SOLDIERTYPE * pSoldier, ProfileID ubDestProfile )
 	pNewProfile->usStrategicInsertionData = gMercProfiles[ ubSrcProfile ].usStrategicInsertionData;
 	pNewProfile->sTrueSalary = gMercProfiles[ ubSrcProfile ].sTrueSalary;
 
-	// V:R: the salary he has earned goes with him (old V:R)
+	// V:R's: the salary goes with him
 	pNewProfile->sSalary = gMercProfiles[ ubSrcProfile ].sSalary;
 	pNewProfile->uiWeeklySalary = gMercProfiles[ ubSrcProfile ].uiWeeklySalary;
 	pNewProfile->uiBiWeeklySalary = gMercProfiles[ ubSrcProfile ].uiBiWeeklySalary;
 
-	// the goodguy property is permanent and shouldn't carry over, so check for that
+	// permanent, must not carry over
 	BOOLEAN goodguy = ( (gMercProfiles[ubDestProfile].ubMiscFlags3) & PROFILE_MISC_FLAG3_GOODGUY ) ? TRUE : FALSE;
 
 	pNewProfile->ubMiscFlags3 = gMercProfiles[ ubSrcProfile ].ubMiscFlags3;
@@ -220,10 +214,8 @@ SOLDIERTYPE* VRSwapToProfile( SOLDIERTYPE * pSoldier, ProfileID ubDestProfile )
 	pNewProfile->sPreCombatGridNo = gMercProfiles[ ubSrcProfile ].sPreCombatGridNo;
 	pNewProfile->ubSnitchExposedCooldown = gMercProfiles[ubSrcProfile].ubSnitchExposedCooldown;
 
-	// V:R (old V:R, da27e99): each profile keeps its own base for all eleven stats and takes the growth the
-	// other one has had (the stat's change since he was hired and the subpoints towards the next point). A
-	// profile's stat holds its current value, its delta how much it has changed on the team. 1.13 copies the
-	// six attributes as they are and carries nothing of the five skills.
+	// V:R's: each profile keeps its base and takes the other's growth (delta and subpoints). A profile's stat is
+	// the current value, its delta the change on the team. 1.13 copies six attributes and no skills.
 	{
 		MERCPROFILESTRUCT& dest = *pNewProfile;
 		const MERCPROFILESTRUCT& from = gMercProfiles[ ubSrcProfile ];
@@ -251,15 +243,12 @@ SOLDIERTYPE* VRSwapToProfile( SOLDIERTYPE * pSoldier, ProfileID ubDestProfile )
 	pNewProfile->inv = gMercProfiles[ ubSrcProfile ].inv;
 	memcpy( pNewProfile->bMercTownReputation , gMercProfiles[ ubSrcProfile ].bMercTownReputation , sizeof( UINT8 ) * 20 );
 
-	// remove face
 	DeleteSoldierFace( pSoldier );
 
 	pSoldier->ubProfile = ubDestProfile;
 
-	// create new face
 	pSoldier->iFaceIndex = InitSoldierFace( pSoldier );
 
-	// replace profile in group
 	ReplaceSoldierProfileInPlayerGroup( pSoldier->ubGroupID, ubSrcProfile, ubDestProfile );
 
 	pSoldier->stats.bStrength =			pNewProfile->bStrength;
@@ -274,13 +263,10 @@ SOLDIERTYPE* VRSwapToProfile( SOLDIERTYPE * pSoldier, ProfileID ubDestProfile )
 	pSoldier->stats.bMedical =			pNewProfile->bMedical;
 	pSoldier->stats.bExplosive =		pNewProfile->bExplosive;
 	
-	// V:R: the profile he has now, in fact 607 (1.13 does the same for Larry with FACT_LARRY_CHANGED)
 	VRProfileSwapped( pSoldier );
 
-	// the soldier's hire gate now lives on the destination profile -- neutralize the
-	// inactive one, otherwise a later dismissal/death (which writes the gate through
-	// the soldier's CURRENT profile only) strands a stale "hired" status on this
-	// profile: never hireable, never counting down, shown "on assignment" forever
+	// The hire status lives on the new profile. Clear the old one, or a dismissal or death, written only to the
+	// current profile, leaves it "on assignment" forever.
 	gMercProfiles[ ubSrcProfile ].bMercStatus			= MERC_OK;
 	gMercProfiles[ ubSrcProfile ].uiDayBecomesAvailable	= 0;
 

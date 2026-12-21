@@ -205,7 +205,7 @@ set(Ja2_Libs
   TacticalAI
   TileEngine
   Utils
-  Vengeance  # VR: Vengeance: Reloaded code, see Vengeance/README.md
+  Vengeance  # VR: Vengeance: Reloaded code, see Vengeance/docs/overview.md
 )
 foreach(lib IN LISTS Ja2_Libs)
   add_subdirectory(${lib})

@@ -19,18 +19,17 @@
 #include <wchar.h>
 
 INT32 CalcTimeLeftOnMercContract( SOLDIERTYPE *pSoldier );		// Laptop/personnel.cpp
-INT8 CalculateMercsAchievementPercentage( INT32 ubProfile );	// the same file
+INT8 CalculateMercsAchievementPercentage( INT32 ubProfile );	// Laptop/personnel.cpp
 
 #define SETTINGS_FILE		"Extended_Panels.INI"
 #define MAX_PANELS			32
 #define MAX_ROWS			32
 #define TEXT_LENGTH			64
 
-// what the team panel is made of, in pixels
+// team panel, in pixels
 #define MERC_SLOT_WIDTH		83
 #define RADAR_PART_WIDTH	135
 
-// ---------------------------------------------------------------------------------------
 // Settings
 
 enum RowKind
@@ -78,8 +77,7 @@ static const struct { const CHAR8* szName; RowKind kind; } gRowNames[] =
 	{ "EXTENDED_PANEL_BREAK",				ROW_BREAK },
 };
 
-// The fonts a settings file may name. The game's fonts are created after the settings are read, so a
-// row keeps the place in this list and the font itself is asked for when it is drawn.
+// The fonts are created after the settings are read, so a row keeps the index.
 enum PanelFont
 {
 	PF_LARGEFONT1, PF_SMALLFONT1, PF_TINYFONT1, PF_CLOCKFONT, PF_COMPFONT, PF_SMALLCOMPFONT, PF_FONT10ROMAN, PF_FONT12ROMAN,
@@ -125,7 +123,6 @@ static INT32 FontHandle( UINT8 ubFont )
 
 enum RowShows { SHOW_BOTH, SHOW_LABEL, SHOW_VALUE };
 
-// a value's standing, which decides its colour
 enum Standing { ST_DESCRIPTION, ST_AWESOME, ST_GREAT, ST_NORMAL, ST_POOR, ST_AWFUL, ST_COUNT };
 
 struct Thresholds
@@ -137,11 +134,11 @@ struct PanelRow
 {
 	UINT8	ubKind;
 	UINT8	ubShows;
-	UINT8	ubLabelColor;		// 0: by the value's standing
+	UINT8	ubLabelColor;		// 0: by standing
 	UINT8	ubValueColor;
 	UINT8	ubLabelFont;
 	UINT8	ubValueFont;
-	CHAR16	sText[ TEXT_LENGTH ];	// a row of the file's own text
+	CHAR16	sText[ TEXT_LENGTH ];	// text from the file
 };
 
 static struct
@@ -213,7 +210,7 @@ void VRLoadExtendedPanels( void )
 	gPanels.iRowDistance = ini.ReadInteger( "Dimensions", "DISTANCE_BETWEEN_ROWS", 10, 0, 65535 );
 	gPanels.iColumnDistance = ini.ReadInteger( "Dimensions", "DISTANCE_BETWEEN_COLUMNS", 8, 0, 65535 );
 
-	// the defaults are the values the old executable ended up with
+	// defaults as in old V:R
 	ReadThresholds( ini, "Kills Tresholds", "KILLS", &gPanels.kills, 1000, 100, 10, 0 );
 	ReadThresholds( ini, "Assists Tresholds", "ASSISTS", &gPanels.assists, 1000, 100, 10, 0 );
 	ReadThresholds( ini, "Battles Tresholds", "BATTLES", &gPanels.battles, 100, 25, 5, 0 );
@@ -268,8 +265,7 @@ void VRLoadExtendedPanels( void )
 	}
 }
 
-// ---------------------------------------------------------------------------------------
-// What a row says
+// Row texts
 
 struct RowText
 {
@@ -297,8 +293,7 @@ static void PutMoney( CHAR16* pTo, INT32 iAmount )
 	Put( pTo, FormatMoney( iAmount ).c_str() );
 }
 
-// A label out of a text of the personnel file that goes on with a number ("Shots fired: %d"): the
-// text up to the number's place.
+// The part of a personnel text before its number ("Shots fired: %d").
 static void PutLabelBeforeNumber( CHAR16* pTo, const CHAR16* pFrom )
 {
 	Put( pTo, pFrom );
@@ -337,7 +332,7 @@ static void Stat( RowText* pText, SOLDIERTYPE* pSoldier, INT32 iLabel, INT32 iVa
 	pText->ubValueStanding = StandingOf( iValue, thresholds );
 }
 
-// One row that is not a row of traits.
+// Any row but traits.
 static void RowContents( const PanelRow& row, SOLDIERTYPE* pSoldier, RowText* pText )
 {
 	MERCPROFILESTRUCT& profile = gMercProfiles[ pSoldier->ubProfile ];
@@ -351,7 +346,7 @@ static void RowContents( const PanelRow& row, SOLDIERTYPE* pSoldier, RowText* pT
 	switch ( row.ubKind )
 	{
 		case ROW_TEXT:
-			// the same text on both sides; the layout says which of the two is shown
+			// the layout says which side is shown
 			Put( pText->sLabel, row.sText );
 			Put( pText->sValue, row.sText );
 			break;
@@ -431,8 +426,7 @@ static void RowContents( const PanelRow& row, SOLDIERTYPE* pSoldier, RowText* pT
 			break;
 
 		case ROW_CHARACTER:
-			// the character with the new traits, the attitude with the old ones; as the old code had it, both
-			// are named from the list of characters
+			// old V:R took both labels from the list of characters
 			Put( pText->sLabel, pPersonnelRecordsHelpTexts[ gGameOptions.fNewTraitSystem ? 43 : 45 ] );
 			Put( pText->sValue, gzIMPCharacterTraitText[ gGameOptions.fNewTraitSystem ? profile.bCharacterTrait : profile.bAttitude ] );
 			break;
@@ -461,7 +455,7 @@ static void RowContents( const PanelRow& row, SOLDIERTYPE* pSoldier, RowText* pT
 			break;
 
 		case ROW_MEDICAL_DEPOSIT:
-			// for a M.E.R.C. merc: what is owed for him
+			// M.E.R.C.: what is owed
 			if ( pSoldier->ubWhatKindOfMercAmI == MERC_TYPE__MERC )
 			{
 				Put( pText->sLabel, pPersonnelScreenStrings[ PRSNL_TXT_UNPAID_AMOUNT ] );
@@ -504,7 +498,6 @@ static void RowContents( const PanelRow& row, SOLDIERTYPE* pSoldier, RowText* pT
 				}
 				else
 				{
-					// under a day left
 					swprintf( pText->sValue, TEXT_LENGTH, L"%d%s / %d%s", ( iLeft % iMinutesInDay ) / 60, gpStrategicString[ STR_PB_HOURS_ABBREVIATION ],
 						pSoldier->iTotalContractLength, gpStrategicString[ STR_PB_DAYS_ABBREVIATION ] );
 					pText->ubValueStanding = ST_AWFUL;
@@ -529,8 +522,7 @@ static void RowContents( const PanelRow& row, SOLDIERTYPE* pSoldier, RowText* pT
 	}
 }
 
-// The merc's traits over iRows rows of a panel that follow one another. The first row carries the label
-// "Skills"; with more traits than rows, the last row says "More...".
+// "Skills" on the first row; "More..." on the last if they do not all fit.
 static void TraitRows( SOLDIERTYPE* pSoldier, RowText* pTexts, INT32 iRows )
 {
 	for ( INT32 iRow = 0; iRow < iRows; ++iRow )
@@ -564,7 +556,7 @@ static void TraitRows( SOLDIERTYPE* pSoldier, RowText* pTexts, INT32 iRows )
 		}
 		else if ( bSkill1 == bSkill2 )
 		{
-			// the same one twice: an expert
+			// the same twice: expert
 			swprintf( pTexts[ 0 ].sValue, TEXT_LENGTH, L"%s %s", gzMercSkillText[ bSkill1 ], gzMercSkillText[ EXPERT ] );
 			pTexts[ 0 ].ubValueStanding = ST_GREAT;
 		}
@@ -578,7 +570,7 @@ static void TraitRows( SOLDIERTYPE* pSoldier, RowText* pTexts, INT32 iRows )
 		return;
 	}
 
-	// the new traits, in their own order, as the personnel file lists them
+	// new traits, in the personnel file's order
 	INT32 iShown = 0;
 	INT32 iTraits = 0;
 	for ( UINT8 ubTrait = 1; ubTrait < NUM_SKILLTRAITS_NT; ++ubTrait )
@@ -602,7 +594,6 @@ static void TraitRows( SOLDIERTYPE* pSoldier, RowText* pTexts, INT32 iRows )
 
 		if ( iShown == iRows - 1 && iTraits > iRows )
 		{
-			// no row left for the rest
 			Put( pTexts[ iShown ].sValue, gzMercSkillTextNew[ 2 * NEWTRAIT_MERCSKILL_EXPERTOFFSET + 1 ] );
 			++iShown;
 			break;
@@ -622,10 +613,8 @@ static void TraitRows( SOLDIERTYPE* pSoldier, RowText* pTexts, INT32 iRows )
 	}
 }
 
-// ---------------------------------------------------------------------------------------
 // Layout
 
-// How many panels fit beside the squad's slots, and how wide each is.
 static INT32 PanelsThatFit( INT32* piWidth )
 {
 	const INT32 iFree = INTERFACE_WIDTH - RADAR_PART_WIDTH - gGameOptions.ubSquadSize * MERC_SLOT_WIDTH;
@@ -655,7 +644,6 @@ static INT32 RowTop( INT32 iRow )
 	return( INTERFACE_START_Y + gPanels.iTopMargin + iRow * gPanels.iRowDistance );
 }
 
-// What a row of the layout makes of what there is to say: which side is shown, in which colours.
 static void Arrange( const PanelRow& row, RowText* pText, UINT8* pubLabelColor, UINT8* pubValueColor )
 {
 	if ( row.ubShows == SHOW_LABEL )
@@ -667,8 +655,7 @@ static void Arrange( const PanelRow& row, RowText* pText, UINT8* pubLabelColor, 
 	*pubValueColor = row.ubValueColor ? row.ubValueColor : gPanels.ubColor[ pText->ubValueStanding ];
 }
 
-// Calls pfnRow for every row there is to show, in order. The rows of traits that follow one another are
-// filled together.
+// Consecutive trait rows are filled together.
 template <typename Visitor>
 static void ForEachRow( SOLDIERTYPE* pSoldier, INT32 iPanels, Visitor visit )
 {
@@ -705,7 +692,6 @@ static void ForEachRow( SOLDIERTYPE* pSoldier, INT32 iPanels, Visitor visit )
 	}
 }
 
-// ---------------------------------------------------------------------------------------
 // Drawing
 
 void VRDrawExtendedPanels( SOLDIERTYPE* pSoldier )
@@ -729,7 +715,7 @@ void VRDrawExtendedPanels( SOLDIERTYPE* pSoldier )
 		const INT16 sX = (INT16)PanelLeft( iPanel, iWidth );
 		const INT16 sY = (INT16)RowTop( iRow );
 
-		// a row that would run out of the team panel is left out
+		// would run out of the team panel
 		if ( sY + (INT32)__max( GetFontHeight( iLabelFont ), GetFontHeight( iValueFont ) ) > iBottom )
 			return;
 
@@ -756,8 +742,7 @@ void VRDrawExtendedPanels( SOLDIERTYPE* pSoldier )
 	} );
 }
 
-// ---------------------------------------------------------------------------------------
-// For a test
+// Test output
 
 static std::string Plain( const CHAR16* pText )
 {
@@ -797,7 +782,7 @@ void VRDescribeExtendedPanels( SOLDIERTYPE* pSoldier, void (*pfnLine)( const cha
 	if ( pSoldier == NULL || pSoldier->ubProfile == NO_PROFILE )
 		return;
 
-	// every panel of the layout, also those that do not fit now
+	// all panels, also those that do not fit
 	ForEachRow( pSoldier, gPanels.iMaxPanels, [ & ]( INT32 iPanel, INT32 iRow, const PanelRow& row, RowText& text )
 	{
 		UINT8 ubLabelColor = 0, ubValueColor = 0;

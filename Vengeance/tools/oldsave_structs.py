@@ -160,7 +160,7 @@ SPECS = [
          new=r'Tactical\soldier profile type.h', new_start=r'^class MERCPROFILESTRUCT\b', new_first=r'\bzName\s*\[', new_end=r'\bendOfPOD\s*;',
          size=840, offsets={'ubFaceIndex': 108, 'bEvolution': 232, 'bLearnToHate': 235, 'bBuddy': 358, 'bHated': 363,
                             'bLearnToLike': 494, 'bMercOpinion': 516, 'usStrategicInsertionData': 790, 'uiProfileChecksum': 816},
-         # who the character is comes from today's data, what happened to him from the save (docs/old-saves.md)
+         # who the character is comes from today's data, what happened to him from the save
          keep_new=PROFILE_IDENTITY + ('bMercOpinion', 'bBuddy', 'bHated', 'bLearnToLike', 'bLearnToHate', 'sSalary', 'uiWeeklySalary',
                                       'uiBiWeeklySalary', 'sMedicalDepositAmount', 'bMedicalDeposit', 'usOptionalGearCost'),
          # an I.M.P. character is the player's own: who he is stands only in the save
@@ -343,12 +343,9 @@ def generate():
     out.append('#ifndef VR_OLD_SAVE_STRUCTS_H')
     out.append('#define VR_OLD_SAVE_STRUCTS_H')
     out.append('')
-    out.append('// WRITTEN BY tools/oldsave_structs.py; do not change by hand, change the program and run it again.')
-    out.append('//')
-    out.append('// Structures of old V:R\'s saves (the 2014 build), copied from its source with the old values of the')
-    out.append('// constants that size their arrays, and for each a copy into today\'s structure, field by field by name.')
-    out.append('// Soldier and profile numbers are copied as they are; VROldSave.cpp translates them afterwards.')
-    out.append('// Only for VROldSave*.cpp.')
+    out.append('// Written by tools/oldsave_structs.py: change the program, not this file.')
+    out.append('// Structures of old V:R\'s saves (2014 build) and field-by-field copies into today\'s. Soldier and')
+    out.append('// profile numbers are copied raw; VROldSave.cpp translates them. Only for VROldSave*.cpp.')
     out.append('')
     out.append('#include "types.h"')
     for header in INCLUDES:
@@ -357,7 +354,7 @@ def generate():
     out.append('#include <cstring>')
     out.append('#include <type_traits>')
     out.append('')
-    out.append('// VROldSave.cpp: an old soldier slot (one byte, 254 slots) as today\'s, and an old profile number as today\'s.')
+    out.append('// VROldSave.cpp: old one-byte soldier slot (254 slots) and old profile number to today\'s')
     out.append('SoldierID VROldSoldierSlot( UINT32 uiOldSlot );')
     out.append('ProfileID VROldProfileNumber( UINT32 uiOldProfile );')
     out.append('')
@@ -370,7 +367,7 @@ def generate():
         new_by_name = {n: (t, d, p) for t, n, d, p in new if t != 'union'}
         old_names = {n for t, n, d, p in old}
         sname = 'VROld' + spec['name']
-        out.append('// %s as old V:R wrote it (source\\%s), %d bytes' % (spec['name'], spec['old'], spec['size']))
+        out.append('// source\\%s, %d bytes' % (spec['old'], spec['size']))
         out.append('#pragma pack( push, 4 )')
         out.append('struct %s' % sname)
         out.append('{')
@@ -459,14 +456,10 @@ def generate():
                 skipped.append('%s (more than two dimensions)' % n)
                 continue
             copied.append(n)
-        only_new = [n for t, n, d, p in new if t != 'union' and n not in old_names and not SKIP_NAMES.match(n) and not p]
-        out.append('// Copies the %d fields old and new %s share. Not copied: pointers, fillers, and' % (len(copied), spec['name']))
-        out.append('//   translated: soldier slots and profile numbers (%s)' % (', '.join(translated) or 'none'))
-        out.append('//   one byte then, two now, copied as they are (none may hold a soldier slot or profile): %s' % (', '.join(widened) or 'none'))
-        out.append('//   dropped (only the old structure has them): %s' % (', '.join(dropped) or 'none'))
-        out.append('//   left alone (not plain values): %s' % (', '.join(skipped) or 'none'))
-        out.append('//   kept from today\'s data (who the character is, or copied by hand): %s' % (', '.join(kept) or 'none'))
-        out.append('//   only today\'s structure has: %s' % (', '.join(only_new) or 'none'))
+        if dropped:
+            out.append('// Dropped: %s' % ', '.join(dropped))
+        if skipped or kept:
+            out.append('// Not copied: %s' % ', '.join(skipped + kept))
         if spec.get('template'):
             # today's structure is local to a source file: the copy is a template, made there
             out.append('template <class T>')

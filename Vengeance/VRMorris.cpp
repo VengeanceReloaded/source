@@ -36,31 +36,26 @@
 #include "worlddef.h"
 #include <stdio.h>
 
-// Tactical/Soldier Init List.cpp
 extern BOOLEAN AddPlacementToWorld( SOLDIERINITNODE *curr, GROUP *pGroup );
-// Tactical/Handle UI.cpp
 extern BOOLEAN gfDisableRegionActive;
 
-// Fact 628.
 enum
 {
-	EXECUTION_NOT_BEGUN = 0,	// the squad has never been in I10
-	EXECUTION_RUNNING,			// the camp knows of the squad: the execution is being carried out
+	EXECUTION_NOT_BEGUN = 0,	// never been in I10
+	EXECUTION_RUNNING,
 	EXECUTION_OVER,
-	EXECUTION_WAITING,			// the prisoners stand at the wall, the firing squad has them in its sights
-	EXECUTION_NOTICED			// the camp knows of the squad; the squad has one turn before the execution
+	EXECUTION_WAITING,
+	EXECUTION_NOTICED			// the player has one turn before the execution
 };
 
 #define SCENE_SECTOR_X			10
 #define SCENE_SECTOR_Y			MAP_ROW_I
 
 #define SQUAD					3
-#define LINE_SIZE				480		// of a line in a line file (as in Tactical/Dialogue Control.cpp)
+#define LINE_SIZE				480		// as in Dialogue Control.cpp
 
-// The places in V:R's map of I10, as column and row of the map at its first size, 160 by 160: the firing
-// squad at column 93, rows 48, 46 and 44 (tiles 7773, 7453, 7133 then), the prisoner in front of each at
-// column 102, rows 47, 45 and 43 (7622, 7302, 6982). An enlarged map has the old one in its centre (the
-// editor's rule for resizing, MAPTRANSLATION::GetTrnCnt), so the places follow the map's size.
+// On the 160 by 160 map of I10. An enlarged map has the old one in its centre
+// (MAPTRANSLATION::GetTrnCnt), so the places shift with the map's size.
 #define FIRST_MAP_SIZE			160
 
 static INT32 Tile( INT32 iColumn, INT32 iRow )
@@ -78,68 +73,63 @@ static INT32 PrisonerTile( INT32 iPlace )
 	return( Tile( 102, 47 - 2 * iPlace ) );
 }
 
-// The order of the shots: from the far end of the line towards Morris, so that the
-// one who falls, the last, lies nearest him.
+// towards Morris: the one who falls, the last, lies nearest him
 static const INT32 giShotOrder[ SQUAD ] = { 2, 1, 0 };
 
-#define AIM_CHECK_EVERY			2000	// while they wait, the firing squad is looked at this often: still aiming?
-#define SHOT_IN_THE_AIR			3000	// a merc's shot is judged when its bullet has landed; it is given this long at most
+#define AIM_CHECK_EVERY			2000	// ms between checks that the squad still aims
+#define SHOT_IN_THE_AIR			3000	// longest wait for a bullet to land
 #define PAUSE_AFTER_HIS_WORDS	3500
 #define PAUSE_BETWEEN_SHOTS		3000
-#define PAUSE_BEFORE_NUDGE		4000	// a soldier who has not got his shot off is reminded
-#define LIFE_OF_THE_FALLEN		8		// under OKLIFE: he lies where he stood
-#define LIFE_IN_A_FIGHT			100		// a prisoner's life once the execution is off: the most the game has (the number is this code's)
-#define TIME_TO_WALK_OVER		15000	// Morris has this long to reach the one who fell
-#define AIM_OF_THE_SQUAD		2		// the soldiers take a moment to aim
-#define EXECUTION_AT_MOST		60000	// the player's controls are never locked for longer than this
+#define PAUSE_BEFORE_NUDGE		4000
+#define LIFE_OF_THE_FALLEN		8		// under OKLIFE
+#define LIFE_IN_A_FIGHT			100		// once the execution is off
+#define TIME_TO_WALK_OVER		15000
+#define AIM_OF_THE_SQUAD		2
+#define EXECUTION_AT_MOST		60000	// controls are never locked for longer
 
-// His lines (NPCData\641.EDT).
+// Morris: NPCData\641.EDT
 #define LINE_ILYA_ANSWER		1
 #define LINE_GREETING			14
 #define LINE_AT_THE_WALL		15
-// Ilya's (NPCData\568.EDT)
+// NPCData\568.EDT
 #define LINE_ILYA_TO_MORRIS		25
 
-#define PAUSE_BETWEEN_LINES		9000	// in a fight he does not comment on every shot
-#define KILL_LINE_KEEPS			10000	// his line over a merc he killed waits this long, at most, for quiet
-#define ANSWER_KEEPS			30000	// his answer to Ilya waits this long, at most, for Ilya's line to begin
+#define PAUSE_BETWEEN_LINES		9000	// in a fight
+#define KILL_LINE_KEEPS			10000	// longest wait for quiet
+#define ANSWER_KEEPS			30000	// longest wait for Ilya's line to begin
 
-// What the nearest town's loyalty gains for each prisoner alive when the sector is won ("maybe with loyalty
-// bonus for each saved men after clearing the sector"). The size was this code's, put to Andrzej with "in
-// every town" on 29 November 2026: "Every town? That's a lot. Can we do it in the closest town only?"
 #define LOYALTY_FOR_A_SAVED_MAN	( 3 * GAIN_PTS_PER_LOYALTY_PT )
 
-// What this run of the game knows of the scene; none of it is saved. After a load the cast is
-// found again by where it stands.
+// Not saved: after a load the cast is found again by where it stands.
 static BOOLEAN		gfCastKnown = FALSE;
 static SOLDIERTYPE*	gpShooter[ SQUAD ] = { NULL, NULL, NULL };
-static BOOLEAN		gfCalledOff = FALSE;								// a merc hit the firing squad first: no execution
-static BOOLEAN		gfFightDue = FALSE;									// ... and the fight over it has yet to start
+static BOOLEAN		gfCalledOff = FALSE;								// a merc hit the firing squad first
+static BOOLEAN		gfFightDue = FALSE;
 static UINT32		guiFightDueSince = 0;
-static UINT32		guiKnownSince = 0;									// since when the camp has known of the squad
-static INT32		giKnownTo = -1;										// for the test log: who knew first, and how
-static INT32		giKnownHow = 0;										//   (1 the army's alarm, 2 on alert, 3 sees a merc)
+static UINT32		guiKnownSince = 0;									// when the camp learned of the player's squad
+static INT32		giKnownTo = -1;
+static INT32		giKnownHow = 0;										// 1 the army's alarm, 2 on alert, 3 sees a merc
 static UINT32		guiAimCheckAt = 0;
-static UINT32		guiNoticedAt = 0;									// when the squad's one turn began
-static BOOLEAN		gfSquadHadItsTurn = FALSE;							// ... and it has ended: after the execution the army is next
-static BOOLEAN		gfViewLocked = FALSE;								// the player's controls are locked for the execution
+static UINT32		guiNoticedAt = 0;									// when the player's one turn began
+static BOOLEAN		gfSquadHadItsTurn = FALSE;
+static BOOLEAN		gfViewLocked = FALSE;
 static UINT32		guiSceneUntil = 0;
-static BOOLEAN		gfRanOut = FALSE;									// for the test log: the execution was ended by the clock
-static INT32		giFallen = -1;										// the prisoner who fell and lives
+static BOOLEAN		gfRanOut = FALSE;									// test log
+static INT32		giFallen = -1;										// fell but lives
 static INT32		giStep = -1;
 static UINT32		guiStepAt = 0;
 static UINT32		guiNudgeAt = 0;
-static INT8			gbPistolSlot = -1;									// where his rifle went while he holds the pistol
-static UINT32		guiWalkUntil = 0;									// after this he shoots the fallen man from where he stands
+static INT8			gbPistolSlot = -1;									// where his rifle is while he holds the pistol
+static UINT32		guiWalkUntil = 0;									// after this he shoots from where he stands
 
 static UINT32		guiNextLineAt = 0;
-static INT32		giLastLine = -1;									// for the test log: the last line said aloud, and by whom
+static INT32		giLastLine = -1;									// test log: last line said aloud
 static INT32		giLastSpeaker = -1;
-static INT32		giSaved = 0;										// for the test log: prisoners saved at the last victory
-static INT32		giSavedTown = -1;									//   ... and the town that heard of it
-static INT32		giHisFace = -1;										// the face his lines are shown with
-static UINT32		guiKillLineUntil = 0;								// his line over a merc he killed is due
-static UINT32		guiAnswerUntil = 0;									// his answer to Ilya is due, once Ilya's line has begun
+static INT32		giSaved = 0;
+static INT32		giSavedTown = -1;
+static INT32		giHisFace = -1;
+static UINT32		guiKillLineUntil = 0;
+static UINT32		guiAnswerUntil = 0;
 
 static BOOLEAN InSceneSector( void )
 {
@@ -163,7 +153,7 @@ static SOLDIERTYPE* Morris( void )
 	return( OnHisFeet( pMorris ) && pMorris->bTeam != gbPlayerNum ? pMorris : NULL );
 }
 
-// The prisoner at one of the three places: a civilian without a profile who stands, or lies, there.
+// a civilian without a profile at that place, standing or lying
 static SOLDIERTYPE* Prisoner( INT32 iPlace )
 {
 	SoldierID id = WhoIsThere2( PrisonerTile( iPlace ), 0 );
@@ -213,13 +203,11 @@ static void FindCast( void )
 	gfCastKnown = TRUE;
 }
 
-// A soldier of the squad who may still fire his shot.
 static BOOLEAN ShooterReady( INT32 iPlace )
 {
 	return( OnHisFeet( gpShooter[ iPlace ] ) && gpShooter[ iPlace ]->bTeam == ENEMY_TEAM );
 }
 
-// One of the three soldiers of the firing squad.
 static BOOLEAN IsOfTheSquad( const SOLDIERTYPE* pSoldier )
 {
 	if ( !pSoldier || pSoldier->bTeam != ENEMY_TEAM )
@@ -239,8 +227,7 @@ static BOOLEAN PrisonerStands( INT32 iPlace )
 	return( OnHisFeet( Prisoner( iPlace ) ) );
 }
 
-// ---------------------------------------------------------------------------------------
-// A line said above the speaker's head, from his own line file, without the talk panel
+// above the head, from his own line file, no talk panel
 
 static void SayAloud( SOLDIERTYPE* pSpeaker, UINT16 usLine )
 {
@@ -273,16 +260,12 @@ static void SayAloud( SOLDIERTYPE* pSpeaker, UINT16 usLine )
 	giLastSpeaker = pSpeaker->ubProfile;
 }
 
-// Somebody is speaking with a face, or a line waits its turn.
 static BOOLEAN SomeoneSpeaks( void )
 {
 	return( DialogueActive() || !DialogueQueueIsEmpty() );
 }
 
-// A line said as the game says its lines: with the speaker's face, text and recording, in turn with
-// whatever else is being said (Andrzej, 29 November 2026, on the lines above heads: "it appeared
-// without portraits for either one, and was overlapping with other faced quotes being said").
-// A merc of the team speaks through his own face; Morris gets a face of his own beside the view.
+// Face, text and recording, queued with other lines. Morris gets a face of his own beside the view.
 static void SayWithFace( SOLDIERTYPE* pSpeaker, UINT16 usLine )
 {
 	if ( !pSpeaker || pSpeaker->ubProfile == NO_PROFILE )
@@ -314,18 +297,13 @@ static void SayWithFace( SOLDIERTYPE* pSpeaker, UINT16 usLine )
 	}
 	else
 	{
-		// no face to be had: above his head, as his remarks in a fight
 		SayAloud( pSpeaker, usLine );
 	}
 }
 
-// ---------------------------------------------------------------------------------------
-// No fight starts while the firing squad waits, or while the execution is carried out
 
-// While the firing squad waits, a fight could only start because the camp has come to know of the squad, and
-// then the execution comes first; or because a merc has hit the firing squad, and then the waiting is over
-// anyway. So the start of a turn-based fight is held from the moment the sector is loaded until the scene
-// is over. (Sightings are worked out as always; only the start of the fight waits.)
+// No turn-based fight starts from the sector's loading until the scene is over. Sightings are worked
+// out as always.
 static BOOLEAN Held( void )
 {
 	if ( !InSceneSector() )
@@ -336,7 +314,7 @@ static BOOLEAN Held( void )
 	if ( ubState == EXECUTION_RUNNING || ubState == EXECUTION_WAITING )
 		return( TRUE );
 
-	// the moment between the sector's loading and the scene's setting up
+	// sector loaded, scene not set up yet
 	return( ubState == EXECUTION_NOT_BEGUN && Morris() != NULL );
 }
 
@@ -345,14 +323,12 @@ BOOLEAN VRMorrisHoldsFight( void )
 	return( Held() );
 }
 
-// The hold is over (fact 628 says so by now): the fight starts if anyone sees an opponent.
-// fSquadStruck: a merc has hit the firing squad, and the fight is on whoever sees whom.
+// Call after fact 628 is updated. fSquadStruck: fight even if nobody sees an opponent.
 static void StartTheFight( BOOLEAN fSquadStruck )
 {
 	if ( gTacticalStatus.uiFlags & INCOMBAT )
 		return;
 
-	// the squad had its turn before the execution: the army is next
 	if ( gfSquadHadItsTurn )
 	{
 		gfSquadHadItsTurn = FALSE;
@@ -382,9 +358,7 @@ static void StartTheFight( BOOLEAN fSquadStruck )
 		EnterCombatMode( ENEMY_TEAM );
 }
 
-// Does the camp know that the squad is there? (Andrzej, 29 November 2026: "Enemies alerted to your presence.")
-// A soldier knows who sees a merc, or who is on alert: he has heard a shot or an explosion, has been shot at,
-// or has been told by one who knows. A soldier who goes to look at an odd noise does not know yet.
+// A soldier who sees a merc or is on alert knows; one who only goes to look at a noise does not.
 static BOOLEAN CampKnowsOfTheSquad( void )
 {
 	if ( gTacticalStatus.Team[ ENEMY_TEAM ].bAwareOfOpposition )
@@ -423,20 +397,14 @@ static BOOLEAN CampKnowsOfTheSquad( void )
 	return( FALSE );
 }
 
-// ---------------------------------------------------------------------------------------
-// The prisoners
 
 UINT8 VRMorrisMapMilitia( UINT8 ubMaxNum )
 {
-	// the map of I10 has the prisoners as militia, and nobody else; the scene brings them in itself,
-	// once, as civilians. (The player's own militia are placed by another routine.)
+	// I10's militia places are the prisoners; the scene brings them in as civilians
 	return( InSceneSector() ? 0 : ubMaxNum );
 }
 
-// The map editor brings a map's militia places in itself, as militia, and they are still there when the map
-// is played from the editor: the army shoots at them, which Andrzej saw on 29 November 2026 ("some enemies
-// started shooting at civvies out of their own volition (not the firing squad)"; asked whether the scene
-// should take them over there: "OK, let's do that."). Not in the editor itself.
+// Played from the map editor, the map's militia are already there and the army would shoot at them.
 static BOOLEAN IsEditorsMilitia( const SOLDIERTYPE* pSoldier )
 {
 	return( guiCurrentScreen == GAME_SCREEN && pSoldier && pSoldier->bActive && pSoldier->bInSector &&
@@ -467,7 +435,7 @@ static void AddPrisoners( void )
 		if ( !pNode->pBasicPlacement || pNode->pBasicPlacement->bTeam != MILITIA_TEAM )
 			continue;
 
-		// the editor's own soldier for this place goes, and the scene brings the prisoner in as in the game
+		// the scene's prisoner replaces the editor's soldier
 		const BOOLEAN fFromEditor = IsEditorsMilitia( pNode->pSoldier );
 		if ( pNode->pSoldier && !fFromEditor )
 			continue;
@@ -490,7 +458,7 @@ static void AddPrisoners( void )
 		const INT8 bMapsOrders = pNode->pBasicPlacement->bOrders;
 		const UINT8 ubMapsClass = pNode->pBasicPlacement->ubSoldierClass;
 
-		// civilians who are nobody's enemy: no fight starts over them, and nobody shoots at them on his own
+		// nobody's enemy, so no fight starts over them
 		pNode->pBasicPlacement->bTeam = CIV_TEAM;
 		pNode->pBasicPlacement->ubSoldierClass = SOLDIER_CLASS_NONE;
 		pNode->pBasicPlacement->bOrders = STATIONARY;
@@ -509,8 +477,7 @@ static void AddPrisoners( void )
 			pNode->pSoldier->aiData.bOrders = STATIONARY;
 		}
 
-		// played from the editor, the map's own places stay what the map says: a map saved from there
-		// afterwards must still have its three militia places
+		// a map saved from the editor afterwards must keep its three militia places
 		if ( fFromEditor )
 		{
 			pNode->pBasicPlacement->bTeam = MILITIA_TEAM;
@@ -526,9 +493,7 @@ static void AddPrisoners( void )
 	}
 }
 
-// The execution is off, or over with a prisoner still alive: from now on the prisoners are on the player's
-// side and the army's opponents like anyone else (Andrzej, 29 November 2026: "they enemies can still target
-// civvies, but not instakill them"). They stay at the wall.
+// Execution off or unfinished: from now on the prisoners are on the player's side.
 static void PrisonersAreFairGame( void )
 {
 	for ( INT32 i = 0; i < SQUAD; ++i )
@@ -540,9 +505,7 @@ static void PrisonersAreFairGame( void )
 		pPrisoner->aiData.bNeutral = FALSE;
 		pPrisoner->bSide = gbPlayerNum;
 
-		// in an ordinary fight they are to last a little (Andrzej, 29 November 2026: "We might increase the
-		// prisoners health during normal combat, while still keeping one-shot/wound for the sequence."): the
-		// map gives them 20 to 60, and a rifle hit took about 50 in the first runs
+		// to last a little in a fight: the map gives them 20 to 60, a rifle hit takes about 50
 		if ( pPrisoner->stats.bLife >= OKLIFE )
 		{
 			pPrisoner->stats.bLifeMax = LIFE_IN_A_FIGHT;
@@ -552,14 +515,11 @@ static void PrisonersAreFairGame( void )
 	}
 }
 
-// ---------------------------------------------------------------------------------------
-// The scene
 
 static void WakeUp( SOLDIERTYPE* pSoldier, BOOLEAN fAgain )
 {
-	// he stops whatever wait he is in and decides again at once: VRMorrisAIOrders has his order.
-	// fAgain: his shot was ordered a while ago and nothing has come of it (the game drops a shot for
-	// more than one reason); the order is given anew.
+	// Ends his wait so that he asks VRMorrisAIOrders at once.
+	// fAgain: the game dropped the shot ordered before; order it anew.
 	if ( pSoldier->aiData.bAction != AI_ACTION_NONE && pSoldier->aiData.bAction != AI_ACTION_WAIT &&
 		 !( fAgain && pSoldier->aiData.bAction == AI_ACTION_FIRE_GUN ) )
 	{
@@ -574,7 +534,7 @@ static void PistolOut( SOLDIERTYPE* pMorris )
 	if ( gbPistolSlot != -1 )
 		return;
 
-	// a handgun from his pockets; failing that, any other gun he carries (his kit has the one)
+	// a handgun from his pockets, or else any other gun
 	for ( INT32 iPass = 0; iPass < 2; ++iPass )
 	{
 		for ( INT8 bSlot = 0; bSlot < (INT8)pMorris->inv.size(); ++bSlot )
@@ -601,7 +561,6 @@ static void PistolAway( void )
 	gbPistolSlot = -1;
 }
 
-// The cast is shown to the player while the scene runs, wherever the squad stands.
 static void ShowCast( BOOLEAN fShow )
 {
 	SOLDIERTYPE* cast[ 1 + 2 * SQUAD ];
@@ -626,12 +585,7 @@ static void ShowCast( BOOLEAN fShow )
 	}
 }
 
-// The firing squad stands as a firing squad: each soldier faces his prisoner with his weapon raised, from
-// the moment the sector is loaded, and keeps that place and facing until the scene is over (Andrzej,
-// 29 November 2026: "face the prisoners without rotating around and stand in place, until sequence gets
-// interrupted or finished"; and of the new plan, the same day: "bonus if our 3 shooter are already aiming
-// their guns at the civvies").
-// fOnlyIfLost: only a soldier who no longer aims, or has turned, takes aim again.
+// Each soldier faces his prisoner, weapon raised. fOnlyIfLost: only those who no longer do.
 static void SquadTakesAim( BOOLEAN fOnlyIfLost )
 {
 	for ( INT32 i = 0; i < SQUAD; ++i )
@@ -646,7 +600,6 @@ static void SquadTakesAim( BOOLEAN fOnlyIfLost )
 		if ( fOnlyIfLost && pSoldier->ubDirection == ubDirection && ( gAnimControl[ pSoldier->usAnimState ].uiFlags & ANIM_FIREREADY ) )
 			continue;
 
-		// at once, without the turn being seen
 		pSoldier->EVENT_SetSoldierDirection( ubDirection );
 		pSoldier->EVENT_SetSoldierDesiredDirection( ubDirection );
 
@@ -655,14 +608,12 @@ static void SquadTakesAim( BOOLEAN fOnlyIfLost )
 	}
 }
 
-// "Uninterruptable means watch timer active." (Andrzej, 29 November 2026): while the execution is carried
-// out the player's controls are locked as the game locks them for its own scenes, and the mercs stop where
-// they are.
+// also stops the mercs
 static void LockTheView( BOOLEAN fLock )
 {
 	if ( fLock )
 	{
-		// (the end of a merc's spoken line unlocks the controls: the lock is put back)
+		// the end of a merc's spoken line unlocks the controls: lock again
 		if ( !gfDisableRegionActive )
 			guiPendingOverrideEvent = LU_BEGINUILOCK;
 		gfViewLocked = TRUE;
@@ -695,24 +646,20 @@ static void EndScene( void )
 	ShowCast( FALSE );
 	LockTheView( FALSE );
 
-	// (a prisoner is alive only if the execution could not be finished)
+	// alive only if the execution could not be finished
 	PrisonersAreFairGame();
 
-	// the camp turns from the wall: whoever sees the squad now, the fight is on
 	StartTheFight( FALSE );
 }
 
-// A merc has hit Morris or a soldier of the firing squad before the camp knew of the squad (Andrzej,
-// 29 November 2026: "if we get spotted, but as a result of messing up a sequence (e.g. shot Morris or one of
-// the shooters) then, the execution doesn't begin"). Also: the firing squad is not whole and on its feet
-// when the execution should begin.
+// Morris or the firing squad was hit before or in the one turn, or the squad is not fit to fire.
 static void CallOff( void )
 {
 	gubFact[ VR_FACT_MORRIS_EXECUTION ] = EXECUTION_OVER;
 	gfCalledOff = TRUE;
 	PrisonersAreFairGame();
 
-	// (this may be the middle of a bullet's hit: the fight is started from the tick)
+	// may be the middle of a bullet's hit: the tick starts the fight
 	gfFightDue = TRUE;
 	guiFightDueSince = GetJA2Clock();
 }
@@ -729,24 +676,21 @@ static BOOLEAN SquadIsHere( void )
 	return( FALSE );
 }
 
-// The sector is loaded: the prisoners are brought to the wall and the firing squad takes aim. TRUE: they wait.
+// TRUE: they wait
 static BOOLEAN SetUp( void )
 {
 	const BOOLEAN fFirstTime = ( gubFact[ VR_FACT_MORRIS_EXECUTION ] == EXECUTION_NOT_BEGUN );
 
-	// the map is being played from the map editor: its militia at the wall become the prisoners, whatever
-	// else is there or not
 	if ( EditorsMilitiaAtTheWall() )
 		AddPrisoners();
 
 	FindCast();
 
-	// without him, or without a single soldier of the squad, there is no execution
 	if ( !Morris() || ( !gpShooter[ 0 ] && !gpShooter[ 1 ] && !gpShooter[ 2 ] ) )
 	{
 		gfCastKnown = FALSE;
 
-		// (the sector may still be filling up: nothing is concluded before the squad is there)
+		// the sector may still be filling up
 		if ( SquadIsHere() && !gfIngagedInDrop )
 		{
 			gubFact[ VR_FACT_MORRIS_EXECUTION ] = EXECUTION_OVER;
@@ -756,7 +700,7 @@ static BOOLEAN SetUp( void )
 		return( FALSE );
 	}
 
-	// the prisoners: the first time; and on coming back to the sector, if the game has not kept them
+	// first time, or the game has not kept them
 	if ( fFirstTime || ( !Prisoner( 0 ) && !Prisoner( 1 ) && !Prisoner( 2 ) ) )
 		AddPrisoners();
 
@@ -773,14 +717,12 @@ static BOOLEAN SetUp( void )
 	return( TRUE );
 }
 
-// A firing squad that is not whole and on its feet (gassed, for one) does not fire.
 static BOOLEAN FiringSquadIsReady( void )
 {
 	return( Morris() != NULL && ShooterReady( 0 ) && ShooterReady( 1 ) && ShooterReady( 2 ) );
 }
 
-// The execution is carried out, and nothing the player does can stop it now (Andrzej, 29 November 2026:
-// "if we get spotted, the execution begins, uninterruptable").
+// from here nothing the player does can stop it
 static void Begin( void )
 {
 	SOLDIERTYPE* pMorris = Morris();
@@ -808,7 +750,6 @@ static void Begin( void )
 	SayAloud( pMorris, LINE_AT_THE_WALL );
 }
 
-// The firing squad waits, for as long as the camp does not know of the squad.
 static void Wait( void )
 {
 	const UINT32 uiNow = GetJA2Clock();
@@ -825,7 +766,7 @@ static void Wait( void )
 		SquadTakesAim( TRUE );
 	}
 
-	// (a squad that is roping down from a helicopter has not arrived yet)
+	// still roping down: not arrived yet
 	if ( gfIngagedInDrop || !SquadIsHere() || !CampKnowsOfTheSquad() )
 	{
 		guiKnownSince = 0;
@@ -835,28 +776,25 @@ static void Wait( void )
 	if ( guiKnownSince == 0 )
 		guiKnownSince = uiNow;
 
-	// a merc's shot is heard before its bullet lands: it is judged when it has landed, so that a hit on the
-	// firing squad from afar calls the execution off (VRMorrisLifeLoss) although the camp heard the shot first
+	// The shot is heard before the bullet lands. Wait: a hit on the firing squad calls it off
+	// (VRMorrisLifeLoss).
 	if ( gTacticalStatus.ubAttackBusyCount > 0 && uiNow - guiKnownSince < SHOT_IN_THE_AIR )
 		return;
 
-	// the camp knows of the squad: the squad has one turn (Andrzej, 29 November 2026: "To consider: give one
-	// turn after being spotted before execution starts."). The hold is off from here, and the fight begins
-	// with the squad's turn; the end of that turn (VRMorrisTurnEnds) brings the execution.
+	// The player's one turn: the fight may start now, VRMorrisTurnEnds brings the execution.
 	gubFact[ VR_FACT_MORRIS_EXECUTION ] = EXECUTION_NOTICED;
 	guiNoticedAt = uiNow;
 	gfSquadHadItsTurn = FALSE;
 	EnterCombatMode( gbPlayerNum );
 }
 
-// The squad has its one turn.
 static void Noticed( void )
 {
 	const UINT32 uiNow = GetJA2Clock();
 
 	if ( !gfCastKnown )
 	{
-		// the game was loaded during that turn
+		// loaded during that turn
 		FindCast();
 		guiNoticedAt = uiNow;
 	}
@@ -873,7 +811,7 @@ static void Noticed( void )
 		return;
 	}
 
-	// no fight has come of it, or it has ended by itself: there is no turn to wait for
+	// no fight came of it, or it ended by itself
 	if ( uiNow - guiNoticedAt >= SHOT_IN_THE_AIR )
 		Begin();
 }
@@ -891,7 +829,6 @@ BOOLEAN VRMorrisTurnEnds( UINT8 ubNextTeam )
 	if ( !gfCastKnown )
 		FindCast();
 
-	// (the fight simply goes on)
 	if ( !FiringSquadIsReady() )
 	{
 		CallOff();
@@ -899,8 +836,7 @@ BOOLEAN VRMorrisTurnEnds( UINT8 ubNextTeam )
 		return( FALSE );
 	}
 
-	// the squad's turn is over and nobody has hit the firing squad: the execution, outside the fight's turns,
-	// as the game itself leaves them when a fight dies down; the army has its turn when it is over
+	// the execution runs outside the fight's turns; the army's turn follows
 	ExitCombatMode();
 	gfSquadHadItsTurn = TRUE;
 	Begin();
@@ -908,7 +844,6 @@ BOOLEAN VRMorrisTurnEnds( UINT8 ubNextTeam )
 	return( TRUE );
 }
 
-// Which shot is next: the first in the order whose prisoner stands and whose soldier may still fire.
 static INT32 NextShot( void )
 {
 	for ( INT32 i = 0; i < SQUAD; ++i )
@@ -927,14 +862,14 @@ static void RunScene( void )
 
 	if ( !gfCastKnown )
 	{
-		// the game was loaded while the execution ran: it goes on from where the cast stands
+		// loaded while the execution ran
 		FindCast();
 		giStep = -1;
 		guiStepAt = uiNow + PAUSE_BETWEEN_SHOTS;
 		guiSceneUntil = uiNow + EXECUTION_AT_MOST;
 	}
 
-	// neither should happen: a fight is on all the same, or the execution does not come to its end
+	// safety net: a fight is on all the same, or the time is up
 	if ( ( gTacticalStatus.uiFlags & INCOMBAT ) || uiNow > guiSceneUntil )
 	{
 		gfRanOut = TRUE;
@@ -950,7 +885,6 @@ static void RunScene( void )
 	{
 		if ( iNext != giStep )
 		{
-			// a new shot: a pause first (the first one waits for Morris's words)
 			if ( giStep != -1 )
 				guiStepAt = uiNow + PAUSE_BETWEEN_SHOTS;
 			giStep = iNext;
@@ -965,7 +899,6 @@ static void RunScene( void )
 		return;
 	}
 
-	// nobody is left to be shot standing: the one who fell is Morris's
 	SOLDIERTYPE* pMorris = Morris();
 	if ( giFallen >= 0 && Alive( Prisoner( giFallen ) ) && pMorris )
 	{
@@ -996,7 +929,6 @@ BOOLEAN VRMorrisAIOrders( SOLDIERTYPE* pSoldier )
 	if ( !InSceneSector() || !pSoldier )
 		return( FALSE );
 
-	// a prisoner does nothing, ever
 	if ( PlaceOfPrisoner( pSoldier ) != -1 )
 	{
 		pSoldier->aiData.bAction = AI_ACTION_NONE;
@@ -1005,15 +937,14 @@ BOOLEAN VRMorrisAIOrders( SOLDIERTYPE* pSoldier )
 
 	const UINT8 ubState = gubFact[ VR_FACT_MORRIS_EXECUTION ];
 
-	// the moment between the sector's loading and the scene's setting up: the camp stands as it stood
+	// sector loaded, scene not set up yet
 	if ( ubState == EXECUTION_NOT_BEGUN && Held() )
 	{
 		pSoldier->aiData.bAction = AI_ACTION_NONE;
 		return( TRUE );
 	}
 
-	// they wait, or the squad has its one turn: Morris and the firing squad keep their places, the rest of
-	// the camp does what it would
+	// Morris and the firing squad keep their places, the rest of the camp is free
 	if ( ubState == EXECUTION_WAITING || ubState == EXECUTION_NOTICED )
 	{
 		if ( ( pSoldier->ubProfile == VR_MORRIS && pSoldier->bTeam != gbPlayerNum ) || IsOfTheSquad( pSoldier ) )
@@ -1026,7 +957,7 @@ BOOLEAN VRMorrisAIOrders( SOLDIERTYPE* pSoldier )
 
 	if ( ubState == EXECUTION_RUNNING && gfCastKnown )
 	{
-		pSoldier->aiData.bAction = AI_ACTION_NONE;	// the camp stands still
+		pSoldier->aiData.bAction = AI_ACTION_NONE;
 
 		const UINT32 uiNow = GetJA2Clock();
 
@@ -1036,7 +967,6 @@ BOOLEAN VRMorrisAIOrders( SOLDIERTYPE* pSoldier )
 		}
 		else if ( pSoldier->ubProfile == VR_MORRIS && NextShot() < 0 && giFallen >= 0 && Alive( Prisoner( giFallen ) ) )
 		{
-			// he walks up to the one who fell, and shoots him from beside him
 			if ( guiWalkUntil == 0 )
 				guiWalkUntil = uiNow + TIME_TO_WALK_OVER;
 
@@ -1054,7 +984,6 @@ BOOLEAN VRMorrisAIOrders( SOLDIERTYPE* pSoldier )
 		return( TRUE );
 	}
 
-	// over, or called off: everyone is on his own
 	return( FALSE );
 }
 
@@ -1070,7 +999,7 @@ BOOLEAN VRMorrisMutesNoise( SoldierID ubNoiseMaker, UINT8 ubNoiseType )
 
 	SOLDIERTYPE* pMaker = ubNoiseMaker;
 
-	// the shots of the firing squad, and Morris's, bring nobody running
+	// their shots bring nobody running
 	if ( pMaker->ubProfile == VR_MORRIS && pMaker->bTeam != gbPlayerNum )
 		return( TRUE );
 	for ( INT32 i = 0; i < SQUAD; ++i )
@@ -1090,8 +1019,7 @@ INT16 VRMorrisLifeLoss( SOLDIERTYPE* pVictim, INT16 sLifeDeduct, UINT8 ubReason,
 	const UINT8 ubState = gubFact[ VR_FACT_MORRIS_EXECUTION ];
 	SOLDIERTYPE* pAttacker = ( ubAttacker == NOBODY ) ? NULL : (SOLDIERTYPE*)ubAttacker;
 
-	// a merc's hit on Morris or a soldier of the firing squad, before the camp knows of the squad or in the
-	// squad's one turn after: no execution
+	// calls the execution off
 	if ( ( ubState == EXECUTION_WAITING || ubState == EXECUTION_NOTICED ) && ubReason != TAKE_DAMAGE_BLOODLOSS && pAttacker && pAttacker->bTeam == gbPlayerNum &&
 		 ( ( pVictim->ubProfile == VR_MORRIS && pVictim->bTeam != gbPlayerNum ) || IsOfTheSquad( pVictim ) ) )
 	{
@@ -1099,16 +1027,14 @@ INT16 VRMorrisLifeLoss( SOLDIERTYPE* pVictim, INT16 sLifeDeduct, UINT8 ubReason,
 		return( sLifeDeduct );
 	}
 
-	// his own soldiers' stray bullets do not wound Morris here ("One of soldier wounded Morris trying to
-	// hit a prisoners" was what Andrzej saw in the old game)
+	// his own soldiers' stray bullets do not wound him here
 	if ( pVictim->ubProfile == VR_MORRIS && pVictim->bTeam != gbPlayerNum && pAttacker && pAttacker->bTeam == ENEMY_TEAM &&
 		 ubReason == TAKE_DAMAGE_GUNFIRE )
 	{
 		return( 0 );
 	}
 
-	// what follows is the execution itself; at any other time a prisoner's wound is a wound like any other
-	// ("they enemies can still target civvies, but not instakill them")
+	// outside the execution a prisoner's wound is ordinary
 	if ( ubState != EXECUTION_RUNNING || !gfCastKnown )
 		return( sLifeDeduct );
 
@@ -1116,12 +1042,11 @@ INT16 VRMorrisLifeLoss( SOLDIERTYPE* pVictim, INT16 sLifeDeduct, UINT8 ubReason,
 	if ( iPlace == -1 )
 		return( sLifeDeduct );
 
-	// bleeding is no hit; and the one who fell does not bleed to death while Morris is on his way
+	// the fallen one must not bleed to death before Morris arrives
 	if ( ubReason == TAKE_DAMAGE_BLOODLOSS )
 		return( ( giFallen == iPlace ) ? (INT16)0 : sLifeDeduct );
 
-	// "Each hit prisoner dies automatically." One exception: the last one standing only falls, and Morris
-	// walks over to him.
+	// a hit kills, but the last one standing only falls
 	if ( giFallen == -1 && pVictim->stats.bLife >= OKLIFE && Morris() != NULL )
 	{
 		BOOLEAN fLastStanding = TRUE;
@@ -1145,12 +1070,10 @@ INT16 VRMorrisLifeLoss( SOLDIERTYPE* pVictim, INT16 sLifeDeduct, UINT8 ubReason,
 	return( (INT16)( pVictim->stats.bLife + 100 ) );
 }
 
-// ---------------------------------------------------------------------------------------
-// His lines, and Ilya's word with him
 
 BOOLEAN VRMorrisTaunts( SOLDIERTYPE* pSoldier, INT32 iTauntType, SoldierID ubTarget )
 {
-	// nobody of the camp shouts while the execution runs: Morris's line is the only one
+	// the camp is silent, Morris's line is the only one
 	if ( pSoldier && pSoldier->bTeam != gbPlayerNum && Held() )
 		return( TRUE );
 
@@ -1164,15 +1087,13 @@ BOOLEAN VRMorrisTaunts( SOLDIERTYPE* pSoldier, INT32 iTauntType, SoldierID ubTar
 	if ( !OnHisFeet( pSoldier ) || gubFact[ VR_FACT_MORRIS_EXECUTION ] == EXECUTION_RUNNING )
 		return( TRUE );
 
-	// his lines are for the mercs: who shot at him, or whom he hit
 	SOLDIERTYPE* pTarget = ( ubTarget == NOBODY ) ? NULL : (SOLDIERTYPE*)ubTarget;
 	if ( !pTarget || pTarget->bTeam != gbPlayerNum )
 		return( TRUE );
 
 	if ( iTauntType >= TAUNT_KILL && iTauntType <= TAUNT_HEAD_POP )
 	{
-		// "This is where your journey stops!": always, whatever he said a moment ago; but not over
-		// somebody else's line (the tick says it when there is quiet)
+		// always said, but the tick waits for quiet
 		guiKillLineUntil = uiNow + KILL_LINE_KEEPS;
 	}
 	else if ( uiNow >= guiNextLineAt && !SomeoneSpeaks() )
@@ -1186,7 +1107,7 @@ BOOLEAN VRMorrisTaunts( SOLDIERTYPE* pSoldier, INT32 iTauntType, SoldierID ubTar
 	return( TRUE );
 }
 
-// His greeting: the first time he sees a merc, but not before the execution is over.
+// first sight of a merc, not before the execution is over
 static void Greeting( void )
 {
 	if ( gubFact[ VR_FACT_MORRIS_GREETED_SQUAD ] || Held() )
@@ -1210,7 +1131,7 @@ static void Greeting( void )
 
 void VRMorrisSeesPlayer( SOLDIERTYPE* pViewer )
 {
-	// (the sighting itself is not on his list yet at this moment: the tick says the line)
+	// the sighting is not on his list yet: the tick says the line
 	(void)pViewer;
 }
 
@@ -1244,8 +1165,7 @@ static void IlyaAndMorris( void )
 	if ( !pMorris || !OnHisFeet( pIlya ) || pIlya->aiData.bOppList[ pMorris->ubID ] != SEEN_CURRENTLY )
 		return;
 
-	// Ilya's line waits its turn; the answer is sent after it once it has begun (the game may put a
-	// merc's line back at the end of the queue, and the answer must not come first: seen on 29 November)
+	// The answer waits until Ilya's line has begun: the game may requeue a merc's line to the end.
 	gubFact[ VR_FACT_ILYA_SPOKE_TO_MORRIS ] = TRUE;
 	SayWithFace( pIlya, LINE_ILYA_TO_MORRIS );
 	guiAnswerUntil = GetJA2Clock() + ANSWER_KEEPS;
@@ -1270,11 +1190,9 @@ static void AnswerToIlya( void )
 	SayWithFace( pMorris, LINE_ILYA_ANSWER );
 }
 
-// ---------------------------------------------------------------------------------------
 
 void VRMorrisTick( void )
 {
-	// wherever he is met
 	Greeting();
 	IlyaAndMorris();
 	AnswerToIlya();
@@ -1290,7 +1208,6 @@ void VRMorrisTick( void )
 		return;
 	}
 
-	// the execution was called off by a merc's hit: the fight over it starts once the bullet has done its work
 	if ( gfFightDue && ( gTacticalStatus.ubAttackBusyCount == 0 || GetJA2Clock() - guiFightDueSince >= SHOT_IN_THE_AIR ) )
 	{
 		gfFightDue = FALSE;
@@ -1318,8 +1235,7 @@ void VRMorrisTick( void )
 	}
 }
 
-// The town nearest to the camp, of those where loyalty counts: by the shortest way from one of its sectors,
-// as the crow flies. -1: there is none.
+// Of towns where loyalty counts, as the crow flies; -1 none.
 static INT8 NearestTown( void )
 {
 	INT8 bNearest = -1;
@@ -1350,8 +1266,7 @@ void VRMorrisVictoryInSector( INT16 sSectorX, INT16 sSectorY, INT16 sSectorZ )
 	if ( sSectorX != SCENE_SECTOR_X || sSectorY != SCENE_SECTOR_Y || sSectorZ != 0 || !InSceneSector() )
 		return;
 
-	// whoever of the prisoners is alive is saved, and leaves; the nearest town hears of it (a town the
-	// player has not been to yet takes no notice: the game's own rule for loyalty)
+	// The living prisoners are saved and leave. A town not visited yet gains no loyalty (game rule).
 	const INT8 bTown = NearestTown();
 	INT32 iSaved = 0;
 	for ( INT32 i = 0; i < SQUAD; ++i )
@@ -1376,16 +1291,14 @@ void VRMorrisVictoryInSector( INT16 sSectorX, INT16 sSectorY, INT16 sSectorZ )
 		ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, VRText( VR_TEXT_PRISONERS_SAVED ), iSaved );
 }
 
-// ---------------------------------------------------------------------------------------
-// For the test log (VRTest.cpp, step "morris")
 
 void VRMorrisReport( CHAR8* pText, UINT32 uiSize )
 {
 	if ( !pText || uiSize < 64 )
 		return;
 
-	// fact628: 0 not begun, 3 waiting, 4 noticed (the squad's one turn), 1 the execution, 2 over. known_to/how: who of the camp knew of the squad
-	// first (-1 nobody or the army as a whole) and how (1 the army's alarm, 2 on alert, 3 sees a merc).
+	// fact628: 0 not begun, 3 waiting, 4 noticed, 1 execution, 2 over. known_to: -1 nobody or the whole army;
+	// how: see giKnownHow
 	INT32 n = _snprintf( pText, uiSize, "MORRIS in_I10=%d fact628=%d fact629=%d fact630=%d combat=%d cast_known=%d called_off=%d known_to=%d how=%d locked=%d ran_out=%d step=%d fallen=%d saved=%d town=%d last_line=%d by=%d map=%d team_on_turn=%d",
 		(INT32)InSceneSector(), (INT32)gubFact[ VR_FACT_MORRIS_EXECUTION ], (INT32)gubFact[ VR_FACT_MORRIS_GREETED_SQUAD ],
 		(INT32)gubFact[ VR_FACT_ILYA_SPOKE_TO_MORRIS ], ( gTacticalStatus.uiFlags & INCOMBAT ) ? 1 : 0, (INT32)gfCastKnown,

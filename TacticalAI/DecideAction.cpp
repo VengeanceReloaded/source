@@ -1,5 +1,5 @@
 #include "ai.h"
-#include "VRSpecialEnemies.h"	// VR: V:R's bosses
+#include "VRSpecialEnemies.h"	// VR: bosses
 #include "AIInternals.h"
 #include "Isometric Utils.h"
 #include "Points.h"
@@ -660,7 +660,7 @@ INT8 DecideActionNamedNPC( SOLDIERTYPE * pSoldier )
 		}
 	}
 
-	if ( pSoldier->IsAssassin() || VRHuntsThePlayer( pSoldier ) )	// VR: some of V:R's bosses go for the squad the same way
+	if ( pSoldier->IsAssassin() || VRHuntsThePlayer( pSoldier ) )	// VR: some bosses hunt the squad too
 	{
 		sDesiredMercLoc = ClosestPC( pSoldier, &sDesiredMercDist );
 		
@@ -668,7 +668,7 @@ INT8 DecideActionNamedNPC( SOLDIERTYPE * pSoldier )
 		{
 			if ( sDesiredMercDist <= NPC_TALK_RADIUS * 2 )
 			{
-				if ( !VRHunterWalksUpToTalk( pSoldier ) )	// VR: Iggy has come to talk
+				if ( !VRHunterWalksUpToTalk( pSoldier ) )	// VR: Iggy comes to talk
 				AddToShouldBecomeHostileOrSayQuoteList( pSoldier->ubID );
 				// now wait a bit!
 				pSoldier->aiData.usActionData = 5000;

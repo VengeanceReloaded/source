@@ -20,11 +20,11 @@
 #include <stdlib.h>
 #include <stdio.h>
 
-// the item description box's merc and item (Tactical/Interface Items.cpp)
+// Tactical/Interface Items.cpp
 extern SOLDIERTYPE* gpItemDescSoldier;
 extern OBJECTTYPE* gpItemDescObject;
 
-// old V:R's GetUnjamAP (Tactical/Points.cpp of its source)
+// old V:R's GetUnjamAP
 INT16 VRUnjamAP( SOLDIERTYPE* pSoldier, OBJECTTYPE* pObj )
 {
 	if ( !pSoldier || !pObj )
@@ -36,7 +36,6 @@ INT16 VRUnjamAP( SOLDIERTYPE* pSoldier, OBJECTTYPE* pObj )
 	if ( !sManualAP )
 		return( (INT16)APBPConstants[ AP_UNJAM ] );
 
-	// modify by ini values
 	if ( Item[ pObj->usItem ].usItemClass == IC_GUN )
 		sManualAP = (INT16)( sManualAP * gItemSettings.fAPtoReloadManuallyModifierGun[ Weapon[ pObj->usItem ].ubWeaponType ] );
 	else if ( Item[ pObj->usItem ].usItemClass == IC_LAUNCHER )
@@ -46,7 +45,7 @@ INT16 VRUnjamAP( SOLDIERTYPE* pSoldier, OBJECTTYPE* pObj )
 	{
 		const UINT8 ubType = Weapon[ usClass ].ubWeaponType;
 
-		// the Sniper trait makes chambering a round faster, the Ranger trait pumping a shotgun
+		// Sniper: faster chambering; Ranger: faster shotgun pumping
 		if ( ( ubType == GUN_SN_RIFLE || ubType == GUN_RIFLE ) && HAS_SKILL_TRAIT( pSoldier, SNIPER_NT ) )
 			sManualAP = (INT16)( ( sManualAP * ( 100 - gSkillTraitValues.ubSNChamberRoundAPsReduction * NUM_SKILL_TRAITS( pSoldier, SNIPER_NT ) ) ) / 100 );
 		else if ( ubType == GUN_SHOTGUN && HAS_SKILL_TRAIT( pSoldier, RANGER_NT ) )
@@ -56,7 +55,7 @@ INT16 VRUnjamAP( SOLDIERTYPE* pSoldier, OBJECTTYPE* pObj )
 	return( sManualAP );
 }
 
-// the gun the key acts on: the one in the main hand, or its underbarrel gun in that fire mode
+// main hand, or its underbarrel gun in that fire mode
 static OBJECTTYPE* KeyGun( SOLDIERTYPE* pSoldier )
 {
 	if ( !pSoldier || !pSoldier->inv[ HANDPOS ].exists() )
@@ -74,7 +73,7 @@ static BOOLEAN IsJammed( OBJECTTYPE* pObj )
 	return( pObj && Item[ pObj->usItem ].usItemClass == IC_GUN && !EXPLOSIVE_GUN( pObj->usItem ) && (*pObj)[0]->data.gun.bGunAmmoStatus < 0 );
 }
 
-// one round goes out unfired: from the external feed if the settings use one, else from the magazine
+// from the external feed if the settings use one, else the magazine
 static void LoseRound( SOLDIERTYPE* pSoldier, OBJECTTYPE* pObj )
 {
 	if ( (*pObj)[0]->data.gun.ubGunShotsLeft == 0 )
@@ -87,7 +86,7 @@ static void LoseRound( SOLDIERTYPE* pSoldier, OBJECTTYPE* pObj )
 		(*pObj)[0]->data.gun.ubGunShotsLeft--;
 }
 
-// the gun's lock-and-load sound, or its manual reload sound when it is chambered by hand
+// manual reload sound when chambered by hand
 static void ActionSound( SOLDIERTYPE* pSoldier, OBJECTTYPE* pObj )
 {
 	const UINT16 usClass = Item[ pObj->usItem ].ubClassIndex;
@@ -96,12 +95,12 @@ static void ActionSound( SOLDIERTYPE* pSoldier, OBJECTTYPE* pObj )
 	PlayJA2Sample( uiSound, RATE_11025, SoundVolume( HIGHVOLUME, pSoldier->sGridNo ), 1, SoundDir( pSoldier->sGridNo ) );
 }
 
-// The last try's outcome, for the test: -1 none (no points), 0 failed, 1 cleared; the roll's result.
+// for the test: -1 none (no points), 0 failed, 1 cleared
 static INT32 giLastOutcome = -1;
 static INT32 giLastSkillResult = 0;
 static INT32 giLastChanceMod = 0;
 
-// A try at clearing a jam, old V:R's code for the key and the menu. TRUE if the merc had the points.
+// TRUE if the merc had the points.
 static BOOLEAN TryUnjam( SOLDIERTYPE* pSoldier, OBJECTTYPE* pObj, BOOLEAN fDisplayMessage )
 {
 	giLastOutcome = -1;
@@ -128,7 +127,7 @@ static BOOLEAN TryUnjam( SOLDIERTYPE* pSoldier, OBJECTTYPE* pObj, BOOLEAN fDispl
 		(*pObj)[0]->data.gun.bGunAmmoStatus *= -1;
 		LoseRound( pSoldier, pObj );
 
-		// MECHANICAL/DEXTERITY GAIN: unjammed a gun (no experience from an easily unjammable one)
+		// no experience from an easily unjammable gun
 		if ( bChanceMod < 100 )
 		{
 			StatChange( pSoldier, MECHANAMT, 5, FALSE );
@@ -144,7 +143,6 @@ static BOOLEAN TryUnjam( SOLDIERTYPE* pSoldier, OBJECTTYPE* pObj, BOOLEAN fDispl
 	}
 	else
 	{
-		// possibly damage the gun
 		if ( (*pObj)[0]->data.objectStatus > 0 &&
 			(INT32)Random( 100 ) > (*pObj)[0]->data.objectStatus + GetReliability( pObj ) * 4 )
 		{
@@ -177,7 +175,7 @@ void VRUnjamKey( SOLDIERTYPE* pSoldier )
 		(*pObj)[0]->data.gun.ubGunShotsLeft &&
 		!( (*pObj)[0]->data.gun.ubGunState & GS_CARTRIDGE_IN_CHAMBER ) )
 	{
-		// a gun chambered by hand: chamber a round
+		// chamber a round by hand
 		if ( EnoughPoints( pSoldier, sAP, 0, TRUE ) )
 		{
 			DeductPoints( pSoldier, sAP, 0 );
@@ -202,7 +200,6 @@ void VRUnjamKey( SOLDIERTYPE* pSoldier )
 	DirtyMercPanelInterface( pSoldier, DIRTYLEVEL2 );
 }
 
-// the menu's entry: its text, whether the merc has the points, and what choosing it does
 static void MenuText( SOLDIERTYPE* pSoldier, OBJECTTYPE* pObj, CHAR16* szText, size_t uiLength )
 {
 	const INT16 sAP = VRUnjamAP( pSoldier, pObj );
@@ -254,9 +251,7 @@ void VRUnjamAddMenuOption( POPUP* pPopup, BOOLEAN& fFound )
 	fFound = TRUE;
 }
 
-//**********************************************************************************************
-// The test step "unjam" (VRTest.h)
-//**********************************************************************************************
+// ---- test step "unjam"
 
 static std::vector<std::string> Words( const char* szLine )
 {
@@ -310,7 +305,7 @@ static void State( SOLDIERTYPE* pSoldier, const char* szLabel, VRUnjamLog Log )
 
 void VRUnjamTest( const char* szLine, VRUnjamLog Log )
 {
-	// "sweep unjam ..." hands on its whole line
+	// "sweep unjam ..." passes its whole line
 	std::vector<std::string> words = Words( szLine );
 	if ( !words.empty() && words[0] == "unjam" )
 		words.erase( words.begin() );
@@ -325,7 +320,7 @@ void VRUnjamTest( const char* szLine, VRUnjamLog Log )
 
 	if ( what == "load" )
 	{
-		// the gun in his main hand gets a full magazine of its default ammo and a round in the chamber
+		// full magazine of default ammo, one round chambered
 		OBJECTTYPE* pObj = KeyGun( pSoldier );
 		if ( !pObj )
 		{
@@ -345,7 +340,7 @@ void VRUnjamTest( const char* szLine, VRUnjamLog Log )
 	}
 	else if ( what == "jam" )
 	{
-		// the gun in his main hand jams, as a jam when firing does (the ammo status negated)
+		// as when firing jams it: ammo status negated
 		OBJECTTYPE* pObj = KeyGun( pSoldier );
 		if ( !pObj )
 		{
@@ -361,7 +356,7 @@ void VRUnjamTest( const char* szLine, VRUnjamLog Log )
 	}
 	else if ( what == "unchamber" )
 	{
-		// the round in the chamber is gone, as after a shot of a gun chambered by hand
+		// round in the chamber gone, as after a shot of a gun chambered by hand
 		OBJECTTYPE* pObj = KeyGun( pSoldier );
 		if ( !pObj )
 		{
@@ -373,7 +368,7 @@ void VRUnjamTest( const char* szLine, VRUnjamLog Log )
 	}
 	else if ( what == "select" )
 	{
-		// he becomes the selected merc, so that the u key acts on him
+		// the u key acts on the selected merc
 		SelectSoldier( pSoldier->ubID, FALSE, TRUE );
 		Log( "UNJAM select: selected %d (merc %d)", (INT32)gusSelectedSoldier, (INT32)pSoldier->ubProfile );
 	}
@@ -383,13 +378,12 @@ void VRUnjamTest( const char* szLine, VRUnjamLog Log )
 	}
 	else if ( what == "try" )
 	{
-		// what the u key does, up to <times> times while the gun stays jammed
 		const INT32 iTimes = words.size() >= 3 ? __max( 1, atoi( words[2].c_str() ) ) : 1;
 		for ( INT32 i = 1; i <= iTimes; ++i )
 		{
 			if ( !IsJammed( KeyGun( pSoldier ) ) )
 			{
-				// the key would work the action instead; not done here
+				// the key would work the action instead
 				Log( "UNJAM try %d: the gun is not jammed, no try", i );
 				break;
 			}
@@ -404,8 +398,6 @@ void VRUnjamTest( const char* szLine, VRUnjamLog Log )
 	}
 	else if ( what == "menu" )
 	{
-		// the item description box's menu entry for the gun in his main hand: its text and whether it is
-		// available; with "choose", what choosing it does
 		OBJECTTYPE* pObj = &pSoldier->inv[ HANDPOS ];
 		if ( !pObj->exists() || !IsJammed( pObj ) )
 		{

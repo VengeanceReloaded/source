@@ -1,5 +1,5 @@
 	#include <stdio.h>
-#include "VRSpecialEnemies.h"	// VR: the heads of V:R's bosses
+#include "VRSpecialEnemies.h"	// VR: bosses' heads
 	#include <string.h>
 	#include "WCheck.h"
 	#include "stdlib.h"
@@ -1868,7 +1868,7 @@ BOOLEAN DecapitateCorpse( SOLDIERTYPE *pSoldier, INT32 sGridNo, INT8 bLevel )
 				break;
 
 		}
-		if ( VRHeadItemOf( pCorpse->def.ubProfile ) ) usHeadIndex = VRHeadItemOf( pCorpse->def.ubProfile );	// VR: the heads of V:R's bosses
+		if ( VRHeadItemOf( pCorpse->def.ubProfile ) ) usHeadIndex = VRHeadItemOf( pCorpse->def.ubProfile );	// VR: bosses' heads
 
 		if (  pCorpse->def.ubType == BLOODCAT_DEAD )
 		{

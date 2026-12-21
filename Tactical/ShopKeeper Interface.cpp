@@ -1,6 +1,6 @@
 #include "types.h"
 	#include "ShopKeeper Interface.h"
-#include "VRRoles.h"	// VR: whose rules a shop of V:R's follows
+#include "VRRoles.h"	// VR: shop rules
 	#include "Utilities.h"
 	#include "Game Clock.h"
 	#include "Render Dirty.h"

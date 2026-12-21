@@ -1,10 +1,10 @@
 	#include "sgp.h"
-#include "VRSpecialEnemies.h"	// VR: V:R's bosses
-#include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
-#include "VRStartCamo.h"	// VR: starting camouflaged
-#include "VRCivVoices.h"	// VR: the voices of V:R's generated people
-#include "VRDrugs.h"	// VR: several disabilities from drugs at a time
-#include "VRVehicleList.h"	// VR: more than ten vehicles at once
+#include "VRSpecialEnemies.h"	// VR: bosses
+#include "VRRoles.h"	// VR: character roles
+#include "VRStartCamo.h"	// VR: starting camouflage
+#include "VRCivVoices.h"	// VR: civilian voices
+#include "VRDrugs.h"	// VR: several drug disabilities
+#include "VRVehicleList.h"	// VR: more than ten vehicles
 	#include "Soldier Create.h"
 	#include "Overhead.h"
 	#include "WCheck.h"
@@ -786,7 +786,7 @@ SOLDIERTYPE* TacticalCreateSoldier( SOLDIERCREATE_STRUCT *pCreateStruct, Soldier
 			}
 		}
 
-		if ( !VRVehicleSoldierMayBeCreated( Soldier.ubBodyType, pCreateStruct->fUseGivenVehicle ) ) return NULL;	// VR: a vehicle the vehicle list has no place for is not created
+		if ( !VRVehicleSoldierMayBeCreated( Soldier.ubBodyType, pCreateStruct->fUseGivenVehicle ) ) return NULL;	// VR: no place in the vehicle list
 
 		// Given team, get an ID for this guy!
 
@@ -902,7 +902,7 @@ SOLDIERTYPE* TacticalCreateSoldier( SOLDIERCREATE_STRUCT *pCreateStruct, Soldier
 		// If a civvy, set neutral
 		if ( Soldier.bTeam == CIV_TEAM )
 		{
-			if (Soldier.ubProfile == WARDEN || VRIsHostileFromStart( Soldier.ubProfile ) )	// VR: so are some of V:R's bosses
+			if (Soldier.ubProfile == WARDEN || VRIsHostileFromStart( Soldier.ubProfile ) )	// VR: and some bosses
 			{
 				Soldier.aiData.bNeutral = FALSE;
 			}
@@ -1216,13 +1216,13 @@ SOLDIERTYPE* TacticalCreateSoldier( SOLDIERCREATE_STRUCT *pCreateStruct, Soldier
 			}
 		}
 
-		VRChooseBattleSoundSet( &Soldier );	// VR: the militia and some civilian groups have battle sounds of their own
+		VRChooseBattleSoundSet( &Soldier );	// VR: militia and some groups have their own
 
 		if( guiCurrentScreen != AUTORESOLVE_SCREEN )
 		{
 			// Copy into merc struct
 			*MercPtrs[ Soldier.ubID ] = Soldier;
-			VRSoldierTakesSlot( Soldier.ubID );	// VR: nothing of the last one in this place is left
+			VRSoldierTakesSlot( Soldier.ubID );	// VR: clears the slot's last soldier
 			// Alrighty then, we are set to create the merc, stuff after here can fail!
 			CHECKF( Soldier.ubID->CreateSoldierCommon( Soldier.ubBodyType, Soldier.ubID, STANDING ) != FALSE );
 		}
@@ -1247,7 +1247,7 @@ SOLDIERTYPE* TacticalCreateSoldier( SOLDIERCREATE_STRUCT *pCreateStruct, Soldier
 
 		// Copy into merc struct
 		*MercPtrs[ Soldier.ubID ] = Soldier;
-		VRSoldierTakesSlot( Soldier.ubID );	// VR: nothing of the last one in this place is left
+		VRSoldierTakesSlot( Soldier.ubID );	// VR: clears the slot's last soldier
 
 		// Alrighty then, we are set to create the merc, stuff after here can fail!
 		CHECKF( MercPtrs[ Soldier.ubID ]->CreateSoldierCommon( Soldier.ubBodyType, Soldier.ubID, Menptr[ Soldier.ubID ].usAnimState ) != FALSE );
@@ -1394,7 +1394,7 @@ BOOLEAN TacticalCopySoldierFromProfile( SOLDIERTYPE *pSoldier, SOLDIERCREATE_STR
 		//	pSoldier->snowCamo = 100;
 		//}
 	}
-	VRStartCamouflage( pSoldier );	// VR: under the new traits, the paint the profile's tags give (MercProfiles.xml)
+	VRStartCamouflage( pSoldier );	// VR: from the profile's tags, new traits only
 
 	// Flugente: VIPs: The general is, well, a general
 	if ( pSoldier->ubProfile == GENERAL )
@@ -3888,7 +3888,7 @@ void CreatePrisonerOfWar()
 		UINT16 room = SectorExternalData[ubSectorId][0].prisonroomvector[roomcnt];
 
 		insertiongridno = GetSittableGridNoInRoom( room, TRUE );
-		if ( TileIsOutOfBounds(insertiongridno) ) insertiongridno = GetSittableGridNoInRoom( room, FALSE );	// VR: a cell of 2 x 2 tiles (the cages in B2) has no tile deep in the room; any free tile in it will do
+		if ( TileIsOutOfBounds(insertiongridno) ) insertiongridno = GetSittableGridNoInRoom( room, FALSE );	// VR: 2 x 2 cells (cages in B2) have no tile deep in the room
 
 		// invalid gridno? Get out of here
 		if ( TileIsOutOfBounds(insertiongridno) )
@@ -4031,7 +4031,7 @@ void CreateDownedPilot( )
 		AllTeamsLookForAll( NO_INTERRUPTS );
 
 		// downed pilots are hostile, even though they stand no chance against us
-		gTacticalStatus.fCivGroupHostile[DOWNEDPILOT_CIV_GROUP] = CIV_GROUP_HOSTILE;	// VR: 1.13 named the player's prisoners (POW_PRISON_CIV_GROUP) here
+		gTacticalStatus.fCivGroupHostile[DOWNEDPILOT_CIV_GROUP] = CIV_GROUP_HOSTILE;	// VR: was POW_PRISON_CIV_GROUP, the player's prisoners
 
 		pSoldier->aiData.bNeutral = FALSE;
 	}
@@ -4376,7 +4376,7 @@ void OkayToUpgradeEliteToSpecialProfiledEnemy( SOLDIERCREATE_STRUCT *pp )
 			pp->ubProfile = IGGY;
 			gfProfiledEnemyAdded = TRUE;
 		}
-		else if( !pp->fOnRoof && VRProfiledEnemyJoinsArmy( &pp->ubProfile ) )	// VR: a character of V:R's who has gone over to the army
+		else if( !pp->fOnRoof && VRProfiledEnemyJoinsArmy( &pp->ubProfile ) )	// VR: gone over to the army
 		{
 			gfProfiledEnemyAdded = TRUE;	// VR
 		}

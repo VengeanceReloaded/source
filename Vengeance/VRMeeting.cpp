@@ -47,7 +47,7 @@ void VRMeetingTurnHostile( SOLDIERTYPE* pSoldier )
 		gTacticalStatus.fCivGroupHostile[ pSoldier->ubCivilianGroup ] = CIV_GROUP_HOSTILE;
 	}
 
-	// he may already see people who were no enemies until now
+	// he may already see people who only now are enemies
 	ManLooksForOtherTeams( pSoldier );
 	pSoldier->aiData.bAlertStatus = STATUS_RED;
 
@@ -66,7 +66,7 @@ void VRMateSpeaksOfHated( ProfileID ubMate, ProfileID ubHated )
 
 	const BOOLEAN fAIM = ( pMate->ubWhatKindOfMercAmI == MERC_TYPE__AIM_MERC );
 
-	// the line that goes with the hated one's place on his list, as when 1.13 has him complain
+	// the line goes by the hated one's place on his list, as in 1.13
 	switch ( WhichHated( ubMate, ubHated ) )
 	{
 		case 0:		TacticalCharacterDialogue( pMate, QUOTE_HATED_1 );	break;

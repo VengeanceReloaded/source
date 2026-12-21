@@ -1,8 +1,8 @@
 
 	#include "types.h"
-#include "VRStory.h"	// VR: V:R's quests
+#include "VRStory.h"	// VR: quests
 	#include "Merc Contract.h"
-#include "VROldSave.h"	// VR: campaigns saved in old V:R
+#include "VROldSave.h"	// VR: old V:R saves
 	#include "Soldier Profile.h"
 	#include "history.h"
 	#include "finances.h"
@@ -116,7 +116,7 @@ BOOLEAN SaveContractRenewalDataToSaveGameFile( HWFILE hFile )
 
 BOOLEAN LoadContractRenewalDataFromSaveGame(CHAR8** ppBuffer)
 {
-	if ( VRLoadingOldSave() ) return( VRLoadOldContractRenewals( ppBuffer, ContractRenewalList.data(), (UINT32)ContractRenewalList.size(), &ubNumContractRenewals ) );	// VR: an old V:R save, see Vengeance/VROldSave.h
+	if ( VRLoadingOldSave() ) return( VRLoadOldContractRenewals( ppBuffer, ContractRenewalList.data(), (UINT32)ContractRenewalList.size(), &ubNumContractRenewals ) );	// VR: old V:R save
 	for ( int idx = 0; idx < giMAXIMUM_NUMBER_OF_PLAYER_SLOTS; idx++ ) {
 		if ( !LoadDataFromBuffer(&ContractRenewalList[idx], *ppBuffer, sizeof(CONTRACT_NEWAL_LIST_NODE), "Contract Renewal Node") )
 		{
@@ -1557,7 +1557,7 @@ void HandleUniqueEventWhenPlayerLeavesTeam( SOLDIERTYPE *pSoldier )
 {
 	if (!is_networked)
 	{
-		VRPlayerLeavesTeam( pSoldier );	// VR: what V:R's characters do when they leave
+		VRPlayerLeavesTeam( pSoldier );	// VR: own characters leaving
 		switch( pSoldier->ubProfile )
 		{
 			//When iggy leaves the players team,

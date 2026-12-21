@@ -1,6 +1,6 @@
 	#include "laptop.h"
-#include "VRExec.h"	// VR: V:R's merc with two profiles
-#include "VRMissing.h"	// VR: mercs missing in action
+#include "VRExec.h"	// VR: Exec's two profiles
+#include "VRMissing.h"	// VR: missing mercs
 	#include "AimFacialIndex.h"
 	#include "WordWrap.h"
 	#include "Utilities.h"
@@ -216,7 +216,7 @@ BOOLEAN EnterAimFacialIndex()
 			{
 				// HEADROCK PROFEX: Do not read direct profile number, instead, look inside the profile for a ubFaceIndex value.
 				//sprintf(sTemp, "%s%02d.sti", sFaceLoc, gMercProfiles[AimMercArray[i]].ubFaceIndex);
-				sprintf(sTemp, "%s%02d.sti", sFaceLoc, gMercProfiles[VRActiveHalf( gAimAvailability[AimMercArray[i + START_MERC]].ProfilId )].ubFaceIndex);	// VR: Exec's face is that of the profile he has now
+				sprintf(sTemp, "%s%02d.sti", sFaceLoc, gMercProfiles[VRActiveHalf( gAimAvailability[AimMercArray[i + START_MERC]].ProfilId )].ubFaceIndex);	// VR: Exec's current profile
 				//sprintf(sTemp, "%s%02d.sti", sFaceLoc, gAimAvailability[AimMercArray[i]].ProfilId);
 			}
 			else
@@ -436,7 +436,7 @@ BOOLEAN DrawMercsFaceToScreen(ProfileID ubMercID, UINT16 usPosX, UINT16 usPosY, 
 	SOLDIERTYPE	*pSoldier=NULL;
 
 	//pSoldier = FindSoldierByProfileID( AimMercArray[ubMercID], TRUE );
-	pSoldier = FindSoldierByProfileID( VRActiveHalf( gAimAvailability[AimMercArray[ubMercID + START_MERC]].ProfilId ), TRUE );	// VR: Exec, whichever profile he has now
+	pSoldier = FindSoldierByProfileID( VRActiveHalf( gAimAvailability[AimMercArray[ubMercID + START_MERC]].ProfilId ), TRUE );	// VR: Exec
 	
 	
 
@@ -467,7 +467,7 @@ BOOLEAN DrawMercsFaceToScreen(ProfileID ubMercID, UINT16 usPosX, UINT16 usPosY, 
 
 		DrawTextToScreen(AimFiText[AIM_FI_DEAD], (UINT16)(usPosX+AIM_FI_AWAY_TEXT_OFFSET_X), (UINT16)(usPosY+AIM_FI_AWAY_TEXT_OFFSET_Y), AIM_FI_AWAY_TEXT_OFFSET_WIDTH, FONT10ARIAL, 145, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED	);
 	}
-	else if( VRMercIsMissing( VRActiveHalf( gAimAvailability[AimMercArray[ubMercID + START_MERC]].ProfilId ) ) ) VRMissingDrawIndexFace( usPosX+AIM_FI_FACE_OFFSET, usPosY+AIM_FI_FACE_OFFSET, 48, 43, usPosX+AIM_FI_AWAY_TEXT_OFFSET_X, usPosY+AIM_FI_AWAY_TEXT_OFFSET_Y, AIM_FI_AWAY_TEXT_OFFSET_WIDTH );	// VR: missing in action
+	else if( VRMercIsMissing( VRActiveHalf( gAimAvailability[AimMercArray[ubMercID + START_MERC]].ProfilId ) ) ) VRMissingDrawIndexFace( usPosX+AIM_FI_FACE_OFFSET, usPosY+AIM_FI_FACE_OFFSET, 48, 43, usPosX+AIM_FI_AWAY_TEXT_OFFSET_X, usPosY+AIM_FI_AWAY_TEXT_OFFSET_Y, AIM_FI_AWAY_TEXT_OFFSET_WIDTH );	// VR: missing
 
 	//else if the merc is currently a POW or, the merc was fired as a pow
 	//else if( gMercProfiles[ AimMercArray[ubMercID] ].bMercStatus == MERC_FIRED_AS_A_POW	|| ( pSoldier &&	pSoldier->bAssignment == ASSIGNMENT_POW ) )

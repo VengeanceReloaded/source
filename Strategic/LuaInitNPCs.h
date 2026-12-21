@@ -94,7 +94,7 @@ void LuaHandleAdditionalDialogue( INT16 sSectorX, INT16 sSectorY, INT8 bSectorZ,
 void LuaHandleReplaceQuote( ProfileID ubProfile, UINT16 usQuoteNum );
 void LuaHandleNPCMerchantQuote( INT16 sSectorX, INT16 sSectorY, INT8 bSectorZ, UINT16 ubMerchantID, UINT8 ubBodyType, UINT16 usQuoteNum );
 void LuaAddArmsDealerAdditionalIntelData();
-void LuaAddPhotoData( INT16 sSectorX, INT16 sSectorY, INT8 bSectorZ, INT32 sGridNo, INT8 bLevel, ProfileID ubPhotographerProfile, UINT16 room, ProfileID usTargetProfile );	// VR: the photographed profile is not cut to one byte
+void LuaAddPhotoData( INT16 sSectorX, INT16 sSectorY, INT8 bSectorZ, INT32 sGridNo, INT8 bLevel, ProfileID ubPhotographerProfile, UINT16 room, ProfileID usTargetProfile );	// VR: was UINT8
 void LuaGetPhotoData( UINT8 aType );
 void LuaSetPhotoState( INT16 asIndex, UINT8 aState );
 void LuaVerifyPhotoState( INT16 asIndex );

@@ -4,7 +4,7 @@
 */
 
 #include <set>
-#include "VRTilePool.h"	// VR: the tile pool
+#include "VRTilePool.h"	// VR: tile pool
 #include <math.h>
 #include "ASD.h"
 #include "strategic.h"
@@ -19,8 +19,8 @@
 #include "Game Event Hook.h"
 #include "Town Militia.h"
 #include "VRGameOptions.h"	// VR: jeeps beside tanks
-#include "VRText.h"	// VR: the message about a captured helicopter
-#include "VREnemyHeli.h"	// VR: the bases of the enemy's helicopters
+#include "VRText.h"	// VR: captured heli message
+#include "VREnemyHeli.h"	// VR: heli bases
 
 #include "Campaign.h"
 #include "Strategic AI.h"
@@ -64,7 +64,7 @@ UINT32 gASD_Flags = 0;
 #define	ENEMYHELI_REFUELING					0x00000080
 
 #define ENEMYHELI_SHOTDOWN					0x00000100			// heli was destroyed by a SAM (instead of being bombed on the ground etc.)
-#define ENEMYHELI_CAPTURED					0x00000200			// VR: together with ENEMYHELI_DESTROYED: lost to the enemy with its base, it stands there undamaged
+#define ENEMYHELI_CAPTURED					0x00000200			// VR: with ENEMYHELI_DESTROYED: lost with its base, stands there undamaged
 
 #define	ENEMYHELI_ORDERS					(ENEMYHELI_ORDER_GOTODESTINATION|ENEMYHELI_ORDER_DROPTROOPS|ENEMYHELI_ORDER_PICKUPTROOPS|ENEMYHELI_REPAIRING|ENEMYHELI_REFUELING)
 
@@ -221,7 +221,7 @@ void ASDDecideOnPurchases()
 		}
 
 		// only acquire/replace helis if there is still airspace the AI controls
-		// VR: and while the enemy has a base for them; 1.13 went on paying for helis that could not be delivered
+		// VR: 1.13 went on paying without a base to deliver to
 		if ( numenemysams && VREnemyHeliBase() != VR_NO_HELI_BASE )
 		{
 			UINT32 activehelis = 0;
@@ -246,7 +246,7 @@ void ASDDecideOnPurchases()
 		needed_jeep = min( 10, 2 + highestplayerprogress / 10 );
 
 		// if we already unlocked tanks, we no longer want jeeps - they are replaced by tanks
-		if ( (gASD_Flags & ASDFACT_TANK_UNLOCKED) && gGameExternalOptions.fASDAssignsTanks && !gVRExternalOptions.fASDBuysJeepsBesideTanks )	// VR: unless V:R keeps buying jeeps
+		if ( (gASD_Flags & ASDFACT_TANK_UNLOCKED) && gGameExternalOptions.fASDAssignsTanks && !gVRExternalOptions.fASDBuysJeepsBesideTanks )	// VR: unless jeeps are still bought
 		{
 			needed_jeep = 0;
 		}
@@ -281,7 +281,7 @@ void ASDDecideOnPurchases()
 		needed_fuel += needed_robot * ASDResourceCostFuel( ASD_ROBOT );
 	}
 
-	// VR: jeeps, tanks and robots come by the supply sector only; 1.13 went on paying for them, in money and fuel, after it was lost
+	// VR: these come only by the supply sector; 1.13 went on paying after its loss
 	if ( !IsSectorEnemyControlled( gModSettings.usASDSupplyArrivalSectorX, gModSettings.usASDSupplyArrivalSectorY, 0 ) )
 	{
 		needed_fuel -= needed_jeep * ASDResourceCostFuel( ASD_JEEP ) + needed_tank * ASDResourceCostFuel( ASD_TANK ) + needed_robot * ASDResourceCostFuel( ASD_ROBOT );
@@ -680,9 +680,7 @@ void EnemyHeliInit( )
 	gEnemyHeliVector.clear( );
 }
 
-// VR: the whole function. In 1.13 the helis went on refuelling, being repaired and flying raids from a base the player held
-// (Andrzej, 19 December 2026: "The enemy loses them"). Those in the air are dealt with in UpdateEnemyHeli.
-// base: the base that was taken, either of the two (Vengeance/VREnemyHeli.h)
+// VR: 1.13's helis kept flying from a captured base. Those in the air: UpdateEnemyHeli.
 void EnemyHeliBaseLost( UINT8 base )
 {
 	for ( std::vector<ENEMY_HELI>::iterator it = gEnemyHeliVector.begin( ); it != gEnemyHeliVector.end( ); ++it )
@@ -710,7 +708,7 @@ void AddNewHeli( )
 	{
 		--gASDResource[ASD_HELI];
 
-		// VR: while the second base is in use, the heli comes there
+		// VR: second base in use
 		if ( VREnemyHeliIsSecondBase( VREnemyHeliBase( ) ) )
 		{
 			AddNewHeliAtSecondBase( (UINT8)VREnemyHeliBase( ) );
@@ -727,7 +725,7 @@ void AddNewHeli( )
 		{
 			++id;
 
-			// VR: the places behind the first two have no parking tile at the first base
+			// VR: no parking tile at the first base from here on
 			if ( id >= ENEMYHELI_MAX )
 				break;
 
@@ -751,7 +749,7 @@ void AddNewHeli( )
 		}
 
 		// otherwise, create a new one
-		if ( !fHeliReplaced && gEnemyHeliVector.size( ) < ENEMYHELI_MAX )	// VR: the size; see above
+		if ( !fHeliReplaced && gEnemyHeliVector.size( ) < ENEMYHELI_MAX )	// VR: size check, see above
 		{
 			ENEMY_HELI data;
 
@@ -773,7 +771,7 @@ void AddNewHeli( )
 	}
 }
 
-// VR: the whole function. How many of the enemy's helis are at home at a base, flying or not
+// VR: at home there, flying or not
 static INT32 NumEnemyHelisOfBase( INT32 aBase )
 {
 	INT32 num = 0;
@@ -787,7 +785,7 @@ static INT32 NumEnemyHelisOfBase( INT32 aBase )
 	return num;
 }
 
-// VR: the whole function. The second base has one parking place: what is left there of an earlier heli goes when the next one comes
+// VR: one parking place there: clear an earlier heli
 static void ClearSecondEnemyHeliBase( INT32 aBase )
 {
 	for ( std::vector<ENEMY_HELI>::iterator it = gEnemyHeliVector.begin( ); it != gEnemyHeliVector.end( ); ++it )
@@ -800,8 +798,7 @@ static void ClearSecondEnemyHeliBase( INT32 aBase )
 	}
 }
 
-// VR: the whole function. A new heli for the second base gets a place in the list behind the first base's two, whose places are tied
-// to parking tiles there
+// VR: behind the first two slots, which have the first base's parking tiles
 static void AddNewHeliAtSecondBase( UINT8 aBase )
 {
 	if ( NumEnemyHelisOfBase( aBase ) >= VREnemyHeliMax( aBase ) )
@@ -835,8 +832,7 @@ static void AddNewHeliAtSecondBase( UINT8 aBase )
 	UpdateEnemyHeli( (INT16)id );
 }
 
-// VR: the whole function. The base of a heli in the air has fallen: it flies to the base in use if that one has room for it and its
-// fuel lasts. Returns its place in the list, which can be a new one, or -1: the enemy has lost it.
+// VR: its base fell. Returns its slot at the other base, possibly new, or -1 when lost.
 static INT16 EnemyHeliChangesBase( INT16 id )
 {
 	ENEMY_HELI& heli = gEnemyHeliVector[id];
@@ -857,8 +853,8 @@ static INT16 EnemyHeliChangesBase( INT16 id )
 	if ( heli.sector_current != heli.sector_home )
 		heli.SetHeliFlightPath( heli.sector_home );
 
-	// the first base has parking tiles for the first two places of the list only: a heli bought for the second base takes one of
-	// those, or it would stand there unseen. Events still waiting for its old place find a destroyed heli and do nothing
+	// only the first two slots have parking tiles there. Events for the old slot find a destroyed heli and do
+	// nothing
 	if ( !VREnemyHeliIsSecondBase( base ) && id >= ENEMYHELI_MAX )
 	{
 		for ( INT16 place = 0; place < ENEMYHELI_MAX; ++place )
@@ -1043,7 +1039,7 @@ void UpdateEnemyHeli( INT16 id )
 		if ( heli.flagmask & ENEMYHELI_DESTROYED )
 			return;
 
-		// VR: with its base in the player's hands a heli still lands the troops it carries, then flies to the other base; with no room there the enemy has lost it
+		// VR: base lost: land the troops first, then change base or be lost
 		if ( !(heli.flagmask & ENEMYHELI_ORDER_DROPTROOPS) && !IsSectorEnemyControlled( SECTORX( heli.sector_home ), SECTORY( heli.sector_home ), 0 ) )
 		{
 			const INT16 place = EnemyHeliChangesBase( id );
@@ -1126,7 +1122,7 @@ void UpdateEnemyHeli( INT16 id )
 					INT32 time = (gGameExternalOptions.gEnemyHeliMaxHP - heli.hp) * gGameExternalOptions.gEnemyHeliTimePerHPRepair;
 
 					// are we able to fund this?
-					// VR: brackets around the lost hit points; without them the repair always counted as paid for
+					// VR: brackets were missing: the repair always counted as paid for
 					if ( (gGameExternalOptions.gEnemyHeliMaxHP - heli.hp) * gGameExternalOptions.gEnemyHeliCostPerRepair1HP <= gASDResource[ASD_MONEY] )
 					{
 						heli.flagmask |= ENEMYHELI_REPAIRING;
@@ -1245,7 +1241,7 @@ void EnemyHeliSAMCheck( INT16 id )
 		{
 			for ( int i = 0; i < NUMBER_OF_SAMS; ++i )
 			{
-				// VR: 1.13 let the next SAM site fire at the heli already shot down
+				// VR: 1.13 let the next SAM site fire at the wreck
 				if ( heli.flagmask & ENEMYHELI_DESTROYED )
 					break;
 
@@ -1350,11 +1346,11 @@ void EnemyHeliMANPADSCheck( INT16 id )
 
 		for ( uiCnt = 0, pSoldier = MercPtrs[uiCnt]; uiCnt <= gTacticalStatus.Team[gbPlayerNum].bLastID; ++uiCnt, ++pSoldier )
 		{
-			// VR: 1.13 went on after the heli was shot down: the next merc wasted a missile on it and it crashed a second time
+			// VR: 1.13 wasted a missile and crashed it twice
 			if ( heli.flagmask & ENEMYHELI_DESTROYED )
 				break;
 
-			// VR: the places in brackets of their own; in 1.13 a merc beside the heli's sector fired also when dead, unconscious or underground
+			// VR: brackets were missing: dead or underground mercs beside the sector fired
 			if ( pSoldier && pSoldier->bActive && pSoldier->stats.bLife >= OKLIFE && !pSoldier->bSectorZ &&
 				 ((pSoldier->sSectorX == heli_x && pSoldier->sSectorY == heli_y) ||
 				 (pSoldier->sSectorX == heli_x + 1 && pSoldier->sSectorY == heli_y) ||
@@ -1577,7 +1573,7 @@ void HandleEnemyHelicopterOnGroundGraphic( )
 	{
 		++id;
 
-		// VR: each base's own parking tiles (1.13: the first ENEMYHELI_MAX helis only)
+		// VR: each base's parking tiles
 		const INT32 parktile = VREnemyHeliParkTile( currentsector, id, (*it).sector_home );
 		if ( parktile < 0 )
 			continue;
@@ -1632,12 +1628,12 @@ void UpdateAndDamageEnemyHeliIfFound( INT16 sSectorX, INT16 sSectorY, INT16 sSec
 	{
 		++id;
 
-		// VR: each base's own parking tiles (1.13: the first ENEMYHELI_MAX helis only)
+		// VR: each base's parking tiles
 		const INT32 parktile = VREnemyHeliParkTile( currentsector, id, (*it).sector_home );
 		if ( parktile < 0 )
 			continue;
 
-		// VR: a captured heli that is blown up is a wreck from now on
+		// VR: a captured heli blown up is a wreck
 		if ( aDestroyed && ((*it).flagmask & ENEMYHELI_CAPTURED) && (*it).sector_current == currentsector && parktile == sBaseGridNo )
 			(*it).flagmask &= ~ENEMYHELI_CAPTURED;
 

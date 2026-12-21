@@ -5,7 +5,7 @@ static_assert( VR_KINGPIN_FORT_GROUP == VR_OLD_CIV_GROUP_LAST + VR_CIV_GROUP_SHI
 
 UINT8 VRCivGroupFromOldMap( UINT8 ubCivilianGroup, FLOAT dMajorMapVersion )
 {
-	// maps of format 8.0 and later were saved by this code base and use the new numbers
+	// 8.0 and later: saved by this code base, new numbers
 	if ( dMajorMapVersion >= 8.0f )
 		return( ubCivilianGroup );
 

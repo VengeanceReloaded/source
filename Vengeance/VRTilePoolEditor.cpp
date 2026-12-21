@@ -13,7 +13,7 @@
 #include <vector>
 #include <string.h>
 
-extern INT16 iTopWinCutOff;		// Editor/selectwin.cpp: how far the open window is scrolled
+extern INT16 iTopWinCutOff;		// Editor/selectwin.cpp: scroll position
 
 // ---- the nine ground buttons
 
@@ -25,7 +25,7 @@ UINT32 VRTerrainButtonType( UINT32 uiButton )
 
 UINT32 VRTerrainButtonShown( UINT32 uiButton, UINT32 uiChosenType )
 {
-	// a chosen pool texture shows on the seventh button, pool shallow water on the eighth, pool deep water on the ninth
+	// seventh button: pool texture; eighth: shallow water; ninth: deep water
 	if ( uiChosenType <= DEEPWATERTEXTURE && VRTilePoolIsPoolType( uiChosenType ) && gTileSurfaceArray[ uiChosenType ] )
 	{
 		const INT32 iBase = VRTilePoolBaseType( uiChosenType );
@@ -45,7 +45,7 @@ INT32 VRTerrainButtonPoolNumber( UINT32 uiButton, UINT32 uiChosenType )
 
 // ---- the selection windows
 
-static INT32		siShownSet = -1;		// the tileset whose pool tiles show; -1: the map's own tiles alone
+static INT32		siShownSet = -1;		// -1: the map's own tiles alone
 static DisplaySpec*	spSpecs = NULL;			// what the open window was built from
 static UINT16		susSpecs = 0;
 static DisplayList**	sppList = NULL;
@@ -53,11 +53,10 @@ static SGPPoint*	spUpperLeft = NULL;
 static SGPPoint*	spBottomRight = NULL;
 static SGPPoint*	spSpacing = NULL;
 static UINT16		sfFlags = 0;
-static BOOLEAN		sfRebuilding = FALSE;	// TAB is building the window again
-static BOOLEAN		sfHasPool = FALSE;		// the open window has pool tiles to step through
+static BOOLEAN		sfRebuilding = FALSE;
+static BOOLEAN		sfHasPool = FALSE;
 
-// The tileset a pool type shows under. A road picture read from the base tileset shows under the tileset whose road
-// pieces it is laid with: the same picture file stands in the pool once for each road it is the picture of.
+// A road picture of the base tileset shows under its pieces' tileset: the pool has that file once per road.
 static INT32 SetOfPoolType( UINT32 uiType )
 {
 	INT32 iSet = -1;
@@ -85,7 +84,7 @@ void VRTilePoolEditorRemember( void* pSpecs, UINT16 usCount, void* ppList, void*
 	spSpacing = (SGPPoint*)pSpacing;
 	sfFlags = fFlags;
 
-	// a window that is opened starts with the map's own tiles alone, whatever the last window showed
+	// a newly opened window shows the map's own tiles alone
 	if ( !sfRebuilding )
 		siShownSet = -1;
 
@@ -100,7 +99,6 @@ void VRTilePoolEditorKey( UINT32 uiKey )
 	if ( ( uiKey != TAB && uiKey != SHIFT_TAB ) || !spSpecs || !sppList )
 		return;
 
-	// the tilesets this window has pool tiles from, in rising order
 	std::vector<INT32> sets;
 	for ( UINT16 i = 0; i < susSpecs; ++i )
 	{
@@ -118,7 +116,7 @@ void VRTilePoolEditorKey( UINT32 uiKey )
 	if ( sets.empty() )
 		return;
 
-	// the next one, or the one before; past either end: the map's own tiles alone
+	// past either end: the map's own tiles alone
 	INT32 iNew = -1;
 	if ( uiKey == TAB )
 	{
@@ -137,7 +135,6 @@ void VRTilePoolEditorKey( UINT32 uiKey )
 	}
 	siShownSet = iNew;
 
-	// build the window again, from its top
 	if ( *sppList )
 		*sppList = TrashList( *sppList );
 	iTopWinCutOff = (INT16)spUpperLeft->iY;
@@ -145,8 +142,7 @@ void VRTilePoolEditorKey( UINT32 uiKey )
 	BuildDisplayWindow( spSpecs, susSpecs, sppList, spUpperLeft, spBottomRight, spSpacing, sfFlags );
 	sfRebuilding = FALSE;
 
-	// A long window (the objects) has the pool's tiles far below the map's own: where the first of them does not
-	// show whole in the window as it opens, scroll to its row. A short window (the walls) stays at its top.
+	// In a long window, scroll to the first pool tile if it does not show whole.
 	if ( siShownSet >= 0 )
 	{
 		const DisplayList* pFirst = NULL;
@@ -178,7 +174,7 @@ BOOLEAN VRTilePoolEditorInfoLine( UINT32 uiType, UINT32 uiPicture )
 
 // ---- roads and fences
 
-static UINT32 suiRoadPieces = ROADPIECES;	// what a road shape is laid with
+static UINT32 suiRoadPieces = ROADPIECES;
 
 void VRRoadChoose( UINT32 uiPictureType )
 {
@@ -204,12 +200,11 @@ void VRTilePoolEditorBanksAndRoads( void* pBanks, INT32 iBanks, void* pRoads, IN
 {
 	DisplaySpec* pBank = (DisplaySpec*)pBanks;
 	DisplaySpec* pRoad = (DisplaySpec*)pRoads;
-	memset( pBank, 0, sizeof( DisplaySpec ) * iBanks );		// a place left empty is no picture and no text: the window passes it by
+	memset( pBank, 0, sizeof( DisplaySpec ) * iBanks );		// the window skips an empty place
 	memset( pRoad, 0, sizeof( DisplaySpec ) * iRoads );
 	INT32 iBank = 0, iRoadAt = 0;
 
-	// the bank window: every pool fence, and each road picture file once (it places the whole picture, as 1.13's
-	// bank window does with the map's own, so the road pieces do not matter there)
+	// bank window: every pool fence, each road picture file once (placed whole, so its pieces do not matter)
 	for ( UINT32 uiType = VRPOOL_FENCESTRUCT; uiType < FENCESTRUCT && iBank < iBanks; ++uiType )
 		if ( gTileSurfaceArray[ uiType ] )
 			AddSpec( &pBank[ iBank++ ], uiType );
@@ -227,8 +222,7 @@ void VRTilePoolEditorBanksAndRoads( void* pBanks, INT32 iBanks, void* pRoads, IN
 		if ( !fSeen && iBank < iBanks )
 			AddSpec( &pBank[ iBank++ ], uiType );
 
-		// the road window: the road pictures that are the 32 road shapes (the caves' six pictures of mine tracks stand
-		// in the road slot too; they are not road shapes)
+		// only the 32 road shapes; the caves' six mine track pictures share the slot
 		if ( gTileDatabase[ gTileTypeStartIndex[ uiType ] ].hTileSurface->usNumberOfObjects >= 32 && iRoadAt < iRoads )
 			AddSpec( &pRoad[ iRoadAt++ ], uiType );
 	}
@@ -239,7 +233,7 @@ BOOLEAN VRTilePoolEditorFilterLine( INT32 iX, INT32 iY )
 	if ( !sfHasPool || siShownSet >= MAX_TILESETS )
 		return( FALSE );
 
-	// chosen pool tiles of tilesets that do not show now: they stay chosen, so say that they are there
+	// chosen tiles of tilesets not shown now stay chosen; count them
 	INT32 iHidden = 0;
 	if ( pSelList && pNumSelList )
 		for ( INT32 i = 0; i < *pNumSelList; ++i )
@@ -254,7 +248,7 @@ BOOLEAN VRTilePoolEditorFilterLine( INT32 iX, INT32 iY )
 	else
 		swprintf( szLine, 200, L"Pool: tileset %d %s (TAB, SHIFT+TAB)%s", siShownSet, gTilesets[ siShownSet ].zName, szHidden );
 
-	// at the window's right edge, clear of the line for the picture under the cursor; never left of where 1.13 puts it
+	// at the right edge, clear of the text under the cursor; never left of 1.13's place
 	INT32 iAt = iX;
 	if ( spBottomRight )
 	{

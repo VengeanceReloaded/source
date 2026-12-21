@@ -12,9 +12,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-// --- the pictures, loaded once ---------------------------------------------------------------------------------------
+// Pictures, loaded once
 
-// file name (as asked) -> video object; -1: no such file
+// file name as asked -> video object; -1: no such file
 static std::map<std::string, INT32> gVRGunPictureFiles;
 
 static INT32 Picture( const std::string& file )
@@ -55,7 +55,7 @@ static std::string Name( UINT16 usGun, UINT16 usPart )
 	return( Name( usGun, sz ) );
 }
 
-// --- which layers --------------------------------------------------------------------------------------------------
+// Layers
 
 struct VRGunLayer
 {
@@ -67,12 +67,12 @@ enum { PART_SCOPE, PART_SIGHT, PART_IRONSIGHT, PART_UNDERBARREL, PART_BIPOD, PAR
 	PART_EXTENDER, PART_RIFLEGRENADE, PART_BAYONET, PART_STOCK, PART_MAGWELL, PART_SLING, PART_INTERNAL, PART_EXTERNAL,
 	PART_FEEDER, PART_KINDS };
 
-// old V:R's order of the else-if chain that gave a part its kind
+// old V:R's order: the first class that matches gives a part its kind
 static const UINT32 gVRPartClass[ PART_KINDS ] = { AC_SCOPE, AC_SIGHT, AC_IRONSIGHT, AC_UNDERBARREL, AC_BIPOD, AC_FOREGRIP,
 	AC_LASER, AC_MUZZLE, AC_EXTENDER, AC_RIFLEGRENADE, AC_BAYONET, AC_STOCK, AC_MAGWELL, AC_SLING, AC_INTERNAL, AC_EXTERNAL,
 	AC_FEEDER };
 
-// the first of the files that exists, or ""
+// the first of the files that exists
 static BOOLEAN TakeFirst( std::vector<VRGunLayer>& layers, const std::string& a, const std::string& b, INT16 sShiftX = 0 )
 {
 	const std::string* names[ 2 ] = { &a, &b };
@@ -95,7 +95,7 @@ static void PickLayers( OBJECTTYPE* pObject, std::vector<VRGunLayer>& layers )
 	const UINT16 usGun = pObject->usItem;
 	if ( Item[ usGun ].usItemClass != IC_GUN )
 		return;
-	// guns without any picture of their own leave at once
+	// most guns have no picture of their own
 	if ( Picture( Name( usGun, "base" ) ) < 0 )
 		return;
 
@@ -114,7 +114,6 @@ static void PickLayers( OBJECTTYPE* pObject, std::vector<VRGunLayer>& layers )
 		}
 	}
 
-	// the base
 	const UINT16 usStock = usPart[ PART_STOCK ], usAdapter = usPart[ PART_MAGWELL ];
 	BOOLEAN fBase = FALSE;
 	if ( usStock && usAdapter )
@@ -148,7 +147,7 @@ static void PickLayers( OBJECTTYPE* pObject, std::vector<VRGunLayer>& layers )
 	if ( !fBase )
 		return;
 
-	// the parts, in old V:R's order
+	// in old V:R's order
 	struct { int kind; const char* szName; } simple[] = {
 		{ PART_SLING, "sling" }, { PART_IRONSIGHT, "ironsight" }, { PART_SCOPE, "scope" }, { PART_SIGHT, "sight" },
 		{ PART_FOREGRIP, "grip" }, { PART_LASER, "laser" } };
@@ -186,7 +185,7 @@ static void PickLayers( OBJECTTYPE* pObject, std::vector<VRGunLayer>& layers )
 	}
 }
 
-// --- drawing -------------------------------------------------------------------------------------------------------
+// Drawing
 
 BOOLEAN VRHasGunPicture( OBJECTTYPE* pObject )
 {
@@ -209,7 +208,7 @@ BOOLEAN VRDrawGunPicture( UINT32 uiBuffer, OBJECTTYPE* pObject, INT16 sCenterX, 
 		if ( !GetVideoObject( &hVObject, uiVO ) )
 			continue;
 
-		// each layer centred on the point by its own size and offset, as old V:R's DrawBufferPic did
+		// each layer centred on the point by its own size and offset
 		INT32 iWidth, iHeight, iOffsetX, iOffsetY;
 		if ( hVObject->ubBitDepth == 8 )
 		{
@@ -242,14 +241,14 @@ void VRGunPictureLayers( OBJECTTYPE* pObject, std::vector<std::string>& files )
 	files.clear();
 	for ( size_t i = 0; i < layers.size(); ++i )
 	{
-		// the bare file name, without the folder
+		// without the folder
 		std::string name = layers[i].file;
 		size_t slash = name.find_last_of( '\\' );
 		files.push_back( slash == std::string::npos ? name : name.substr( slash + 1 ) );
 	}
 }
 
-// --- the test step -------------------------------------------------------------------------------------------------
+// Test step
 
 // gunpicture <gun> [<part> ...] [expect <file> ...|expect plain]
 void VRGunPictureTest( const char* szLine, VRGunPictureLog Log )

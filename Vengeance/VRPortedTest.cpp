@@ -39,8 +39,7 @@ static int Number( const std::vector<std::string>& words, size_t i, int iDefault
 	return( i < words.size() ? atoi( words[ i ].c_str() ) : iDefault );
 }
 
-// keepson <profile> [<slot> <replacement item>]: the table's row, and whether the soldier with that profile in
-// the sector refuses to have the item in the slot taken off (replacement 0) or swapped
+// keepson <profile> [<slot> <replacement item>]: does he refuse to have the slot emptied (0) or swapped
 static void KeepsOn( const std::vector<std::string>& words, VRPortedLog Log )
 {
 	const int iProfile = Number( words, 1, -1 );
@@ -59,7 +58,7 @@ static void KeepsOn( const std::vector<std::string>& words, VRPortedLog Log )
 
 	SOLDIERTYPE* pSoldier = FindSoldierByProfileID( (ProfileID)iProfile, FALSE );
 
-	// keepson <profile> put <slot> <item>: for the test, the item is created in the slot
+	// keepson <profile> put <slot> <item>: create the item in the slot
 	if ( words[2] == "put" )
 	{
 		const int iPutSlot = Number( words, 3, -1 );
@@ -85,7 +84,7 @@ static void KeepsOn( const std::vector<std::string>& words, VRPortedLog Log )
 		 (int)VRKeepsOnRefuses( pSoldier, (UINT32)iSlot, (UINT16)iReplace ) );
 }
 
-// profilestats <profile>: the eleven stats with their change on the team and subpoints, and the salary
+// profilestats <profile>: stats with gains and subpoints, salary
 static void ProfileStats( const std::vector<std::string>& words, VRPortedLog Log )
 {
 	const int iProfile = Number( words, 1, -1 );
@@ -104,8 +103,7 @@ static void ProfileStats( const std::vector<std::string>& words, VRPortedLog Log
 		 (int)p.sSalary, (int)p.uiWeeklySalary, (int)p.uiBiWeeklySalary );
 }
 
-// grow <profile> <points> <subpoints> [<salary>]: for a test, as if the merc had gained that many points of every
-// stat on the team, with subpoints towards the next, and earned that salary; the soldier gets the stats too
+// grow <profile> <points> <subpoints> [<salary>]: as if every stat had grown that much on the team
 static void Grow( const std::vector<std::string>& words, VRPortedLog Log )
 {
 	const int iProfile = Number( words, 1, -1 );
@@ -137,7 +135,7 @@ static void Grow( const std::vector<std::string>& words, VRPortedLog Log )
 	Log( "PORTED grow %d: %d points and %d subpoints on every stat", iProfile, iPoints, iSub );
 }
 
-// soldierstats <profile>: the soldier's own stats
+// soldierstats <profile>
 static void SoldierStats( const std::vector<std::string>& words, VRPortedLog Log )
 {
 	SOLDIERTYPE* pSoldier = FindSoldierByProfileID( (ProfileID)Number( words, 1, -1 ), FALSE );
@@ -151,8 +149,7 @@ static void SoldierStats( const std::vector<std::string>& words, VRPortedLog Log
 		 pSoldier->stats.bLeadership, pSoldier->stats.bMarksmanship, pSoldier->stats.bMechanical, pSoldier->stats.bMedical, pSoldier->stats.bExplosive );
 }
 
-// itemdesc <width> <lines> [gun|other]: every item whose description needs more lines than that in the description font
-// at that width (the 30 longest named), as the game's own wrapping counts them
+// itemdesc <width> <lines> [gun|other]: items whose description wraps to more lines (30 longest named)
 static void ItemDesc( const std::vector<std::string>& words, VRPortedLog Log )
 {
 	const int iWidth = Number( words, 1, 210 );
@@ -204,7 +201,7 @@ void VRPortedTest( const char* szLine, VRPortedLog Log )
 		SoldierStats( words, Log );
 	else if ( words[0] == "itemdesc" )
 		ItemDesc( words, Log );
-	else if ( words[0] == "deathmail" )	// deathmail <profile>: A.I.M.'s email about his death on another job, sent as HandleUnhiredMercDeaths sends it
+	else if ( words[0] == "deathmail" )	// deathmail <profile>: A.I.M.'s email about his death on another job
 	{
 		const int iProfile = Number( words, 1, -1 );
 		const INT32 iCauseAndPlace = VRCauseAndPlace( TRUE );
@@ -212,7 +209,7 @@ void VRPortedTest( const char* szLine, VRPortedLog Log )
 			AddEmailWithSpecialData( MERC_DIED_ON_OTHER_ASSIGNMENT, MERC_DIED_ON_OTHER_ASSIGNMENT_LENGTH, AIM_SITE, GetWorldTotalMin(), iCauseAndPlace, iProfile, TYPE_EMAIL_EMAIL_EDT, TYPE_E_NONE, XML_AIM_NOTICE_OF_DEATH );
 		Log( "PORTED deathmail %d: cause and place %d", iProfile, iCauseAndPlace );
 	}
-	else if ( words[0] == "startcamo" )	// startcamo <profile>: the profile's starting paint, and the soldier's paint now
+	else if ( words[0] == "startcamo" )	// startcamo <profile>: starting paint and paint now
 	{
 		const int iProfile = Number( words, 1, -1 );
 		char szRow[ 64 ];
@@ -224,7 +221,7 @@ void VRPortedTest( const char* szLine, VRPortedLog Log )
 		else
 			Log( "PORTED startcamo %d: tags %s; no soldier", iProfile, szRow );
 	}
-	else if ( words[0] == "lastshot" )	// lastshot <item>: the gun's last-round files (VRItems.h) and whether each is there
+	else if ( words[0] == "lastshot" )	// lastshot <item>: the gun's last-round files (VRItems.h)
 	{
 		const int iItem = Number( words, 1, 0 );
 		if ( iItem <= 0 || iItem >= MAXITEMS )
@@ -238,7 +235,7 @@ void VRPortedTest( const char* szLine, VRPortedLog Log )
 				 szShot, ( szShot[0] && FileExists( szShot ) ) ? "there" : "not there", szSilenced, ( szSilenced[0] && FileExists( szSilenced ) ) ? "there" : "not there" );
 		}
 	}
-	else if ( words[0] == "fortsounds" )	// the sound table's numbers of V:R's four fortification sounds (-1: not in the table)
+	else if ( words[0] == "fortsounds" )	// sound table numbers of V:R's fortification sounds (-1: missing)
 		Log( "PORTED fortsounds: build %d remove %d fill %d empty %d", VRFortificationSoundNumber( VR_WORK_BUILD, FALSE ),
 			 VRFortificationSoundNumber( VR_WORK_REMOVE, FALSE ), VRFortificationSoundNumber( VR_WORK_FILL, FALSE ), VRFortificationSoundNumber( VR_WORK_NONE, TRUE ) );
 	else

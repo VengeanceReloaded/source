@@ -61,7 +61,7 @@ typedef struct
 	GAME_OPTIONS		sInitialGameOptions;	//need these in the header so we can get the info from it on the save load screen.
 	UINT32			uiRandom;
 	UINT8			ubFiller[493];	// WANNE: Decrease this filler by 1, for each new UINT8 variable!
-	UINT8			ubVRSaveGameVersion;	// VR: last byte of 1.13's filler (was ubFiller[494]); see Vengeance/VRSaveGame.h
+	UINT8			ubVRSaveGameVersion;	// VR: last byte of 1.13's filler (was ubFiller[494])
 
 } SAVED_GAME_HEADER;
 

@@ -1089,7 +1089,7 @@ namespace LogicalBodyTypes {
 			RGM_PFSHOT_AIM,
 			BGM_PFSHOT_AIM,
 			RGF_PFSHOT_AIM,
-			VR_RGMPARADROP,	// VR: the parachute descent (Vengeance/VRArrival.h)
+			VR_RGMPARADROP,	// VR: parachute arrival
 			VR_BGMPARADROP,
 			VR_RGFPARADROP
 		);

@@ -1,6 +1,6 @@
 	#include "types.h"
 	#include "Squads.h"
-#include "VROldSave.h"	// VR: campaigns saved in old V:R
+#include "VROldSave.h"	// VR: old V:R saves
 	#include "Strategic Pathing.h"
 	#include "strategicmap.h"
 	#include "faces.h"
@@ -339,7 +339,7 @@ BOOLEAN AddCharacterToSquad( SOLDIERTYPE *pCharacter, INT8 bSquadValue )
 				INT32 iCounter = 0;
 				for( iCounter = 0; iCounter < ubNumberOfVehicles ; iCounter++ )
 				{
-					if( iCounter == pCharacter->bVehicleID )	// VR: the soldier's own vehicle; was the first vehicle in the list of the same profile
+					if( iCounter == pCharacter->bVehicleID )	// VR: was the first vehicle of the same profile
 						break;
 				}
 				//AddPlayerToGroup( pVehicleList[iCounter].ubMovementGroup, pCharacter	);
@@ -1216,7 +1216,7 @@ BOOLEAN LoadSquadInfoFromSavedGameFile(CHAR8** ppBuffer)
 	UINT32	uiNumBytesRead = 0;
 	UINT32	uiSaveSize = 0;
 
-	if ( VRLoadingOldSave() ) return( VRLoadOldSquads( ppBuffer ) );	// VR: 20 squads then, see Vengeance/VROldSave.h
+	if ( VRLoadingOldSave() ) return( VRLoadOldSquads( ppBuffer ) );	// VR: 20 squads in old V:R
 
 	//Reset the current squad info
 	INT32 iCounterB = 0;
@@ -1696,7 +1696,7 @@ void CheckSquadMovementGroups( void )
 					INT32 iCounter = 0;
 					for (iCounter = 0; iCounter < ubNumberOfVehicles; iCounter++)
 					{
-						if ( iCounter == Squad[iSquad][iSoldier]->bVehicleID )	// VR: the soldier's own vehicle; was the first vehicle in the list of the same profile
+						if ( iCounter == Squad[iSquad][iSoldier]->bVehicleID )	// VR: was the first vehicle of the same profile
 							break;
 					}
 					Squad[iSquad][iSoldier]->ubGroupID = pVehicleList[iCounter].ubMovementGroup;

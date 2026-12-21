@@ -276,10 +276,8 @@ public:
 	BOOLEAN Load(INT8 **hBuffer, FLOAT dMajorMapVersion, UINT8 ubMinorMapVersion);
 	BOOLEAN Save(HWFILE hFile, bool fSavingMap, FLOAT dMajorMapVersion=MAJOR_MAP_VERSION, UINT8 ubMinorMapVersion=MINOR_MAP_VERSION);//dnl ch42 250909
 
-	// VR: how a profile number is kept in a map file, whose layout is 1.13's.
-	// Up to 255 it goes into the one byte 1.13 has for it, so such maps are exactly what 1.13 writes.
-	// Above 255 that byte says "no profile" and the number goes, with a marker, into the four bytes of
-	// pExistingSoldier: a pointer that is only meaningful while a saved game is loaded and is never read from a map.
+	// VR: profile up to 255: 1.13's one byte. Above: that byte says NO_PROFILE and the number goes, with
+	// a marker, into the four bytes of pExistingSoldier, which is never read from a map.
 	void VRMapProfileToFile();
 	void VRMapProfileFromFile();
 
@@ -289,7 +287,7 @@ public:
 	BOOLEAN						fStatic;	
 	
 	//Profile information used for special NPCs and player mercs.
-	UINT8							ubProfile113;	// VR: the profile number as 1.13's map files store it. Use ubProfile (below); this one is only filled while a map is read or written
+	UINT8							ubProfile113;	// VR: only filled while a map is read or written; use ubProfile
 	BOOLEAN						fPlayerMerc;
 	BOOLEAN						fPlayerPlan;
 	BOOLEAN						fCopyProfileItemsOver;
@@ -358,7 +356,7 @@ public:
 	INT8						bUseGivenVehicleID;				
 	BOOLEAN						fHasKeys;
 
-	// VR: the profile number. It sits after everything 1.13 has, so that the layout before it stays the one map files use
+	// VR: last, so the layout before it stays the map files'
 	ProfileID					ubProfile;
 
 	//
@@ -457,9 +455,9 @@ public:
 
 #define SIZEOF_OLD_SOLDIERCREATE_STRUCT_101_POD offsetof( OLD_SOLDIERCREATE_STRUCT_101, endOfPOD )
 #define SIZEOF_SOLDIERCREATE_STRUCT_POD offsetof( SOLDIERCREATE_STRUCT, endOfPOD )
-// VR: size of the part that 1.13's map files hold (everything before SOLDIERCREATE_STRUCT::ubProfile)
+// VR: size of 1.13's map file part, all before ubProfile
 #define SIZEOF_SOLDIERCREATE_STRUCT_POD_113 263
-// VR: marks a profile number above 255 in the pExistingSoldier slot of a map file: 'V','R' in the upper two bytes
+// VR: 'V','R' in the upper two bytes of pExistingSoldier: profile above 255
 #define VR_MAP_PROFILE_MARKER 0x56520000u
 static_assert( sizeof( SOLDIERTYPE* ) == 4, "the map file slot used for profile numbers above 255 is four bytes" );
 static_assert( offsetof( SOLDIERCREATE_STRUCT, fHasKeys ) + sizeof( BOOLEAN ) == SIZEOF_SOLDIERCREATE_STRUCT_POD_113, "the part of SOLDIERCREATE_STRUCT that map files hold changed" );

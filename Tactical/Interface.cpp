@@ -1,8 +1,8 @@
 	#include <stdio.h>
-#include "VRZoom.h"	// VR: zoom of the tactical view
+#include "VRZoom.h"	// VR: zoom
 	#include <stdarg.h>
 	#include "sgp.h"
-#include "VRForemen.h"	// VR: mine foremen and oil rig managers
+#include "VRForemen.h"	// VR: mine and rig managers
 	#include "himage.h"
 	#include "vobject.h"
 	#include "sysutil.h"
@@ -86,7 +86,7 @@ int INV_INTERFACE_START_Y;//	= ( SCREEN_HEIGHT - INV_INTERFACE_HEIGHT );
 #define	BUTTON_PANEL_WIDTH			78
 #define	BUTTON_PANEL_HEIGHT			76
 
-HIDDEN_NAMES_VALUES zHiddenNames[VR_NUM_PROFILES];	// VR: 500 in 1.13 //legion2 Jazz
+HIDDEN_NAMES_VALUES zHiddenNames[VR_NUM_PROFILES];	// VR: 500 in 1.13
 ENEMY_NAMES_VALUES zEnemyName[500];
 ENEMY_RANK_VALUES zEnemyRank[20];				// Flugente: set this to 20, which should be way enough, as there are only 10 exp levels
 CIV_NAMES_VALUES zCivGroupName[NUM_CIV_GROUPS];
@@ -1597,7 +1597,7 @@ void GetSoldierAboveGuyPositions(SOLDIERTYPE *pSoldier, INT16 *psX, INT16 *psY, 
 		*psX = sMercScreenX - (80 / 2) - pSoldier->sLocatorOffX;
 		*psY = sMercScreenY - sTextBodyTypeYOffset + sStanceOffset;
 	}
-	vrZoomU.OutAnchored( psX, psY, (INT16)( 80 / 2 + pSoldier->sLocatorOffX ) );	// VR: zoom: the text stays its size, centred over the enlarged soldier
+	vrZoomU.OutAnchored( psX, psY, (INT16)( 80 / 2 + pSoldier->sLocatorOffX ) );	// VR: zoom: text keeps its size, centred over the soldier
 }
 
 void DrawCTHPixelToBuffer( UINT16 *pBuffer, UINT32 uiPitch, INT16 sLeft, INT16 sTop, INT16 sRight, INT16 sBottom, INT16 sPixelX, INT16 sPixelY, UINT16 usColor )
@@ -1953,7 +1953,7 @@ void DrawSelectedUIAboveGuy( SoldierID usSoldierID )
 		else if ( pSoldier->bAssignment >= ON_DUTY )
 		{
 			SetFontForeground( FONT_YELLOW );
-			swprintf( NameStr, L"(%s)", VRAssignmentName( pSoldier, pAssignmentStrings[ pSoldier->bAssignment ], FALSE ) );	// VR: a mine's or rig's manager is a foreman
+			swprintf( NameStr, L"(%s)", VRAssignmentName( pSoldier, pAssignmentStrings[ pSoldier->bAssignment ], FALSE ) );	// VR: a manager is a foreman
 			FindFontCenterCoordinates( sXPos, (INT16)(sYPos ), (INT16)(80 ), 1, NameStr, TINYFONT1, &sX, &sY );
 			gprintfdirty( sX, sY, NameStr );
 			mprintf( sX, sY, NameStr );

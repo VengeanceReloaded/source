@@ -9,21 +9,19 @@
 #include "LOS.h"
 #include "opplist.h"
 
-// Tactical/Interface Dialogue.cpp: who is talking to whom
+// Tactical/Interface Dialogue.cpp
 extern SOLDIERTYPE* gpSrcSoldier;
 extern SOLDIERTYPE* gpDestSoldier;
 
 #define VR_NEAR_TILES	10
-#define VR_IVAN			7	// 1.13's A.I.M. merc Ivan Dolvich; 1.13 has no name for his number
-#define VR_IGOR			9	// and his nephew Igor
-#define VR_BULL			21	// 1.13's A.I.M. mercs Bull and Buzz, Bubba's friends; 1.13 has no names for their numbers
+#define VR_IVAN			7	// A.I.M.'s Ivan Dolvich; 1.13 has no name for these numbers
+#define VR_IGOR			9	// his nephew Igor
+#define VR_BULL			21	// A.I.M.'s Bull and Buzz, Bubba's friends
 #define VR_BUZZ			23
 #define VR_ANY_BUDDY	(-1)
 
-// The one who started the conversation is this character, or has him within ten
-// tiles, on his feet and in sight. In sight: on the talker's list of sighted
-// opponents if the two are on different teams, as in the old executable; a clear
-// line of sight if they are on the same team, whose members are never on that list.
+// Within ten tiles, on his feet and in sight. In sight: on the talker's list of sighted opponents, or
+// for the same team, which is never on that list, a clear line of sight.
 BOOLEAN VRTalkerIsOrHasNear( ProfileID profile )
 {
 	if ( !gpSrcSoldier )
@@ -43,7 +41,7 @@ BOOLEAN VRTalkerIsOrHasNear( ProfileID profile )
 	return( gpSrcSoldier->aiData.bOppList[ pOther->ubID ] == SEEN_CURRENTLY );
 }
 
-// Of the two in the conversation, the player's one is on the other's list of buddies.
+// The player's one of the two is on the other's buddy list.
 static BOOLEAN TalkerIsABuddy( void )
 {
 	if ( !gpSrcSoldier || !gpDestSoldier || gpSrcSoldier->ubProfile == NO_PROFILE || gpDestSoldier->ubProfile == NO_PROFILE )
@@ -57,8 +55,7 @@ static BOOLEAN TalkerIsABuddy( void )
 	return( FALSE );
 }
 
-// A merc who is on the character's list of buddies stands within ten tiles of him:
-// any of them, or the one at that place of the list.
+// A buddy of the character's (any, or the one at that place of the list) within ten tiles.
 static BOOLEAN BuddyNear( ProfileID profile, INT8 bPlaceOnList )
 {
 	SOLDIERTYPE* pCharacter = FindSoldierByProfileID( profile, FALSE );

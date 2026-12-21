@@ -99,7 +99,7 @@ RandomStatsEndElementHandle(void *userData, const XML_Char *name)
 		{
 			pData->curElement = ELEMENT_LIST;	
 			
-				if ( pData->curRandomStats.uiIndex < NUM_PROFILES )	// VR: the index was not checked at all
+				if ( pData->curRandomStats.uiIndex < NUM_PROFILES )	// VR: was unchecked
 				{
 					gRandomStatsValue[pData->curRandomStats.uiIndex].Enabled = pData->curRandomStats.Enabled;
 					gRandomStatsValue[pData->curRandomStats.uiIndex].BaseAttribute = pData->curRandomStats.BaseAttribute;

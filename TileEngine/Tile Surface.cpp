@@ -1,6 +1,6 @@
 
 	#include "DEBUG.H"
-#include "VRTilePool.h"	// VR: the tile pool
+#include "VRTilePool.h"	// VR: tile pool
 	#include "Sys Globals.h"
 
 #include "XML.h"
@@ -221,8 +221,8 @@ void SetRaisedObjectFlag( STR8 cFilename, TILE_IMAGERY *pTileSurf )
 
 	// Loop through array of RAISED objecttype imagery and
 	// set global value...
-	const UINT32 uiVRBase = VRTilePoolBaseType( pTileSurf->fType );	// VR: a pool type counts as the 1.13 type it behaves like
-	if ( ( uiVRBase >= DEBRISWOOD && uiVRBase <= DEBRISWEEDS ) || uiVRBase == DEBRIS2MISC || uiVRBase == ANOTHERDEBRIS )	// VR: was pTileSurf->fType throughout
+	const UINT32 uiVRBase = VRTilePoolBaseType( pTileSurf->fType );	// VR: a pool type counts as its 1.13 base type
+	if ( ( uiVRBase >= DEBRISWOOD && uiVRBase <= DEBRISWEEDS ) || uiVRBase == DEBRIS2MISC || uiVRBase == ANOTHERDEBRIS )	// VR: was pTileSurf->fType
 	{
 		GetRootName( cRootFile, cFilename );
 		while( ubRaisedObjectFiles[ cnt ][ 0 ] != '1' )

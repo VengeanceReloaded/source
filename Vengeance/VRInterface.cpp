@@ -19,7 +19,7 @@
 #include <string>
 
 extern BOOLEAN gfUseSingleCharWordsForWordWrap;
-UINT8 UsingEDBSystem();	// Tactical/Interface Enhanced.h, which needs more headers before it
+UINT8 UsingEDBSystem();	// Tactical/Interface Enhanced.h needs more headers before it
 #include <stdio.h>
 
 UINT8 VRPreBattleColour( UINT8 ubUsual )
@@ -34,7 +34,7 @@ UINT8 VRPreBattleCountColour( void )
 	return( FONT_RED );
 }
 
-// --- a vehicle's picture in the old inventory ---------------------------------------------------------------------
+// Vehicle pictures in the old inventory
 
 struct VRVehiclePicture
 {
@@ -86,7 +86,7 @@ void VRDeleteVehicleInventoryPictures( void )
 	}
 }
 
-// --- item descriptions cut to their box ---------------------------------------------------------------------------
+// Item descriptions cut to their box
 
 UINT16 VRItemDescriptionLines( OBJECTTYPE* pObject )
 {
@@ -133,7 +133,7 @@ UINT16 VRDisplayItemDescription( UINT16 usPosX, UINT16 usPosY, UINT16 usWidth, U
 		}
 		else
 		{
-			// the last line that fits: shortened until it fits with "..." after it, a word at a time while it can
+			// the last line that fits, shortened until "..." fits after it, by words while it can
 			std::wstring line( pLine->sString );
 			while ( !line.empty() && ( line.back() == L' ' || line.back() == L'.' || line.back() == L',' ) )
 				line.pop_back();
@@ -154,7 +154,7 @@ UINT16 VRDisplayItemDescription( UINT16 usPosX, UINT16 usPosY, UINT16 usWidth, U
 	return( usLines * ( usHeight + ubGap ) );
 }
 
-// --- the laptop's frame -----------------------------------------------------------------------------------------------
+// The laptop's frame
 
 STR VRLaptopFrameFile( void )
 {

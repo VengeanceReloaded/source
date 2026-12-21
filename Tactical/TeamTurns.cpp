@@ -1,5 +1,5 @@
 	#include "types.h"
-#include "VRStory.h"	// VR: V:R's quests
+#include "VRStory.h"	// VR: quests
 	#include "Overhead.h"
 	#include "Animation Control.h"
 	#include "Points.h"
@@ -12,7 +12,7 @@
 	#include "message.h"
 	#include "Text.h"
 	#include "TeamTurns.h"
-#include "VROldSave.h"	// VR: campaigns saved in old V:R
+#include "VROldSave.h"	// VR: old V:R saves
 	#include "Smell.h"
 	#include "Game Clock.h"
 	#include "Queen Command.h"
@@ -322,7 +322,7 @@ void EndTurn( UINT8 ubNextTeam )
 	}
 	else
 	{
-		if ( VRTurnEndIsHeld( ubNextTeam ) ) return;	// VR: a scene of V:R's that is played before the next team has its turn
+		if ( VRTurnEndIsHeld( ubNextTeam ) ) return;	// VR: scene before the next turn
 		if(gGameExternalOptions.gfAllowReinforcements)//dnl ch68 100913 agree with Flugente, put all under one condition
 		{
 			guiTurnCnt++;
@@ -508,7 +508,7 @@ void BeginTeamTurn( UINT8 ubTeam )
 	//rain
 	if( !LightningEndOfTurn( ubTeam ) )return;
 
-	VRTeamTurnBegins( ubTeam );	// VR: what V:R's quests do once a round
+	VRTeamTurnBegins( ubTeam );	// VR: quests, once a round
 	//end rain
 
 	// disable for our turn and enable for other teams
@@ -564,7 +564,7 @@ void BeginTeamTurn( UINT8 ubTeam )
 			continue;
 		}
 
-		VRTeamTurnStarts( ubTeam );	// VR: also for a team reached by skipping the teams with nobody in the sector
+		VRTeamTurnStarts( ubTeam );	// VR: also after skipped empty teams
 
 		if ( gTacticalStatus.uiFlags & TURNBASED )
 		{
@@ -730,7 +730,7 @@ void DisplayHiddenInterrupt( SOLDIERTYPE * pSoldier )
 
 void DisplayHiddenTurnbased( SOLDIERTYPE * pActingSoldier )
 {
-	if ( VRFightIsHeld() ) return;	// VR: a scene of V:R's that the squad watches before anyone reacts
+	if ( VRFightIsHeld() ) return;	// VR: scene holds the fight
 	DebugMsg (TOPIC_JA2INTERRUPT,DBG_LEVEL_3,"DisplayHiddenTurnBased");
 	// This code should put the game in turn-based and give control to the AI-controlled soldier
 	// whose pointer has been passed in as an argument (we were in non-combat and the AI is doing
@@ -2119,7 +2119,7 @@ void DeleteFromIntList( UINT16 ubIndex, BOOLEAN fCommunicate)
 
 void AddToIntList( UINT16 ubID, BOOLEAN fGainControl, BOOLEAN fCommunicate )
 {
-	if ( VRFightIsHeld() ) return;	// VR: a scene of V:R's holds the fight, so nobody gains or loses an interrupt
+	if ( VRFightIsHeld() ) return;	// VR: scene: no interrupts
 	DebugMsg (TOPIC_JA2INTERRUPT,DBG_LEVEL_3,"AddToIntList");
 	UINT16 ubLoop;
 
@@ -2290,7 +2290,7 @@ void VerifyOutOfTurnOrderArray()
 
 void DoneAddingToIntList( SOLDIERTYPE * pSoldier, BOOLEAN fChange, UINT8 ubInterruptType)
 {
-	if ( VRFightIsHeld() ) return;	// VR: a scene of V:R's holds the fight, so nobody gains or loses an interrupt
+	if ( VRFightIsHeld() ) return;	// VR: scene: no interrupts
 	DebugMsg (TOPIC_JA2INTERRUPT,DBG_LEVEL_3,"DoneAddingToIntList");
 	if (fChange)
 	{
@@ -2620,7 +2620,7 @@ BOOLEAN	SaveTeamTurnsToTheSaveGameFile( HWFILE hFile )
 BOOLEAN	LoadTeamTurnsFromTheSavedGame(CHAR8** ppBuffer)
 {
 	DebugMsg(TOPIC_JA2INTERRUPT, DBG_LEVEL_3, "LoadTeamTurnsFromTheSavedGameFile");
-	if ( VRLoadingOldSave() ) return( VRLoadOldTeamTurns( ppBuffer ) );	// VR: an old V:R save, see Vengeance/VROldSave.h
+	if ( VRLoadingOldSave() ) return( VRLoadOldTeamTurns( ppBuffer ) );	// VR: old V:R saves
 	UINT32	uiNumBytesRead;
 	TEAM_TURN_SAVE_STRUCT TeamTurnStruct;
 

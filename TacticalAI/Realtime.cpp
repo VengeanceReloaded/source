@@ -1,5 +1,5 @@
 	#include "ai.h"
-#include "VRStory.h"	// VR: V:R's quests and scenes
+#include "VRStory.h"	// VR: quests and scenes
 	#include "AIInternals.h"
 	#include "Isometric Utils.h"
 	#include "Overhead.h"
@@ -188,7 +188,7 @@ void RTHandleAI( SOLDIERTYPE * pSoldier )
 				pSoldier->aiData.bNextTargetLevel = 0;
 				pSoldier->iNextActionSpecialData = 0;
 
-				if (!(gTacticalStatus.uiFlags & ENGAGED_IN_CONV) && !VRAIActsOnOrders( pSoldier ))	// VR: a scene of V:R's may have decided for him
+				if (!(gTacticalStatus.uiFlags & ENGAGED_IN_CONV) && !VRAIActsOnOrders( pSoldier ))	// VR: a scene may decide for him
 				{
                     if(!pSoldier->ai_masterplan_) // if the Soldier has no plan, create one
                     {

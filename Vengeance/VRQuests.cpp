@@ -4,7 +4,7 @@
 #include "Quests.h"
 #include "QuestText.h"
 
-// 1.13's QuestDescText holds this many names (i18n/_*Text.cpp, checked there for every language).
+// size of 1.13's QuestDescText, checked in i18n/_*Text.cpp
 #define VR_NUM_QUEST_NAMES_113	30
 
 #define VR_NO_QUEST				255	// NO_QUEST in TacticalAI/NPC.cpp

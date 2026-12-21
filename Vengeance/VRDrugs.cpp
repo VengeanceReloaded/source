@@ -10,14 +10,13 @@
 #include <string.h>
 #include <vector>
 
-// V:R's kinds of drug effect lie above 1.13's own and inside its table
+// V:R's kinds lie above 1.13's and inside its table
 static_assert( (int)VR_DRUG_EFFECT_FIRST > (int)DRUG_EFFECT_WIS, "1.13 has taken a kind of drug effect that V:R uses: move V:R's (Vengeance/VRDrugs.h)" );
 static_assert( (int)VR_DRUG_EFFECT_SIGHT < (int)DRUG_EFFECT_MAX, "1.13's table of drug effects has become smaller than V:R's kinds need" );
 
-// ---------------------------------------------------------------------------------------
-// Several disabilities from drugs at a time
+// --- several disabilities from drugs at a time ---
 
-// turns left, by place in the soldier table and by disability
+// turns left, by soldier slot and disability
 static UINT16 gusDisabilityTurns[ TOTAL_SOLDIERS ][ NUM_DISABILITIES ];
 
 #define MAX_TURNS	0xFFFF
@@ -35,18 +34,17 @@ BOOLEAN VRDrugDisabilityTaken( SOLDIERTYPE* pSoldier, UINT8 ubDisability, FLOAT 
 	UINT16& usTurns = gusDisabilityTurns[ pSoldier->ubID ][ ubDisability ];
 	const UINT32 uiTurns = ( dTurns > 0.0f ) ? (UINT32)dTurns : 0;
 
-	// in the list already: it lasts longer
+	// already listed: it lasts longer
 	if ( usTurns > 0 )
 	{
 		usTurns = (UINT16)__min( (UINT32)MAX_TURNS, usTurns + uiTurns );
 		return( TRUE );
 	}
 
-	// 1.13's own place is free, or holds this very one: that is where it goes
+	// 1.13's own place is free or holds this one
 	if ( pSoldier->newdrugs.drugdisability == NO_DISABILITY || pSoldier->newdrugs.drugdisability == ubDisability )
 		return( FALSE );
 
-	// another one is there: this one comes beside it
 	usTurns = (UINT16)__min( (UINT32)MAX_TURNS, uiTurns );
 	return( TRUE );
 }
@@ -73,14 +71,13 @@ BOOLEAN VRHasDrugDisability( const SOLDIERTYPE* pSoldier, UINT8 ubDisability )
 	return( VRDrugDisabilityTurns( pSoldier, ubDisability ) > 0 );
 }
 
-// ---------------------------------------------------------------------------------------
-// Effects that start later
+// --- effects that start later ---
 
 #pragma pack( push, 1 )
 struct WaitingEffect
 {
 	UINT16	usSoldierID;
-	UINT8	fDisability;	// a disability; else one of 1.13's DRUG_EFFECT kinds
+	UINT8	fDisability;	// a disability; else a DRUG_EFFECT kind
 	UINT8	ubWhich;
 	UINT16	usTurnsToGo;
 	UINT16	usDuration;
@@ -95,7 +92,7 @@ BOOLEAN VRDrugEffectStartsLater( SOLDIERTYPE* pSoldier, UINT16 usDelay, UINT8 ub
 	if ( usDelay == 0 || pSoldier == NULL || pSoldier->ubID >= TOTAL_SOLDIERS || ubEffect >= DRUG_EFFECT_MAX )
 		return( FALSE );
 
-	// 1.13 scales the size of an effect by how much of the item was used, and leaves its length alone
+	// 1.13 scales an effect's size by how much of the item was used, not its length
 	const WaitingEffect waiting = { (UINT16)pSoldier->ubID, FALSE, ubEffect, usDelay, usDuration, (INT16)( sSize * dShare ) };
 	gWaiting.push_back( waiting );
 	pSoldier->usSoldierFlagMask |= SOLDIER_DRUGGED;
@@ -107,7 +104,7 @@ BOOLEAN VRDrugDisabilityStartsLater( SOLDIERTYPE* pSoldier, UINT16 usDelay, UINT
 	if ( usDelay == 0 || !ValidPlace( pSoldier, ubDisability ) )
 		return( FALSE );
 
-	// 1.13 scales the length of a disability by how much of the item was used
+	// of a disability 1.13 scales the length
 	const FLOAT dTurns = usDuration * dShare;
 	const WaitingEffect waiting = { (UINT16)pSoldier->ubID, TRUE, ubDisability, usDelay, (UINT16)__min( (FLOAT)MAX_TURNS, __max( 0.0f, dTurns ) ), 0 };
 	gWaiting.push_back( waiting );
@@ -115,15 +112,15 @@ BOOLEAN VRDrugDisabilityStartsLater( SOLDIERTYPE* pSoldier, UINT16 usDelay, UINT
 	return( TRUE );
 }
 
-// An effect that is due starts, as ApplyDrugs_New would start it now. FALSE if it has to wait: an effect of the
-// same kind with the opposite sign is still running (the crash comes when the boost is over).
+// Starts a due effect as ApplyDrugs_New would. FALSE: it waits while one of the same kind and opposite sign
+// runs (the crash comes when the boost is over).
 static BOOLEAN Start( SOLDIERTYPE* pSoldier, const WaitingEffect& waiting )
 {
 	DRUGS& drugs = pSoldier->newdrugs;
 
 	if ( waiting.fDisability )
 	{
-		// beside the one he has, or into 1.13's own place: a copy of what 1.13 does there
+		// beside the one he has, or into 1.13's place as 1.13 does it
 		if ( !VRDrugDisabilityTaken( pSoldier, waiting.ubWhich, (FLOAT)waiting.usDuration ) )
 		{
 			if ( drugs.drugdisability == waiting.ubWhich )
@@ -148,7 +145,7 @@ static BOOLEAN Start( SOLDIERTYPE* pSoldier, const WaitingEffect& waiting )
 		if ( ( drugs.size[ ubEffect ] > 0 && waiting.sSize < 0 ) || ( drugs.size[ ubEffect ] < 0 && waiting.sSize > 0 ) )
 			return( FALSE );
 
-		// 1.13's rule for two effects of a kind: one effect of the same sum and the mean length
+		// 1.13's rule for two of a kind: same sum, mean length
 		const INT32 iSum = (INT32)drugs.duration[ ubEffect ] * drugs.size[ ubEffect ] + (INT32)waiting.usDuration * waiting.sSize;
 		const UINT16 usDuration = (UINT16)( ( (UINT32)drugs.duration[ ubEffect ] + waiting.usDuration ) / 2 );
 		if ( usDuration )
@@ -169,7 +166,7 @@ static BOOLEAN WaitingEffectsComeNearer( SOLDIERTYPE* pSoldier )
 {
 	BOOLEAN fSomethingWaitsOrStarted = FALSE;
 
-	// (an effect that starts adds nothing to the list, so the count does not move under the loop)
+	// a started effect adds nothing to the list, so the loop is safe
 	for ( size_t i = 0; i < gWaiting.size(); )
 	{
 		WaitingEffect& waiting = gWaiting[ i ];
@@ -191,10 +188,9 @@ static BOOLEAN WaitingEffectsComeNearer( SOLDIERTYPE* pSoldier )
 	return( fSomethingWaitsOrStarted );
 }
 
-// ---------------------------------------------------------------------------------------
-// Sight, tunnel vision, blindness, interrupts, stealth
+// --- sight, tunnel vision, blindness, interrupts, stealth ---
 
-// The size of one of V:R's kinds of effect while it runs.
+// Size while it runs.
 static INT16 Running( const SOLDIERTYPE* pSoldier, UINT8 ubEffect )
 {
 	if ( pSoldier == NULL || pSoldier->newdrugs.duration[ ubEffect ] == 0 )
@@ -223,8 +219,7 @@ INT32 VRDrugStealthModifier( const SOLDIERTYPE* pSoldier )
 	return( Running( pSoldier, VR_DRUG_EFFECT_STEALTH ) );
 }
 
-// Blind while the effect runs: the game's own blindness (after a flash) is kept at least as long as the effect
-// has turns left. The game takes one off after this in the same end of turn.
+// The game takes a turn off its own blindness after this, in the same end of turn.
 static void DrugBlinds( SOLDIERTYPE* pSoldier )
 {
 	const UINT16 usTurns = pSoldier->newdrugs.duration[ VR_DRUG_EFFECT_BLIND ];
@@ -235,7 +230,6 @@ static void DrugBlinds( SOLDIERTYPE* pSoldier )
 	if ( pSoldier->bBlindedCounter >= bTurns )
 		return;
 
-	// he has just lost his sight
 	if ( pSoldier->bBlindedCounter == 0 && ( pSoldier->flags.uiStatusFlags & SOLDIER_PC ) )
 		TacticalCharacterDialogue( pSoldier, QUOTE_BLINDED );
 
@@ -294,8 +288,7 @@ void VRSoldierTakesSlot( UINT16 usSoldierID )
 	}
 }
 
-// ---------------------------------------------------------------------------------------
-// The save game: a count, then one record for each disability that still lasts
+// --- the save game: a count, then one record per disability ---
 
 #pragma pack( push, 1 )
 struct SavedDisability
@@ -349,7 +342,7 @@ BOOLEAN VRLoadDrugLists( CHAR8** ppBuffer )
 {
 	memset( gusDisabilityTurns, 0, sizeof( gusDisabilityTurns ) );
 
-	// saves from before the list hold nothing for it
+	// older saves have no list
 	if ( gubVRLoadingSaveGameVersion < VR_SAVE_DRUG_DISABILITY_LISTS )
 		return( TRUE );
 
@@ -365,14 +358,14 @@ BOOLEAN VRLoadDrugLists( CHAR8** ppBuffer )
 		if ( !LoadDataFromBuffer( &saved, *ppBuffer, sizeof( saved ), "V:R drug disability" ) )
 			return( FALSE );
 
-		// a record that fits no place is passed over: the tables may have been smaller or larger when it was written
+		// skip records that fit no place: table sizes may differ
 		if ( saved.usSoldierID < TOTAL_SOLDIERS && saved.ubDisability > NO_DISABILITY && saved.ubDisability < NUM_DISABILITIES )
 			gusDisabilityTurns[ saved.usSoldierID ][ saved.ubDisability ] = saved.usTurns;
 	}
 	return( TRUE );
 }
 
-// The waiting effects: a count, then the records as they are kept
+// A count, then the records as kept.
 
 BOOLEAN VRSaveWaitingDrugEffects( HWFILE hFile )
 {
@@ -392,7 +385,6 @@ BOOLEAN VRLoadWaitingDrugEffects( CHAR8** ppBuffer )
 {
 	gWaiting.clear();
 
-	// saves from before effects could start later hold none
 	if ( gubVRLoadingSaveGameVersion < VR_SAVE_WAITING_DRUG_EFFECTS )
 		return( TRUE );
 
@@ -408,7 +400,6 @@ BOOLEAN VRLoadWaitingDrugEffects( CHAR8** ppBuffer )
 		if ( !LoadDataFromBuffer( &waiting, *ppBuffer, sizeof( waiting ), "V:R waiting drug effect" ) )
 			return( FALSE );
 
-		// a record that fits no place is passed over
 		if ( waiting.usSoldierID >= TOTAL_SOLDIERS )
 			continue;
 		if ( waiting.fDisability ? ( waiting.ubWhich == NO_DISABILITY || waiting.ubWhich >= NUM_DISABILITIES ) : ( waiting.ubWhich >= DRUG_EFFECT_MAX ) )

@@ -308,8 +308,7 @@ BOOLEAN LoadDynamicDialogue(CHAR8** ppBuffer)
 		UINT32 numBytesRead = 0;
 
 		numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gCurrentDynamicDialogueEventData, sizeof(gCurrentDynamicDialogueEventData), sizeof(DynamicOpinionSpeechEvent_EventData), numBytesRead);
-		// VR: the items below are written one by one (SaveDynamicDialogue), so there is no padding between them. Carrying the
-		// byte count over only worked while the structure above happened to be a multiple of four bytes long.
+		// VR: items below are written one by one, with no padding between
 		numBytesRead = 0;
 		numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &gDynamicDialogueEventCounter, sizeof(gDynamicDialogueEventCounter), sizeof(UINT32), numBytesRead);
 
@@ -328,7 +327,7 @@ BOOLEAN LoadDynamicDialogue(CHAR8** ppBuffer)
 		}
 
 		UINT32 safetycheck2 = 0;
-		numBytesRead = 0;	// VR: written on its own, see above
+		numBytesRead = 0;	// VR: see above
 		numBytesRead = ReadFieldByFieldFromBuffer(ppBuffer, &safetycheck2, sizeof(safetycheck2), sizeof(UINT32), numBytesRead);
 
 		if ( gfBufferLoadFailed || safetycheck1 != gDynDiaSaveCheck || safetycheck2 != gDynDiaSaveCheck )
@@ -353,7 +352,7 @@ void AddDynamicOpinionEvent_New( OpinionEvent aEvent )
 	data.ubProfileINTERJECTOR = NO_PROFILE;
 	data.usId = 0;					// has to be 0 here, do not use a different value!
 	data.usPriority = DOST_PRIORITY_LOW;
-	// VR: element by element; memset only works for one-byte profile numbers
+	// VR: memset only suits one-byte profiles
 	for ( int i = 0; i < DOST_INTERJECTORS_MAX; ++i )
 	{
 		data.ubProfileSideCause[i] = NO_PROFILE;

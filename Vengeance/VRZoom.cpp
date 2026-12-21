@@ -25,42 +25,33 @@
 #include <string.h>
 #include <vector>
 
-// See VRZoom.h.
 
 extern INT32	iSMPanelButtons[];			// Tactical/Interface Panels.cpp
 extern SGPRect	gClippingRect;				// TileEngine/renderworld.cpp
 void GetGridNoScreenXY( INT32 sGridNo, INT16 *pScreenX, INT16 *pScreenY );	// Tactical/Handle UI.cpp
 
-static UINT8	gubVRZoomStep		= 1;		// the step chosen with the wheel
-static UINT8	gubVRZoomDrawn		= 1;		// the factor the last render used
-static BOOLEAN	gfVRZoomRender		= FALSE;	// inside RenderWorld with the small view
+static UINT8	gubVRZoomStep		= 1;
+static UINT8	gubVRZoomDrawn		= 1;		// factor of the last render
+static BOOLEAN	gfVRZoomRender		= FALSE;
 static BOOLEAN	gfVRZoomSaveScaled	= FALSE;	// this render updates the save buffer
-static UINT8	gubVRZoomRenderN	= 1;		// the factor of the render in progress
-static INT32	giVRZoomUDepth		= 0;		// VRZoomUScope nesting
+static UINT8	gubVRZoomRenderN	= 1;
+static INT32	giVRZoomUDepth		= 0;
 
-// While zoomed the world is drawn with a margin of VR_ZOOM_PAD_X by VR_ZOOM_PAD_Y small pixels on the
-// right and at the bottom of the small view, and the enlarged picture is taken from it shifted by
-// (half the margin + the view's shift): so the view can stand between the places 1.13 allows its
-// centre (the middle of a tile, 40 pixels apart across and 20 down) and a drag follows the hand to
-// the pixel. The shift, in world pixels, is within half the margin either way.
+// Margin, in small pixels, right and below the small view; the enlarged picture is taken from it shifted by up
+// to half, so the view can stand between tile middles.
 #define VR_ZOOM_PAD_X	40
 #define VR_ZOOM_PAD_Y	20
 static INT16	gsVRShiftX			= 0;
 static INT16	gsVRShiftY			= 0;
 
-// Andrzej doubted on 17 December 2026 that the renderer needs the centre on a tile's middle ("when I
-// zoom in, I can smoothly drag the map pixel by pixel"). Tried: the view itself looks right anywhere,
-// but the highlighted tile then wandered among neighbours ("tile cursor can still move between
-// tiles"): 1.13's tile drawing has shortcuts that only hold on tile middles, so what is drawn and
-// what the mouse picks part by a little. So: while a drag runs at 1x the centre may stand on any
-// cell (the highlighted tile stays the grabbed one, VRViewDragGrabbedTile), and when it ends the view
-// settles on the nearest tile middle (VRZoomSettle). 0 keeps tile middles during drags too.
+// 1: a drag at 1x may centre on any cell. 1.13's tile drawing is exact only on tile middles, so
+// VRZoomSettle goes to one when the drag ends. 0: tile middles only.
 #define VR_ZOOM_FREE_CENTRE	1
 static BOOLEAN	gfVRFreeAsked		= FALSE;	// VRZoomMoveView is moving the view
 static INT16	gsVRAskedX, gsVRAskedY;			// what ApplyScrolling was asked for
-static INT16	gsVRBeforeX, gsVRBeforeY;		// and the centre before
+static INT16	gsVRBeforeX, gsVRBeforeY;
 
-// the full view while the small one is in the viewport variables
+// the full view, while the viewport variables hold the small one
 static INT16	gsFullStartX, gsFullStartY, gsFullEndX, gsFullEndY, gsFullWinStartY, gsFullWinEndY;
 static SGPRect	gFullClip;
 
@@ -72,7 +63,7 @@ static INT16 FullEndY( )	{ return( gfVRZoomRender ? gsFullEndY : gsVIEWPORT_END_
 static INT16 Down( INT32 iValue, UINT8 n )	{ return( (INT16)( iValue / n ) ); }
 static INT16 Up( INT32 iValue, UINT8 n )	{ return( (INT16)( ( iValue + n - 1 ) / n ) ); }
 
-// the centres 1.13 uses: ( END - START ) / 2, of the full view and of the small one
+// 1.13's centre: ( END - START ) / 2, not the midpoint
 static INT16 FullCX( )			{ return( (INT16)( ( FullEndX( ) - FullStartX( ) ) / 2 ) ); }
 static INT16 FullCY( )			{ return( (INT16)( ( FullEndY( ) - FullStartY( ) ) / 2 ) ); }
 static INT16 SmallCX( UINT8 n )	{ return( (INT16)( ( Up( FullEndX( ), n ) - Down( FullStartX( ), n ) ) / 2 ) ); }
@@ -94,7 +85,7 @@ UINT8 VRZoomFactor( )
 	return( min( gubVRZoomStep, VRZoomMaxStep( ) ) );
 }
 
-// u to real, without asking whether it applies
+// does not check whether zoom applies
 static void UToReal( UINT8 n, INT16* psX, INT16* psY )
 {
 	*psX = (INT16)( ( SmallCX( n ) + *psX - FullCX( ) - gsVRShiftX ) * n );
@@ -178,7 +169,7 @@ void VRZoomRealToU( INT16* psX, INT16* psY )
 	*psY = (INT16)( FullCY( ) + Down( *psY, n ) + gsVRShiftY - SmallCY( n ) );
 }
 
-// The offset of a screen point from the view's centre (the render centre), in world pixels, at factor n.
+// Offset from the render centre in world pixels.
 static void OffsetAt( UINT8 n, INT16 sX, INT16 sY, FLOAT* pdOX, FLOAT* pdOY )
 {
 	if ( n <= 1 )
@@ -205,7 +196,7 @@ void VRZoomCentreAsked( INT16 sX, INT16 sY )
 	gsVRBeforeY = gsRenderCenterY;
 }
 
-// a move of ours asked for it, or the centre is only applied again (RenderWorld)
+// our own move, or RenderWorld applying the centre again
 static BOOLEAN FreeWanted( )
 {
 	return( ( gfVRFreeAsked || ( gsVRAskedX == gsVRBeforeX && gsVRAskedY == gsVRBeforeY ) ) ? TRUE : FALSE );
@@ -214,8 +205,7 @@ static BOOLEAN FreeWanted( )
 void VRZoomCentreFree( INT16* psTempX, INT16* psTempY )
 {
 #if VR_ZOOM_FREE_CENTRE
-	// the edges are tested where the centre was asked to be, not at its tile's middle: a straight edge
-	// stays straight to slide along
+	// test the edges at the asked centre, not its tile's middle, or a straight edge is not straight to slide along
 	if ( !FreeWanted( ) )
 		return;
 	*psTempX = gsVRAskedX;
@@ -226,7 +216,7 @@ void VRZoomCentreFree( INT16* psTempX, INT16* psTempY )
 void VRZoomCentreKeep( INT16 sTempX, INT16 sTempY )
 {
 #if VR_ZOOM_FREE_CENTRE
-	// kept only if no map edge moved it
+	// only if no map edge moved it
 	if ( !FreeWanted( ) )
 		return;
 	if ( sTempX != gsVRAskedX || sTempY != gsVRAskedY )
@@ -238,11 +228,8 @@ void VRZoomCentreKeep( INT16 sTempX, INT16 sTempY )
 
 void VRZoomViewFor( INT16 sBaseX, INT16 sBaseY, FLOAT dPX, FLOAT dPY, BOOLEAN fShift, BOOLEAN fFine, INT16* psCentreX, INT16* psCentreY, INT16* psShiftX, INT16* psShiftY )
 {
-	// The places the centre can take lie, seen from the base centre, at ( 2 u k, u r ) world pixels
-	// with k and r both even or both odd: rows u pixels apart, each row's places 4 u apart and half a
-	// step along from the next row's. u is 10 where the centre must be a tile's middle (zoomed: the
-	// shift makes up the rest), 1 where it may be any cell (fFine: a drag at 1x). A mostly sideways
-	// move keeps its row and takes the nearest place in it; a mostly up-and-down move keeps its column.
+	// Possible centres: ( 2 u k, u r ) world pixels from the base, k and r both even or both odd; u is 10 for tile
+	// middles, 1 for any cell (fFine). Sideways moves keep their row, vertical ones their column.
 	const INT32 u = fFine ? 1 : CELL_X_SIZE;
 	const FLOAT dK = dPX / (FLOAT)( 2 * u ), dR = dPY / (FLOAT)u;
 	INT32 k, r;
@@ -263,12 +250,12 @@ void VRZoomViewFor( INT16 sBaseX, INT16 sBaseY, FLOAT dPX, FLOAT dPY, BOOLEAN fS
 	if ( !fShift )
 		return;
 
-	// what is left over, in world pixels, is the shift of the enlarged picture
+	// the rest, in world pixels, is the picture's shift
 	*psShiftX = (INT16)max( -VR_ZOOM_PAD_X / 2, min( VR_ZOOM_PAD_X / 2, (INT32)floor( dPX - (FLOAT)( 2 * u * k ) + 0.5f ) ) );
 	*psShiftY = (INT16)max( -VR_ZOOM_PAD_Y / 2, min( VR_ZOOM_PAD_Y / 2, (INT32)floor( dPY - (FLOAT)( u * r ) + 0.5f ) ) );
 }
 
-// 1.13 would take a centre there (ApplyScrolling's own test, without moving anything)
+// ApplyScrolling's test without moving
 static BOOLEAN CentreAllowed( INT16 sX, INT16 sY )
 {
 	if ( sX == gsRenderCenterX && sY == gsRenderCenterY )
@@ -279,8 +266,7 @@ static BOOLEAN CentreAllowed( INT16 sX, INT16 sY )
 	return( fAllowed );
 }
 
-// From the view's middle at dFrom (allowed) towards dTo, both world pixels from the base centre:
-// as far as 1.13 allows, found by halving.
+// From dFrom (allowed) towards dTo as far as allowed, by halving; world pixels from the base centre.
 static void Reach( INT16 sBaseX, INT16 sBaseY, BOOLEAN fShift, BOOLEAN fFine, FLOAT dFromX, FLOAT dFromY, FLOAT dToX, FLOAT dToY, FLOAT* pdX, FLOAT* pdY )
 {
 	INT16 sCX, sCY, sSX, sSY;
@@ -310,12 +296,11 @@ BOOLEAN VRZoomMoveView( INT16 sBaseX, INT16 sBaseY, FLOAT dPX, FLOAT dPY )
 	const BOOLEAN fShift = ( VRZoomFactor( ) > 1 ) ? TRUE : FALSE;
 	const BOOLEAN fFine = ( VR_ZOOM_FREE_CENTRE && !fShift && VRViewDragActive( ) ) ? TRUE : FALSE;
 
-	// where the view's middle is now, seen from the base centre
 	const INT32 iDX = gsRenderCenterX - sBaseX, iDY = gsRenderCenterY - sBaseY;
 	const FLOAT dNowX = (FLOAT)( 2 * ( iDX - iDY ) + ( fShift ? gsVRShiftX : 0 ) );
 	const FLOAT dNowY = (FLOAT)( iDX + iDY + ( fShift ? gsVRShiftY : 0 ) );
 
-	// as far as the map allows, then along the edge: across, and up or down
+	// as far as the map allows, then along the edge
 	FLOAT dX, dY;
 	Reach( sBaseX, sBaseY, fShift, fFine, dNowX, dNowY, dPX, dPY, &dX, &dY );
 	BOOLEAN fHeld = ( dX != dPX || dY != dPY ) ? TRUE : FALSE;
@@ -346,7 +331,7 @@ BOOLEAN VRZoomMoveView( INT16 sBaseX, INT16 sBaseY, FLOAT dPX, FLOAT dPY )
 
 void VRZoomNearestTileMiddle( INT16 sX, INT16 sY, INT16* psX, INT16* psY )
 {
-	// of the four tile middles around, the nearest on the screen
+	// nearest on screen of the four tile middles around
 	const INT16 sX0 = (INT16)( ( ( sX - CELL_X_SIZE / 2 ) / CELL_X_SIZE ) * CELL_X_SIZE + CELL_X_SIZE / 2 );
 	const INT16 sY0 = (INT16)( ( ( sY - CELL_Y_SIZE / 2 ) / CELL_Y_SIZE ) * CELL_Y_SIZE + CELL_Y_SIZE / 2 );
 	INT32 iBest = -1;
@@ -401,8 +386,7 @@ void VRZoomSet( UINT8 ubStep, INT16 sScreenX, INT16 sScreenY )
 	if ( nOld == nNew )
 		return;
 
-	// the world point under the screen point stays there: the view's centre goes where that
-	// point's offset at the new factor puts it, between tile middles through the shift
+	// keep the world point under the screen point in place
 	const INT16 sShiftX = gsVRShiftX, sShiftY = gsVRShiftY;
 	gsVRShiftX = gsVRShiftY = 0;
 	FLOAT dNewX, dNewY;
@@ -415,7 +399,7 @@ void VRZoomSet( UINT8 ubStep, INT16 sScreenX, INT16 sScreenY )
 	guiForceRefreshMousePositionCalculation = TRUE;
 }
 
-// Ctrl + wheel: what the plain wheel did in 1.13 (Turn Based Input.cpp, HandleMouseTBWheel)
+// Ctrl + wheel: 1.13's plain wheel (HandleMouseTBWheel)
 static void VRZoomNextMerc( INT32 iWheel )
 {
 	if ( gpItemPointer != NULL || gusSelectedSoldier == NOBODY )
@@ -469,7 +453,7 @@ void VRZoomRenderBegin( )
 	if ( n <= 1 )
 		return;
 
-	// every frame a full render: the picture of the last frame is enlarged and cannot be patched
+	// always a full render: the enlarged last frame cannot be patched
 	SetRenderFlags( RENDER_FLAG_FULL );
 	gfVRZoomSaveScaled = ( gRenderFlags & RENDER_FLAG_SAVEOFF ) ? FALSE : TRUE;
 
@@ -496,8 +480,7 @@ void VRZoomRenderBegin( )
 	gfVRZoomRender = TRUE;
 }
 
-// Each pixel of the small view repeated n times across and down, the picture taken from the small
-// view at ( iOffX, iOffY ): the small view, margin included, is copied aside first.
+// Repeats each pixel n times from ( iOffX, iOffY ); copied aside first, as source and target overlap.
 static std::vector<UINT16> gVRZoomCopy;
 
 static void Enlarge( UINT32 uiBuffer, UINT8 n, INT32 iOffX, INT32 iOffY, INT32 iSmallW, INT32 iSmallH, INT32 iX0, INT32 iY0, INT32 iX1, INT32 iY1 )
@@ -555,7 +538,7 @@ void VRZoomRenderEnd( )
 	InvalidateRegion( gsFullStartX, gsFullWinStartY, gsFullEndX, gsFullWinEndY );
 }
 
-// ---- test step "viewzoom" ------------------------------------------------------------------
+// test step "viewzoom"
 
 void VRZoomTest( const char* szArgs, VRZoomLog Log )
 {
@@ -569,8 +552,7 @@ void VRZoomTest( const char* szArgs, VRZoomLog Log )
 
 	if ( strcmp( szWord, "check" ) == 0 )
 	{
-		// The selected merc: his tile's screen position as 1.13's helper gives it (real), the tile
-		// found back at that screen point, and his own screen position, each from the view's centre.
+		// Tile on screen, tile found back there, and the merc's position.
 		if ( gusSelectedSoldier == NOBODY )
 		{
 			Log( "  viewzoom check: no merc selected" );

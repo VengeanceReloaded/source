@@ -12,7 +12,7 @@
 
 static UINT8 gubPhosphorus[ MAXITEMS ];
 
-// the value read for the item that is being read
+// of the item being read
 static BOOLEAN gfReadPhosphorus = FALSE;
 
 BOOLEAN VRIsItemTag( const CHAR8* szName )
@@ -74,9 +74,9 @@ BOOLEAN VRDiesBurning( SOLDIERTYPE* pSoldier, UINT16 usItem )
 	return( TRUE );
 }
 
-// --- a gun's last round -----------------------------------------------------------------------------------------------
+// A gun's last round
 
-extern char szSoundEffects[ MAX_SAMPLES ][ 255 ];	// Utils/Sound Control.cpp, filled from Sounds.xml
+extern char szSoundEffects[ MAX_SAMPLES ][ 255 ];	// Utils/Sound Control.cpp, from Sounds.xml
 
 void VRLastShotSoundFile( UINT32 uiShotSound, CHAR8* szOut, size_t uiSize )
 {

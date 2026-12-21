@@ -1,6 +1,5 @@
-// Made by Vengeance\tools\tile_pool_make.py from docs\tilesets\slots.tsv; do not edit by hand.
-// The tile pool's size, block by block (VRTilePool.h). Included by TileEngine\TileDat.h: it must include
-// nothing and define nothing but macros.
+// Written by Vengeance/tools/tile_pool_make.py; do not edit by hand. The tile pool's size by block.
+// TileDat.h includes it: macros only, no includes.
 #ifndef VR_TILE_POOL_LIST_H
 #define VR_TILE_POOL_LIST_H
 
@@ -53,12 +52,12 @@
 #define VR_POOL_TILE_COUNT	16790
 #define VR_POOL_HIGHEST_NUMBER	723
 
-// in the list of types, right before the 1.13 type X: the block's first and last type
+// in the type list, right before X: the block's first and last type
 #define VR_POOL_TYPES( X )	VRPOOL_##X, VRPOOL_##X##_END = VRPOOL_##X + VR_POOL_COUNT_##X - 1,
-// in the list of tiles, right before X's first tile: the block's first and last tile
+// in the tile list, right before X's first tile: the block's first and last tile
 #define VR_POOL_TILES( X )	VRPOOL_##X##_TILE1, VRPOOL_##X##_TILEEND = VRPOOL_##X##_TILE1 + VR_POOL_TILES_##X - 1,
 
-// the blocks: B( the 1.13 type it stands before, that type's first tile )
+// B( 1.13 type it stands before, that type's first tile )
 #define VR_POOL_BLOCKS( B ) \
 	B( SEVENTHTEXTURE, SEVENTHTEXTURE1 ) \
 	B( REGWATERTEXTURE, REGWATERTEXTURE1 ) \
@@ -83,7 +82,7 @@
 	B( FENCESTRUCT, FENCESTRUCT1 ) \
 	B( FENCESHADOW, FENCESHADOW1 )
 
-// 1.13's tile types in 1.13's order (168): the numbers the tileset table and the map files count in
+// 1.13's types in 1.13's order, as the tileset table and map files count
 #define VR_113_TILE_TYPE_COUNT	168
 #define VR_113_TILE_TYPES( T ) \
 	T( FIRSTTEXTURE ) T( SECONDTEXTURE ) T( THIRDTEXTURE ) T( FOURTHTEXTURE ) T( FIFTHTEXTURE ) T( SIXTHTEXTURE ) \

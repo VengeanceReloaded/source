@@ -5,7 +5,7 @@
 #include "Soldier Control.h"
 #include "mapscreen.h"
 
-#define NUM_PROFILES		1000	// VR: 255 in 1.13 ("170 new profiles by Jazz"). Profile numbers are ProfileID, two bytes; 200 stays reserved as NO_PROFILE
+#define NUM_PROFILES		1000	// VR: 255 in 1.13; 200 stays reserved as NO_PROFILE
 #define NUM_PROFILES_v111	170
 //tais: maximum amount of starting gear kits
 #define NUM_MERCSTARTINGGEAR_KITS	5
@@ -98,8 +98,8 @@
 //
 // Flugente 16/04/2013: Done
 #define NUMBER_OF_OPINIONS_OLD	75		// for old structures, we need to keep this value. Do NOT change, or you'll be in a world of pain. I warned you.
-#define NUMBER_OF_OPINIONS		NUM_PROFILES	// VR: 255 in 1.13; a profile has an opinion of every profile
-#define NUMBER_OF_OPINIONS_113	255			// VR: for 1.13's old structures, which keep their size
+#define NUMBER_OF_OPINIONS		NUM_PROFILES	// VR: 255 in 1.13
+#define NUMBER_OF_OPINIONS_113	255			// VR: for 1.13's old structures
 
 	
 inline bool OKToCheckOpinion(int profileNumber) {
@@ -167,16 +167,16 @@ typedef enum
 	SNITCH_NT, //22		// a minor trait 
 	SURVIVAL_NT, //23	// a minor trait
 
-	// VR: V:R's traits go after 1.13's. When 1.13 adds a trait, move these up and add a V:R save version
-	// that renumbers them in old saves (Vengeance/VRSaveGame.h); V:R's data has to be renumbered as well.
+	// VR: V:R's traits follow 1.13's. If 1.13 adds one, move these up, renumber V:R's data and add a
+	// save version that renumbers old saves (VRSaveGame.h).
 	DRIVER_NT, //24		// a minor trait
 	PILOT_NT, //25		// a major trait
 
 	NUM_SKILLTRAITS_NT
 } SkillTraitNew;
 
-#define NUM_MAJOR_TRAITS 11	// VR: 10 in 1.13, plus PILOT_NT
-#define NUM_MINOR_TRAITS 14	// VR: 13 in 1.13, plus DRIVER_NT
+#define NUM_MAJOR_TRAITS 11	// VR: 10 in 1.13
+#define NUM_MINOR_TRAITS 14	// VR: 13 in 1.13
 
 #define NUM_ORIGINAL_MAJOR_TRAITS 9
 
@@ -818,7 +818,7 @@ public:
 	UINT32	uiGruntSound;
 	UINT32	uiGrunt2Sound;
 	UINT32	uiOkSound;
-	UINT16		ubFaceIndex;	// VR: was one byte; V:R's faces are numbered like its profiles
+	UINT16		ubFaceIndex;	// VR: was UINT8
 	PaletteRepID		PANTS;
 	PaletteRepID		VEST;
 	PaletteRepID		SKIN;
@@ -829,7 +829,7 @@ public:
 	BOOLEAN		fRegresses;
 	UINT8		ubMiscFlags;
 	UINT8		bSexist;
-	ProfileID		bLearnToHate;	// VR: was one byte; NO_PROFILE marks an unused slot (Vengeance/VRProfileLists.h)
+	ProfileID		bLearnToHate;	// VR: was one byte; NO_PROFILE marks an unused slot
 
 	// skills
 	INT8		bStealRate;
@@ -910,8 +910,8 @@ public:
 	//INT8	bSkillTrait3; // added by SANDRO
 	INT8	bLeadership;
 
-	ProfileID	bBuddy[5];	// VR: was one byte; NO_PROFILE marks an unused slot (Vengeance/VRProfileLists.h)
-	ProfileID	bHated[5];	// VR: was one byte; NO_PROFILE marks an unused slot (Vengeance/VRProfileLists.h)
+	ProfileID	bBuddy[5];	// VR: was one byte; NO_PROFILE marks an unused slot
+	ProfileID	bHated[5];	// VR: was one byte; NO_PROFILE marks an unused slot
 	INT8	bExpLevel;		// general experience level
 
 	INT8	bMarksmanship;
@@ -964,7 +964,7 @@ public:
 	INT8 bBaseMorale;
 	UINT16 sMedicalDepositAmount;
 	
-	ProfileID bLearnToLike;	// VR: was one byte; NO_PROFILE marks an unused slot (Vengeance/VRProfileLists.h)
+	ProfileID bLearnToLike;	// VR: was one byte; NO_PROFILE marks an unused slot
 	UINT8 ubApproachVal[4];
 	UINT8 ubApproachMod[3][4];
 	INT8 bTown;
@@ -1437,7 +1437,7 @@ typedef struct
 	INT8 bTown;
 	INT8 bTownAttachment;
 	UINT16 usOptionalGearCost;
-	INT8 bMercOpinion[NUMBER_OF_OPINIONS_113];	// VR: this old structure keeps 1.13's size
+	INT8 bMercOpinion[NUMBER_OF_OPINIONS_113];	// VR: keeps 1.13's size
 	INT8 bApproached;
 	INT8 bMercStatus;								//The status of the merc.  If negative, see flags at the top of this file.  Positive:  The number of days the merc is away for.  0:  Not hired but ready to be.
 	INT8 bHatedTime[5];

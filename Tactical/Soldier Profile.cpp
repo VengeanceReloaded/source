@@ -1,10 +1,10 @@
 	#include <string.h>
-#include "VRExec.h"	// VR: V:R's merc with two profiles
-#include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
-#include "VRSpecialEnemies.h"	// VR: the bosses' lists
-#include "VRTalkValues.h"	// VR: talk values from MercProfiles.xml
-#include "VRGameOptions.h"	// VR: V:R's own settings
-#include "VRInventory.h"	// VR: no load-bearing gear in profiles under the old inventory
+#include "VRExec.h"	// VR: Exec's two profiles
+#include "VRRoles.h"	// VR: character roles
+#include "VRSpecialEnemies.h"	// VR: boss lists
+#include "VRTalkValues.h"	// VR: talk values
+#include "VRGameOptions.h"	// VR: settings
+#include "VRInventory.h"	// VR: old inventory
 	#include "DEBUG.H"
 	#include "math.h"
 	#include "worlddef.h"
@@ -702,7 +702,7 @@ BOOLEAN LoadMercProfiles(void)
 			// Next, go through and assign everything but lbe gear
 			for(uiLoop2=INV_START_POS; uiLoop2<NUM_INV_SLOTS; uiLoop2++)
 			{
-				if(gMercProfileGear[uiLoop][0].inv[uiLoop2] != NONE && VRKitItemTaken( gMercProfileGear[uiLoop][0].inv[uiLoop2] ))	// VR: no load-bearing gear under the old inventory
+				if(gMercProfileGear[uiLoop][0].inv[uiLoop2] != NONE && VRKitItemTaken( gMercProfileGear[uiLoop][0].inv[uiLoop2] ))	// VR: no load-bearing gear in the old inventory
 				{
 					gMercProfiles[uiLoop].inv[uiLoop2] = gMercProfileGear[uiLoop][0].inv[uiLoop2];
 					gMercProfiles[uiLoop].bInvStatus[uiLoop2] = gMercProfileGear[uiLoop][0].iStatus[uiLoop2];
@@ -750,7 +750,7 @@ BOOLEAN LoadMercProfiles(void)
 		// ATE: New, face display indipendent of ID num now
 		// Setup face index value
 		// Default is the ubCharNum
-		gMercProfiles[uiLoop].ubFaceIndex = (UINT16)uiLoop;	// VR: was cut to a byte
+		gMercProfiles[uiLoop].ubFaceIndex = (UINT16)uiLoop;	// VR: was UINT8
 
 		//ATE: Calculate some inital attractiveness values for buddy's inital equipment...
 		// Look for gun and armour
@@ -1046,7 +1046,7 @@ for( int i = 0; i < NUM_PROFILES; i++ )
 
 void DecideActiveTerrorists( void )
 {
-	if ( VRDecideActiveWantedMen() ) return;	// VR: V:R's own wanted men; the original game's are dead in its story
+	if ( VRDecideActiveWantedMen() ) return;	// VR: V:R's own; 1.13's are dead in the story
 
 	UINT8 ubLoop, ubLoop2;
 	ProfileID		ubTerrorist;
@@ -1180,7 +1180,7 @@ void DecideActiveTerrorists( void )
 
 void MakeRemainingTerroristsTougher( void )
 {
-	if ( VRMakeRemainingTerroristsTougher() ) return;	// VR: V:R's wanted men keep the gear they come with
+	if ( VRMakeRemainingTerroristsTougher() ) return;	// VR: V:R's keep their gear
 
 	UINT8					ubRemainingTerrorists = 0, ubLoop;
 	UINT16				usNewItem, usOldItem;
@@ -2176,7 +2176,7 @@ BOOLEAN DoesMercHaveABuddyOnTheTeam( ProfileID ubMercID )
 		}
 
 		//If its not a valid 'buddy'
-		if( bBuddyID == NO_PROFILE )	// VR: was "== NUM_PROFILES", 1.13's marker for an unused slot
+		if( bBuddyID == NO_PROFILE )	// VR: was NUM_PROFILES
 			continue;
 
 		if( IsMercOnTeam( bBuddyID, FALSE, FALSE ) )
@@ -2202,12 +2202,12 @@ BOOLEAN MercIsHot( SOLDIERTYPE * pSoldier )
 			// cool underground or raining
 			return( FALSE );
 		}
-		else if ( IsSectorDesert( pSoldier->sSectorX, pSoldier->sSectorY ) && !VRColdNight( TRUE ) ) // is desert	// VR: not on a night V:R's setting calls cool
+		else if ( IsSectorDesert( pSoldier->sSectorX, pSoldier->sSectorY ) && !VRColdNight( TRUE ) ) // VR: not on a cool night
 		//if ( SectorTemperature( GetWorldMinutesInDay(), pSoldier->sSectorX, pSoldier->sSectorY, pSoldier->bSectorZ ) > 1 )
 		{
 			return( TRUE );
 		}
-		else if ( IsSectorTropical( pSoldier->sSectorX, pSoldier->sSectorY ) && !VRColdNight( FALSE ) ) // is tropical	// VR: not on a night V:R's setting calls cool
+		else if ( IsSectorTropical( pSoldier->sSectorX, pSoldier->sSectorY ) && !VRColdNight( FALSE ) ) // VR: not on a cool night
 		{
 			return( TRUE );
 		}
@@ -2228,7 +2228,7 @@ BOOLEAN MercIsInTropicalSector( SOLDIERTYPE * pSoldier )
 // See Soldier Profile.h.
 ProfileID GetMercSwapPartner( ProfileID ubProfile )	// VR: was UINT8
 {
-	if ( VRMercSwapPartner( ubProfile ) != NO_PROFILE ) return( VRMercSwapPartner( ubProfile ) );	// VR: V:R's Exec
+	if ( VRMercSwapPartner( ubProfile ) != NO_PROFILE ) return( VRMercSwapPartner( ubProfile ) );	// VR: Exec
 	switch ( ubProfile )
 	{
 		case LARRY_NORMAL:
@@ -2247,7 +2247,7 @@ SOLDIERTYPE* SwapToProfile( SOLDIERTYPE * pSoldier, ProfileID ubDestProfile )
 {
 	MERCPROFILESTRUCT* pNewProfile;
 	ProfileID ubSrcProfile = pSoldier->ubProfile;
-	if ( VRIsRelapser( ubSrcProfile ) ) return( VRSwapToProfile( pSoldier, ubDestProfile ) );	// VR: V:R's own copy for Exec
+	if ( VRIsRelapser( ubSrcProfile ) ) return( VRSwapToProfile( pSoldier, ubDestProfile ) );	// VR: Exec has his own copy
 
 	// need a stop criteria...
 	if ( FALSE )
@@ -2436,7 +2436,7 @@ SOLDIERTYPE* SwapToProfile( SOLDIERTYPE * pSoldier, ProfileID ubDestProfile )
 	{
 		SetFactFalse( FACT_LARRY_CHANGED );
 	}
-	VRProfileSwapped( pSoldier );	// VR: the same for V:R's Exec
+	VRProfileSwapped( pSoldier );	// VR: Exec
 
 	// the soldier's hire gate now lives on the destination profile -- neutralize the
 	// inactive one, otherwise a later dismissal/death (which writes the gate through
@@ -2671,7 +2671,7 @@ void OverwriteMercProfileWithXMLData( UINT32 uiLoop )
 		gMercProfiles[ uiLoop ].bMainGunAttractiveness = tempProfiles[ uiLoop ].bMainGunAttractiveness ;
 
 		memcpy( &(gMercProfiles[ uiLoop ].usApproachFactor), &(tempProfiles[ uiLoop ].usApproachFactor), 4 * sizeof (UINT16));
-		VRApplyTalkValues( uiLoop );	// VR: 1.13 reads these from Prof.dat alone, which stops at profile 170
+		VRApplyTalkValues( uiLoop );	// VR: Prof.dat stops at profile 170
 		if (tempProfiles[ uiLoop ].fGoodGuy)
 		{
 			gMercProfiles[ uiLoop ].ubMiscFlags3 |= PROFILE_MISC_FLAG3_GOODGUY;
@@ -2726,7 +2726,7 @@ void OverwriteMercProfileWithXMLData( UINT32 uiLoop )
 
 void OverwriteMercOpinionsWithXMLData( UINT32 uiLoop )
 {
-	for ( UINT16 cnt=0; cnt< NUMBER_OF_OPINIONS; ++cnt )	// VR: no longer fits a byte
+	for ( UINT16 cnt=0; cnt< NUMBER_OF_OPINIONS; ++cnt )	// VR: was UINT8
 	{
 		gMercProfiles[ uiLoop ].bMercOpinion[cnt] = tempProfiles[ uiLoop ].bMercOpinion[cnt] ;
 	}

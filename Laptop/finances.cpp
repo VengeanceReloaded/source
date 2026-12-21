@@ -93,7 +93,7 @@ enum{
 
 
 // sizeof one record
-#define RECORD_SIZE ( sizeof( UINT32 ) + sizeof( INT32 ) + sizeof( INT32 ) + sizeof( UINT8 ) + sizeof( ProfileID ) )	// VR: the second code can be a profile number, was sizeof( UINT8 )
+#define RECORD_SIZE ( sizeof( UINT32 ) + sizeof( INT32 ) + sizeof( INT32 ) + sizeof( UINT8 ) + sizeof( ProfileID ) )	// VR: second code can be a profile, was UINT8
 
 
 
@@ -1059,7 +1059,7 @@ void OpenAndReadFinancesFile( void )
 	// this procedure will open and read in data to the finance list
 	HWFILE hFileHandle;
 	UINT8 ubCode;
-	ProfileID ubSecondCode;	// VR: two bytes in the file
+	ProfileID ubSecondCode;	// VR: was UINT8
 	UINT32 uiDate;
 	INT32 iAmount;
 	INT32 iBalanceToDate;
@@ -1816,7 +1816,7 @@ BOOLEAN LoadInRecords( UINT32 uiPage )
 	INT32 iCount =0;
 	HWFILE hFileHandle;
 	UINT8 ubCode;
-	ProfileID ubSecondCode;	// VR: two bytes in the file
+	ProfileID ubSecondCode;	// VR: was UINT8
 	INT32 iBalanceToDate;
 	UINT32 uiDate;
 	INT32 iAmount;
@@ -1964,7 +1964,7 @@ INT32 GetPreviousDaysBalance( void )
 	UINT32 iByteCount = 0;
 	INT32 iCounter =1;
 	UINT8 ubCode;
-	ProfileID ubSecondCode;	// VR: two bytes in the file
+	ProfileID ubSecondCode;	// VR: was UINT8
 	UINT32 uiDate;
 	INT32 iAmount;
 	INT32 iBalanceToDate = 0;
@@ -2058,7 +2058,7 @@ INT32 GetTodaysBalance( void )
 	UINT32 iByteCount = 0;
 	INT32 iCounter = 1;
 	UINT8 ubCode;
-	ProfileID ubSecondCode;	// VR: two bytes in the file
+	ProfileID ubSecondCode;	// VR: was UINT8
 	UINT32 uiDate;
 	INT32 iAmount;
 	INT32 iBalanceToDate = 0;
@@ -2144,7 +2144,7 @@ INT32 GetPreviousDaysIncome( void )
 	UINT32 iByteCount = 0;
 	INT32 iCounter = 1;
 	UINT8 ubCode;
-	ProfileID ubSecondCode;	// VR: two bytes in the file
+	ProfileID ubSecondCode;	// VR: was UINT8
 	UINT32 uiDate;
 	INT32 iAmount;
 	INT32 iBalanceToDate;
@@ -2248,7 +2248,7 @@ INT32 GetTodaysDaysIncome( void )
 	UINT32 iByteCount = 0;
 	INT32 iCounter = 1;
 	UINT8 ubCode;
-	ProfileID ubSecondCode;	// VR: two bytes in the file
+	ProfileID ubSecondCode;	// VR: was UINT8
 	UINT32 uiDate;
 	INT32 iAmount;
 	INT32 iBalanceToDate;
@@ -2383,7 +2383,7 @@ INT32 GetTodaysOtherDeposits( void )
 	UINT32 iByteCount = 0;
 	INT32 iCounter = 1;
 	UINT8 ubCode;
-	ProfileID ubSecondCode;	// VR: two bytes in the file
+	ProfileID ubSecondCode;	// VR: was UINT8
 	UINT32 uiDate;
 	INT32 iAmount;
 	INT32 iBalanceToDate;
@@ -2483,7 +2483,7 @@ INT32 GetYesterdaysOtherDeposits( void )
 	UINT32 iByteCount = 0;
 	INT32 iCounter = 1;
 	UINT8 ubCode;
-	ProfileID ubSecondCode;	// VR: two bytes in the file
+	ProfileID ubSecondCode;	// VR: was UINT8
 	UINT32 uiDate;
 	INT32 iAmount;
 	INT32 iBalanceToDate;

@@ -196,7 +196,7 @@ BOOLEAN ReadInMercOpinions(STR fileName)
 
 
 	memset(&pData,0,sizeof(pData));
-	pData.maxArraySize = NUM_PROFILES;	// VR: was MAXITEMS, far beyond the profile table
+	pData.maxArraySize = NUM_PROFILES;	// VR: was MAXITEMS
 	pData.curIndex = -1;
 
 	XML_SetUserData(parser, &pData);
@@ -295,7 +295,7 @@ BOOLEAN WriteMercOpinions()
 
 			FilePrintf(hFile,"</zNickname>\r\n");
 
-			UINT16 cnt_b = 0;	// VR: NUMBER_OF_OPINIONS no longer fits a byte
+			UINT16 cnt_b = 0;	// VR: was UINT8
 			for (cnt_b = 0; cnt_b < NUMBER_OF_OPINIONS; ++cnt_b)
 			{
 				if (gMercProfiles[cnt].bMercOpinion[cnt_b] != 0)

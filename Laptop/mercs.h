@@ -52,7 +52,7 @@ typedef struct
 	UINT16	usDay;
 	UINT8   ubMercArrayID;
 	UINT8   uiIndex;
-	ProfileID   ProfilId;	// VR: was one byte
+	ProfileID   ProfilId;	// VR: was UINT8
 	BOOLEAN NewMercsAvailable;
 	BOOLEAN StartMercsAvailable;
 	UINT8   MercBio;
@@ -67,7 +67,7 @@ typedef struct
 	UINT16	usDay;
 	UINT8   ubMercArrayID;
 	UINT8   uiIndex;
-	ProfileID   ProfilId;	// VR: was one byte
+	ProfileID   ProfilId;	// VR: was UINT8
 	BOOLEAN NewMercsAvailable;
 	BOOLEAN StartMercsAvailable;
 	UINT8   MercBio;
@@ -121,10 +121,10 @@ BOOLEAN InitMercBackGround();
 BOOLEAN DrawMecBackGround();
 BOOLEAN RemoveMercBackGround();
 void DailyUpdateOfMercSite( UINT16 usDate);
-ProfileID GetMercIDFromMERCArray(ProfileID ubMercID);	// VR: returned one byte
+ProfileID GetMercIDFromMERCArray(ProfileID ubMercID);	// VR: was UINT8
 
 ProfileID GetAvailableMercIndex(ProfileID gubCurMercIndex);
-ProfileID GetAvailableMercIDFromMERCArray(ProfileID ubMercID);	// VR: returned one byte
+ProfileID GetAvailableMercIDFromMERCArray(ProfileID ubMercID);	// VR: was UINT8
 
 void DisplayTextForSpeckVideoPopUp(STR16 pString);
 
@@ -143,7 +143,7 @@ extern	UINT16			gusMercVideoSpeckSpeech;
 
 extern	UINT8			gubArrivedFromMercSubSite;
 
-extern	ProfileID			gubMercArray[ NUM_PROFILES ];	// VR: was one byte per merc //MAX_NUMBER_OF_MERCS
+extern	ProfileID			gubMercArray[ NUM_PROFILES ];	// VR: was UINT8 //MAX_NUMBER_OF_MERCS
 extern	ProfileID			gubCurMercIndex;
 //extern	UINT8			gubLastMercIndex;
 

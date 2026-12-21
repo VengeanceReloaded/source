@@ -17,7 +17,7 @@
 
 extern BOOLEAN gfTownUsesLoyalty[ MAX_TOWNS ];
 
-// --- when it opens ----------------------------------------------------------------------------------------------
+// --- when it opens ---
 
 BOOLEAN VRCommandOfficeOpen( void )
 {
@@ -45,11 +45,11 @@ BOOLEAN VRCommandOfficeEarned( void )
 
 void VRCommandOfficeHourly( void )
 {
-	// switched off: nothing is noted down either, so that switching it on later still brings the message
+	// switched off: nothing noted, so that switching it on later still brings the message
 	if ( !gGameExternalOptions.fRebelCommandEnabled || VRCommandOfficeOpen() || !VRCommandOfficeEarned() )
 		return;
 
-	// not in the middle of a fight; the next hour will do
+	// not in a fight; the next hour will do
 	if ( gTacticalStatus.uiFlags & INCOMBAT )
 		return;
 
@@ -63,7 +63,7 @@ BOOLEAN VRCommandOfficeShowsTown( INT16 sTown )
 	return( sTown > BLANK_SECTOR && sTown < NUM_TOWNS && gfHiddenTown[ sTown ] );
 }
 
-// --- the limit of loyalty ---------------------------------------------------------------------------------------
+// --- the limit of loyalty ---
 
 UINT8 VRLoyaltyLimit( INT16 sTown )
 {
@@ -76,7 +76,7 @@ UINT8 VRLoyaltyLimit( INT16 sTown )
 
 void VRLoyaltyChanged( INT16 sTown, UINT8 ubBefore )
 {
-	// the limit last spoken of, per town: taxes take a little loyalty every day, and the next win would say it all again
+	// limit last announced, per town: taxes lower loyalty daily, and the next win would say it again
 	static UINT8 ubSaid[ MAX_TOWNS ] = { 0 };
 
 	const UINT8 ubLimit = VRLoyaltyLimit( sTown );
@@ -88,10 +88,11 @@ void VRLoyaltyChanged( INT16 sTown, UINT8 ubBefore )
 		pTownNames[ sTown ], (INT32)ubLimit );
 }
 
-// --- its texts --------------------------------------------------------------------------------------------------
+// --- its texts ---
 
-// Whole copies of 1.13's English tables (i18n/_EnglishText.cpp), so that the pages speak one language. The order is the
-// one of the enums in Strategic/Rebel Command.cpp: a text 1.13 adds there has to be added here. Lines marked VR differ.
+// Whole copies of 1.13's English tables (i18n/_EnglishText.cpp), so that the pages speak one language.
+// Same order as the enums in Strategic/Rebel Command.cpp: a text 1.13 adds must be added here.
+// Lines marked VR differ.
 
 static STR16 gOfficeText[] =	// szRebelCommandText
 {
@@ -336,7 +337,7 @@ static STR16 gOfficeMissionsText[] =	// szRebelCommandAgentMissionsText
 	L"Create training areas in the wilderness that can be quickly set up and torn down. Militia can be trained in uncontested sectors outside of town.",
 };
 
-// as many texts as 1.13's enums have; the first two enums are in Strategic/Rebel Command.cpp, which checks them too
+// as many as 1.13's enums; Strategic/Rebel Command.cpp checks the first two too
 #define VR_TEXTS( table ) ( sizeof( table ) / sizeof( table[ 0 ] ) )
 static_assert( VR_TEXTS( gOfficeText ) == VR_WAR_OFFICE_TEXTS, "a text of the War Office is missing" );
 static_assert( VR_TEXTS( gOfficeHelpText ) == VR_WAR_OFFICE_HELP_TEXTS, "a help text of the War Office is missing" );
@@ -354,7 +355,7 @@ void VRCommandOfficeTexts( void )
 	szRebelCommandDirectivesText = gOfficeDirectivesText;
 	szRebelCommandAgentMissionsText = gOfficeMissionsText;
 
-	// the single lines about it in 1.13's other tables
+	// single lines in 1.13's other tables
 	pBookMarkStrings[ REBELCOMMAND_BOOKMARK ] = L"War Office";
 	pWebPagesTitles[ LAPTOP_MODE_REBEL_COMMAND - LAPTOP_MODE_WWW - 1 ] = gOfficeName;
 	gzLaptopHelpText[ BOOKMARK_TEXT_ARULCO_REBEL_COMMAND ] = gOfficeName;

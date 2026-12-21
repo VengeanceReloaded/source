@@ -1,8 +1,8 @@
 	#include "laptop.h"
 	#include "mercs.h"
-#include "VROldSave.h"	// VR: campaigns saved in old V:R
-	#include "VRRoles.h"	// VR: M.E.R.C. entries unlocked when a character leaves the team
-	#include "VRBubba.h"	// VR: Bubba, the jailer of Tixa, and what Speck says of him
+#include "VROldSave.h"	// VR: old V:R saves
+	#include "VRRoles.h"	// VR: entries unlocked by leaving the team
+	#include "VRBubba.h"	// VR: Bubba, jailer of Tixa
 	#include "Utilities.h"
 	#include "WCheck.h"
 	#include "WordWrap.h"
@@ -173,7 +173,7 @@ UINT32		guiMercBackGround;
 UINT32		guiMercVideoFaceBackground;
 UINT32		guiMercVideoPopupBackground;
 
-ProfileID			gubMercArray[ NUM_PROFILES ];	// VR: was one byte per merc //MAX_NUMBER_OF_MERCS
+ProfileID			gubMercArray[ NUM_PROFILES ];	// VR: was UINT8 //MAX_NUMBER_OF_MERCS
 ProfileID			gubCurMercIndex;
 
 INT32			iMercPopUpBox = -1;
@@ -352,7 +352,7 @@ BOOLEAN LoadNewMercsFromSavedGame(CHAR8** ppBuffer)
 {
 	CONTITION_FOR_MERC_AVAILABLE ConditionsForMercAvailabilityLoad[NUM_PROFILES];
 
-	if ( !( VRLoadingOldSave() ? VRLoadOldMercAvailability( ppBuffer, ConditionsForMercAvailabilityLoad, NUM_PROFILES ) : LoadDataFromBuffer(&ConditionsForMercAvailabilityLoad, *ppBuffer, sizeof(ConditionsForMercAvailabilityLoad), "ConditionsForMercAvailabilityLoad") ) )	// VR: 255 one-byte profiles then, see Vengeance/VROldSave.h
+	if ( !( VRLoadingOldSave() ? VRLoadOldMercAvailability( ppBuffer, ConditionsForMercAvailabilityLoad, NUM_PROFILES ) : LoadDataFromBuffer(&ConditionsForMercAvailabilityLoad, *ppBuffer, sizeof(ConditionsForMercAvailabilityLoad), "ConditionsForMercAvailabilityLoad") ) )	// VR: 255 one-byte profiles in old V:R saves
 	{
 		return(FALSE);
 	}
@@ -474,12 +474,12 @@ BOOLEAN CanMercBeAvailableDuringInit( ProfileID ubMercToCheck )// anv: for all m
 
 #ifdef JA25
 #else
-	// VR: V:R lists John Kulba from the start (MercAvailability.xml; the escort that unlocks him in 1.13 is over in V:R): hold him back only where the data does
+	// VR: MercAvailability.xml lists John Kulba from the start: hold him back only where the data does
 	if( gConditionsForMercAvailability[ubMercToCheck].ProfilId == JOHN_MERC && !gConditionsForMercAvailability[ubMercToCheck].StartMercsAvailable )
 		return ( FALSE );
 #endif
 
-	if ( VRMercEntryWaitsForLeaving( ubMercToCheck ) )	// VR: an entry with -1 comes up only after the character has left the team
+	if ( VRMercEntryWaitsForLeaving( ubMercToCheck ) )	// VR: entry -1 waits until the character has left the team
 		return ( FALSE );
 
 	return ( TRUE );
@@ -1000,7 +1000,7 @@ void DailyUpdateOfMercSite( UINT16 usDate)
 	//loop through all of the hired mercs from M.E.R.C.
 	for(i=0; i<NUMBER_OF_MERCS; ++i )
 	{
-		if ( !gConditionsForMercAvailability[ i ].StartMercsAvailable )	// VR: an entry not unlocked yet is not M.E.R.C.'s: a character hired in the country who is listed at M.E.R.C. for later is not billed by M.E.R.C.
+		if ( !gConditionsForMercAvailability[ i ].StartMercsAvailable )	// VR: not unlocked: hired in the country, not billed by M.E.R.C.
 			continue;
 		ubMercID = GetMercIDFromMERCArray( (ProfileID) i );
 		if( IsMercOnTeam( ubMercID, FALSE, FALSE ) )
@@ -1293,13 +1293,13 @@ ProfileID GetAvailableMercIndex(ProfileID gubCurMercIndex)
 	return returnID;
 }
 
-ProfileID GetAvailableMercIDFromMERCArray(ProfileID ubMercID)	// VR: returned one byte
+ProfileID GetAvailableMercIDFromMERCArray(ProfileID ubMercID)	// VR: was UINT8
 {
 	return gubMercArray[GetAvailableMercIndex(ubMercID)];
 }
 
 //Gets the actual merc id from the array
-ProfileID GetMercIDFromMERCArray(ProfileID ubMercID)	// VR: returned one byte
+ProfileID GetMercIDFromMERCArray(ProfileID ubMercID)	// VR: was UINT8
 {
 	// Is this a drunken merc (e.g Larry) and has an additional drunken profile
 	if( gConditionsForMercAvailability[ ubMercID ].Drunk == TRUE && gConditionsForMercAvailability[ ubMercID ].uiAlternateIndex != 255)
@@ -2195,7 +2195,7 @@ BOOLEAN	GetSpeckConditionalOpening( BOOLEAN fJustEnteredScreen )
 	}
 #endif
 
-	{ UINT16 usVRQuote; while ( VRSpeckLineAboutBubba( &usVRQuote, TRUE ) ) StartSpeckTalking( usVRQuote ); }	// VR: Bubba disowned (killed as the jailer), or back and making amends
+	{ UINT16 usVRQuote; while ( VRSpeckLineAboutBubba( &usVRQuote, TRUE ) ) StartSpeckTalking( usVRQuote ); }	// VR: Bubba disowned, or back
 
 	//if any mercs are dead
 	if( IsAnyMercMercsDead() )
@@ -2328,7 +2328,7 @@ BOOLEAN IsAnyMercMercsHired( )
 	//loop through all of the hired mercs from M.E.R.C.
 	for(i=0; i<NUMBER_OF_MERCS; ++i)
 	{
-		if ( !gConditionsForMercAvailability[ i ].StartMercsAvailable )	// VR: an entry not unlocked yet is not M.E.R.C.'s: a character hired in the country who is listed at M.E.R.C. for later is not billed by M.E.R.C.
+		if ( !gConditionsForMercAvailability[ i ].StartMercsAvailable )	// VR: not unlocked, not billed
 			continue;
 		ubMercID = GetMercIDFromMERCArray( i );
 		if( IsMercOnTeam( ubMercID, FALSE, FALSE ) )
@@ -2349,7 +2349,7 @@ BOOLEAN IsAnyMercMercsDead()
 	for(i=0; i<NUMBER_OF_MERCS; i++)
 	{
 		ubMercID = GetMercIDFromMERCArray( (ProfileID) i );
-		if( gMercProfiles[ ubMercID ].bMercStatus == MERC_IS_DEAD && VRDeathCountsForMerc( ubMercID ) )	// VR: not Bubba killed as the jailer of Tixa
+		if( gMercProfiles[ ubMercID ].bMercStatus == MERC_IS_DEAD && VRDeathCountsForMerc( ubMercID ) )	// VR: not Bubba killed as jailer
 			return( TRUE );
 	}
 
@@ -2367,7 +2367,7 @@ UINT8 NumberOfMercMercsDead()
 	for(i=0; i<NUMBER_OF_MERCS; i++)
 	{
 		ubMercID = GetMercIDFromMERCArray( (ProfileID) i );
-		if( gMercProfiles[ ubMercID ].bMercStatus == MERC_IS_DEAD && VRDeathCountsForMerc( ubMercID ) )	// VR: not Bubba killed as the jailer of Tixa
+		if( gMercProfiles[ ubMercID ].bMercStatus == MERC_IS_DEAD && VRDeathCountsForMerc( ubMercID ) )	// VR: not Bubba killed as jailer
 			ubNumDead++;
 	}
 
@@ -2385,7 +2385,7 @@ UINT8	CountNumberOfMercMercsHired()
 	//loop through all of the hired mercs from M.E.R.C.
 	for(i=0; i<NUMBER_OF_MERCS; ++i)
 	{
-		if ( !gConditionsForMercAvailability[ i ].StartMercsAvailable )	// VR: an entry not unlocked yet is not M.E.R.C.'s: a character hired in the country who is listed at M.E.R.C. for later is not billed by M.E.R.C.
+		if ( !gConditionsForMercAvailability[ i ].StartMercsAvailable )	// VR: not unlocked, not billed
 			continue;
 		ubMercID = GetMercIDFromMERCArray( i );
 		if( IsMercOnTeam( ubMercID, FALSE, FALSE ) )
@@ -2409,7 +2409,7 @@ UINT8	CountNumberOfMercMercsWhoAreDead()
 	{
 		ubMercID = GetMercIDFromMERCArray( (ProfileID) i );
 
-		if( gMercProfiles[ ubMercID ].bMercStatus == MERC_IS_DEAD && VRDeathCountsForMerc( ubMercID ) )	// VR: not Bubba killed as the jailer of Tixa
+		if( gMercProfiles[ ubMercID ].bMercStatus == MERC_IS_DEAD && VRDeathCountsForMerc( ubMercID ) )	// VR: not Bubba killed as jailer
 		{
 			ubCount++;
 		}
@@ -3166,7 +3166,7 @@ BOOLEAN CanMercBeAvailableYet( ProfileID ubMercToCheck )
 
 #endif
 	
-	if ( VRMercEntryWaitsForLeaving( ubMercToCheck ) )	// VR: an entry with -1: once the character has left the team, not by sum and day
+	if ( VRMercEntryWaitsForLeaving( ubMercToCheck ) )	// VR: entry -1: by leaving the team, not by sum and day
 		return( VRMercEntryUnlockedByLeaving( ubMercToCheck ) );
 
 	//if player has paid enough money for the merc to be available, and the it is after the current day
@@ -3270,7 +3270,7 @@ UINT32 CalcMercDaysServed()
 
 	for(i=0; i<NUMBER_OF_MERCS; i++)
 	{
-		if ( !gConditionsForMercAvailability[ i ].StartMercsAvailable )	// VR: an entry not unlocked yet is not M.E.R.C.'s: a character hired in the country who is listed at M.E.R.C. for later is not billed by M.E.R.C.
+		if ( !gConditionsForMercAvailability[ i ].StartMercsAvailable )	// VR: not unlocked, not billed
 			continue;
 		//get the id
 		ubMercID = GetMercIDFromMERCArray( i );

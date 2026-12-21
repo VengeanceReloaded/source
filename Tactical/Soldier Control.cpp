@@ -1,10 +1,10 @@
-#include "VRItems.h"	// VR: V:R's item rules (phosphorus)
-#include "VRDrugs.h"	// VR: V:R's kinds of drug effect
-#include "VRSandbags.h"	// VR: empty sandbags are filled before a wall is built of them
+#include "VRItems.h"	// VR: phosphorus
+#include "VRDrugs.h"	// VR: drug effects
+#include "VRSandbags.h"	// VR: filling sandbags
 #include "Soldier Functions.h"
-#include "VRCivSides.h"	// VR: rival civilian groups on one team
-#include "VRSpecialEnemies.h"	// VR: V:R's bosses
-#include "VRStory.h"	// VR: V:R's quests and scenes
+#include "VRCivSides.h"	// VR: rival civilian groups
+#include "VRSpecialEnemies.h"	// VR: bosses
+#include "VRStory.h"	// VR: quests and scenes
 #include <wchar.h>
 #include <stdio.h>
 #include <string.h>
@@ -139,7 +139,7 @@ extern BOOLEAN gfShiftBombPlant;
 
 #define		MIN_SUBSEQUENT_SNDS_DELAY									2000
 #include "connect.h"
-#include "VRTraits.h"	// VR: V:R's major traits
+#include "VRTraits.h"	// VR: major traits
 #include "VRProfileLists.h"	// VR: buddy and hated lists
 
 extern void TeleportSelectedSoldier( void );
@@ -1319,7 +1319,7 @@ MERCPROFILESTRUCT& MERCPROFILESTRUCT::operator=(const OLD_MERCPROFILESTRUCT_101&
 		memcpy( &(this->SKIN), &(src.SKIN), sizeof(PaletteRepID) );	// 30
 		memcpy( &(this->HAIR), &(src.HAIR), sizeof(PaletteRepID) );	// 30
 
-		// VR: the lists are wider than the old layout's, so copy entry by entry
+		// VR: wider than the old layout, so entry by entry
 		for ( int i = 0; i < 5; ++i )
 		{
 			this->bBuddy[i] = VRListedProfileFromData( src.bBuddy[i] );
@@ -2137,7 +2137,7 @@ INT16 SOLDIERTYPE::CalcActionPoints( void )
 	// option to make special NPCs stronger - AP bonus
 	if ( this->ubProfile != NO_PROFILE && gGameExternalOptions.usSpecialNPCStronger > 0 )
 	{
-		switch( VRCombatRulesProfile( this->ubProfile ) )	// VR: V:R's special enemies count as one of these
+		switch( VRCombatRulesProfile( this->ubProfile ) )	// VR: special enemies' rules
 		{
 		case CARMEN:
 		case QUEEN:
@@ -2246,7 +2246,7 @@ void SOLDIERTYPE::CalcNewActionPoints( void )
 		// option to make special NPCs stronger - AP bonus
 		if ( this->ubProfile != NO_PROFILE && gGameExternalOptions.usSpecialNPCStronger > 0 )
 		{
-			switch( VRCombatRulesProfile( this->ubProfile ) )	// VR: V:R's special enemies count as one of these
+			switch( VRCombatRulesProfile( this->ubProfile ) )	// VR: special enemies' rules
 			{
 			case CARMEN:
 			case QUEEN:
@@ -2820,7 +2820,7 @@ BOOLEAN ReevaluateEnemyStance( SOLDIERTYPE *pSoldier, UINT16 usAnimState )
 	BOOLEAN		fReturnVal = FALSE;
 	INT16		sDist, sClosestDist = 10000;
 
-	if ( VRFightIsHeld() ) return( FALSE );	// VR: a scene of V:R's during which nobody turns to face the squad
+	if ( VRFightIsHeld() ) return( FALSE );	// VR: scene: nobody turns to the squad
 	// make the chosen one not turn to face us
 	if ( OK_ENEMY_MERC( pSoldier ) && pSoldier->ubID != gTacticalStatus.ubTheChosenOne && gAnimControl[usAnimState].ubEndHeight == ANIM_STAND && !(pSoldier->flags.uiStatusFlags & SOLDIER_UNDERAICONTROL) )
 	{
@@ -9968,7 +9968,7 @@ UINT8 SOLDIERTYPE::SoldierTakeDamage( INT8 bHeight, INT16 sLifeDeduct, INT16 sBr
 	UINT16		usItemFlags = 0; // Kaiden: Needed for the reveal all items after combat code from UB.
 
 	this->ubLastDamageReason = ubReason;
-	sLifeDeduct = VRLifeLoss( this, sLifeDeduct, ubReason, ubAttacker );	// VR: a scene of V:R's in which any hit kills
+	sLifeDeduct = VRLifeLoss( this, sLifeDeduct, ubReason, ubAttacker );	// VR: scene: any hit kills
 		
 	// Flugente: dynamic opinions
 	if (ubAttacker < NOBODY)
@@ -10709,7 +10709,7 @@ extern BOOLEAN IsMercSayingDialogue( ProfileID ubProfileID );
 
 // Flugente: store how many sounds we've found for each npc type
 #define BATTLESOUND_NPC_TYPES		3
-#define BATTLESOUND_NPC_SOUNDSETS	256	// VR: was 8, fewer than the 12 sets 1.13 hands out itself and far fewer than V:R's (up to 112); now every set a soldier can have
+#define BATTLESOUND_NPC_SOUNDSETS	256	// VR: was 8; 1.13 has 12 sets, V:R up to 112
 UINT32 numBattleSounds_Npc[BATTLESOUND_NPC_TYPES][BATTLESOUND_NPC_SOUNDSETS][NUM_MERC_BATTLE_SOUNDS];
 bool BattleSoundSearchDone_Npc[BATTLESOUND_NPC_TYPES][BATTLESOUND_NPC_SOUNDSETS][NUM_MERC_BATTLE_SOUNDS];
 
@@ -13816,7 +13816,7 @@ void SOLDIERTYPE::GivingSoldierCancelServices( void )
 
 void SOLDIERTYPE::HaultSoldierFromSighting( BOOLEAN fFromSightingEnemy )
 {
-	if ( this->bTeam != gbPlayerNum && VRFightIsHeld() ) return;	// VR: a scene of V:R's during which the camp does not stop for the sight of the squad
+	if ( this->bTeam != gbPlayerNum && VRFightIsHeld() ) return;	// VR: scene: the camp does not stop for the squad
 	DebugMsg( TOPIC_JA2, DBG_LEVEL_3, String( "HaultSoldierFromSighting" ) );
 	// SEND HUALT EVENT!
 	EV_S_STOP_MERC				SStopMerc;
@@ -14939,7 +14939,7 @@ INT32 SOLDIERTYPE::GetDamageResistance( BOOLEAN fAutoResolve, BOOLEAN fCalcBreat
 	// SANDRO - option to make special NPCs stronger - damage resistance
 	if ( gGameExternalOptions.usSpecialNPCStronger > 0 )
 	{
-		switch( VRCombatRulesProfile( this->ubProfile ) )	// VR: V:R's special enemies count as one of these
+		switch( VRCombatRulesProfile( this->ubProfile ) )	// VR: special enemies' rules
 		{
 		case CARMEN:
 		case QUEEN:
@@ -16133,7 +16133,7 @@ BOOLEAN		SOLDIERTYPE::RecognizeAsCombatant( SoldierID ubTargetID )
 		return TRUE;
 
 	// if from same team, do not uncover
-	if ( VRAreTeamMates( this, pSoldier ) || this->bSide == pSoldier->bSide )	// VR: 1.13 tests the team alone; rival civilian groups share a team
+	if ( VRAreTeamMates( this, pSoldier ) || this->bSide == pSoldier->bSide )	// VR: rival groups share a team
 		return TRUE;
 
 	// hack: if this is attacking us at this very moment by punching, do not recognize him...
@@ -17783,7 +17783,7 @@ INT16	SOLDIERTYPE::GetInterruptModifier( UINT8 usDistance )
 	else if ( this->drugs.bDrugSideEffect[DRUG_TYPE_PERCEPTION] )
 		bonus -= 2;*/
 
-	bonus += VRDrugInterruptModifier( this );	// VR: a drug that makes him quicker or slower to react
+	bonus += VRDrugInterruptModifier( this );	// VR: drug effect
 
 	// if we are listening on our radio, our mind will be somewhere else... we will be less focused
 	if ( this->IsRadioListening( ) )
@@ -22496,7 +22496,7 @@ void SOLDIERTYPE::EVENT_SoldierBuildStructure( INT32 sGridNo, UINT8 ubDirection 
 		// if there is a structure, we will remove this fortification. If there isn't, then we will dig and create a earth pile
 		STRUCTURE* pStruct = FindStructure( sGridNo, STRUCTURE_GENERIC );
 
-		if ( !pStruct && VRIsSandbagToFill( this->inv[HANDPOS].usItem ) )	// VR: an empty sandbag is filled, nothing is built with it
+		if ( !pStruct && VRIsSandbagToFill( this->inv[HANDPOS].usItem ) )	// VR: filled, not built
 		{
 			fSuccess = VRFillSandbag( this, sGridNo );
 			if ( fSuccess ) VRFortificationWorkStarts( this, VR_WORK_FILL );	// VR: its sound
@@ -23327,7 +23327,7 @@ BOOLEAN SOLDIERTYPE::PlayerSoldierStartTalking( SoldierID ubTargetID, BOOLEAN fV
 	}
 	else if ( pTSoldier->aiData.bNeutral )
 	{
-		VRNeutralCharacterAddressed( pTSoldier );	// VR: Iggy's one conversation begins when the player speaks first
+		VRNeutralCharacterAddressed( pTSoldier );	// VR: Iggy's one talk starts when the player speaks
 		if ( pTSoldier->IsAssassin( ) )
 		{
 			// Start combat etc
@@ -24847,7 +24847,7 @@ BOOLEAN ResolvePendingInterrupt( SOLDIERTYPE * pSoldier, UINT8 ubInterruptType )
 				continue;			// not active
 			if (pInterrupter->bBreath < OKBREATH && pInterrupter->bTeam != OUR_TEAM)
 				continue;			// BOB: prevent NPCs from getting interrupts when out of breath
-			if ( VRAreTeamMates( pSoldier, pInterrupter ) )	// VR: 1.13 tests the team alone; rival civilian groups share a team
+			if ( VRAreTeamMates( pSoldier, pInterrupter ) )	// VR: rival groups share a team
 				continue;			// same team
 			if ( pSoldier->bSide == pInterrupter->bSide )
 				continue;			// not enemy
@@ -25155,7 +25155,7 @@ BOOLEAN TwoStagedTrait( UINT8 uiSkillTraitNumber )
 			if ( uiSkillTraitNumber == COVERT_NT )
 				return TRUE;
 
-			// VR: so are V:R's major traits
+			// VR: and V:R's
 			if ( VRIsMajorTrait( uiSkillTraitNumber ) )
 				return TRUE;
 
@@ -25186,7 +25186,7 @@ BOOLEAN MajorTrait( UINT8 uiSkillTraitNumber )
 		if ( uiSkillTraitNumber == COVERT_NT )
 			return TRUE;
 
-		// VR: so are V:R's major traits
+		// VR: and V:R's
 		if ( VRIsMajorTrait( uiSkillTraitNumber ) )
 			return TRUE;
 

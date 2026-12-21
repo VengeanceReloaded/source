@@ -66,7 +66,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-// 1.13's own, declared in its .cpp files only
+// declared only in 1.13's .cpp files
 extern CHAR16 pPlayerActivationString[32];
 void ProcessPlayerInputActivationString( void );
 BOOLEAN CanMercBeAvailableYet( ProfileID ubMercToCheck );
@@ -95,8 +95,7 @@ static BOOLEAN ValidProfile( int iProfile )
 	return( iProfile >= 0 && iProfile < NUM_PROFILES );
 }
 
-// music [<label>] [lists]: the mode the game is in, whether a song plays, creature music; with "lists" every
-// list's songs as 1.13 has found them, and one of V:R's credits songs
+// music [<label>] [lists]: "lists" also gives every list's songs
 static void Music( const std::vector<std::string>& words, VRSweepLog Log )
 {
 	const char* szLabel = words.size() > 1 ? words[1].c_str() : "";
@@ -126,7 +125,7 @@ static void Music( const std::vector<std::string>& words, VRSweepLog Log )
 	Log( "  credits: one of V:R's songs: %s", zCredits ? zCredits : "(none found)" );
 }
 
-// impcode <text>: the text typed on the I.M.P. home page and confirmed, as the page's own function takes it
+// impcode <text>: typed and confirmed on the I.M.P. home page
 static void ImpCode( const std::vector<std::string>& words, VRSweepLog Log )
 {
 	if ( words.size() < 2 )
@@ -145,15 +144,14 @@ static void ImpCode( const std::vector<std::string>& words, VRSweepLog Log )
 		iPageBefore, iCurrentImpPage, (INT32)IMP_MAIN_PAGE, CountEmptyIMPSlots() );
 }
 
-// impcap <count>: for this run, the game's cap on I.M.P. characters (0: none)
+// impcap <count>: 0 none; this run only
 static void ImpCap( const std::vector<std::string>& words, VRSweepLog Log )
 {
 	gVRGameOptions.ubMaxIMPCharacters = (UINT8)Number( words, 1 );
 	Log( "SWEEP impcap: cap %d, free I.M.P. slots now %d", (INT32)gVRGameOptions.ubMaxIMPCharacters, CountEmptyIMPSlots() );
 }
 
-// impmake <nickname>: an I.M.P. character made with the pages' starting values, as the confirm page's "Yes" makes
-// and hires one (IMP Confirm.cpp, BtnIMPConfirmYes): the price charged, the character, his hiring
+// impmake <nickname>: as BtnIMPConfirmYes (IMP Confirm.cpp), with the starting values
 static void ImpMake( const std::vector<std::string>& words, VRSweepLog Log )
 {
 	const std::string nick = words.size() > 1 ? words[1] : "Tester";
@@ -203,8 +201,7 @@ static void ImpMake( const std::vector<std::string>& words, VRSweepLog Log )
 		GetProfileCost( FALSE, FALSE ) );
 }
 
-// hire <profile>|first|first254 [<days>]: the merc is hired as A.I.M.'s contract page hires him (AimMemberHireMerc),
-// with his kit; "first" is the first A.I.M. merc who can be hired, "first254" the first numbered above 254
+// hire <profile>|first|first254 [<days>]: as AimMemberHireMerc; "first254": the first above 254
 static void Hire( const std::vector<std::string>& words, VRSweepLog Log )
 {
 	if ( words.size() < 2 )
@@ -264,11 +261,9 @@ static void Hire( const std::vector<std::string>& words, VRSweepLog Log )
 		LaptopSaveInfo.iCurrentBalance, HireMercStruct.uiTimeTillMercArrives, GetWorldTotalMin(), (INT32)NumberOfMercsOnPlayerTeam() );
 }
 
-// inv <profile>: what the merc carries, slot by slot, and whether V:R's Mission Briefing and a used parachute are
-// among it
 static void InventoryOf( SOLDIERTYPE* pSoldier, INT32 iProfile, VRSweepLog Log );
 
-// the attachments an object carries, as "+item" each
+// "+item" each
 static std::string Attachments( OBJECTTYPE& object )
 {
 	std::string text;
@@ -285,7 +280,7 @@ static std::string Attachments( OBJECTTYPE& object )
 	return( text );
 }
 
-// create <item>: the item made as the game makes any (CreateItem), with the attachments it comes with
+// create <item>: through CreateItem, with its default attachments
 static void Create( const std::vector<std::string>& words, VRSweepLog Log )
 {
 	const INT32 iItem = Number( words, 1, 0 );
@@ -300,9 +295,7 @@ static void Create( const std::vector<std::string>& words, VRSweepLog Log )
 		(INT32)gGameOptions.ubInventorySystem, (INT32)gGameOptions.ubAttachmentSystem );
 }
 
-// tohit <item>...: each gun as the game creates it, its own to-hit bonus and that of every part it comes with
-// mounted, and their sum (the conversion set the gun's own value so that the sum is V:R's old one: Andrzej,
-// 15 December 2026, "Keep V:R's accuracy")
+// tohit <item>...: the gun's bonus, each mounted part's, and the sum, which should be old V:R's
 static void ToHit( const std::vector<std::string>& words, VRSweepLog Log )
 {
 	for ( size_t i = 1; i < words.size(); ++i )
@@ -334,8 +327,7 @@ static void ToHit( const std::vector<std::string>& words, VRSweepLog Log )
 	}
 }
 
-// stock <dealer profile> <item>...: what the shop of the dealer with that profile may hold of each item (its
-// inventory table) and holds now
+// stock <dealer profile> <item>...: the most the shop may hold, and holds now
 static void Stock( const std::vector<std::string>& words, VRSweepLog Log )
 {
 	const INT32 iProfile = Number( words, 1, -1 );
@@ -365,7 +357,7 @@ static void Stock( const std::vector<std::string>& words, VRSweepLog Log )
 	}
 }
 
-// bobbyray <item>...: how many of each item Bobby Ray's new and used lists may hold, and hold now
+// bobbyray <item>...: the same for the new and used lists
 static void BobbyRay( const std::vector<std::string>& words, VRSweepLog Log )
 {
 	for ( size_t i = 1; i < words.size(); ++i )
@@ -387,8 +379,7 @@ static void BobbyRay( const std::vector<std::string>& words, VRSweepLog Log )
 	}
 }
 
-// paint <profile> <jungle> <urban> <desert> <snow>: the merc's face paint set to these, and his face made again as
-// putting on a camouflage kit does (Soldier Control.cpp), so the panel draws the face that paint picks
+// paint <profile> <jungle> <urban> <desert> <snow>
 static void Paint( const std::vector<std::string>& words, VRSweepLog Log )
 {
 	const INT32 iProfile = Number( words, 1, -1 );
@@ -419,8 +410,7 @@ static void Paint( const std::vector<std::string>& words, VRSweepLog Log )
 		(INT32)gMercProfiles[ iProfile ].ubFaceIndex );
 }
 
-// build <profile> <item>: the merc gets the item in his hand and builds what StructureConstruct.xml builds with it
-// on a free dry tile a few steps east of him, through the game's own building (BuildFortification)
+// build <profile> <item>: on a free dry tile to the east
 static void Build( const std::vector<std::string>& words, VRSweepLog Log )
 {
 	const INT32 iProfile = Number( words, 1, -1 );
@@ -467,10 +457,7 @@ static void Build( const std::vector<std::string>& words, VRSweepLog Log )
 		(UINT32)TRAVELCOST_BLOCKED, (INT32)pSoldier->inv[ HANDPOS ].usItem );
 }
 
-// misstiles: the animated tiles a bullet plays (a miss on the ground, a miss in water and its ripple, the four
-// window shatters), with their numbers, whether the tile table gave them animation data, and each started once as
-// an animation beside the first merc, as a missed bullet starts it (Weapons.cpp, StructureHit). The tile pool put
-// these tiles above 32767, which 1.13 held in signed 16 bits (crash of 15 December, fixed in vr 19ff96f91)
+// misstiles: the animated tiles a bullet plays. Their numbers are above 32767, too big for signed 16 bits.
 static void MissTiles( VRSweepLog Log )
 {
 	SOLDIERTYPE* pSoldier = NULL;
@@ -511,8 +498,7 @@ static void MissTiles( VRSweepLog Log )
 	}
 }
 
-// window: the intact window nearest the first merc is hit as a bullet hits it (WindowHit with large force: cracked,
-// then shattered, and the shatter animation); the log names the place, and the step after it can take a picture
+// window: breaks the nearest intact window as a bullet does
 static void Window( VRSweepLog Log )
 {
 	SOLDIERTYPE* pSoldier = NULL;
@@ -561,7 +547,7 @@ static void Window( VRSweepLog Log )
 		iWindows, sBest, iBestDistance, pSoldier->sGridNo, fStillIntact ? "STILL INTACT" : "broken, the shatter animation started" );
 }
 
-// the vehicle of this type (a profile number) in the vehicle list, or -1
+// index in the vehicle list, or -1
 static INT32 VehicleOfType( INT32 iType )
 {
 	for ( INT32 i = 0; i < ubNumberOfVehicles; ++i )
@@ -570,9 +556,7 @@ static INT32 VehicleOfType( INT32 iType )
 	return( -1 );
 }
 
-// seats <vehicle profile>: the vehicle's seats as the game read them from Vehicles.xml (name, driver, view and shots
-// blocked, rotation, offsets, compartment), and, if the vehicle is in the list, who sits on each seat, on which
-// tile and facing where
+// seats <vehicle profile>
 static void Seats( const std::vector<std::string>& words, VRSweepLog Log )
 {
 	const INT32 iType = Number( words, 1, -1 );
@@ -597,7 +581,7 @@ static void Seats( const std::vector<std::string>& words, VRSweepLog Log )
 	}
 }
 
-// seatboard <profile> <vehicle profile> <seat>: the merc gets into that seat of the vehicle (AddSoldierToVehicle)
+// seatboard <profile> <vehicle profile> <seat>
 static void SeatBoard( const std::vector<std::string>& words, VRSweepLog Log )
 {
 	const INT32 iProfile = Number( words, 1, -1 ), iType = Number( words, 2, -1 ), iSeat = Number( words, 3, -1 );
@@ -613,9 +597,7 @@ static void SeatBoard( const std::vector<std::string>& words, VRSweepLog Log )
 		fIn ? "in" : "REFUSED", (INT32)GetSeatIndexFromSoldier( pSoldier ) );
 }
 
-// seat <profile> <seat> [combat]: the merc in a vehicle changes to that seat as the vehicle menu does it
-// (ChangeVehicleSeat); with "combat" the game counts as in combat for the change (INCOMBAT set for this call only),
-// where 1.13 refuses a seat in another compartment and charges action points
+// seat <profile> <seat> [combat]: in combat 1.13 refuses other compartments and charges action points
 static void Seat( const std::vector<std::string>& words, VRSweepLog Log )
 {
 	const INT32 iProfile = Number( words, 1, -1 ), iSeat = Number( words, 2, -1 );
@@ -644,14 +626,14 @@ static void Seat( const std::vector<std::string>& words, VRSweepLog Log )
 		(INT32)pSoldier->ubDirection, iPointsBefore, (INT32)pSoldier->bActionPoints );
 }
 
-// systems: the inventory and attachment systems of this game, and V:R's rules for them (VRInventory.h)
+// systems (VRInventory.h)
 static void Systems( VRSweepLog Log )
 {
 	Log( "SWEEP systems: inventory %d, attachments %d (0 old, 1 new); A.I.M. offers kits %d; default attachments under the old system %d",
 		(INT32)gGameOptions.ubInventorySystem, (INT32)gGameOptions.ubAttachmentSystem, (INT32)VRKitsOffered(), (INT32)VRDefaultAttachmentsUnderOldSystem() );
 }
 
-// inv <profile>|imp|team: "imp" is the last I.M.P. character made, "team" every merc on the team
+// inv <profile>|imp|team: "imp" is the last I.M.P. made
 static void Inventory( const std::vector<std::string>& words, VRSweepLog Log )
 {
 	if ( words.size() > 1 && words[1] == "team" )
@@ -712,10 +694,7 @@ static void InventoryOf( SOLDIERTYPE* pSoldier, INT32 iProfile, VRSweepLog Log )
 		items.c_str() );
 }
 
-// kit <profile> [<kit 1 to 5>]: the starting kits as the game holds them after reading the data (gMercProfileGear).
-// One line per item: slot, item, number, condition; an item at 0% is marked. The price is worked out as A.I.M.'s
-// page does (WeaponKitSelectionUpdate in Laptop/AimMembers.cpp): the kit's own price if it has one, else the
-// items' prices by number, changed by the kit's price modifier.
+// kit <profile> [<kit 1 to 5>]: price as in WeaponKitSelectionUpdate (Laptop/AimMembers.cpp)
 static void Kit( const std::vector<std::string>& words, VRSweepLog Log )
 {
 	const INT32 iProfile = Number( words, 1, -1 );
@@ -732,7 +711,7 @@ static void Kit( const std::vector<std::string>& words, VRSweepLog Log )
 		const MERCPROFILEGEAR& gear = gMercProfileGear[ iProfile ][ iKit - 1 ];
 		INT32 iItems = 0, iZero = 0, iUnknown = 0;
 		UINT32 uiCost = 0;
-		// the load-bearing gear has a list of its own; the game puts it into the slots from VESTPOCKPOS on
+		// load-bearing gear is a list of its own, put into the slots from VESTPOCKPOS on
 		for ( size_t uiEntry = 0; uiEntry < gear.inv.size() + gear.lbe.size(); ++uiEntry )
 		{
 			const BOOLEAN fLBE = ( uiEntry >= gear.inv.size() );
@@ -765,9 +744,7 @@ static void Kit( const std::vector<std::string>& words, VRSweepLog Log )
 	}
 }
 
-// wear <profile> <item>...|none: a new item of each number in the first slot the game lets it be worn in, in the order
-// below (a thigh pack goes to the right thigh first). What was worn there is gone; a slot filled by the same line is
-// not filled again, so two face items go side by side. "none" empties all these slots and both hands.
+// wear <profile> <item>...|none: in the first slot that takes it, in the order below; old gear is lost
 static void Wear( const std::vector<std::string>& words, VRSweepLog Log )
 {
 	static const struct { INT8 bSlot; const char* szName; } slots[] =
@@ -832,10 +809,7 @@ static void Wear( const std::vector<std::string>& words, VRSweepLog Log )
 	fInterfacePanelDirty = DIRTYLEVEL2;
 }
 
-// worn <profile>: each piece he wears with what the game makes of it, then what all of it does to him: the action
-// points taken off at the start of a turn (in hundredths, as CalcActionPoints counts, and in points of the game's own
-// scale), the action points he would get now, and his stealth. The weight he carries counts only from his next turn on,
-// so two of these lines in the same turn differ by the pieces' own cost alone.
+// worn <profile>: action points in hundredths, as CalcActionPoints. Weight counts only from his next turn.
 static void Worn( const std::vector<std::string>& words, VRSweepLog Log )
 {
 	const INT32 iProfile = Number( words, 1, -1 );
@@ -861,8 +835,7 @@ static void Worn( const std::vector<std::string>& words, VRSweepLog Log )
 		(INT32)pSoldier->CalcActionPoints(), (INT32)GetWornStealth( pSoldier ) );
 }
 
-// drawn <profile>: the pictures the game lays over each other for his figure now (Tactical/LogicalBodyTypes, as
-// TileEngine/renderworld.cpp asks for them): one line per layer
+// drawn <profile>: the layers of his figure now (Tactical/LogicalBodyTypes)
 static void Drawn( const std::vector<std::string>& words, VRSweepLog Log )
 {
 	using namespace LogicalBodyTypes;
@@ -910,9 +883,7 @@ static void Drawn( const std::vector<std::string>& words, VRSweepLog Log )
 	Log( "SWEEP drawn %d: %d layers drawn, %d chosen but not loaded, of %u", iProfile, iDrawn, iMissing, (UINT32)uiLayers );
 }
 
-// giveitem <profile> <item>: the merc on the team who carries the item hands it to the character, as giving it by
-// hand does once he stands next to him: the item leaves his hands and the game looks for a record of the
-// character's script that takes it
+// giveitem <profile> <item>: from the merc who carries it
 static OBJECTTYPE gSweepObject;
 static void GiveItem( const std::vector<std::string>& words, VRSweepLog Log )
 {
@@ -946,7 +917,7 @@ static void GiveItem( const std::vector<std::string>& words, VRSweepLog Log )
 	Log( "SWEEP giveitem: nobody on the team in the sector carries item %d", iItem );
 }
 
-// quest <number>: the state of a quest (0 not started, 1 in progress, 2 done)
+// quest <number>: 0 not started, 1 in progress, 2 done
 static void Quest( const std::vector<std::string>& words, VRSweepLog Log )
 {
 	const INT32 iQuest = Number( words, 1, -1 );
@@ -958,14 +929,14 @@ static void Quest( const std::vector<std::string>& words, VRSweepLog Log )
 	Log( "SWEEP quest %d: state %d (0 not started, 1 in progress, 2 done)", iQuest, (INT32)gubQuest[ iQuest ] );
 }
 
-// exists <file>...: whether the game finds each file through its data layers
+// exists <file>...: through the data layers
 static void Exists( const std::vector<std::string>& words, VRSweepLog Log )
 {
 	for ( size_t i = 1; i < words.size(); ++i )
 		Log( "SWEEP exists %s: %s", words[i].c_str(), FileExists( (STR)words[i].c_str() ) ? "found" : "NOT FOUND" );
 }
 
-// facefile <file>: whether the face code finds the picture, as .sti or as V:R's .jpc.7z, and under which name
+// facefile <file>: as .sti or V:R's .jpc.7z
 static void FaceFile( const std::vector<std::string>& words, VRSweepLog Log )
 {
 	for ( size_t i = 1; i < words.size(); ++i )
@@ -980,7 +951,7 @@ static void FaceFile( const std::vector<std::string>& words, VRSweepLog Log )
 	}
 }
 
-// noroom: whether a tile is in a room, asked while no map is loaded (1.13 read the room table's null pointer)
+// noroom: asks for a room while no map is loaded (null room table in 1.13)
 static void NoRoom( VRSweepLog Log )
 {
 	UINT16 usRoom = 0, usHidden = 0;
@@ -990,7 +961,7 @@ static void NoRoom( VRSweepLog Log )
 		(INT32)fRoom, (INT32)usRoom, (INT32)fHidden, (INT32)usHidden );
 }
 
-// options: V:R's settings of the completeness check as the game has read them
+// options
 static void Options( VRSweepLog Log )
 {
 	Log( "SWEEP options: DISABLE_UNINVOLVED_SECTION_IN_BATTLE_PANEL=%d LIGHT_VEGETATION_STOPS_MISSILES=%d _TANK_CANNON=%d _KNIVES=%d "
@@ -1002,15 +973,13 @@ static void Options( VRSweepLog Log )
 		(INT32)gVRGameOptions.ubMaxIMPCharacters, (INT32)gVRGameOptions.fIncrementalIMPPrice );
 }
 
-// texts: V:R's own words where they replace 1.13's, as the game gives them in the language it runs in
+// texts: V:R's words that replace 1.13's
 static void Texts( VRSweepLog Log )
 {
 	Log( "SWEEP texts: wedding prompt \"%ls\"; map screen mines button \"%ls\"", VRText( VR_TEXT_ASSIST_PROMPT ), VRText( VR_TEXT_MAP_BUTTON_MINES ) );
 }
 
-// merc <profile>: the character's entry in M.E.R.C.'s list (MercAvailability.xml) and what the site makes of it:
-// unlocked at the start, waiting for him to leave the team (-1), available now, on the team, in the lists of those
-// who left; and M.E.R.C.'s bill: mercs of M.E.R.C. hired, the count, the daily charge
+// merc <profile>: M.E.R.C.'s entry (-1: available once he leaves the team) and bill
 static void Merc( const std::vector<std::string>& words, VRSweepLog Log )
 {
 	const INT32 iProfile = Number( words, 1, -1 );
@@ -1037,7 +1006,7 @@ static void Merc( const std::vector<std::string>& words, VRSweepLog Log )
 		(INT32)CountNumberOfMercMercsHired(), iHired, giMercTotalContractCharge );
 }
 
-// dismiss <profile>: the merc leaves the team as one fired from the map screen does (StrategicRemoveMerc)
+// dismiss <profile>: as fired on the map screen
 static void Dismiss( const std::vector<std::string>& words, VRSweepLog Log )
 {
 	const INT32 iProfile = Number( words, 1, -1 );
@@ -1053,7 +1022,7 @@ static void Dismiss( const std::vector<std::string>& words, VRSweepLog Log )
 		(INT32)NumberOfMercsOnPlayerTeam() );
 }
 
-// approach <profile>: the talk values the profile has (MercProfiles.xml's ubApproachVal and ubApproachMod)
+// approach <profile>: ubApproachVal and ubApproachMod
 static void Approach( const std::vector<std::string>& words, VRSweepLog Log )
 {
 	const INT32 iProfile = Number( words, 1, -1 );
@@ -1070,15 +1039,13 @@ static void Approach( const std::vector<std::string>& words, VRSweepLog Log )
 		p.ubApproachMod[2][0], p.ubApproachMod[2][1], p.ubApproachMod[2][2], p.ubApproachMod[2][3] );
 }
 
-// faceoff around|into / faceoff report: two civilians walk into each other. "into": the second one stands on the very
-// tile the first is going to, the state in which 1.13's TileIsClear called itself for ever (crash report 024 of
-// 20 December 2026). "Forced": the two are put there by the test.
+// faceoff around|into / faceoff report: two civilians walk into each other. "into": the second stands on the
+// first one's goal, where 1.13's TileIsClear recursed for ever.
 static SoldierID gFaceOff[ 2 ] = { NOBODY, NOBODY };
 static INT32 gsFaceOffFrom[ 2 ], gsFaceOffTo[ 2 ];
 
 static BOOLEAN FaceOffGround( SOLDIERTYPE* pSoldier, INT32 sGridNo )
 {
-	// two steps before the first, four behind the second, and a free row on both sides to go round by
 	for ( INT32 y = -1; y <= 1; ++y )
 	{
 		for ( INT32 x = -4; x <= 5; ++x )
@@ -1098,7 +1065,7 @@ static void FaceOffBlocked( SOLDIERTYPE* pSoldier, INT8 bDirection, INT32 sOther
 	pSoldier->flags.fBlockedByAnotherMerc = TRUE;
 	pSoldier->bBlockedByAnotherMercDirection = bDirection;
 	SetDelayedTileWaiting( pSoldier, sOther, 1 );
-	// as the AI leaves one whom it has sent somewhere
+	// as the AI leaves one it has sent somewhere
 	pSoldier->aiData.bAction = AI_ACTION_WALK;
 	pSoldier->aiData.usActionData = sTo;
 	pSoldier->aiData.bActionInProgress = TRUE;
@@ -1175,12 +1142,10 @@ static void FaceOff( const std::vector<std::string>& words, VRSweepLog Log )
 			return;
 		}
 	}
-	// "around": the first is going to a tile beyond the second. "into": to the second one's own tile, as someone on a
-	// schedule does, whose goal is an absolute one; without that the game lets him stop where he is.
+	// "into": an absolute goal, as on a schedule; otherwise the game lets him stop where he is
 	gsFaceOffTo[ 0 ] = fInto ? sGround + 1 : sGround + 5;
 	gsFaceOffTo[ 1 ] = sGround - 4;
 
-	// the first asks about the tile where the second stands, as HandleNextTileWaiting asks for one who waits
 	FaceOffBlocked( pTwo[ 1 ], WEST, sGround, gsFaceOffTo[ 1 ] );
 	FaceOffBlocked( pTwo[ 0 ], EAST, sGround + 1, gsFaceOffTo[ 0 ] );
 	pTwo[ 0 ]->sAbsoluteFinalDestination = fInto ? gsFaceOffTo[ 0 ] : NOWHERE;

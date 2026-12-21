@@ -1,6 +1,5 @@
-// Old V:R saves (VROldSave.h): the numbers of the story, and the laptop's history and finance
-// logs. docs/old-saves.md, "The number maps"; VRStoryNumbers.h has today's numbers and what
-// each was in the old executable.
+// Old V:R saves: story numbers, scripts, emails, history and finance logs.
+// Today's numbers: VRStoryNumbers.h.
 
 #include "VROldSave.h"
 #include "VRLoadNotes.h"
@@ -15,11 +14,8 @@
 #include "opplist.h"
 #include <vector>
 
-// ---------------------------------------------------------------------------------------------
-// The maps
 
-// V:R's characters that sat in a slot of the 1.13 cast used 1.13's quests, facts and history
-// lines for that slot; today each has a copy of its own (VRRoles.h, docs/cast-triage.md).
+// 1.13 numbers V:R's characters borrowed with their slot; today each has its own copy (VRRoles.h).
 struct VROldStoryCopy { UINT16 usOld; UINT16 usNew; };
 
 static const VROldStoryCopy gVROldQuestCopies[] = {
@@ -43,8 +39,7 @@ static const VROldStoryCopy gVROldHistoryCopies[] = {
 	{ HISTORY_KEITH_OUT_OF_BUSINESS, VR_HISTORY_HANK_OUT_OF_BUSINESS }, { HISTORY_WALTER, VR_HISTORY_CALU },
 };
 
-// NPC actions of 1.13's that V:R's characters borrowed and have copies of today. V:R's own
-// actions (800 to 816) kept their numbers.
+// Borrowed NPC actions. V:R's own (800 to 816) kept their numbers.
 static const VROldStoryCopy gVROldActionCopies[] = {
 	{ 269, VR_NPC_ACTION_HISTORY_TNT }, { 234, VR_NPC_ACTION_START_TIMER_ON_HANK_GOING_OUT_OF_BUSINESS },
 	{ 235, VR_NPC_ACTION_HANK_GOING_BACK_IN_BUSINESS }, { 276, VR_NPC_ACTION_HISTORY_HANK_OUT_OF_BUSINESS },
@@ -71,8 +66,7 @@ UINT16 VROldQuestNumber( UINT16 usOld )		{ return( VRMapStoryNumber( gVROldQuest
 UINT16 VROldFactNumber( UINT16 usOld )		{ return( VRMapStoryNumber( gVROldFactCopies, usOld ) ); }
 UINT8 VROldHistoryCode( UINT8 ubOld )		{ return( (UINT8)VRMapStoryNumber( gVROldHistoryCopies, ubOld ) ); }
 
-// The quests and facts as the old save left them, moved to today's numbers; 1.13's own of the
-// borrowed numbers start again as in a new game (nobody in an old campaign was 1.13's character).
+// 1.13's own of the borrowed numbers start afresh: nobody in an old campaign was 1.13's character.
 void VRMoveOldQuestsAndFacts( void )
 {
 	for ( size_t i = 0; i < sizeof( gVROldQuestCopies ) / sizeof( gVROldQuestCopies[0] ); ++i )
@@ -87,10 +81,8 @@ void VRMoveOldQuestsAndFacts( void )
 	}
 }
 
-// ---------------------------------------------------------------------------------------------
-// The history and finance logs: files written out of the save (LoadFilesFromSavedGame). Each
-// record's second number was one byte, two today; it is a profile number for the codes below,
-// and the history codes of V:R's own and borrowed lines moved.
+// History and finance logs: a record's second number was one byte, two today; a profile number for
+// the codes below.
 
 static BOOLEAN VRFinanceCodeNamesProfile( UINT8 ubCode )
 {
@@ -120,8 +112,7 @@ static BOOLEAN VRHistoryCodeNamesProfile( UINT8 ubCode )
 	return( FALSE );
 }
 
-// Rewrites a log file: uiHeader bytes kept, then records of uiOldRecord bytes whose byte 1 (the
-// second number) becomes two bytes.
+// Keeps uiHeader bytes; byte 1 of each uiOldRecord-byte record becomes two bytes.
 static BOOLEAN VRRewriteOldLog( const char* szFile, UINT32 uiHeader, UINT32 uiOldRecord, BOOLEAN fHistory )
 {
 	HWFILE hFile = FileOpen( (STR)szFile, FILE_ACCESS_READ | FILE_OPEN_EXISTING, FALSE );
@@ -150,7 +141,7 @@ static BOOLEAN VRRewriteOldLog( const char* szFile, UINT32 uiHeader, UINT32 uiOl
 		}
 		else
 		{
-			if ( ubCode == 32 )		// old V:R's "paid a dealer for repairs": 1.13 has no such line, the nearest is a purchase from him
+			if ( ubCode == 32 )		// dealer repairs, which 1.13 lacks: nearest is a purchase from him
 				ubCode = PURCHASED_ITEM_FROM_DEALER;
 			if ( VRFinanceCodeNamesProfile( ubCode ) )
 				usSecond = VROldProfileNumber( usSecond );
@@ -172,7 +163,7 @@ static BOOLEAN VRRewriteOldLog( const char* szFile, UINT32 uiHeader, UINT32 uiOl
 
 BOOLEAN VRRewriteOldFinancesAndHistory( void )
 {
-	// finances: the balance (4 bytes), then code, second number, date, amount, balance
+	// finances: balance (4 bytes), then code, second number, date, amount, balance
 	// history: code, second number, date, x, y, z, colour
 	if ( !VRRewriteOldLog( FINANCES_DATA_FILE, 4, 14, FALSE ) || !VRRewriteOldLog( HISTORY_DATA_FILE, 0, 12, TRUE ) )
 	{
@@ -182,12 +173,9 @@ BOOLEAN VRRewriteOldFinancesAndHistory( void )
 	return( TRUE );
 }
 
-// ---------------------------------------------------------------------------------------------
-// Email (layout-2, section 4). Run at the end of the load, when the emails' kinds (the block
-// "New Email Data") are known.
+// Email. Runs at the end of the load, when the block "New Email Data" is known.
 
-// V:R's own records were 1000 lower in the old executable's Email.edt; the old numbers of the
-// cheated buyers' and the conman's emails were also off (VRStoryNumbers.h).
+// V:R's own were 1000 lower; the cheated buyers' and the conman's were also off.
 static UINT16 VROldEmailRecord( UINT16 usOld )
 {
 	if ( usOld == 450 )		return( VR_EMAIL_FARMER_CHEATED );
@@ -206,12 +194,12 @@ void VRResolveOldEmails( void )
 	{
 		const UINT32 uiKind = pEmail->EmailVersion;
 
-		if ( pEmail->iCurrentIMPPosition >= 0 )		// whose I.M.P. results it brings
+		if ( pEmail->iCurrentIMPPosition >= 0 )		// whose I.M.P. results
 			pEmail->iCurrentIMPPosition = VROldProfileNumber( pEmail->iCurrentIMPPosition );
 
 		if ( uiKind == TYPE_EMAIL_AIM_AVAILABLE || uiKind == TYPE_EMAIL_MERC_LEVEL_UP )
 		{
-			// these keep the merc's profile in all three
+			// the merc's profile in all three
 			pEmail->usOffset = VROldProfileNumber( pEmail->usOffset );
 			pEmail->usLength = VROldProfileNumber( pEmail->usLength );
 			pEmail->ubSender = VROldProfileNumber( pEmail->ubSender );
@@ -229,20 +217,16 @@ void VRResolveOldEmails( void )
 		else if ( pEmail->ubSender == 63 )
 			pEmail->ubSender = VR_SENDER_CIA_BUYER;
 
-		// A.I.M.'s and the insurance company's notices about a merc name him in their second number
+		// second number: the merc
 		if ( ( pEmail->ubSender == AIM_SITE || pEmail->ubSender == INSURANCE_COMPANY ) && pEmail->uiSecondData < 256 )
 			pEmail->uiSecondData = VROldProfileNumber( pEmail->uiSecondData );
 	}
 }
 
-// ---------------------------------------------------------------------------------------------
-// The characters' script records (layout-2, section 12, and layout-3, section 13). The old
-// save holds the old executable's records, with its numbers of profiles, facts, quests, items
-// and actions. Today's scripts are the converted ones, so each character's script is loaded
-// under his number today and only the marks of what he has already said are carried over, by
-// record number.
+// Script records: today's scripts are loaded under today's numbers; only the "already said" marks
+// are taken from the save, by record number.
 
-extern NPCQuoteInfo* gpNPCQuoteInfoArray[ NUM_PROFILES ];		// TacticalAI/NPC.cpp
+extern NPCQuoteInfo* gpNPCQuoteInfoArray[ NUM_PROFILES ];
 extern NPCQuoteInfo* gpBackupNPCQuoteInfoArray[ NUM_PROFILES ];
 #define VR_OLD_CIVQUOTE_SECTORS	20
 extern NPCQuoteInfo* gpCivQuoteInfoArray[ VR_OLD_CIVQUOTE_SECTORS ];
@@ -251,22 +235,20 @@ extern NPCQuoteInfo* LoadCivQuoteFile( UINT8 ubIndex );
 
 static_assert( sizeof( NPCQuoteInfo ) == 40, "a script record was 40 bytes" );
 
-// Where an old script record of a character is in his script today, -1 when it has no place there.
-// All but five characters kept every record's number (the data session's comparison of the 139 old
-// scripts with today's, 21 December 2026). uiOldProfile is his old number; VR_NOT_A_CHARACTER for
-// the townspeople's scripts.
+// Today's place of an old script record, -1 for none. All but five characters kept their numbers.
+// uiOldProfile: VR_NOT_A_CHARACTER for townspeople's scripts.
 #define VR_NOT_A_CHARACTER	0xFFFF
 
 static INT32 VROldScriptRecord( UINT32 uiOldProfile, UINT32 uiRecord )
 {
 	switch ( uiOldProfile )
 	{
-		case 101:	// Bubba, Iggy and Morris have new scripts: nothing in them has been said
+		case 101:	// Bubba, Iggy, Morris: new scripts, nothing said yet
 		case 140:
 		case 141:
 			return( -1 );
 
-		case 202:	// Dwight: rearranged with the Conman affair; his old record 20 was empty
+		case 202:	// Dwight: rearranged; old record 20 was empty
 			switch ( uiRecord )
 			{
 				case 0:		return( 17 );
@@ -278,7 +260,7 @@ static INT32 VROldScriptRecord( UINT32 uiOldProfile, UINT32 uiRecord )
 			}
 			break;
 
-		case 97:	// Skyrider: 14 is a new line today; his old 19 was garbage
+		case 97:	// Skyrider: 14 is new; old 19 was garbage
 			if ( uiRecord == 14 )
 				return( 19 );
 			if ( uiRecord == 19 )
@@ -352,8 +334,7 @@ BOOLEAN VRLoadOldNPCInfo( CHAR8** ppBuffer )
 	return( !gfBufferLoadFailed );
 }
 
-// The backups of the scripts of characters who joined the team: read past; 1.13 makes a new
-// backup from today's script the next time it needs one (EnsureQuoteFileLoaded).
+// Read past: 1.13 makes a new backup when it needs one (EnsureQuoteFileLoaded).
 BOOLEAN VRLoadOldBackedUpNPCInfo( CHAR8** ppBuffer )
 {
 	VRNoteOldBlock( "NPC backups", ppBuffer );
@@ -377,9 +358,7 @@ BOOLEAN VRLoadOldBackedUpNPCInfo( CHAR8** ppBuffer )
 	return( TRUE );
 }
 
-// ---------------------------------------------------------------------------------------------
-// Who saw whom (layout-2, section 10): sized by the old 254 soldier slots. Started empty, as in
-// a sector nobody has looked at yet; it is worked out again when a sector is loaded.
+// Who saw whom: sized by 254 slots; starts empty, worked out again when a sector loads
 
 #define VR_OLD_OPPLIST_BYTES	201952
 
@@ -396,11 +375,8 @@ BOOLEAN VRLoadOldOppList( CHAR8** ppBuffer )
 	return( TRUE );
 }
 
-// ---------------------------------------------------------------------------------------------
-// The file of the script records' changing parts (layout-2, section 14): 50 records of 12 bytes
-// per character, the character's place in the file being his profile number less FIRST_RPC;
-// 255 characters then, NUM_PROFILES today. Written again in full: today's script of each
-// character with the "said" marks of his old records.
+// 50 records of 12 bytes per character, placed by profile less FIRST_RPC; 255 characters then.
+// Rewritten in full from today's scripts and the old "said" marks.
 
 #define VR_NPC_TEMP_QUOTE_FILE	"Temp\\NpcQuote.tmp"
 
@@ -423,7 +399,7 @@ BOOLEAN VRRebuildOldNpcTempQuoteFile( void )
 	const UINT32 uiChunk = sizeof( VRTempNPCQuote ) * NUM_NPC_QUOTE_RECORDS;
 	const UINT32 uiOldChunks = (UINT32)old.size() / uiChunk;
 
-	// which old character each of today's numbers was
+	// old number by today's
 	std::vector<INT32> oldOf( NUM_PROFILES + FIRST_RPC, -1 );
 	for ( UINT32 q = 0; q < 255; ++q )
 	{

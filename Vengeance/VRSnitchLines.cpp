@@ -17,12 +17,12 @@
 #include <wchar.h>
 #include <string>
 
-#define VR_SNITCH_NO_END	0xFFFFFFFF		// no time noted: the part's end is known only when it stops playing
+#define VR_SNITCH_NO_END	0xFFFFFFFF		// end known only when it stops playing
 
 static UINT32 guiSnitchPartEnd = VR_SNITCH_NO_END;
 static VRSnitchLog gpSnitchLog = NULL;
 
-// ---- file names
+// --- file names
 
 static void LineSoundBase( UINT32 usVoiceSet, UINT16 usQuoteNum, UINT8 ubVariant, CHAR8* zBase )
 {
@@ -32,7 +32,7 @@ static void LineSoundBase( UINT32 usVoiceSet, UINT16 usQuoteNum, UINT8 ubVariant
 		sprintf( zBase, "SPEECH\\SNITCH\\%03d_%03d_%d", usVoiceSet, usQuoteNum, ubVariant + 1 );
 }
 
-// TRUE if the recording exists; zFile gets the name with the ending 1.13 finds (mp3, ogg or wav).
+// zFile gets the name with the ending found (mp3, ogg or wav).
 static BOOLEAN LineSoundExists( UINT32 usVoiceSet, UINT16 usQuoteNum, UINT8 ubVariant, CHAR8* zFile )
 {
 	CHAR8 zBase[ 164 ];
@@ -45,7 +45,7 @@ static void TextFileName( UINT32 usVoiceSet, CHAR8* zFile )
 	sprintf( zFile, "MERCEDT\\SNITCH\\%03d.EDT", usVoiceSet );
 }
 
-// How many records of iDataSize bytes the file holds; 0 if it cannot be opened.
+// 0 if it cannot be opened.
 static UINT32 RecordsInFile( const CHAR8* zFile, UINT32 iDataSize )
 {
 	if ( iDataSize == 0 || !FileExists( (STR)zFile ) )
@@ -60,8 +60,7 @@ static UINT32 RecordsInFile( const CHAR8* zFile, UINT32 iDataSize )
 	return( uiSize / iDataSize );
 }
 
-// Reads one record. Only records inside the file are asked for: 1.13's file code throws on a
-// seek past the end, where the old code's read simply failed.
+// Stay inside the file: 1.13's file code throws on a seek past the end.
 static BOOLEAN ReadRecord( const CHAR8* zFile, UINT32 uiRecord, UINT32 uiRecords, UINT32 iDataSize, STR16 zText )
 {
 	if ( uiRecord >= uiRecords )
@@ -69,8 +68,7 @@ static BOOLEAN ReadRecord( const CHAR8* zFile, UINT32 uiRecord, UINT32 uiRecords
 	return( LoadEncryptedDataFromFile( (STR)zFile, zText, uiRecord * iDataSize, iDataSize ) );
 }
 
-// The variants of a line: from the first up to the first that has no text (the old count).
-// pfPickable[i]: the variant can be picked, i.e. it has a recording or the line itself has none.
+// Counts up to the first variant without text. pfPickable[i]: has a recording, or the line itself has none.
 static UINT8 CountVariants( UINT32 usVoiceSet, UINT16 usQuoteNum, UINT32 iDataSize, BOOLEAN* pfHasText, BOOLEAN* pfHasSound, BOOLEAN* pfPickable )
 {
 	CHAR8 zTextFile[ 164 ];
@@ -157,12 +155,11 @@ void VRSnitchSecondNameSoundFile( UINT32 usVoiceSet, UINT16 usTargetProfile, CHA
 		gpSnitchLog( "SNITCH second name: %s (%s)", zFile, FileExists( zFile ) ? "exists" : "missing" );
 }
 
-// ---- the parts of a report
+// --- parts of a report
 
 UINT32 VRPlaySnitchPart( CHAR8* zSoundFile, SOUNDPARMS* pParms, UINT8 ubPart, UINT8 ubParts )
 {
-	// The old code played a part from the sound cache (SoundPlay), not as a stream from the
-	// file as 1.13 does; a file the cache refuses is still played as a stream.
+	// From the sound cache, as old V:R; a file the cache refuses is streamed as in 1.13.
 	UINT32 uiSoundID = SoundPlay( zSoundFile, pParms );
 	if ( uiSoundID == SOUND_ERROR )
 		uiSoundID = SoundPlayStreamedFile( zSoundFile, pParms );
@@ -171,7 +168,7 @@ UINT32 VRPlaySnitchPart( CHAR8* zSoundFile, SOUNDPARMS* pParms, UINT8 ubPart, UI
 	const BOOLEAN fLast = ( ubPart + 1 >= ubParts );
 	const UINT32 uiOverlap = fLast ? 0 : VR_SNITCH_PARTS_OVERLAP_MS;
 
-	// Without a length (none known, or shorter than the overlap) the part ends when it stops playing, as in 1.13.
+	// without a usable length the part ends when it stops playing, as in 1.13
 	if ( uiLength > uiOverlap )
 		guiSnitchPartEnd = GetJA2Clock() + uiLength - uiOverlap;
 	else
@@ -186,7 +183,7 @@ UINT32 VRPlaySnitchPart( CHAR8* zSoundFile, SOUNDPARMS* pParms, UINT8 ubPart, UI
 	return( uiSoundID );
 }
 
-// The old PlayJA2NextGapSample: 1.13's PlayJA2GapSample with the parameters HandleTalkingAutoFace gives it.
+// 1.13's PlayJA2GapSample with HandleTalkingAutoFace's parameters.
 UINT32 VRPlaySnitchNextPart( CHAR8* zSoundFile, AudioGapList* pGapList )
 {
 	SOUNDPARMS spParms;
@@ -208,7 +205,7 @@ BOOLEAN VRSnitchPartTimeIsUp( void )
 	return( guiSnitchPartEnd != VR_SNITCH_NO_END && GetJA2Clock() > guiSnitchPartEnd );
 }
 
-// ---- tests
+// --- tests
 
 void VRSnitchSetLog( VRSnitchLog Log )
 {
@@ -219,7 +216,6 @@ void VRSnitchSetLog( VRSnitchLog Log )
 
 static void WriteTable( VRSnitchLog Log )
 {
-	// every voice set a profile uses, once
 	BOOLEAN afSeen[ 1000 ];
 	memset( afSeen, 0, sizeof( afSeen ) );
 	INT32 iVoices = 0, iFallbacks = 0, iUnused = 0;

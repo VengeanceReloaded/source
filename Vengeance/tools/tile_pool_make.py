@@ -310,9 +310,8 @@ def main():
 
     # the three files
     out = []
-    out.append("// Made by Vengeance\\tools\\tile_pool_make.py from docs\\tilesets\\slots.tsv; do not edit by hand.")
-    out.append("// The tile pool's size, block by block (VRTilePool.h). Included by TileEngine\\TileDat.h: it must include")
-    out.append("// nothing and define nothing but macros.")
+    out.append("// Written by Vengeance/tools/tile_pool_make.py; do not edit by hand. The tile pool's size by block.")
+    out.append("// TileDat.h includes it: macros only, no includes.")
     out.append("#ifndef VR_TILE_POOL_LIST_H")
     out.append("#define VR_TILE_POOL_LIST_H")
     out.append("")
@@ -329,16 +328,16 @@ def main():
     out.append("#define VR_POOL_TILE_COUNT\t%d" % total_tiles)
     out.append("#define VR_POOL_HIGHEST_NUMBER\t%d" % max(numbers + [0]))
     out.append("")
-    out.append("// in the list of types, right before the 1.13 type X: the block's first and last type")
+    out.append("// in the type list, right before X: the block's first and last type")
     out.append("#define VR_POOL_TYPES( X )\tVRPOOL_##X, VRPOOL_##X##_END = VRPOOL_##X + VR_POOL_COUNT_##X - 1,")
-    out.append("// in the list of tiles, right before X's first tile: the block's first and last tile")
+    out.append("// in the tile list, right before X's first tile: the block's first and last tile")
     out.append("#define VR_POOL_TILES( X )\tVRPOOL_##X##_TILE1, VRPOOL_##X##_TILEEND = VRPOOL_##X##_TILE1 + VR_POOL_TILES_##X - 1,")
     out.append("")
-    out.append("// the blocks: B( the 1.13 type it stands before, that type's first tile )")
+    out.append("// B( 1.13 type it stands before, that type's first tile )")
     out.append("#define VR_POOL_BLOCKS( B ) \\")
     out.append(" \\\n".join("\tB( %s, %s )" % (b[0], b[1]) for b in BLOCKS))
     out.append("")
-    out.append("// 1.13's tile types in 1.13's order (%d): the numbers the tileset table and the map files count in" % len(names113))
+    out.append("// 1.13's types in 1.13's order, as the tileset table and map files count")
     out.append("#define VR_113_TILE_TYPE_COUNT\t%d" % len(names113))
     out.append("#define VR_113_TILE_TYPES( T ) \\")
     lines = []
@@ -349,10 +348,8 @@ def main():
     out.append("#endif")
     list_text = "\n".join(out) + "\n"
 
-    inc = ["// Made by Vengeance\\tools\\tile_pool_make.py from docs\\tilesets\\slots.tsv; do not edit by hand.",
-           "// VR_POOL_RECORD( number, block, base type, tileset the file is read from, file, partner's number or 0, tiles, 1 for a shadow,",
-           "//                 a road picture's road pieces: that pool type's number, else 0 )",
-           "// in the order of the list of types: block by block, and inside a block as the types stand."]
+    inc = ["// Written by Vengeance/tools/tile_pool_make.py; do not edit by hand. In the order of the type list.",
+           "// VR_POOL_RECORD( number, block, base type, tileset, file, partner or 0, tiles, 1 for a shadow, road pieces or 0 )"]
     for r in records:
         road = r["role"] == "road picture"
         inc.append("VR_POOL_RECORD( %d, %s, %s, %d, \"%s\", %d, %d, %d, %d )" % (

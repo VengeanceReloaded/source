@@ -38,8 +38,7 @@ civGroupNamesStartElementHandle(void *userData, const XML_Char *name, const XML_
 		{
 			pData->curElement = ELEMENT;
 
-			// VR: start every entry clean. 1.13 keeps the values of the entry before, so one group's <Side>,
-			// <CustomSide> or <fCanBeCaptured> went to every later group that did not set its own.
+			// VR: 1.13 carries the last entry's <Side>, <CustomSide>, <fCanBeCaptured> over
 			memset( &pData->curCivGroupNames, 0, sizeof( pData->curCivGroupNames ) );
 
 			pData->maxReadDepth++; //we are not skipping this element

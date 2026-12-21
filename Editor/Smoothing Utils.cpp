@@ -231,7 +231,7 @@ LEVELNODE* GetVerticalFence( INT32 iMapIndex )
 		if ( pStruct->usIndex != NO_TILE )
 		{
 			GetTileType( pStruct->usIndex, &uiTileType );
-			if ( uiTileType >= VRPOOL_FENCESTRUCT && uiTileType <= FENCESTRUCT )	// VR: was == FENCESTRUCT; and the pool's fences
+			if ( uiTileType >= VRPOOL_FENCESTRUCT && uiTileType <= FENCESTRUCT )	// VR: pool fences too
 			{
 				GetWallOrientation( pStruct->usIndex, &usWallOrientation );
 				if( usWallOrientation == INSIDE_TOP_RIGHT || usWallOrientation == OUTSIDE_TOP_RIGHT )
@@ -256,7 +256,7 @@ LEVELNODE* GetHorizontalFence( INT32 iMapIndex )
 		if ( pStruct->usIndex != NO_TILE )
 		{
 			GetTileType( pStruct->usIndex, &uiTileType );
-			if ( uiTileType >= VRPOOL_FENCESTRUCT && uiTileType <= FENCESTRUCT )	// VR: was == FENCESTRUCT; and the pool's fences
+			if ( uiTileType >= VRPOOL_FENCESTRUCT && uiTileType <= FENCESTRUCT )	// VR: pool fences too
 			{
 				GetWallOrientation( pStruct->usIndex, &usWallOrientation );
 				if( usWallOrientation == INSIDE_TOP_LEFT || usWallOrientation == OUTSIDE_TOP_LEFT )
@@ -340,7 +340,7 @@ void RestoreWalls( INT32 iMapIndex )
 	UINT32 uiTileType;
 	UINT16 usWallType;
 	UINT16 usWallOrientation;
-	UINT16 ubSaveWallUIValue;	// VR: was UINT8; with the tile pool a wall type's number is above 255
+	UINT16 ubSaveWallUIValue;	// VR: was UINT8
 	BOOLEAN fDone = FALSE;
 
 	pWall = GetHorizontalWall( iMapIndex );
@@ -415,7 +415,7 @@ void RestoreWalls( INT32 iMapIndex )
 		if( usWallType != 0xffff )
 		{
 			ubSaveWallUIValue = gubWallUIValue; //save the wall UI value.
-			gubWallUIValue = usWallType;	//trick the UI value	// VR: was (UINT8)usWallType
+			gubWallUIValue = usWallType;	// trick the UI value	// VR: was UINT8
 			PasteSmartWall( iMapIndex );				//paste smart wall with fake UI value
 			gubWallUIValue = ubSaveWallUIValue;	//restore the real UI value.
 		}

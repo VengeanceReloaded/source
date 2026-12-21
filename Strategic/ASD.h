@@ -90,7 +90,7 @@ extern std::vector<ENEMY_HELI>	gEnemyHeliVector;
 
 void EnemyHeliInit( );
 
-// VR: the player has taken the helicopters' base: the enemy loses those standing there, and those in the air have nowhere to return to
+// VR: base taken: helis there are lost, those in the air must change base
 void EnemyHeliBaseLost( UINT8 aBase );
 
 void AddNewHeli( );

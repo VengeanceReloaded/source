@@ -1,8 +1,8 @@
 	#include "mapscreen.h"
-#include "VRForemen.h"	// VR: mine foremen and oil rig managers
-#include "VRPilot.h"	// VR: the helicopter needs a pilot
-#include "VRKeepsOn.h"	// VR: what a character will not take off (Babyface's sunglasses)
-#include "VRMilitiaCommand.h"	// VR: a merc gives the militia their orders, as well as his leadership allows
+#include "VRForemen.h"	// VR: mine and rig managers
+#include "VRPilot.h"	// VR: helicopter pilots
+#include "VRKeepsOn.h"	// VR: items never taken off
+#include "VRMilitiaCommand.h"	// VR: militia commander
 	#include <stdio.h>
 	#include <stdarg.h>
 	#include "gameloop.h"
@@ -2994,7 +2994,7 @@ void DrawCharacterInfo(INT16 sCharNumber)
 		if ( gGameExternalOptions.fUseXMLSquadNames && pSoldier->bAssignment < min(ON_DUTY, gSquadNameVector.size()) )
 			swprintf( sString, L"%s", gSquadNameVector[pSoldier->bAssignment].c_str() );
 		else
-			wcscpy( sString, VRAssignmentName( pSoldier, pAssignmentStrings[ pSoldier->bAssignment ], FALSE ) );	// VR: a mine's or rig's manager is a foreman
+			wcscpy( sString, VRAssignmentName( pSoldier, pAssignmentStrings[ pSoldier->bAssignment ], FALSE ) );	// VR: a manager is a foreman
 	}
 
 	{
@@ -8468,7 +8468,7 @@ void GetMapKeyboardInput( UINT32 *puiNewEvent )
 										if( pSoldier->inv[i].exists() == true)
 										{
 											// if we are Nails and are ordered to drop our vest, refuse and complain!
-											if ( HandleNailsVestFetish( pSoldier, i, NOTHING ) || VRKeepsOn( pSoldier, i, NOTHING ) )	// VR: and V:R's table
+											if ( HandleNailsVestFetish( pSoldier, i, NOTHING ) || VRKeepsOn( pSoldier, i, NOTHING ) )	// VR: items never taken off
 												continue;
 
 											// tais: never strip Madlab's robot of its installed components (ammo,
@@ -10116,7 +10116,7 @@ void MAPInvClickCallback( MOUSE_REGION *pRegion, INT32 iReason )
 			}
 
 			//ATE: Put this here to handle Nails refusal....
-			if ( HandleNailsVestFetish( pSoldier, uiHandPos, NOTHING ) || VRKeepsOn( pSoldier, uiHandPos, NOTHING ) )	// VR: and V:R's table
+			if ( HandleNailsVestFetish( pSoldier, uiHandPos, NOTHING ) || VRKeepsOn( pSoldier, uiHandPos, NOTHING ) )	// VR: items never taken off
 			{
 				return;
 			}
@@ -10198,7 +10198,7 @@ void MAPInvClickCallback( MOUSE_REGION *pRegion, INT32 iReason )
 			usNewItemIndex = gpItemPointer->usItem;
 
 			//ATE: Put this here to handle Nails refusal....
-			if ( HandleNailsVestFetish( pSoldier, uiHandPos, usNewItemIndex ) || VRKeepsOn( pSoldier, uiHandPos, usNewItemIndex ) )	// VR: and V:R's table
+			if ( HandleNailsVestFetish( pSoldier, uiHandPos, usNewItemIndex ) || VRKeepsOn( pSoldier, uiHandPos, usNewItemIndex ) )	// VR: items never taken off
 			{
 				return;
 			}
@@ -11481,7 +11481,7 @@ void TeamListAssignmentRegionBtnCallBack(MOUSE_REGION *pRegion, INT32 iReason )
 				return;
 			}
 
-			if ( VRPilotCannotBeReassigned( pSoldier, TRUE ) ) return;	// VR: the pilot of a helicopter in the air stays its pilot
+			if ( VRPilotCannotBeReassigned( pSoldier, TRUE ) ) return;	// VR: not a pilot in the air
 
 			bSelectedAssignChar = ( INT16 ) iValue + FIRSTmercTOdisplay;
 			RebuildAssignmentsBox( );
@@ -12390,7 +12390,7 @@ void RenderMapRegionBackground( void )
 	if( !fShowMapInventoryPool )
 	{
 		// if Skyrider can and wants to talk to us
-		if( IsHelicopterPilotAvailable( ) && VRSkyriderCanTalk() )	// VR: only while Skyrider is alive and on the team
+		if( IsHelicopterPilotAvailable( ) && VRSkyriderCanTalk() )	// VR: Skyrider alive and on the team
 		{
 			// see if Skyrider has anything new to tell us
 			CheckAndHandleSkyriderMonologues( );
@@ -13247,7 +13247,7 @@ BOOLEAN CheckIfClickOnLastSectorInPath( INT16 sX, INT16 sY )
 				*ppMovePath = ClearStrategicPathListBeforeThisSector( *ppMovePath, pGroup->ubSectorX, pGroup->ubSectorY, gMilitiaPath[gMilitiaGroupId].sGroupid );
 			}
 			
-			VRMilitiaOrderConfirmed( (UINT8)gMilitiaPath[gMilitiaGroupId].sGroupid, ppMovePath );	// VR: was RebuildWayPointsForGroupPath( *ppMovePath, ... ); the militia may refuse, and set off after the leader's delay
+			VRMilitiaOrderConfirmed( (UINT8)gMilitiaPath[gMilitiaGroupId].sGroupid, ppMovePath );	// VR: was RebuildWayPointsForGroupPath; militia may refuse or be delayed
 
 			// pointer to previous path
 			pPreviousMercPath = gpMilitiaPreviousMercPath;
@@ -16112,7 +16112,7 @@ BOOLEAN RequestGiveSkyriderNewDestination( void )
 	// should we allow it?
 	if( CanHelicopterFly( ) )
 	{
-		if ( !VRPilotTakesDestination() ) return( FALSE );	// VR: no pilot aboard, or one who is owed money
+		if ( !VRPilotTakesDestination() ) return( FALSE );	// VR: no pilot, or unpaid
 
 		// if not warned already, and chopper empty, but mercs are in this sector
 		if ( !gfSkyriderEmptyHelpGiven &&
@@ -16156,7 +16156,7 @@ BOOLEAN RequestGiveSkyriderNewDestination( void )
 void ExplainWhySkyriderCantFly( void )
 {
 	// do we owe him money?
-	if( gMercProfiles[ VRPilotProfile() ].iBalance < 0 )	// VR: was SKYRIDER; whoever flies
+	if( gMercProfiles[ VRPilotProfile() ].iBalance < 0 )	// VR: was SKYRIDER
 	{
 		// overdue cash
 		SkyRiderTalk( OWED_MONEY_TO_SKYRIDER );
@@ -16647,7 +16647,7 @@ void GetMapscreenMercAssignmentString( SOLDIERTYPE *pSoldier, CHAR16 sString[] )
 		else if(pSoldier->bVehicleID != 0 && pSoldier->bAssignment == ASSIGNMENT_DEAD)
 			wcscpy(sString, L"Wrecked");
 		else
-			wcscpy(sString, VRAssignmentName( pSoldier, pAssignmentStrings[ pSoldier->bAssignment ], FALSE ) );	// VR: a mine's or rig's manager is a foreman
+			wcscpy(sString, VRAssignmentName( pSoldier, pAssignmentStrings[ pSoldier->bAssignment ], FALSE ) );	// VR: a manager is a foreman
 	}
 	// If soldier is working at a facility, add an asterisk.
 	if (pSoldier->sFacilityTypeOperated != -1)
@@ -17526,7 +17526,7 @@ BOOLEAN MilitiaPlotStart( )
 	UINT16 greens	= pSector->ubNumberOfCivsAtLevel[0];
 	UINT16 regulars  = pSector->ubNumberOfCivsAtLevel[1];
 	UINT16 elites	= pSector->ubNumberOfCivsAtLevel[2];
-	VRMilitiaTrimNewGroup( sSelMapX, sSelMapY, greens, regulars, elites );	// VR: no more than the leader can send with one order
+	VRMilitiaTrimNewGroup( sSelMapX, sSelMapY, greens, regulars, elites );	// VR: capped by leadership
 
 	// when we start plotting, the group is still empty - we add militia later
 	GROUP* pGroup = CreateNewMilitiaGroupDepartingFromSector( SECTOR( sSelMapX, sSelMapY ), greens, regulars, elites );
@@ -17635,7 +17635,7 @@ BOOLEAN CanGiveStrategicMilitiaMoveOrder( INT16 sMapX, INT16 sMapY )
 	if ( !gGameExternalOptions.fMilitiaStrategicCommand )
 		return FALSE;
 
-	if ( gGameExternalOptions.fMilitiaStrategicCommand_MercRequired ) return VRMilitiaCanBeReached( sMapX, sMapY );	// VR: only an awake merc orders militia about: there, by radio, or from the headquarters
+	if ( gGameExternalOptions.fMilitiaStrategicCommand_MercRequired ) return VRMilitiaCanBeReached( sMapX, sMapY );	// VR: an awake merc there, by radio or at headquarters
 
 	// if we posess and staff the militia HQ, we can command militia everywhere
 	if ( MercStaffsMilitaryHQ( ) )

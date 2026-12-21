@@ -195,8 +195,7 @@ BOOLEAN Blt32BPPTo16BPPTrans(UINT16 *pDest, UINT32 uiDestPitch, UINT32 *pSrc, UI
 	return ( TRUE );
 }
 
-// VR: a 32-bit picture cut to the clipping rectangle, as the 8-bit blitters' Clip variants do; one that
-// reached past the buffer's edge was written beyond it
+// VR: clips like the 8-bit Clip blitters; was written past the buffer's edge
 BOOLEAN Blt32BPPTo16BPPTransClip(UINT16 *pDest, UINT32 uiDestPitch, UINT32 *pSrc, UINT32 uiSrcPitch, INT32 iDestXPos, INT32 iDestYPos, INT32 iSrcXPos, INT32 iSrcYPos, UINT32 uiWidth, UINT32 uiHeight, SGPRect *clipregion)
 {
 	Assert(clipregion != NULL);

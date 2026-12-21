@@ -9,12 +9,12 @@
 #define VR_HAS_VALS		0x01
 #define VR_HAS_MODS		0x02
 
-// What MercProfiles.xml states, per profile, until a new game applies it.
+// from MercProfiles.xml, until a new game applies it
 static UINT8 gubStated[ NUM_PROFILES ];
 static UINT8 gubVals[ NUM_PROFILES ][ VR_TALK_VALS ];
 static UINT8 gubMods[ NUM_PROFILES ][ VR_TALK_MODS ];
 
-// The profile whose tags are being read.
+// of the profile being read
 static UINT8 gubPendingStated = 0;
 static UINT8 gubPendingVals[ VR_TALK_VALS ];
 static UINT8 gubPendingMods[ VR_TALK_MODS ];
@@ -24,7 +24,7 @@ BOOLEAN VRIsTalkValuesTag( const char* szName )
 	return( strcmp( szName, "ubApproachVal" ) == 0 || strcmp( szName, "ubApproachMod" ) == 0 );
 }
 
-// Numbers separated by blanks; TRUE if there were exactly as many as asked for.
+// blank-separated; TRUE only for exactly uiCount numbers
 static BOOLEAN ReadNumbers( const char* szText, UINT8* pubNumbers, UINT32 uiCount )
 {
 	const char* szAt = szText;
@@ -66,7 +66,7 @@ BOOLEAN VRReadTalkValuesTag( const char* szName, const char* szText )
 
 void VRTalkValuesEndOfProfile( UINT32 uiProfile, BOOLEAN fTextOnly )
 {
-	// a pass that only reads a language's names leaves the numbers alone
+	// a names-only language pass leaves the numbers alone
 	if ( !fTextOnly && uiProfile < NUM_PROFILES )
 	{
 		gubStated[ uiProfile ] = gubPendingStated;

@@ -2,12 +2,12 @@
 	#include "worlddef.h"
 
 #include "GameSettings.h"
-#include "VRTilePool.h"	// VR: the tile pool
+#include "VRTilePool.h"	// VR: tile pool
 
 INT32 giNumberOfTiles; //Madd: new global variables to allow for a variable number of Pitems
 INT32 giNumberOfTileTypes; 
 
-INT16 gOpenDoorList[ 20 + 4 * VR_POOL_COUNT_FOURTHDOOR ] =	// VR: was 20; the pool's doors follow 1.13's (VRTilePoolInit)
+INT16 gOpenDoorList[ 20 + 4 * VR_POOL_COUNT_FOURTHDOOR ] =	// VR: was 20; pool doors follow
 {
 	FIRSTDOOR1,
 	SECONDDOOR1,
@@ -28,7 +28,7 @@ INT16 gOpenDoorList[ 20 + 4 * VR_POOL_COUNT_FOURTHDOOR ] =	// VR: was 20; the po
 	-1
 };
 
-INT16 gOpenDoorShadowList[ 20 + 4 * VR_POOL_COUNT_FOURTHDOOR ] =	// VR: was 20; the pool's doors follow 1.13's (VRTilePoolInit)
+INT16 gOpenDoorShadowList[ 20 + 4 * VR_POOL_COUNT_FOURTHDOOR ] =	// VR: was 20; pool doors follow
 {
 	FIRSTDOORSH1,
 	SECONDDOORSH1,
@@ -49,7 +49,7 @@ INT16 gOpenDoorShadowList[ 20 + 4 * VR_POOL_COUNT_FOURTHDOOR ] =	// VR: was 20; 
 	-1
 };
 
-INT16 gClosedDoorList[ 20 + 4 * VR_POOL_COUNT_FOURTHDOOR ] =	// VR: was 20; the pool's doors follow 1.13's (VRTilePoolInit)
+INT16 gClosedDoorList[ 20 + 4 * VR_POOL_COUNT_FOURTHDOOR ] =	// VR: was 20; pool doors follow
 {
 	FIRSTDOOR5,
 	SECONDDOOR5,
@@ -70,7 +70,7 @@ INT16 gClosedDoorList[ 20 + 4 * VR_POOL_COUNT_FOURTHDOOR ] =	// VR: was 20; the 
 	-1
 };
 
-INT16 gClosedDoorShadowList[ 20 + 4 * VR_POOL_COUNT_FOURTHDOOR ] =	// VR: was 20; the pool's doors follow 1.13's (VRTilePoolInit)
+INT16 gClosedDoorShadowList[ 20 + 4 * VR_POOL_COUNT_FOURTHDOOR ] =	// VR: was 20; pool doors follow
 {
 	FIRSTDOORSH5,
 	SECONDDOORSH5,
@@ -621,7 +621,7 @@ void	SetSpecificDatabaseValues( UINT16 usType, UINT16 uiDatabaseElem, TILE_ELEME
 	INT16						sIndexDiff;
 	UINT32					cnt;
 
-	VRTilePoolSetValues( usType, uiDatabaseElem, TileElement );	// VR: a pool tile's shadow partner and what its base type gets by name
+	VRTilePoolSetValues( usType, uiDatabaseElem, TileElement );	// VR: shadow partner and base type's values
 
 	// SETUP BUDDYS FOR SHADOWS
 	cnt = 0;
@@ -929,7 +929,7 @@ void	SetSpecificDatabaseValues( UINT16 usType, UINT16 uiDatabaseElem, TILE_ELEME
 			uiDatabaseElem <= DEEPWATERTEXTURE10 )
 	{
 		// Set tile 'fullness' attribute
-		TileElement->ubFullTile = gFullBaseTileValues[ VRTilePoolFullnessIndex( usType, uiDatabaseElem ) ];	// VR: was [ uiDatabaseElem ]; the table is in 1.13's tile order, and a pool texture reads its base type's row
+		TileElement->ubFullTile = gFullBaseTileValues[ VRTilePoolFullnessIndex( usType, uiDatabaseElem ) ];	// VR: was [ uiDatabaseElem ]; pool textures read their base type's row
 	}
 
 	if ( usType >= FIRSTONROOF && usType <= SECONDONROOF )
@@ -974,7 +974,7 @@ void	SetSpecificDatabaseValues( UINT16 usType, UINT16 uiDatabaseElem, TILE_ELEME
 // Madd: sets the giNumberOfTiles variable
 void SetNumberOfTiles()
 {
-	VRTilePoolInit();	// VR: the tile pool's tables, before anything reads the per-type tables
+	VRTilePoolInit();	// VR: before anything reads the per-type tables
 	giNumberOfTiles = P4ITEM1 + ((gGameExternalOptions.ubNumPItems - 3) * 5000);
 	giNumberOfTileTypes = P4ITEMS + (gGameExternalOptions.ubNumPItems - 3);
 }

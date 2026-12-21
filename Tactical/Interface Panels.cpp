@@ -1,7 +1,7 @@
 	#include <stdio.h>
 	#include "sgp.h"
-	#include "VRExtendedPanels.h"	// VR: more about the selected merc in the team panel
-	#include "VRKeepsOn.h"	// VR: what a character will not take off (Babyface's sunglasses)
+	#include "VRExtendedPanels.h"	// VR: extended team panel
+	#include "VRKeepsOn.h"	// VR: items never taken off
 	#include "himage.h"
 	#include "vobject.h"
 	#include "sysutil.h"
@@ -3661,7 +3661,7 @@ void SMInvClickCallback( MOUSE_REGION * pRegion, INT32 iReason )
 			}
 
 			// OK, check if this is Nails, and we're in the vest position , don't allow it to come off....
-			if ( HandleNailsVestFetish( gpSMCurrentMerc, uiHandPos, NOTHING ) || VRKeepsOn( gpSMCurrentMerc, uiHandPos, NOTHING ) )	// VR: and V:R's table
+			if ( HandleNailsVestFetish( gpSMCurrentMerc, uiHandPos, NOTHING ) || VRKeepsOn( gpSMCurrentMerc, uiHandPos, NOTHING ) )	// VR: items never taken off
 			{
 				return;
 			}
@@ -3802,7 +3802,7 @@ void SMInvClickCallback( MOUSE_REGION * pRegion, INT32 iReason )
 				usNewItemIndex = gpItemPointer->usItem;
 
 				// OK, check if this is Nails, and we're in the vest position , don't allow it to come off....
-				if ( HandleNailsVestFetish( gpSMCurrentMerc, uiHandPos, usNewItemIndex ) || VRKeepsOn( gpSMCurrentMerc, uiHandPos, usNewItemIndex ) )	// VR: and V:R's table
+				if ( HandleNailsVestFetish( gpSMCurrentMerc, uiHandPos, usNewItemIndex ) || VRKeepsOn( gpSMCurrentMerc, uiHandPos, usNewItemIndex ) )	// VR: items never taken off
 				{
 					return;
 				}
@@ -5502,7 +5502,7 @@ void RenderTEAMPanel( BOOLEAN fDirty )
 				VarFindFontCenterCoordinates( (INT16)(sTEAMNamesXY[ posIndex ] + 2 ), (INT16)(sTEAMNamesXY[ posIndex + 1 ] ), TM_NAME_WIDTH, TM_NAME_HEIGHT, BLOCKFONT2, &sFontX, &sFontY, L"%s", pSoldier->name );
 				mprintf( sFontX, sFontY, L"%s", pSoldier->name );
 				gprintfRestore( sFontX, sFontY, L"%s", pSoldier->name );
-				VRDrawExtendedPanels( pSoldier );	// VR: more about the selected merc in the free space of the panel
+				VRDrawExtendedPanels( pSoldier );	// VR: extended team panel
 				// reset to frame buffer!
 				SetFontDestBuffer( FRAME_BUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, FALSE );
 

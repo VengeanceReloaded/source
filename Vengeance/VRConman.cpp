@@ -32,22 +32,19 @@ UINT8 NPCConsiderQuote( ProfileID ubNPC, ProfileID ubMerc, UINT8 ubApproach, UIN
 BOOLEAN EnsureQuoteFileLoaded( ProfileID ubNPC );
 extern NPCQuoteInfo* gpNPCQuoteInfoArray[NUM_PROFILES];
 
-// Records of the NPC scripts that this code triggers by number. They belong to the
-// scripts in NPCData (702.npc to 705.npc) and have to move with them.
+// Records of NPCData 702.npc to 705.npc triggered by number; they must move with the scripts.
 enum
 {
-	DWIGHT_RECORD_WARNS_OF_TROUBLE	= 6,	// said when the player agrees to escort him
-	DWIGHT_RECORD_COVER_BLOWN		= 12,	// "You idiot!", when he is recognised and Dragon is not there to speak
-	RAJEEV_RECORD_WANTS_ALL_OF_IT	= 12,	// takes money by its conditions, and refuses it: "I want all of it!"
-	RAJEEV_RECORD_PAID_BACK			= 13,	// "Here is your sample back": ends the second act, starts the third
-	STANLEY_RECORD_FIRST_LOUDHAILER	= 8,	// first of the lines he calls out during the fight
-	DRAGON_RECORD_WANTED_THE_SAMPLE	= 6,	// recognises Dwight after having asked the player for the sample
+	DWIGHT_RECORD_WARNS_OF_TROUBLE	= 6,
+	DWIGHT_RECORD_COVER_BLOWN		= 12,	// "You idiot!", recognised without Dragon there to speak
+	RAJEEV_RECORD_WANTS_ALL_OF_IT	= 12,	// refuses a wrong sum
+	RAJEEV_RECORD_PAID_BACK			= 13,
+	STANLEY_RECORD_FIRST_LOUDHAILER	= 8,
+	DRAGON_RECORD_WANTED_THE_SAMPLE	= 6,	// recognises Dwight after asking the player for the sample
 	DRAGON_RECORD_SEES_DWIGHT		= 8,	// recognises Dwight without having spoken to the player
 };
 
-// Merc quotes 47 and 48 are vanilla's "that is not a smart idea" lines, said before and after the
-// idea is carried out. 1.13 plays the same two lines when a merc refuses food or a smoke, and
-// names them for that.
+// Quotes 47 and 48 are vanilla's "not a smart idea" lines, before and after; 1.13 names them for refusing food.
 #define QUOTE_NOT_SMART_BEFORE	QUOTE_REFUSE_TO_EATFOOD
 #define QUOTE_NOT_SMART_AFTER	QUOTE_REFUSE_TO_SMOKE
 
@@ -57,12 +54,11 @@ enum
 #define MONEY_DWIGHT_PAYS_PLAYER		10000
 #define MONEY_DWIGHT_RETURNS_FIRST		9000
 #define MONEY_DWIGHT_RETURNS_REST		575
-#define MONEY_RAJEEV_WANTS_BACK			20000	// "my 20,000 of money back" (his email)
+#define MONEY_RAJEEV_WANTS_BACK			20000
 #define MONEY_CIA_PAYS_PLAYER			9300
 #define MONEY_TRACONA_PAYS_PLAYER		10000
 
-// ---------------------------------------------------------------------------------------
-// helpers
+// --- helpers ---
 
 static BOOLEAN IsHere( const SOLDIERTYPE* pSoldier )
 {
@@ -82,10 +78,8 @@ static SOLDIERTYPE* NearestPlayerMerc( SOLDIERTYPE* pFrom )
 	return( id );
 }
 
-// What this affair's characters hand over goes straight into the merc's pockets, or to his feet if they are
-// full. In 1.13 a character walks up to the merc and hands the thing across, which needs a free tile straight
-// beside the merc; in the middle of a squad there is none, and the thing is then lost or left lying at the
-// character's feet, without a word.
+// Straight into the pockets, or at his feet if they are full: 1.13's hand-over needs a free tile beside the
+// merc, and in a squad the thing would be lost.
 static void PutIntoPockets( SOLDIERTYPE* pMerc, OBJECTTYPE* pObject )
 {
 	UINT16 usItem = pObject->usItem;
@@ -111,8 +105,7 @@ static void PayNearestMerc( ProfileID ubPayer, UINT32 uiAmount )
 	PutIntoPockets( pMerc, &money );
 }
 
-// What Dwight hands over is gone from what he carries (the sum in his profile). He pays in full even if he
-// has less: the story's sums are fixed.
+// He pays in full even if he has less: the story's sums are fixed.
 static void DwightPaysNearestMerc( UINT32 uiAmount )
 {
 	UINT32 uiHas = gMercProfiles[ VR_DWIGHT ].uiMoney;
@@ -126,7 +119,7 @@ static BOOLEAN IsDead( ProfileID ubProfile )
 	return( gMercProfiles[ ubProfile ].bMercStatus == MERC_IS_DEAD );
 }
 
-// Every merc of the squad who stands near the spot and can see it says the quote.
+// Every merc of the squad near the spot who can see it.
 static void SayQuoteFromEveryNearbyMerc( INT32 sGridNo, INT8 bDistance, UINT16 usQuoteNum )
 {
 	for ( SoldierID id = gTacticalStatus.Team[ gbPlayerNum ].bFirstID; id <= gTacticalStatus.Team[ gbPlayerNum ].bLastID; ++id )
@@ -141,8 +134,7 @@ static void SayQuoteFromEveryNearbyMerc( INT32 sGridNo, INT8 bDistance, UINT16 u
 	}
 }
 
-// Starting at the given record, the first record in a row of "triggered" records whose
-// conditions hold is played. A script uses such a row for lines to be said one per call.
+// Plays the first of a row of "triggered" records whose conditions hold: one line per call.
 static void TriggerFirstFittingRecord( ProfileID ubNPC, UINT8 ubFirstRecord )
 {
 	if ( !EnsureQuoteFileLoaded( ubNPC ) || gpNPCQuoteInfoArray[ ubNPC ] == NULL )
@@ -166,21 +158,18 @@ static void BuyerPaysForSample( ProfileID ubBuyer, UINT32 uiAmount, UINT8 ubOper
 	DeleteTalkingMenu();
 	PayNearestMerc( ubBuyer, uiAmount );
 
-	// the buyer's people stand down
 	VRMakeCivGroupFriendly( ubOperatives );
 	VRMakeCivGroupFriendly( ubLeaderGroup );
 
-	// the sample is a fake whoever sells it, and the buyer will find out
+	// a fake whoever sells it; the buyer will find out
 	SetFactTrue( usFactSold );
 
-	// the script record ends the escort quest; if the player is selling the sample
-	// Rajeev handed back, that quest ends here
+	// the script ends the escort quest, not the one for the sample Rajeev gave back
 	if ( gubQuest[ VR_QUEST_SELL_FAKE_SAMPLE ] == QUESTINPROGRESS )
 		EndQuest( VR_QUEST_SELL_FAKE_SAMPLE, gWorldSectorX, gWorldSectorY );
 }
 
-// ---------------------------------------------------------------------------------------
-// facts worked out on demand
+// --- facts worked out on demand ---
 
 void VRConmanUpdateComputedFact( UINT16 usFact )
 {
@@ -200,8 +189,7 @@ void VRConmanUpdateComputedFact( UINT16 usFact )
 	}
 }
 
-// ---------------------------------------------------------------------------------------
-// actions of the NPC scripts
+// --- actions of the NPC scripts ---
 
 BOOLEAN VRConmanDoAction( ProfileID ubTargetNPC, UINT16 usActionCode )
 {
@@ -210,7 +198,6 @@ BOOLEAN VRConmanDoAction( ProfileID ubTargetNPC, UINT16 usActionCode )
 		case VR_NPC_ACTION_PLAY_QUOTE_47:
 		case VR_NPC_ACTION_PLAY_QUOTE_48:
 		{
-			// the squad comments on Dwight's offer
 			SOLDIERTYPE* pDwight = FindSoldierByProfileID( VR_DWIGHT, FALSE );
 			if ( pDwight )
 				SayQuoteFromEveryNearbyMerc( pDwight->sGridNo, 10, ( usActionCode == VR_NPC_ACTION_PLAY_QUOTE_47 ) ? QUOTE_NOT_SMART_BEFORE : QUOTE_NOT_SMART_AFTER );
@@ -229,7 +216,7 @@ BOOLEAN VRConmanDoAction( ProfileID ubTargetNPC, UINT16 usActionCode )
 			INT8 bSlot = FindObj( pDwight, VR_ITEM_SAMPLE );
 			if ( bSlot == NO_SLOT )
 			{
-				// he lost it on the way: the story needs him to have one
+				// lost on the way: the story needs him to have one
 				bSlot = FindObj( pDwight, NOTHING );
 				if ( bSlot == NO_SLOT )
 					return( TRUE );
@@ -241,13 +228,12 @@ BOOLEAN VRConmanDoAction( ProfileID ubTargetNPC, UINT16 usActionCode )
 
 		case VR_NPC_ACTION_RAJIV_GIVES_MONEY_TO_DWIGHT:
 			DeleteTalkingMenu();
-			// The money goes straight into Dwight's pocket. Handed over like any item, as in the old executable,
-			// it is a gift to a character whose script takes none: "No thanks, my friend", and it goes back.
+			// Straight into his pocket: handed over, it is a gift he refuses.
 			SetMoneyInSoldierProfile( VR_DWIGHT, gMercProfiles[ VR_DWIGHT ].uiMoney + MONEY_RAJEEV_PAYS_DWIGHT );
 			ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, TacticalStr[ ITEM_HAS_BEEN_GIVEN_TO_STR ], ShortItemNames[ MONEY ], gMercProfiles[ VR_DWIGHT ].zNickname );
-			// the giver of an item to a character keeps it in 1.13; there is only one sample
+			// in 1.13 the giver keeps the item; there is only one sample
 			RemoveObjectFromSoldierProfile( VR_DWIGHT, VR_ITEM_SAMPLE );
-			// the old executable never set this, so Rajeev never found out
+			// old V:R never set this, so Rajeev never found out
 			SetFactTrue( VR_FACT_CONMAN_SAMPLE_SOLD_TO_BUYER );
 			return( TRUE );
 
@@ -263,7 +249,7 @@ BOOLEAN VRConmanDoAction( ProfileID ubTargetNPC, UINT16 usActionCode )
 
 		case VR_NPC_ACTION_DWIGHT_GIVES_BACK_REST_OF_MONEY:
 			DeleteTalkingMenu();
-			// beaten: "that's IT! Everything I have!", which is more if nobody had threatened him first
+			// beaten: everything he has, which is more if nobody threatened him first
 			DwightPaysNearestMerc( __max( gMercProfiles[ VR_DWIGHT ].uiMoney, MONEY_DWIGHT_RETURNS_REST ) );
 			return( TRUE );
 
@@ -281,7 +267,6 @@ BOOLEAN VRConmanDoAction( ProfileID ubTargetNPC, UINT16 usActionCode )
 
 BOOLEAN VRConmanConsiderMoney( ProfileID ubNPC, UINT32 uiMoneyAmount, UINT8 ubRecordFound, UINT8* pubQuoteNum )
 {
-	// Rajeev takes the whole sum at once or nothing
 	if ( ubNPC != VR_RAJEEV || ubRecordFound != RAJEEV_RECORD_WANTS_ALL_OF_IT )
 		return( FALSE );
 
@@ -291,7 +276,6 @@ BOOLEAN VRConmanConsiderMoney( ProfileID ubNPC, UINT32 uiMoneyAmount, UINT8 ubRe
 
 BOOLEAN VRConmanHandsOverItem( ProfileID ubNPC, OBJECTTYPE* pObject )
 {
-	// Rajeev gives the fake sample back
 	if ( ubNPC != VR_RAJEEV || pObject->usItem != VR_ITEM_SAMPLE )
 		return( FALSE );
 
@@ -308,12 +292,10 @@ BOOLEAN VRConmanHandsOverItem( ProfileID ubNPC, OBJECTTYPE* pObject )
 	return( TRUE );
 }
 
-// ---------------------------------------------------------------------------------------
-// the escort
+// --- the escort ---
 
 void VRConmanBeforeEscortStarts( ProfileID ubProfile )
 {
-	// Dwight tells the player who is after him
 	if ( ubProfile == VR_DWIGHT )
 		TriggerNPCRecord( VR_DWIGHT, DWIGHT_RECORD_WARNS_OF_TROUBLE );
 }
@@ -326,7 +308,7 @@ void VRConmanNowEscorted( ProfileID ubProfile )
 
 BOOLEAN VRConmanCannotMoveStrategically( const SOLDIERTYPE* pSoldier )
 {
-	// Dwight has to be walked out of Doran: the people looking for him are there
+	// out of Doran: the people looking for him are there
 	if ( pSoldier->ubProfile != VR_DWIGHT )
 		return( FALSE );
 
@@ -340,15 +322,14 @@ BOOLEAN VRConmanCannotMoveStrategically( const SOLDIERTYPE* pSoldier )
 	return( FALSE );
 }
 
-// ---------------------------------------------------------------------------------------
-// Dwight is recognised
+// --- Dwight is recognised ---
 
 static void CoverBlown( SOLDIERTYPE* pDwight )
 {
 	pDwight->usSoldierFlagMask &= ~( SOLDIER_COVERT_CIV | SOLDIER_COVERT_NPC_SPECIAL );
 	SetFactTrue( VR_FACT_CONMAN_NOTICED );
 
-	// both sets of operatives come for him, and for each other
+	// both groups come for him, and for each other
 	CivilianGroupChangesSides( VR_TRACONA_OPERATIVES_GROUP );
 	CivilianGroupChangesSides( VR_CIA_OPERATIVES_GROUP );
 
@@ -364,7 +345,6 @@ void VRConmanSeenBy( SOLDIERTYPE* pViewer, SOLDIERTYPE* pSeen )
 	if ( pSeen->ubProfile != VR_DWIGHT || pViewer->bTeam != CIV_TEAM )
 		return;
 
-	// the CIA's and Tracona's people see the man they are looking for
 	BOOLEAN fLooksForHim = ( pViewer->ubProfile == VR_STANLEY || pViewer->ubProfile == VR_DRAGON ||
 							 pViewer->ubCivilianGroup == VR_CIA_OPERATIVES_GROUP || pViewer->ubCivilianGroup == VR_TRACONA_OPERATIVES_GROUP );
 
@@ -374,11 +354,8 @@ void VRConmanSeenBy( SOLDIERTYPE* pViewer, SOLDIERTYPE* pSeen )
 
 void VRConmanTeamTurnBegins( UINT8 ubTeam )
 {
-	// While the fight over Dwight lasts, Stanley calls out through his loudhailer once a round: at the
-	// start of the civilians' turn, which is his own. The old executable used the army's turn, so he
-	// was silent wherever the army had no soldier in the sector. Each call is followed by a record without
-	// a line that closes his talk panel, so he speaks every other round; a call whose conditions do not
-	// hold is skipped.
+	// Stanley calls out at the start of the civilians' turn: the army's is skipped where it has no soldier.
+	// Each call is followed by a record without a line that closes his panel, so he speaks every other round.
 	if ( ubTeam != CIV_TEAM || gubQuest[ VR_QUEST_ESCORT_CONMAN ] != QUESTINPROGRESS )
 		return;
 
@@ -391,38 +368,32 @@ void VRConmanTeamTurnBegins( UINT8 ubTeam )
 
 BOOLEAN VRConmanBuyerTakesItemsWhileHostile( ProfileID ubNPC )
 {
-	// so that the sample can still be handed over once the shooting has started
+	// so that the sample can still be handed over in the fight
 	return( ubNPC == VR_STANLEY || ubNPC == VR_DRAGON );
 }
 
 void VRConmanSoldierDied( const SOLDIERTYPE* pSoldier )
 {
-	// Nobody is left to escort. The quest ends without its history line, which says that the
-	// transaction was completed.
+	// Ends without its history line, which says that the transaction was completed.
 	if ( pSoldier->ubProfile == VR_DWIGHT && gubQuest[ VR_QUEST_ESCORT_CONMAN ] == QUESTINPROGRESS )
 		InternalEndQuest( VR_QUEST_ESCORT_CONMAN, gWorldSectorX, gWorldSectorY, FALSE );
 
-	// Nobody is left who wants his money back. The same.
 	if ( pSoldier->ubProfile == VR_RAJEEV && gubQuest[ VR_QUEST_RETURN_BUYER_MONEY ] == QUESTINPROGRESS )
 		InternalEndQuest( VR_QUEST_RETURN_BUYER_MONEY, gWorldSectorX, gWorldSectorY, FALSE );
 }
 
-// ---------------------------------------------------------------------------------------
-// the second act: the sample was a fake
+// --- the second act: the sample was a fake ---
 
 static void DwightLeavesFor( INT16 sSectorX, INT16 sSectorY )
 {
-	// he normally walked off after the sale; if he could not, he is gone now
 	SOLDIERTYPE* pDwight = FindSoldierByProfileID( VR_DWIGHT, FALSE );
 	if ( pDwight && pDwight->bTeam == CIV_TEAM )
 		HandleNPCDoAction( VR_DWIGHT, NPC_ACTION_REMOVE_NPC, 0 );
 
-	// The end of the escort noted the tile he stood on in the farm as his place. He has one of his own on the
-	// map of each hideout.
+	// The escort's end noted his tile in the farm; each hideout's map has a place for him.
 	gMercProfiles[ VR_DWIGHT ].fUseProfileInsertionInfo = FALSE;
 	gMercProfiles[ VR_DWIGHT ].ubMiscFlags3 &= ~PROFILE_MISC_FLAG3_PERMANENT_INSERTION_CODE;
 
-	// "I had to spend some of the money on lodgings and my ticket"
 	SetMoneyInSoldierProfile( VR_DWIGHT, MONEY_DWIGHT_RETURNS_FIRST + MONEY_DWIGHT_RETURNS_REST );
 
 	gMercProfiles[ VR_DWIGHT ].sSectorX = sSectorX;
@@ -430,7 +401,7 @@ static void DwightLeavesFor( INT16 sSectorX, INT16 sSectorY )
 	gMercProfiles[ VR_DWIGHT ].bSectorZ = 0;
 }
 
-// Where Dwight goes to celebrate, and the tip about each place.
+// Dwight's hideouts, and the tip about each.
 struct DwightHideout { INT16 sSectorX, sSectorY; INT32 iEmail; UINT16 usFactTipSent; };
 static const DwightHideout gHideouts[] =
 {
@@ -444,17 +415,14 @@ BOOLEAN VRConmanHourlyUpdate( void )
 {
 	BOOLEAN fCheckHour = ( GetWorldHour() == gVRExternalOptions.ubWeeklyLeaksCheckHour );
 
-	// both who might have bought the fake are dead
 	if ( gubQuest[ VR_QUEST_SELL_FAKE_SAMPLE ] == QUESTINPROGRESS && IsDead( VR_STANLEY ) && IsDead( VR_DRAGON ) )
 		InternalEndQuest( VR_QUEST_SELL_FAKE_SAMPLE, gMercProfiles[ VR_STANLEY ].sSectorX, gMercProfiles[ VR_STANLEY ].sSectorY, FALSE );
 
-	// Rajeev has had the sample looked at
 	if ( fCheckHour && !IsDead( VR_RAJEEV ) && gubFact[ VR_FACT_CONMAN_SAMPLE_SOLD_TO_BUYER ] && !gubFact[ VR_FACT_BUYER_WANTS_MONEY_BACK ] )
 	{
 		AddEmail( VR_EMAIL_FARMER_CHEATED, VR_EMAIL_FARMER_CHEATED_LENGTH, VR_SENDER_FARMER_BUYER, GetWorldTotalMin(), -1, -1, TYPE_EMAIL_EMAIL_EDT );
 		SetFactTrue( VR_FACT_BUYER_WANTS_MONEY_BACK );
 
-		// by now Dwight has left to celebrate, if he lived
 		if ( !IsDead( VR_DWIGHT ) )
 		{
 			const DwightHideout& hideout = gHideouts[ Random( NUM_HIDEOUTS ) ];
@@ -463,7 +431,6 @@ BOOLEAN VRConmanHourlyUpdate( void )
 		return( TRUE );
 	}
 
-	// so has the CIA
 	if ( fCheckHour && !IsDead( VR_STANLEY ) && gubFact[ VR_FACT_FAKE_SAMPLE_SOLD_TO_CIA ] && !gubFact[ VR_FACT_CIA_DISCOVERED_SAMPLE_IS_FAKE ] )
 	{
 		AddEmail( VR_EMAIL_CIA_CHEATED, VR_EMAIL_CIA_CHEATED_LENGTH, VR_SENDER_CIA_BUYER, GetWorldTotalMin(), -1, -1, TYPE_EMAIL_EMAIL_EDT );
@@ -471,7 +438,7 @@ BOOLEAN VRConmanHourlyUpdate( void )
 		return( FALSE );
 	}
 
-	// Weekly Leaks tells the player where Dwight was seen. Only if its man Mendax was spared.
+	// Weekly Leaks' tips, only if its man Mendax was spared
 	if ( gubFact[ VR_FACT_MENDAX_SPARED ] && gMercProfiles[ VR_MENDAX ].bMercStatus != MERC_IS_DEAD &&
 		 gubFact[ VR_FACT_BUYER_WANTS_MONEY_BACK ] && !gubFact[ VR_FACT_CONMAN_GAVE_MONEY_BACK ] && !gubFact[ VR_FACT_BUYER_GIVEN_MONEY_BACK ] &&
 		 gMercProfiles[ VR_DWIGHT ].bMercStatus != MERC_IS_DEAD )

@@ -6,9 +6,7 @@
 
 UINT16 VRFaceGearFrame( UINT16 usFaceIndex )
 {
-	// V:R's faces are numbered like its profiles, and its gear art was drawn for the old numbers:
-	// also those of the six who now have 1.13's numbers (found by the data session, 28 Nov 2026:
-	// Iggy on 68 would have worn the frame drawn for Ilya, who had that slot)
+	// V:R's gear art has its frames at the old face numbers, also for the six who now have 1.13's numbers
 	return( (UINT16)VROldSlot( (ProfileID)usFaceIndex ) );
 }
 
@@ -27,11 +25,8 @@ BOOLEAN VRFaceFileExists( CHAR8* szFile )
 	if ( FileExists( szFile ) )
 		return( TRUE );
 
-	// the same name with .jpc.7z for .sti. The name in szFile stays the .sti's: the picture loader, given an .sti
-	// name, looks for the .jpc.7z beside it itself (sgp/himage.cpp, getFileReaderType, order JPC_FALLBACK), and it
-	// knows no reader for a name that ends in .jpc.7z (it takes what follows the last dot, "7z"). Until 15 December
-	// 2026 the packed name was written into szFile, and a face that had no .sti in any data folder came up blank:
-	// the snow faces of Shadow and Monk in the test sweep of that day.
+	// Look for .jpc.7z beside the .sti, but leave szFile as the .sti name: the picture loader finds the
+	// .jpc.7z itself and has no reader for a name ending in .7z.
 	const size_t uiLength = strlen( szFile );
 	if ( uiLength < 4 || _stricmp( szFile + uiLength - 4, ".sti" ) != 0 )
 		return( FALSE );

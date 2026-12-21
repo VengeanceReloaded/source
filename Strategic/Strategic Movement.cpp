@@ -1,7 +1,7 @@
 	#include <stdlib.h>
-#include "VRDriving.h"	// VR: what a driver is good for
+#include "VRDriving.h"	// VR: drivers
 	#include "Strategic Movement.h"
-#include "VROldSave.h"	// VR: campaigns saved in old V:R
+#include "VROldSave.h"	// VR: old V:R saves
 	#include "MemMan.h"
 	#include "DEBUG.H"
 	#include "Campaign Types.h"
@@ -1963,7 +1963,7 @@ void GroupArrivedAtSector( UINT8 ubGroupID, BOOLEAN fCheckForBattle, BOOLEAN fNe
 				pSoldier = GetSoldierStructureForVehicle(iVehicleID);
 				AssertMsg(pSoldier, "GroupArrival for vehicle group. Invalid soldier pointer.");
 
-				SpendVehicleFuel(pSoldier, (INT16)(pGroup->uiTraverseTime * VRFuelPerMinute( pGroup, 6 )));	// VR: was * 6; drivers aboard save fuel
+				SpendVehicleFuel(pSoldier, (INT16)(pGroup->uiTraverseTime * VRFuelPerMinute( pGroup, 6 )));	// VR: was * 6; drivers save fuel
 
 				if (!VehicleFuelRemaining(pSoldier))
 				{
@@ -3623,7 +3623,7 @@ INT32 GetSectorMvtTimeForGroup( UINT8 ubSector, UINT8 ubDirection, GROUP *pGroup
 	if ( pGroup->usGroupTeam == OUR_TEAM && gGameOptions.fNewTraitSystem )
 	{
 		// yes, we have...
-		if ( (fSurvivalistHere && !fAir) || (stravelbackground_foot && fFoot) || (stravelbackground_car && (fCar || fTruck || fTracked)) || (stravelbackground_air && fAir) || VRVehicleBonusAboard( pGroup ) )	// VR: or a driver at the wheel, or a survivalist or a background in the vehicle
+		if ( (fSurvivalistHere && !fAir) || (stravelbackground_foot && fFoot) || (stravelbackground_car && (fCar || fTruck || fTracked)) || (stravelbackground_air && fAir) || VRVehicleBonusAboard( pGroup ) )	// VR: or driver, survivalist or background in the vehicle
 		{
 			// no more than certain number of simultaneous bonuses with diminishing returns
 			fSurvivalistHere = (min(gSkillTraitValues.ubSVMaxBonusesToTravelSpeed, fSurvivalistHere) * 2.5) / (1.0 + min(gSkillTraitValues.ubSVMaxBonusesToTravelSpeed, fSurvivalistHere) * 1.5);
@@ -3646,14 +3646,14 @@ INT32 GetSectorMvtTimeForGroup( UINT8 ubSector, UINT8 ubDirection, GROUP *pGroup
 //				iBestTraverseTime = max( 10, (iBestTraverseTime * (100 - (fSurvivalistHere * gSkillTraitValues.ubSVGroupTimeSpentForTravellingVehicle)) / 100) );
 
 				// yes, this background allows us to fly faster :-)
-				iBestTraverseTime = max( 9,  (iBestTraverseTime * (100 - VRVehicleTravelBackground( pGroup, BG_TRAVEL_AIR )) / 100));	// VR: was stravelbackground_air, counted for some group on foot
+				iBestTraverseTime = max( 9,  (iBestTraverseTime * (100 - VRVehicleTravelBackground( pGroup, BG_TRAVEL_AIR )) / 100));	// VR: was counted for some group on foot
 			}
 			else
 			{
 				// however, we cannot be quicker than the helicopter
-				iBestTraverseTime = max( 10, VRVehicleTraverseTime( pGroup, iBestTraverseTime ) );	// VR: was the survivalists' reduction alone, by a count made for some group on foot; now the vehicle's own survivalists, and a driver at the wheel
+				iBestTraverseTime = max( 10, VRVehicleTraverseTime( pGroup, iBestTraverseTime ) );	// VR: the vehicle's own survivalists and driver; was some group on foot
 
-				iBestTraverseTime = max( 10, (iBestTraverseTime * (100 - VRVehicleTravelBackground( pGroup, BG_TRAVEL_CAR )) / 100));	// VR: was stravelbackground_car, counted for some group on foot
+				iBestTraverseTime = max( 10, (iBestTraverseTime * (100 - VRVehicleTravelBackground( pGroup, BG_TRAVEL_CAR )) / 100));	// VR: was counted for some group on foot
 			}
 		}
 	}
@@ -4143,7 +4143,7 @@ BOOLEAN SaveStrategicMovementGroupsToSaveGameFile( HWFILE hFile )
 #include "SaveLoadGame.h"
 #include "GameVersion.h"
 #include "BufferMan.h"
-#include "VRVehicleList.h"	// VR: a travel group's members are saved with their soldier numbers
+#include "VRVehicleList.h"	// VR: members saved with soldier numbers
 
 BOOLEAN LoadStrategicMovementGroupsFromSavedGameFile(CHAR8** ppBuffer)
 {
@@ -4178,7 +4178,7 @@ BOOLEAN LoadStrategicMovementGroupsFromSavedGameFile(CHAR8** ppBuffer)
 		memset(pTemp, 0, sizeof(GROUP));
 
 		//Read in the node
-		if ( !( VRLoadingOldSave() ? VRLoadOldGroup( ppBuffer, pTemp ) : LoadDataFromBuffer(pTemp, *ppBuffer, sizeof(GROUP), "GROUP") ) )	// VR: 84 bytes then, see Vengeance/VROldSave.h
+		if ( !( VRLoadingOldSave() ? VRLoadOldGroup( ppBuffer, pTemp ) : LoadDataFromBuffer(pTemp, *ppBuffer, sizeof(GROUP), "GROUP") ) )	// VR: 84 bytes in old V:R
 			return false;
 
 		// Flugente: Up to now, GROUPs were either player-controlled (fPlayer = TRUE) or enemy-controlled (fPlayer = FALSE).
@@ -4316,7 +4316,7 @@ BOOLEAN SavePlayerGroupList( HWFILE hFile, GROUP *pGroup )
 	while( pTemp )
 	{
 		// Save the ubProfile ID for this node
-		uiProfileID = VRGroupMemberForSave( pTemp->ubProfileID, pTemp->pSoldier );	// VR: the soldier's number beside the profile, for two vehicles of one profile (Vengeance/VRVehicleList.h); was pTemp->ubProfileID
+		uiProfileID = VRGroupMemberForSave( pTemp->ubProfileID, pTemp->pSoldier );	// VR: plus the soldier's number, for two vehicles of one profile
 		FileWrite( hFile, &uiProfileID, sizeof( UINT32 ), &uiNumBytesWritten );
 		if( uiNumBytesWritten != sizeof( UINT32 ) )
 		{
@@ -4373,7 +4373,7 @@ BOOLEAN LoadPlayerGroupList( HWFILE hFile, GROUP **pGroup )
 
 		//Set up the current node
 		pTemp->ubProfileID = (ProfileID)uiProfileID;
-		sTempID = VRGroupMemberFromSave( uiProfileID );	// VR: the soldier the save names, else GetSoldierIDFromMercID( pTemp->ubProfileID ) as before
+		sTempID = VRGroupMemberFromSave( uiProfileID );	// VR: the saved soldier, else by profile
 
 		//Should never happen
 		Assert( sTempID != NOBODY );
@@ -4427,11 +4427,11 @@ BOOLEAN LoadPlayerGroupListBuffer(CHAR8** ppBuffer, GROUP** ppGroup)
 		// Load the ubProfile ID for this node
 		if ( !LoadDataFromBuffer(&uiProfileID, *ppBuffer, sizeof(UINT32), "PLAYERGROUP id") )
 			return false;
-		if ( VRLoadingOldSave() ) uiProfileID = VROldProfileNumber( uiProfileID );	// VR: old profile numbers, see Vengeance/VROldSave.h
+		if ( VRLoadingOldSave() ) uiProfileID = VROldProfileNumber( uiProfileID );	// VR: old profile numbers
 
 		//Set up the current node
 		pTemp->ubProfileID = (ProfileID)uiProfileID;
-		sTempID = VRGroupMemberFromSave( uiProfileID );	// VR: the soldier the save names, else GetSoldierIDFromMercID( pTemp->ubProfileID ) as before
+		sTempID = VRGroupMemberFromSave( uiProfileID );	// VR: the saved soldier, else by profile
 
 		//Should never happen
 		Assert(sTempID != NOBODY);
@@ -4511,7 +4511,7 @@ BOOLEAN LoadEnemyGroupStructFromSavedGameBuffer(CHAR8** ppBuffer, GROUP* pGroup)
 	memset(pEnemyGroup, 0, sizeof(ENEMYGROUP));
 
 	//Load the enemy struct
-	if ( !( VRLoadingOldSave() ? VRLoadOldEnemyGroup( ppBuffer, pEnemyGroup ) : LoadDataFromBuffer(pEnemyGroup, *ppBuffer, sizeof(ENEMYGROUP), "ENEMYGROUP") ) )	// VR: 29 bytes then, see Vengeance/VROldSave.h
+	if ( !( VRLoadingOldSave() ? VRLoadOldEnemyGroup( ppBuffer, pEnemyGroup ) : LoadDataFromBuffer(pEnemyGroup, *ppBuffer, sizeof(ENEMYGROUP), "ENEMYGROUP") ) )	// VR: 29 bytes in old V:R
 		return false;
 
 	//Assign the struct to the group list

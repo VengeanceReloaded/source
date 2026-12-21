@@ -41,8 +41,7 @@ static const char* ActionName( UINT16 usAction )
 	return( "another action" );
 }
 
-// What a click on the tile offers, and with a skill (0 or more) the end of the finished hack or read: what
-// SOLDIERTYPE::UpdateMultiTurnAction does after a hack and DoInteractiveAction after a read.
+// What a click on the tile offers; with a skill (0 or more), also the end of the finished hack or read.
 static void Use( INT32 iTile, INT32 iSkill, VRComputerLog Log )
 {
 	if ( !gfWorldLoaded || TileIsOutOfBounds( iTile ) )
@@ -89,8 +88,7 @@ static void Use( INT32 iTile, INT32 iSkill, VRComputerLog Log )
 	Log( "COMPUTER %d: skill %d, the script ran for action %d", iTile, iSkill, row.luaactionid );
 }
 
-// Forced, on the strategic map: the squads that stand in a sector are on one of its lower levels, each merc on a free
-// tile near the given one, and the army has nobody there. ESC then enters it.
+// Puts the sector's squads on a lower level near the tile, with no enemies there. ESC then enters it.
 static void Below( INT32 iColumn, INT32 iRow, INT32 iLevel, INT32 iTile, VRComputerLog Log )
 {
 	UNDERGROUND_SECTORINFO* pBelow = FindUnderGroundSector( (INT16)iColumn, (INT16)iRow, (UINT8)iLevel );

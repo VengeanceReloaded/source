@@ -13,7 +13,7 @@ struct
 	CHAR8				szCharData[MAX_CHAR_DATA_LENGTH+1];
 	MERCPROFILEGEAR		curMercStartingGear;
 	MERCPROFILEGEAR		(*curArray)[NUM_MERCSTARTINGGEAR_KITS];
-	UINT16				curIndex; // VR: was a byte. Holds the number of the current profile for whom we're reading gear.
+	UINT16				curIndex; // VR: was UINT8. Profile whose gear is being read.
 	UINT8				curGears; // Holds the number of gears read so far for one index number.
 	UINT32				maxArraySize;
 	
@@ -179,7 +179,7 @@ MercStartingGearEndElementHandle(void *userData, const XML_Char *name)
 		{
 			pData->curElement = ELEMENT;
 			pData->curMercStartingGear.mIndex   = (UINT16) atol(pData->szCharData);
-			pData->curIndex = (UINT16) atol(pData->szCharData);	// VR: was cut to a byte
+			pData->curIndex = (UINT16) atol(pData->szCharData);	// VR: was UINT8
 		}
 		else if(strcmp(name, "mName") == 0)
 		{

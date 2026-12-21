@@ -279,9 +279,9 @@ const int startingZ = 0;
 // WDS - make number of mercenaries, etc. be configurable
 #define CODE_MAXIMUM_NUMBER_OF_PLAYER_MERCS 254
 extern UINT16	giMAXIMUM_NUMBER_OF_PLAYER_MERCS;
-#define CODE_MAXIMUM_NUMBER_OF_PLAYER_VEHICLES 32	// VR: 6 in 1.13; more vehicles for the player (Vengeance/VRVehicleList.h; Andrzej, 16 December 2026: "Let's do 32.")
+#define CODE_MAXIMUM_NUMBER_OF_PLAYER_VEHICLES 32	// VR: 6 in 1.13
 extern UINT16	giMAXIMUM_NUMBER_OF_PLAYER_VEHICLES;
-#define CODE_MAXIMUM_NUMBER_OF_PLAYER_SLOTS (CODE_MAXIMUM_NUMBER_OF_PLAYER_MERCS+CODE_MAXIMUM_NUMBER_OF_PLAYER_VEHICLES)	// VR: in brackets; without them "2*slots" (Tactical/Auto Bandage.cpp) came out as 2*mercs+vehicles
+#define CODE_MAXIMUM_NUMBER_OF_PLAYER_SLOTS (CODE_MAXIMUM_NUMBER_OF_PLAYER_MERCS+CODE_MAXIMUM_NUMBER_OF_PLAYER_VEHICLES)	// VR: brackets matter: "2*slots" in Auto Bandage.cpp
 extern UINT16	giMAXIMUM_NUMBER_OF_PLAYER_SLOTS;
 #define CODE_MAXIMUM_NUMBER_OF_ENEMIES 256
 extern UINT16	giMAXIMUM_NUMBER_OF_ENEMIES;
@@ -294,7 +294,7 @@ extern UINT16	giMAXIMUM_NUMBER_OF_CIVS;
 
 // The following should be the largest from the above set of constants.
 //   Note: Is there any way to compute this via the preprocessor?
-#define LARGEST_NUMBER_IN_ANY_GROUP (CODE_MAXIMUM_NUMBER_OF_PLAYER_SLOTS)	// VR: 260 in 1.13, a number kept by hand; the player's mercs and vehicles are the largest group
+#define LARGEST_NUMBER_IN_ANY_GROUP (CODE_MAXIMUM_NUMBER_OF_PLAYER_SLOTS)	// VR: 260 in 1.13; mercs and vehicles are the largest group
 
 #define	MAX_NUM_SOLDIERS		(CODE_MAXIMUM_NUMBER_OF_PLAYER_MERCS+CODE_MAXIMUM_NUMBER_OF_PLAYER_VEHICLES+CODE_MAXIMUM_NUMBER_OF_ENEMIES+CODE_MAXIMUM_NUMBER_OF_CREATURES+CODE_MAXIMUM_NUMBER_OF_REBELS+CODE_MAXIMUM_NUMBER_OF_CIVS)
 #define	NUM_PLANNING_MERCS	8

@@ -628,7 +628,7 @@ static vfs::String getGameID()
 
 #include "crash_report.h"
 #include "GameVersion.h" // czVersionString, stamped into crash reports
-#include "VRCommandOffice.h"	// VR: the texts of the Arulco War Office
+#include "VRCommandOffice.h"	// VR: Arulco War Office texts
 #include <vfs/Aspects/vfs_logging.h>
 
 class VfsLogAdapter : public vfs::Aspects::ILogger
@@ -991,7 +991,7 @@ void GetRuntimeSettings( )
 	// with no LANGUAGE key this binds the build default, matching the static
 	// lang_default initialization the pointers start with.
 	BindLanguageStrings(g_lang);
-	VRCommandOfficeTexts();	// VR: the texts of the Arulco War Office, 1.13's Rebel Command (VRCommandOffice.h)
+	VRCommandOfficeTexts();	// VR: Arulco War Office texts
 
 	iResolution = (int)oProps.getIntProperty(L"Ja2 Settings", L"SCREEN_RESOLUTION", -1);
 	

@@ -1,7 +1,7 @@
 ///////////////////////////
 // C file include here
 #include "Render Z.h"
-#include "VRZoom.h"	// VR: zoom of the tactical view
+#include "VRZoom.h"	// VR: zoom
 ///////////////////////////
 
 	#include "renderworld.h"
@@ -23,8 +23,8 @@
 	#include "LogicalBodyTypes/BodyTypeDB.h"
 
 #include "Utilities.h"
-#include "VRArrival.h"	// VR: the parachute of hired arrivals
-#include "VRViewDrag.h"	// VR: dragging the view with the middle mouse button
+#include "VRArrival.h"	// VR: parachute arrival
+#include "VRViewDrag.h"	// VR: view drag
 
 UINT32 guiShieldGraphic = 0;
 BOOLEAN fShieldGraphicInit = FALSE;
@@ -2236,7 +2236,7 @@ static void RenderTiles(UINT32 uiFlags, INT32 iStartPointX_M, INT32 iStartPointY
 								// Should only be done once every cycle, or better yet, only and directly after a SOLDIERTYPE object has been altered (if at all possible)!
 								BodyType * bt = NULL;
 								if ((gGameSettings.fOptions[TOPTION_USE_LOGICAL_BODYTYPES] == TRUE)
-									&& !VRDrawnWhole(pSoldier)	// VR: a parachutist is one picture, not layers
+									&& !VRDrawnWhole(pSoldier)	// VR: a parachutist has no layers
 									&& (uiRowFlags == TILES_DYNAMIC_MERCS || uiRowFlags == TILES_DYNAMIC_HIGHMERCS || uiRowFlags == TILES_DYNAMIC_STRUCT_MERCS))
 								{
 									bt = bodyTypeDB->Find(pSoldier);
@@ -3204,7 +3204,7 @@ void DeleteFromWorld( UINT16 usTileIndex, UINT32 uiRenderTiles, UINT16 usIndex )
 // by the normal render cycle
 void ScrollBackground(UINT32 uiDirection, INT16 sScrollXIncrement, INT16 sScrollYIncrement )
 {
-	if ( VRZoomFactor( ) > 1 )	// VR: zoom: every frame is a full render, nothing to move
+	if ( VRZoomFactor( ) > 1 )	// VR: zoom: always a full render
 		return;
 
 	//RestoreBackgroundRects();
@@ -3253,7 +3253,7 @@ TILE_ANIMATION_DATA		*pAnimData;
 UINT32 cnt = 0;
 
 	gfRenderFullThisFrame = FALSE;
-	VRZoomRenderBegin( );	// VR: zoom: the world is drawn into the small view
+	VRZoomRenderBegin( );	// VR: zoom: draws into the small view
 
 	// If we are testing renderer, set background to pink!
 	if ( gTacticalStatus.uiFlags & DEBUGCLIFFS )
@@ -3439,7 +3439,7 @@ UINT32 cnt = 0;
 		UnLockVideoSurface(guiRENDERBUFFER);
 	}
 
-	VRZoomRenderEnd( );	// VR: zoom: the small view enlarged to the whole view
+	VRZoomRenderEnd( );	// VR: zoom: enlarges it
 }
 
 // Start with a center X,Y,Z world coordinate and render direction
@@ -4114,7 +4114,7 @@ void ScrollWorld( )
 		return;
 	}
 
-	if ( VRViewDragActive( ) )	// VR: while the middle mouse button drags the view, no edge or key scrolling
+	if ( VRViewDragActive( ) )	// VR: no scrolling during a view drag
 		return;
 
 	if ( gfIgnoreScrolling == 2 )
@@ -4567,7 +4567,7 @@ BOOLEAN ApplyScrolling( INT16 sTempRenderCenterX, INT16 sTempRenderCenterY, BOOL
 	BOOLEAN			fAllowScrollingHorizontal = FALSE;
 	BOOLEAN			fAllowScrollingVertical = FALSE;
 
-	VRZoomCentreAsked( sTempRenderCenterX, sTempRenderCenterY );	// VR: a drag may place the centre between tile middles
+	VRZoomCentreAsked( sTempRenderCenterX, sTempRenderCenterY );	// VR: a drag may centre between tile middles
 
 	//Makesure it's a multiple of 5
 	sMult = sTempRenderCenterX / CELL_X_SIZE;
@@ -4576,7 +4576,7 @@ BOOLEAN ApplyScrolling( INT16 sTempRenderCenterX, INT16 sTempRenderCenterY, BOOL
 	//Makesure it's a multiple of 5
 	sMult = sTempRenderCenterY / CELL_Y_SIZE;
 	sTempRenderCenterY = ( sMult * CELL_Y_SIZE ) + ( CELL_Y_SIZE / 2 );
-	VRZoomCentreFree( &sTempRenderCenterX, &sTempRenderCenterY );	// VR: a drag may place the centre between tile middles: tested where it is
+	VRZoomCentreFree( &sTempRenderCenterX, &sTempRenderCenterY );	// VR: a drag may centre between tile middles
 
 
 	// Find the diustance from render center to true world center
@@ -4599,7 +4599,7 @@ BOOLEAN ApplyScrolling( INT16 sTempRenderCenterX, INT16 sTempRenderCenterY, BOOL
 	// TOP LEFT
 	sX_S = ( gsVIEWPORT_END_X - gsVIEWPORT_START_X ) /2;
 	sY_S = ( gsVIEWPORT_END_Y - gsVIEWPORT_START_Y ) /2;
-	VRZoomHalfView( &sX_S, &sY_S );	// VR: zoom: the view shows less of the world
+	VRZoomHalfView( &sX_S, &sY_S );	// VR: zoom
 
 	sTopLeftWorldX = sScreenCenterX  - sX_S;
 	sTopLeftWorldY = sScreenCenterY  - sY_S;
@@ -4860,7 +4860,7 @@ BOOLEAN ApplyScrolling( INT16 sTempRenderCenterX, INT16 sTempRenderCenterY, BOOL
 					sMult = sTempRenderCenterY / CELL_Y_SIZE;
 
 				gsRenderCenterY = ( sMult * CELL_Y_SIZE ) + ( CELL_Y_SIZE / 2 );
-				VRZoomCentreKeep( sTempRenderCenterX, sTempRenderCenterY );	// VR: a drag may place the centre between tile middles
+				VRZoomCentreKeep( sTempRenderCenterX, sTempRenderCenterY );	// VR: a drag may centre between tile middles
 
 				//gsRenderCenterX = sTempRenderCenterX;
 				//gsRenderCenterY = sTempRenderCenterY;

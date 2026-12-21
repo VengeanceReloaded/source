@@ -1,6 +1,6 @@
 
 	#include "sgp.h"
-#include "VRZoom.h"	// VR: zoom of the tactical view
+#include "VRZoom.h"	// VR: zoom
 	#include "Radar Screen.h"
 	#include "sysutil.h"
 	#include "line.h"
@@ -442,7 +442,7 @@ void RenderRadarScreen( )
 	// TOP LEFT
 	sX_S = ( ( gsVIEWPORT_END_X - gsVIEWPORT_START_X ) /2 );
 	sY_S = ( ( gsVIEWPORT_END_Y - gsVIEWPORT_START_Y ) /2 );
-	VRZoomHalfView( &sX_S, &sY_S );	// VR: zoom: the frame on the radar shows what the view shows
+	VRZoomHalfView( &sX_S, &sY_S );	// VR: zoom: radar frame
 
 	sTopLeftWorldX = sScreenCenterX	- sX_S;
 	sTopLeftWorldY = sScreenCenterY	- sY_S;

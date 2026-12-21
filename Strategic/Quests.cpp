@@ -1,6 +1,6 @@
 	#include "sgp.h"
-#include "VRStory.h"	// VR: V:R's quests
-#include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
+#include "VRStory.h"	// VR: quests
+#include "VRRoles.h"	// VR: roles
 	#include "message.h"
 	#include "Quests.h"
 	#include "Game Clock.h"
@@ -44,7 +44,7 @@
 #include "LuaInitNPCs.h"
 
 #include "Luaglobal.h"
-#include "VRSaveGame.h"	// VR: fact count of older saves
+#include "VRSaveGame.h"	// VR: older saves' fact count
 
 // anv: Waldo The Mechanic - for fact checking with helicopter
 #include "Vehicles.h"
@@ -673,7 +673,7 @@ DebugMsg (TOPIC_JA2,DBG_LEVEL_3,"Quests");
 
 BOOLEAN CheckFact( UINT16 usFact, ProfileID ubProfileID )
 {
-	VRUpdateComputedFact( usFact, ubProfileID );	// VR: facts of V:R's quests that are worked out on demand
+	VRUpdateComputedFact( usFact, ubProfileID );	// VR: facts worked out on demand
 
 
 //	LuaCheckFact ( usFact, ubProfileID, 0 );
@@ -1307,7 +1307,7 @@ BOOLEAN CheckFact( UINT16 usFact, ProfileID ubProfileID )
 			break;
 
 		case FACT_VEHICLE_PRESENT:
-			gubFact[usFact] = CheckFact( FACT_OK_USE_HUMMER, ubProfileID ) && ( (FindSoldierByProfileID( PROF_HUMMER, TRUE ) != NULL) || (FindSoldierByProfileID( PROF_ICECREAM, TRUE ) != NULL) || (VRVehicleToRefuel() != NULL) );	// VR: the Pickup or Cobra's Jeep
+			gubFact[usFact] = CheckFact( FACT_OK_USE_HUMMER, ubProfileID ) && ( (FindSoldierByProfileID( PROF_HUMMER, TRUE ) != NULL) || (FindSoldierByProfileID( PROF_ICECREAM, TRUE ) != NULL) || (VRVehicleToRefuel() != NULL) );	// VR: Pickup or Cobra's Jeep
 			break;
 
 		case FACT_PLAYER_KILLED_BOXERS:
@@ -1388,7 +1388,7 @@ void StartQuest( UINT8 ubQuest, INT16 sSectorX, INT16 sSectorY )
 
 void InternalStartQuest( UINT8 ubQuest, INT16 sSectorX, INT16 sSectorY, BOOLEAN fUpdateHistory )
 {
-	VRQuestIsStarting( ubQuest );	// VR: what V:R adds when a quest starts (the MIA files)
+	VRQuestIsStarting( ubQuest );	// VR: own quest starts
 #ifdef LUA_QUESTS
 		LuaInternalQuest( ubQuest, sSectorX, sSectorY, fUpdateHistory, 1);
 #else
@@ -1660,7 +1660,7 @@ BOOLEAN LoadQuestInfoFromSavedGameFile(CHAR8** ppBuffer, UINT8 MaxQuest)
 		return false;
 
 	//Save all the states for the facts
-	// VR: a save from before V:R raised NUM_FACTS holds fewer facts; the rest start out false
+	// VR: older saves hold fewer facts; the rest are false
 	memset( gubFact, 0, sizeof( gubFact ) );
 	if ( !LoadDataFromBuffer(gubFact, *ppBuffer, VRNumFactsInLoadingSaveGame(), "QuestInfo NUM_FACTS") )
 		return false;

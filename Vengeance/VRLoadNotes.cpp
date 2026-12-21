@@ -1,4 +1,3 @@
-// Where the load of a saved game stands, and why it failed (VRLoadNotes.h).
 
 #include "VRLoadNotes.h"
 #include "BufferMan.h"
@@ -12,7 +11,7 @@ static std::string gStep;
 struct VRLoadStep { std::string name; INT32 iStart; };
 static std::vector<VRLoadStep> gSteps;
 
-// The step before a new one: where its first read began is known now.
+// Now the last step's first read is known.
 static void CloseStep( void )
 {
 	if ( !gSteps.empty() && gSteps.back().iStart < 0 )
@@ -56,7 +55,7 @@ void VRNoteLoadIsOver( void )
 
 void VRLoadFails( const CHAR8* szWhy )
 {
-	// a read that ran past the end has noted itself, with its place in the file
+	// a read past the end has noted itself
 	if ( !gfBufferLoadFailed )
 	{
 		gszBufferLoadFailedAt = szWhy;

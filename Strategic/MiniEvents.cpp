@@ -210,11 +210,11 @@ namespace MiniEventHelpers
 					skillCount++;
 			}
 
-			// VR: not past the end of the list
+			// VR: stay inside the list
 			if (firstAvailableIndex < sizeof(gMercProfiles[merc->ubProfile].bSkillTraits) / sizeof(gMercProfiles[merc->ubProfile].bSkillTraits[0]) && (skillCount == 0 || (IsMajorSkill(skillId) && skillCount < 2)))
 			{
 				*(skillTraits + firstAvailableIndex) = skillId;
-				merc->stats.ubSkillTraits[firstAvailableIndex] = skillId;	// VR: the soldier too, or he has the skill only when hired again
+				merc->stats.ubSkillTraits[firstAvailableIndex] = skillId;	// VR: or he gets it only when hired again
 			}
 		});
 
@@ -541,7 +541,7 @@ namespace MiniEventHelpers
 
 		for (int index = 0; index < ubNumberOfVehicles; ++index)
 		{
-			if (index == vehicleId && pVehicleList[index].fValid == TRUE)	// VR: the merc's own vehicle, not the first there is
+			if (index == vehicleId && pVehicleList[index].fValid == TRUE)	// VR: his own vehicle, not the first
 			{
 				SOLDIERTYPE* vehicle = GetSoldierStructureForVehicle(index);
 
@@ -590,7 +590,7 @@ namespace MiniEventHelpers
 
 		for (int index = 0; index < ubNumberOfVehicles; ++index)
 		{
-			if (index == vehicleId && pVehicleList[index].fValid == TRUE)	// VR: the merc's own vehicle, not the first there is
+			if (index == vehicleId && pVehicleList[index].fValid == TRUE)	// VR: his own vehicle, not the first
 			{
 				SOLDIERTYPE* vehicle = GetSoldierStructureForVehicle(index);
 

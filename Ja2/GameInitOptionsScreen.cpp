@@ -21,7 +21,7 @@
 #include "SaveLoadScreen.h"
 #include <vfs/Core/vfs.h>
 #include <vfs/Tools/vfs_property_container.h>
-#include "VRStartScreen.h"	// VR: V:R's controls on this screen
+#include "VRStartScreen.h"	// VR: own controls
 
 
 #ifdef JA2UB
@@ -2971,7 +2971,7 @@ UINT32	GameInitOptionsScreenInit( void )
 	// Turn limit
 	gGameOptions.fTurnTimeLimit	= FALSE;
 
-	VRStartScreenInit();	// VR: defaults of V:R's own start options
+	VRStartScreenInit();	// VR: defaults
 
 	return (1);
 }
@@ -3422,7 +3422,7 @@ BOOLEAN		EnterGIOScreen()
 
 	BlitBufferToBuffer(guiRENDERBUFFER, guiSAVEBUFFER, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT );
 
-	// VR: V:R's own controls, in the free slots at the bottom of the second and third columns
+	// VR: free slots at the bottom of columns 2 and 3
 	VRStartScreenEnter( (INT16)(SECOND_COLUMN_X + COMBO_X_OFFSET), (INT16)(GIO_IRON_MAN_SETTING_Y), (INT16)(THIRD_COLUMN_X + COMBO_X_OFFSET) );
 
 	gfGIOButtonsAllocated = TRUE;
@@ -4306,7 +4306,7 @@ BOOLEAN		ExitGIOScreen()
 
 void HandleGIOScreen()
 {
-	VRStartScreenHandle();	// VR: carries on after V:R's own question
+	VRStartScreenHandle();	// VR: after our own question
 
 	if( gubGameOptionScreenHandler != GIO_NOTHING )
 	{
@@ -4457,7 +4457,7 @@ BOOLEAN		RenderGIOScreen()
 	DisplayWrappedString( (UINT16)(GIO_SQUAD_SIZE_SETTING_X+GIO_OFFSET_TO_TEXT + 1), (UINT16)(GIO_SQUAD_SIZE_SETTING_Y-GIO_GAP_BN_SETTINGS + GIO_TITLE_DISTANCE - 12), GIO_SQUAD_SIZE_SETTING_WIDTH, 2, GIO_TOGGLE_TEXT_FONT, GIO_TOGGLE_TEXT_COLOR, gzGIOScreenText[ GIO_SQUAD_SIZE_TITLE_TEXT ], FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
 	DisplayWrappedString( (UINT16)(GIO_SQUAD_SIZE_SETTING_X+GIO_OFFSET_TO_TEXT + 1), (GIO_SQUAD_SIZE_SETTING_Y+6), GIO_SQUAD_SIZE_SETTING_WIDTH, 2, GIO_TOGGLE_TEXT_FONT, GIO_TOGGLE_TEXT_COLOR, gzGIOScreenText[ iCurrentSquadSize + (GIO_SQUAD_SIZE_TITLE_TEXT + 1) ], FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
 
-	VRStartScreenRender();	// VR: V:R's own controls
+	VRStartScreenRender();	// VR: own controls
 
 	return( TRUE );
 }
@@ -4508,7 +4508,7 @@ void BtnGIODoneCallback(GUI_BUTTON *btn,INT32 reason)
 	{
 		btn->uiFlags &= (~BUTTON_CLICKED_ON );
 
-		if ( !VRStartScreenAsksBeforeStart() )	// VR: Die Hard mode is confirmed first; after a "yes" VRStartScreenHandle asks the questions below
+		if ( !VRStartScreenAsksBeforeStart() )	// VR: Die Hard is confirmed first; VRStartScreenHandle then asks these
 		//if the user doesnt have IRON MAN mode selected
 		if( !DisplayMessageToUserAboutIronManMode() )
 		{
@@ -4695,7 +4695,7 @@ void DoneFadeOutForExitGameInitOptionScreen( void )
 	gGameOptions.fNewTraitSystem = GetCurrentTraitsOptionButtonSetting();
 	gGameOptions.ubProgressSpeedOfItemsChoices = min( GIO_PROGRESS_VERY_FAST, iCurrentProgressSetting );
 
-	VRStartScreenApply();	// VR: V:R's own start options
+	VRStartScreenApply();	// VR: own options
 	
 	gubGIOExitScreen = INTRO_SCREEN;
 

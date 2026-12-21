@@ -1,6 +1,6 @@
 	#include "sgp.h"
-#include "VRPilot.h"	// VR: a pilot's helicopter lines
-#include "VRSnitchLines.h"	// VR: a snitch's line variants and the second name
+#include "VRPilot.h"	// VR: pilots' helicopter lines
+#include "VRSnitchLines.h"	// VR: snitch line variants
 	#include "Encrypted File.h"
 	#include "faces.h"
 	#include "WCheck.h"
@@ -2014,7 +2014,7 @@ BOOLEAN ExecuteCharacterDialogue( ProfileID ubCharacterNum, UINT16 usQuoteNum, I
 	UINT32	uiSoundID;
 	SOLDIERTYPE *pSoldier;
 
-	VRDialogueStarts( ubCharacterNum, usQuoteNum, bUIHandlerID );	// VR: notes whether this line comes from the speaker's NPC-style set
+	VRDialogueStarts( ubCharacterNum, usQuoteNum, bUIHandlerID );	// VR: notes if the line is from the NPC-style set
 
 	// Check if we are dead now or not....( if from a soldier... )
 
@@ -2333,7 +2333,7 @@ static CHAR8 *GetDialogueDataFilename( ProfileID ubCharacterNum, UINT16 usQuoteN
 			sprintf( zFileName, "NPCDATA\\d_%03d.EDT", usVoiceSet );
 		}
 	}
-	else if ( VRSpeaksFromNPCSet( ubCharacterNum ) ||	// VR: a pilot's helicopter line, whatever kind of character he is
+	else if ( VRSpeaksFromNPCSet( ubCharacterNum ) ||	// VR: pilots' helicopter lines
 			( gMercProfiles[ubCharacterNum].Type == PROFILETYPE_RPC || gMercProfiles[ubCharacterNum].Type == PROFILETYPE_NPC ) &&
 			( !( gMercProfiles[ ubCharacterNum ].ubMiscFlags & PROFILE_MISC_FLAG_RECRUITED )
 			|| ProfileCurrentlyTalkingInDialoguePanel( ubCharacterNum )
@@ -2656,7 +2656,7 @@ BOOLEAN GetSnitchDialogue( ProfileID ubCharacterNum, UINT16 usQuoteNum, UINT32 i
 	//STR8 pFilename3;
 	//CHAR16	zDialogueTextTemp[ QUOTE_MESSAGE_SIZE ];
 	BOOLEAN fTextAvailable = FALSE;
-	UINT8 ubVariant = 0;	// VR: which variant of the line is spoken (VRSnitchLines.h)
+	UINT8 ubVariant = 0;	// VR: line variant
 
 	// first things first	- grab the text (if player has SUBTITLE PREFERENCE ON)
 	//if ( gGameSettings.fOptions[ TOPTION_SUBTITLES ] )
@@ -2667,7 +2667,7 @@ BOOLEAN GetSnitchDialogue( ProfileID ubCharacterNum, UINT16 usQuoteNum, UINT32 i
 			 //SnitchDialogueDataFileExistsForProfile( ubCharacterNum, 0, FALSE, &pFilename, TRUE ) && )
 		{
 
-			ubVariant = VRSnitchLoadLine( gMercProfiles[ubCharacterNum].usVoiceIndex, usQuoteNum, iDataSize, zDialogueText );	// VR: the line or one of its variants, picked at random
+			ubVariant = VRSnitchLoadLine( gMercProfiles[ubCharacterNum].usVoiceIndex, usQuoteNum, iDataSize, zDialogueText );	// VR: random variant
 
 			// Flugente: replaced SnitchDialogueReplaceMercNicksWithProperData with ReplaceTextWithOtherText - less complicated an can be used for other things than merc names
 			ReplaceTextWithOtherText( zDialogueText, L"$MERCNICK$", gMercProfiles[ubTargetProfile].zNickname );
@@ -2702,8 +2702,8 @@ BOOLEAN GetSnitchDialogue( ProfileID ubCharacterNum, UINT16 usQuoteNum, UINT32 i
 
 	// Copy
 	strcpy( zSoundFiles[0], GetSnitchDialogueDataFilename( ubCharacterNum, ubTargetProfile, TRUE, TRUE ) );
-	VRSnitchLineSoundFile( gMercProfiles[ubCharacterNum].usVoiceIndex, usQuoteNum, ubVariant, zSoundFiles[1] );	// VR: the recording of the variant picked
-	VRSnitchSecondNameSoundFile( gMercProfiles[ubCharacterNum].usVoiceIndex, ubSecondaryTargetProfile, zSoundFiles[2] );	// VR: the second name with its own intonation (NAMES_ALT)
+	VRSnitchLineSoundFile( gMercProfiles[ubCharacterNum].usVoiceIndex, usQuoteNum, ubVariant, zSoundFiles[1] );	// VR: the variant's recording
+	VRSnitchSecondNameSoundFile( gMercProfiles[ubCharacterNum].usVoiceIndex, ubSecondaryTargetProfile, zSoundFiles[2] );	// VR: second name has its own intonation (NAMES_ALT)
 
 	*puiSound1ID = NO_SAMPLE;
 	*puiSound2ID = NO_SAMPLE;

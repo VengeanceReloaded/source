@@ -24,8 +24,7 @@
 
 // ---- the lists, checked against 1.13's enums at compile time
 
-// 1.13's types in 1.13's order: the place in this list is a type's number in 1.13, in the tileset table and in a
-// map file
+// A type's place here is its number in 1.13, in the tileset table and in map files.
 static const UINT16 s113Type[] =
 {
 #define VR_T( name ) name,
@@ -37,29 +36,29 @@ static_assert( NUMBEROFTILETYPES == VR_113_TILE_TYPE_COUNT + VR_POOL_TYPE_COUNT,
 static_assert( VR_113_TILE_TYPE_COUNT < 255, "a map file's type byte cannot name every 1.13 type and keep 255 for the pool" );
 static_assert( VR_POOL_HIGHEST_NUMBER < 64000, "the pool's own numbers must fit two bytes with room for the save code" );
 
-// every block ends right before its 1.13 type, in the list of types and in the list of tiles
+// every block ends right before its 1.13 type, in both lists
 #define VR_B( X, tile ) \
 	static_assert( VRPOOL_##X##_END + 1 == X, "a block of pool types is not right before its 1.13 type (TileDat.h, enum TileTypeDefines)" ); \
 	static_assert( VRPOOL_##X##_TILEEND + 1 == tile, "a block of pool tiles is not right before its 1.13 type's first tile (TileDat.h, enum TileDefines)" );
 VR_POOL_BLOCKS( VR_B )
 #undef VR_B
 
-// the pool's tiles all lie below 32767: a shadow's partner and the door lists are kept in 15 bits
+// shadow partners and door lists are kept in 15 bits
 static_assert( FIRSTSWITCHES21 < 32767, "the tiles a map can hold no longer fit the 15-bit tile numbers (shadow partners, door lists)" );
 
 struct POOL_RECORD
 {
-	UINT16		usNumber;			// its own number, for files; never changes (docs/tilesets/pool.tsv)
-	UINT16		usBlockType;		// the block's first type
-	UINT16		usBlockTypes;		// how many types the block holds
-	UINT16		usBlockTile;		// the block's first tile
-	UINT16		usBaseType;			// the 1.13 type it behaves like
-	UINT8		ubSet;				// the tileset whose folder holds the file
+	UINT16		usNumber;			// for files; never changes
+	UINT16		usBlockType;
+	UINT16		usBlockTypes;
+	UINT16		usBlockTile;
+	UINT16		usBaseType;			// 1.13 type it behaves like
+	UINT8		ubSet;				// tileset whose folder holds the file
 	const char*	szFile;
-	UINT16		usPartner;			// a structure's shadow, a shadow's structure: that pool type's number; 0 none
+	UINT16		usPartner;			// its shadow or structure: pool number, 0 none
 	UINT16		usTiles;
 	UINT8		fShadow;
-	UINT16		usRoad;				// a road picture's road pieces: that pool type's number; 0 none
+	UINT16		usRoad;				// a road picture's pieces: pool number, 0 none
 };
 
 static const POOL_RECORD sRecord[] =
@@ -68,28 +67,28 @@ static const POOL_RECORD sRecord[] =
 	{ number, VRPOOL_##block, VR_POOL_COUNT_##block, VRPOOL_##block##_TILE1, base, set, file, partner, tiles, shadow, road },
 #include "VRTilePoolData.inc"
 #undef VR_POOL_RECORD
-	{ 0, 0, 0, 0, 0, 0, "", 0, 0, 0, 0 }	// so that an empty pool still compiles
+	{ 0, 0, 0, 0, 0, 0, "", 0, 0, 0, 0 }	// an empty pool must compile
 };
 static const INT32 RECORDS = sizeof( sRecord ) / sizeof( sRecord[ 0 ] ) - 1;
 static_assert( sizeof( sRecord ) / sizeof( sRecord[ 0 ] ) - 1 == VR_POOL_TYPE_COUNT, "VRTilePoolData.inc and VRTilePoolList.h are out of step: run Vengeance/tools/tile_pool_make.py" );
 
-#define MAP_FILE_POOL_TYPE		255			// a pool tile's type byte in a map file
-#define SAVE_FIRST_POOL			1000		// a pool type in a saved game: this plus its own number
-static const char MAP_FILE_MARK[ 8 ] = { 'V', 'R', 'P', 'O', 'O', 'L', '0', '1' };	// the last 8 bytes of a map file that holds pool tiles
+#define MAP_FILE_POOL_TYPE		255			// type byte of a pool tile
+#define SAVE_FIRST_POOL			1000		// plus its own number
+static const char MAP_FILE_MARK[ 8 ] = { 'V', 'R', 'P', 'O', 'O', 'L', '0', '1' };	// ends a map file with pool tiles
 
 // ---- made once at the start
 
 static BOOLEAN	sfReady = FALSE;
 static UINT16	sTypeOfRecord[ VR_POOL_TYPE_COUNT + 1 ];
-static UINT16	sTileOfRecord[ VR_POOL_TYPE_COUNT + 1 ];		// its first tile
+static UINT16	sTileOfRecord[ VR_POOL_TYPE_COUNT + 1 ];		// first tile
 static INT16	sRecordOfType[ NUMBEROFTILETYPES ];				// -1: a 1.13 type
-static INT16	sRecordOfNumber[ VR_POOL_HIGHEST_NUMBER + 1 ];	// -1: no such pool type (any more)
-static UINT8	s113OfType[ NUMBEROFTILETYPES ];				// a 1.13 type's number in 1.13; 255 for a pool type
-static UINT16	s113Tiles[ VR_113_TILE_TYPE_COUNT ];			// 1.13's tiles per type, by 1.13's number
-static UINT32	s113FirstTile[ VR_113_TILE_TYPE_COUNT + 1 ];	// 1.13's first tile of a type, by 1.13's number
-static UINT32	sFirstTileOfType[ NUMBEROFTILETYPES + 1 ];		// the first tile of a type in this build, as the list of tiles has it
+static INT16	sRecordOfNumber[ VR_POOL_HIGHEST_NUMBER + 1 ];	// -1: no such pool type
+static UINT8	s113OfType[ NUMBEROFTILETYPES ];				// 255: a pool type
+static UINT16	s113Tiles[ VR_113_TILE_TYPE_COUNT ];			// tiles per type, 1.13's numbers
+static UINT32	s113FirstTile[ VR_113_TILE_TYPE_COUNT + 1 ];	// first tile per type, 1.13's numbers
+static UINT32	sFirstTileOfType[ NUMBEROFTILETYPES + 1 ];		// in this build
 static CHAR8	sPoolName[ VR_POOL_TYPE_COUNT + 1 ][ 16 ];
-static UINT8	sTerrain[ VR_POOL_TYPE_COUNT + 1 ];			// what its tileset's terrain routine gives its base type; NOT_SET: nothing
+static UINT8	sTerrain[ VR_POOL_TYPE_COUNT + 1 ];			// from its tileset's terrain routine, or NOT_SET
 static BOOLEAN	sfTerrainKnown = FALSE;
 #define NOT_SET	0xFF
 
@@ -117,7 +116,7 @@ void VRTilePoolInit( void )
 		return;
 	sfReady = TRUE;
 
-	// 1.13's per-type tables are written out in 1.13's order; spread them to the order of the list
+	// 1.13's per-type tables are in 1.13's order; spread them
 	STR names[ VR_113_TILE_TYPE_COUNT ];
 	UINT32 uiTile = 0;
 	for ( INT32 n = 0; n < VR_113_TILE_TYPE_COUNT; ++n )
@@ -140,7 +139,6 @@ void VRTilePoolInit( void )
 		s113OfType[ s113Type[ n ] ] = (UINT8)n;
 	}
 
-	// the pool types: block by block as the records stand
 	INT32 iInBlock = 0;
 	UINT32 uiTilesInBlock = 0;
 	for ( INT32 r = 0; r < RECORDS; ++r )
@@ -165,7 +163,7 @@ void VRTilePoolInit( void )
 		uiTilesInBlock += rec.usTiles;
 	}
 
-	// every type's first tile, as the list of tiles (enum TileDefines) has it
+	// as enum TileDefines has it
 	uiTile = 0;
 	for ( INT32 t = 0; t < NUMBEROFTILETYPES; ++t )
 	{
@@ -180,8 +178,8 @@ void VRTilePoolInit( void )
 			break;
 		}
 
-	// The map editor finds a door's shadow by its place in the run (Editor/edit_sys.cpp, PasteSingleWallCommon):
-	// the k-th pool door's shadow has to be the k-th pool door shadow.
+	// The map editor finds a door's shadow by its place in the run (PasteSingleWallCommon):
+	// the k-th pool door needs the k-th pool door shadow.
 	for ( INT32 r = 0; r < RECORDS; ++r )
 		if ( sRecord[ r ].usBlockType == VRPOOL_FOURTHDOOR )
 		{
@@ -193,7 +191,7 @@ void VRTilePoolInit( void )
 			}
 		}
 
-	// the door lists: tiles 1, 6, 11 and 16 of a door type open towards 5, 10, 15 and 20, and back
+	// door tiles 1, 6, 11, 16 open towards 5, 10, 15, 20, and back
 	INT32 iDoor = 0;
 	while ( gOpenDoorList[ iDoor ] != -1 )
 		++iDoor;
@@ -216,7 +214,7 @@ void VRTilePoolInit( void )
 
 INT32 VRTilesetTableSlot( INT32 iTableIndex )
 {
-	// past 1.13's list: no such type; the reader of the table drops what is not below the number of types
+	// past 1.13's list: the reader drops NUMBEROFTILETYPES
 	return( iTableIndex >= 0 && iTableIndex < VR_113_TILE_TYPE_COUNT ? s113Type[ iTableIndex ] : NUMBEROFTILETYPES );
 }
 
@@ -262,16 +260,14 @@ const char* VRTilePoolShadeName( UINT32 uiType )
 	return( szName );
 }
 
-void SetTilesetOneTerrainValues();	// TileEngine/WorldDat.cpp: what a tileset without a routine of its own gets
+void SetTilesetOneTerrainValues();	// TileEngine/WorldDat.cpp
 
 void VRTilePoolSetTerrain( void )
 {
 	if ( !sfTerrainKnown )
 	{
-		// Each terrain routine writes the terrain of some of 1.13's slots (the textures, the floors, the roads) into
-		// their loaded graphics; the others keep what their file's own properties say. Run every routine a pool
-		// type's tileset has, read what it gives the pool type's base type, if anything, and put back what the map's
-		// own routine had written.
+		// Terrain routines write into the loaded graphics of 1.13's slots. Run each pool tileset's routine,
+		// read what it gives the base type, then restore what the map's own routine wrote.
 		UINT8 ubHave[ VR_113_TILE_TYPE_COUNT ];
 		for ( INT32 n = 0; n < VR_113_TILE_TYPE_COUNT; ++n )
 			ubHave[ n ] = gTileSurfaceArray[ s113Type[ n ] ] ? gTileSurfaceArray[ s113Type[ n ] ]->ubTerrainID : 0;
@@ -314,13 +310,13 @@ void VRTilePoolSetValues( UINT16 usType, UINT16 usTile, void* pTileElement )
 	TILE_ELEMENT* pTile = (TILE_ELEMENT*)pTileElement;
 	const POOL_RECORD& rec = sRecord[ r ];
 
-	// as 1.13's two lists of shadow partners do for its own slots
+	// like 1.13's two lists of shadow partners
 	const INT32 iPartner = rec.usPartner ? sRecordOfNumber[ rec.usPartner ] : -1;
 	if ( iPartner >= 0 )
 	{
 		pTile->sBuddyNum = (INT16)( sTileOfRecord[ iPartner ] + ( usTile - sTileOfRecord[ r ] ) );
 		if ( rec.fShadow )
-			pTile->uiFlags |= gTileDatabase[ pTile->sBuddyNum ].uiFlags;	// the structure's; its block stands before the shadows'
+			pTile->uiFlags |= gTileDatabase[ pTile->sBuddyNum ].uiFlags;	// the structures' block stands before the shadows'
 		else
 			pTile->uiFlags |= HAS_SHADOW_BUDDY;
 	}
@@ -348,12 +344,12 @@ INT32 VRTileFrom113( INT32 iTile )
 	return( iTile + VR_POOL_TILE_COUNT );
 }
 
-extern UINT32 guiMaxTileCacheSize;	// TileEngine/Tile Cache.cpp; its header does not name it
+extern UINT32 guiMaxTileCacheSize;	// TileEngine/Tile Cache.cpp
 
 BOOLEAN VRTilePoolCheckDatabase( void )
 {
 	BOOLEAN fGood = TRUE;
-	// the tile cache's numbers lie between the end of the list and NO_TILE: a real tile numbered from TILE_CACHE_START_INDEX up would be taken for a cached one (the crash on erasing a shown path, 16 December 2026, when that line was still 1.13's 36000)
+	// a real tile numbered from TILE_CACHE_START_INDEX up would be taken for a cached one and crash
 	if ( giNumberOfTiles > TILE_CACHE_START_INDEX )
 	{
 		Complain( "the list holds %d tiles; tile numbers from %d up are the tile cache's (TILE_CACHE_START_INDEX) and from %d up are not tiles to the game (NO_TILE): the pool and NUM_P_ITEMS together are too large", (INT32)giNumberOfTiles, (INT32)TILE_CACHE_START_INDEX, (INT32)NO_TILE );
@@ -364,7 +360,7 @@ BOOLEAN VRTilePoolCheckDatabase( void )
 		Complain( "the tile cache's %d numbers from %d run into NO_TILE (%d)", (INT32)guiMaxTileCacheSize, (INT32)TILE_CACHE_START_INDEX, (INT32)NO_TILE );
 		fGood = FALSE;
 	}
-	// a few of 1.13's fixed tiles, before, between and after the blocks
+	// fixed 1.13 tiles before, between and after the blocks
 	static const struct { UINT16 usType; UINT32 uiTile; const char* szName; } check[] =
 	{
 		{ FIRSTTEXTURE, FIRSTTEXTURE1, "FIRSTTEXTURE1" }, { DEEPWATERTEXTURE, DEEPWATERTEXTURE1, "DEEPWATERTEXTURE1" },
@@ -416,7 +412,7 @@ UINT8 VRTileTypeToMapFile( UINT32 uiType )
 void VRTilePoolMapSaveEnd( UINT32 hFile )
 {
 	if ( sSaveNumbers.empty() )
-		return;		// no pool tile on the map: the file is what 1.13 writes
+		return;		// no pool tile: the file stays as 1.13 writes it
 	UINT32 uiWritten = 0;
 	const UINT32 uiCount = (UINT32)sSaveNumbers.size();
 	FileWrite( hFile, &sSaveNumbers[ 0 ], uiCount * sizeof( UINT16 ), &uiWritten );
@@ -580,14 +576,13 @@ BOOLEAN VRTilePoolOwnSlotHasName( UINT32 uiType )
 	return( sfOwn[ r ] );
 }
 
-// ---- for tests (VRTest.h: the step commontiles)
+// ---- for tests
 
 static const char* SlotWords( INT32 iType )
 {
 	return( iType >= 0 && iType < giNumberOfTileTypes && gTileSurfaceName[ iType ] ? gTileSurfaceName[ iType ] : "none" );
 }
 
-// What stands on the tile, as the game holds it.
 static void WriteTile( INT32 sGridNo, const char* szLabel, VRTilePoolLog Log )
 {
 	INT32 iNodes = 0;
@@ -637,7 +632,7 @@ void VRTilePoolTest( UINT16 usProfile, BOOLEAN fKeep, VRTilePoolLog Log )
 	{
 		const char* szFile = files[ f ];
 
-		// where the map's own tileset has the file, the base tileset's row counted for the slots it leaves empty
+		// empty slots count as the base tileset's
 		INT32 iOwn = -1;
 		for ( INT32 n = 0; n < VR_113_TILE_TYPE_COUNT && iOwn < 0; ++n )
 		{
@@ -656,7 +651,6 @@ void VRTilePoolTest( UINT16 usProfile, BOOLEAN fKeep, VRTilePoolLog Log )
 		if ( !pSoldier )
 			continue;
 
-		// what is built with this picture, and with what
 		INT32 iConstruct = -1;
 		for ( INT32 i = 0; i < STRUCTURE_CONSTRUCT_MAX && iConstruct < 0; ++i )
 			if ( gStructureConstruct[ i ].usCreationItem && _stricmp( gStructureConstruct[ i ].szTileSetName, szFile ) == 0 )
@@ -667,11 +661,11 @@ void VRTilePoolTest( UINT16 usProfile, BOOLEAN fKeep, VRTilePoolLog Log )
 			continue;
 		}
 
-		// a free tile near him: nothing standing on it, nobody on it, and dry (the game builds nothing in water)
+		// a free tile near him, not water (nothing can be built there)
 		INT32 sTile = NOWHERE;
 		for ( ; iPlace < 400 && sTile == NOWHERE; ++iPlace )
 		{
-			// his own row first, so that a picture of the screen shows what was built
+			// his own row first, to be on screen
 			const INT32 sTry = pSoldier->sGridNo + 3 + ( iPlace % 20 ) * 2 + ( ( iPlace / 20 + 10 ) % 20 - 10 ) * 2 * WORLD_COLS;
 			if ( TileIsOutOfBounds( sTry ) || !GridNoOnVisibleWorldTile( sTry ) || gpWorldLevelData[ sTry ].pStructureHead || gpWorldLevelData[ sTry ].pStructHead
 				 || WhoIsThere2( sTry, 0 ) != NOBODY || gubWorldMovementCosts[ sTry ][ EAST ][ 0 ] >= TRAVELCOST_BLOCKED || TERRAIN_IS_WATER( GetTerrainType( sTry ) ) )
@@ -699,7 +693,6 @@ void VRTilePoolTest( UINT16 usProfile, BOOLEAN fKeep, VRTilePoolLog Log )
 			continue;
 		}
 
-		// and taken down again with the tool the data names for it
 		INT32 iDeconstruct = -1;
 		for ( INT32 i = 0; i < STRUCTURE_DECONSTRUCT_MAX && iDeconstruct < 0; ++i )
 			if ( gStructureDeconstruct[ i ].usDeconstructItem && _stricmp( gStructureDeconstruct[ i ].szTileSetName, szFile ) == 0 )

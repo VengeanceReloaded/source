@@ -973,7 +973,7 @@ BOOLEAN BltVideoObjectToBuffer( UINT16 *pBuffer, UINT32 uiDestPitchBYTES, HVOBJE
 				sprintf(errorText, "Video object index is larger than the number of images. Filename: %s", hSrcVObject->ImageFile);
 				SGP_THROW_IFFALSE(usIndex < hSrcVObject->usNumberOf16BPPObjects, errorText);
 				image = &hSrcVObject->p16BPPObject[usIndex];
-				Blt32BPPTo16BPPTransClip( pBuffer, uiDestPitchBYTES,	// VR: cut to the clipping rectangle, as 8-bit pictures are
+				Blt32BPPTo16BPPTransClip( pBuffer, uiDestPitchBYTES,	// VR: clipped, as 8-bit pictures are
 					(UINT32*)image->p16BPPData, image->usWidth * sizeof(UINT32),
 					iDestX, iDestY, 
 					0, 0, image->usWidth, image->usHeight, &ClippingRect); 
@@ -1075,7 +1075,7 @@ BOOLEAN BltVideoObjectToBufferWithOverride(UINT16* pBuffer, UINT32 uiDestPitchBY
 				blitHeight = min(blitHeight, heightOverride);
 			}
 
-			Blt32BPPTo16BPPTransClip(pBuffer, uiDestPitchBYTES,	// VR: cut to the clipping rectangle, as 8-bit pictures are
+			Blt32BPPTo16BPPTransClip(pBuffer, uiDestPitchBYTES,	// VR: clipped, as 8-bit pictures are
 				(UINT32*)image->p16BPPData, image->usWidth * sizeof(UINT32),
 				iDestX, iDestY,
 				0, 0, blitWidth, blitHeight, &ClippingRect);

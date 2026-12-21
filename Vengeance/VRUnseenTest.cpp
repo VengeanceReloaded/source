@@ -59,7 +59,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-// 1.13's, which no header names
 extern SECTOR_EXT_DATA SectorExternalData[ 256 ][ 4 ];
 extern BOOLEAN fShowInventoryFlag;
 extern BOOLEAN gfInMsgBox;
@@ -119,7 +118,6 @@ static std::vector<SOLDIERTYPE*> TeamOf( INT32 iTeam )
 	return( list );
 }
 
-// the merc (or the player's vehicle) with that profile; "here": in the loaded sector
 static SOLDIERTYPE* Merc( const Line& words, size_t i, BOOLEAN fHere, VRUnseenLog Log )
 {
 	const INT32 iProfile = Number( words, i, -1 );
@@ -130,7 +128,6 @@ static SOLDIERTYPE* Merc( const Line& words, size_t i, BOOLEAN fHere, VRUnseenLo
 	return( NULL );
 }
 
-// the soldiers of the army on the map who are still on their feet, without vehicles and robots
 static std::vector<SOLDIERTYPE*> Enemies( void )
 {
 	std::vector<SOLDIERTYPE*> list;
@@ -157,9 +154,8 @@ static void Face( SOLDIERTYPE* pSoldier, UINT8 ubDirection )
 	pSoldier->EVENT_SetSoldierDirection( ubDirection );
 }
 
-static INT32 gsMarked = NOWHERE;	// the tile the last "plant" used
+static INT32 gsMarked = NOWHERE;	// tile of the last "plant"
 
-// a person, or a vehicle, as one line
 static void State( SOLDIERTYPE* p, const std::string& label, VRUnseenLog Log )
 {
 	std::ostringstream hands;
@@ -195,8 +191,7 @@ static void State( SOLDIERTYPE* p, const std::string& label, VRUnseenLog Log )
 	}
 }
 
-// the nearest tile to another one, within a range, where this soldier can stand; with fSee both tiles see each other,
-// with fClear nothing at all stands on it, with fPath he can walk (or drive) there
+// nearest tile where he can stand; fSee: both tiles see each other, fClear: empty, fPath: reachable
 static INT32 FreeTile( SOLDIERTYPE* pWho, INT32 sFrom, INT16 sNear, INT16 sFar, BOOLEAN fSee, BOOLEAN fClear, BOOLEAN fPath )
 {
 	INT16 sX = 0, sY = 0;
@@ -228,10 +223,9 @@ static INT32 FreeTile( SOLDIERTYPE* pWho, INT32 sFrom, INT16 sNear, INT16 sFar, 
 	return( NOWHERE );
 }
 
-// --- people -----------------------------------------------------------------------------------------------------
+// --- people ---
 
-// enemy <merc> <near> <far> [<n>]: forced: the army's n-th soldier on the map stands in sight of the merc, both face
-// each other
+// enemy <merc> <near> <far> [<n>]: puts the n-th enemy in sight
 static void BringEnemy( const Line& words, VRUnseenLog Log )
 {
 	SOLDIERTYPE* pMerc = Merc( words, 1, TRUE, Log );
@@ -247,7 +241,7 @@ static void BringEnemy( const Line& words, VRUnseenLog Log )
 	SOLDIERTYPE* pEnemy = enemies[ iWhich - 1 ];
 	INT32 sTile = FreeTile( pEnemy, pMerc->sGridNo, (INT16)Number( words, 2, 4 ), (INT16)Number( words, 3, 8 ), TRUE, FALSE, FALSE );
 	if ( sTile == NOWHERE && ( pMerc->flags.uiStatusFlags & SOLDIER_VEHICLE ) )
-		sTile = FreeTile( pEnemy, pMerc->sGridNo, (INT16)Number( words, 2, 4 ), (INT16)Number( words, 3, 8 ), FALSE, FALSE, FALSE );	// the car itself may stand in the line of sight
+		sTile = FreeTile( pEnemy, pMerc->sGridNo, (INT16)Number( words, 2, 4 ), (INT16)Number( words, 3, 8 ), FALSE, FALSE, FALSE );	// the car itself may block the view
 	if ( sTile == NOWHERE || !TeleportSoldier( pEnemy, sTile, TRUE ) )
 	{
 		Log( "UNSEEN enemy: FAULT, no free tile in sight of profile %d", (INT32)pMerc->ubProfile );
@@ -263,7 +257,7 @@ static void BringEnemy( const Line& words, VRUnseenLog Log )
 		(INT32)( ( gTacticalStatus.uiFlags & INCOMBAT ) != 0 ) );
 }
 
-// face <profile> <other profile> to|away
+// face <profile> <other> to|away
 static void FaceEachOther( const Line& words, VRUnseenLog Log )
 {
 	SOLDIERTYPE* pWho = Merc( words, 1, TRUE, Log );
@@ -279,10 +273,7 @@ static void FaceEachOther( const Line& words, VRUnseenLog Log )
 		fAway ? "away from" : "toward", (INT32)pOther->ubProfile, (INT32)PythSpacesAway( pWho->sGridNo, pOther->sGridNo ) );
 }
 
-// fire <merc> <profile>|enemy [gl]: one aimed shot with the gun in his hand, through the game's own handling of a gun
-// used on a tile (HandleItem, as the army's soldiers fire); a player's click adds only the merc's refusals. With "gl" the
-// grenade launcher attached to the gun fires, in its weapon mode, as a player's click does (Handle UI: HandleItem with the
-// launcher in place of the gun)
+// fire <merc> <profile>|enemy [gl]: one shot through HandleItem; gl: attached grenade launcher
 static void Fire( const Line& words, VRUnseenLog Log )
 {
 	SOLDIERTYPE* pShooter = Merc( words, 1, TRUE, Log );
@@ -323,7 +314,7 @@ static void Fire( const Line& words, VRUnseenLog Log )
 		(INT32)PythSpacesAway( pShooter->sGridNo, pTarget->sGridNo ), iResult == ITEM_HANDLE_OK ? "under way" : "NOT FIRED", iResult );
 }
 
-// bare <merc>: forced: everything he carries lies at his feet
+// bare <merc>: drops everything he carries
 static void Bare( const Line& words, VRUnseenLog Log )
 {
 	SOLDIERTYPE* pMerc = Merc( words, 1, TRUE, Log );
@@ -343,9 +334,8 @@ static void Bare( const Line& words, VRUnseenLog Log )
 	Log( "UNSEEN bare: %d things of profile %d lie on tile %d", iItems, (INT32)pMerc->ubProfile, (INT32)pMerc->sGridNo );
 }
 
-// down <merc>: forced: he loses blood until he collapses with 10 life left. A merc who dies of a wound nobody inflicted
-// while he still stands leaves no body in 1.13 (CheckForAndHandleSoldierDeath has no such animation), so "down" goes
-// before "kill" where a body is wanted
+// down <merc>: bleeds until he collapses. Use before "kill": one who dies standing, of a wound nobody
+// inflicted, leaves no body in 1.13
 static void Down( const Line& words, VRUnseenLog Log )
 {
 	SOLDIERTYPE* pMerc = Merc( words, 1, TRUE, Log );
@@ -357,7 +347,7 @@ static void Down( const Line& words, VRUnseenLog Log )
 		(INT32)pMerc->bCollapsed, (INT32)gGameSettings.fOptions[ TOPTION_BLOOD_N_GORE ] );
 }
 
-// clothes <merc> <item>: he puts on these clothes, as with a click on him, and is disguised by them if the game lets him
+// clothes <merc> <item>
 static void PutOnClothes( const Line& words, VRUnseenLog Log )
 {
 	SOLDIERTYPE* pMerc = Merc( words, 1, TRUE, Log );
@@ -372,7 +362,7 @@ static void PutOnClothes( const Line& words, VRUnseenLog Log )
 		(INT32)pMerc->LooksLikeACivilian(), (INT32)SectorExternalData[ SECTOR( pMerc->sSectorX, pMerc->sSectorY ) ][ 0 ].usCurfewValue );
 }
 
-// assign <merc> <job>: as the assignment menu does it
+// assign <merc> <job>
 static void Assign( const Line& words, VRUnseenLog Log )
 {
 	SOLDIERTYPE* pMerc = Merc( words, 1, FALSE, Log );
@@ -406,7 +396,7 @@ static void Assign( const Line& words, VRUnseenLog Log )
 	Log( "UNSEEN assign: profile %d is now on \"%ls\" (%d)", (INT32)pMerc->ubProfile, pAssignmentStrings[ pMerc->bAssignment ], (INT32)pMerc->bAssignment );
 }
 
-// --- disease ----------------------------------------------------------------------------------------------------
+// --- disease ---
 
 static void DiseaseReport( const std::string& label, VRUnseenLog Log )
 {
@@ -443,7 +433,7 @@ static void DiseaseReport( const std::string& label, VRUnseenLog Log )
 	}
 }
 
-// the game's own check of an infection by a corpse, that many times; what he had before is put back
+// rolls infection that often, then restores his disease points
 static void DiseaseOdds( const Line& words, VRUnseenLog Log )
 {
 	SOLDIERTYPE* pMerc = Merc( words, 2, FALSE, Log );
@@ -495,7 +485,6 @@ static void DiseaseStep( const Line& words, VRUnseenLog Log )
 		DiseaseOdds( words, Log );
 	else if ( what == "infect" || what == "points" )
 	{
-		// forced: he catches it now (its first points), or has so many points more
 		SOLDIERTYPE* pMerc = Merc( words, 2, FALSE, Log );
 		const INT32 iDisease = Number( words, 3, -1 );
 		if ( !pMerc || iDisease < 0 || iDisease >= NUM_DISEASES )
@@ -510,14 +499,14 @@ static void DiseaseStep( const Line& words, VRUnseenLog Log )
 	}
 	else if ( what == "age" )
 	{
-		// forced: every corpse on the map has lain there for so many hours more
+		// ages every corpse
 		const UINT32 uiMinutes = (UINT32)Number( words, 2, 0 ) * 60;
 		INT32 iCorpses = 0;
 		for ( INT32 i = 0; i < giNumRottingCorpse; ++i )
 		{
 			if ( !gRottingCorpse[ i ].fActivated )
 				continue;
-			// 1.13 takes the difference from the clock without a sign, so the time of death may lie before the first day
+			// 1.13 subtracts unsigned, so before day one is fine
 			gRottingCorpse[ i ].def.uiTimeOfDeath -= uiMinutes;
 			++iCorpses;
 		}
@@ -528,7 +517,7 @@ static void DiseaseStep( const Line& words, VRUnseenLog Log )
 		Log( "UNSEEN disease: FAULT, not understood" );
 }
 
-// --- the W.H.O.'s and MeLoDY's sites ----------------------------------------------------------------------------
+// --- W.H.O. and MeLoDY sites ---
 
 static void SitePage( const Line& words, VRUnseenLog Log )
 {
@@ -551,7 +540,6 @@ static void SitePage( const Line& words, VRUnseenLog Log )
 	}
 	else if ( fWho && page == "press" )
 	{
-		// the subscription's button
 		if ( guiCurrentLaptopMode != LAPTOP_MODE_WHO_CONTRACT )
 		{
 			Log( "UNSEEN who press: FAULT, the laptop does not show the subscription page (page %d)", (INT32)guiCurrentLaptopMode );
@@ -565,7 +553,7 @@ static void SitePage( const Line& words, VRUnseenLog Log )
 	}
 	else if ( page == "link" )
 	{
-		// a click on one of the links at the top of the site, which only reads the number the region carries
+		// links only read the region's number
 		const INT32 iLink = Number( words, 2, -1 );
 		if ( (INT32)guiCurrentLaptopMode < iFirst || (INT32)guiCurrentLaptopMode > iLast || iLink < 0 || iLink > iLast - iFirst )
 		{
@@ -586,9 +574,9 @@ static void SitePage( const Line& words, VRUnseenLog Log )
 	Log( "UNSEEN %s %s: the laptop goes to page %d (the site's are %d to %d)", site.c_str(), page.c_str(), (INT32)guiCurrentLaptopMode, iFirst, iLast );
 }
 
-// --- opinions ---------------------------------------------------------------------------------------------------
+// --- opinions ---
 
-// opinion <merc> <merc> [<label>]: what each thinks of the other, and how much of it comes from what happened
+// opinion <merc> <merc> [<label>]
 static void Opinion( const Line& words, VRUnseenLog Log )
 {
 	SOLDIERTYPE* pPair[ 2 ];
@@ -614,12 +602,11 @@ static void Opinion( const Line& words, VRUnseenLog Log )
 	}
 }
 
-// --- weather ----------------------------------------------------------------------------------------------------
+// --- weather ---
 
 static const char* const gszWeather[] = { "none", "rain", "thunderstorm", "sandstorm", "snow" };
 static_assert( sizeof( gszWeather ) / sizeof( gszWeather[ 0 ] ) == WEATHER_FORECAST_MAX, "1.13's list of weathers changed" );
 
-// what the game has queued by its own daily forecast, and whether each sector may have it at all
 static void Forecast( VRUnseenLog Log )
 {
 	const INT32 iEvents[ 4 ] = { EVENT_WEATHER_SHOWERS, EVENT_WEATHER_THUNDERSHOWERS, EVENT_WEATHER_SANDSTORM, EVENT_WEATHER_SNOW };
@@ -636,7 +623,7 @@ static void Forecast( VRUnseenLog Log )
 			const INT32 iChance = k < 2 ? (INT32)data.rainchance : k == 2 ? (INT32)data.sandstormchance : (INT32)data.snowchance;
 			++iCount;
 			iWrong += iChance ? 0 : 1;
-			const INT32 iMinutes = (INT32)( pEvent->uiTimeStamp / 60 );	// the queue counts in seconds
+			const INT32 iMinutes = (INT32)( pEvent->uiTimeStamp / 60 );	// queue is in seconds
 			char part[ 48 ];
 			sprintf( part, " %s(day %d %02d:%02d)", SectorText( iSector ).c_str(), iMinutes / 1440, iMinutes % 1440 / 60, iMinutes % 60 );
 			if ( iCount <= 25 )
@@ -691,7 +678,6 @@ static void Weather( const Line& words, VRUnseenLog Log )
 		SOLDIERTYPE* p = mercs[ i ];
 		if ( !p->bInSector || ( p->flags.uiStatusFlags & SOLDIER_VEHICLE ) )
 			continue;
-		// toward a tile ten steps straight ahead of him
 		INT32 sAhead = p->sGridNo;
 		for ( INT32 n = 0; n < 10; ++n )
 			sAhead = NewGridNo( sAhead, (UINT16)DirectionInc( p->ubDirection ) );
@@ -700,7 +686,7 @@ static void Weather( const Line& words, VRUnseenLog Log )
 	}
 }
 
-// --- traps and mines --------------------------------------------------------------------------------------------
+// --- traps and mines ---
 
 static INT32 BombsAt( INT32 sTile )
 {
@@ -711,9 +697,8 @@ static INT32 BombsAt( INT32 sTile )
 	return( iBombs );
 }
 
-// plant <merc> <item> <for profile> [hidden]: the merc is put beside a clear tile that the other one can reach, and lays
-// the item there, as at the end of the planting animation; it can fail, then he tries again. "hidden": forced: the
-// player's side forgets it and nobody finds it, because in 1.13 a merc always stops before a trap his side knows of
+// plant <merc> <item> <for profile> [hidden]: on a clear tile the other can reach; may fail, so it retries.
+// hidden: the player's side forgets it, since mercs stop before a known trap
 static void Plant( const Line& words, VRUnseenLog Log )
 {
 	SOLDIERTYPE* pMerc = Merc( words, 1, TRUE, Log );
@@ -750,7 +735,6 @@ static void Plant( const Line& words, VRUnseenLog Log )
 			object[ 0 ]->data.bTrap = 100;	// above what any merc can notice
 		}
 	}
-	// he steps aside, out of the blast
 	const INT32 sAway = FreeTile( pMerc, sTile, 9, 16, FALSE, FALSE, FALSE );
 	if ( sAway != NOWHERE )
 		TeleportSoldier( pMerc, sAway, TRUE );
@@ -775,7 +759,7 @@ static void PlantReport( const Line& words, VRUnseenLog Log )
 		items.str().empty() ? " nothing" : items.str().c_str(), id == NOBODY ? -1 : (INT32)id );
 }
 
-// aside <merc> [<merc> ...]: forced: they stand 14 to 24 tiles from the tile last planted, out of the way and the blast
+// aside <merc> [<merc> ...]: 14 to 24 tiles from the last planted tile
 static void Aside( const Line& words, VRUnseenLog Log )
 {
 	for ( size_t i = 1; i < words.size(); ++i )
@@ -789,8 +773,7 @@ static void Aside( const Line& words, VRUnseenLog Log )
 	}
 }
 
-// go <profile>|enemy planted|enemy|far|<tile> [ram]: a merc walks there, or the player's vehicle drives there, as a click
-// sends them (with "ram" as a click with Shift held: through people and weak things)
+// go <profile>|enemy planted|enemy|far|<tile> [ram]: ram: as with Shift held, through people and weak things
 static void Go( const Line& words, VRUnseenLog Log )
 {
 	SOLDIERTYPE* pWho = NULL;
@@ -837,7 +820,7 @@ static void Go( const Line& words, VRUnseenLog Log )
 		else
 			pWho->usSoldierFlagMask2 &= ~SOLDIER_RAM_THROUGH_OBSTACLES;
 	}
-	// the path finder looks at the Shift key itself
+	// the path finder reads the Shift key itself
 	const BOOLEAN fShift = gfKeyState[ SHIFT ];
 	gfKeyState[ SHIFT ] = fRam ? TRUE : fShift;
 	const INT32 iCost = FindBestPath( pWho, sTile, pWho->pathing.bLevel, WALKING, NO_COPYROUTE, 0 );
@@ -849,7 +832,6 @@ static void Go( const Line& words, VRUnseenLog Log )
 		sFrom, sTile, (INT32)PythSpacesAway( sFrom, sTile ), fRam ? ", ramming" : "", iCost, fOff ? "off" : "FAULT, HE DOES NOT GO", (INT32)pWho->bActionPoints );
 	if ( fOff )
 		return;
-	// who may be in the way
 	for ( INT32 iTeam = 0; iTeam < MAXTEAMS; ++iTeam )
 	{
 		const std::vector<SOLDIERTYPE*> team = TeamOf( iTeam );
@@ -859,7 +841,7 @@ static void Go( const Line& words, VRUnseenLog Log )
 	}
 }
 
-// --- turncoats --------------------------------------------------------------------------------------------------
+// --- turncoats ---
 
 static void TurncoatReport( const std::string& label, VRUnseenLog Log )
 {
@@ -892,7 +874,6 @@ static void Turncoat( const Line& words, VRUnseenLog Log )
 	}
 	if ( what == "choose" )
 	{
-		// the box of the talk: its list, and its first button
 		const INT32 iChoice = Number( words, 2, 0 );
 		if ( !gfInMsgBox || !( gMsgBox.usFlags & MSG_BOX_FLAG_DROPDOWN_1 ) )
 		{
@@ -914,7 +895,7 @@ static void Turncoat( const Line& words, VRUnseenLog Log )
 	SOLDIERTYPE* pMerc = Merc( words, 2, TRUE, Log );
 	if ( !pMerc )
 		return;
-	// the nearest soldier who is (for the sign) or is not yet (for the talk) a turncoat
+	// for the sign one who is a turncoat, for the talk one who is not
 	SOLDIERTYPE* pTarget = NULL;
 	const std::vector<SOLDIERTYPE*> enemies = Enemies();
 	for ( size_t i = 0; i < enemies.size(); ++i )
@@ -938,7 +919,7 @@ static void Turncoat( const Line& words, VRUnseenLog Log )
 		Log( "UNSEEN turncoat switch: profile %d gives id %d the sign; the game allows it %d", (INT32)pMerc->ubProfile, (INT32)pTarget->ubID, (INT32)fMay );
 	else
 	{
-		// 1.13 decides by the soldier's own values, so the same man always answers the same (TurnCoatAttemptMessageBoxCallBack)
+		// fixed per soldier, as in TurnCoatAttemptMessageBoxCallBack
 		const INT32 iNumber = ( 23 * EffectiveAgility( pTarget, FALSE ) + 83 * EffectiveExplosive( pTarget ) + 19 * EffectiveMarksmanship( pTarget ) + 92 * pTarget->stats.bLifeMax ) % 100;
 		Log( "UNSEEN turncoat ask: profile %d (leadership %d) and id %d, %d tiles apart; the chances: 1 recruit %d, 2 seduce %d, 3 money %d, 4 intel %d; he agrees to one above %d%s; the game allows the talk %d",
 			(INT32)pMerc->ubProfile, (INT32)pMerc->stats.bLeadership, (INT32)pTarget->ubID, (INT32)PythSpacesAway( pMerc->sGridNo, pTarget->sGridNo ),
@@ -950,9 +931,9 @@ static void Turncoat( const Line& words, VRUnseenLog Log )
 		pMerc->UseSkill( (UINT8)bSkill, pTarget->sGridNo, pTarget->ubID );
 }
 
-// --- computers --------------------------------------------------------------------------------------------------
+// --- computers ---
 
-// use <merc> <tile>: a click on a computer, a shelf, a tap: he walks up to it and uses it (HandleItem does the same)
+// use <merc> <tile>: a computer, shelf or tap
 static void Use( const Line& words, VRUnseenLog Log )
 {
 	SOLDIERTYPE* pMerc = Merc( words, 1, TRUE, Log );
@@ -988,10 +969,10 @@ static void Use( const Line& words, VRUnseenLog Log )
 	}
 }
 
-// --- gear templates ---------------------------------------------------------------------------------------------
+// --- gear templates ---
 
 struct KitPiece { INT32 iSlot; UINT16 usItem; INT32 iAttached; };
-static std::vector<KitPiece> gKit;	// what the merc carried when the template was saved
+static std::vector<KitPiece> gKit;
 
 static std::vector<KitPiece> KitOf( SOLDIERTYPE* pMerc )
 {
@@ -1046,7 +1027,7 @@ static void KitOpen( SOLDIERTYPE* pMerc, VRUnseenLog Log )
 			break;
 		}
 	}
-	// as 1.13's key E on the map screen does it
+	// as key E on the map screen
 	fShowMapInventoryPool = TRUE;
 	CreateDestroyMapInventoryPoolButtons( TRUE );
 	fShowInventoryFlag = TRUE;
@@ -1078,7 +1059,7 @@ static void Kit( const Line& words, VRUnseenLog Log )
 		Log( "UNSEEN kit %s: FAULT, the sector's inventory is not open", what.c_str() );
 	else if ( what == "strip" )
 	{
-		// forced; from the last pocket to the first, so that nothing is left in the pockets of a vest already gone
+		// last pocket first: a vest's removal must not leave its pockets full
 		INT32 iItems = 0;
 		for ( INT32 i = (INT32)pMerc->inv.size() - 1; i >= 0; --i )
 		{
@@ -1102,7 +1083,7 @@ static void Kit( const Line& words, VRUnseenLog Log )
 		Log( "UNSEEN kit: FAULT, not understood" );
 }
 
-// --- fortifying by plan -----------------------------------------------------------------------------------------
+// --- fortifying by plan ---
 
 static INT32 ConstructOf( INT32 iItem )
 {
@@ -1122,7 +1103,7 @@ static void PlanReport( const std::string& label, VRUnseenLog Log )
 	{
 		const BOOLEAN fStands = gpWorldLevelData[ nodes[ i ].first ].pStructureHead != NULL;
 		iStanding += fStands ? 1 : 0;
-		// kind 0: to be taken down (DisplayCover.h)
+		// kind 0: take down (DisplayCover.h)
 		out << " " << nodes[ i ].first << ( nodes[ i ].second.first == 0 ? "(take down, " : "(build, " ) << ( fStands ? "something stands there)" : "empty)" );
 	}
 	Log( "UNSEEN plan report %s: day %d %02d:%02d; %d tiles on the plan, something stands on %d; work done and not used %.1f, still to do %.1f;%s", label.c_str(), (INT32)GetWorldDay(),
@@ -1159,7 +1140,7 @@ static void Plan( const Line& words, VRUnseenLog Log )
 	}
 	if ( what == "clear" )
 	{
-		// marking a tile that is on the plan takes it off; 1.13 keeps a plan beside the saves, so a run finds the last run's
+		// marking a planned tile unmarks it; the last run's plan is still there, kept beside the saves
 		const GetAllForticationGridNoResult nodes = GetAllForticationGridNo();
 		const INT32 iAny = ConstructOf( 1541 );
 		for ( size_t i = 0; i < nodes.size() && iAny >= 0; ++i )
@@ -1169,7 +1150,6 @@ static void Plan( const Line& words, VRUnseenLog Log )
 	}
 	if ( what == "take" )
 	{
-		// forced: every one of these lying in the sector is gone
 		const INT32 iGone = Number( words, 2, 0 );
 		INT32 iTaken = 0;
 		for ( UINT32 i = 0; i < guiNumWorldItems && iGone > 0; ++i )
@@ -1186,7 +1166,7 @@ static void Plan( const Line& words, VRUnseenLog Log )
 	}
 	if ( what == "demolish" )
 	{
-		// every tile of the plan becomes one to take down: the first mark takes it off the plan, the second puts it on again
+		// first mark removes the tile, the second adds it to take down
 		const GetAllForticationGridNoResult nodes = GetAllForticationGridNo();
 		for ( size_t i = 0; i < nodes.size(); ++i )
 		{
@@ -1202,7 +1182,6 @@ static void Plan( const Line& words, VRUnseenLog Log )
 		return;
 	if ( what == "supply" )
 	{
-		// forced: so many of the things lie at his feet
 		for ( INT32 i = 0; i < iCount; ++i )
 		{
 			OBJECTTYPE object;
@@ -1218,7 +1197,7 @@ static void Plan( const Line& words, VRUnseenLog Log )
 		Log( "UNSEEN plan: FAULT, not understood, or nothing is built with item %d", iItem );
 		return;
 	}
-	// a row of clear tiles from north to south near the merc, three to fifteen columns east or west of him
+	// a north-south row of clear tiles near the merc
 	INT16 sX = 0, sY = 0;
 	ConvertGridNoToXY( pMerc->sGridNo, &sX, &sY );
 	for ( INT32 iTry = 0; iTry < 26 * 21; ++iTry )
@@ -1240,7 +1219,6 @@ static void Plan( const Line& words, VRUnseenLog Log )
 	Log( "UNSEEN plan add: FAULT, no clear row of %d tiles near profile %d", iCount, (INT32)pMerc->ubProfile );
 }
 
-// ----------------------------------------------------------------------------------------------------------------
 
 void VRUnseenTest( const char* szLine, VRUnseenLog Log )
 {

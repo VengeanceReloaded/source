@@ -1,5 +1,5 @@
 	#include "laptop.h"
-#include "VRStory.h"	// VR: V:R's quests
+#include "VRStory.h"	// VR: quests
 	#include "history.h"
 	#include "Game Clock.h"
 	#include "Utilities.h"
@@ -45,7 +45,7 @@
 
 
 #define NUM_RECORDS_PER_PAGE PAGE_SIZE
-#define SIZE_OF_HISTORY_FILE_RECORD ( sizeof( UINT8 ) + sizeof( ProfileID ) + sizeof( UINT32 ) + sizeof( UINT16 ) + sizeof( UINT16 ) + sizeof( UINT8 ) + sizeof( UINT8 ) )	// VR: the second code can be a profile number, was sizeof( UINT8 )
+#define SIZE_OF_HISTORY_FILE_RECORD ( sizeof( UINT8 ) + sizeof( ProfileID ) + sizeof( UINT32 ) + sizeof( UINT16 ) + sizeof( UINT16 ) + sizeof( UINT8 ) + sizeof( UINT8 ) )	// VR: second code can be a profile, was UINT8
 
 // button positions
 #define	FIRST_PAGE_X									iScreenWidthOffset + 505
@@ -690,7 +690,7 @@ void OpenAndReadHistoryFile( void )
 
 	HWFILE hFileHandle;
 	UINT8 ubCode;
-	ProfileID ubSecondCode;	// VR: two bytes in the file
+	ProfileID ubSecondCode;	// VR: was UINT8
 	UINT32 uiDate;
 	INT16 sSectorX, sSectorY;
 	INT8 bSectorZ = 0;
@@ -1265,7 +1265,7 @@ void ProcessHistoryTransactionString(STR16 pString, HistoryUnitPtr pHistory)
 			swprintf( pString, HistoryName[ pHistory->ubCode ].sHistory, pHistory->ubSecondCode );
 			break;
 		default:
-			if ( VRHistoryText( pHistory->ubCode, pString ) ) break;	// VR: V:R's own history lines
+			if ( VRHistoryText( pHistory->ubCode, pString ) ) break;	// VR: own lines
 			swprintf( pString, L"missing text, kinda" );
 			break;
 
@@ -1328,7 +1328,7 @@ BOOLEAN LoadInHistoryRecords( UINT32 uiPage )
 	INT32 iCount =0;
 	HWFILE hFileHandle;
 	UINT8 ubCode;
-	ProfileID ubSecondCode;	// VR: two bytes in the file
+	ProfileID ubSecondCode;	// VR: was UINT8
 	INT16 sSectorX, sSectorY;
 	INT8	bSectorZ;
 	UINT32 uiDate;

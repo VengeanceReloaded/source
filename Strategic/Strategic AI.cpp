@@ -31,7 +31,7 @@
 	#include "ASD.h"		// added by Flugente
 	#include "Rebel Command.h"
 	#include "Strategic Transport Groups.h"
-#include "VRConvoys.h"	// VR: convoys keep to their route
+#include "VRConvoys.h"	// VR: convoys
 
 #include "GameInitOptionsScreen.h"
 #include "BufferMan.h"
@@ -2519,7 +2519,7 @@ BOOLEAN StrategicAILookForAdjacentGroups( GROUP *pGroup )
 		{
 			return EvaluateGroupSituation( pEnemyGroup );
 		}
-		if( VRConvoyKeepsToRoute( pEnemyGroup ) ) return FALSE;	// VR: a convoy does not turn aside for what it sees next door (VRConvoys.h)
+		if( VRConvoyKeepsToRoute( pEnemyGroup ) ) return FALSE;	// VR: convoys ignore what is next door
 		ubSectorID = (UINT8)SECTOR( pEnemyGroup->ubSectorX, pEnemyGroup->ubSectorY );
 
 		if( pEnemyGroup && pEnemyGroup->ubSectorY > 1 && EnemyPermittedToAttackSector( &pEnemyGroup, (UINT8)(ubSectorID - 16) ) )
@@ -3779,7 +3779,7 @@ BOOLEAN LoadStrategicAI(CHAR8** ppBuffer)
     LoadDataFromBuffer(gbPadding2, *ppBuffer, 3, "bPadding2");
     LoadDataFromBuffer(&gfExtraElites, *ppBuffer, 1, "gfExtraElites");
     LoadDataFromBuffer(&giGarrisonArraySize, *ppBuffer, 4, "giGarrisonArraySize");
-    const INT32 iGarrisonsInSave = giGarrisonArraySize;	// VR: it is raised below when today's data has more
+    const INT32 iGarrisonsInSave = giGarrisonArraySize;	// VR: raised below if today's data has more
     LoadDataFromBuffer(&giPatrolArraySize, *ppBuffer, 4, "giPatrolArraySize");
     LoadDataFromBuffer(&giReinforcementPool, *ppBuffer, 4, "giReinforcementPool");
     LoadDataFromBuffer(&giForcePercentage, *ppBuffer, 4, "giForcePercentage");
@@ -3890,7 +3890,7 @@ BOOLEAN LoadStrategicAI(CHAR8** ppBuffer)
 	gubGarrisonReinforcementsDenied = (UINT8*)MemAlloc(giGarrisonArraySize);
 	Assert(gubGarrisonReinforcementsDenied);
 	memset( gubGarrisonReinforcementsDenied, 0, giGarrisonArraySize );
-	if (!LoadDataFromBuffer(gubGarrisonReinforcementsDenied, *ppBuffer, min( iGarrisonsInSave, giGarrisonArraySize ), "gubGarrisonReinforcementsDenied"))	// VR: as many as the save holds; today's data may have more garrisons
+	if (!LoadDataFromBuffer(gubGarrisonReinforcementsDenied, *ppBuffer, min( iGarrisonsInSave, giGarrisonArraySize ), "gubGarrisonReinforcementsDenied"))	// VR: only as many as the save holds
 	{
 		MemFree(gubGarrisonReinforcementsDenied);
 		return false;

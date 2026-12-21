@@ -1,8 +1,8 @@
 	#include "types.h"
-#include "VRStory.h"	// VR: V:R's quests
-#include "VRQuests.h"	// VR: quests by plain number in script records
-#include "VRSpecialEnemies.h"	// VR: the heads of V:R's bosses
-#include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
+#include "VRStory.h"	// VR: quests
+#include "VRQuests.h"	// VR: plain quest numbers in scripts
+#include "VRSpecialEnemies.h"	// VR: bosses' heads
+#include "VRRoles.h"	// VR: character roles
 	#include "WCheck.h"
 	#include "Overhead.h"
 	#include "ai.h"
@@ -279,7 +279,7 @@ NPCQuoteInfo * LoadQuoteFile( ProfileID ubNPC )
 }
 
 //dnl ch46 021009
-// VR: the NPC to trigger, from its two bytes. A high byte that makes no valid profile is ignored.
+// VR: two bytes; an invalid high byte is ignored
 ProfileID NPCQuoteInfo::TriggerNPC() const
 {
 	ProfileID usProfile = (ProfileID)(ubTriggerNPCLow | (ubTriggerNPCHigh << 8));
@@ -310,15 +310,14 @@ NPCQuoteInfo& NPCQuoteInfo::operator=(const _old_NPCQuoteInfo& src)
 		ubLastDay = src.ubLastDay;
 		ubApproachRequired = src.ubApproachRequired;
 		ubOpinionRequired = src.ubOpinionRequired;
-		// VR: bytes 28 and 29 of a script file record can mark the quest as a plain number (Vengeance/VRQuests.h);
-		// they are zero in every script of 1.13
+		// VR: bytes 28 and 29 can mark a plain quest number; zero in 1.13's scripts
 		usUnused = VRQuestMarkerFromFile( src.ubUnused[0], src.ubUnused[1] );
 		ubQuoteNum = src.ubQuoteNum;
 		ubNumQuotes = src.ubNumQuotes;
 		ubStartQuest = src.ubStartQuest;
 		ubEndQuest = src.ubEndQuest;
 		ubTriggerNPCLow = src.ubTriggerNPC;	// VR: see NPCQuoteInfo
-		ubTriggerNPCHigh = src.ubFiller;	// VR: high byte of the NPC to trigger
+		ubTriggerNPCHigh = src.ubFiller;	// VR: high byte
 		ubTriggerNPCRec = src.ubTriggerNPCRec;
 		usSetFactTrue = src.usSetFactTrue;
 		usGiftItem = src.usGiftItem;
@@ -963,7 +962,7 @@ UINT8 CalcDesireToTalk( ProfileID ubNPC, ProfileID ubMerc, INT8 bApproach )
 	{
 		iWillingness = 0;
 	}
-	if ( iWillingness > 255 ) iWillingness = 255;	// VR: the byte below wrapped round, so the best talkers scored lowest with an open character
+	if ( iWillingness > 255 ) iWillingness = 255;	// VR: wrapped round for the best talkers
 
 	return( (UINT8) iWillingness );
 }
@@ -1151,7 +1150,7 @@ UINT8 NPCConsiderReceivingItemFromMerc( ProfileID ubNPC, ProfileID ubMerc, OBJEC
 	(*ppResultQuoteInfo) = NULL;
 	(*pubQuoteNum)			 = 0;
 
-	if ( CheckFact( FACT_NPC_IS_ENEMY, ubNPC ) && ubNPC != JOE && !VRTakesItemsWhileHostile( ubNPC ) )	// VR: the buyers of the Conman affair
+	if ( CheckFact( FACT_NPC_IS_ENEMY, ubNPC ) && ubNPC != JOE && !VRTakesItemsWhileHostile( ubNPC ) )	// VR: the Conman affair's buyers
 	{
 		// don't accept any items when we are the player's enemy
 		return( 0 );
@@ -1177,7 +1176,7 @@ UINT8 NPCConsiderReceivingItemFromMerc( ProfileID ubNPC, ProfileID ubMerc, OBJEC
 			usItemToConsider = ANY_RIFLE; // treat all rifles the same
 		}
 	}
-	if ( VRIsBountyHead( usItemToConsider ) ) usItemToConsider = HEAD_2;	// VR: the heads of V:R's bosses count like those of 1.13's terrorists
+	if ( VRIsBountyHead( usItemToConsider ) ) usItemToConsider = HEAD_2;	// VR: bosses' heads count as terrorists'
 	switch( usItemToConsider )
 	{
 		case HEAD_2:
@@ -1238,7 +1237,7 @@ UINT8 NPCConsiderReceivingItemFromMerc( ProfileID ubNPC, ProfileID ubMerc, OBJEC
 			// Now see if everyhting else is OK
 			if ( NPCConsiderQuote( ubNPC, ubMerc, APPROACH_GIVINGITEM, ubLoop, ubTalkDesire, pNPCQuoteInfoArray ) )
 			{
-				if ( usItemToConsider == MONEY && VRRolesConsiderMoney( ubNPC, (*pObj)[0]->data.money.uiMoneyAmount, pNPCQuoteInfo->sActionData, ubLoop, pubQuoteNum ) )	// VR: as for Walter and the doctors below, for V:R's characters
+				if ( usItemToConsider == MONEY && VRRolesConsiderMoney( ubNPC, (*pObj)[0]->data.money.uiMoneyAmount, pNPCQuoteInfo->sActionData, ubLoop, pubQuoteNum ) )	// VR: as for Walter and the doctors below
 				{
 					(*ppResultQuoteInfo) = &pNPCQuoteInfoArray[ *pubQuoteNum ];	// VR
 					return( (*ppResultQuoteInfo)->ubOpinionRequired );	// VR
@@ -1537,7 +1536,7 @@ UINT8 NPCConsiderReceivingItemFromMerc( ProfileID ubNPC, ProfileID ubMerc, OBJEC
 
 BOOLEAN HandleNPCBeingGivenMoneyByPlayer( ProfileID ubNPC, UINT32 uiMoneyAmount, UINT8 *pQuoteValue )
 {
-	if ( VRRolesGivenMoney( ubNPC, uiMoneyAmount, pQuoteValue ) ) return( TRUE );	// VR: V:R's characters whose answer depends on the sum
+	if ( VRRolesGivenMoney( ubNPC, uiMoneyAmount, pQuoteValue ) ) return( TRUE );	// VR: answers that depend on the sum
 	switch( ubNPC )
 	{
 		// handle for STEVE and VINCE
@@ -1677,8 +1676,7 @@ UINT8 NPCConsiderQuote( ProfileID ubNPC, ProfileID ubMerc, UINT8 ubApproach, UIN
 	}
 
 	// if the quote is quest-specific, is the player on that quest?
-	// VR: a record can name its quest by plain number, with the state apart (Vengeance/VRQuests.h);
-	// 1.13's packing of quest and state into one byte stops at quest 55
+	// VR: plain quest number, state apart; 1.13's packing stops at quest 55
 	BOOLEAN fVRQuestConditionMet = TRUE;
 	if ( VRQuestCondition( pNPCQuoteInfo->usUnused, pNPCQuoteInfo->ubQuest, &fVRQuestConditionMet ) )
 	{
@@ -1978,7 +1976,7 @@ void Converse( ProfileID ubNPC, ProfileID ubMerc, INT8 bApproach, UINT32 uiAppro
 		if ( CheckFact( FACT_CURRENT_SECTOR_IS_SAFE, ubNPC ) == FALSE )
 		{
 			if ( bApproach != TRIGGER_NPC && bApproach != APPROACH_GIVEFIRSTAID && bApproach != APPROACH_DECLARATION_OF_HOSTILITY && bApproach != APPROACH_ENEMY_NPC_QUOTE
-				&& !( bApproach == APPROACH_GIVINGITEM && VRTakesItemsWhileHostile( ubNPC ) ) )	// VR: the buyers of the Conman affair
+				&& !( bApproach == APPROACH_GIVINGITEM && VRTakesItemsWhileHostile( ubNPC ) ) )	// VR: the Conman affair's buyers
 			{
 				if ( NPCHasUnusedRecordWithGivenApproach( ubNPC, APPROACH_SECTOR_NOT_SAFE ) )
 				{
@@ -2453,8 +2451,7 @@ void Converse( ProfileID ubNPC, ProfileID ubMerc, INT8 bApproach, UINT32 uiAppro
 						// Look for item....
 						bInvPos = FindObj( pSoldier, pQuotePtr->usGiftItem );
 
-						// VR: a script that hands over an item the character does not carry no longer stops the
-						// game with an assert: the item is created in an empty slot and handed over
+						// VR: item not carried: created in an empty slot, no assert
 						if( bInvPos == NO_SLOT )
 						{
 							bInvPos = FindObj( pSoldier, NOTHING );
@@ -2462,7 +2459,7 @@ void Converse( ProfileID ubNPC, ProfileID ubMerc, INT8 bApproach, UINT32 uiAppro
 								bInvPos = NO_SLOT;
 						}
 
-						if( bInvPos != NO_SLOT )	// VR: nothing to hand over when not even an empty slot is left
+						if( bInvPos != NO_SLOT )	// VR: no empty slot left
 							TalkingMenuGiveItem( ubNPC, &(pSoldier->inv[ bInvPos ] ), bInvPos );
 					}
 				}
@@ -3833,7 +3830,7 @@ void HandleNPCChangesForTacticalTraversal( SOLDIERTYPE * pSoldier )
 
 void HandleVictoryInNPCSector( INT16 sSectorX, INT16 sSectorY, INT16 sSectorZ )
 {
-	VRVictoryInSector( sSectorX, sSectorY, sSectorZ );	// VR: what V:R's characters make of a won fight
+	VRVictoryInSector( sSectorX, sSectorY, sSectorZ );	// VR: reactions to a won fight
 	// handle special cases of victory in certain sector
 	INT16 sSector = 0;
 
@@ -3874,7 +3871,7 @@ void HandleVictoryInNPCSector( INT16 sSectorX, INT16 sSectorY, INT16 sSectorZ )
 
 BOOLEAN HandleShopKeepHasBeenShutDown( ProfileID ubCharNum )
 {
-	if ( VRRolesShopKeepHasBeenShutDown( ubCharNum ) ) return( TRUE );	// VR: V:R's dealers who close their shop
+	if ( VRRolesShopKeepHasBeenShutDown( ubCharNum ) ) return( TRUE );	// VR: V:R's dealers who close
 	// check if shopkeep has been shutdown, if so handle
 	switch( ubCharNum )
 	{
@@ -3946,7 +3943,7 @@ void UpdateDarrelScriptToGoTo( SOLDIERTYPE * pSoldier )
 	EnsureQuoteFileLoaded( DARREL );
 	gpNPCQuoteInfoArray[ DARREL ][ 10 ].usGoToGridNo = sAdjustedGridNo;
 	gpNPCQuoteInfoArray[ DARREL ][ 11 ].sRequiredGridNo = sAdjustedGridNo;//dnl ch46 031009
-	gpNPCQuoteInfoArray[ DARREL ][ 11 ].SetTriggerNPC( pSoldier->ubProfile );	// VR: was an assignment to ubTriggerNPC
+	gpNPCQuoteInfoArray[ DARREL ][ 11 ].SetTriggerNPC( pSoldier->ubProfile );	// VR: was ubTriggerNPC =
 }
 
 BOOLEAN RecordHasDialogue( ProfileID ubNPC, UINT8 ubRecord )

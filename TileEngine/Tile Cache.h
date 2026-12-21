@@ -2,7 +2,7 @@
 #define __TILE_CACHE_H
 
 
-#define	TILE_CACHE_START_INDEX		63900	// VR: was 36000. A tile number from here up is taken as a slot of the tile cache (CheckForAndDeleteTileCacheStructInfo), and 1.13 tells cached tiles from real ones by the number being past the tile list. The tile pool moved 1.13's special tiles up (the footprints of a shown path to about 39368), so erasing a path read gpTileCache far past its 50 slots. Now past the tile list (59645 tiles with NUM_P_ITEMS = 7) and, with the 50 slots, below NO_TILE (64000); VRTilePoolCheckDatabase complains when the list reaches it
+#define	TILE_CACHE_START_INDEX		63900	// VR: was 36000. Must be past the tile list (59645) and, with the 50 cache slots, below NO_TILE (64000)
 
 typedef struct
 {

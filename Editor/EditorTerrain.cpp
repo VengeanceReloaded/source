@@ -23,7 +23,7 @@
 	#include "World Items.h"
 	#include "EditorDefines.h"
 	#include "EditorTerrain.h"
-	#include "VRTilePoolEditor.h"	// VR: the tile pool in the editor
+	#include "VRTilePoolEditor.h"	// VR: tile pool
 	#include "Editor Taskbar Utils.h"
 	#include "Cursor Modes.h"
 	#include "english.h"
@@ -106,7 +106,7 @@ void RenderTerrainTileButtons()
 			usX = iScreenWidthOffset + 261 + (x * 42);
 			usX2 = usX + 42;
 
-			if ( VRTerrainButtonShown( x, CurrentPaste ) == CurrentPaste && !fUseTerrainWeights )	// VR: was x == CurrentPaste; a button stands for a ground type, not for its number
+			if ( VRTerrainButtonShown( x, CurrentPaste ) == CurrentPaste && !fUseTerrainWeights )	// VR: a button stands for a ground type
 			{
 				ColorFillVideoSurfaceArea(ButtonDestBuffer , usX, usY, usX2, usY2, usFillColorRed);
 			}
@@ -125,7 +125,7 @@ void RenderTerrainTileButtons()
 			{
 				mprintf( usX+2, usY+2, L"%d", ubTerrainTileButtonWeight[ x ] );
 			}
-			if ( VRTerrainButtonPoolNumber( x, CurrentPaste ) ) mprintf( usX+2, usY+12, L"P%d", VRTerrainButtonPoolNumber( x, CurrentPaste ) );	// VR: the chosen pool texture's number
+			if ( VRTerrainButtonPoolNumber( x, CurrentPaste ) ) mprintf( usX+2, usY+12, L"P%d", VRTerrainButtonPoolNumber( x, CurrentPaste ) );	// VR: pool texture number
 		}
 	}
 }
@@ -141,7 +141,7 @@ void TerrainTileButtonRegionCallback(MOUSE_REGION *reg,INT32 reason)
 		if(TerrainTileDrawMode == TERRAIN_TILES_FOREGROUND )
 		{
 			TerrainForegroundTile = TerrainTileSelected;
-			CurrentPaste = (UINT16)VRTerrainButtonType( TerrainForegroundTile );	// VR: was (UINT16)TerrainForegroundTile
+			CurrentPaste = (UINT16)VRTerrainButtonType( TerrainForegroundTile );	// VR: ground type
 			//iEditorToolbarState = TBAR_MODE_DRAW;
 			if( _KeyDown( SHIFT ) )
 			{
@@ -164,7 +164,7 @@ void TerrainTileButtonRegionCallback(MOUSE_REGION *reg,INT32 reason)
 		}
 		else if(TerrainTileDrawMode == TERRAIN_TILES_BACKGROUND )
 		{
-			TerrainBackgroundTile = VRTerrainButtonType( TerrainTileSelected );	// VR: was TerrainTileSelected; the background is kept as a ground type
+			TerrainBackgroundTile = VRTerrainButtonType( TerrainTileSelected );	// VR: kept as a ground type
 			iEditorToolbarState = TBAR_MODE_SET_BGRND;
 		}
 	}
@@ -201,7 +201,7 @@ void ChooseWeightedTerrainTile()
 		sRandomNum -= usWeight;
 		if( sRandomNum <= 0 && usWeight )
 		{
-			CurrentPaste = (UINT16)VRTerrainButtonType( x );	// VR: was x
+			CurrentPaste = (UINT16)VRTerrainButtonType( x );	// VR: ground type
 			return;
 		}
 	}

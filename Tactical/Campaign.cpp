@@ -1,8 +1,8 @@
 	#include <stdio.h>
-#include "VRStory.h"	// VR: V:R's quests
-#include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
-#include "VRGrowth.h"	// VR: slow learners' levels
-#include "VRMissing.h"	// VR: the death email's cause and place
+#include "VRStory.h"	// VR: quests
+#include "VRRoles.h"	// VR: character roles
+#include "VRGrowth.h"	// VR: slow learners
+#include "VRMissing.h"	// VR: death email
 	#include "DEBUG.H"
 	#include "Overhead Types.h"
 
@@ -1208,7 +1208,7 @@ UINT16 SubpointsPerPoint(UINT8 ubStat, MERCPROFILESTRUCT* pProfile)
 		usSubpointsPerPoint = LEVEL_SUBPOINTS_TO_IMPROVE * pProfile->bExpLevel;
 		if (gGameExternalOptions.fMercGrowthModifiersEnabled) usSubpointsPerPoint += pProfile->bGrowthModifierExpLevel;
 		usSubpointsPerPoint = max(usSubpointsPerPoint, LEVEL_SUBPOINTS_TO_IMPROVE * pProfile->bExpLevel / 2);
-		usSubpointsPerPoint = VRLevelSubpointsPerPoint( pProfile, usSubpointsPerPoint );	// VR: a slow learner's level needs more, by his <VRLevelGrowth>
+		usSubpointsPerPoint = VRLevelSubpointsPerPoint( pProfile, usSubpointsPerPoint );	// VR: slow learners, <VRLevelGrowth>
 		break;
 
     default:
@@ -1362,7 +1362,7 @@ void HandleUnhiredMercDeaths( INT32 iProfileID )
 		if ( gMercProfiles[iProfileID].Type == PROFILETYPE_AIM )
 		{
 			//send an email to the player telling the player that a merc died
-			AddEmailWithSpecialData(MERC_DIED_ON_OTHER_ASSIGNMENT, MERC_DIED_ON_OTHER_ASSIGNMENT_LENGTH, AIM_SITE, GetWorldTotalMin(), VRCauseAndPlace( TRUE ), iProfileID, TYPE_EMAIL_EMAIL_EDT, TYPE_E_NONE, XML_AIM_NOTICE_OF_DEATH);	// VR: with a cause and a place drawn from V:R's tables (was 0)
+			AddEmailWithSpecialData(MERC_DIED_ON_OTHER_ASSIGNMENT, MERC_DIED_ON_OTHER_ASSIGNMENT_LENGTH, AIM_SITE, GetWorldTotalMin(), VRCauseAndPlace( TRUE ), iProfileID, TYPE_EMAIL_EMAIL_EDT, TYPE_E_NONE, XML_AIM_NOTICE_OF_DEATH);	// VR: random cause and place; was 0
 		}
 #endif
 	}
@@ -1696,7 +1696,7 @@ void HourlyProgressUpdate(void)
 		// at 70% add Iggy to the world
 		if ( ubCurrentProgress >= gGameExternalOptions.ubGameProgressIggyAvaliable && gStrategicStatus.ubHighestProgress < gGameExternalOptions.ubGameProgressIggyAvaliable )
 		{
-			if ( gubFact[ FACT_IGGY_AVAILABLE_TO_ARMY ] < 2 && !VRPlaysAnotherPart( IGGY ) )	// VR: 68 is V:R's boss in Burton; Ilya has this part
+			if ( gubFact[ FACT_IGGY_AVAILABLE_TO_ARMY ] < 2 && !VRPlaysAnotherPart( IGGY ) )	// VR: 68 is the boss in Burton; Ilya has this part
 			{
 				gMercProfiles[ IGGY ].sSectorX = gModSettings.ubAddIggySectorX; //5
 				gMercProfiles[ IGGY ].sSectorY = gModSettings.ubAddIggySectorY; //MAP_ROW_C

@@ -64,7 +64,7 @@
 #include "AimArchives.h"
 #include "connect.h"
 #include "DynamicDialogueWidget.h"		// added by Flugente for InitMyBoxes()
-#include "VRMapBatch.h"	// VR: the map editor's batch mode that saves every map
+#include "VRMapBatch.h"	// VR: map editor batch mode
 
 #include <language.hpp>
 
@@ -1494,7 +1494,7 @@ UINT32 InitializeJA2(void)
 #ifdef JA2BETAVERSION
 #ifdef JA2EDITOR
 	// CHECK COMMANDLINE FOR SPECIAL UTILITY
-	if(strcmp(gzCommandLine, "-DOMAPS") == 0 || strcmp(gzCommandLine, "-DOMAPSCNV") == 0 || VRMapBatchRuns())//dnl ch79 291113	// VR: or one of V:R's switches
+	if(strcmp(gzCommandLine, "-DOMAPS") == 0 || strcmp(gzCommandLine, "-DOMAPSCNV") == 0 || VRMapBatchRuns())// dnl ch79 291113	// VR: own switches
 	{
 		GenerateAllMapsInit();//dnl ch49 061009
 		return(MAPUTILITY_SCREEN);

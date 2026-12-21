@@ -1,6 +1,6 @@
 #include "Map Screen Interface.h"
-#include "VROldSave.h"	// VR: campaigns saved in old V:R
-#include "VRStory.h"	// VR: V:R's quests
+#include "VROldSave.h"	// VR: old V:R saves
+#include "VRStory.h"	// VR: quests
 	#include "Map Screen Interface Map.h"
 	#include "Render Dirty.h"
 	#include "Font Control.h"
@@ -6589,7 +6589,7 @@ BOOLEAN CanCharacterMoveInStrategic( SOLDIERTYPE *pSoldier, INT8 *pbErrorNumber 
 	// assume there's no problem
 	fProblemExists = FALSE;
 
-	// VR: characters of V:R's quests that cannot be moved now
+	// VR: quest characters who cannot move now
 	if ( VRCannotMoveStrategically( pSoldier ) )
 	{
 		fProblemExists = TRUE;
@@ -6967,7 +6967,7 @@ BOOLEAN LoadLeaveItemList(CHAR8** ppBuffer)
 	InitLeaveList();
 
 	//loop through all the lists
-	for ( iCounter = 0; iCounter < (INT32)VRLeaveListSlotsInSave( NUM_LEAVE_LIST_SLOTS ); iCounter++ )	// VR: 38 slots in an old V:R save, see Vengeance/VROldSave.h
+	for ( iCounter = 0; iCounter < (INT32)VRLeaveListSlotsInSave( NUM_LEAVE_LIST_SLOTS ); iCounter++ )	// VR: 38 in old V:R saves
 	{
 		// load the flag that specifis that a node DOES exist
 		if ( !LoadDataFromBuffer(&fNodeExists, *ppBuffer, sizeof(BOOLEAN), "Leave List Node Exists") )
@@ -7032,7 +7032,7 @@ BOOLEAN LoadLeaveItemList(CHAR8** ppBuffer)
 	}
 
 	//Load the leave list profile id's
-	for ( iCounter = 0; iCounter < (INT32)VRLeaveListSlotsInSave( NUM_LEAVE_LIST_SLOTS ); iCounter++ )	// VR: 38 slots in an old V:R save, see Vengeance/VROldSave.h
+	for ( iCounter = 0; iCounter < (INT32)VRLeaveListSlotsInSave( NUM_LEAVE_LIST_SLOTS ); iCounter++ )	// VR: 38 in old V:R saves
 	{
 		if ( !LoadDataFromBuffer(&guiLeaveListOwnerProfileId[iCounter], *ppBuffer, sizeof(UINT32), "Leave List Owner Profile Id") )
 		{

@@ -47,7 +47,7 @@
 #include <algorithm>
 #include <stdlib.h>
 
-// 1.13's, which no header names
+// 1.13's, in no header
 extern SECTOR_EXT_DATA SectorExternalData[ 256 ][ 4 ];
 extern INT32 GetSittableGridNoInRoom( UINT16 usRoom, BOOLEAN fEnoughSpace );
 extern void HourlyStealUpdate();
@@ -116,7 +116,7 @@ static BOOLEAN IsCell( UINT8 ubSector, UINT16 usRoom )
 	return( std::find( rooms.begin(), rooms.end(), usRoom ) != rooms.end() );
 }
 
-// --- Kerberus ---------------------------------------------------------------------------------------------------
+// --- Kerberus
 
 static BOOLEAN PmcPageShown( void )
 {
@@ -131,7 +131,7 @@ static void PmcReport( VRSectorLog Log )
 
 	if ( PmcPageShown() )
 	{
-		// what the site itself put in its list: a key that is not in it leaves the choice where it was
+		// a key not in the list leaves the choice unchanged
 		DropDownBase& list = DropDownTemplate<DROPDOWNNR_PMC_LOCATION>::getInstance();
 		const INT16 sChosen = list.GetSelectedEntryKey();
 		std::string places;
@@ -175,7 +175,7 @@ static void PmcPage( const std::string& which, VRSectorLog Log )
 			Log( "SECTORVAL pmc page: FAULT, the laptop does not show the site's first page (page %d)", (INT32)guiCurrentLaptopMode );
 			return;
 		}
-		// a click on the second of the site's links, which only reads the number the region carries
+		// click on the site's second link; only the region's number is read
 		MOUSE_REGION region;
 		memset( &region, 0, sizeof( region ) );
 		MSYS_SetRegionUserData( &region, 0, 1 );
@@ -208,7 +208,6 @@ static void PmcOrder( INT32 iRegulars, INT32 iVeterans, INT32 iColumn, INT32 iRo
 		Log( "SECTORVAL pmc order: FAULT, %s is not among the arrival places", SectorText( SECTOR( iColumn, iRow ) ).c_str() );
 		return;
 	}
-	// forced: enough people are there to be hired
 	gPMCData.usRegularsAvailable = max( gPMCData.usRegularsAvailable, (UINT8)iRegulars );
 	gPMCData.usVeteransAvailable = max( gPMCData.usVeteransAvailable, (UINT8)iVeterans );
 
@@ -226,7 +225,7 @@ static void PmcOrder( INT32 iRegulars, INT32 iVeterans, INT32 iColumn, INT32 iRo
 		gPMCHiringEvents.size() == uiBefore + 1 ? "" : " FAULT" );
 }
 
-// --- prisons ----------------------------------------------------------------------------------------------------
+// --- prisons
 
 static void Cells( VRSectorLog Log )
 {
@@ -258,7 +257,7 @@ static void Cells( VRSectorLog Log )
 				++iTiles;
 				iFree += IsLocationSittable( iGridNo, FALSE ) ? 1 : 0;
 			}
-		// the first tile the game would take, deep in the room and then anywhere in it (-1: none)
+		// first tile the game would take, deep in the room, then anywhere (-1: none)
 		Log( "SECTORVAL cells here: room %d has %d tiles, %d free; first tile deep in the room %d, first free tile %d", (INT32)rooms[ i ], iTiles, iFree,
 			GetSittableGridNoInRoom( rooms[ i ], TRUE ), GetSittableGridNoInRoom( rooms[ i ], FALSE ) );
 	}
@@ -274,7 +273,7 @@ static void Prisoners( INT32 iCount, VRSectorLog Log )
 	const UINT8 ubSector = (UINT8)SECTOR( gWorldSectorX, gWorldSectorY );
 	INT16 aHeld[ PRISONER_MAX ] = { 0 }, aNew[ PRISONER_MAX ] = { 0 };
 	const INT32 iBefore = GetNumberOfPrisoners( &SectorInfo[ ubSector ], aHeld );
-	aNew[ PRISONER_REGULAR ] = (INT16)iCount;		// forced: so many regular soldiers are held here
+	aNew[ PRISONER_REGULAR ] = (INT16)iCount;
 	ChangeNumberOfPrisoners( &SectorInfo[ ubSector ], aNew );
 	SectorAddPrisonersofWar( gWorldSectorX, gWorldSectorY, gbWorldSectorZ );
 
@@ -328,7 +327,6 @@ static void Captives( VRSectorLog Log )
 	if ( !iCaptives )
 		Log( "SECTORVAL captives: none" );
 
-	// the gear: on the map if the prison is loaded, else in the sector's item file
 	std::vector<WORLDITEM> items;
 	if ( fHere )
 		items = gWorldItems;
@@ -366,7 +364,7 @@ static void Capture( const std::vector<std::string>& words, VRSectorLog Log )
 		Log( "SECTORVAL capture: FAULT, the prison is the loaded sector, so the gear would not get there" );
 		return;
 	}
-	// as a lost battle does it: begin, every captive, end (which starts the quest)
+	// as a lost battle does; the end starts the quest
 	BeginCaptureSquence();
 	for ( size_t i = 1; i < words.size(); ++i )
 	{
@@ -391,8 +389,7 @@ static void OpenDoor( INT32 iGridNo, VRSectorLog Log )
 		Log( "SECTORVAL opendoor %d: FAULT, no closed door on that tile", iGridNo );
 		return;
 	}
-	// a merc opens it, as in play: the player's mercs find their way by what the team knows of a door, and a door that nobody
-	// opens and nobody sees stays closed for them
+	// a merc must open it: pathing uses what the team knows of a door
 	SOLDIERTYPE* pOpener = NULL;
 	const std::vector<SOLDIERTYPE*> mercs = Team( OUR_TEAM );
 	for ( size_t i = 0; i < mercs.size() && !pOpener; ++i )
@@ -406,10 +403,10 @@ static void OpenDoor( INT32 iGridNo, VRSectorLog Log )
 	DOOR* pDoor = FindDoorInfoAtGridNo( iGridNo );
 	const INT32 iLocked = pDoor ? (INT32)pDoor->fLocked : -1;
 	if ( pDoor )
-		pDoor->fLocked = FALSE;		// forced: the lock is open
+		pDoor->fLocked = FALSE;
 	const auto ubNoise = pOpener->ubDoorOpeningNoise;
-	pOpener->ubDoorOpeningNoise = 0;		// no noise: the merc stands elsewhere
-	HandleDoorChangeFromGridNo( pOpener, iGridNo, FALSE );		// the game itself looks at the captives in here
+	pOpener->ubDoorOpeningNoise = 0;		// he stands elsewhere
+	HandleDoorChangeFromGridNo( pOpener, iGridNo, FALSE );		// this looks at the captives in here
 	pOpener->ubDoorOpeningNoise = ubNoise;
 	pStructure = FindStructure( iGridNo, STRUCTURE_ANYDOOR );
 	DOOR_STATUS* pStatus = GetDoorStatus( iGridNo );
@@ -418,7 +415,7 @@ static void OpenDoor( INT32 iGridNo, VRSectorLog Log )
 	Captives( Log );
 }
 
-// as the cheat Ctrl+T of the strategic map does, for every group of the player's that is not travelling
+// as cheat Ctrl+T, for every player group not travelling
 static void SquadTo( INT32 iColumn, INT32 iRow, VRSectorLog Log )
 {
 	if ( guiCurrentScreen != MAP_SCREEN || iColumn < 1 || iColumn > 16 || iRow < 1 || iRow > 16 )
@@ -442,7 +439,7 @@ static void SquadTo( INT32 iColumn, INT32 iRow, VRSectorLog Log )
 		Log( "SECTORVAL squadto: FAULT, no squad to move" );
 		return;
 	}
-	// from the south, or from the north in the map's last row
+	// from the south; in the last row from the north
 	const INT16 sFromY = (INT16)( iRow < 16 ? iRow + 1 : iRow - 1 );
 	for ( size_t i = 0; i < groups.size(); ++i )
 		PlaceGroupInSector( groups[ i ], (INT16)iColumn, sFromY, (INT16)iColumn, (INT16)iRow, 0, TRUE );
@@ -452,7 +449,7 @@ static void SquadTo( INT32 iColumn, INT32 iRow, VRSectorLog Log )
 		(INT32)sSelMapX, (INT32)sSelMapY );
 }
 
-// --- snakes and thieves -----------------------------------------------------------------------------------------
+// --- snakes and thieves
 
 static void Values( BOOLEAN fSnakes, VRSectorLog Log )
 {
@@ -502,7 +499,7 @@ static void SnakeBite( INT32 iTimes, VRSectorLog Log )
 		HandleEnvironmentHazard();
 		for ( size_t i = 0; i < uiMercs; ++i )
 		{
-			// every attack costs breath; only a bite costs life
+			// every attack costs breath, only a bite life
 			if ( mercs[ i ]->stats.bLife < life[ i ] )
 				++bitten[ i ];
 			else if ( mercs[ i ]->sBreathRed != breath[ i ] )
@@ -540,7 +537,7 @@ static void Thief( INT32 iProfile, INT32 iTimes, VRSectorLog Log )
 		Log( "SECTORVAL thief: FAULT, backgrounds are off or he is underground" );
 		return;
 	}
-	// forced: his background makes him a thief for these hours
+	// forced: a thief's background for these hours
 	const UINT64 uiFlags = zBackground[ usBackground ].uiFlags;
 	zBackground[ usBackground ].uiFlags |= BACKGROUND_SCROUNGING;
 	const INT32 iBefore = MoneyOn( pSoldier );
@@ -564,7 +561,7 @@ static void Thief( INT32 iProfile, INT32 iTimes, VRSectorLog Log )
 		( ubTown != BLANK_SECTOR ) ? (INT32)gTownLoyalty[ ubTown ].ubRating : -1 );
 }
 
-// --- 1.13's features that are off by default: raids, workers, volunteers, factories -------------------------------
+// --- 1.13's optional features: raids, workers, volunteers, factories
 
 static INT32 TownRating( INT32 iSector )
 {
@@ -577,7 +574,7 @@ static BOOLEAN IsThePlayers( INT32 iSector )
 	return( !StrategicMap[ SECTOR_INFO_TO_STRATEGIC_INDEX( iSector ) ].fEnemyControlled );
 }
 
-// the rule of CreatureAttackTown_OtherCreatures: raiders come out of a neighbouring sector that is no town and can be crossed
+// As CreatureAttackTown_OtherCreatures: raiders come from a passable neighbouring sector that is no town.
 static INT32 WaysIn( INT32 iSector )
 {
 	static const INT16 sDX[ 4 ] = { 0, 1, 0, -1 }, sDY[ 4 ] = { -1, 0, 1, 0 };		// north, east, south, west
@@ -625,12 +622,12 @@ static void Raid( const std::string& kind, INT32 iColumn, INT32 iRow, VRSectorLo
 		return;
 	}
 	const INT32 iSector = SECTOR( iColumn, iRow );
-	AddRaidPersonnel( k == 0 ? 50 : 0, k == 1 ? 50 : 0, k == 2 ? 50 : 0 );		// forced: enough raiders are ready
+	AddRaidPersonnel( k == 0 ? 50 : 0, k == 1 ? 50 : 0, k == 2 ? 50 : 0 );
 	SectorInfo[ iSector ].ubDayOfLastCreatureAttack = 0;
 	gubNumCreaturesAttackingTown = 0;
 	const INT32 iLoyalty = TownRating( iSector );
 	CreatureAttackTown_OtherCreatures( (UINT8)iSector, (UINT8)( k == 0 ? CREATURE_ATTACK_TYPE_BLOODCAT : k == 1 ? CREATURE_ATTACK_TYPE_ZOMBIE : CREATURE_ATTACK_TYPE_BANDIT ) );
-	// a raid that happened leaves its day in the sector, whoever met it
+	// a raid leaves its day in the sector
 	const BOOLEAN fRaid = SectorInfo[ iSector ].ubDayOfLastCreatureAttack != 0;
 	Log( "SECTORVAL raid by %s on %s: happened %d, raiders %d, kind of battle %d; the player's %d, militia there %d, mercs there %d; town loyalty %d before, %d after%s",
 		kind.c_str(), SectorText( iSector ).c_str(), (INT32)fRaid, (INT32)gubNumCreaturesAttackingTown, (INT32)gubCreatureBattleCode, (INT32)IsThePlayers( iSector ),
@@ -646,7 +643,7 @@ static void Workers( INT32 iColumn, INT32 iRow, INT32 iAdd, VRSectorLog Log )
 		if ( ubTown == BLANK_SECTOR )
 			Log( "SECTORVAL workers: FAULT, no town there" );
 		else
-			AddTownWorkers( ubTown, (INT16)iAdd );		// as a merc training them does, here at once
+			AddTownWorkers( ubTown, (INT16)iAdd );
 	}
 	Log( "SECTORVAL workers: mines need them %d, part there at once %.2f", (INT32)gGameExternalOptions.fMineRequiresWorkers, gGameExternalOptions.dInitialWorkerRate );
 	for ( INT32 iSector = 0; iSector < 256; ++iSector )
@@ -747,7 +744,7 @@ static void Factory( INT32 iColumn, INT32 iRow, INT32 iType, INT32 iLine, const 
 		Log( "SECTORVAL factory: FAULT, needs a column, a row, a facility type there, one of its lines, and on or off" );
 		return;
 	}
-	// as a click on the laptop's production page does, which refuses what the script or the town's loyalty closes
+	// as a click on the laptop's production page, which refuses closed lines
 	const PRODUCTION_LINE& line = gFacilityTypes[ iType ].ProductionData[ iLine ];
 	const INT32 iBefore = GetFactoryLeftoverProgress( iColumn, iRow, 0, iType, iLine ), iLoyalty = TownRating( iSector );
 	if ( !IsThePlayers( iSector ) || iBefore < -10 || ( iLoyalty >= 0 && iLoyalty < line.usOptional_LoyaltyRequired ) )
@@ -775,7 +772,7 @@ static void FactoryHours( INT32 iHours, VRSectorLog Log )
 	Log( "SECTORVAL factoryhours %d: money %d before, %d after", iHours, iBefore, (INT32)LaptopSaveInfo.iCurrentBalance );
 }
 
-// forced: things in quantity on the ground where a sector's factory makes its own, so that a line has what it uses up
+// Forced: puts what a line uses up where the sector's factory makes its own things.
 static void Stock( INT32 iItem, INT32 iCount, INT32 iGridNo, VRSectorLog Log )
 {
 	if ( !SurfaceLoaded() || iItem < 1 || iItem >= (INT32)gMAXITEMS_READ || iCount < 1 || iCount > 50 || TileIsOutOfBounds( iGridNo ) )

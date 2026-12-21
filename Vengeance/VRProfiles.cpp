@@ -1,6 +1,6 @@
 #include "VRProfiles.h"
 #include "Soldier Profile.h"
-#include "VRStoryNumbers.h"	// compiled here so that its checks against 1.13's numbers run
+#include "VRStoryNumbers.h"	// for its compile-time checks
 
 static const ProfileID gVRProfiles[] =
 {
@@ -19,8 +19,7 @@ static BOOLEAN IsImpSlot( ProfileID profile )
 }
 #define VR_NUM_PROFILES_OF_ITS_OWN	( sizeof( gVRProfiles ) / sizeof( gVRProfiles[0] ) )
 
-// A few of the old slots, checked against 1.13's names for them: if 1.13 renumbers
-// its cast, the conversion of old maps must be looked at again.
+// If 1.13 renumbers its cast, look at the old map conversion again.
 static_assert( VR_TNT == DEVIN + VR_PROFILE_SHIFT, "V:R's TNT is not at Devin's old slot plus the shift" );
 static_assert( VR_NATSUKO == FATHER + VR_PROFILE_SHIFT, "V:R's Natsuko is not at Father Walker's old slot plus the shift" );
 static_assert( VR_BABYFACE == DARREL + VR_PROFILE_SHIFT, "V:R's Babyface is not at Darrel's old slot plus the shift" );
@@ -32,8 +31,7 @@ static_assert( VR_GORDON == GORDON, "V:R's Gordon is not 1.13's Gordon" );
 static_assert( VR_DARREL == DARREL, "V:R's Darrel is not 1.13's Darrel" );
 static_assert( VR_PACOS == PACOS, "V:R's Pacos is not 1.13's Pacos" );
 
-// The characters merged with 1.13's: the slot each had in the old executable and
-// in V:R's maps, and the 1.13 number he has now.
+// Characters merged with 1.13's: slot in old V:R and its maps, 1.13 number now.
 static const struct { ProfileID oldSlot; ProfileID now; } gMergedWith113[] =
 {
 	{ 140, VR_IGGY }, { 101, VR_BUBBA }, { 71, VR_JOEY }, { 72, VR_GORDON }, { 84, VR_DARREL }, { 90, VR_PACOS },
@@ -65,7 +63,7 @@ ProfileID VROldSlot( ProfileID profile )
 	return( profile );
 }
 
-// The sector of the map being read, from its file name ("O3.dat", "i10_b1.dat"); 0 when unknown.
+// Sector of the map being read, from its file name ("O3.dat", "i10_b1.dat"); 0: unknown.
 static INT32 giMapColumn = 0;
 static INT32 giMapRow = 0;
 
@@ -77,7 +75,6 @@ void VRMapBeingLoaded( const char* szFileName )
 	if ( !szFileName )
 		return;
 
-	// the name without its folders
 	const char* szName = szFileName;
 	for ( const char* sz = szFileName; *sz; ++sz )
 	{
@@ -94,7 +91,7 @@ void VRMapBeingLoaded( const char* szFileName )
 	while ( *sz >= '0' && *sz <= '9' )
 		iColumn = iColumn * 10 + ( *sz++ - '0' );
 
-	// "O3.dat" and "O3_a.dat" are O3; a name that goes on otherwise is not a sector's map
+	// "O3.dat" and "O3_a.dat" are O3; any other ending is not a sector's map
 	if ( iColumn < 1 || iColumn > 16 || ( *sz != '.' && *sz != '_' && *sz != '\0' ) )
 		return;
 
@@ -102,7 +99,7 @@ void VRMapBeingLoaded( const char* szFileName )
 	giMapRow = cRow - 'A' + 1;
 }
 
-// The three old slots that mean a boss of V:R's in his home map and one of Kingpin's hitmen elsewhere.
+// Old slots that mean a V:R boss in his home map and one of Kingpin's hitmen elsewhere.
 static const struct { ProfileID oldSlot; ProfileID boss; INT32 iHomeColumn; INT32 iHomeRow; } gBossOrHitman[] =
 {
 	{ 140, VR_IGGY,   3, 15 },	// O3; elsewhere Jim
@@ -112,7 +109,7 @@ static const struct { ProfileID oldSlot; ProfileID boss; INT32 iHomeColumn; INT3
 
 ProfileID VRProfileFromOldMap( ProfileID profile, FLOAT dMajorMapVersion )
 {
-	// maps of format 8.0 and later were saved by this code base and use the new numbers
+	// format 8.0 and later already use the new numbers
 	if ( dMajorMapVersion >= 8.0f )
 		return( profile );
 
@@ -120,21 +117,20 @@ ProfileID VRProfileFromOldMap( ProfileID profile, FLOAT dMajorMapVersion )
 	{
 		if ( gBossOrHitman[i].oldSlot == profile )
 		{
-			// a map whose sector is not known is read as before: the boss
+			// unknown sector: the boss
 			if ( giMapColumn == 0 || ( giMapColumn == gBossOrHitman[i].iHomeColumn && giMapRow == gBossOrHitman[i].iHomeRow ) )
 				return( gBossOrHitman[i].boss );
 			return( profile );
 		}
 	}
 
-	// six went from their old slots to 1.13's numbers for them, not to numbers of V:R's
 	for ( UINT32 i = 0; i < sizeof( gMergedWith113 ) / sizeof( gMergedWith113[0] ); ++i )
 	{
 		if ( gMergedWith113[i].oldSlot == profile )
 			return( gMergedWith113[i].now );
 	}
 
-	// an old map names a V:R character or vehicle by its old slot
+	// V:R character or vehicle by its old slot
 	if ( profile < VR_PROFILE_SHIFT )
 	{
 		ProfileID moved = (ProfileID)( profile + VR_PROFILE_SHIFT );

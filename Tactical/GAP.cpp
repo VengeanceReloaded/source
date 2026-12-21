@@ -5,7 +5,7 @@
 	#include "Sound Control.h"
 	#include "soundman.h"
 	#include "FileMan.h"
-#include "VRSnitchLines.h"	// VR: the parts of a snitch's report without a gap
+#include "VRSnitchLines.h"	// VR: gapless snitch reports
 
 SUBSEQUENTSOUNDS subsequentsounds;
 

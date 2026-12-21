@@ -1,4 +1,4 @@
-// Old V:R saves (VROldSave.h): the strategic layer. Layouts: docs/old-saves/layout-2-finances-to-vehicles.md.
+// Old V:R saves: the strategic layer. Layouts: docs/old-saves/layout-2-finances-to-vehicles.md.
 
 #include "VROldSave.h"
 #include "VROldSaveStructs.h"
@@ -11,10 +11,9 @@
 #include "BufferMan.h"
 #include <cstring>
 
-extern INT8 SquadMovementGroups[ NUMBER_OF_SQUADS ];	// Tactical/Squads.cpp
+extern INT8 SquadMovementGroups[ NUMBER_OF_SQUADS ];
 
-// ---------------------------------------------------------------------------------------------
-// Sectors (section 5): 116 bytes each then, 160 today; the counts of soldiers were one byte.
+// Sectors: 116 bytes then, one-byte soldier counts
 
 BOOLEAN VRLoadOldSectorInfo( CHAR8** ppBuffer, SECTORINFO* pSector )
 {
@@ -23,26 +22,25 @@ BOOLEAN VRLoadOldSectorInfo( CHAR8** ppBuffer, SECTORINFO* pSector )
 	if ( !LoadDataFromBuffer( &old, *ppBuffer, sizeof( old ), "old SECTORINFO" ) )
 		return( FALSE );
 
-	// what the old game did not keep starts empty, not as the game played before left it
+	// not left over from the game played before
 	memset( pSector, 0, sizeof( *pSector ) );
 	VRCopyOldSECTORINFO( old, *pSector );
 
-	// one interrogation counter then, one per kind of prisoner today
+	// one counter then, one per kind of prisoner today
 	pSector->uiInterrogationHundredsLeft[ 0 ] = old.uiInterrogationHundredsLeft;
 	for ( size_t i = 1; i < VR_OLD_COUNT( pSector->uiInterrogationHundredsLeft ); ++i )
 		pSector->uiInterrogationHundredsLeft[ i ] = 0;
 
-	// nobody of the garrison is on a loaded map: the sector is placed anew when it is entered
+	// no sector is loaded
 	pSector->ubTroopsInBattle = pSector->ubElitesInBattle = pSector->ubAdminsInBattle = pSector->ubCreaturesInBattle = 0;
 
-	// flag 0x8000 meant that noticed enemies' direction was known; today it is another flag
+	// was "direction of noticed enemies known"
 	pSector->uiFlags &= ~0x8000;
 
 	return( TRUE );
 }
 
-// ---------------------------------------------------------------------------------------------
-// Underground sectors (section 6): 72 bytes each then, 96 today.
+// Underground sectors: 72 bytes then
 
 BOOLEAN VRLoadOldUndergroundSector( CHAR8** ppBuffer, UNDERGROUND_SECTORINFO* pSector )
 {
@@ -53,13 +51,11 @@ BOOLEAN VRLoadOldUndergroundSector( CHAR8** ppBuffer, UNDERGROUND_SECTORINFO* pS
 
 	memset( pSector, 0, sizeof( *pSector ) );
 	VRCopyOldUNDERGROUND_SECTORINFO( old, *pSector );
-	pSector->ubTroopsInBattle = pSector->ubElitesInBattle = pSector->ubAdminsInBattle = pSector->ubCreaturesInBattle = 0;	// as for a sector above
+	pSector->ubTroopsInBattle = pSector->ubElitesInBattle = pSector->ubAdminsInBattle = pSector->ubCreaturesInBattle = 0;
 	return( TRUE );
 }
 
-// ---------------------------------------------------------------------------------------------
-// Squads (section 7): 20 then, 40 today. The extra ones start empty; their travel groups are
-// made at the end of the load (VRResolveOldSquads).
+// 20 squads then; VRResolveOldSquads makes the new ones' travel groups
 
 BOOLEAN VRLoadOldSquads( CHAR8** ppBuffer )
 {
@@ -100,7 +96,7 @@ BOOLEAN VRLoadOldSquads( CHAR8** ppBuffer )
 
 void VRResolveOldSquads( void )
 {
-	// the squads the old game did not have get their persistent travel groups, as InitSquads makes them
+	// as InitSquads does
 	for ( INT32 iSquad = 20; iSquad < NUMBER_OF_SQUADS; ++iSquad )
 	{
 		if ( SquadMovementGroups[ iSquad ] && GetGroup( SquadMovementGroups[ iSquad ] ) )
@@ -112,10 +108,8 @@ void VRResolveOldSquads( void )
 	}
 }
 
-// ---------------------------------------------------------------------------------------------
-// Travel groups (section 8): a group was 84 bytes with a one-byte size, an enemy group 29 with
-// one-byte counts. Whether a group is the player's was a BOOLEAN where today's team number is
-// kept; 1.13's own branch for saves older than STRATEGIC_TEAM_GROUPS turns it into the team.
+// A group was 84 bytes, an enemy group 29, with one-byte counts. Today's team number was a BOOLEAN
+// for the player's; 1.13's branch for saves before STRATEGIC_TEAM_GROUPS converts it.
 
 BOOLEAN VRLoadOldGroup( CHAR8** ppBuffer, GROUP* pGroup )
 {
@@ -139,15 +133,12 @@ BOOLEAN VRLoadOldEnemyGroup( CHAR8** ppBuffer, ENEMYGROUP* pEnemyGroup )
 	memset( pEnemyGroup, 0, sizeof( *pEnemyGroup ) );
 	VRCopyOldENEMYGROUP( old, *pEnemyGroup );
 	pEnemyGroup->ubNumTanks = old.numTanks;
-	pEnemyGroup->ubTroopsInBattle = pEnemyGroup->ubElitesInBattle = pEnemyGroup->ubAdminsInBattle = 0;	// as for a sector
+	pEnemyGroup->ubTroopsInBattle = pEnemyGroup->ubElitesInBattle = pEnemyGroup->ubAdminsInBattle = 0;
 	return( TRUE );
 }
 
-// ---------------------------------------------------------------------------------------------
-// Vehicles (section 21): 132 bytes then and now, the fields in other places. A vehicle's type is
-// a profile number with a meaning of its own: V:R's pickup and jeep have new numbers, and 163
-// and 164 are the helicopter and the tank here, not the I.M.P. slots the profile table had
-// there. The passengers are saved as profile numbers, which the loader looks up at once.
+// Vehicles: 132 bytes then and now, fields moved. The type is a profile number of its own meaning:
+// 163 and 164 are helicopter and tank here, not I.M.P. slots; pickup and jeep have new numbers.
 
 static UINT16 VROldVehicleType( UINT32 uiOld )
 {
@@ -175,7 +166,7 @@ BOOLEAN VRLoadOldVehicle( CHAR8** ppBuffer, VEHICLETYPE* pVehicle )
 	return( TRUE );
 }
 
-// Mines (section 19): read as they are; the head miners are named by profile.
+// only the head miners' profile numbers change
 void VRFixOldMines( void )
 {
 	for ( size_t i = 0; i < gHeadMinerData.size(); ++i )

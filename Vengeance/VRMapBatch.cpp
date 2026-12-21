@@ -30,13 +30,13 @@
 #define EDGEPOINTS_LOG		"vr_edgepoints.log"
 #define TANKPLACES_LOG		"vr_tankplaces.log"
 #define TILEDUMP_LOG		"vr_tiledump.log"
-#define TILEDUMP_PLACE		"vr_tiledump_place.txt"	// one map into which pool tiles are put; it is saved under another name and read back
-#define TILEDUMP_DETAIL		"vr_tiledump_detail.txt"	// maps whose every tile is also written out in words, a file name a line
-#define EDGEPOINTS_MAPS		"vr_edgepoints_maps.txt"	// the maps the edge point switches load, a file name a line; the saving one loads no other
-#define TANKPLACES_MAPS	"vr_tankplaces_maps.txt"	// the maps the saving run writes places into, and how many each is to have
-#define TANKPLACES_TOTAL	2	// a map's tank places, the mappers' own counted, where the list does not say
-#define TANKPLACES_SPARE	2	// places the finding run shows besides the chosen ones
-#define LEAST_FREE_MEGABYTES	700		// a run with less free address space than this ends and is started again
+#define TILEDUMP_PLACE		"vr_tiledump_place.txt"	// one map to put pool tiles into; saved under another name
+#define TILEDUMP_DETAIL		"vr_tiledump_detail.txt"	// maps to write out tile by tile
+#define EDGEPOINTS_MAPS		"vr_edgepoints_maps.txt"	// maps for the edge point switches
+#define TANKPLACES_MAPS	"vr_tankplaces_maps.txt"	// maps the saving run writes places into
+#define TANKPLACES_TOTAL	2	// per map, with the mappers' own, unless the list says otherwise
+#define TANKPLACES_SPARE	2	// shown besides the chosen ones
+#define LEAST_FREE_MEGABYTES	700		// with less address space the run ends, to be started again
 
 BOOLEAN VRMapBatchSavesEveryMap( void )
 {
@@ -80,11 +80,10 @@ BOOLEAN VRMapBatchSaves( void )
 
 BOOLEAN VRMapBatchLoadsAsEditor( void )
 {
-	// the finding run reads the maps as the saving run does, so that both see the same placements
+	// the finding run too: it must see the same placements as the saving run
 	return( VRMapBatchSaves() || VRMapBatchFindsTankPlaces() || VRMapBatchDumpsTiles() );
 }
 
-// Megabytes of address space this process can still take.
 static UINT32 FreeMegabytes( void )
 {
 	MEMORYSTATUSEX status;
@@ -113,7 +112,7 @@ static void Log( const char* szFileName, FLOAT dMajorMapVersion, UINT8 ubMinorMa
 	}
 }
 
-// the list of maps for the edge point switches: a map file name a line, # begins a comment; read once
+// a map file name a line, # begins a comment
 static BOOLEAN EdgepointsList( std::set<std::string>& list )
 {
 	static std::set<std::string> read;
@@ -176,7 +175,7 @@ BOOLEAN VRMapBatchSkipsThisMap( const char* szFileName )
 
 	if ( VRMapBatchChecksEdgepoints() || VRMapBatchSavesEdgepoints() )
 	{
-		// with a list only its maps are loaded; the saving switch loads nothing without one
+		// with a list only its maps are loaded; saving needs one
 		std::set<std::string> list;
 		const BOOLEAN fList = EdgepointsList( list );
 		if ( fList ? !list.count( Upper( szFileName ) ) : VRMapBatchSavesEdgepoints() )
@@ -185,7 +184,6 @@ BOOLEAN VRMapBatchSkipsThisMap( const char* szFileName )
 
 	if ( FreeMegabytes() < LEAST_FREE_MEGABYTES )
 	{
-		// the next start goes on with this map
 		fEnding = TRUE;
 		Log( szFileName, 0.0f, 0, "RESTART" );
 		gfProgramIsRunning = FALSE;
@@ -195,10 +193,8 @@ BOOLEAN VRMapBatchSkipsThisMap( const char* szFileName )
 	return( FALSE );
 }
 
-// One side's edge points that a walker starting at that side's entry point (the map's centre if the side has none)
-// cannot reach. The editor makes the edge points by spreading out from the entry points, so a point it cannot reach
-// was left by an older state of the map, or the entry point has moved: a soldier or vehicle put there by an arriving
-// group has no way into the map.
+// One side's edge points that cannot be reached from its entry point (the map's centre if none), left
+// from an older state of the map. A group arriving there has no way in.
 static void CheckOneSide( FILE* pLog, const char* szFileName, const char* szSide, INT32 sEntry, const INT32* psPoints, UINT16 usCount )
 {
 	if ( usCount == 0 )
@@ -259,7 +255,7 @@ static void CheckEdgepoints( const char* szFileName )
 	fclose( pLog );
 }
 
-// the list of maps for the tank places: "<map file> <tank places it is to have>" a line, # begins a comment; read once
+// "<map file> <tank places it is to have>" a line, # begins a comment
 static BOOLEAN TankPlacesList( std::map<std::string, int>& list )
 {
 	static std::map<std::string, int> read;
@@ -304,8 +300,7 @@ static std::string GridList( const INT32* ps, const UINT8* pub, UINT8 ubCount )
 	return( out );
 }
 
-// The tank places of one map (VRTankPlaces.h). The finding run writes what it would add and spare places; the saving
-// run adds them, but only to the maps in the list. Returns whether the map is to be saved.
+// The finding run logs places and spares; the saving run adds them. Returns whether to save the map.
 static BOOLEAN TankPlaces( const char* szFileName )
 {
 	FILE* pLog = fopen( TANKPLACES_LOG, "a" );
@@ -330,7 +325,7 @@ static BOOLEAN TankPlaces( const char* szFileName )
 		iTotal = it == list.end() ? -1 : it->second;
 	}
 
-	// what the map has: the garrison's placements, the mappers' tank places
+	// garrison placements; mappers' tank places
 	std::vector<INT32> enemies, tanks;
 	for ( SOLDIERINITNODE* curr = gSoldierInitHead; curr; curr = curr->next )
 	{
@@ -376,11 +371,8 @@ static BOOLEAN TankPlaces( const char* szFileName )
 	return( fSave );
 }
 
-// ---- -VRTILEDUMP: what a loaded map draws and holds, in a form that does not depend on the numbers of the tile list
-//
-// A tile is written as the name of its slot in the list, its place in that slot, the file the slot was loaded from
-// and the picture's own properties, never as its number: a build that adds slots to the list gives the tiles behind
-// them other numbers, and the same map must still come out the same.
+// -VRTILEDUMP. Tiles are described by slot name, place, file and picture, never by number: a build with
+// more slots renumbers them, and the same map must give the same line.
 
 struct TileHash
 {
@@ -399,7 +391,7 @@ struct TileHash
 	void Text( const char* sz ) { Bytes( sz, strlen( sz ) + 1 ); }
 };
 
-// One tile of the list in words: "SLOT/place file picture flags type terrain wall full [structure data]".
+// "SLOT/place file picture flags type terrain wall full [structure data]"
 static std::string TileWords( UINT16 usIndex, BOOLEAN fWithBuddy )
 {
 	char line[512];
@@ -459,13 +451,11 @@ static BOOLEAN DetailWanted( const char* szFileName )
 	return( fWanted );
 }
 
-// A line for the map in vr_tiledump.log: the tileset, and for each of the six tile layers the number of tiles and a
-// fingerprint of them; then the structures standing in the map, the ground under every tile and the cost of every
-// step. Items lying in the map and the people in it are no tiles and are left out.
+// The map's line in vr_tiledump.log. Items and people are left out.
 static void TileDump( const char* szFileName, BOOLEAN fDetail )
 {
 	static const char* const kLayer[6] = { "land", "object", "struct", "shadow", "roof", "onroof" };
-	std::map<UINT16, std::string> words;		// a tile's words, made once
+	std::map<UINT16, std::string> words;		// cache
 	TileHash layerHash[6];
 	UINT32 uiLayerCount[6] = { 0, 0, 0, 0, 0, 0 };
 	TileHash structures, ground, steps;
@@ -531,8 +521,7 @@ static void TileDump( const char* szFileName, BOOLEAN fDetail )
 		for ( INT32 layer = 0; layer < 6; ++layer )
 			fprintf( pLog, "\t%s %u %016llX", kLayer[ layer ], uiLayerCount[ layer ], layerHash[ layer ].h );
 		fprintf( pLog, "\tstructures %u %016llX\tground %016llX\tsteps %016llX", uiStructures, structures.h, ground.h, steps.h );
-		// not part of the fingerprint: the time since the map before it was written (loading and this dump), the tiles
-		// in the list, and the megabytes of address space the editor can still take
+		// not in the fingerprint: time since the last map, tiles in the list, free megabytes
 		static DWORD dwLast = 0;
 		const DWORD dwNow = GetTickCount();
 		fprintf( pLog, "\t| %u ms\t%d tiles in the list\t%u MB free\n", dwLast ? (UINT32)( dwNow - dwLast ) : 0, (INT32)gTileDatabaseSize, FreeMegabytes() );
@@ -541,10 +530,8 @@ static void TileDump( const char* szFileName, BOOLEAN fDetail )
 	}
 }
 
-// The map named in vr_tiledump_place.txt gets pool tiles put in (VRTilePool.h): the first pool type of every base
-// type, and the sandbags and the concertina wire, each on a free tile outdoors and in the layer its kind belongs to,
-// as the editor's paste does. The map is saved as VRPOOL_<map> into the write profile, read back, and dumped with
-// every tile in words. A line a pool tile says whether it is still there after the save and the load.
+// Puts pool tiles into the map of vr_tiledump_place.txt, each on a free outdoor tile in its layer, saves
+// it as VRPOOL_<map>, reads it back and logs whether each is still there.
 struct PlacedPoolTile { INT32 sTile; INT32 iType; INT32 iLayer; UINT16 usTile; };
 
 static INT32 LayerOfPoolType( INT32 iType )
@@ -581,7 +568,7 @@ static void PoolTilesRoundTrip( const char* szFileName )
 	if ( !n || Upper( line ) != Upper( szFileName ) )
 		return;
 
-	// which pool types: the first of every base type, and the two the game builds
+	// the first of every base type, and the two the game builds
 	std::vector<INT32> types;
 	std::set<INT32> bases;
 	for ( INT32 i = 0; VRTilePoolTypeAt( i ) >= 0; ++i )
@@ -610,7 +597,7 @@ static void PoolTilesRoundTrip( const char* szFileName )
 		if ( sTile >= WORLD_MAX )
 			break;
 		PlacedPoolTile t = { sTile, types[i], LayerOfPoolType( types[i] ), 0 };
-		// a road piece above number 255: the object layer writes a tile's place in its type with two bytes for them
+		// a road piece above 255: the object layer writes those with two bytes
 		const UINT16 usTile = (UINT16)( gTileTypeStartIndex[ t.iType ] + ( VRTilePoolBaseType( (UINT32)t.iType ) == ROADPIECES ? 300 : 0 ) );
 		t.usTile = usTile;
 		const BOOLEAN fAdded = t.iLayer == 0 ? AddLandToHead( sTile, usTile ) : t.iLayer == 1 ? AddObjectToHead( sTile, usTile ) : t.iLayer == 2 ? AddStructToHead( sTile, usTile )
@@ -656,7 +643,7 @@ static void PoolTilesRoundTrip( const char* szFileName )
 BOOLEAN VRMapBatchSavesThisMap( const char* szFileName, FLOAT dMajorMapVersion, UINT8 ubMinorMapVersion, BOOLEAN fCurrentFormat )
 {
 	if ( VRMapBatchChecksEdgepoints() || VRMapBatchSavesEdgepoints() )
-		CheckEdgepoints( szFileName );	// the saving run: the points as they were
+		CheckEdgepoints( szFileName );	// as they were before the save
 	if ( VRMapBatchDumpsTiles() )
 	{
 		TileDump( szFileName, FALSE );
@@ -667,7 +654,7 @@ BOOLEAN VRMapBatchSavesThisMap( const char* szFileName, FLOAT dMajorMapVersion, 
 	if ( VRMapBatchFindsTankPlaces() || VRMapBatchWritesTankPlaces() )
 		fSave = TankPlaces( szFileName );
 	if ( VRMapBatchSavesEdgepoints() )
-		fSave = TRUE;	// only the list's maps come here; saving makes the edge points anew
+		fSave = TRUE;	// saving makes the edge points anew
 
 	Log( szFileName, dMajorMapVersion, ubMinorMapVersion, fSave ? "saved" : "loaded" );
 

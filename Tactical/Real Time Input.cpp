@@ -1,5 +1,5 @@
 #include <Button System.h>
-#include "VRZoom.h"	// VR: zoom of the tactical view
+#include "VRZoom.h"	// VR: zoom
 #include "Animation Control.h"
 #include "Soldier Find.h"
 #include "Timer Control.h"
@@ -40,7 +40,7 @@
 #include "Soldier Control.h"
 #include "Weapons.h"
 #include <Font Control.h>
-#include "VRViewDrag.h"	// VR: dragging the view with the middle mouse button
+#include "VRViewDrag.h"	// VR: view drag
 
 
 
@@ -1720,7 +1720,7 @@ void	QueryRTMButton( UINT32 *puiNewEvent )
 {
 	INT32	sMapPos;
 
-	if ( VRViewDragOwnsMiddleButton( ) ) { fMiddleButtonDown = FALSE; return; }	// VR: a middle-button drag moves the view and is no click
+	if ( VRViewDragOwnsMiddleButton( ) ) { fMiddleButtonDown = FALSE; return; }	// VR: a view drag is no click
 	if ( gViewportRegion.uiFlags & MSYS_MOUSE_IN_AREA )
 	{
 		if (!GetMouseMapPos( &sMapPos ) )
@@ -1756,7 +1756,7 @@ void	QueryRTWheels( UINT32 *puiNewEvent )
 	INT32		sMapPos=0;
 
 	gViewportRegion.WheelState = gViewportRegion.WheelState * ( gGameSettings.fOptions[TOPTION_INVERT_WHEEL] ? -1 : 1 );
-	if ( VRZoomWheel( gViewportRegion.WheelState ) ) { ResetWheelState( &gViewportRegion ); return; }	// VR: the wheel zooms, Ctrl + wheel selects the next merc
+	if ( VRZoomWheel( gViewportRegion.WheelState ) ) { ResetWheelState( &gViewportRegion ); return; }	// VR: wheel zooms, Ctrl + wheel next merc
 	if ( gViewportRegion.uiFlags & MSYS_MOUSE_IN_AREA )
 	{
 		if (!GetMouseMapPos( &sMapPos ) )

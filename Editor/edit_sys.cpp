@@ -22,7 +22,7 @@
 	#include "environment.h"
 	#include "Simple Render Utils.h"
 	#include "Road Smoothing.h"
-	#include "VRTilePoolEditor.h"	// VR: the tile pool in the editor (which road a road shape is laid with)
+	#include "VRTilePoolEditor.h"	// VR: tile pool
 	//dnl ch86 140214
 	#include "Keys.h"
 	#include "EditorMapInfo.h"
@@ -168,8 +168,8 @@ void EraseMapTile( INT32 iMapIndex )
 			RemoveAllStructsOfTypeRange( iMapIndex, FIRSTCLIFFHANG, LASTBANKS );//dnl ch86 190214
 			RemoveAllShadowsOfTypeRange( iMapIndex, FIRSTCLIFFSHADOW, LASTCLIFFSHADOW );
 			RemoveAllObjectsOfTypeRange( iMapIndex, FIRSTCLIFFHANG, LASTCLIFFHANG );
-			RemoveAllStructsOfTypeRange( iMapIndex, VRPOOL_FENCESTRUCT, FENCESTRUCT );	// VR: was FENCESTRUCT, FENCESTRUCT; and the pool's fences, which stand right before
-			RemoveAllShadowsOfTypeRange( iMapIndex, VRPOOL_FENCESHADOW, FENCESHADOW );	// VR: was FENCESHADOW, FENCESHADOW; and the pool's
+			RemoveAllStructsOfTypeRange( iMapIndex, VRPOOL_FENCESTRUCT, FENCESTRUCT );	// VR: pool fences too
+			RemoveAllShadowsOfTypeRange( iMapIndex, VRPOOL_FENCESHADOW, FENCESHADOW );	// VR: pool fences too
 			break;
 		case DRAW_MODE_FLOORS:
 			AddToUndoList( iMapIndex );
@@ -211,7 +211,7 @@ void EraseMapTile( INT32 iMapIndex )
 			PasteRoomNumber( iMapIndex, 0 );
 			break;
 		case DRAW_MODE_ROADS:
-			RemoveAllObjectsOfTypeRange( iMapIndex, VRPOOL_ROADPIECES, ROADPIECES );	// VR: was ROADPIECES, ROADPIECES; and the pool's road pieces
+			RemoveAllObjectsOfTypeRange( iMapIndex, VRPOOL_ROADPIECES, ROADPIECES );	// VR: pool roads too
 			break;
 		case DRAW_MODE_DOORKEYS://dnl ch86 220214
 			if(FindDoorInfoAtGridNo(iMapIndex))
@@ -495,7 +495,7 @@ UINT16 GetRandomIndexByRange( UINT16 usRangeStart, UINT16 usRangeEnd )
 	for ( usWhich = 0; usWhich < *pNumSelList; usWhich++ )
 	{
 		usObject = (UINT16)pSelList[ usWhich ].uiObject;
-		if ( (usObject >= usRangeStart) && (usObject <= usRangeEnd) && usNumInPickList < 50 )	// VR: and never past the list's 50 places
+		if ( (usObject >= usRangeStart) && (usObject <= usRangeEnd) && usNumInPickList < 50 )	// VR: list holds 50
 		{
 			usPickList[ usNumInPickList ] = usObject;
 			usNumInPickList++;
@@ -516,7 +516,7 @@ UINT16 GetRandomTypeByRange( UINT16 usRangeStart, UINT16 usRangeEnd )
 	for ( i = 0; i < *pNumSelList; i++ )
 	{
 		usObject = (UINT16)pSelList[ i ].uiObject;
-		if ( (usObject >= usRangeStart) && (usObject <= usRangeEnd) && usNumInPickList < 50 )	// VR: and never past the list's 50 places
+		if ( (usObject >= usRangeStart) && (usObject <= usRangeEnd) && usNumInPickList < 50 )	// VR: list holds 50
 		{
 			GetTileType( usObject, &uiType );
 			usPickList[ usNumInPickList ] = (UINT16)uiType;
@@ -708,7 +708,7 @@ void PasteBanks( INT32 iMapIndex, UINT16 usStructIndex , BOOLEAN fReplace)
 			AddToUndoList( iMapIndex );
 
 			{
-					if ( usUseObjIndex >= FIRSTROAD && usUseObjIndex <= LASTROAD )	// VR: was == FIRSTROAD; the pool's road pictures stand in the roads' run
+					if ( usUseObjIndex >= FIRSTROAD && usUseObjIndex <= LASTROAD )	// VR: pool roads too
 					{
 						RemoveObject( iMapIndex, (UINT16)( gTileTypeStartIndex[ usUseObjIndex ] + usUseIndex ) );//dnl without this road stacking occur when you holding left mouse key and pasting roads in bank selection
 						AddObjectToHead( iMapIndex, (UINT16)( gTileTypeStartIndex[ usUseObjIndex ] + usUseIndex ) );
@@ -735,7 +735,7 @@ void PasteRoads( INT32 iMapIndex )
 	pSelList = SelRoads;
 	pNumSelList = &iNumRoadsSelected;
 
-	usUseIndex = pSelList[ iCurBank ].usIndex; VRRoadChoose( pSelList[ iCurBank ].uiObject );	// VR: the road pieces the picked road picture is laid with
+	usUseIndex = pSelList[ iCurBank ].usIndex; VRRoadChoose( pSelList[ iCurBank ].uiObject );	// VR: pieces of the picked road
 
 	PlaceRoadMacroAtGridNo( iMapIndex, usUseIndex );
 }
@@ -771,10 +771,10 @@ void PasteTextureCommon( INT32 iMapIndex )
 		// Set undo, then set new
 		AddToUndoList( iMapIndex );
 
-		if ( CurrentPaste >= VRPOOL_DEEPWATERTEXTURE && CurrentPaste <= DEEPWATERTEXTURE )	// VR: was == DEEPWATERTEXTURE; and the pool's deep waters
+		if ( CurrentPaste >= VRPOOL_DEEPWATERTEXTURE && CurrentPaste <= DEEPWATERTEXTURE )	// VR: pool deep water too
 		{
 			// IF WE ARE PASTING DEEP WATER AND WE ARE NOT OVER WATER, IGNORE!
-			if ( TypeRangeExistsInLandLayer( iMapIndex, VRPOOL_REGWATERTEXTURE, REGWATERTEXTURE, &usTileIndex ) )	// VR: was TypeExistsInLandLayer( .., REGWATERTEXTURE, .. ); over any shallow water, the pool's too
+			if ( TypeRangeExistsInLandLayer( iMapIndex, VRPOOL_REGWATERTEXTURE, REGWATERTEXTURE, &usTileIndex ) )	// VR: pool shallow water too
 			{
 					if ( !gTileDatabase[ usTileIndex ].ubFullTile )
 					{
@@ -1854,7 +1854,7 @@ void EliminateObjectLayerRedundancy()
 		while( pObject )
 		{
 			GetTileType( pObject->usIndex, &uiType );
-			if( uiType >= VRPOOL_ROADPIECES && uiType <= ROADPIECES )	// VR: was == ROADPIECES; and the pool's road pieces
+			if( uiType >= VRPOOL_ROADPIECES && uiType <= ROADPIECES )	// VR: pool roads too
 			{ //keep track of the last valid road piece, and count the total
 				pValidRoad = pObject;
 				numRoads++;
@@ -1870,7 +1870,7 @@ void EliminateObjectLayerRedundancy()
 		{ //we have more than two roadpieces on the same gridno, so get rid of them, replacing it
 			//with the visible one.
 			usIndex = pValidRoad->usIndex;
-			RemoveAllObjectsOfTypeRange( i, VRPOOL_ROADPIECES, ROADPIECES );	// VR: was ROADPIECES, ROADPIECES
+			RemoveAllObjectsOfTypeRange( i, VRPOOL_ROADPIECES, ROADPIECES );	// VR: pool roads too
 			AddObjectToHead( i, usIndex );
 		}
 		if( pValidAnother && numAnothers > 1 )

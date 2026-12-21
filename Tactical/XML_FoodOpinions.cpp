@@ -114,7 +114,7 @@ foodopinionEndElementHandle(void *userData, const XML_Char *name)
 		else if(strcmp(name, "uProfile") == 0)
 		{
 			pData->curElement = ELEMENT;
-			pData->usIndex = (UINT16)atol( pData->szCharData );	// VR: was cut to a byte
+			pData->usIndex = (UINT16)atol( pData->szCharData );	// VR: was UINT8
 		}
 
 		else if(strcmp(name, "PROFILE_OPINION") == 0 )

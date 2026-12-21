@@ -83,7 +83,7 @@ BOOLEAN VRLightVegetationLetsThrough( UINT16 usBulletFlags, UINT8 ubArmour, BOOL
 	if ( fHEAmmo )
 		return( !gVRExternalOptions.fLightVegetationStopsHEAmmo );
 
-	// white smoke, which old V:R did not have, is stopped as in 1.13
+	// not in old V:R; stopped as in 1.13
 	if ( usBulletFlags & BULLET_FLAG_WHITESMOKE )
 		return( FALSE );
 
@@ -117,7 +117,7 @@ INT32 VRFreeIMPSlots( INT32 iEmptySlots, INT32 iFilledSlots )
 	if ( gVRGameOptions.ubMaxIMPCharacters == 0 )
 		return( iEmptySlots );
 
-	// a filled slot is any that 1.13 does not count as free: a dead character still holds his
+	// a dead character still holds his slot
 	const INT32 iLeft = (INT32)gVRGameOptions.ubMaxIMPCharacters - iFilledSlots;
 	if ( iLeft <= 0 )
 		return( 0 );
@@ -127,7 +127,7 @@ INT32 VRFreeIMPSlots( INT32 iEmptySlots, INT32 iFilledSlots )
 
 INT32 VRCountIMPSlots( void )
 {
-	// gMercProfiles gets its types only when a game starts or is loaded; the start screen comes before that
+	// gMercProfiles has no types yet on the start screen
 	INT32 iCount = 0;
 	for ( INT32 i = 0; i < NUM_PROFILES; ++i )
 	{
@@ -150,8 +150,7 @@ void VRLoadExternalOptions( void )
 	gVRExternalOptions.fSandbagFillingNeedsShovel = iniReader.ReadBoolean( "Tactical Fortification Settings", "SANDBAG_FILLING_NEEDS_SHOVEL", TRUE );
 	gVRExternalOptions.fASDBuysJeepsBesideTanks = iniReader.ReadBoolean( "Strategic Additional Enemy AI Settings", "ASD_BUYS_JEEPS_BESIDE_TANKS", TRUE );
 
-	// missing in action (VRMissing.h); old V:R's keys and defaults, except that being lost for ever is off (old default 5;
-	// Andrzej, 13 December 2026: "Yes, let's turn off lost for ever and deaths.")
+	// missing in action (VRMissing.h); old V:R's defaults, except lost for ever (was 5)
 	gVRExternalOptions.fMercsGetMIAOnAssignment = iniReader.ReadBoolean( "Recruitment Settings", "MERCS_CAN_GET_MIA_ON_ASSIGNMENT", TRUE );
 	gVRExternalOptions.usBaseChanceMercGetsMIAOnAssignment = (UINT16)iniReader.ReadInteger( "Recruitment Settings", "BASE_CHANCE_MERC_GETS_MIA_ON_ASSIGNMENT", 10, 0, 1000 );
 	gVRExternalOptions.ubChanceMIAIsAlive = (UINT8)iniReader.ReadInteger( "Recruitment Settings", "CHANCE_MIA_IS_ALIVE", 70, 0, 100 );
@@ -162,7 +161,7 @@ void VRLoadExternalOptions( void )
 	gVRExternalOptions.ubChanceDeadMIAIsMIAForeverPerDay = (UINT8)iniReader.ReadInteger( "Recruitment Settings", "CHANCE_DEAD_MIA_IS_MIA_FOREVER_PER_DAY", 10, 0, 100 );
 	gVRExternalOptions.fRandomizedDeathAndMIAEmails = iniReader.ReadBoolean( "Recruitment Settings", "RANDOMIZED_DEATH_AND_MIA_EMAILS", TRUE );
 
-	// old V:R's settings, with V:R's values as defaults (completeness check L26, L44, L45)
+	// old V:R's settings and defaults
 	gVRExternalOptions.fDisableUninvolvedSectionInBattlePanel = iniReader.ReadBoolean( "Strategic Interface Settings", "DISABLE_UNINVOLVED_SECTION_IN_BATTLE_PANEL", TRUE );
 	gVRExternalOptions.fLightVegetationStopsMissiles = iniReader.ReadBoolean( "Tactical Gameplay Settings", "LIGHT_VEGETATION_STOPS_MISSILES", FALSE );
 	gVRExternalOptions.fLightVegetationStopsTankCannon = iniReader.ReadBoolean( "Tactical Gameplay Settings", "LIGHT_VEGETATION_STOPS_TANK_CANNON", FALSE );
@@ -171,15 +170,13 @@ void VRLoadExternalOptions( void )
 	gVRExternalOptions.fLightVegetationStopsHEAmmo = iniReader.ReadBoolean( "Tactical Gameplay Settings", "LIGHT_VEGETATION_STOPS_HE_AMMO", FALSE );
 	gVRExternalOptions.fHeatIntolerantColdDesertNights = iniReader.ReadBoolean( "Strategic Gameplay Settings", "HEAT_INTOLERANT_COLD_DESERT_NIGHTS", TRUE );
 	gVRExternalOptions.fHeatIntolerantColdTropicalNights = iniReader.ReadBoolean( "Strategic Gameplay Settings", "HEAT_INTOLERANT_COLD_TROPICAL_NIGHTS", FALSE );
-	// old V:R's key, V:R's value as default (Andrzej, 20 December 2026: "All as recommended", gun pictures brought back)
+	// old V:R's key and default
 	gVRExternalOptions.fExtendedItemImages = iniReader.ReadBoolean( "Extended Options", "EXTENDED_ITEM_IMAGES", TRUE );
 
-	// the enemy's supply convoys: their bases (VRConvoys.h)
 	VRLoadConvoyBases();
 
-	// the sections of V:R's traits in Skills_Settings.ini
+	// V:R's traits in Skills_Settings.ini
 	VRLoadSkillSettings();
 
-	// Extended_Panels.INI
 	VRLoadExtendedPanels();
 }

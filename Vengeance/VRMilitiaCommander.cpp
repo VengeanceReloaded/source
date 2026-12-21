@@ -27,21 +27,18 @@
 #include <string.h>
 #include <vector>
 
-// A merc who has been told to command. Mercs who decide nothing are not in the list.
 struct MilitiaCommander
 {
 	ProfileID	usProfile;
-	UINT8		ubStance;		// a VRMilitiaStance, never VR_MILITIA_STANCE_NONE
+	UINT8		ubStance;		// a VRMilitiaStance, never NONE
 	UINT8		ubFiller;
-	UINT32		uiNextLook;		// the minute he next looks at the map
+	UINT32		uiNextLook;		// game minute
 };
 
 static_assert( sizeof( MilitiaCommander ) == 8, "the saved militia commander changed size" );
 
 static std::vector<MilitiaCommander> gCommanders;
 
-// ---------------------------------------------------------------------------------------------------------
-// Who commands
 
 static INT32 FindCommander( ProfileID usProfile )
 {
@@ -77,13 +74,11 @@ void VRSetMilitiaStance( ProfileID usProfile, UINT8 ubStance )
 		return;
 	}
 
-	// he looks at the map for the first time on the next full hour
+	// first look on the next full hour
 	MilitiaCommander commander = { usProfile, ubStance, 0, 0 };
 	gCommanders.push_back( commander );
 }
 
-// ---------------------------------------------------------------------------------------------------------
-// The lines in 1.13's "Militia" assignment menu
 
 static VRTextId StanceLine( INT32 iStance )
 {
@@ -117,12 +112,10 @@ void VRMilitiaMenuAddLines( void )
 
 void VRMilitiaMenuShade( INT32 hBox, SOLDIERTYPE* pSoldier )
 {
-	// the lines stand above the menu's last one, "Cancel"
 	const INT32 iFirstLine = (INT32)GetNumberOfLinesOfTextInBox( hBox ) - 1 - VR_MILITIA_MENU_LINES;
 	if ( !pSoldier || iFirstLine < 0 )
 		return;
 
-	// the one that holds in the menu's second colour
 	const INT32 iHolds = VRMilitiaStanceOf( pSoldier->ubProfile );
 	for ( INT32 iStance = 0; iStance < VR_MILITIA_STANCES; ++iStance )
 	{
@@ -157,7 +150,6 @@ void VRMilitiaMenuClicked( SOLDIERTYPE* pSoldier, INT32 iStance, INT32 iReason )
 	if ( iStance < 0 || iStance >= VR_MILITIA_STANCES )
 		return;
 
-	// the menu stays open: the mark moves to the line that was clicked
 	const UINT8 ubBefore = VRMilitiaStanceOf( pSoldier->ubProfile );
 	VRSetMilitiaStance( pSoldier->ubProfile, (UINT8)iStance );
 	MarkAllBoxesAsAltered();
@@ -168,39 +160,36 @@ void VRMilitiaMenuClicked( SOLDIERTYPE* pSoldier, INT32 iStance, INT32 iReason )
 		ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, VRText( VR_TEXT_MILITIA_NO_LONGER_COMMANDS ), pSoldier->GetName() );
 }
 
-// ---------------------------------------------------------------------------------------------------------
-// What a commander goes by
 
 enum
 {
 	PATROL_NONE = 0,
-	PATROL_ROADS,		// the road sectors next to what we hold
-	PATROL_WIDE,		// every sector next to what we hold, and the road sectors one further out
+	PATROL_ROADS,		// road sectors next to what we hold
+	PATROL_WIDE,		// every sector next to what we hold, road sectors one further out
 };
 
 struct StanceRules
 {
-	INT32	iOddsTimesTwo;	// militia he wants for every two enemies before he attacks
-	INT32	iRange;			// how many sectors from a held town or SAM site he attacks; -1: only inside a town we hold part of
-	INT32	iKeeps;			// per cent of a full garrison he keeps in every sector we hold
+	INT32	iOddsTimesTwo;	// militia wanted per two enemies to attack
+	INT32	iRange;			// sectors from a held town or SAM site; -1: only in a town we hold part of
+	INT32	iKeeps;			// per cent of a full garrison
 	INT32	iPatrols;
 };
 
 static const StanceRules gRules[ VR_MILITIA_STANCES ] =
 {
-	{ 0, -1, 100, PATROL_NONE },	// commands nothing
+	{ 0, -1, 100, PATROL_NONE },
 	{ 4, -1, 100, PATROL_NONE },	// defensive
 	{ 3, 1, 75, PATROL_ROADS },		// balanced
 	{ 2, 3, 50, PATROL_WIDE },		// aggressive
 };
 
-#define VR_MILITIA_NEARBY			3		// sectors: how far he sends militia for a garrison, a picket or an attack
-#define VR_MILITIA_PICKET			2		// militia in a picket
-#define VR_MILITIA_GUESS			25		// points of error more where the map shows no count
-#define VR_MILITIA_SAM_PLACE		1000	// a SAM site outside the towns is a place of its own: this plus its sector
+#define VR_MILITIA_NEARBY			3		// sectors
+#define VR_MILITIA_PICKET			2		// militia
+#define VR_MILITIA_GUESS			25		// error added without a count
+#define VR_MILITIA_SAM_PLACE		1000	// place number of a SAM site outside towns: this plus its sector
 #define VR_MILITIA_NO_TEST_ERROR	-1000
 
-// A commander who is awake and can lead, for the length of one hourly round.
 struct AwakeCommander
 {
 	INT32			iIndex;			// in gAwake
@@ -209,31 +198,31 @@ struct AwakeCommander
 	UINT8			ubStance;
 	INT32			iLeadership;
 	INT32			iCap;			// militia in one group of his
-	INT32			iFree;			// groups he may still send
-	BOOLEAN			fLooks;			// it is his turn to look at the map
+	INT32			iFree;
+	BOOLEAN			fLooks;			// his turn to look
 };
 
-// What a commander sees of a sector: what the game knows of our side, what the player's map shows of the enemy.
+// our side as it is, the enemy as the player's map shows him
 struct SectorView
 {
-	BOOLEAN				fHeld;			// a town or SAM site sector in our hands, where militia belong
-	BOOLEAN				fBusy;			// a battle is on there or about to be: hands off
-	INT32				iPlace;			// the town or SAM site a held sector belongs to; 0 otherwise
+	BOOLEAN				fHeld;
+	BOOLEAN				fBusy;			// battle there or about to be: hands off
+	INT32				iPlace;
 	INT32				iFromHeld;		// sectors to the nearest held one
-	INT32				iStanding;		// militia standing there
-	INT32				iComing;		// militia on their way there
-	INT32				iEnemies;		// enemies there, if the map shows any
-	BOOLEAN				fCounted;		// and whether it shows how many
-	INT32				iThreat;		// enemies the map shows on their way there
+	INT32				iStanding;
+	INT32				iComing;
+	INT32				iEnemies;
+	BOOLEAN				fCounted;
+	INT32				iThreat;		// known enemies on their way
 	BOOLEAN				fThreatCounted;
 	UINT32				uiThreatArrives;
-	INT32				iCommander;		// who decides for the militia there, in gAwake; -1 nobody
-	VR_MILITIA_LEADER	leader;			// how he reaches them
+	INT32				iCommander;		// index in gAwake; -1 nobody
+	VR_MILITIA_LEADER	leader;
 };
 
 static std::vector<AwakeCommander>	gAwake;
 static SectorView					gView[ 17 ][ 17 ];		// [ row ][ column ], from 1
-static VRMilitiaLog					gNote = NULL;			// a test wants to read what he weighs
+static VRMilitiaLog					gNote = NULL;			// for tests
 static INT32						giTestError = VR_MILITIA_NO_TEST_ERROR;
 
 static void Note( const char* szFormat, ... )
@@ -257,8 +246,7 @@ static INT32 Standing( INT32 iX, INT32 iY )
 		MilitiaInSectorOfRankStationary( (INT16)iX, (INT16)iY, ELITE_MILITIA ) );
 }
 
-// "Never touches the sector of a running battle": enemies together with militia or mercs, the sector the
-// game has loaded with enemies in it, and the sector the battle screen is up for.
+// includes the loaded sector with enemies in it and the one the battle screen is up for
 static BOOLEAN BattleIn( INT32 iX, INT32 iY, INT32 iStanding, INT32 iEnemies )
 {
 	if ( iEnemies > 0 && ( iStanding > 0 || PlayerMercsInSector( (UINT8)iX, (UINT8)iY, 0 ) > 0 ) )
@@ -301,7 +289,6 @@ static void BuildView( void )
 				view.iPlace = ( ubTown != BLANK_SECTOR ) ? ubTown : VR_MILITIA_SAM_PLACE + SECTOR( iX, iY );
 			}
 
-			// the better leader decides; of equals the closer one
 			for ( UINT32 uiAwake = 0; uiAwake < gAwake.size(); ++uiAwake )
 			{
 				VR_MILITIA_LEADER leader;
@@ -318,7 +305,6 @@ static void BuildView( void )
 		}
 	}
 
-	// how far every sector is from what we hold
 	for ( INT32 iY = 1; iY <= 16; ++iY )
 	{
 		for ( INT32 iX = 1; iX <= 16; ++iX )
@@ -334,7 +320,7 @@ static void BuildView( void )
 		}
 	}
 
-	// enemy groups on the march whose next sector the map shows, and that sector is ours
+	// enemy groups the map shows marching on a sector of ours
 	for ( GROUP* pGroup = gpGroupList; pGroup; pGroup = pGroup->next )
 	{
 		if ( pGroup->usGroupTeam != ENEMY_TEAM || !pGroup->fBetweenSectors || pGroup->ubSectorZ != 0 || pGroup->ubGroupSize == 0 )
@@ -364,7 +350,7 @@ static void BuildView( void )
 	}
 }
 
-// A town or SAM site as a whole: the sectors of it we hold, and the militia in and on their way to them.
+// only the sectors of it we hold
 static void PlaceTotals( INT32 iPlace, INT32* piSectors, INT32* piStanding, INT32* piComing )
 {
 	*piSectors = 0;
@@ -385,13 +371,11 @@ static void PlaceTotals( INT32 iPlace, INT32* piSectors, INT32* piStanding, INT3
 	}
 }
 
-// What a behaviour keeps in every sector we hold: its share of a full garrison.
 static INT32 SectorKeeps( INT32 iStance )
 {
 	return( ( gGameExternalOptions.iMaxMilitiaPerSector * gRules[ iStance ].iKeeps + 99 ) / 100 );
 }
 
-// Is the sector one where this behaviour keeps a picket?
 static BOOLEAN IsPicket( INT32 iX, INT32 iY, INT32 iStance )
 {
 	const INT32 iPatrols = gRules[ iStance ].iPatrols;
@@ -409,24 +393,21 @@ static BOOLEAN IsPicket( INT32 iX, INT32 iY, INT32 iStance )
 	return( iFromHeld == 1 && iPatrols == PATROL_WIDE );
 }
 
-// The militia of a sector this commander can send away.
-// iHalfOfPlace: the town that is in danger, whose other sectors give up to half of theirs; 0 for any other task.
+// What this commander can send away from the sector.
+// iHalfOfPlace: town in danger, whose other sectors give up to half; 0 otherwise.
 static INT32 Gives( const AwakeCommander& commander, INT32 iX, INT32 iY, INT32 iHalfOfPlace )
 {
 	const SectorView& view = gView[ iY ][ iX ];
 
-	// not his to command, a battle, or the enemy is on his way there
 	if ( view.iCommander != commander.iIndex || view.fBusy || view.iThreat > 0 || view.iStanding <= 0 )
 		return( 0 );
 
 	if ( iHalfOfPlace && view.iPlace == iHalfOfPlace )
 		return( view.iStanding / 2 );
 
-	// what stands there beyond what his behaviour keeps in a sector
 	if ( view.fHeld )
 		return( max( 0, view.iStanding - SectorKeeps( commander.ubStance ) ) );
 
-	// outside the towns: all of them but the picket he keeps there
 	return( max( 0, view.iStanding - ( IsPicket( iX, iY, commander.ubStance ) ? VR_MILITIA_PICKET : 0 ) ) );
 }
 
@@ -440,9 +421,8 @@ static BOOLEAN Holds( const std::vector<INT32>& list, INT32 iValue )
 	return( FALSE );
 }
 
-// The nearest sector that can give at least so many militia for a task in this one.
-// iNotPlace: sectors of this place do not count (they are the place that is being topped up).
-// fAgainstEnemies: not militia who have refused him an order against enemies and still do.
+// Nearest sector that can give iAtLeast. iNotPlace: skip this place's sectors (it is being topped up).
+// fAgainstEnemies: skip militia who still refuse him.
 static BOOLEAN FindSource( const AwakeCommander& commander, INT32 iToX, INT32 iToY, INT32 iAtLeast, INT32 iHalfOfPlace, INT32 iNotPlace,
 	BOOLEAN fAgainstEnemies, const std::vector<INT32>& tried, INT32* piX, INT32* piY, INT32* piGives )
 {
@@ -475,8 +455,7 @@ static BOOLEAN FindSource( const AwakeCommander& commander, INT32 iToX, INT32 iT
 	return( iNearest <= VR_MILITIA_NEARBY );
 }
 
-// How many enemies he takes a force for: off by up to ( 100 - leadership ) / 2 per cent either way, and by
-// more where the map shows no count. Drawn once for every force he weighs.
+// Off by up to (100 - leadership) / 2 per cent either way, more without a count. Drawn once per force.
 static INT32 Estimate( const AwakeCommander& commander, INT32 iEnemies, BOOLEAN fCounted )
 {
 	const INT32 iUpTo = ( 100 - commander.iLeadership ) / 2 + ( fCounted ? 0 : VR_MILITIA_GUESS );
@@ -488,8 +467,7 @@ static INT32 Estimate( const AwakeCommander& commander, INT32 iEnemies, BOOLEAN 
 	return( max( 1, ( iEnemies * ( 100 + iError ) + 50 ) / 100 ) );
 }
 
-// One group goes, by the commander's own leadership and reach: no more than he can send with one order, after
-// his delay, and the militia may refuse him. Returns how many went.
+// One group, subject to his cap, delay and refusal. Returns how many went.
 static INT32 Send( AwakeCommander& commander, INT32 iFromX, INT32 iFromY, INT32 iToX, INT32 iToY, INT32 iCount, BOOLEAN fBestFirst,
 	INT32 iJudgeAs, UINT32 uiArriveBy, INT32* piDelayHours, INT32* piResult = NULL )
 {
@@ -509,7 +487,7 @@ static INT32 Send( AwakeCommander& commander, INT32 iFromX, INT32 iFromY, INT32 
 	order.iJudgeAs = iJudgeAs;
 	order.uiArriveBy = uiArriveBy;
 
-	// the best of them against the enemy, the least of them to stand guard
+	// the weakest for guard duty
 	if ( fBestFirst )
 	{
 		order.usElites = (UINT16)min( iLeft, iElites );
@@ -545,7 +523,6 @@ static INT32 Send( AwakeCommander& commander, INT32 iFromX, INT32 iFromY, INT32 
 	return( order.iSent );
 }
 
-// "Full chat": every order of his leaves a line that says what it is for.
 static void Tell( const AwakeCommander& commander, VRTextId line, INT32 iMilitia, INT32 iFromX, INT32 iFromY, INT32 iToX, INT32 iToY, INT32 iDelayHours )
 {
 	CHAR16 szText[ 400 ];
@@ -567,12 +544,9 @@ static void Tell( const AwakeCommander& commander, VRTextId line, INT32 iMilitia
 	ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, L"%s", szText );
 }
 
-// ---------------------------------------------------------------------------------------------------------
-// What he does, first things first
 
-// Garrison: a sector of ours with less than his behaviour keeps there is topped up from spare militia
-// nearby. After that, inside a town, a sector with less than half the town's share is brought up to it
-// from the town's fullest sector, spare or not.
+// Tops up our sectors from spare militia nearby; then, in a town, a sector below half the town's
+// share is filled from its fullest one, spare or not.
 static void Garrison( AwakeCommander& commander )
 {
 	const INT32 iMax = gGameExternalOptions.iMaxMilitiaPerSector;
@@ -620,7 +594,6 @@ static void Garrison( AwakeCommander& commander )
 				continue;
 			seen.push_back( iPlace );
 
-			// the sector of the town with the fewest militia, and the one he commands with the most
 			INT32 iSectors = 0, iStanding = 0, iComing = 0;
 			INT32 iLowX = 0, iLowY = 0, iLow = 9999, iHighX = 0, iHighY = 0, iHigh = 0;
 			PlaceTotals( iPlace, &iSectors, &iStanding, &iComing );
@@ -664,9 +637,7 @@ static void Garrison( AwakeCommander& commander )
 	}
 }
 
-// Reinforce: a sector of ours that enemies the map shows are marching on gets militia until it has what his
-// behaviour would attack that many with, if they can be there before the enemy: from the other sectors of
-// the town, which give up to half of theirs, and from spare militia nearby.
+// Help for sectors enemies are marching on, only if it arrives before them.
 static void Reinforce( AwakeCommander& commander )
 {
 	const INT32 iMax = gGameExternalOptions.iMaxMilitiaPerSector;
@@ -707,7 +678,6 @@ static void Reinforce( AwakeCommander& commander )
 	}
 }
 
-// How far his behaviour goes out to attack.
 static BOOLEAN InAttackRange( const AwakeCommander& commander, INT32 iX, INT32 iY )
 {
 	const INT32 iRange = gRules[ commander.ubStance ].iRange;
@@ -715,7 +685,7 @@ static BOOLEAN InAttackRange( const AwakeCommander& commander, INT32 iX, INT32 i
 	if ( iRange >= 0 || gView[ iY ][ iX ].fHeld )
 		return( gView[ iY ][ iX ].iFromHeld <= max( 0, iRange ) );
 
-	// "does not go out": only inside a town we hold a part of
+	// -1: only inside a town we hold part of
 	const UINT8 ubTown = GetTownIdForSector( (INT16)iX, (INT16)iY );
 	if ( ubTown == BLANK_SECTOR )
 		return( FALSE );
@@ -731,12 +701,9 @@ static BOOLEAN InAttackRange( const AwakeCommander& commander, INT32 iX, INT32 i
 	return( FALSE );
 }
 
-// Attack: enemies the map shows, groups and garrisons alike, where his behaviour goes and the spare militia
-// of one sector nearby outnumber them by what his behaviour asks. The force goes as several groups if one
-// order of his cannot send it, and the militia judge the order as one.
+// May go as several groups if over his cap; the militia judge the order as one force.
 static void Attack( AwakeCommander& commander )
 {
-	// the nearest to what we hold first
 	for ( INT32 iDistance = 0; iDistance <= VR_MILITIA_NEARBY; ++iDistance )
 	{
 		for ( INT32 iY = 1; iY <= 16; ++iY )
@@ -758,7 +725,7 @@ static void Attack( AwakeCommander& commander )
 				Note( "attack: (%d, %d) shows %d enemies, counted %d; he takes them for %d and wants %d militia in %d groups; he has them %d",
 					iX, iY, view.iEnemies, (INT32)view.fCounted, iExpects, iNeeds, iGroups, (INT32)fFound );
 
-				// from the nearest sector that has them; from the next one if there is no way from there but through other enemies
+				// next sector if the only way leads through other enemies
 				while ( fFound )
 				{
 					INT32 iWent = 0, iDelayHours = 0, iResult = VR_MILITIA_ORDER_OBEYED;
@@ -781,7 +748,6 @@ static void Attack( AwakeCommander& commander )
 	}
 }
 
-// Patrol: a picket in every sector his behaviour watches, from spare militia nearby.
 static void Patrol( AwakeCommander& commander )
 {
 	if ( gRules[ commander.ubStance ].iPatrols == PATROL_NONE )
@@ -802,7 +768,6 @@ static void Patrol( AwakeCommander& commander )
 
 			Note( "patrol: (%d, %d) wants a picket, %d more; spare militia nearby %d", iX, iY, iNeeds, fFound ? iGives : 0 );
 
-			// from the nearest sector that has them; from the next one if there is no way from there but through enemies
 			while ( fFound && iSent == 0 )
 			{
 				iSent = Send( commander, iFromX, iFromY, iX, iY, iNeeds, FALSE, 0, 0, &iDelayHours );
@@ -837,8 +802,7 @@ static void Look( AwakeCommander& commander )
 		Patrol( commander );
 }
 
-// The commanders who are awake and can lead. iLooks: the profile of the one who looks now whatever the hour,
-// for a test; -1 for those whose hour has come; -2 for nobody.
+// iLooks: profile that looks now whatever the hour (test); -1 those whose hour has come; -2 nobody
 static BOOLEAN FindAwake( INT32 iLooks )
 {
 	const UINT32 uiNow = GetWorldTotalMin();
@@ -854,7 +818,6 @@ static BOOLEAN FindAwake( INT32 iLooks )
 		MilitiaCommander& record = gCommanders[ uiCommander ];
 		SOLDIERTYPE* pSoldier = FindSoldierByProfileID( record.usProfile, TRUE );
 
-		// who has left the team commands nobody
 		if ( !pSoldier )
 		{
 			gCommanders.erase( gCommanders.begin() + uiCommander );
@@ -862,7 +825,7 @@ static BOOLEAN FindAwake( INT32 iLooks )
 		}
 		++uiCommander;
 
-		// a look that is further off than the slowest commander waits is left from another game
+		// further off than the slowest commander waits: left from another game
 		if ( record.uiNextLook > uiNow + 13 * 60 )
 			record.uiNextLook = 0;
 
@@ -893,7 +856,6 @@ static void Round( INT32 iLooks )
 
 	BuildView();
 
-	// the better leader first
 	for ( ;; )
 	{
 		INT32 iBest = -1;
@@ -921,8 +883,6 @@ void VRMilitiaNewGame( void )
 	gAwake.clear();
 }
 
-// ---------------------------------------------------------------------------------------------------------
-// The save game: a count and the commanders
 
 static BOOLEAN WriteBlock( HWFILE hFile, void* pData, UINT32 uiSize )
 {
@@ -949,7 +909,6 @@ BOOLEAN VRLoadMilitiaCommanders( CHAR8** ppBuffer )
 {
 	gCommanders.clear();
 
-	// saves from before the commander hold nobody who commands
 	if ( gubVRLoadingSaveGameVersion < VR_SAVE_MILITIA_COMMANDERS )
 		return( TRUE );
 
@@ -970,8 +929,7 @@ BOOLEAN VRLoadMilitiaCommanders( CHAR8** ppBuffer )
 	return( TRUE );
 }
 
-// ---------------------------------------------------------------------------------------------------------
-// The test steps (VRTest.h)
+// Test steps
 
 static void TestView( INT32 iX, INT32 iY, const char* szLabel, VRMilitiaLog Log )
 {
@@ -1036,7 +994,6 @@ BOOLEAN VRMilitiaCommanderTest( const char* szLine, VRMilitiaLog Log )
 
 	if ( !strcmp( szWhat, "look" ) )
 	{
-		// he looks now, whatever the hour, and what he weighs is written down
 		if ( sscanf( szRest, "%d", &iA ) != 1 || iA < 0 || iA >= NUM_PROFILES )
 			Log( "MILITIA look: needs a profile" );
 		else if ( FindCommander( (ProfileID)iA ) < 0 )
@@ -1068,7 +1025,7 @@ BOOLEAN VRMilitiaCommanderTest( const char* szLine, VRMilitiaLog Log )
 
 	if ( !strcmp( szWhat, "hold" ) )
 	{
-		// for a test only: the sector changes hands on paper, nothing else of a liberation happens
+		// only the owner changes, nothing else of a liberation
 		if ( sscanf( szRest, "%d %d %d", &iA, &iB, &iC ) != 3 || iA < 1 || iA > 16 || iB < 1 || iB > 16 )
 			Log( "MILITIA hold: needs a column, a row and 0 or 1" );
 		else
@@ -1082,7 +1039,7 @@ BOOLEAN VRMilitiaCommanderTest( const char* szLine, VRMilitiaLog Log )
 
 	if ( !strcmp( szWhat, "error" ) )
 	{
-		// the commander's misjudgement in per cent instead of the dice, held to what his leadership allows
+		// misjudgement in per cent, held to what his leadership allows
 		if ( sscanf( szRest, "%d", &iA ) == 1 && iA >= -100 && iA <= 100 )
 			giTestError = iA;
 		else
@@ -1103,8 +1060,6 @@ BOOLEAN VRMilitiaCommanderTest( const char* szLine, VRMilitiaLog Log )
 
 	if ( !strcmp( szWhat, "march" ) )
 	{
-		// for a test only: an enemy group sets off from the first sector to the one next to it, and the map
-		// shows it with its number and where it is going
 		if ( sscanf( szRest, "%d %d %d %d %d", &iA, &iB, &iC, &iD, &iE ) != 5 || iA < 1 || iA > 16 || iB < 1 || iB > 16 || iC < 1 || iC > 16 || iD < 1 || iD > 16 ||
 			abs( iA - iC ) + abs( iB - iD ) != 1 || iE < 1 || iE > 100 )
 			Log( "MILITIA march: needs a sector, the sector next to it and a count" );

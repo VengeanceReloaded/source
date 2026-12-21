@@ -2,7 +2,7 @@
 	#include <list>
 	#include "laptop.h"
 	#include "files.h"
-	#include "VRFiles.h"	// VR: the MIA files
+	#include "VRFiles.h"	// VR: MIA files
 	#include "Game Clock.h"
 	#include "Utilities.h"
 	#include "WCheck.h"
@@ -957,7 +957,7 @@ void DisplayFilesList( void )
 			BltVideoObject(FRAME_BUFFER, hHandle, 0, FILES_SENDER_TEXT_X - 5, iScreenHeightOffset + ( ( iCounter + 9 ) * BLOCK_HEIGHT) + ( iCounter * 2 ) - 4 , VO_BLT_SRCTRANSPARENCY,NULL);
 		}
 
-		if ( VRIsOwnFile( pFilesList->ubCode ) ) mprintf( FILES_SENDER_TEXT_X, iScreenHeightOffset + ((iCounter + 9) * BLOCK_HEIGHT) + (iCounter * 2) - 2, L"%s", VRFileSender( pFilesList->ubCode ) ); else	// VR: the MIA files
+		if ( VRIsOwnFile( pFilesList->ubCode ) ) mprintf( FILES_SENDER_TEXT_X, iScreenHeightOffset + ((iCounter + 9) * BLOCK_HEIGHT) + (iCounter * 2) - 2, L"%s", VRFileSender( pFilesList->ubCode ) ); else	// VR: MIA files
 		if ( pFilesList->ubCode <= LAST_JA2_VANILLA_FILE )
 		{
 			mprintf( FILES_SENDER_TEXT_X, iScreenHeightOffset + ((iCounter + 9) * BLOCK_HEIGHT) + (iCounter * 2) - 2, pFilesSenderList[pFilesList->ubCode] );
@@ -2237,13 +2237,13 @@ BOOLEAN HandleSpecialTerroristFile( INT32 iFileNumber, STR sPictureName )
 	VOBJECT_DESC VObjectDesc;
 	CHAR sTemp[ 128 ];
 
-	iOffset = VRIsOwnFile( iFileNumber ) ? VRFileFirstRecord( iFileNumber ) : ubFileOffsets[ iFileNumber ] ;	// VR: the MIA files
+	iOffset = VRIsOwnFile( iFileNumber ) ? VRFileFirstRecord( iFileNumber ) : ubFileOffsets[ iFileNumber ] ;	// VR: MIA files
 
 	// grab width list
 	WidthList = CreateWidthRecordsForTerroristFile( );
 
 
-	while( iCounter < (INT32)( VRIsOwnFile( iFileNumber ) ? VRFileRecordCount( iFileNumber ) : ubFileRecordsLength[ iFileNumber ] ) )	// VR: the MIA files
+	while( iCounter < (INT32)( VRIsOwnFile( iFileNumber ) ? VRFileRecordCount( iFileNumber ) : ubFileRecordsLength[ iFileNumber ] ) )	// VR: MIA files
 	{
 		LoadEncryptedDataFromFile( "BINARYDATA\\files.EDT", sString, FILE_STRING_SIZE * ( iOffset + iCounter ) * 2, FILE_STRING_SIZE * 2 );
 		AddStringToFilesList( sString );
@@ -2346,7 +2346,7 @@ BOOLEAN HandleSpecialTerroristFile( INT32 iFileNumber, STR sPictureName )
 				if (gGameExternalOptions.fReadProfileDataFromXML)
 				{
 					// HEADROCK PROFEX: Do not read direct profile number, instead, look inside the profile for a ubFaceIndex value.
-					sprintf( sTemp, "%s%02d.sti", "FACES\\BIGFACES\\", gMercProfiles[VRFilePictureProfile( iFileNumber, usProfileIdsForTerroristFiles )].ubFaceIndex );	// VR: the MIA files, and V:R's wanted men
+					sprintf( sTemp, "%s%02d.sti", "FACES\\BIGFACES\\", gMercProfiles[VRFilePictureProfile( iFileNumber, usProfileIdsForTerroristFiles )].ubFaceIndex );	// VR: MIA files, own wanted men
 				}
 				else
 				{

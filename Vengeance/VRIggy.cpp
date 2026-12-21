@@ -22,47 +22,44 @@
 extern SOLDIERTYPE* gpDestSoldier;
 extern BOOLEAN gfConversationPending;
 
-// Fact 627.
+// Fact 627
 enum
 {
 	MEETING_NOT_HELD = 0,
-	MEETING_TALKING,		// the one conversation is open, or was and has not been settled
+	MEETING_TALKING,		// the talk is open, or not yet settled
 	MEETING_ENDING,			// his script has been told to end it (record 0)
-	MEETING_ON_HOLD,		// he waits and can be asked again: the team had no room, or a Dolvich was there when the talk ended without a hire
+	MEETING_ON_HOLD,		// he can be asked again: the team was full, or a Dolvich was there
 	MEETING_OVER
 };
 
-// 1.13's hire prompt triggers these two records of a character's script, whoever he is.
+// 1.13's hire prompt triggers these two records for any character.
 #define RECORD_REFUSED		0
 
-// Iggy while the meeting can still happen (VRMeeting.h)
 static SOLDIERTYPE* IggyStillNeutral( void )
 {
 	return( VRMeetingNeutral( VR_IGGY ) );
 }
 
-// "Dolviches defuse him" (Andrzej, 28 November 2026): with Ivan, Igor or Ilya the talker
-// or near the talker, a talk that ends without a hire does not end in the fight. He waits.
+// With a Dolvich talking or near the talker, a talk without a hire does not end in a fight.
 static BOOLEAN DefusedByADolvich( void )
 {
 	return( CheckFact( VR_FACT_A_DOLVICH_SPEAKING_OR_NEARBY, VR_IGGY ) );
 }
 
-// The meeting is over, and he turns hostile (VRMeeting.h).
 static void TurnHostile( SOLDIERTYPE* pIggy )
 {
 	gubFact[ VR_FACT_IGGY_MEETING ] = MEETING_OVER;
 	VRMeetingTurnHostile( pIggy );
 }
 
-// There has been a fight while the talk was open. Not saved: the game cannot be saved during a talk.
+// A fight during the open talk. Not saved: the game cannot be saved during a talk.
 static BOOLEAN gfFightDuringTalk = FALSE;
 
 void VRIggyCheckMeeting( void )
 {
 	UINT8& ubMeeting = gubFact[ VR_FACT_IGGY_MEETING ];
 
-	// noted before the waiting below, which can outlast a short fight
+	// before the wait below, which can outlast a short fight
 	if ( ubMeeting == MEETING_TALKING && ( gTacticalStatus.uiFlags & INCOMBAT ) )
 		gfFightDuringTalk = TRUE;
 
@@ -71,11 +68,7 @@ void VRIggyCheckMeeting( void )
 	if ( ubMeeting == MEETING_NOT_HELD && !gubFact[ VR_FACT_IGGY_WANTS_TO_TALK ] )
 		return;
 
-	// a talk is open (his, or a panel for something else, such as his answer to an item handed
-	// to him), something is being said or about to be (1.13's own list waits for the same), a
-	// talk waits for someone to finish speaking before it opens (seen on 28 November 2026: the
-	// player addressed him while a merc was speaking, and the wait was taken for the talk's
-	// end), or the hire prompt is up
+	// also while a talk waits for a speaker to finish: that is not the talk's end
 	if ( VRMeetingMustWait() )
 		return;
 
@@ -87,7 +80,6 @@ void VRIggyCheckMeeting( void )
 	{
 		case MEETING_NOT_HELD:
 		{
-			// he has walked up: he opens the talk with the merc nearest him, once no fight is on
 			if ( gTacticalStatus.uiFlags & INCOMBAT )
 				return;
 
@@ -99,9 +91,7 @@ void VRIggyCheckMeeting( void )
 			if ( ubMerc == NOBODY )
 				return;
 
-			// while a merc is still speaking 1.13 puts the conversation off and answers FALSE; it is
-			// his talk all the same, and opens when the merc has finished (seen on 28 November 2026:
-			// left at "not held", the talk ran untracked and closing it did nothing)
+			// FALSE while a merc is still speaking: the talk is only put off
 			if ( InitiateConversation( pIggy, MercPtrs[ ubMerc ], NPC_INITIAL_QUOTE, 0 ) || gfConversationPending )
 			{
 				ubMeeting = MEETING_TALKING;
@@ -111,17 +101,13 @@ void VRIggyCheckMeeting( void )
 		}
 
 		case MEETING_TALKING:
-			// the talk is closed and he was not hired: he waits if a Dolvich is there; if not, his
-			// script's last word, which turns him hostile
+			// closed without a hire
 			if ( DefusedByADolvich() )
 			{
 				ubMeeting = MEETING_ON_HOLD;
 				break;
 			}
-			// The player's closing it goes another way (VRIggyTalkEndsWithAWord). A fight takes the panel down
-			// too (CommonEnterCombatModeCode), and the player cannot start one from the talk: such a talk does
-			// not count, the same as Bubba's (Andrzej, 20 December 2026). He is as he was before it: he can be
-			// addressed, and walks up again once the fight is over.
+			// A fight took the panel down: the talk does not count, and he walks up again afterwards.
 			if ( gfFightDuringTalk )
 			{
 				ubMeeting = MEETING_NOT_HELD;
@@ -133,7 +119,7 @@ void VRIggyCheckMeeting( void )
 			break;
 
 		case MEETING_ENDING:
-			// the script's record could not be said (missing, or used already)
+			// the record is missing or used already
 			TurnHostile( pIggy );
 			break;
 	}
@@ -144,13 +130,11 @@ BOOLEAN VRIggyTalkEndsWithAWord( SOLDIERTYPE* pNPC )
 	if ( !pNPC || pNPC->ubProfile != VR_IGGY || pNPC != IggyStillNeutral() )
 		return( FALSE );
 
-	// only the meeting ends this way: not the panel for his answer to an item, nor a talk while
-	// he waits for room on the team
+	// not the panel for his answer to an item, nor a talk while he waits
 	UINT8& ubMeeting = gubFact[ VR_FACT_IGGY_MEETING ];
 	if ( ubMeeting != MEETING_TALKING )
 		return( FALSE );
 
-	// with a Dolvich there the panel simply closes, and he waits
 	if ( DefusedByADolvich() )
 	{
 		ubMeeting = MEETING_ON_HOLD;
@@ -160,7 +144,7 @@ BOOLEAN VRIggyTalkEndsWithAWord( SOLDIERTYPE* pNPC )
 	ubMeeting = MEETING_ENDING;
 	TriggerNPCRecord( VR_IGGY, RECORD_REFUSED );
 
-	// if the record cannot be said nothing is waiting, and the panel may close as usual
+	// nothing waiting: the panel may close as usual
 	return( !DialogueQueueIsEmpty() );
 }
 
@@ -172,7 +156,7 @@ BOOLEAN VRIggyWalksUpToTalk( SOLDIERTYPE* pSoldier )
 	switch ( gubFact[ VR_FACT_IGGY_MEETING ] )
 	{
 		case MEETING_NOT_HELD:
-			// VRIggyCheckMeeting opens the talk as soon as nothing else is being said
+			// VRIggyCheckMeeting opens the talk
 			gubFact[ VR_FACT_IGGY_WANTS_TO_TALK ] = TRUE;
 			return( TRUE );
 
@@ -193,8 +177,7 @@ BOOLEAN VRIggyTalksWhenAddressed( SOLDIERTYPE* pSoldier )
 	switch ( gubFact[ VR_FACT_IGGY_MEETING ] )
 	{
 		case MEETING_NOT_HELD:
-			// the player was quicker than he: the same one conversation. The fact is set as when he
-			// walks up, because his script goes by it once he has turned on the squad.
+			// The player addressed him first. His script goes by this fact once he has turned on the squad.
 			gubFact[ VR_FACT_IGGY_WANTS_TO_TALK ] = TRUE;
 			gubFact[ VR_FACT_IGGY_MEETING ] = MEETING_TALKING;
 			gfFightDuringTalk = FALSE;
@@ -213,8 +196,7 @@ BOOLEAN VRIggyDeclinedHireWaits( ProfileID ubProfile )
 	if ( ubProfile != VR_IGGY || !IggyStillNeutral() )
 		return( FALSE );
 
-	// without Ivan, Igor or Ilya the No has its answer in his script: the apology, and the fight
-	// (also after a strong talker's Recruit; Andrzej, 28 November 2026: "Yes, he should attack then.")
+	// his script's answer to No: the apology, then the fight
 	if ( !DefusedByADolvich() )
 		return( FALSE );
 
@@ -222,9 +204,7 @@ BOOLEAN VRIggyDeclinedHireWaits( ProfileID ubProfile )
 	return( TRUE );
 }
 
-// One of the two who cannot stand him says so, if he is on the team and near. Near as
-// Ivan and Igor are for the hire ("Miguel and Carlos - same distance as Ivan and Igor.",
-// Andrzej, 28 November 2026): VRMeeting.h.
+// One of the two who cannot stand him says so, if near.
 static void MateSpeaksOfIggy( ProfileID ubMate )
 {
 	VRMateSpeaksOfHated( ubMate, VR_IGGY );
@@ -237,7 +217,6 @@ BOOLEAN VRIggyDoAction( ProfileID ubTargetNPC, UINT16 usActionCode )
 
 	DeleteTalkingMenu();
 
-	// the two actions are his alone
 	if ( ubTargetNPC != VR_IGGY )
 		return( TRUE );
 
@@ -249,11 +228,11 @@ BOOLEAN VRIggyDoAction( ProfileID ubTargetNPC, UINT16 usActionCode )
 		return( TRUE );
 	}
 
-	// VR_NPC_ACTION_IGGY_JOINS: V:R's copy of 1.13's "recruit" action, which hires for free
+	// V:R's copy of 1.13's recruit action, for free
 	if ( PlayerTeamFull() )
 	{
 		ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_UI_FEEDBACK, TacticalStr[ CANNOT_RECRUIT_TEAM_FULL ] );
-		// he has agreed: he waits, and can be asked again when there is room
+		// he has agreed, and can be asked again
 		gubFact[ VR_FACT_IGGY_MEETING ] = MEETING_ON_HOLD;
 		return( TRUE );
 	}
@@ -270,9 +249,7 @@ BOOLEAN VRIggyDoAction( ProfileID ubTargetNPC, UINT16 usActionCode )
 	gubFact[ VR_FACT_IGGY_MEETING ] = MEETING_OVER;
 	ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, TacticalStr[ HAS_BEEN_RECRUITED_STR ], gMercProfiles[ VR_IGGY ].zNickname );
 
-	// he has left the army: its civilian group is no longer his (1.13 would turn the group on the
-	// player if a merc attacked him). The disguise 1.13 gives a hired profile 68 is a flag of its
-	// own and stays.
+	// 1.13 would turn his civilian group on the player if a merc attacked him. His disguise stays.
 	SOLDIERTYPE* pHired = FindSoldierByProfileID( VR_IGGY, TRUE );
 	if ( pHired )
 		pHired->ubCivilianGroup = NON_CIV_GROUP;

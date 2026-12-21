@@ -18,28 +18,25 @@
 
 #define VR_ITEM_USED_PARACHUTE		3001
 
-// how far from the drop point a parachutist may come down, and how far apart two of them at least, in tiles
-// (a quarter of the map's width: 40 tiles on a map of 160, which puts most of a squad out of sight of the drop
-// point; it was 20 on the first try, and Andrzej on seeing it: "Make it wider")
+// in tiles: how far from the drop point a parachutist may land, and the least distance between two landings
 #define VR_DROP_SCATTER				( WORLD_COLS / 4 )
 #define VR_DROP_APART				6
 
-// parachutists leave the aircraft in groups of this many (Merc Entering.cpp lets three go at a time)
+// jump groups; Merc Entering.cpp lets three go at a time
 #define VR_DROP_GROUP				3
 
 #define AIRCRAFT_PICTURE			"TILECACHE\\VR_PLANE.STI"
 #define AIRCRAFT_SOUND				"SOUNDS\\VR_PLANE.WAV"
 
-// the soldiers who took their seats as parachutists, and what the last one seated was
+// those seated as parachutists, and what the last one seated was
 static std::set<UINT16>	gParachutists;
 static BOOLEAN			gfDropByParachute = FALSE;
 
-// the landings picked for the drop that is running, and its drop point
+// landings of the running drop, and its drop point
 static std::vector<INT32>	gLandings;
 static INT32				giDropPoint = -1;
 static size_t				guiLandingsGiven = 0;
 
-// V:R's pictures are in the data (looked up once)
 static BOOLEAN PicturesThere( void )
 {
 	static INT8 bThere = -1;
@@ -61,7 +58,7 @@ void VRSeatedForDrop( SoldierID ubID )
 
 	SOLDIERTYPE* pSoldier = MercPtrs[ ubID.i ];
 
-	// Skyrider's passengers and the enemy's troops come down the helicopter's rope
+	// Skyrider's passengers and enemy troops use the rope
 	const BOOLEAN fParachute = ( pSoldier && pSoldier->bTeam == gbPlayerNum &&
 								 !( pSoldier->usSoldierFlagMask & SOLDIER_AIRDROP ) && PicturesThere() );
 
@@ -70,13 +67,13 @@ void VRSeatedForDrop( SoldierID ubID )
 	else
 		gParachutists.erase( ubID.i );
 
-	// someone taking a seat means a drop is being set up: its landings are picked when the first one jumps
+	// a new drop is being set up: landings are picked when the first one jumps
 	giDropPoint = -1;
 
 	gfDropByParachute = fParachute;
 }
 
-// Tactical/PATHAI.cpp: marks every tile a person can walk to from this one (MAPELEMENT_REACHABLE)
+// Tactical/PATHAI.cpp: marks every tile reachable on foot (MAPELEMENT_REACHABLE)
 extern void GlobalReachableTest( INT32 sStartGridNo );
 
 static BOOLEAN GoodLanding( SOLDIERTYPE* pSoldier, INT32 sGridNo )
@@ -101,8 +98,7 @@ static BOOLEAN GoodLanding( SOLDIERTYPE* pSoldier, INT32 sGridNo )
 	return( TRUE );
 }
 
-// A tile for every parachutist of this drop, picked in one go: the marks of what can be walked to are
-// the game's scratch space and do not last.
+// All landings in one go: the reachable marks are scratch space and do not last.
 static void PickLandings( SOLDIERTYPE* pSoldier, INT32 sDropPoint )
 {
 	gLandings.clear();
@@ -139,7 +135,6 @@ INT32 VRLandingTile( SoldierID ubID, INT32 sDropPoint )
 	if ( ubID >= TOTAL_SOLDIERS || gParachutists.count( ubID.i ) == 0 )
 		return( sDropPoint );
 
-	// the first parachutist out of the aircraft, or a new drop point: a new drop
 	if ( giDropPoint != sDropPoint || guiLandingsGiven >= gLandings.size() )
 		PickLandings( MercPtrs[ ubID.i ], sDropPoint );
 
@@ -147,7 +142,7 @@ INT32 VRLandingTile( SoldierID ubID, INT32 sDropPoint )
 	{
 		const INT32 sLanding = gLandings[ guiLandingsGiven ];
 
-		// most of them come down out of sight of the drop point: the view goes to the first of every group
+		// most land out of sight of the drop point: show the first of every group
 		if ( guiLandingsGiven % VR_DROP_GROUP == 0 )
 			LocateGridNo( sLanding );
 
@@ -155,7 +150,6 @@ INT32 VRLandingTile( SoldierID ubID, INT32 sDropPoint )
 		return( sLanding );
 	}
 
-	// nowhere to scatter to: the drop point, as the rope does
 	return( sDropPoint );
 }
 
@@ -215,10 +209,10 @@ void VRMercHired( SoldierID ubID )
 	if ( !pSoldier || Item[ VR_ITEM_USED_PARACHUTE ].usItemClass == 0 )
 		return;
 
-	// as old V:R: a parachute that has seen its one use, 10 to 19 percent
+	// a used parachute, 10 to 19 percent
 	OBJECTTYPE parachute;
 	if ( CreateItem( VR_ITEM_USED_PARACHUTE, (INT16)( Random( 10 ) + 10 ), &parachute ) )
-		AutoPlaceObject( pSoldier, &parachute, FALSE, NO_SLOT, FALSE, FALSE );	// no backpack buttons: hired from the laptop, the tactical panel's pictures are not loaded (old V:R 1e3c1ae)
+		AutoPlaceObject( pSoldier, &parachute, FALSE, NO_SLOT, FALSE, FALSE );	// no backpack buttons: hired from the laptop, the tactical panel's pictures are not loaded
 }
 
 void VRArrivalTestWrite( const char* szLabel, VRArrivalLog Log )

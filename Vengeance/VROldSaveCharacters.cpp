@@ -1,4 +1,4 @@
-// Old V:R saves (VROldSave.h): the merc profiles, the soldiers and the items they carry.
+// Old V:R saves: merc profiles, soldiers and their items.
 // Layouts: docs/old-saves/layout-1-header-to-soldiers.md, sections 7 and 8.
 
 #include "VROldSave.h"
@@ -23,11 +23,8 @@
 #include <cstring>
 #include <vector>
 
-// ---------------------------------------------------------------------------------------------
-// Items: an OBJECTTYPE as the old game wrote it. Its first five bytes are today's; each stacked
-// object's 48 bytes of data have the layout of maps older than 8.0 (ObjectData_PRE_ITS), whose
-// conversion 1.13 and V:R already have (VRMapItems.h); a carrying item's pockets (LBENODE) had a
-// one-byte soldier number and were 16 bytes.
+// Items: first five bytes as today, 48 bytes per stacked object as in maps older than 8.0
+// (ObjectData_PRE_ITS, VRMapItems.h); LBENODE was 16 bytes with a one-byte soldier number.
 
 static_assert( SIZEOF_OBJECTTYPE_POD == 5, "OBJECTTYPE's first bytes changed; old saves' items no longer read" );
 static_assert( sizeof( ObjectData_PRE_ITS ) == 48, "an old item's data was 48 bytes" );
@@ -45,7 +42,7 @@ static_assert( sizeof( VROldLBENODE ) == 16, "old LBENODE" );
 
 extern int gLastLBEUniqueID;
 
-// A bomb's owner is the soldier slot plus 2; 0 and 1 mean the world.
+// slot plus 2; 0 and 1 mean the world
 static SoldierID VROldBombOwner( UINT32 uiOld )
 {
 	if ( uiOld < 2 )
@@ -79,7 +76,7 @@ BOOLEAN VRLoadOldObject( CHAR8** ppBuffer, OBJECTTYPE* pObj, BOOLEAN fKeep )
 		iter->data.ubImprintID = VROldProfileNumber( old.ubImprintID );
 		if ( pObj->usItem < MAXITEMS && ( ( Item[ pObj->usItem ].usItemClass & IC_BOMB ) || pObj->usItem == ACTION_ITEM || pObj->usItem == SWITCH ) )
 			iter->data.misc.ubBombOwner = VROldBombOwner( old.misc.ubBombOwner );
-		if ( pObj->usItem == OWNERSHIP )	// whose things lie here: a character, or a civilian group
+		if ( pObj->usItem == OWNERSHIP )	// owner: a character or a civilian group
 		{
 			iter->data.owner.ubOwnerProfile = VROldProfileNumber( old.owner.ubOwnerProfile );
 			iter->data.owner.ubOwnerCivGroup = VROldCivGroup( old.owner.ubOwnerCivGroup );
@@ -135,8 +132,7 @@ BOOLEAN VRLoadOldObject( CHAR8** ppBuffer, OBJECTTYPE* pObj, BOOLEAN fKeep )
 	return( TRUE );
 }
 
-// V:R's two traits moved up by one when 1.13 added a trait before them (NewTraits, Tactical/soldier
-// profile type.h). In the old trait system nothing has these numbers.
+// 1.13 added a trait before V:R's two. Harmless in the old trait system.
 static UINT8 VROldSkillTrait( UINT8 ubOld )
 {
 	if ( ubOld == 23 )
@@ -146,11 +142,9 @@ static UINT8 VROldSkillTrait( UINT8 ubOld )
 	return( ubOld );
 }
 
-// ---------------------------------------------------------------------------------------------
-// Merc profiles (layout-1, section 7): 255 records then, each the 840 bytes of the profile's
-// fixed part, its inventory, its records, its background and its snitch cooldown.
+// Merc profiles: 255 records, each 840 fixed bytes, inventory, records, background, snitch cooldown
 
-// An entry of a buddy or hated list: 255 was an unused place then, NO_PROFILE is today.
+// buddy or hated list: 255 was unused, NO_PROFILE today
 static ProfileID VROldListedProfile( UINT8 ubOld )
 {
 	return( ubOld == 255 ? NO_PROFILE : VROldProfileNumber( ubOld ) );
@@ -160,7 +154,7 @@ BOOLEAN VRLoadOldMercProfiles( CHAR8** ppBuffer )
 {
 	VRNoteOldBlock( "Merc profiles", ppBuffer );
 
-	// characters the old game did not have start as in a new game, whatever was played before
+	// characters the old game lacked start as in a new game
 	if ( !LoadMercProfiles() )
 	{
 		VRLoadFails( "the merc data of today (LoadMercProfiles)" );
@@ -197,13 +191,11 @@ BOOLEAN VRLoadOldMercProfiles( CHAR8** ppBuffer )
 		if ( gfBufferLoadFailed )
 			return( FALSE );
 
-		// an empty record: today's data stays, as 1.13's loader does it
+		// empty record: today's data stays, as in 1.13's loader
 		if ( old.bLifeMax <= 0 )
 			continue;
 
-		// The old record goes to its character's number today. Who the character is (name,
-		// face, look, voice, background, pay, buddies) stays today's data; what happened to him
-		// comes from the save (VROldSaveStructs.h lists the fields).
+		// Who he is stays today's data; what happened to him comes from the save (VROldSaveStructs.h).
 		const ProfileID target = VROldProfileNumber( cnt );
 		if ( target >= NUM_PROFILES )
 			continue;
@@ -212,8 +204,7 @@ BOOLEAN VRLoadOldMercProfiles( CHAR8** ppBuffer )
 
 		if ( profile.Type == PROFILETYPE_IMP )
 		{
-			// An I.M.P. character the player made: who he is stands only in the save. A slot nobody
-			// was made in has no name, and stays today's empty one.
+			// A made I.M.P.: who he is stands only in the save. No name: unused slot.
 			if ( old.zName[ 0 ] )
 			{
 				VRCopyOldMERCPROFILESTRUCTIdentity( old, profile );
@@ -230,9 +221,8 @@ BOOLEAN VRLoadOldMercProfiles( CHAR8** ppBuffer )
 			}
 		}
 
-		// Pay rises with experience, and drops to nothing for one who came along for free: the
-		// save's, for A.I.M.'s and M.E.R.C.'s mercs and everybody who has joined. The others have
-		// not named a price yet and ask today's. (Old Bubba, 101, was not M.E.R.C.'s merc.)
+		// The save's pay for A.I.M., M.E.R.C. and all who joined; the others ask today's price.
+		// Old Bubba, 101, was not M.E.R.C.'s.
 		if ( ( ( profile.Type == PROFILETYPE_AIM || profile.Type == PROFILETYPE_MERC ) && cnt != 101 ) || ( old.ubMiscFlags & PROFILE_MISC_FLAG_RECRUITED ) )
 		{
 			profile.sSalary = old.sSalary;
@@ -242,7 +232,7 @@ BOOLEAN VRLoadOldMercProfiles( CHAR8** ppBuffer )
 			profile.bMedicalDeposit = old.bMedicalDeposit;
 		}
 
-		// Dick remembers whom he is to marry: one byte then, both his spare bytes today (VRRoles.cpp)
+		// whom he is to marry: one byte then, two today (VRRoles.cpp)
 		if ( target == VR_DICK )
 		{
 			const ProfileID spouse = VROldProfileNumber( (UINT8)old.bNPCData );
@@ -250,7 +240,6 @@ BOOLEAN VRLoadOldMercProfiles( CHAR8** ppBuffer )
 			profile.bNPCData2 = (INT8)(UINT8)( spouse >> 8 );
 		}
 
-		// what he thinks of the others: by today's number of each
 		for ( UINT32 j = 0; j < 255; ++j )
 		{
 			const ProfileID other = VROldProfileNumber( j );
@@ -269,17 +258,10 @@ BOOLEAN VRLoadOldMercProfiles( CHAR8** ppBuffer )
 	return( TRUE );
 }
 
-// ---------------------------------------------------------------------------------------------
-// Soldiers (layout-1, section 8). 254 slots then, each a flag byte and, for a soldier, his fixed
-// part (1416 bytes), his inventory, his AI data (624), flags (88), time changes (44), time
-// counters (40), the old drug system's data (192), statistics (43), pathing (92), his path and
-// his keys.
-//
-// Only the player's team is kept: an old save opens on the strategic map, and everybody else in
-// the sector it was made in is placed again from today's map when the sector is next entered
-// (docs/old-saves.md, question 1). The others are read past.
+// Soldiers: 254 slots, each a flag byte, then fixed part (1416 bytes), inventory, AI data (624),
+// flags (88), time changes (44), time counters (40), drugs (192), statistics (43), pathing (92),
+// path and keys. Only the player's team is kept, the others are read past.
 
-// Ja2/SaveLoadGame.cpp
 extern BOOLEAN LoadMercPathToSoldierStructBuffer( CHAR8** ppBuffer, UINT16 ubID );
 
 static_assert( sizeof( STRUCT_Flags ) == 88, "a soldier's flags were 88 bytes" );
@@ -291,21 +273,21 @@ static_assert( sizeof( KEY_ON_RING ) * NUM_KEYS_OLD == 128, "a soldier's keys we
 #define VR_OLD_SOLDIER_STATISTICS	43
 #define VR_OLD_SOLDIER_AIDATA		624
 
-// An old assignment as today's (docs/old-saves.md, "The number maps"): 20 squads then, 40 now.
+// 20 squads then, 40 now
 static INT8 VROldAssignment( INT8 bOld )
 {
 	if ( bOld < 0 || bOld < 20 )
 		return( bOld );
-	if ( bOld == 29 )			// training mobile militia: training militia in the same town
+	if ( bOld == 29 )			// mobile militia training: town militia
 		return( TRAIN_TOWN );
-	if ( bOld == 48 || bOld == 49 )	// managing a mine or an oil rig: 1.13's facility staff, which VRForemen counts as manager
+	if ( bOld == 48 || bOld == 49 )	// managing a mine or oil rig: facility staff (VRForemen)
 		return( FACILITY_STAFF );
 	if ( bOld < 48 )
 		return( (INT8)( bOld + 20 ) );
 	return( bOld );
 }
 
-// Animation states: 1.13 put new ones before the last two groups of the list.
+// 1.13 put new animation states before the last two groups
 static_assert( WALKING_WEAPON_RDY == 331 && WALKING_DUAL_RDY == 332 && START_AID_PRN == 336 && LONG_JUMP == 365,
 			   "1.13's animation states moved again: see VROldAnimState" );
 static UINT16 VROldAnimState( UINT16 usOld )
@@ -319,15 +301,14 @@ static UINT16 VROldAnimState( UINT16 usOld )
 	return( STANDING );
 }
 
-// What of a soldier changed its meaning while its place stayed: some of his flags, his counters,
-// his animation states, and the new fields for which "nothing" is not 0.
+// Fields whose meaning changed in place, and new ones where "nothing" is not 0.
 static void VRTranslateOldSoldierState( SOLDIERTYPE& soldier )
 {
-	// 0x80 was "has spent action points", today it is new trousers
+	// was "has spent action points", now new trousers
 	soldier.usSoldierFlagMask &= ~0x80;
-	// only the snitch's two switches mean the same; the rest were notes about the turn being played
+	// only these two mean the same
 	soldier.usSoldierFlagMask2 &= ( SOLDIER_SNITCHING_OFF | SOLDIER_PREVENT_MISBEHAVIOUR_OFF );
-	// old V:R's own counters (watching, suspicion, cover, focus) from place 2 on
+	// old V:R's own counters from place 2 on
 	for ( INT32 i = SOLDIER_COUNTER_SPOTTER + 1; i < SOLDIER_COUNTER_MAX; ++i )
 		soldier.usSkillCounter[ i ] = 0;
 
@@ -349,7 +330,7 @@ BOOLEAN VRLoadOldSoldiers( CHAR8** ppBuffer )
 	for ( UINT16 cnt = 0; cnt < TOTAL_SOLDIERS; ++cnt )
 		TacticalRemoveSoldier( cnt );
 
-	static SOLDIERTYPE soldier;		// large; one at a time
+	static SOLDIERTYPE soldier;
 	for ( UINT32 cnt = 0; cnt < 254; ++cnt )
 	{
 		RenderProgressBar( 0, ( cnt * 100 ) / 253 );
@@ -377,7 +358,6 @@ BOOLEAN VRLoadOldSoldiers( CHAR8** ppBuffer )
 			VRTranslateOldSoldierState( soldier );
 		}
 
-		// inventory
 		int sizeInventory = 0;
 		if ( !LoadDataFromBuffer( &sizeInventory, *ppBuffer, sizeof( int ), "old soldier inventory size" ) || sizeInventory < 0 || sizeInventory > 64 )
 		{
@@ -400,7 +380,6 @@ BOOLEAN VRLoadOldSoldiers( CHAR8** ppBuffer )
 			}
 		}
 
-		// AI data
 		static VROldSTRUCT_AIData oldAI;
 		static_assert( sizeof( VROldSTRUCT_AIData ) == VR_OLD_SOLDIER_AIDATA, "old STRUCT_AIData" );
 		if ( !LoadDataFromBuffer( &oldAI, *ppBuffer, VR_OLD_SOLDIER_AIDATA, "old STRUCT_AIData" ) )
@@ -408,17 +387,16 @@ BOOLEAN VRLoadOldSoldiers( CHAR8** ppBuffer )
 		if ( fKeep )
 			VRCopyOldSTRUCT_AIData( oldAI, soldier.aiData );
 
-		// flags, time changes, time counters: unchanged
 		LoadDataFromBuffer( &soldier.flags, *ppBuffer, sizeof( STRUCT_Flags ), "old STRUCT_Flags" );
 		LoadDataFromBuffer( &soldier.timeChanges, *ppBuffer, sizeof( STRUCT_TimeChanges ), "old STRUCT_TimeChanges" );
 		LoadDataFromBuffer( &soldier.timeCounters, *ppBuffer, sizeof( STRUCT_TimeCounters ), "old STRUCT_TimeCounters" );
 
-		// the old drug system's data: 1.13 rewrote the drugs in 2015 and drops it too (the reintroduce list)
+		// 1.13 rewrote the drugs and drops the old data too
 		UINT8 drugs[ VR_OLD_SOLDIER_DRUGS ];
 		LoadDataFromBuffer( drugs, *ppBuffer, sizeof( drugs ), "old drugs" );
 		memset( &soldier.newdrugs, 0, sizeof( soldier.newdrugs ) );
 
-		// statistics: the old layout is today's up to its 43 bytes
+		// same as today up to its 43 bytes
 		UINT8 stats[ VR_OLD_SOLDIER_STATISTICS ];
 		LoadDataFromBuffer( stats, *ppBuffer, sizeof( stats ), "old STRUCT_Statistics" );
 		static_assert( sizeof( STRUCT_Statistics ) >= VR_OLD_SOLDIER_STATISTICS, "a soldier's statistics" );
@@ -462,7 +440,7 @@ BOOLEAN VRLoadOldSoldiers( CHAR8** ppBuffer )
 			*ppBuffer += 20 * uiNodes;
 		}
 
-		// keys: 64 then
+		// 64 keys then
 		UINT8 ubKeys = 0;
 		if ( !LoadDataFromBuffer( &ubKeys, *ppBuffer, 1, "old soldier keys present" ) )
 			return( FALSE );

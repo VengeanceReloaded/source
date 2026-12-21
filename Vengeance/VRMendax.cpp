@@ -18,7 +18,7 @@
 #include "ai.h"
 #include "opplist.h"
 
-// records of his script that the code starts
+// script records the code starts
 #define MENDAX_RECORD_FOUND_OUT		6
 #define MENDAX_RECORD_SPARED		8
 #define MENDAX_RECORD_NOT_SPARED	10
@@ -35,7 +35,7 @@ BOOLEAN VRMendaxDoAction( ProfileID ubTargetNPC, UINT16 usActionCode )
 	switch ( usActionCode )
 	{
 		case VR_NPC_ACTION_MENDAX_REQUESTOR:
-			// as 1.13 asks its own questions of this kind (Krott, the hospital, Dave's car)
+			// as 1.13 asks its own questions
 			DeleteTalkingMenu();
 			DoMessageBox( MSG_BOX_BASIC_STYLE, (STR16)VRText( VR_TEXT_SPARE_MENDAX ), GAME_SCREEN, (UINT8)MSG_BOX_FLAG_YESNO, SpareMendaxAnswered, NULL );
 			return( TRUE );
@@ -76,8 +76,7 @@ BOOLEAN VRIsDealerFromStart( ProfileID profile )
 	return( profile == MANNY );
 }
 
-// The progress the player needs for an issue, 1 to 10. The old executable divided
-// first, so the steps are whole percents: 8, 16, ... 72, and the full value for the last.
+// Issues 1 to 10. Divides first, as old V:R: whole percents (8, 16, ... 72), the full value for the last.
 static UINT32 ProgressNeededFor( UINT32 uiIssue )
 {
 	UINT32 uiMaximum = gVRExternalOptions.ubWeeklyLeaksMaximumProgress;
@@ -90,7 +89,7 @@ static UINT32 ProgressNeededFor( UINT32 uiIssue )
 
 void VRMendaxHourlyUpdate( void )
 {
-	// Weekly Leaks writes to the player only if its man was let go, and is alive
+	// only if he was let go and is alive
 	if ( !gubFact[ VR_FACT_MENDAX_SPARED ] || gMercProfiles[ VR_MENDAX ].bMercStatus == MERC_IS_DEAD )
 		return;
 
@@ -114,7 +113,7 @@ void VRMendaxHourlyUpdate( void )
 				  GetWorldTotalMin(), -1, -1, TYPE_EMAIL_EMAIL_EDT );
 		SetFactTrue( usFactSent );
 
-		// one issue per day of publication, unless the frequency is switched off
+		// one issue per day of publication, unless the frequency is 0
 		if ( uiFrequency != 0 )
 			break;
 	}

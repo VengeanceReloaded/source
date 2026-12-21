@@ -1,8 +1,7 @@
 ﻿#include "VRText.h"
 #include "language.hpp"
 
-// One row per text, one column per language, in the order of i18n::Lang.
-// NULL means "not translated": English is used.
+// One column per language, in the order of i18n::Lang. NULL: not translated, English is used.
 struct VRTextRow
 {
 	const CHAR16* en;
@@ -35,9 +34,9 @@ static const VRTextRow gVRText[ VR_TEXT_COUNT ] =
 	{ L"Calm Down Gordon", NULL, NULL, NULL, NULL, NULL, NULL, NULL },
 	// VR_TEXT_QUEST_HANKS_NEIGHBOURS
 	{ L"Hank's Neighbours", NULL, NULL, NULL, NULL, NULL, NULL, NULL },
-	// VR_TEXT_QUEST_RUNAWAY_BOY (1.13's quest 5 is "Runaway Joey")
+	// VR_TEXT_QUEST_RUNAWAY_BOY (1.13's quest 5: "Runaway Joey")
 	{ L"Runaway Pacos", NULL, NULL, NULL, NULL, NULL, NULL, NULL },
-	// VR_TEXT_QUEST_FREE_CHILDREN (1.13's quest 20 is "Doreen")
+	// VR_TEXT_QUEST_FREE_CHILDREN (1.13's quest 20: "Doreen")
 	{ L"Cockeye", NULL, NULL, NULL, NULL, NULL, NULL, NULL },
 	// VR_TEXT_SPARE_MENDAX
 	{ L"Spare Mendax?", NULL, NULL, NULL, L"Oszczędzić Mendaksa?", NULL, NULL, NULL },
@@ -107,13 +106,13 @@ static const VRTextRow gVRText[ VR_TEXT_COUNT ] =
 	// VR_TEXT_ACCIDENT_SAM
 	{ L"%s was flying over SAM launcher and caught the end of a missile with helicopter skid!", NULL, NULL, NULL,
 	  L"%s przelatywał nad wyrzutnią SAM i zahaczył płozą o czubek rakiety!", NULL, NULL, NULL },
-	// VR_TEXT_HELI_TAKEN_OVER (new in this version; the Polish is new too)
+	// VR_TEXT_HELI_TAKEN_OVER
 	{ L"The helicopter in sector %s is yours now. Assign a pilot to Vehicle/Helicopter to fly it.", NULL, NULL, NULL,
 	  L"Helikopter w sektorze %s jest teraz twój. Przydziel pilota poprzez POJAZD/HELIKOPTER, aby nim latać.", NULL, NULL, NULL },
-	// VR_TEXT_PRISONERS_SAVED (new in this version; the Polish is new too)
+	// VR_TEXT_PRISONERS_SAVED
 	{ L"Prisoners saved from the firing squad: %d. Word of it spreads through the region.", NULL, NULL, NULL,
 	  L"Więźniowie uratowani przed plutonem egzekucyjnym: %d. Wieść o tym rozchodzi się po okolicy.", NULL, NULL, NULL },
-	// VR_TEXT_SANDBAG_NEEDS_SHOVEL (new in this version; the Polish is new too)
+	// VR_TEXT_SANDBAG_NEEDS_SHOVEL
 	{ L"%s needs a shovel in the other hand to fill sandbags.", NULL, NULL, NULL,
 	  L"%s potrzebuje łopaty w drugiej ręce, żeby napełniać worki.", NULL, NULL, NULL },
 	// VR_TEXT_SANDBAG_NO_EARTH
@@ -185,13 +184,13 @@ static const VRTextRow gVRText[ VR_TEXT_COUNT ] =
 	{ L"%s sends %d militia from %s to keep watch in %s.", NULL, NULL, NULL, L"%s wysyła milicję (%d) z %s na posterunek w %s.", NULL, NULL, NULL },
 	// VR_TEXT_MILITIA_CMD_SET_OFF
 	{ L"They set off in %d h.", NULL, NULL, NULL, L"Wyruszą za %d godz.", NULL, NULL, NULL },
-	// VR_TEXT_MISSING_IN_ACTION (old V:R had "Missed In Action"; Andrzej, 13 December 2026: "Yes, change both")
+	// VR_TEXT_MISSING_IN_ACTION (old V:R: "Missed In Action")
 	{ L"Missing in Action", NULL, NULL, NULL, L"Zaginiony w akcji", NULL, NULL, NULL },
 	// VR_TEXT_MISSING_IN_ACTION_SHORT
 	{ L"MIA", NULL, NULL, NULL, L"Zaginiony", NULL, NULL, NULL },
-	// VR_TEXT_ASSIST_PROMPT (old V:R's English, Andrzej, 13 December 2026: "Keep 'assist' for now."; the Polish is new)
+	// VR_TEXT_ASSIST_PROMPT
 	{ L"Agree to assist %s?", NULL, NULL, NULL, L"Zgodzić się pomóc %s?", NULL, NULL, NULL },
-	// VR_TEXT_MAP_BUTTON_MINES (old V:R's English, 3191e7d; the Polish is new, after 1.13's "Pokaż kopalnie (|M)")
+	// VR_TEXT_MAP_BUTTON_MINES
 	{ L"Show |Mines & Oil Rigs", NULL, NULL, NULL, L"Pokaż kopalnie i szyby naftowe (|M)", NULL, NULL, NULL },
 	// VR_TEXT_VEHICLE_LIST_FULL
 	{ L"A vehicle could not be created: %d vehicles exist already, the most the game holds at once.", NULL, NULL, NULL,
@@ -232,7 +231,7 @@ static const VRTextRow gVRText[ VR_TEXT_COUNT ] =
 	// VR_TEXT_UNJAM_AP
 	{ L"Unjam (%d AP)", NULL, NULL, NULL, L"Odblokuj (%d PA)", NULL, NULL, NULL },
 
-	// VR_TEXT_SAVE_OLD_VR_NOT_YET (new in this version; the Polish is new too)
+	// VR_TEXT_SAVE_OLD_VR_NOT_YET
 	{ L"This campaign was saved by the old Vengeance: Reloaded. This version cannot load it yet: loading old campaigns is still being built.", NULL, NULL, NULL,
 	  L"Ta kampania została zapisana w starej wersji Vengeance: Reloaded. Ta wersja nie potrafi jej jeszcze wczytać: wczytywanie starych kampanii jest dopiero budowane.", NULL, NULL, NULL },
 	// VR_TEXT_SAVE_OLD_VR_UNREADABLE
@@ -248,7 +247,7 @@ static const VRTextRow gVRText[ VR_TEXT_COUNT ] =
 	{ L"This game was saved by a newer version of Vengeance: Reloaded. Update the game to load it.", NULL, NULL, NULL,
 	  L"Ta gra została zapisana w nowszej wersji Vengeance: Reloaded. Zaktualizuj grę, aby ją wczytać.", NULL, NULL, NULL },
 
-	// VR_TEXT_OLD_SETTINGS_DIFFER (new in this version; the Polish is new too)
+	// VR_TEXT_OLD_SETTINGS_DIFFER
 	{ L"This campaign was begun in the old Vengeance: Reloaded with %s. These settings are now made in the settings file, for every game, and that is what counts here too.", NULL, NULL, NULL,
 	  L"Ta kampania zaczęła się w starej wersji Vengeance: Reloaded z ustawieniami: %s. Te ustawienia są teraz w pliku ustawień, wspólne dla wszystkich gier, i to one tu obowiązują.", NULL, NULL, NULL },
 	// VR_TEXT_SETTING_NCTH

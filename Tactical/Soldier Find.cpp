@@ -1,5 +1,5 @@
 	#include "DEBUG.H"
-#include "VRZoom.h"	// VR: zoom of the tactical view
+#include "VRZoom.h"	// VR: zoom
 	#include "worlddef.h"
 	#include "worldman.h"
 	#include "renderworld.h"
@@ -268,7 +268,7 @@ BOOLEAN FindSoldier( INT32 sGridNo, SoldierID *pusSoldierIndex, UINT32 *pMercFla
 					// Set mouse stuff
 					sScreenX = gusMouseXPos;
 					sScreenY = gusMouseYPos;
-					VRZoomRealToU( &sScreenX, &sScreenY );	// VR: zoom: the mouse against the soldiers' rectangles
+					VRZoomRealToU( &sScreenX, &sScreenY );	// VR: zoom: mouse
 
 					if ( IsPointInScreenRect( sScreenX, sScreenY, &aRect ) )
 					{
@@ -858,7 +858,7 @@ BOOLEAN SoldierLocationRelativeToScreen( INT32 sGridNo, INT8 *pbDirection, UINT3
 
 BOOLEAN IsPointInSoldierBoundingBox( SOLDIERTYPE *pSoldier, INT16 sX, INT16 sY )
 {
-	VRZoomRealToU( &sX, &sY );	// VR: zoom: the point is the mouse
+	VRZoomRealToU( &sX, &sY );	// VR: zoom: mouse
 	SGPRect				aRect;
 
 	// Get Rect contained in the soldier
@@ -875,7 +875,7 @@ BOOLEAN IsPointInSoldierBoundingBox( SOLDIERTYPE *pSoldier, INT16 sX, INT16 sY )
 
 BOOLEAN FindRelativeSoldierPosition( SOLDIERTYPE *pSoldier, UINT16 *usFlags, INT16 sX, INT16 sY )
 {
-	VRZoomRealToU( &sX, &sY );	// VR: zoom: the point is the mouse
+	VRZoomRealToU( &sX, &sY );	// VR: zoom: mouse
 	SGPRect				aRect;
 	INT16					sRelX, sRelY;
 	FLOAT					dRelPer;

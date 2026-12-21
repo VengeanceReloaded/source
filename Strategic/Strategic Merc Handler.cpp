@@ -1,8 +1,8 @@
 	#include "types.h"
-#include "VRExec.h"	// VR: V:R's merc with two profiles
+#include "VRExec.h"	// VR: Exec's two profiles
 
 	#include "Strategic Merc Handler.h"
-#include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
+#include "VRRoles.h"	// VR: character roles
 #include "VRMissing.h"	// VR: mercs missing in action
 	#include "history.h"
 	#include "Game Clock.h"
@@ -390,7 +390,7 @@ void MercDailyUpdate()
 	
 	// WANNE: Only send mails from the original 1.13 merc, and not from the wildfire merc,
 	// otherwise we get wrong mails cause of hardcoded Email.edt structure!!!!!	
-	UINT16 numOriginalProfiles = NUM_PROFILES;	// VR: was 255. The Email.edt mails below have their own limits (cnt < 170, cnt < 178)
+	UINT16 numOriginalProfiles = NUM_PROFILES;	// VR: was 255; the Email.edt mails below have their own limits
 	for( UINT16 cnt = 0; cnt < numOriginalProfiles; ++cnt)
 	{
 		pProfile = &(gMercProfiles[ cnt ]);
@@ -440,7 +440,7 @@ void MercDailyUpdate()
 				// check if any of his stats improve through working or training
 				HandleUnhiredMercImprovement(pProfile);
 
-				VRMissingDailyStatus( cnt );	// VR: a merc missing in action may be found, die or be lost for ever; before the rolls below, so he cannot go missing and be found the same day
+				VRMissingDailyStatus( cnt );	// VR: before the rolls below, so none goes missing and is found the same day
 
 				// if he's working on another job
 				if (pProfile->bMercStatus == MERC_WORKING_ELSEWHERE)
@@ -451,7 +451,7 @@ void MercDailyUpdate()
 					if (gGameExternalOptions.gfMercsDieOnAssignment)
 						HandleUnhiredMercDeaths( cnt );
 
-					VRMissingDailyRoll( cnt );	// VR: if not killed, he may go missing in action
+					VRMissingDailyRoll( cnt );	// VR: not killed, may go missing
 				}
 			}
 		}
@@ -543,7 +543,7 @@ void MercDailyUpdate()
 		else	// was already available today
 		{
 			// if it's an AIM or M.E.R.C. merc
-			if( IsProfileIdAnAimOrMERCMerc( (ProfileID)cnt ) && VRMercMayTakeNewJob( cnt ) )	// VR: not if dead or missing; a merc killed on assignment today has no days left and was sent off again
+			if( IsProfileIdAnAimOrMERCMerc( (ProfileID)cnt ) && VRMercMayTakeNewJob( cnt ) )	// VR: not if dead or missing; the dead were sent off again
 			{
 				// check to see if he goes on another assignment
 				if ( gMercProfiles[cnt].Type == PROFILETYPE_AIM )
@@ -884,7 +884,7 @@ void MercComplainAboutEquipment( ProfileID ubProfile )
 		}
 	}
 
-	ubProfile = VRActiveHalf( ubProfile );	// VR: the same for V:R's Exec
+	ubProfile = VRActiveHalf( ubProfile );	// VR: Exec
 	// Are we dead/ does merc still exist?
 	pSoldier = FindSoldierByProfileID( ubProfile, FALSE );
 

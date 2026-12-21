@@ -1,6 +1,6 @@
 #include <set>
-#include "VRIntel.h"	// VR: V:R's wanted men on the map
-#include "VRMilitiaCommand.h"	// VR: a merc gives the militia their orders, as well as his leadership allows
+#include "VRIntel.h"	// VR: own wanted men
+#include "VRMilitiaCommand.h"	// VR: militia command
 	#include "Font.h"
 	#include "Font Control.h"
 	#include "mapscreen.h"
@@ -56,8 +56,8 @@
 #include "LaptopSave.h"
 #include "BufferMan.h"
 #include <language.hpp>
-#include "VRFacilities.h"	// VR: which sector a production line is in
-#include "VRText.h"	// VR: the workers under a mine
+#include "VRFacilities.h"	// VR: production by sector
+#include "VRText.h"	// VR: mine workers
 
 // added by Flugente
 extern CHAR16 gzSectorNames[256][4][MAX_SECTOR_NAME_LENGTH];
@@ -4892,7 +4892,7 @@ void BlitMineText( INT16 sMapX, INT16 sMapY )
 
 			if ( maxworkforce > 0 )
 			{
-				swprintf( wString, VRText( VR_TEXT_MINE_WORKERS ), workforce, maxworkforce );	// VR: was L"%d/%d workers", English in every language
+				swprintf( wString, VRText( VR_TEXT_MINE_WORKERS ), workforce, maxworkforce );	// VR: was English in every language
 				AdjustXForLeftMapEdge(wString, &sScreenX, MapMineLabelsFont);
 				mprintf( ( sScreenX - StringPixLength( wString, MapMineLabelsFont ) / 2 ) , sScreenY + ubLineCnt * GetFontHeight( MapMineLabelsFont ) , wString );
 				++ubLineCnt;
@@ -8116,7 +8116,7 @@ void MilitiaGroupBoxButtonCallback( GUI_BUTTON *btn, INT32 reason )
 						return;
 					}
 
-					if ( !VRMilitiaGroupMayGrow( pGroup, (UINT16)howmany ) ) return;	// VR: no more than the leader can send with one order
+					if ( !VRMilitiaGroupMayGrow( pGroup, (UINT16)howmany ) ) return;	// VR: limit of the leader's order
 
 					// remove one militia from the sector garrison
 					StrategicRemoveMilitiaFromSector( pGroup->ubSectorX, pGroup->ubSectorY, militiatype, howmany );
@@ -8532,7 +8532,7 @@ void DisplayMilitiaGroupBox()
 		pGroup = pGroup->next;
 	}
 
-	VRDrawMilitiaOrderLines( gMilitiaGroupBoxX, dispY, MILITIAGROUPBOX_WIDTH, usMapX, usMapY );	// VR: who gives the orders here, and what his orders allow
+	VRDrawMilitiaOrderLines( gMilitiaGroupBoxX, dispY, MILITIAGROUPBOX_WIDTH, usMapX, usMapY );	// VR: who commands, and his limits
 }
 
 // Flugente: intel display
@@ -8612,7 +8612,7 @@ void DetermineMapIntelData( INT32 asSectorZ )
 			else if ( cnt == 3 )	profile = TIFFANY;
 			else if ( cnt == 4 )	profile = T_REX;
 			else if ( cnt == 5 )	profile = DRUGGIST;
-			profile = VRWantedManForIntel( cnt, profile );	// VR: V:R's four wanted men, not 1.13's six
+			profile = VRWantedManForIntel( cnt, profile );	// VR: four wanted men, not six
 			
 			if ( !(gMercProfiles[profile].ubMiscFlags & PROFILE_MISC_FLAG_RECRUITED) && 
 				gMercProfiles[profile].bMercStatus != MERC_IS_DEAD &&
@@ -8671,7 +8671,7 @@ void DetermineMapIntelData( INT32 asSectorZ )
 							if ( StrategicMap[SECTOR_INFO_TO_STRATEGIC_INDEX( sector )].fEnemyControlled )
 							{
 								// if it's an enemy controlled sector, just check whether there are production lines at all
-								if ( VRProducesHere( cnt, sector ) )	// VR: was !gFacilityTypes[cnt].ProductionData.empty(); some lines belong to one sector only
+								if ( VRProducesHere( cnt, sector ) )	// VR: some lines belong to one sector
 								{
 									productionfound = TRUE;
 									productionunderenemycontrol = TRUE;
@@ -8683,7 +8683,7 @@ void DetermineMapIntelData( INT32 asSectorZ )
 								for ( std::vector<PRODUCTION_LINE>::iterator prodit = gFacilityTypes[cnt].ProductionData.begin(), proditend = gFacilityTypes[cnt].ProductionData.end(); prodit != proditend;
 									++prodit, ++productioncnt )
 								{
-									if ( !VRProductionLineIsHere( *prodit, sector ) ) continue;	// VR: some lines belong to one sector only (VRFacilities.h)
+									if ( !VRProductionLineIsHere( *prodit, sector ) ) continue;	// VR: some lines belong to one sector
 									if ( GetFacilityProductionState( SECTORX( sector ), SECTORY( sector ), 0, cnt, productioncnt ) )
 										activeproductionfound = TRUE;
 									else

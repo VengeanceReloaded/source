@@ -1,6 +1,6 @@
 #include "sgp.h"
-#include "VRCivSides.h"	// VR: rival civilian groups on one team
-#include "VRStory.h"	// VR: V:R's quests and scenes
+#include "VRCivSides.h"	// VR: rival civilian groups
+#include "VRStory.h"	// VR: quests and scenes
 #include "ai.h"
 #include "Isometric Utils.h"
 #include "Overhead.h"
@@ -580,8 +580,8 @@ void HandleSoldierAI( SOLDIERTYPE *pSoldier ) // FIXME - this function is named 
 		return;
 	}
 
-	// VR: was "!gGameExternalOptions.fEnemyTanksCanMoveInTactical && ( vehicle && not armed )": with ENEMY_TANKS_CAN_MOVE_IN_TACTICAL on,
-	// a parked car on the civilians' team went on into the civilians' AI and turned on the spot. A vehicle without a gun never thinks.
+	// VR: an unarmed vehicle never thinks. 1.13 let a parked car into the civilians' AI when
+	// ENEMY_TANKS_CAN_MOVE_IN_TACTICAL is on.
 	if ( ((pSoldier->flags.uiStatusFlags & SOLDIER_VEHICLE) && !ARMED_VEHICLE( pSoldier )) || AM_A_ROBOT( pSoldier ) )
 	{
 		// bail out!
@@ -1182,7 +1182,7 @@ SoldierID GetMostThreateningOpponent( SOLDIERTYPE *pSoldier )
 		}
 
 		// if this soldier is on same team as me, skip him
-		if (VRAreTeamMates( pTargetSoldier, pSoldier ) || pTargetSoldier->bSide == pSoldier->bSide)	// VR: 1.13 tests the team alone; rival civilian groups share a team
+		if (VRAreTeamMates( pTargetSoldier, pSoldier ) || pTargetSoldier->bSide == pSoldier->bSide)	// VR: rival groups share a team
 		{
 			continue;
 		}
@@ -1712,7 +1712,7 @@ void TurnBasedHandleNPCAI(SOLDIERTYPE *pSoldier)
 			pSoldier->aiData.bNextTargetLevel = 0;
 			pSoldier->iNextActionSpecialData = 0;
 
-			if (!(gTacticalStatus.uiFlags & ENGAGED_IN_CONV) && !VRAIActsOnOrders( pSoldier ))	// VR: a scene of V:R's may have decided for him
+			if (!(gTacticalStatus.uiFlags & ENGAGED_IN_CONV) && !VRAIActsOnOrders( pSoldier ))	// VR: a scene may decide for him
 			{
 				if(!pSoldier->ai_masterplan_) // if the Soldier has no plan, create one
 				{

@@ -34,7 +34,7 @@
 	#include "AIInternals.h"		//dnl ch69 150913
 	#include "CampaignStats.h"		// added by Flugente
 #include "connect.h"
-#include "VRCivSides.h"	// VR: rival civilian groups on one team
+#include "VRCivSides.h"	// VR: rival civilian groups
 
 #include "GameInitOptionsScreen.h"
 
@@ -961,7 +961,7 @@ void DeductPoints( SOLDIERTYPE *pSoldier, INT16 sAPCost, INT32 iBPCost, UINT8 ub
 				continue;			// not here or not even breathing -> next!
 			if ( pOpponent->stats.bLife < OKLIFE || pOpponent->bCollapsed || !pOpponent->bActive )
 				continue;			// not here or not even breathing -> next!
-			if ( VRAreTeamMates( pSoldier, pOpponent ) )	// VR: 1.13 tests the team alone; rival civilian groups share a team
+			if ( VRAreTeamMates( pSoldier, pOpponent ) )	// VR: rival groups share a team
 				continue;			// same team? -> next!
 			if ( pSoldier->bSide == pOpponent->bSide )
 				continue;			// not enemy
@@ -1090,7 +1090,7 @@ INT32 AdjustBreathPts( SOLDIERTYPE * pSoldier , INT32 iBPCost )
  sBreathFactor += (100 - pSoldier->bBreath);
 
  // adjust breath factor for current life deficiency (but add 1/2 bandaging)
- ubBandaged = max( 0, pSoldier->stats.bLifeMax - pSoldier->stats.bLife - pSoldier->bBleeding );	// VR: not below 0 (bleeding above the life lost wrapped round to near 255)
+ ubBandaged = max( 0, pSoldier->stats.bLifeMax - pSoldier->stats.bLife - pSoldier->bBleeding );	// VR: unsigned, must not go below 0
  //sBreathFactor += (pSoldier->stats.bLifeMax - (pSoldier->stats.bLife + (ubBandaged / 2)));
  sBreathFactor += 100 * (pSoldier->stats.bLifeMax - (pSoldier->stats.bLife + (ubBandaged / 2))) / pSoldier->stats.bLifeMax;
 

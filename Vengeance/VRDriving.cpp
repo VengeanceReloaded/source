@@ -16,8 +16,7 @@
 
 void SetDriver( INT32 iID, SoldierID ubID );	// Tactical/Vehicles.cpp
 
-// ---------------------------------------------------------------------------------------
-// What a driver is good for
+// --- what a driver is good for ---
 
 static UINT8 DriverLevel( SOLDIERTYPE* pSoldier )
 {
@@ -34,7 +33,7 @@ UINT8 VRPilotLevel( const SOLDIERTYPE* pSoldier )
 	return( (UINT8)__min( 2, ProfileHasSkillTrait( pSoldier->ubProfile, PILOT_NT ) ) );
 }
 
-// The drivers' part of a faster journey, in per cent: only who is at the wheel and awake counts.
+// In per cent; only who is at the wheel and awake counts.
 static INT32 DriversPercent( GROUP* pGroup )
 {
 	INT32 iDrivers = 0;
@@ -58,9 +57,8 @@ BOOLEAN VRDriverAtTheWheel( GROUP* pGroup )
 	return( DriversPercent( pGroup ) > 0 );
 }
 
-// The survivalists' part of a faster journey in a vehicle, in per cent, counted among
-// the group's own passengers by 1.13's rule for a group on foot (GetSectorMvtTimeForGroup):
-// everyone with the trait, awake or not, at most so many, with diminishing returns.
+// In per cent, among the group's own passengers by 1.13's rule for a group on foot
+// (GetSectorMvtTimeForGroup): awake or not, up to a maximum, with diminishing returns.
 static FLOAT SurvivalistsPercent( GROUP* pGroup )
 {
 	FLOAT dSurvivalists = 0;
@@ -133,7 +131,6 @@ INT32 VRVehicleTraverseTime( GROUP* pGroup, INT32 iTime )
 			return( (INT32)( dTime * ( 100 - dSurvivalistsPercent ) / 100 * ( 100 - dDriversPercent ) / 100 ) );
 	}
 
-	// the better of the two
 	return( (INT32)( dTime * ( 100 - __max( dSurvivalistsPercent, dDriversPercent ) ) / 100 ) );
 }
 
@@ -144,7 +141,6 @@ INT32 VRFuelPerMinute( GROUP* pGroup, INT32 iUsual )
 	if ( !pGroup )
 		return( iUsual );
 
-	// anyone awake with the trait, at the wheel or not
 	for ( PLAYERGROUP* pPlayer = pGroup->pPlayerList; pPlayer; pPlayer = pPlayer->next )
 	{
 		SOLDIERTYPE* pSoldier = pPlayer->pSoldier;
@@ -154,15 +150,13 @@ INT32 VRFuelPerMinute( GROUP* pGroup, INT32 iUsual )
 
 	iDrivers = __min( iDrivers, (INT32)gVRSkillValues.ubDRMaxSavedFuel );
 
-	// the old executable could go below nothing here and fill the tank
+	// below 0 would fill the tank
 	return( __max( 0, iUsual - iDrivers * gVRSkillValues.ubDRFuelSavedWhileTravellingVehicle ) );
 }
 
-// ---------------------------------------------------------------------------------------
-// Who drives
+// --- who drives ---
 
-// TRUE if this passenger could drive the vehicle if he had the driver's seat: 1.13's own conditions
-// (CanSoldierDriveVehicle) without the one about the seat.
+// CanSoldierDriveVehicle without its condition about the seat.
 static BOOLEAN CouldDrive( SOLDIERTYPE* pSoldier, INT32 iVehicleId, BOOLEAN fIgnoreAsleep )
 {
 	if ( pSoldier->bAssignment != VEHICLE || pSoldier->iVehicleId != iVehicleId )
@@ -184,8 +178,8 @@ static INT32 SkillAtTheWheel( SOLDIERTYPE* pSoldier, INT32 iVehicleId )
 	return( ( iVehicleId == iHelicopterVehicleId ) ? VRPilotLevel( pSoldier ) : DriverLevel( pSoldier ) );
 }
 
-// The helicopter has no driver's seat: the best pilot aboard is simply its driver. Whoever flies now
-// keeps flying unless someone is better; someone asleep flies only if nobody awake can.
+// No driver's seat: the best pilot aboard is the driver. The present one stays unless someone is better;
+// asleep only if nobody awake can.
 static void ChooseHelicopterPilot( INT32 iVehicleId )
 {
 	VEHICLETYPE& vehicle = pVehicleList[ iVehicleId ];
@@ -252,8 +246,7 @@ void VRSeatBestDriver( INT32 iVehicleId )
 	if ( iDriversSeat < 0 )
 		return;
 
-	// the best of those awake; if nobody awake can drive, the best of those asleep. Whoever has the
-	// seat now keeps it unless someone is better.
+	// Best of those awake, else of those asleep. The present driver stays unless someone is better.
 	INT32 iBestSeat = -1;
 	for ( INT32 iPass = 0; iPass < 2 && iBestSeat < 0; ++iPass )
 	{
@@ -266,7 +259,7 @@ void VRSeatBestDriver( INT32 iVehicleId )
 			if ( !pSoldier || ( iStep > 0 && iSeat == iDriversSeat ) )
 				continue;
 			if ( pSoldier->bTeam != gbPlayerNum )
-				return;		// not the player's vehicle
+				return;
 			if ( !CouldDrive( pSoldier, iVehicleId, iPass == 1 ) )
 				continue;
 
@@ -288,7 +281,7 @@ void VRSeatBestDriver( INT32 iVehicleId )
 
 	if ( pVehicleSoldier )
 	{
-		// 1.13's own change of seats, which also puts the two where their seats are
+		// 1.13's change of seats also places the two at their seats
 		if ( pOther )
 			SwapVehicleSeat( pVehicleSoldier, pBest, (UINT8)iDriversSeat );
 		else
@@ -296,7 +289,7 @@ void VRSeatBestDriver( INT32 iVehicleId )
 	}
 	else
 	{
-		// a vehicle without a soldier of its own: nobody is placed inside it
+		// a vehicle without a soldier of its own: nobody is placed inside
 		vehicle.pPassengers[ iDriversSeat ] = pBest;
 		vehicle.pPassengers[ iBestSeat ] = pOther;
 		SetDriver( iVehicleId, pBest->ubID );

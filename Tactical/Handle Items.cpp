@@ -1,9 +1,9 @@
 #include "connect.h"
-#include "VRZoom.h"	// VR: zoom of the tactical view
-#include "VRTilePool.h"	// VR: the tile pool
-#include "VRSandbags.h"	// VR: empty sandbags are filled before a wall is built of them
-#include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
-#include "VRKeepsOn.h"	// VR: what a character will not take off (Babyface's sunglasses)
+#include "VRZoom.h"	// VR: zoom
+#include "VRTilePool.h"	// VR: tile pool
+#include "VRSandbags.h"	// VR: filling sandbags
+#include "VRRoles.h"	// VR: character roles
+#include "VRKeepsOn.h"	// VR: items never taken off
 	#include "Items.h"
 	#include "Action Items.h"
 	#include "Handle Items.h"
@@ -6685,7 +6685,7 @@ void MakeNPCGrumpyForMinorOffense( SOLDIERTYPE * pSoldier, SOLDIERTYPE *pOffendi
 	DebugAI(AI_MSG_INFO, pSoldier, String("CancelAIAction: MakeNPCGrumpyForMinorOffense"));
 	CancelAIAction( pSoldier, TRUE );
 
-	switch( VRGrumpyListProfile( pSoldier->ubProfile ) )	// VR: V:R's characters on this list count as one of 1.13's
+	switch( VRGrumpyListProfile( pSoldier->ubProfile ) )	// VR: V:R's characters on the list
 	{
 	case FREDO:
 	case FRANZ:
@@ -7300,7 +7300,7 @@ INT16 GetTileSetTindexToTileSetName( INT32 asTileSetId, std::string aTileSetName
 	// search wether structure exists in the current tilesets. If not, well, too bad
 	for ( INT16 iType = 0; iType < giNumberOfTileTypes; ++iType )
 	{
-		if ( VRTilePoolOwnSlotHasName( iType ) ) continue;	// VR: a pool type stands back where the map's own slots have a file of its name: the own slot is found, as in 1.13
+		if ( VRTilePoolOwnSlotHasName( iType ) ) continue;	// VR: the map's own slot wins
 		// if tileset is from the current tileset, check that
 		if ( gTilesets[asTileSetId].TileSurfaceFilenames[iType][0] )
 		{
@@ -7328,7 +7328,7 @@ BOOLEAN IsStructureConstructItem(UINT16 usItem, INT32 sGridNo, SOLDIERTYPE* pSol
 	if ( !usItem || TileIsOutOfBounds( sGridNo ) )
 		return FALSE;
 
-	if ( VRIsSandbagToFill( usItem ) )	// VR: an empty sandbag is used on a tile like a building material, and filled there
+	if ( VRIsSandbagToFill( usItem ) )	// VR: empty sandbags are filled on a tile
 		return TRUE;
 
 	for ( UINT16 i = 0; i < STRUCTURE_CONSTRUCT_MAX; ++i )
@@ -7470,7 +7470,7 @@ BOOLEAN BuildFortification( INT32 sGridNo, SOLDIERTYPE *pSoldier, OBJECTTYPE *pO
 	// search wether structure exists in the current tilesets. If not, well, too bad
 	for ( INT32 iType = 0; iType < giNumberOfTileTypes; ++iType )
 	{
-		if ( VRTilePoolOwnSlotHasName( iType ) ) continue;	// VR: a pool type stands back where the map's own slots have a file of its name: the own slot is found, as in 1.13
+		if ( VRTilePoolOwnSlotHasName( iType ) ) continue;	// VR: the map's own slot wins
 		// if tileset is from the current tileset, check that
 		if ( gTilesets[giCurrentTilesetID].TileSurfaceFilenames[iType][0] )
 		{
@@ -7620,7 +7620,7 @@ BOOLEAN RemoveFortification( INT32 sGridNo, SOLDIERTYPE *pSoldier, OBJECTTYPE *p
 
 									RemoveStruct( sGridNo, pNode->usIndex );
 
-									if ( !VRGridNoIndoorsForShadows( sGridNo ) && gTileDatabase[ usIndex ].uiFlags & HAS_SHADOW_BUDDY && gTileDatabase[ usIndex ].sBuddyNum != -1 )	// VR: shadows where there is open sky above, not where there is no floor
+									if ( !VRGridNoIndoorsForShadows( sGridNo ) && gTileDatabase[ usIndex ].uiFlags & HAS_SHADOW_BUDDY && gTileDatabase[ usIndex ].sBuddyNum != -1 )	// VR: shadows under open sky
 									{
 										RemoveShadow( sGridNo, gTileDatabase[ usIndex ].sBuddyNum );
 									}
@@ -7680,7 +7680,7 @@ UINT8	CheckBuildFortification( INT32 sGridNo, INT8 sLevel, UINT8 usIndex, UINT32
 	// search wether structure exists in the current tilesets. If not, well, too bad
 	for ( INT32 iType = 0; iType < giNumberOfTileTypes; ++iType )
 	{
-		if ( VRTilePoolOwnSlotHasName( iType ) ) continue;	// VR: a pool type stands back where the map's own slots have a file of its name: the own slot is found, as in 1.13
+		if ( VRTilePoolOwnSlotHasName( iType ) ) continue;	// VR: the map's own slot wins
 		// if tileset is from the current tileset, check that
 		if ( gTilesets[giCurrentTilesetID].TileSurfaceFilenames[iType][0] )
 		{
@@ -7744,7 +7744,7 @@ BOOLEAN	BuildStructFromName( INT32 sGridNo, INT8 sLevel, const char* aStr, UINT8
 	// search wether structure exists in the current tilesets. If not, well, too bad
 	for ( INT32 iType = 0; iType < giNumberOfTileTypes; ++iType )
 	{
-		if ( VRTilePoolOwnSlotHasName( iType ) ) continue;	// VR: a pool type stands back where the map's own slots have a file of its name: the own slot is found, as in 1.13
+		if ( VRTilePoolOwnSlotHasName( iType ) ) continue;	// VR: the map's own slot wins
 		// if tileset is from the current tileset, check that
 		if ( gTilesets[giCurrentTilesetID].TileSurfaceFilenames[iType][0] )
 		{
@@ -7892,7 +7892,7 @@ BOOLEAN	BuildFortification( INT32 sGridNo, INT8 sLevel, UINT8 usIndex, UINT32 us
 	// search wether structure exists in the current tilesets. If not, well, too bad
 	for ( INT32 iType = 0; iType < giNumberOfTileTypes; ++iType )
 	{
-		if ( VRTilePoolOwnSlotHasName( iType ) ) continue;	// VR: a pool type stands back where the map's own slots have a file of its name: the own slot is found, as in 1.13
+		if ( VRTilePoolOwnSlotHasName( iType ) ) continue;	// VR: the map's own slot wins
 		// if tileset is from the current tileset, check that
 		if ( gTilesets[giCurrentTilesetID].TileSurfaceFilenames[iType][0] )
 		{
@@ -8135,7 +8135,7 @@ BOOLEAN	RemoveStructDrag( INT32 sGridNo, INT8 sLevel, UINT32 uiTileType )
 
 			RemoveStruct( sGridNo, pNode->usIndex );
 
-			if ( !VRGridNoIndoorsForShadows( sGridNo ) && gTileDatabase[usIndex].uiFlags & HAS_SHADOW_BUDDY && gTileDatabase[usIndex].sBuddyNum != -1 )	// VR: shadows where there is open sky above, not where there is no floor
+			if ( !VRGridNoIndoorsForShadows( sGridNo ) && gTileDatabase[usIndex].uiFlags & HAS_SHADOW_BUDDY && gTileDatabase[usIndex].sBuddyNum != -1 )	// VR: shadows under open sky
 			{
 				RemoveShadow( sGridNo, gTileDatabase[usIndex].sBuddyNum );
 			}
@@ -8238,7 +8238,7 @@ BOOLEAN	RemoveFortification( INT32 sGridNo, INT8 sLevel, UINT32 usStructureconst
 
 							RemoveStruct( sGridNo, pNode->usIndex );
 
-							if ( !VRGridNoIndoorsForShadows( sGridNo ) && gTileDatabase[usIndex].uiFlags & HAS_SHADOW_BUDDY && gTileDatabase[usIndex].sBuddyNum != -1 )	// VR: shadows where there is open sky above, not where there is no floor
+							if ( !VRGridNoIndoorsForShadows( sGridNo ) && gTileDatabase[usIndex].uiFlags & HAS_SHADOW_BUDDY && gTileDatabase[usIndex].sBuddyNum != -1 )	// VR: shadows under open sky
 							{
 								RemoveShadow( sGridNo, gTileDatabase[usIndex].sBuddyNum );
 							}
@@ -8367,7 +8367,7 @@ std::vector<std::pair<INT16, STR16> > GetCurrentSectorAllowedFortificationTileSe
 
 		for ( INT32 iType = 0; iType < giNumberOfTileTypes; ++iType )
 		{
-			if ( VRTilePoolOwnSlotHasName( iType ) ) continue;	// VR: a pool type stands back where the map's own slots have a file of its name: the own slot is found, as in 1.13
+			if ( VRTilePoolOwnSlotHasName( iType ) ) continue;	// VR: the map's own slot wins
 			// if tileset is from the current tileset, check that
 			if ( gTilesets[asTileSetId].TileSurfaceFilenames[iType][0] )
 			{
@@ -8429,7 +8429,7 @@ std::vector<std::pair<INT16, STR16> > GetTileSetIndexVector( INT16 aKey )
 	return vec;
 }
 
-std::string GetNameToTileSet( UINT32 aIndex )	// VR: was UINT8; with the tile pool a type's number is above 255
+std::string GetNameToTileSet( UINT32 aIndex )	// VR: was UINT8; pool types pass 255
 {
 	// if tileset is from the current tileset, check that
 	if ( gTilesets[giCurrentTilesetID].TileSurfaceFilenames[aIndex][0] )
@@ -8550,7 +8550,7 @@ void AddFortificationPlanNode( INT32 sGridNo, INT8 sLevel, INT16 sFortificationS
 		{
 			for ( INT32 iType = 0; iType < giNumberOfTileTypes; ++iType )
 			{
-				if ( VRTilePoolOwnSlotHasName( iType ) ) continue;	// VR: a pool type stands back where the map's own slots have a file of its name: the own slot is found, as in 1.13
+				if ( VRTilePoolOwnSlotHasName( iType ) ) continue;	// VR: the map's own slot wins
 				// if tileset is from the current tileset, check that
 				if ( gTilesets[giCurrentTilesetID].TileSurfaceFilenames[iType][0] )
 				{
@@ -9867,7 +9867,7 @@ void ReadEquipmentTable( SOLDIERTYPE* pSoldier, std::string name )
 								DeleteObj( &pSoldier->inv[SECONDHANDPOS] );
 							}
 							// if we are Nails and are ordered to drop our vest, refuse and complain!
-							else if ( ( node.slot == VESTPOS && HandleNailsVestFetish( pSoldier, node.slot, NOTHING ) ) || VRKeepsOn( pSoldier, node.slot, NOTHING ) )	// VR: and V:R's table
+							else if ( ( node.slot == VESTPOS && HandleNailsVestFetish( pSoldier, node.slot, NOTHING ) ) || VRKeepsOn( pSoldier, node.slot, NOTHING ) )	// VR: items never taken off
 								continue;
 
 							// drop item

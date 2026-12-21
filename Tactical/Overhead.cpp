@@ -1,9 +1,9 @@
 #include <cstdio>
-#include "VRStory.h"	// VR: V:R's quests
-#include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
-#include "VRSpecialEnemies.h"	// VR: V:R's bosses
-#include "VRCivSides.h"	// VR: rival civilian groups on one team
-#include "VRPilot.h"	// VR: the helicopter needs a pilot
+#include "VRStory.h"	// VR: quests
+#include "VRRoles.h"	// VR: character roles
+#include "VRSpecialEnemies.h"	// VR: bosses
+#include "VRCivSides.h"	// VR: rival civilian groups
+#include "VRPilot.h"	// VR: helicopter pilots
 #include <string.h>
 #include <random>
 #include <array>
@@ -963,7 +963,7 @@ BOOLEAN ExecuteOverhead( )
     HandleExplosionQueue(); // BOMBS!!!
     HandleCreatureTenseQuote( );
     CheckHostileOrSayQuoteList();
-    VRCheckMeetings();	// VR: characters who walk up and open a talk of their own
+    VRCheckMeetings();	// VR: characters who walk up to talk
 
     if ( gfPauseAllAI && giPauseAllAITimer && ( iTimerVal - giPauseAllAITimer > PAUSE_ALL_AI_DELAY ) )
     {
@@ -3106,7 +3106,7 @@ BOOLEAN HandleAtNewGridNo( SOLDIERTYPE *pSoldier, BOOLEAN *pfKeepMoving )
 		DisplayCover( TRUE );
 	}
 
-	VRSoldierReachedTile( pSoldier );	// VR: Skyrider comes to his helicopter
+	VRSoldierReachedTile( pSoldier );	// VR: Skyrider at his helicopter
 
 #ifdef LUA_OVERHEAD
     LetLuaMyCustomHandleAtNewGridNo(0,pSoldier->ubProfile, 0);
@@ -3585,7 +3585,7 @@ void HandlePlayerTeamMemberDeath( SOLDIERTYPE *pSoldier )
 
     VerifyPublicOpplistDueToDeath( pSoldier );
 
-    VRSoldierDied( pSoldier );	// VR: deaths that V:R's quests react to (an escorted character is on the player's team)
+    VRSoldierDied( pSoldier );	// VR: deaths for quests; an escort is on the player's team
 
     pSoldier->ReceivingSoldierCancelServices( );
 
@@ -3734,7 +3734,7 @@ void HandleNPCTeamMemberDeath( SOLDIERTYPE *pSoldierOld )
 
     VerifyPublicOpplistDueToDeath( pSoldierOld );
 
-    VRSoldierDied( pSoldierOld );	// VR: deaths that V:R's quests react to
+    VRSoldierDied( pSoldierOld );	// VR: deaths for quests
 
     if ( pSoldierOld->ubProfile != NO_PROFILE )
     {
@@ -3776,7 +3776,7 @@ void HandleNPCTeamMemberDeath( SOLDIERTYPE *pSoldierOld )
 #ifdef JA2UB
 
 #else //Ja25: none of these characters are in the exp.		
-        VRCivilianDied( pSoldierOld );	// VR: what V:R's characters make of a civilian's death, as the cases below for 1.13's
+        VRCivilianDied( pSoldierOld );	// VR: reactions to a civilian's death
         switch( pSoldierOld->ubProfile )
         {
 
@@ -3844,7 +3844,7 @@ void HandleNPCTeamMemberDeath( SOLDIERTYPE *pSoldierOld )
                 DecrementTownLoyalty( BALIME, LOYALTY_PENALTY_ELDIN_KILLED );
                 break;
             case JOEY:
-                if ( VRPlaysAnotherPart( JOEY ) ) break;	// VR: 90 is a grown rebel; the runaway boy is Pacos, with rules of his own
+                if ( VRPlaysAnotherPart( JOEY ) ) break;	// VR: 90 is a grown rebel; the runaway boy is Pacos
                 // check to see if Martha can see this
                 pOther = FindSoldierByProfileID( MARTHA, FALSE );
                 if ( pOther && (PythSpacesAway( pOther->sGridNo, pSoldierOld->sGridNo ) < 10 || SoldierToSoldierLineOfSightTest( pOther, pSoldierOld, TRUE ) != 0 ) )
@@ -3935,7 +3935,7 @@ void HandleNPCTeamMemberDeath( SOLDIERTYPE *pSoldierOld )
 
 			case SKYRIDER:
 				//shadooow: disables helicopter use if skyrider dies
-				if ( !VRHelicopterNeedsNoSkyrider() ) fSkyRiderAvailable = FALSE;	// VR: in V:R others can fly it
+				if ( !VRHelicopterNeedsNoSkyrider() ) fSkyRiderAvailable = FALSE;	// VR: others can fly it
 				break;
         }
 #endif
@@ -4133,7 +4133,7 @@ void HandleNPCTeamMemberDeath( SOLDIERTYPE *pSoldierOld )
         {
             // SANDRO - for special NPCs, you gain more experiences
             UINT16 usNumExpChances = ( 10 * pSoldierOld->stats.bExpLevel ); // basic value
-            switch( VRCombatRulesProfile( pSoldierOld->ubProfile ) )	// VR: V:R's special enemies count as one of these
+            switch( VRCombatRulesProfile( pSoldierOld->ubProfile ) )	// VR: special enemies' rules
             {
                 case CARMEN:
                 case QUEEN:
@@ -4415,7 +4415,7 @@ void MakeCivHostile(SOLDIERTYPE *pSoldier)
                 }
             }
         }
-        VRCivGroupMemberTurnedHostile( pSoldier );	// VR: a leader's group takes its operatives with it
+        VRCivGroupMemberTurnedHostile( pSoldier );	// VR: a leader's group takes its operatives along
 
         if (pSoldier->ubProfile == BILLY)
         {
@@ -6457,7 +6457,7 @@ void CommonEnterCombatModeCode( )
 
 void EnterCombatMode( UINT8 ubStartingTeam )
 {
-    if ( VRFightIsHeld() ) return;	// VR: a scene of V:R's that the squad watches before anyone reacts
+    if ( VRFightIsHeld() ) return;	// VR: scene holds the fight
     SOLDIERTYPE     *pTeamSoldier;
     DebugMsg (TOPIC_JA2,DBG_LEVEL_3,"EnterCombatMode");
 
@@ -7847,7 +7847,7 @@ BOOLEAN CheckForEndOfBattle( BOOLEAN fAnEnemyRetreated )
             if ( CheckFact( FACT_FIRST_BATTLE_BEING_FOUGHT, 0 ) )
             {
                 // ATE: Need to trigger record for this event .... for NPC scripting
-                if ( !VRPlaysAnotherPart( PACOS ) ) TriggerNPCRecord( PACOS, 20 );	// VR: 114 is the runaway boy, who has no part in the first battle
+                if ( !VRPlaysAnotherPart( PACOS ) ) TriggerNPCRecord( PACOS, 20 );	// VR: 114 is the runaway boy, not in the first battle
 
                 // this is our first battle... and we won!
                 SetFactTrue( FACT_FIRST_BATTLE_FOUGHT );
@@ -9289,7 +9289,7 @@ BOOLEAN ProcessImplicationsOfPCAttack( SOLDIERTYPE * pSoldier, SOLDIERTYPE ** pp
     {
         TriggerNPCRecord( SLAY, 1 );
     }
-    else if ( VRAttackedNPCReacts( pTarget ) ) {}	// VR: characters of V:R's that answer an attack themselves, as Slay does above
+    else if ( VRAttackedNPCReacts( pTarget ) ) {}	// VR: characters who answer attacks themselves
     else if ( (pTarget->bTeam == CIV_TEAM) && (pTarget->ubCivilianGroup == 0) && (pTarget->aiData.bNeutral) && !( pTarget->flags.uiStatusFlags & SOLDIER_VEHICLE ) )
     {
         if ( pTarget->ubBodyType == COW && gWorldSectorX == 10 && gWorldSectorY == MAP_ROW_F )

@@ -1,6 +1,6 @@
 
 	#include	"types.h"
-#include "VRQuests.h"	// VR: names of quests beyond 1.13's table
+#include "VRQuests.h"	// VR: quest names
 	#include	"Quest Debug System.h"
 	#include	"WCheck.h"
 	#include	"Font Control.h"
@@ -34,7 +34,7 @@
 	#include	"sysutil.h"
 	#include	"message.h"
 	#include "random.h"
-	#include "VRSaveGame.h"	// VR: number of facts 1.13's text list covers
+	#include "VRSaveGame.h"	// VR: fact text count
 
 //#ifdef JA2BETAVERSION
 
@@ -1629,7 +1629,7 @@ void DisplayQuestList()
 		DrawTextToScreen( sTemp, QUEST_DBS_FIRST_COL_NUMBER_X, usPosY, QUEST_DBS_NUMBER_COL_WIDTH, QUEST_DBS_FONT_DYNAMIC_TEXT, QUEST_DBS_COLOR_DYNAMIC_TEXT, FONT_MCOLOR_BLACK, FALSE, LEFT_JUSTIFIED	);
 
 		//Display Quest title text
-		DisplayWrappedString( QUEST_DBS_FIRST_COL_TITLE_X, usPosY, QUEST_DBS_TITLE_COL_WIDTH, 2, QUEST_DBS_FONT_STATIC_TEXT, QUEST_DBS_COLOR_STATIC_TEXT, VRQuestName( usLoop1 ), FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED	);	// VR: 1.13 reads QuestDescText[ usLoop1 ] for all 255 quests; it has 30 entries
+		DisplayWrappedString( QUEST_DBS_FIRST_COL_TITLE_X, usPosY, QUEST_DBS_TITLE_COL_WIDTH, 2, QUEST_DBS_FONT_STATIC_TEXT, QUEST_DBS_COLOR_STATIC_TEXT, VRQuestName( usLoop1 ), FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED	);	// VR: QuestDescText has only 30 entries
 
 		//Display Quest status text
 		DisplayWrappedString( QUEST_DBS_FIRST_COL_STATUS_X, usPosY, QUEST_DBS_STATUS_COL_WIDTH, 2, QUEST_DBS_FONT_STATIC_TEXT, QUEST_DBS_COLOR_STATIC_TEXT, QuestStates[ gubQuest[ usLoop1 ] ], FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED	);
@@ -1663,7 +1663,7 @@ void DisplayFactList()
 		DrawTextToScreen( sTemp, QUEST_DBS_SECOND_COL_NUMBER_X, usPosY, QUEST_DBS_NUMBER_COL_WIDTH, QUEST_DBS_FONT_DYNAMIC_TEXT, QUEST_DBS_COLOR_DYNAMIC_TEXT, FONT_MCOLOR_BLACK, FALSE, LEFT_JUSTIFIED	);
 
 		//Display Quest title text
-		// VR: the fact text list only covers 1.13's facts
+		// VR: the text list covers only 1.13's facts
 		if( usLoop1 >= VR_NUM_FACTS_PLAIN_113 || FactDescText[ usLoop1 ][0] == '\0' )
 		{
 			swprintf( sTemp, L"No Fact %03d Yet", usLoop1 );
@@ -2916,7 +2916,7 @@ void ScrollQuestListRegionCallBack(MOUSE_REGION * pRegion, INT32 iReason )
 
 
 //qqq
-		swprintf( String, L"%s %s %d \"%s\" ( %s )", QuestDebugText[ QUEST_DBS_ENTER_NEW_VALUE ], QuestDebugText[ QUEST_DBS_QUEST_NUM ], gubCurQuestSelected, VRQuestName( gubCurQuestSelected ), QuestDebugText[ QUEST_DBS_0_1_2 ] );	// VR: was QuestDescText[ gubCurQuestSelected ]
+		swprintf( String, L"%s %s %d \"%s\" ( %s )", QuestDebugText[ QUEST_DBS_ENTER_NEW_VALUE ], QuestDebugText[ QUEST_DBS_QUEST_NUM ], gubCurQuestSelected, VRQuestName( gubCurQuestSelected ), QuestDebugText[ QUEST_DBS_0_1_2 ] );	// VR: was QuestDescText
 
 		TextEntryBox( String, ChangeQuestState );
 

@@ -12,10 +12,10 @@
 #include "Soldier Init List.h"
 #include "VRTankPlaces.h"
 
-// the search widens to the next radius only when no tile fits within the one before (1.13 searches 12)
+// each radius is tried only if the one before found nothing (1.13 searches 12)
 static const INT8 gbVRVehicleArrivalRadii[] = { 12, 24, 40 };
 
-// the identifier the vehicle's own structure carries, so that it does not stand in its own way
+// so that the vehicle does not block itself
 static UINT16 VRVehicleOwnStructureID( SOLDIERTYPE* pSoldier )
 {
 	if ( pSoldier->pLevelNode != NULL && pSoldier->pLevelNode->pStructureData != NULL )
@@ -37,11 +37,11 @@ BOOLEAN VRVehicleFitsFacing( SOLDIERTYPE* pSoldier, INT32 sGridNo, UINT8 ubDirec
 		VRVehicleOwnStructureID( pSoldier ) ) );
 }
 
-// the nearest tile within the radius of the edge point that is reachable from it and where the vehicle fits facing
-// inward and still fits one and two tiles further in; NOWHERE if there is none
+// nearest tile reachable from the edge point where the vehicle fits facing inward, also one and two tiles
+// further in; else NOWHERE
 static INT32 VRVehicleArrivalSearch( SOLDIERTYPE* pSoldier, INT32 sSweetGridNo, UINT8 ubInward, INT8 bRadius )
 {
-	// which tiles near the edge point can be reached from it, as 1.13's search finds them: a one-tile walker's pathing
+	// reachable for a one-tile walker, as in 1.13's search
 	const INT16 sSaveNPCAPBudget = gubNPCAPBudget;
 	const UINT8 ubSaveNPCDistLimit = gubNPCDistLimit;
 	gubNPCAPBudget = 0;
@@ -81,7 +81,6 @@ static INT32 VRVehicleArrivalSearch( SOLDIERTYPE* pSoldier, INT32 sSweetGridNo, 
 			if ( !( gpWorldLevelData[ sGridNo ].uiFlags & MAPELEMENT_REACHABLE ) || !NewOKDestination( pSoldier, sGridNo, TRUE, pSoldier->pathing.bLevel ) )
 				continue;
 
-			// it fits here facing into the map, and one and two tiles further in
 			const INT32 sNext = NewGridNo( sGridNo, sStep );
 			const INT32 sAfter = NewGridNo( sNext, sStep );
 			if ( sNext == sGridNo || sAfter == sNext )
@@ -103,7 +102,7 @@ static INT32 VRVehicleArrivalSearch( SOLDIERTYPE* pSoldier, INT32 sSweetGridNo, 
 
 BOOLEAN VRVehicleArrivalSpot( SOLDIERTYPE* pSoldier, INT32* psGridNo, UINT8* pubDirection )
 {
-	// only an enemy tank or jeep of an arriving group; a map's own placements (no group yet) keep 1.13's way
+	// a map's own placements (no group yet) keep 1.13's way
 	if ( !pSoldier || pSoldier->bTeam != ENEMY_TEAM || !ARMED_VEHICLE( pSoldier ) || pSoldier->ubGroupID == 0 )
 		return( FALSE );
 
@@ -129,8 +128,7 @@ BOOLEAN AddPlacementToWorld( SOLDIERINITNODE* curr, GROUP* pGroup );	// Tactical
 
 void VRPlaceVehiclesOnMappedTankPlaces( UINT16& usTanks, UINT16& usJeeps, UINT16& usMaxNum )
 {
-	// the mappers' own tank places first (soldier placements drawn as tanks), then the vehicle-only places the map
-	// editor's batch wrote in (VRTankPlaces.h)
+	// first the mappers' places (soldier placements drawn as tanks), then the vehicle-only ones (VRTankPlaces.h)
 	for ( int iPass = 0; iPass < 2; ++iPass )
 	{
 		for ( SOLDIERINITNODE* curr = gSoldierInitHead; curr && usMaxNum && ( usTanks || usJeeps ); curr = curr->next )
@@ -140,7 +138,7 @@ void VRPlaceVehiclesOnMappedTankPlaces( UINT16& usTanks, UINT16& usJeeps, UINT16
 
 			if ( usTanks )
 			{
-				// the place's own hull stays
+				// keep the place's own hull
 				curr->pBasicPlacement->ubSoldierClass = SOLDIER_CLASS_TANK;
 				if ( curr->pDetailedPlacement )
 					curr->pDetailedPlacement->ubSoldierClass = SOLDIER_CLASS_TANK;

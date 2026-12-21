@@ -68,7 +68,7 @@ drugsStartElementHandle(void *userData, const XML_Char *name, const XML_Char **a
 			pData->drug_effects.duration = 0;
 			pData->drug_effects.size = 0;
 			pData->drug_effects.chance = 100;
-			pData->drug_effects.delay = 0;	// VR: at once, unless the data says otherwise
+			pData->drug_effects.delay = 0;	// VR: default: at once
 				
 			pData->maxReadDepth++;
 		}
@@ -93,7 +93,7 @@ drugsStartElementHandle(void *userData, const XML_Char *name, const XML_Char **a
 			pData->disability_effects.disability = 0;
 			pData->disability_effects.duration = 0;
 			pData->disability_effects.chance = 100;
-			pData->disability_effects.delay = 0;	// VR: at once, unless the data says otherwise
+			pData->disability_effects.delay = 0;	// VR: default: at once
 
 			pData->maxReadDepth++;
 		}

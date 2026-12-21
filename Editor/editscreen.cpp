@@ -14,7 +14,7 @@
 	#include "Sys Globals.h"
 	#include "SmartMethod.h"
 	#include "selectwin.h"
-	#include "VRTilePoolEditor.h"	// VR: the tile pool in the editor
+	#include "VRTilePoolEditor.h"	// VR: tile pool
 	#include "Interface.h"
 	#include "lighting.h"
 	#include "Interactive Tiles.h"
@@ -1542,10 +1542,10 @@ void HandleKeyboardShortcuts( )
 
 				//Select next/prev terrain tile to draw with.
 				case SHIFT_LEFTARROW:
-					CurrentPaste -= ( gfShowTerrainTileButtons && CurrentPaste > 0 ) ? 1 : 0; gfRenderTaskbar = TRUE;	// VR: draw the buttons again, 1.13 left the old one marked until the next click
+					CurrentPaste -= ( gfShowTerrainTileButtons && CurrentPaste > 0 ) ? 1 : 0; gfRenderTaskbar = TRUE;	// VR: redraw, or the old button stays marked
 					break;
 				case SHIFT_RIGHTARROW:
-					CurrentPaste += ( gfShowTerrainTileButtons && CurrentPaste < DEEPWATERTEXTURE ) ? 1 : 0; gfRenderTaskbar = TRUE;	// VR: was < 8; the last ground type, with the pool's textures on the way; and draw the buttons again
+					CurrentPaste += ( gfShowTerrainTileButtons && CurrentPaste < DEEPWATERTEXTURE ) ? 1 : 0; gfRenderTaskbar = TRUE;	// VR: was < 8; pool textures too
 					break;
 
 				case PGUP:
@@ -2928,7 +2928,7 @@ UINT32 WaitForSelectionWindowResponse( void )
 	{
 		if ( DummyEvent.usEvent == KEY_DOWN )
 		{
-			VRTilePoolEditorKey( DummyEvent.usParam );	// VR: TAB and SHIFT+TAB step through the tilesets whose pool tiles the window shows
+			VRTilePoolEditorKey( DummyEvent.usParam );	// VR: TAB, SHIFT+TAB: pool tiles by tileset
 			switch( DummyEvent.usParam )
 			{
 				case SPACE:

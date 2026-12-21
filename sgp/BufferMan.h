@@ -13,9 +13,9 @@
 extern BOOLEAN gfBufferLoadFailed;
 extern CHAR8* gpLoadBufferStart;
 extern INT32  giLoadBufferSize;
-extern const CHAR8* gszBufferLoadFailedAt;	// VR: the last read that failed, and where in the file
+extern const CHAR8* gszBufferLoadFailedAt;	// VR: last failed read
 extern INT32  giBufferLoadFailedOffset;
-extern INT32  giBufferNextReadAt;		// VR: where the first read after it was set to -1 began
+extern INT32  giBufferNextReadAt;		// VR: start of the first read after -1 was set
 
 BOOLEAN LoadDataFromBuffer(PTR dst, CHAR8*& src, INT32 size, CHAR8* bufStart, INT32 bufSize, const CHAR8* label);
 BOOLEAN LoadDataFromBuffer(PTR dst, CHAR8*& src, INT32 size, const CHAR8* label);

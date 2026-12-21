@@ -4166,7 +4166,7 @@ void GetHelpTextForItemInLaptop( STR16 pzStr, UINT16 usItemNumber )
 			// HEADROCK HAM 3: Generate list of possible attachments to a gun (Guns only!)
 			if (gGameExternalOptions.fBobbyRayTooltipsShowAttachments)
 			{
-				// VR: each name once: the new attachment system lists an attachment once for every slot it fits
+				// VR: an attachment is listed once for every slot it fits; show each name once
 				std::vector<std::wstring> vrNamesListed;
 				auto VRNameListedBefore = [&vrNamesListed]( const CHAR16* name ) -> bool
 				{
@@ -4185,7 +4185,7 @@ void GetHelpTextForItemInLaptop( STR16 pzStr, UINT16 usItemNumber )
 					for (it = range.first; it != range.second; it++)
 					{
 						UINT16 attachmentId = it->second.attachmentIndex;
-						if (!ItemIsHiddenAddon(attachmentId) && !ItemIsHiddenAttachment(attachmentId) && ItemIsLegal(attachmentId, TRUE) && !VRNameListedBefore(Item[attachmentId].szItemName))	// VR: each name once
+						if (!ItemIsHiddenAddon(attachmentId) && !ItemIsHiddenAttachment(attachmentId) && ItemIsLegal(attachmentId, TRUE) && !VRNameListedBefore(Item[attachmentId].szItemName))	// VR: once
 						{
 							fAttachmentsFound = TRUE;
 							if (DecorateAppendString(attachStr3, ATTACHMENTS_STRBUF_SIZE, Item[attachmentId].szItemName) == FALSE)
@@ -4199,7 +4199,7 @@ void GetHelpTextForItemInLaptop( STR16 pzStr, UINT16 usItemNumber )
 					{
 						// If the attachment is not hidden and attachable to the gun (usItemNumber)
 						if (!ItemIsHiddenAddon(itemId) && !ItemIsHiddenAttachment(itemId) &&
-							ItemIsLegal(itemId, TRUE) && IsAttachmentPointAvailable(Item[usItemNumber].uiIndex, itemId) && !VRNameListedBefore(Item[itemId].szItemName))	// VR: each name once
+							ItemIsLegal(itemId, TRUE) && IsAttachmentPointAvailable(Item[usItemNumber].uiIndex, itemId) && !VRNameListedBefore(Item[itemId].szItemName))	// VR: once
 						{
 							fAttachmentsFound = TRUE;
 							if (DecorateAppendString(attachStr3, ATTACHMENTS_STRBUF_SIZE, Item[itemId].szItemName) == FALSE)

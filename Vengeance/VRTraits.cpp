@@ -29,7 +29,7 @@ BOOLEAN VRIsMajorTrait( UINT8 ubSkillTraitNumber )
 	return( ubSkillTraitNumber == PILOT_NT );
 }
 
-// One line of a help text that has a number in it: "+30% ...". Left out when the number is nothing.
+// Help line with a number; left out when it is 0.
 static void AddLine( STR16 apStr, VRTextId id, INT32 iValue )
 {
 	CHAR16 atStr[ 300 ];

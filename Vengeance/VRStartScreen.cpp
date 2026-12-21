@@ -11,7 +11,7 @@
 #include <vfs/Core/vfs.h>
 #include <vfs/Tools/vfs_property_container.h>
 
-// from Ja2/GameInitOptionsScreen.cpp
+// Ja2/GameInitOptionsScreen.cpp
 extern BOOLEAN	gfReRenderGIOScreen;
 extern void		RenderGIOSmallSelectionFrame( INT16 sX, INT16 sY );
 extern BOOLEAN	SpIniExists();
@@ -19,13 +19,13 @@ extern BOOLEAN	DoGioMessageBox( UINT8 ubStyle, const STR16 zString, UINT32 uiExi
 extern BOOLEAN	DisplayMessageToUserAboutIronManMode();
 extern void		DisplayMessageToUserAboutGameDifficulty();
 
-// The same file, section and layout numbers the screen uses for its own selectors.
+// Same file, section and layout numbers as the screen's own selectors.
 #define VR_SP_INI_FILENAME		"ja2_sp.ini"
 #define VR_SP_INI_SECTION		"JA2 Singleplayer Initial Settings"
 #define VR_SP_INI_DIE_HARD		"DIE_HARD"
-#define VR_SP_INI_MAX_IMP		"MAX_IMP_CHARACTERS"	// the key 1.13 had for it, still in V:R's ja2_sp.ini
-#define VR_SP_INI_IMP_PRICE		"DYNAMIC_IMP_PROFILE_COST"	// 0 constant, 1 incremental; named after 1.13's key in Ja2_Options.ini
-#define VR_SELECTOR_ROW			58		// COMBO_Y_OFFSET: from one row of selectors to the next
+#define VR_SP_INI_MAX_IMP		"MAX_IMP_CHARACTERS"	// 1.13's old key
+#define VR_SP_INI_IMP_PRICE		"DYNAMIC_IMP_PROFILE_COST"	// 0 constant, 1 incremental
+#define VR_SELECTOR_ROW			58		// COMBO_Y_OFFSET
 
 #define VR_SELECTOR_FONT		FONT10ARIAL
 #define VR_SELECTOR_COLOR		FONT_MCOLOR_WHITE
@@ -35,18 +35,18 @@ extern void		DisplayMessageToUserAboutGameDifficulty();
 
 static BOOLEAN	gfVRDieHardChoice = FALSE;		// survives a visit to the Features screen
 static BOOLEAN	gfVRButtonsCreated = FALSE;
-static BOOLEAN	gfVRDieHardConfirmed = FALSE;	// "yes" to the Die Hard question; the screen's own questions follow on its next frame
+static BOOLEAN	gfVRDieHardConfirmed = FALSE;	// the screen's own questions follow on its next frame
 static INT16	gsVRDieHardX = 0;
 static INT16	gsVRDieHardY = 0;
 static INT32	giVRDieHardButtonImage[ 2 ];
 static INT32	giVRDieHardButton[ 2 ];
 
-static INT32	giVRMaxIMPChoice = 1;			// survives a visit to the Features screen
+static INT32	giVRMaxIMPChoice = 1;
 static INT16	gsVRMaxIMPX = 0;
 static INT32	giVRMaxIMPButtonImage[ 2 ];
 static INT32	giVRMaxIMPButton[ 2 ];
 
-static BOOLEAN	gfVRIMPPriceChoice = FALSE;		// TRUE: incremental; survives a visit to the Features screen
+static BOOLEAN	gfVRIMPPriceChoice = FALSE;		// TRUE: incremental
 static INT32	giVRIMPPriceButtonImage[ 2 ];
 static INT32	giVRIMPPriceButton[ 2 ];
 
@@ -59,7 +59,7 @@ static void VRDieHardArrowCallback( GUI_BUTTON *btn, INT32 reason )
 	{
 		btn->uiFlags |= BUTTON_CLICKED_ON;
 
-		// two values: either arrow switches to the other one
+		// two values: either arrow switches
 		gfVRDieHardChoice = !gfVRDieHardChoice;
 		PlayButtonSound( btn->IDNum, BUTTON_SOUND_CLICKED_ON );
 		gfReRenderGIOScreen = TRUE;
@@ -70,14 +70,14 @@ static void VRDieHardArrowCallback( GUI_BUTTON *btn, INT32 reason )
 	}
 }
 
-// the highest cap that can be chosen: every I.M.P. slot of the profile data (the saved option is one byte)
+// every I.M.P. slot of the profile data (the saved option is one byte)
 static INT32 VRMaxIMPLimit( void )
 {
 	const INT32 iSlots = VRCountIMPSlots();
 	return( ( iSlots < 1 ) ? 1 : ( ( iSlots > 255 ) ? 255 : iSlots ) );
 }
 
-// both arrows; a held button keeps counting, as the screen's own selectors do
+// a held button keeps counting
 static void VRMaxIMPArrowCallback( GUI_BUTTON *btn, INT32 reason )
 {
 	if ( !( btn->uiFlags & BUTTON_ENABLED ) )
@@ -115,7 +115,6 @@ static void VRIMPPriceArrowCallback( GUI_BUTTON *btn, INT32 reason )
 	{
 		btn->uiFlags |= BUTTON_CLICKED_ON;
 
-		// two values: either arrow switches to the other one
 		gfVRIMPPriceChoice = !gfVRIMPPriceChoice;
 		PlayButtonSound( btn->IDNum, BUTTON_SOUND_CLICKED_ON );
 		gfReRenderGIOScreen = TRUE;
@@ -135,16 +134,15 @@ void VRStartScreenInit( void )
 	gfVRDieHardChoice = ( props.getIntProperty( VR_SP_INI_SECTION, VR_SP_INI_DIE_HARD, 0 ) != 0 );
 	gfVRDieHardConfirmed = FALSE;
 
-	// without the key: every slot (the choice is held to their number when the screen is entered)
+	// default: every slot
 	giVRMaxIMPChoice = (INT32)props.getIntProperty( VR_SP_INI_SECTION, VR_SP_INI_MAX_IMP, 255 );
 	if ( giVRMaxIMPChoice < 1 )
 		giVRMaxIMPChoice = 1;
-	// the screens are initialised before the profile data is read, so the number of I.M.P. slots is not known
-	// here: the choice is held to it when the screen is entered
+	// Profile data is not read yet; the choice is held to the number of slots when the screen is entered.
 
 	gfVRIMPPriceChoice = ( props.getIntProperty( VR_SP_INI_SECTION, VR_SP_INI_IMP_PRICE, 0 ) != 0 );
 
-	// a new game starts from a clean set of V:R options until the player confirms the screen
+	// clean V:R options until the player confirms the screen
 	VRResetGameOptions();
 }
 
@@ -239,7 +237,7 @@ void VRStartScreenRender( void )
 	DisplayWrappedString( (UINT16)( gsVRDieHardX + VR_SELECTOR_TEXT_X ), (UINT16)( gsVRDieHardY + 6 ), VR_SELECTOR_WIDTH, 2,
 		VR_SELECTOR_FONT, VR_SELECTOR_COLOR, gzGIOScreenText[ gfVRDieHardChoice ? GIO_DROPALL_ON_TEXT : GIO_DROPALL_OFF_TEXT ], FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
 
-	// the cap on I.M.P. characters: the same kind of selector, one column to the right
+	// I.M.P. cap, one column to the right
 	CHAR16 zNumber[ 16 ];
 	swprintf( zNumber, 16, L"%d", giVRMaxIMPChoice );
 
@@ -251,7 +249,7 @@ void VRStartScreenRender( void )
 	DisplayWrappedString( (UINT16)( gsVRMaxIMPX + VR_SELECTOR_TEXT_X ), (UINT16)( gsVRDieHardY + 6 ), VR_SELECTOR_WIDTH, 2,
 		VR_SELECTOR_FONT, VR_SELECTOR_COLOR, zNumber, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
 
-	// the I.M.P. price: one row down
+	// I.M.P. price, one row down
 	const INT16 sPriceY = (INT16)( gsVRDieHardY + VR_SELECTOR_ROW );
 
 	RenderGIOSmallSelectionFrame( gsVRMaxIMPX + 36, sPriceY - 3 );
@@ -267,12 +265,12 @@ static void VRDieHardConfirmCallback( UINT8 bExitValue )
 {
 	if ( bExitValue == MSG_BOX_RETURN_YES )
 	{
-		// a message box cannot be opened from inside another one's callback
+		// a message box cannot be opened from another one's callback
 		gfVRDieHardConfirmed = TRUE;
 	}
 	else
 	{
-		// "no" switches the mode off, as it does for 1.13's Iron Man
+		// as for 1.13's Iron Man
 		gfVRDieHardChoice = FALSE;
 		gfReRenderGIOScreen = TRUE;
 	}
@@ -294,7 +292,7 @@ void VRStartScreenHandle( void )
 
 	gfVRDieHardConfirmed = FALSE;
 
-	// what the start button does when V:R has nothing to ask
+	// what the start button does without V:R's question
 	if ( !DisplayMessageToUserAboutIronManMode() )
 		DisplayMessageToUserAboutGameDifficulty();
 }

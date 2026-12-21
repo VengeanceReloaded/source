@@ -139,7 +139,7 @@ merchantEndElementHandle(void *userData, const XML_Char *name)
 		else if(strcmp(name, "ubShopKeeperID") == 0)
 		{
 			pData->curElement = ELEMENT;
-			pData->curMerchant.ubShopKeeperID	= (ProfileID) atol(pData->szCharData);	// VR: was cut to a byte						
+			pData->curMerchant.ubShopKeeperID	= (ProfileID) atol(pData->szCharData);	// VR: was UINT8
 		}
 		else if(strcmp(name, "ubTypeOfArmsDealer") == 0)
 		{

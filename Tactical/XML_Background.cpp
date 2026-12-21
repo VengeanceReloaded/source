@@ -1,5 +1,5 @@
 	#include "sgp.h"
-#include "VRForemen.h"	// VR: what a background is worth at a mine or an oil rig
+#include "VRForemen.h"	// VR: mine and rig managers
 	#include "Debug Control.h"
 	#include "expat.h"
 	#include "XML.h"
@@ -154,7 +154,7 @@ backgroundStartElementHandle(void *userData, const XML_Char *name, const XML_Cha
 				strcmp(name, "loyalitylossondeath" ) == 0  ||
 				strcmp(name, "animal_friend") == 0 || 
 				strcmp(name, "civgroup_loyal") == 0 ||
-				strcmp(name, "alt_impcreation") == 0 || VRIsBackgroundTag( name ) ))	// VR: and V:R's own tags
+				strcmp(name, "alt_impcreation") == 0 || VRIsBackgroundTag( name ) ))	// VR: V:R's tags
 		{
 			pData->curElement = ELEMENT_PROPERTY;
 
@@ -214,7 +214,7 @@ backgroundEndElementHandle(void *userData, const XML_Char *name)
 		else if(strcmp(name, "BACKGROUND") == 0)
 		{
 			pData->curElement = ELEMENT_LIST;	
-			VRBackgroundRead( pData->curBackground.uiIndex, localizedTextOnly_BG );	// VR: files V:R's values under the background's number
+			VRBackgroundRead( pData->curBackground.uiIndex, localizedTextOnly_BG );	// VR: files V:R's values
 			
 			if(pData->curBackground.uiIndex < pData->maxArraySize)
 			{

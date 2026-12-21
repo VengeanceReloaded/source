@@ -22,8 +22,7 @@
 #include <map>
 #include <string>
 
-// ---------------------------------------------------------------------------------------
-// Battle sounds
+// --- battle sounds ---
 
 // V:R's sets, by the number in the file names
 enum
@@ -41,13 +40,12 @@ enum
 	SOUNDSET_WARDEN_WOMEN		= 111,
 	SOUNDSET_CIA_OPERATIVES_B	= 112,
 
-	SOUNDSET_NONE				= -1,	// V:R has no recording: 1.13's set stays
+	SOUNDSET_NONE				= -1,	// no recording: 1.13's set stays
 };
 
 enum VoiceSex { VOICE_NONE, VOICE_MAN, VOICE_WOMAN };
 
-// Whose voice a body has. The women are the bodies 1.13 gives its women's sets to.
-// Children, animals, machines and vehicles have none of V:R's.
+// Women are the bodies 1.13 gives women's sets to. Children, animals and machines have none of V:R's.
 static VoiceSex VoiceOf( UINT8 ubBodyType )
 {
 	switch ( ubBodyType )
@@ -68,14 +66,8 @@ static VoiceSex VoiceOf( UINT8 ubBodyType )
 	return( VOICE_NONE );
 }
 
-// The battle sounds of each personality and rank, so that a soldier who taunts in one of the new voices also grunts
-// and dies in a voice like it (Andrzej, 6 Dec 2026, by ear on the page "Battle Sounds For The New Voices": "Can we
-// first check if the battle sounds can be assigned to specific new voice sets"; every set he heard is one
-// performer; then "The best would be for a single personality to always the same battle set", the Hotshots split by
-// rank "because one is suppose to be foreign", bad1 and bad2 "fit for very malicious people, 2 is slightly higher
-// pitched", bad106 "is moderate, fits any but brutes", and "maybe we could use bad2 for militia Confident"). One set
-// per voice, the same for every soldier of that personality, rank and sex, whether his taunts use the new voice or
-// V:R's recordings; no set is shared by the army's men and the militia's.
+// One set per personality, rank and sex, matched by ear to the taunt voices and used whether or not the
+// soldier's taunts use the new voice. The army's men and the militia's share none.
 static const struct { const CHAR8* szVoice; UINT8 ubSet; } gVoiceBattleSounds[] =
 {
 	{ "Army\\Male\\Regular\\Professional",		101 },
@@ -109,7 +101,7 @@ static const struct { const CHAR8* szVoice; UINT8 ubSet; } gVoiceBattleSounds[] 
 static BOOLEAN ArmyVoiceFolder( SOLDIERTYPE* pSoldier, CHAR8* szFolder );
 static BOOLEAN MilitiaVoiceFolder( SOLDIERTYPE* pSoldier, CHAR8* szFolder );
 
-// The set of the soldier's personality, rank and sex, or -1 if he has no personality or it has no set
+// -1 if he has no personality or it has no set
 static INT32 VoiceBattleSoundSet( SOLDIERTYPE* pSoldier )
 {
 	CHAR8 szFolder[ 200 ];
@@ -127,7 +119,6 @@ static INT32 VoiceBattleSoundSet( SOLDIERTYPE* pSoldier )
 
 void VRChooseBattleSoundSet( SOLDIERTYPE* pSoldier )
 {
-	// a character with a profile has his own voice
 	if ( pSoldier->ubProfile != NO_PROFILE )
 		return;
 
@@ -135,7 +126,6 @@ void VRChooseBattleSoundSet( SOLDIERTYPE* pSoldier )
 	if ( sex == VOICE_NONE )
 		return;
 
-	// a soldier of the army or the militia grunts and dies in the voice of his personality
 	const INT32 iVoiceSet = VoiceBattleSoundSet( pSoldier );
 	if ( iVoiceSet >= 0 )
 	{
@@ -181,8 +171,7 @@ void VRChooseBattleSoundSet( SOLDIERTYPE* pSoldier )
 				break;
 		}
 
-		// A group with men's recordings only: its women borrow those of the prison's
-		// women guards (Andrzej, 5 Dec 2026). The old executable gave them the men's.
+		// men's recordings only: the women borrow the prison's women guards'
 		if ( iMen != SOUNDSET_NONE && iWomen == SOUNDSET_NONE )
 			iWomen = SOUNDSET_WARDEN_WOMEN;
 	}
@@ -194,24 +183,19 @@ void VRChooseBattleSoundSet( SOLDIERTYPE* pSoldier )
 		return;
 	}
 
-	// 1.13's own choice, among the sets that are recorded: it gives men bad0-bad5 and women bad6-bad11, but
-	// bad9-bad11 do not exist (a woman of those was silent when hit or dying) and bad3-bad5 hold a few sounds
-	// each. As the old executable did: men bad0-bad2, women bad6-bad8.
+	// Only sets that are recorded: of 1.13's, bad9-bad11 do not exist and bad3-bad5 hold a few sounds each.
 	if ( sex == VOICE_MAN && pSoldier->ubBattleSoundID > 2 && pSoldier->ubBattleSoundID < 6 )
 		pSoldier->ubBattleSoundID = (UINT8)Random( 3 );
 	else if ( sex == VOICE_WOMAN && pSoldier->ubBattleSoundID > 8 && pSoldier->ubBattleSoundID < 12 )
 		pSoldier->ubBattleSoundID = (UINT8)( 6 + Random( 3 ) );
 }
 
-// ---------------------------------------------------------------------------------------
-// Voice taunts
+// --- voice taunts ---
 
-// Where a woman of a group with men's voices only takes her voice from: the prison's
-// women guards (Andrzej, 5 Dec 2026). The old executable gave her a man's voice.
+// for women of groups with men's voices only: the prison's women guards
 #define WOMEN_OF_MEN_ONLY_GROUPS	"Warden\\Female"
 
-// The folder of a civilian group under Voice, and whether it is split into Male and
-// Female below that. NULL for a group without a folder of its own.
+// A group's folder under Voice, and whether it splits into Male and Female. NULL: none of its own.
 static const CHAR8* GroupVoiceFolder( UINT8 ubCivilianGroup, BOOLEAN* pfBySex )
 {
 	*pfBySex = FALSE;
@@ -274,7 +258,7 @@ BOOLEAN VRVoiceTauntFolder( SOLDIERTYPE* pCiv, CHAR8* szFolder )
 		else if ( fBySex )
 			sprintf( szChosen, "Voice\\%s\\%s\\", szGroup, szSex );
 		else if ( fWoman )
-			sprintf( szChosen, "Voice\\%s\\", WOMEN_OF_MEN_ONLY_GROUPS );	// the group has men's voices only
+			sprintf( szChosen, "Voice\\%s\\", WOMEN_OF_MEN_ONLY_GROUPS );
 		else
 			sprintf( szChosen, "Voice\\%s\\", szGroup );
 	}
@@ -283,8 +267,7 @@ BOOLEAN VRVoiceTauntFolder( SOLDIERTYPE* pCiv, CHAR8* szFolder )
 		return( FALSE );
 	}
 
-	// A voice is a numbered folder with at least the "alert" shout in it, which is how
-	// 1.13 counts them. No first voice, no recordings.
+	// A voice is a numbered folder with an "alert" shout, as 1.13 counts them.
 	sprintf( szFirstVoice, "%s01\\alert.ogg", szChosen );
 	if ( !FileExists( szFirstVoice ) )
 		return( FALSE );
@@ -317,8 +300,7 @@ BOOLEAN VRHeardVoiceTaunt( const CHAR8* szName )
 {
 	const size_t len = strlen( szName );
 
-	// 1.13's layout anywhere in the name, as 1.13 asks; V:R's at its start:
-	// Voice\<folder>\...\<number>\<shout>.ogg
+	// 1.13's layout anywhere in the name; V:R's at its start: Voice\<folder>\...\<number>\<shout>.ogg
 	const BOOLEAN fTaunt = ( strstr( szName, "VoiceTaunts\\" ) != NULL ) ||
 		( _strnicmp( szName, "Voice\\", 6 ) == 0 && len > 4 && _stricmp( szName + len - 4, ".ogg" ) == 0 );
 
@@ -337,8 +319,7 @@ const CHAR8* VRLastHeardVoiceTaunt( INT32* piCount )
 	return( gszLastHeardTaunt );
 }
 
-// ---------------------------------------------------------------------------------------
-// The words of voice taunts
+// --- the words of voice taunts ---
 
 #define VOICE_TAUNT_WORDS_FILE	"Voice\\VoiceTauntWords.txt"
 
@@ -359,8 +340,7 @@ static std::string WordsKey( const CHAR8* szFile )
 	return( key );
 }
 
-// Reads the table once: a line is "<file under Voice><TAB><words>"; '#' starts a comment
-// line; a file without a line, or with no words after the tab, shows nothing.
+// A line is "<file under Voice><TAB><words>"; '#' starts a comment. No line or no words: shows nothing.
 static void ReadVoiceTauntWords()
 {
 	if ( gfVoiceTauntWordsRead )
@@ -400,7 +380,7 @@ static void ReadVoiceTauntWords()
 		if ( tab == std::string::npos || tab + 1 >= line.size() )
 			continue;
 		const std::string words = line.substr( tab + 1 );
-		gVoiceTauntWords[ WordsKey( line.substr( 0, tab ).c_str() ) ] = std::wstring( words.begin(), words.end() );	// the file is plain ASCII
+		gVoiceTauntWords[ WordsKey( line.substr( 0, tab ).c_str() ) ] = std::wstring( words.begin(), words.end() );
 	}
 }
 
@@ -412,7 +392,7 @@ void VRShowVoiceTauntWords( SOLDIERTYPE* pListener, SOLDIERTYPE* pSpeaker, const
 
 	std::map<std::string, std::wstring>::const_iterator it = gVoiceTauntWords.find( WordsKey( szFile ) );
 	if ( it == gVoiceTauntWords.end() || it->second.empty() )
-		return;	// no words: a groan, a cry, a cough, or not written down
+		return;
 
 	CHAR16 zWords[ 320 ];
 	wcsncpy( zWords, it->second.c_str(), 319 );
@@ -420,7 +400,7 @@ void VRShowVoiceTauntWords( SOLDIERTYPE* pListener, SOLDIERTYPE* pSpeaker, const
 	gLastShownWords = zWords;
 	++giShownWords;
 
-	// as 1.13 shows a written taunt (TellPlayerAboutNoise): who said it if he is seen, "unknown voice" if only heard
+	// as TellPlayerAboutNoise: named if seen, "unknown voice" if only heard
 	const BOOLEAN fSeen = ( gbPublicOpplist[ gbPlayerNum ][ pSpeaker->ubID ] == SEEN_CURRENTLY ) ||
 		( pListener != NULL && pListener->aiData.bOppList[ pSpeaker->ubID ] == SEEN_CURRENTLY ) ||
 		( pListener == NULL && pSpeaker->bVisible != -1 );
@@ -446,10 +426,9 @@ const CHAR16* VRLastShownVoiceTauntWords( INT32* piCount )
 	return( gLastShownWords.c_str() );
 }
 
-// ---------------------------------------------------------------------------------------
-// Written taunts spoken in new voices
+// --- written taunts spoken in new voices ---
 
-// The personalities (Andrzej, 5 Dec 2026), as the names of their voices' folders
+// also the names of the voices' folders
 static const CHAR8* gszPersonality[ VR_NUM_PERSONALITIES ] = { "Professional", "Smartmouth", "Brute", "Hotshot" };
 
 const CHAR8* VRPersonalityName( INT8 bPersonality )
@@ -457,9 +436,8 @@ const CHAR8* VRPersonalityName( INT8 bPersonality )
 	return( ( bPersonality >= 0 && bPersonality < VR_NUM_PERSONALITIES ) ? gszPersonality[ bPersonality ] : "none" );
 }
 
-// The army's written lines and voices go by personality, and three civilian groups borrow them: the Traconian
-// army and Cockeye's thugs the regular soldiers', Hale and Burton the elites' (Andrzej, 5 Dec 2026). Their women
-// keep the recordings they have (Voice\Warden\Female), so only the men of the groups.
+// Three civilian groups borrow the army's lines and voices: the Traconian army and Cockeye's thugs the
+// regulars', Hale and Burton the elites'. Men only; their women use Voice\Warden\Female.
 static BOOLEAN SpeaksAsArmy( SOLDIERTYPE* pSoldier, BOOLEAN* pfElite )
 {
 	if ( pSoldier == NULL || pSoldier->ubProfile != NO_PROFILE || !IS_MERC_BODY_TYPE( pSoldier ) )
@@ -481,7 +459,7 @@ static BOOLEAN SpeaksAsArmy( SOLDIERTYPE* pSoldier, BOOLEAN* pfElite )
 	return( FALSE );
 }
 
-// A number that follows from the soldier's slot but looks random, for choices that must stay the same while he lives
+// Looks random but follows from the soldier's slot, for choices that must not change while he lives.
 static UINT32 SoldierDice( SOLDIERTYPE* pSoldier, UINT32 uiSalt )
 {
 	UINT32 x = (UINT32)pSoldier->ubID * 2654435761u + uiSalt;
@@ -496,8 +474,7 @@ INT8 VRTauntPersonality( SOLDIERTYPE* pSoldier )
 	BOOLEAN fElite;
 	if ( !SpeaksAsArmy( pSoldier, &fElite ) )
 		return( -1 );
-	// From the attitude the map or the game gave him, which also decides how he fights (Andrzej, 5 Dec 2026:
-	// "random personality connected to their attitude"; the Cunning ones split by Solo and Aid).
+	// From the attitude, which also decides how he fights; the Cunning ones split by Solo and Aid.
 	switch ( pSoldier->aiData.bAttitude )
 	{
 		case DEFENSIVE:
@@ -506,11 +483,10 @@ INT8 VRTauntPersonality( SOLDIERTYPE* pSoldier )
 		case BRAVESOLO:
 		case BRAVEAID:		return( VR_HOTSHOT );
 		case AGGRESSIVE:
-		default:			return( VR_BRUTE );	// ATTACKSLAYONLY, Carmen's, is hyperaggressive
+		default:			return( VR_BRUTE );	// ATTACKSLAYONLY is hyperaggressive
 	}
 }
 
-// The militia's personalities (Andrzej, 6 Dec 2026), as the names of their voices' folders
 static const CHAR8* gszMilitiaPersonality[ VR_NUM_MILITIA_PERSONALITIES ] = { "OverTheirHead", "Confident", "Heroic", "Vengeful" };
 
 const CHAR8* VRMilitiaPersonalityName( INT8 bPersonality )
@@ -518,7 +494,7 @@ const CHAR8* VRMilitiaPersonalityName( INT8 bPersonality )
 	return( ( bPersonality >= 0 && bPersonality < VR_NUM_MILITIA_PERSONALITIES ) ? gszMilitiaPersonality[ bPersonality ] : "none" );
 }
 
-// A generated militiaman of a known rank: 0 green, 1 regular, 2 elite (veteran); -1 for anyone else.
+// 0 green, 1 regular, 2 elite; -1 for anyone but a generated militiaman
 static INT8 MilitiaRank( SOLDIERTYPE* pSoldier )
 {
 	if ( pSoldier == NULL || pSoldier->bTeam != MILITIA_TEAM || pSoldier->ubProfile != NO_PROFILE || !IS_MERC_BODY_TYPE( pSoldier ) )
@@ -539,8 +515,7 @@ INT8 VRMilitiaPersonality( SOLDIERTYPE* pSoldier )
 	const INT8 bRank = MilitiaRank( pSoldier );
 	if ( bRank < 0 )
 		return( -1 );
-	// The shares by rank (Andrzej, 6 Dec 2026; for the blue: "invert proportions"), from his slot: the militia
-	// orders switch his attitude, so it cannot tell. A promotion gives him his new rank's personality.
+	// Shares by rank, from his slot: the militia orders switch his attitude. A promotion changes it.
 	const UINT32 uiDice = SoldierDice( pSoldier, 3 ) % 100;
 	switch ( bRank )
 	{
@@ -550,14 +525,11 @@ INT8 VRMilitiaPersonality( SOLDIERTYPE* pSoldier )
 	}
 }
 
-// Which lines each personality says, and in which voice: TableData\EnemyTaunts\VR_TauntPersonalities.txt, a
-// line per written taunt, "<key><TAB><P, S, B, H, or A for all><TAB><R regular, E elite, B both>", the key being
-// VRWrittenTauntKey of the text as 8 hex digits; '#' starts a comment line. A taunt not in it is chosen as 1.13
-// does, by attitude: the zombies' lines, for instance.
+// "<key><TAB><P, S, B, H, or A for all><TAB><R regular, E elite, B both>"; the key is VRWrittenTauntKey as
+// 8 hex digits, '#' starts a comment. A taunt not listed is chosen by attitude, as in 1.13.
 #define TAUNT_PERSONALITIES_FILE	"TableData\\EnemyTaunts\\VR_TauntPersonalities.txt"
-// The militia's lines: TableData\EnemyTaunts\VR_MilitiaTaunts.txt, "<key><TAB><G green, R regular, E elite>
-// <TAB><O Over their head, C Confident, H Heroic, V Vengeful><TAB><M man, F woman>", each line written for one
-// rank, personality and sex (Andrzej, 6 Dec 2026: "Can we write separate sets for women after all?").
+// "<key><TAB><G green, R regular, E elite><TAB><O Over their head, C Confident, H Heroic, V Vengeful><TAB>
+// <M man, F woman>"
 #define TAUNT_MILITIA_FILE			"TableData\\EnemyTaunts\\VR_MilitiaTaunts.txt"
 
 struct TauntCast { UINT8 ubWho; UINT8 ubVoice; };	// bits: one per personality; 1 regular, 2 elite
@@ -567,7 +539,7 @@ static std::map<UINT32, MilitiaCast> gMilitiaCast;
 static BOOLEAN gfTauntCastRead = FALSE;
 static INT32 giWrittenVoiceShare = 50;
 
-// A table file's text, empty if it is not there
+// empty if the file is not there
 static std::string ReadTableText( const CHAR8* szName )
 {
 	CHAR8 szFile[ 260 ];
@@ -689,7 +661,6 @@ INT32 VRMilitiaTauntLines()
 	return( (INT32)gMilitiaCast.size() );
 }
 
-// The folder of the army voice of his personality and rank, whether it exists or not.
 static BOOLEAN ArmyVoiceFolder( SOLDIERTYPE* pSoldier, CHAR8* szFolder )
 {
 	BOOLEAN fElite;
@@ -700,7 +671,6 @@ static BOOLEAN ArmyVoiceFolder( SOLDIERTYPE* pSoldier, CHAR8* szFolder )
 	return( TRUE );
 }
 
-// The folder of the militia voice of his rank, personality and sex, whether it exists or not.
 static BOOLEAN MilitiaVoiceFolder( SOLDIERTYPE* pSoldier, CHAR8* szFolder )
 {
 	const INT8 bRank = MilitiaRank( pSoldier );
@@ -711,7 +681,7 @@ static BOOLEAN MilitiaVoiceFolder( SOLDIERTYPE* pSoldier, CHAR8* szFolder )
 	return( TRUE );
 }
 
-// How many numbered voices a folder holds: 01, 02, ... as long as each has the marker file.
+// Numbered voices 01, 02, ... as long as each has the marker file.
 static INT32 CountVoices( const CHAR8* szFolder, const CHAR8* szMarker )
 {
 	CHAR8 szFile[ 260 ];
@@ -731,13 +701,11 @@ BOOLEAN VRWrittenTauntVoice( SOLDIERTYPE* pSoldier, CHAR8* szFolder )
 		return( FALSE );
 	ReadTauntCast();
 
-	// the recorded voices he could have otherwise
 	CHAR8 szRecorded[ 200 ];
 	const INT32 iRecorded = VRVoiceTauntFolder( pSoldier, szRecorded ) ? CountVoices( szRecorded, "alert.ogg" ) : 0;
 
-	// The army, and the groups that borrow its voices, and the militia: the voice of his personality and rank, if
-	// it is recorded (a voice.txt in its folder). TAUNT_WRITTEN_VOICE_SHARE of those who also have recorded voices
-	// speak in it.
+	// New voice if recorded (voice.txt in its folder). Of those who also have recorded voices,
+	// TAUNT_WRITTEN_VOICE_SHARE percent use it.
 	CHAR8 szNew[ 200 ];
 	if ( !ArmyVoiceFolder( pSoldier, szNew ) && !MilitiaVoiceFolder( pSoldier, szNew ) )
 		return( FALSE );
@@ -762,8 +730,7 @@ INT8 VRTauntFitsSpeaker( SOLDIERTYPE* pCiv, const CHAR16* szText )
 	ReadTauntCast();
 	const UINT32 uiKey = VRWrittenTauntKey( szText );
 
-	// The militia say their own lines only, each of his rank, personality and sex, and nobody else says them.
-	// Without the militia's table they choose as 1.13 does.
+	// Militia lines are for the militia only, by rank, personality and sex. Without the table: as 1.13.
 	std::map<UINT32, MilitiaCast>::const_iterator mit = gMilitiaCast.find( uiKey );
 	const INT8 bMilitia = VRMilitiaPersonality( pCiv );
 	if ( bMilitia >= 0 && !gMilitiaCast.empty() )
@@ -781,13 +748,11 @@ INT8 VRTauntFitsSpeaker( SOLDIERTYPE* pCiv, const CHAR16* szText )
 		return( -1 );
 	std::map<UINT32, TauntCast>::const_iterator it = gTauntCast.find( uiKey );
 	if ( it == gTauntCast.end() )
-		return( -1 );	// not a line of the personalities: 1.13's choice by attitude
+		return( -1 );	// not a personality's line: 1.13's choice by attitude
 	if ( !( it->second.ubWho & ( 1 << bPersonality ) ) )
 		return( 0 );
-	// Speaking in his voice, he says only the lines recorded in it: each personality's lines are split between
-	// its regular and its elite voice (Andrzej, 5 Dec 2026: "Let's split elites for now."). Shown as words alone
-	// he may say all of his personality's.
-	// whether he speaks in his voice, worked out once for all the lines of one choice
+	// In his voice he says only the lines recorded in it (regular or elite); as words alone, all of his
+	// personality's.
 	static SOLDIERTYPE* pLastSpeaker = NULL;
 	static UINT32 uiLastClock = 0;
 	static BOOLEAN fLastSpeaks = FALSE;
@@ -809,8 +774,7 @@ INT8 VRTauntFitsSpeaker( SOLDIERTYPE* pCiv, const CHAR16* szText )
 
 UINT32 VRWrittenTauntKey( const CHAR16* szText )
 {
-	// FNV-1a over the letters and digits, in lower case: spacing, punctuation and case
-	// may change without losing the recording
+	// FNV-1a over lower-case letters and digits: spacing, punctuation and case may change
 	UINT32 uiHash = 2166136261u;
 	for ( const CHAR16* p = szText; *p; ++p )
 	{
@@ -834,7 +798,7 @@ BOOLEAN VRSayWrittenTaunt( SOLDIERTYPE* pCiv, const CHAR16* szText )
 	CHAR8 szFile[ 260 ];
 	sprintf( szFile, "%s%08x.ogg", szFolder, VRWrittenTauntKey( szText ) );
 	if ( !FileExists( szFile ) )
-		return( FALSE );	// not recorded: 1.13 shows the words alone
+		return( FALSE );
 
 	if ( gTauntsSettings.fTauntMakeNoise )
 	{
@@ -851,7 +815,7 @@ BOOLEAN VRSayWrittenTaunt( SOLDIERTYPE* pCiv, const CHAR16* szText )
 	return( TRUE );
 }
 
-// The groups whose members shout while still friendly: the old executable's list.
+// The old executable's list.
 static BOOLEAN ShoutsWhileFriendly( UINT8 ubCivilianGroup )
 {
 	switch ( ubCivilianGroup )
@@ -873,16 +837,15 @@ static BOOLEAN ShoutsWhileFriendly( UINT8 ubCivilianGroup )
 
 BOOLEAN VRFriendlyMemberTaunts( SOLDIERTYPE* pCiv, INT32 iTauntType, SOLDIERTYPE* pTarget )
 {
-	// as in 1.13, civilians shout only where taunts are spoken
 	if ( !gTauntsSettings.fTauntVoice )
 		return( FALSE );
-	// a hostile member: 1.13's rule lets him shout already
+	// a hostile member: 1.13's rule covers him
 	if ( pCiv->bTeam != CIV_TEAM || !pCiv->aiData.bNeutral || !ShoutsWhileFriendly( pCiv->ubCivilianGroup ) )
 		return( FALSE );
 
 	if ( pTarget != NULL )
 	{
-		// never at the player's mercs or militia, nor at a bystander: only at his own enemies
+		// only at his own enemies, never at the player's side or a bystander
 		if ( pTarget->bTeam == OUR_TEAM || pTarget->bTeam == MILITIA_TEAM || pTarget->bSide == gbPlayerNum )
 			return( FALSE );
 		if ( pTarget->bTeam == CIV_TEAM && pTarget->aiData.bNeutral )
@@ -890,8 +853,7 @@ BOOLEAN VRFriendlyMemberTaunts( SOLDIERTYPE* pCiv, INT32 iTauntType, SOLDIERTYPE
 		return( TRUE );
 	}
 
-	// Nobody aimed at: only what happens to himself. A shout of alarm, a charge or a
-	// retreat without a target would be about the player's mercs as often as not.
+	// Nobody aimed at: only what happens to himself.
 	switch ( iTauntType )
 	{
 		case TAUNT_GOT_HIT:
@@ -909,8 +871,7 @@ BOOLEAN VRFriendlyMemberTaunts( SOLDIERTYPE* pCiv, INT32 iTauntType, SOLDIERTYPE
 	return( FALSE );
 }
 
-// ---------------------------------------------------------------------------------------
-// Civilian quotes
+// --- civilian quotes ---
 
 #define QUOTE_FILE_WARDEN_FRIENDLY	88
 #define QUOTE_FILE_WARDEN_ENEMIES	89
@@ -919,7 +880,6 @@ BOOLEAN VRFriendlyMemberTaunts( SOLDIERTYPE* pCiv, INT32 iTauntType, SOLDIERTYPE
 
 BOOLEAN VRCivQuoteFile( SOLDIERTYPE* pCiv, UINT16* pusQuoteFile )
 {
-	// the guards of the prison
 	if ( pCiv->ubCivilianGroup == WARDEN_CIV_GROUP )
 	{
 		*pusQuoteFile = pCiv->aiData.bNeutral ? QUOTE_FILE_WARDEN_FRIENDLY : QUOTE_FILE_WARDEN_ENEMIES;

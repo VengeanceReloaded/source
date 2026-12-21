@@ -11,10 +11,10 @@ enum { VR_CAMO_JUNGLE, VR_CAMO_URBAN, VR_CAMO_DESERT, VR_CAMO_SNOW, VR_CAMO_KIND
 
 static const char* gszTags[ VR_CAMO_KINDS ] = { "VRStartCamoJungle", "VRStartCamoUrban", "VRStartCamoDesert", "VRStartCamoSnow" };
 
-// What MercProfiles.xml states, per profile; 0 for none.
+// from MercProfiles.xml
 static UINT8 gubStartCamo[ NUM_PROFILES ][ VR_CAMO_KINDS ];
 
-// The profile whose tags are being read.
+// of the profile being read
 static UINT8 gubPending[ VR_CAMO_KINDS ] = { 0 };
 
 static int TagKind( const char* szName )
@@ -43,7 +43,7 @@ BOOLEAN VRReadStartCamoTag( const char* szName, const char* szText )
 
 void VRStartCamoEndOfProfile( UINT32 uiProfile, BOOLEAN fTextOnly )
 {
-	// a pass that only reads a language's names leaves the numbers alone
+	// a names-only language pass leaves the numbers alone
 	if ( !fTextOnly && uiProfile < NUM_PROFILES )
 		memcpy( gubStartCamo[ uiProfile ], gubPending, sizeof( gubPending ) );
 
@@ -65,7 +65,7 @@ void VRStartCamouflage( SOLDIERTYPE* pSoldier )
 		return;
 
 	const UINT8* pubCamo = gubStartCamo[ pSoldier->ubProfile ];
-	INT32 iLeft = gGameExternalOptions.bCamoKitArea;	// all kinds together, as a kit holds them
+	INT32 iLeft = gGameExternalOptions.bCamoKitArea;	// all kinds together
 	INT8* pbCamo[ VR_CAMO_KINDS ] = { &pSoldier->bCamo, &pSoldier->urbanCamo, &pSoldier->desertCamo, &pSoldier->snowCamo };
 
 	BOOLEAN fAny = FALSE;

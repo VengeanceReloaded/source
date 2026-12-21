@@ -2,7 +2,7 @@
 
 Prints the save header and every block of the file with where it starts and how long it is,
 walking the old layout from the first byte to the last. The layouts are described in
-Vengeance/docs/old-saves/ (layout-1..3); the design of the resolver is Vengeance/docs/old-saves.md.
+Vengeance/docs/old-saves/ (layout-1..3).
 
     python oldsave_reader.py SAVE.sav [SAVE2.sav ...]     header and block table
     python oldsave_reader.py --brief SAVE.sav ...          one line per save

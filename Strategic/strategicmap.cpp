@@ -1,7 +1,7 @@
 
 #include "strategicmap.h"
-#include "VROldSave.h"	// VR: campaigns saved in old V:R
-#include "VRStory.h"	// VR: V:R's quests and scenes
+#include "VROldSave.h"	// VR: old V:R saves
+#include "VRStory.h"	// VR: quests and scenes
 #include "strategic.h"
 #include "Strategic Mines.h"
 #include "types.h"
@@ -2515,7 +2515,7 @@ void PrepareLoadedSector( )
 		}
 		else
 		{
-			AddSoldierInitListTeamToWorld( MILITIA_TEAM, VRMapMilitia( 255 ) );	// VR: none of the map's own where a scene of V:R's brings them in itself
+			AddSoldierInitListTeamToWorld( MILITIA_TEAM, VRMapMilitia( 255 ) );	// VR: not where a scene brings them in
 		}
 
 		if ( is_networked )
@@ -5552,13 +5552,13 @@ BOOLEAN LoadStrategicInfoFromSavedFile(CHAR8** ppBuffer)
 
 	for ( int sectorID = 0; sectorID <= 255; ++sectorID )
 	{
-		if ( !( VRLoadingOldSave() ? VRLoadOldSectorInfo( ppBuffer, &SectorInfo[sectorID] ) : LoadDataFromBuffer(&SectorInfo[sectorID], *ppBuffer, uiSize, "SECTORINFO") ) )	// VR: 116 bytes then, see Vengeance/VROldSave.h
+		if ( !( VRLoadingOldSave() ? VRLoadOldSectorInfo( ppBuffer, &SectorInfo[sectorID] ) : LoadDataFromBuffer(&SectorInfo[sectorID], *ppBuffer, uiSize, "SECTORINFO") ) )	// VR: 116 bytes in old V:R
 		{
 			return false;
 		}
 
 		// Flugente: changes in SECTORINFO require a weird-looking remapping
-		if ( guiCurrentSaveGameVersion < PRISONER_EXPANSION && !VRLoadingOldSave() )	// VR: an old V:R save is read field by field
+		if ( guiCurrentSaveGameVersion < PRISONER_EXPANSION && !VRLoadingOldSave() )	// VR: old saves are read field by field
 		{
 			SectorInfo[sectorID].uiNumberOfPrisonersOfWar[PRISONER_GENERAL] = 0;
 			SectorInfo[sectorID].uiNumberOfPrisonersOfWar[PRISONER_CIVILIAN] = 0;

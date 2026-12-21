@@ -24,14 +24,14 @@
 	#include "CampaignStats.h"	// added by Flugente
 	#include "Town Militia.h"	// added by Flugente
 	#include "LuaInitNPCs.h"	// added by Flugente
-	#include "VRPilot.h"	// VR: the helicopter is the player's once its sector is
-	#include "ASD.h"	// VR: the enemy loses its helicopters with their base
-	#include "VREnemyHeli.h"	// VR: which sectors are their bases
+	#include "VRPilot.h"	// VR: helicopter takeover
+	#include "ASD.h"	// VR: enemy heli base lost
+	#include "VREnemyHeli.h"	// VR: heli bases
 
 #include "PostalService.h"
 
 #include "GameInitOptionsScreen.h"
-#include "VRFacilities.h"	// VR: which sector a production line is in
+#include "VRFacilities.h"	// VR: production by sector
 
 extern BOOLEAN fMapScreenBottomDirty;
 extern CPostalService gPostalService;
@@ -92,7 +92,7 @@ void AddFacilitiesToBox( INT16 sMapX, INT16 sMapY, UINT32 *uiHandle, BOOLEAN fCi
 				{
 					for ( std::vector<PRODUCTION_LINE>::iterator prodit = gFacilityTypes[cnt].ProductionData.begin(), proditend = gFacilityTypes[cnt].ProductionData.end(); prodit != proditend; ++prodit )
 					{
-						if ( wcslen( ( *prodit ).szAdditionalRequirementTips ) > 0 && VRProductionLineIsHere( *prodit, SECTOR( sMapX, sMapY ) ) )	// VR: some lines belong to one sector only (VRFacilities.h)
+						if ( wcslen( ( *prodit ).szAdditionalRequirementTips ) > 0 && VRProductionLineIsHere( *prodit, SECTOR( sMapX, sMapY ) ) )	// VR: some lines belong to one sector
 						{
 							// Add empty line on the left size to make room for text on the right.
 							AddMonoString( uiHandle, L"" );
@@ -365,9 +365,9 @@ BOOLEAN SetThisSectorAsPlayerControlled( INT16 sMapX, INT16 sMapY, INT8 bMapZ, B
 				UpdateRefuelSiteAvailability( );
 			}
 
-			VRTakeOverHelicopter();	// VR: the helicopter is the player's once the sector it stands in is
+			VRTakeOverHelicopter();	// VR: the helicopter comes with its sector
 
-			if ( VREnemyHeliIsBase( SECTOR( sMapX, sMapY ) ) )	// VR: the enemy loses its helicopters with their base
+			if ( VREnemyHeliIsBase( SECTOR( sMapX, sMapY ) ) )	// VR: enemy helis are lost with their base
 				EnemyHeliBaseLost( (UINT8)SECTOR( sMapX, sMapY ) );
 
 //			SetSectorFlag( sMapX, sMapY, bMapZ, SF_SECTOR_HAS_BEEN_LIBERATED_ONCE );
@@ -578,7 +578,7 @@ BOOLEAN SetThisSectorAsEnemyControlled( INT16 sMapX, INT16 sMapY, INT8 bMapZ, BO
 BOOLEAN IsSectorEnemyControlled( INT16 sMapX, INT16 sMapY, INT8 bMapZ )
 {
 	if ( !bMapZ )
-		return StrategicMap[CALCULATE_STRATEGIC_INDEX( sMapX, sMapY )].fEnemyControlled;	// VR: 1.13 asked with SECTOR(), which is another sector's place in this list
+		return StrategicMap[CALCULATE_STRATEGIC_INDEX( sMapX, sMapY )].fEnemyControlled;	// VR: 1.13 used SECTOR(), the wrong index
 
 	return !SectorInfo[SECTOR( sMapX, sMapY )].fPlayer[bMapZ];
 }

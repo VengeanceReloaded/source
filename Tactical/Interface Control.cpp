@@ -1,5 +1,5 @@
 	#include <stdio.h>
-#include "VRZoom.h"	// VR: zoom of the tactical view
+#include "VRZoom.h"	// VR: zoom
 	#include <math.h>
 	#include "sgp.h"
 	#include "himage.h"

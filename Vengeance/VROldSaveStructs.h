@@ -1,12 +1,9 @@
 #ifndef VR_OLD_SAVE_STRUCTS_H
 #define VR_OLD_SAVE_STRUCTS_H
 
-// WRITTEN BY tools/oldsave_structs.py; do not change by hand, change the program and run it again.
-//
-// Structures of old V:R's saves (the 2014 build), copied from its source with the old values of the
-// constants that size their arrays, and for each a copy into today's structure, field by field by name.
-// Soldier and profile numbers are copied as they are; VROldSave.cpp translates them afterwards.
-// Only for VROldSave*.cpp.
+// Written by tools/oldsave_structs.py: change the program, not this file.
+// Structures of old V:R's saves (2014 build) and field-by-field copies into today's. Soldier and
+// profile numbers are copied raw; VROldSave.cpp translates them. Only for VROldSave*.cpp.
 
 #include "types.h"
 #include "Soldier Control.h"
@@ -20,14 +17,14 @@
 #include <cstring>
 #include <type_traits>
 
-// VROldSave.cpp: an old soldier slot (one byte, 254 slots) as today's, and an old profile number as today's.
+// VROldSave.cpp: old one-byte soldier slot (254 slots) and old profile number to today's
 SoldierID VROldSoldierSlot( UINT32 uiOldSlot );
 ProfileID VROldProfileNumber( UINT32 uiOldProfile );
 
 #define VR_OLD_COUNT( a ) ( sizeof( a ) / sizeof( ( a )[0] ) )
 #define VR_OLD_MIN( a, b ) ( ( a ) < ( b ) ? ( a ) : ( b ) )
 
-// SOLDIERTYPE as old V:R wrote it (source\Tactical\Soldier Control.h), 1416 bytes
+// source\Tactical\Soldier Control.h, 1416 bytes
 #pragma pack( push, 4 )
 struct VROldSOLDIERTYPE
 {
@@ -368,13 +365,8 @@ static_assert( offsetof( VROldSOLDIERTYPE, sSectorX ) == 920, "old SOLDIERTYPE: 
 static_assert( offsetof( VROldSOLDIERTYPE, ubFiller ) == 1392, "old SOLDIERTYPE: offset measured in the old saves" );
 static_assert( offsetof( VROldSOLDIERTYPE, usSoldierFlagMask2 ) == 1412, "old SOLDIERTYPE: offset measured in the old saves" );
 
-// Copies the 286 fields old and new SOLDIERTYPE share. Not copied: pointers, fillers, and
-//   translated: soldier slots and profile numbers (ubID, ubOppNum, ubAttackerID, ubPreviousAttackerID, ubServicePartner, ubProfile, ubSuppressorID, ubTargetID, ubAutoBandagingMedic, ubRobotRemoteHolderID, ubLastEnemyCycledID, ubCTGTTargetID, bOverrideMoveSpeed, ubNextToPreviousAttackerID)
-//   one byte then, two now, copied as they are (none may hold a soldier slot or profile): none
-//   dropped (only the old structure has them): bPoisonBleeding, bPoisonLife, bPoisonSum, bPoisonResistance, bPoisonAbsorption
-//   left alone (not plain values): AnimCache (AnimationSurfaceCacheType)
-//   kept from today's data (who the character is, or copied by hand): none
-//   only today's structure has: sWalkToAttackMovementMode, sWalkToAttackEndDirection, bAimMeleeLocation, ubMilitiaAssists, sNonNPCTraderID, usDragPersonID, sDragCorpseID, usChatPartnerID, sDiseasePoints, sDiseaseFlag, ubHoursRemainingOnMiniEvent, usGLDelayMode, usBarrelMode, usBarrelCounter, sFocusGridNo, usIndividualMilitiaID, usDisabilityFlagMask, sDragGridNo
+// Dropped: bPoisonBleeding, bPoisonLife, bPoisonSum, bPoisonResistance, bPoisonAbsorption
+// Not copied: AnimCache (AnimationSurfaceCacheType)
 inline void VRCopyOldSOLDIERTYPE( const VROldSOLDIERTYPE& o, SOLDIERTYPE& n )
 {
 	n.ubID = VROldSoldierSlot( o.ubID );
@@ -679,7 +671,7 @@ inline void VRCopyOldSOLDIERTYPE( const VROldSOLDIERTYPE& o, SOLDIERTYPE& n )
 	n.usSoldierFlagMask2 = static_cast<decltype( n.usSoldierFlagMask2 )>( o.usSoldierFlagMask2 );
 }
 
-// TacticalTeamType as old V:R wrote it (source\Tactical\Overhead.h), 16 bytes
+// source\Tactical\Overhead.h, 16 bytes
 #pragma pack( push, 4 )
 struct VROldTacticalTeamType
 {
@@ -697,7 +689,7 @@ struct VROldTacticalTeamType
 static_assert( sizeof( VROldTacticalTeamType ) == 16, "old TacticalTeamType: size measured in the old saves" );
 static_assert( offsetof( VROldTacticalTeamType, RadarColor ) == 4, "old TacticalTeamType: offset measured in the old saves" );
 
-// TacticalStatusType as old V:R wrote it (source\Tactical\Overhead.h), 664 bytes
+// source\Tactical\Overhead.h, 664 bytes
 #pragma pack( push, 4 )
 struct VROldTacticalStatusType
 {
@@ -810,13 +802,8 @@ static_assert( offsetof( VROldTacticalStatusType, ubLastQuoteProfileNUm ) == 590
 static_assert( offsetof( VROldTacticalStatusType, bNumFoughtInBattle ) == 613, "old TacticalStatusType: offset measured in the old saves" );
 static_assert( offsetof( VROldTacticalStatusType, ubLastRequesterSurgeryTargetID ) == 660, "old TacticalStatusType: offset measured in the old saves" );
 
-// Copies the 86 fields old and new TacticalStatusType share. Not copied: pointers, fillers, and
-//   translated: soldier slots and profile numbers (ubSpottersCalledForBy, ubTheChosenOne, ubEnemySightingOnTheirTurnEnemyID, ubEnemySightingOnTheirTurnPlayerID, ubEngagedInConvFromActionMercID, ubEnemyKilledOnAttack, ubLastQuoteProfileNUm, ubCantGetThroughID, ubLastRequesterTargetID, ubEnemyKilledOnAttackKiller, ubLastRequesterSurgeryTargetID)
-//   one byte then, two now, copied as they are (none may hold a soldier slot or profile): none
-//   dropped (only the old structure has them): sSlideReason
-//   left alone (not plain values): Team (TacticalTeamType)
-//   kept from today's data (who the character is, or copied by hand): none
-//   only today's structure has: sSlideReason_UNUSED
+// Dropped: sSlideReason
+// Not copied: Team (TacticalTeamType)
 inline void VRCopyOldTacticalStatusType( const VROldTacticalStatusType& o, TacticalStatusType& n )
 {
 	n.uiFlags = static_cast<decltype( n.uiFlags )>( o.uiFlags );
@@ -918,7 +905,7 @@ inline void VRCopyOldTacticalStatusType( const VROldTacticalStatusType& o, Tacti
 	n.ubDisablePlayerInterrupts = static_cast<decltype( n.ubDisablePlayerInterrupts )>( o.ubDisablePlayerInterrupts );
 }
 
-// STRUCT_AIData as old V:R wrote it (source\Tactical\Soldier Control.h), 624 bytes
+// source\Tactical\Soldier Control.h, 624 bytes
 #pragma pack( push, 4 )
 struct VROldSTRUCT_AIData
 {
@@ -989,13 +976,7 @@ static_assert( offsetof( VROldSTRUCT_AIData, ubXRayedBy ) == 322, "old STRUCT_AI
 static_assert( offsetof( VROldSTRUCT_AIData, ubCaller ) == 359, "old STRUCT_AIData: offset measured in the old saves" );
 static_assert( offsetof( VROldSTRUCT_AIData, ubInterruptCounter ) == 375, "old STRUCT_AIData: offset measured in the old saves" );
 
-// Copies the 54 fields old and new STRUCT_AIData share. Not copied: pointers, fillers, and
-//   translated: soldier slots and profile numbers (ubLastMercToRadio, ubXRayedBy, ubCaller)
-//   one byte then, two now, copied as they are (none may hold a soldier slot or profile): none
-//   dropped (only the old structure has them): none
-//   left alone (not plain values): none
-//   kept from today's data (who the character is, or copied by hand): bOppList, ubInterruptCounter
-//   only today's structure has: none
+// Not copied: bOppList, ubInterruptCounter
 inline void VRCopyOldSTRUCT_AIData( const VROldSTRUCT_AIData& o, STRUCT_AIData& n )
 {
 	n.bLastAction = static_cast<decltype( n.bLastAction )>( o.bLastAction );
@@ -1057,7 +1038,7 @@ inline void VRCopyOldSTRUCT_AIData( const VROldSTRUCT_AIData& o, STRUCT_AIData& 
 	n.bShownAimTime = static_cast<decltype( n.bShownAimTime )>( o.bShownAimTime );
 }
 
-// SECTORINFO as old V:R wrote it (source\Strategic\Campaign Types.h), 116 bytes
+// source\Strategic\Campaign Types.h, 116 bytes
 #pragma pack( push, 4 )
 struct VROldSECTORINFO
 {
@@ -1110,13 +1091,8 @@ static_assert( offsetof( VROldSECTORINFO, bLastKnownEnemies ) == 22, "old SECTOR
 static_assert( offsetof( VROldSECTORINFO, ubNumberOfCivsAtLevel ) == 43, "old SECTORINFO: offset measured in the old saves" );
 static_assert( offsetof( VROldSECTORINFO, uiTimeCurrentSectorWasLastLoaded ) == 52, "old SECTORINFO: offset measured in the old saves" );
 
-// Copies the 34 fields old and new SECTORINFO share. Not copied: pointers, fillers, and
-//   translated: soldier slots and profile numbers (none)
-//   one byte then, two now, copied as they are (none may hold a soldier slot or profile): ubNumTroops, ubNumElites, ubNumAdmins, ubNumCreatures, ubTroopsInBattle, ubElitesInBattle, ubAdminsInBattle, ubCreaturesInBattle, bBloodCats, bBloodCatPlacements, ubNumberOfCivsAtLevel
-//   dropped (only the old structure has them): bLastKnownEnemies, ubMobileMilitiaTrainingPercentDone, ubMobileMilitiaTrainingHundredths, fMobileMilitiaTrainingPaid
-//   left alone (not plain values): uiInterrogationHundredsLeft (dimensions differ)
-//   kept from today's data (who the character is, or copied by hand): none
-//   only today's structure has: usFiller3, usFiller1, fFiller2, usSectorInfoFlag, ubNumTanks, ubTanksInBattle, usNumCorpses, fDiseasePoints, usInfectionFlag, dFortification_MaxPossible, dFortification_UnappliedProgress, ubNumJeeps, ubJeepsInBattle, usWorkers, ubWorkerTrainingHundredths, usWeather, dBurial_UnappliedProgress, ubNumAdmins_Turncoat, ubNumTroops_Turncoat, ubNumElites_Turncoat, usExplorationProgress, ubNumRobots, ubRobotsInBattle
+// Dropped: bLastKnownEnemies, ubMobileMilitiaTrainingPercentDone, ubMobileMilitiaTrainingHundredths, fMobileMilitiaTrainingPaid
+// Not copied: uiInterrogationHundredsLeft (dimensions differ)
 inline void VRCopyOldSECTORINFO( const VROldSECTORINFO& o, SECTORINFO& n )
 {
 	n.uiFlags = static_cast<decltype( n.uiFlags )>( o.uiFlags );
@@ -1155,7 +1131,7 @@ inline void VRCopyOldSECTORINFO( const VROldSECTORINFO& o, SECTORINFO& n )
 	n.uiTimeAIArtillerywasOrdered = static_cast<decltype( n.uiTimeAIArtillerywasOrdered )>( o.uiTimeAIArtillerywasOrdered );
 }
 
-// UNDERGROUND_SECTORINFO as old V:R wrote it (source\Strategic\Campaign Types.h), 72 bytes
+// source\Strategic\Campaign Types.h, 72 bytes
 #pragma pack( push, 4 )
 struct VROldUNDERGROUND_SECTORINFO
 {
@@ -1189,13 +1165,6 @@ static_assert( offsetof( VROldUNDERGROUND_SECTORINFO, ubNumElites ) == 7, "old U
 static_assert( offsetof( VROldUNDERGROUND_SECTORINFO, uiTimeCurrentSectorWasLastLoaded ) == 16, "old UNDERGROUND_SECTORINFO: offset measured in the old saves" );
 static_assert( offsetof( VROldUNDERGROUND_SECTORINFO, ubNumBloodcats ) == 24, "old UNDERGROUND_SECTORINFO: offset measured in the old saves" );
 
-// Copies the 21 fields old and new UNDERGROUND_SECTORINFO share. Not copied: pointers, fillers, and
-//   translated: soldier slots and profile numbers (none)
-//   one byte then, two now, copied as they are (none may hold a soldier slot or profile): ubNumElites, ubNumTroops, ubNumAdmins, ubNumCreatures, ubNumBloodcats, ubElitesInBattle, ubTroopsInBattle, ubAdminsInBattle, ubCreaturesInBattle, uiNumberOfPrisonersOfWar
-//   dropped (only the old structure has them): none
-//   left alone (not plain values): none
-//   kept from today's data (who the character is, or copied by hand): none
-//   only today's structure has: ubNumTanks, ubTanksInBattle, dFortification_MaxPossible, dFortification_UnappliedProgress, ubNumJeeps, ubJeepsInBattle, usExplorationProgress, ubNumRobots, ubRobotsInBattle
 inline void VRCopyOldUNDERGROUND_SECTORINFO( const VROldUNDERGROUND_SECTORINFO& o, UNDERGROUND_SECTORINFO& n )
 {
 	n.uiFlags = static_cast<decltype( n.uiFlags )>( o.uiFlags );
@@ -1221,7 +1190,7 @@ inline void VRCopyOldUNDERGROUND_SECTORINFO( const VROldUNDERGROUND_SECTORINFO& 
 	for ( size_t i = 0; i < VR_OLD_MIN( VR_OLD_COUNT( n.uiNumberOfPrisonersOfWar ), VR_OLD_COUNT( o.uiNumberOfPrisonersOfWar ) ); ++i ) n.uiNumberOfPrisonersOfWar[i] = static_cast<std::remove_reference<decltype( n.uiNumberOfPrisonersOfWar[0] )>::type>( o.uiNumberOfPrisonersOfWar[i] );
 }
 
-// ENEMYGROUP as old V:R wrote it (source\Strategic\Strategic Movement.h), 29 bytes
+// source\Strategic\Strategic Movement.h, 29 bytes
 #pragma pack( push, 4 )
 struct VROldENEMYGROUP
 {
@@ -1241,13 +1210,7 @@ struct VROldENEMYGROUP
 static_assert( sizeof( VROldENEMYGROUP ) == 29, "old ENEMYGROUP: size measured in the old saves" );
 static_assert( offsetof( VROldENEMYGROUP, ubLeaderProfileID ) == 3, "old ENEMYGROUP: offset measured in the old saves" );
 
-// Copies the 9 fields old and new ENEMYGROUP share. Not copied: pointers, fillers, and
-//   translated: soldier slots and profile numbers (none)
-//   one byte then, two now, copied as they are (none may hold a soldier slot or profile): ubNumTroops, ubNumElites, ubNumAdmins, ubPendingReinforcements, ubAdminsInBattle, ubTroopsInBattle, ubElitesInBattle
-//   dropped (only the old structure has them): numTanks
-//   left alone (not plain values): none
-//   kept from today's data (who the character is, or copied by hand): none
-//   only today's structure has: ubNumTanks, ubTanksInBattle, ubNumJeeps, ubJeepsInBattle, ubNumAdmins_Turncoat, ubNumTroops_Turncoat, ubNumElites_Turncoat, ubNumRobots, ubRobotsInBattle
+// Dropped: numTanks
 inline void VRCopyOldENEMYGROUP( const VROldENEMYGROUP& o, ENEMYGROUP& n )
 {
 	n.ubNumTroops = static_cast<decltype( n.ubNumTroops )>( o.ubNumTroops );
@@ -1261,7 +1224,7 @@ inline void VRCopyOldENEMYGROUP( const VROldENEMYGROUP& o, ENEMYGROUP& n )
 	n.ubElitesInBattle = static_cast<decltype( n.ubElitesInBattle )>( o.ubElitesInBattle );
 }
 
-// GROUP as old V:R wrote it (source\Strategic\Strategic Movement.h), 84 bytes
+// source\Strategic\Strategic Movement.h, 84 bytes
 #pragma pack( push, 4 )
 struct VROldGROUP
 {
@@ -1307,13 +1270,8 @@ static_assert( sizeof( VROldGROUP ) == 84, "old GROUP: size measured in the old 
 static_assert( offsetof( VROldGROUP, ubGroupID ) == 4, "old GROUP: offset measured in the old saves" );
 static_assert( offsetof( VROldGROUP, ubGroupSize ) == 5, "old GROUP: offset measured in the old saves" );
 
-// Copies the 27 fields old and new GROUP share. Not copied: pointers, fillers, and
-//   translated: soldier slots and profile numbers (none)
-//   one byte then, two now, copied as they are (none may hold a soldier slot or profile): ubGroupSize
-//   dropped (only the old structure has them): fPlayer
-//   left alone (not plain values): vrUnion0 (an unnamed union: pPlayerList, pEnemyGroup)
-//   kept from today's data (who the character is, or copied by hand): none
-//   only today's structure has: usGroupTeam
+// Dropped: fPlayer
+// Not copied: vrUnion0 (an unnamed union: pPlayerList, pEnemyGroup)
 inline void VRCopyOldGROUP( const VROldGROUP& o, GROUP& n )
 {
 	n.fDebugGroup = static_cast<decltype( n.fDebugGroup )>( o.fDebugGroup );
@@ -1345,7 +1303,7 @@ inline void VRCopyOldGROUP( const VROldGROUP& o, GROUP& n )
 	n.ubSectorIDOfLastReassignment = static_cast<decltype( n.ubSectorIDOfLastReassignment )>( o.ubSectorIDOfLastReassignment );
 }
 
-// MEANWHILE_DEFINITION as old V:R wrote it (source\Strategic\Meanwhile.h), 8 bytes
+// source\Strategic\Meanwhile.h, 8 bytes
 #pragma pack( push, 4 )
 struct VROldMEANWHILE_DEFINITION
 {
@@ -1358,13 +1316,6 @@ struct VROldMEANWHILE_DEFINITION
 #pragma pack( pop )
 static_assert( sizeof( VROldMEANWHILE_DEFINITION ) == 8, "old MEANWHILE_DEFINITION: size measured in the old saves" );
 
-// Copies the 4 fields old and new MEANWHILE_DEFINITION share. Not copied: pointers, fillers, and
-//   translated: soldier slots and profile numbers (ubNPCNumber)
-//   one byte then, two now, copied as they are (none may hold a soldier slot or profile): none
-//   dropped (only the old structure has them): none
-//   left alone (not plain values): none
-//   kept from today's data (who the character is, or copied by hand): none
-//   only today's structure has: none
 inline void VRCopyOldMEANWHILE_DEFINITION( const VROldMEANWHILE_DEFINITION& o, MEANWHILE_DEFINITION& n )
 {
 	n.sSectorX = static_cast<decltype( n.sSectorX )>( o.sSectorX );
@@ -1374,7 +1325,7 @@ inline void VRCopyOldMEANWHILE_DEFINITION( const VROldMEANWHILE_DEFINITION& o, M
 	n.ubNPCNumber = VROldProfileNumber( o.ubNPCNumber );
 }
 
-// GENERAL_SAVE_INFO as old V:R wrote it (source\SaveLoadGame.cpp), 2252 bytes
+// source\SaveLoadGame.cpp, 2252 bytes
 #pragma pack( push, 4 )
 struct VROldGENERAL_SAVE_INFO
 {
@@ -1507,13 +1458,8 @@ struct VROldGENERAL_SAVE_INFO
 static_assert( sizeof( VROldGENERAL_SAVE_INFO ) == 2252, "old GENERAL_SAVE_INFO: size measured in the old saves" );
 static_assert( offsetof( VROldGENERAL_SAVE_INFO, ubSMCurrentMercID ) == 602, "old GENERAL_SAVE_INFO: offset measured in the old saves" );
 
-// Copies the 112 fields old and new GENERAL_SAVE_INFO share. Not copied: pointers, fillers, and
-//   translated: soldier slots and profile numbers (usSelectedSoldier, sContractRehireSoldierID, ubSMCurrentMercID)
-//   one byte then, two now, copied as they are (none may hold a soldier slot or profile): bSelectedInfoChar
-//   dropped (only the old structure has them): fShowAircraftFlag, fShowMobileRestrictionsFlag, ubManualRestrictMilitia
-//   left alone (not plain values): GameOptions (GAME_OPTIONS), ubBoxerID (an array of SoldierID: translate by hand)
-//   kept from today's data (who the character is, or copied by hand): gCurrentMeanwhileDef, sDeadMercs, HiddenNames
-//   only today's structure has: usMapDisplayColourMode
+// Dropped: fShowAircraftFlag, fShowMobileRestrictionsFlag, ubManualRestrictMilitia
+// Not copied: GameOptions (GAME_OPTIONS), ubBoxerID (an array of SoldierID: translate by hand), gCurrentMeanwhileDef, sDeadMercs, HiddenNames
 template <class T>
 inline void VRCopyOldGENERAL_SAVE_INFO( const VROldGENERAL_SAVE_INFO& o, T& n )
 {
@@ -1634,7 +1580,7 @@ inline void VRCopyOldGENERAL_SAVE_INFO( const VROldGENERAL_SAVE_INFO& o, T& n )
 	n.iTotalEarnedForFacilityOperationsToday = static_cast<decltype( n.iTotalEarnedForFacilityOperationsToday )>( o.iTotalEarnedForFacilityOperationsToday );
 }
 
-// VEHICLETYPE as old V:R wrote it (source\Tactical\Vehicles.h), 132 bytes
+// source\Tactical\Vehicles.h, 132 bytes
 #pragma pack( push, 4 )
 struct VROldVEHICLETYPE
 {
@@ -1669,13 +1615,7 @@ static_assert( offsetof( VROldVEHICLETYPE, sSectorX ) == 6, "old VEHICLETYPE: of
 static_assert( offsetof( VROldVEHICLETYPE, ubDriver ) == 60, "old VEHICLETYPE: offset measured in the old saves" );
 static_assert( offsetof( VROldVEHICLETYPE, ubProfileID ) == 128, "old VEHICLETYPE: offset measured in the old saves" );
 
-// Copies the 18 fields old and new VEHICLETYPE share. Not copied: pointers, fillers, and
-//   translated: soldier slots and profile numbers (ubDriver)
-//   one byte then, two now, copied as they are (none may hold a soldier slot or profile): none
-//   dropped (only the old structure has them): none
-//   left alone (not plain values): none
-//   kept from today's data (who the character is, or copied by hand): ubVehicleType, ubProfileID
-//   only today's structure has: none
+// Not copied: ubVehicleType, ubProfileID
 inline void VRCopyOldVEHICLETYPE( const VROldVEHICLETYPE& o, VEHICLETYPE& n )
 {
 	n.ubMovementGroup = static_cast<decltype( n.ubMovementGroup )>( o.ubMovementGroup );
@@ -1699,7 +1639,7 @@ inline void VRCopyOldVEHICLETYPE( const VROldVEHICLETYPE& o, VEHICLETYPE& n )
 	n.fValid = static_cast<decltype( n.fValid )>( o.fValid );
 }
 
-// MERCPROFILESTRUCT as old V:R wrote it (source\Tactical\soldier profile type.h), 840 bytes
+// source\Tactical\soldier profile type.h, 840 bytes
 #pragma pack( push, 4 )
 struct VROldMERCPROFILESTRUCT
 {
@@ -1869,13 +1809,8 @@ static_assert( offsetof( VROldMERCPROFILESTRUCT, bMercOpinion ) == 516, "old MER
 static_assert( offsetof( VROldMERCPROFILESTRUCT, usStrategicInsertionData ) == 790, "old MERCPROFILESTRUCT: offset measured in the old saves" );
 static_assert( offsetof( VROldMERCPROFILESTRUCT, uiProfileChecksum ) == 816, "old MERCPROFILESTRUCT: offset measured in the old saves" );
 
-// Copies the 91 fields old and new MERCPROFILESTRUCT share. Not copied: pointers, fillers, and
-//   translated: soldier slots and profile numbers (none)
-//   one byte then, two now, copied as they are (none may hold a soldier slot or profile): none
-//   dropped (only the old structure has them): bEvolution
-//   left alone (not plain values): none
-//   kept from today's data (who the character is, or copied by hand): zName, zNickname, uiAttnSound, uiCurseSound, uiDieSound, uiGoodSound, uiGruntSound, uiGrunt2Sound, uiOkSound, ubFaceIndex, PANTS, VEST, SKIN, HAIR, bSex, bArmourAttractiveness, bSexist, bLearnToHate, bVocalVolume, bDeathRate, bScientific, ubBodyType, usEyesX, usEyesY, usMouthX, usMouthY, uiEyeDelay, uiMouthDelay, uiBlinkFrequency, uiExpressionFrequency, uiBodyTypeSubFlags, sSalary, bDisability, bSkillTraits, bReputationTolerance, bBuddy, bHated, usApproachFactor, bMainGunAttractiveness, bRace, bNationality, bAppearance, bAppearanceCareLevel, bRefinement, bRefinementCareLevel, bHatedNationality, bHatedNationalityCareLevel, bRacist, uiWeeklySalary, uiBiWeeklySalary, bMedicalDeposit, bAttitude, bCharacterTrait, sMedicalDepositAmount, bLearnToLike, ubApproachVal, ubApproachMod, usOptionalGearCost, bMercOpinion, ubCivilianGroup, ubNeedForSleep
-//   only today's structure has: fRegresses
+// Dropped: bEvolution
+// Not copied: zName, zNickname, uiAttnSound, uiCurseSound, uiDieSound, uiGoodSound, uiGruntSound, uiGrunt2Sound, uiOkSound, ubFaceIndex, PANTS, VEST, SKIN, HAIR, bSex, bArmourAttractiveness, bSexist, bLearnToHate, bVocalVolume, bDeathRate, bScientific, ubBodyType, usEyesX, usEyesY, usMouthX, usMouthY, uiEyeDelay, uiMouthDelay, uiBlinkFrequency, uiExpressionFrequency, uiBodyTypeSubFlags, sSalary, bDisability, bSkillTraits, bReputationTolerance, bBuddy, bHated, usApproachFactor, bMainGunAttractiveness, bRace, bNationality, bAppearance, bAppearanceCareLevel, bRefinement, bRefinementCareLevel, bHatedNationality, bHatedNationalityCareLevel, bRacist, uiWeeklySalary, uiBiWeeklySalary, bMedicalDeposit, bAttitude, bCharacterTrait, sMedicalDepositAmount, bLearnToLike, ubApproachVal, ubApproachMod, usOptionalGearCost, bMercOpinion, ubCivilianGroup, ubNeedForSleep
 inline void VRCopyOldMERCPROFILESTRUCT( const VROldMERCPROFILESTRUCT& o, MERCPROFILESTRUCT& n )
 {
 	n.ubMiscFlags2 = static_cast<decltype( n.ubMiscFlags2 )>( o.ubMiscFlags2 );

@@ -49,11 +49,11 @@
 #else
 #include "Meanwhile.h"
 #include "Strategic AI.h"
-#include "VRCivGroups.h"	// VR: civilian group numbers of old maps
-#include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
-#include "VRStory.h"	// VR: the palace of the victory
-#include "VRVehicleArrival.h"	// VR: bought tanks and jeeps on the map's tank places
-#include "VRTankPlaces.h"	// VR: reasonable places for tanks and jeeps
+#include "VRCivGroups.h"	// VR: old civilian group numbers
+#include "VRRoles.h"	// VR: character roles
+#include "VRStory.h"	// VR: victory palace
+#include "VRVehicleArrival.h"	// VR: bought tanks and jeeps
+#include "VRTankPlaces.h"	// VR: tank and jeep places
 #endif // JA2UB
 
 
@@ -247,7 +247,7 @@ BOOLEAN BASIC_SOLDIERCREATE_STRUCT::Load(INT8** hBuffer, FLOAT dMajorMapVersion)
 	}
 	else
 		LOADDATA(this, *hBuffer, sizeof(BASIC_SOLDIERCREATE_STRUCT));
-	// VR: maps made for the old V:R executable use its old civilian group numbers
+	// VR: old V:R maps have other group numbers
 	this->ubCivilianGroup = VRCivGroupFromOldMap( this->ubCivilianGroup, dMajorMapVersion );
 	return(TRUE);
 }
@@ -719,7 +719,7 @@ BOOLEAN AddPlacementToWorld( SOLDIERINITNODE *curr, GROUP *pGroup = NULL )
 #ifdef JA2UB
 //Ja25: no queen
 #else
-			else if ( !gfInMeanwhile && VRIsVictoryPalaceSector() )	// VR: the victory sector of Mod_Settings.ini, not where the Queen's profile stands
+			else if ( !gfInMeanwhile && VRIsVictoryPalaceSector() )	// VR: victory sector of Mod_Settings.ini, not the Queen's profile
 			{ //Special civilian setup for queen's palace.
 				if( gubFact[ FACT_QUEEN_DEAD ] )
 				{
@@ -752,7 +752,7 @@ BOOLEAN AddPlacementToWorld( SOLDIERINITNODE *curr, GROUP *pGroup = NULL )
 					return( TRUE );
 				}
 			}
-			else if ( ( gWorldSectorX == gMercProfiles[ DOREEN ].sSectorX && gWorldSectorY == gMercProfiles[ DOREEN ].sSectorY && gbWorldSectorZ == gMercProfiles[ DOREEN ].bSectorZ ) || VRIsSweatshopSector() )	// VR: or the sector of V:R's sweatshop
+			else if ( ( gWorldSectorX == gMercProfiles[ DOREEN ].sSectorX && gWorldSectorY == gMercProfiles[ DOREEN ].sSectorY && gbWorldSectorZ == gMercProfiles[ DOREEN ].bSectorZ ) || VRIsSweatshopSector() )	// VR: or V:R's sweatshop
 			{
 				if ( CheckFact( FACT_KIDS_ARE_FREE, 0 ) )
 				{
@@ -1128,7 +1128,7 @@ void AddSoldierInitListEnemyDefenceSoldiers( UINT16 ubTotalAdmin, UINT16 ubTotal
 					ubTroopBSlots++;
 				break;
 			case SOLDIER_CLASS_JEEP:
-				if ( curr->pDetailedPlacement && COMBAT_JEEP( curr->pDetailedPlacement ) )	// VR: was without the test for detailed information; V:R's maps have vehicle-only places without it (VRTankPlaces.h)
+				if ( curr->pDetailedPlacement && COMBAT_JEEP( curr->pDetailedPlacement ) )	// VR: vehicle-only places have no pDetailedPlacement
 				{
 					if ( curr->pBasicPlacement->fPriorityExistance && curr->pDetailedPlacement )
 						ubJeepPDSlots++;
@@ -1141,7 +1141,7 @@ void AddSoldierInitListEnemyDefenceSoldiers( UINT16 ubTotalAdmin, UINT16 ubTotal
 				}
 				break;
 			case SOLDIER_CLASS_TANK:
-				if ( curr->pDetailedPlacement && TANK( curr->pDetailedPlacement ) )	// VR: was without the test for detailed information; V:R's maps have vehicle-only places without it (VRTankPlaces.h)
+				if ( curr->pDetailedPlacement && TANK( curr->pDetailedPlacement ) )	// VR: vehicle-only places have no pDetailedPlacement
 				{
 					if( curr->pBasicPlacement->fPriorityExistance && curr->pDetailedPlacement )
 						ubTankPDSlots++;
@@ -1168,8 +1168,8 @@ void AddSoldierInitListEnemyDefenceSoldiers( UINT16 ubTotalAdmin, UINT16 ubTotal
 		curr = curr->next;
 	}
 
-	VRPlaceVehiclesOnMappedTankPlaces( ubTotalTanks, ubTotalJeeps, ubMaxNum );	// VR: bought tanks and jeeps take the map's tank places first
-	VRPlaceVehiclesOnFoundPlaces( ubTotalTanks, ubTotalJeeps, ubMaxNum );	// VR: those left without one stand on a reasonable place found on the map, not on 1.13's first free outdoor placement
+	VRPlaceVehiclesOnMappedTankPlaces( ubTotalTanks, ubTotalJeeps, ubMaxNum );	// VR: the map's tank places first
+	VRPlaceVehiclesOnFoundPlaces( ubTotalTanks, ubTotalJeeps, ubMaxNum );	// VR: then places found on the map, not 1.13's first free outdoor one
 
 	//ADD PLACEMENTS WITH PRIORITY EXISTANCE WITH DETAILED PLACEMENT INFORMATION FIRST
 	//we now have the numbers of available slots for each soldier class, so loop through three times
@@ -1475,7 +1475,7 @@ void AddSoldierInitListEnemyDefenceSoldiers( UINT16 ubTotalAdmin, UINT16 ubTotal
 	//contained in the list by choosing unused placements, and assign them to the elites.	This time, we will
 	//use all free slots including priority placement slots (ignoring the priority placement information).
 
-	VRVehicleOnlyPlacesToSoldierPlaces();	// VR: a soldier put on a free vehicle-only place stands there as a soldier, not as a tank
+	VRVehicleOnlyPlacesToSoldierPlaces();	// VR: a soldier placed there is no tank
 
 	//First, count up the total number of free slots.
 	ubFreeSlots = 0;
@@ -2670,7 +2670,7 @@ void AddProfilesUsingProfileInsertionData()
 			//Set up the create struct so that we can properly create the profile soldier.
 			MercCreateStruct.initialize();
 			MercCreateStruct.bTeam						= CIV_TEAM;
-			MercCreateStruct.ubProfile				= (ProfileID)i;	// VR: was (UINT8): a profile above 255 came back as another character
+			MercCreateStruct.ubProfile				= (ProfileID)i;	// VR: was (UINT8)
 			MercCreateStruct.sSectorX					= gWorldSectorX;
 			MercCreateStruct.sSectorY					= gWorldSectorY;
 			MercCreateStruct.bSectorZ					= gbWorldSectorZ;

@@ -7,7 +7,7 @@
 	#include "worlddef.h"
 	#include "worldman.h"
 	#include "Editor Undo.h"
-	#include "VRTilePoolEditor.h"	// VR: the tile pool in the editor (which road a road shape is laid with)
+	#include "VRTilePoolEditor.h"	// VR: tile pool
 
 
 typedef struct MACROSTRUCT
@@ -436,8 +436,8 @@ void PlaceRoadMacroAtGridNo( INT32 iMapIndex, INT32 iMacroID )
 		INT32 newGridNo = iMapIndex + sOffset;
 
 		AddToUndoList( newGridNo );
-		RemoveAllObjectsOfTypeRange( newGridNo, VRPOOL_ROADPIECES, ROADPIECES );/* VR: was ROADPIECES, ROADPIECES; and the pool's road pieces */ //dnl this was but is very wrong and leading to stacking tilesets, RemoveAllObjectsOfTypeRange( i, ROADPIECES, ROADPIECES );
-		GetTileIndexFromTypeSubIndex( VRRoadPieces(), (UINT16)(i+1) , &usTileIndex );	// VR: was ROADPIECES; the road chosen in the road window
+		RemoveAllObjectsOfTypeRange( newGridNo, VRPOOL_ROADPIECES, ROADPIECES );/* VR: pool roads too */ //dnl this was but is very wrong and leading to stacking tilesets, RemoveAllObjectsOfTypeRange( i, ROADPIECES, ROADPIECES );
+		GetTileIndexFromTypeSubIndex( VRRoadPieces(), (UINT16)(i+1) , &usTileIndex );	// VR: the chosen road
 		AddObjectToHead( newGridNo, usTileIndex );
 		i++;
 	}
@@ -463,7 +463,7 @@ void ReplaceObsoleteRoads()
 			if( pObject->usIndex >= FIRSTROAD1 && pObject->usIndex <= FIRSTROAD32 )
 			{
 				fRoadExistsAtGridNo = TRUE;
-				iMacro = pObject->usIndex - FIRSTROAD1; VRRoadChoose( FIRSTROAD );	// VR: an old road of the map's own tileset is laid with its own pieces
+				iMacro = pObject->usIndex - FIRSTROAD1; VRRoadChoose( FIRSTROAD );	// VR: the tileset's own road keeps its pieces
 				PlaceRoadMacroAtGridNo( i, iMacro );
 			}
 			pObject = pObject->pNext;

@@ -1,5 +1,5 @@
 	#include "sgp.h"
-#include "VRVehicleArrival.h"	// VR: where an arriving enemy vehicle stands
+#include "VRVehicleArrival.h"	// VR: enemy vehicle arrival
 
 	#include "Overhead.h"
 	#include "Overhead Types.h"
@@ -1216,7 +1216,7 @@ BOOLEAN InternalAddSoldierToSector(SoldierID ubID, BOOLEAN fCalculateDirection, 
 			}
 			if( pSoldier->flags.uiStatusFlags & SOLDIER_VEHICLE )
 			{
-				if ( !VRVehicleArrivalSpot( pSoldier, &sGridNo, &ubCalculatedDirection ) )	// VR: an arriving enemy vehicle stands where it can drive into the map
+				if ( !VRVehicleArrivalSpot( pSoldier, &sGridNo, &ubCalculatedDirection ) )	// VR: where an enemy vehicle can drive in
 				sGridNo = FindGridNoFromSweetSpotWithStructDataUsingGivenDirectionFirst( pSoldier, STANDING, pSoldier->sInsertionGridNo, 12, &ubCalculatedDirection, FALSE, pSoldier->ubInsertionDirection );
 				// ATE: Override insertion direction				
 				if (TileIsOutOfBounds(sGridNo))

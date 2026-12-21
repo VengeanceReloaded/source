@@ -10,8 +10,8 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 	#include "sgp.h"
-#include "VRForemen.h"	// VR: mine foremen and oil rig managers
-#include "VRFacilities.h"	// VR: which sector a production line is in
+#include "VRForemen.h"	// VR: mine and rig managers
+#include "VRFacilities.h"	// VR: production line sectors
 	#include "Debug Control.h"
 	#include "expat.h"
 	#include "GameSettings.h"
@@ -147,7 +147,7 @@ void InitProductionDataArray( facilitytypeParseData *pData )
 	pData->curProductionData.sHourlyCost = 0;
 	pData->curProductionData.usOptional_LoyaltyRequired = 0;
 	pData->curProductionData.usOptional_PreProducts.clear();
-	pData->curProductionData.sVRSector = -1;	// VR: in every sector with the facility (VRFacilities.h)
+	pData->curProductionData.sVRSector = -1;	// VR: every sector with the facility
 }
 
 static void XMLCALL
@@ -230,7 +230,7 @@ facilitytypeStartElementHandle(void *userData, const XML_Char *name, const XML_C
 		// Encountered production data
 		else if ( pData->curElement == FACILITYTYPE_PRODUCTION &&
 			( strcmp( name, "szProductionName" ) == 0 ||
-				strcmp( name, "VRSector" ) == 0 ||	// VR: the one sector of a production line (VRFacilities.h)
+				strcmp( name, "VRSector" ) == 0 ||	// VR: production line's only sector
 				strcmp( name, "szAdditionalRequirementTips" ) == 0 ||
 				strcmp( name, "usItemToCreate" ) == 0 ||
 				strcmp( name, "sMinutesRequired" ) == 0 ||
@@ -428,7 +428,7 @@ facilitytypeStartElementHandle(void *userData, const XML_Char *name, const XML_C
 
 		else if ( pData->curElement == FACILITYTYPE_PRODUCTION &&
 			( strcmp( name, "szProductionName" ) == 0 ||
-			strcmp( name, "VRSector" ) == 0 ||	// VR: the one sector of a production line (VRFacilities.h)
+			strcmp( name, "VRSector" ) == 0 ||	// VR: production line's only sector
 			strcmp( name, "szAdditionalRequirementTips" ) == 0 ||
 			strcmp( name, "usItemToCreate" ) == 0 ||
 			strcmp( name, "sMinutesRequired" ) == 0 ||
@@ -942,7 +942,7 @@ facilitytypeEndElementHandle(void *userData, const XML_Char *name)
 			{
 				pData->curAssignmentType = FAC_STRATEGIC_MILITIA_MOVEMENT;
 			}	
-			else if ( VRReadManagerJob( pData->szCharData, pData->curIndex ) ) pData->curAssignmentType = FAC_STAFF;	// VR: MANAGE_MINE and MANAGE_OIL_RIG are the facility's staff job, marked as a manager's
+			else if ( VRReadManagerJob( pData->szCharData, pData->curIndex ) ) pData->curAssignmentType = FAC_STAFF;	// VR: MANAGE_MINE, MANAGE_OIL_RIG: staff job marked as a manager's
 			else
 			{
 				CHAR16 sErrorString[256];
@@ -1208,7 +1208,7 @@ facilitytypeEndElementHandle(void *userData, const XML_Char *name)
 			pData->curAssignmentData.Risk[pData->curRisk].ubRange = (UINT8) atol(pData->szCharData);
 		}
 		
-		else if ( strcmp( name, "VRSector" ) == 0 ) { pData->curElement = FACILITYTYPE_PRODUCTION; pData->curProductionData.sVRSector = VRProductionSector( pData->szCharData ); }	// VR: the one sector of a production line (VRFacilities.h)
+		else if ( strcmp( name, "VRSector" ) == 0 ) { pData->curElement = FACILITYTYPE_PRODUCTION; pData->curProductionData.sVRSector = VRProductionSector( pData->szCharData ); }	// VR: production line's only sector
 		else if ( strcmp( name, "szProductionName" ) == 0 )
 		{
 			pData->curElement = FACILITYTYPE_PRODUCTION;

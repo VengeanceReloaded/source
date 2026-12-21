@@ -1,6 +1,6 @@
 ﻿#include "laptop.h"
 #include "VRGameOptions.h"	// VR: Die Hard blocks one email
-#include "VRMissing.h"	// VR: the emails about mercs missing in action
+#include "VRMissing.h"	// VR: missing mercs
 #include "email.h"
 #include "BufferMan.h"
 #include "Utilities.h"
@@ -662,7 +662,7 @@ void RenderEmail( void )
 
 void AddEmailWithSpecialData(INT32 iMessageOffset, INT32 iMessageLength, ProfileID ubSender, INT32 iDate, INT32 iFirstData, UINT32 uiSecondData, UINT8 EmailType, UINT32 EmailAIM, UINT16 EnumEmailXML)
 {
-	if ( EnumEmailXML != static_cast<UINT16>(XML_NOEMAIL) && gEmails.size() > 0 )	// VR: was compared with -1, which an unsigned 16-bit value never equals: every email without an XML number went to the XML path and was dropped (AddEmail below has the cast)
+	if ( EnumEmailXML != static_cast<UINT16>(XML_NOEMAIL) && gEmails.size() > 0 )	// VR: was -1, never equal to a UINT16, so emails without an XML number were dropped
 	{
 		AddEmailWithSpecialDataXML(EnumEmailXML, iDate, -1, -1, false, iFirstData, uiSecondData, iMessageOffset, -1, -1, -1);
 	}
@@ -878,7 +878,7 @@ void AddEmailWFMercAvailable(INT32 iMessageOffset, INT32 iMessageLength, Profile
 
 void AddEmail(INT32 iMessageOffset, INT32 iMessageLength, ProfileID ubSender, INT32 iDate, INT32 iCurrentIMPPosition, INT16 iCurrentShipmentDestinationID, UINT8 EmailType, UINT16 EnumEmailXML)
 {
-	// VR: Die Hard mode gets no introduction to M.E.R.C.
+	// VR: Die Hard: no M.E.R.C. introduction
 	if ( VRBlocksEmail( iMessageOffset ) )
 		return;
 
@@ -3499,7 +3499,7 @@ BOOLEAN HandleMailSpecialMessages( UINT16 usMessageId, INT32 *iResults, EmailPtr
 	BOOLEAN fSpecialCase = FALSE;
 
 	// this procedure will handle special cases of email messages that are not stored in email.edt, or need special processing
-	if ( pMail->EmailVersion == TYPE_EMAIL_EMAIL_EDT && VRMissingIsEmail( usMessageId ) ) ModifyInsuranceEmails( usMessageId, iResults, pMail );	// VR: V:R's missing-in-action emails name the merc, as 1.13's death email does
+	if ( pMail->EmailVersion == TYPE_EMAIL_EMAIL_EDT && VRMissingIsEmail( usMessageId ) ) ModifyInsuranceEmails( usMessageId, iResults, pMail );	// VR: missing emails name the merc
 
 	switch( usMessageId )
 	{
@@ -5941,9 +5941,8 @@ void PreProcessEmail( EmailPtr pMail )
 				// copy over string
 				wcscpy( pString, pTempRecord->pRecord );
 
-				// VR: an empty record no longer sets fOnLastPageFlag here: an email with empty records
-				// (spacer lines, trailing ones in an .edt record block) had its next-page arrow dead on
-				// every page; the page count below already says which page is the last
+				// VR: empty records no longer set fOnLastPageFlag, which killed the next-page arrow; the page count below
+				// finds the last page
 
 				if( ( iYPositionOnPage + IanWrappedStringHeight(0, 0, MESSAGE_WIDTH, MESSAGE_GAP,
 																	MESSAGE_FONT, 0, pTempRecord->pRecord,
@@ -6042,7 +6041,7 @@ void ModifyInsuranceEmails( UINT16 usMessageId, INT32 *iResults, EmailPtr pMail 
 				LoadEncryptedDataFromFile( "BINARYDATA\\Email.edt", pString, MAIL_STRING_SIZE * usMessageId, MAIL_STRING_SIZE );
 			}
 #endif
-			VRCauseAndPlaceLine( pMail, ubCnt, pString );	// VR: A.I.M.'s death and missing emails say what happened and where, from V:R's tables
+			VRCauseAndPlaceLine( pMail, ubCnt, pString );	// VR: cause and place in death and missing emails
 
 			//Replace the $MERCNAME$ and $AMOUNT$ with the mercs name and the amountm if the string contains the keywords.
 			ReplaceMercNameAndAmountWithProperData( pString, pMail );

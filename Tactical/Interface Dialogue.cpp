@@ -1,7 +1,7 @@
 	#include <stdio.h>
-#include "VRStory.h"	// VR: V:R's quests
-#include "VRFiles.h"	// VR: the wanted men's files
-#include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
+#include "VRStory.h"	// VR: quests
+#include "VRFiles.h"	// VR: wanted men's files
+#include "VRRoles.h"	// VR: character roles
 	#include "sgp.h"
 	#include "faces.h"
 	#include "WCheck.h"
@@ -1210,7 +1210,7 @@ BOOLEAN HandleTalkingMenuEscape( BOOLEAN fCanDelete , BOOLEAN fFromEscKey )
 		{
 			if ( DialogueQueueIsEmpty( ) && fCanDelete )
 			{
-				if ( VRTalkEndsWithAWord( gpDestSoldier ) ) return( FALSE );	// VR: a character who has a last word to say
+				if ( VRTalkEndsWithAWord( gpDestSoldier ) ) return( FALSE );	// VR: a last word to say
 				// Delete panel
 				DeleteTalkingMenu( );
 				// reset records which are on a can-say-once-per-convo basis
@@ -1223,7 +1223,7 @@ BOOLEAN HandleTalkingMenuEscape( BOOLEAN fCanDelete , BOOLEAN fFromEscKey )
 	{
 		if ( DialogueQueueIsEmpty( ) && fCanDelete )
 		{
-			if ( VRTalkEndsWithAWord( gpDestSoldier ) ) return( FALSE );	// VR: as above
+			if ( VRTalkEndsWithAWord( gpDestSoldier ) ) return( FALSE );	// VR: a last word to say
 			// Delete panel
 			DeleteTalkingMenu( );
 			// reset records which are on a can-say-once-per-convo basis
@@ -1464,7 +1464,7 @@ BOOLEAN SourceSoldierPointerIsValidAndReachableForGive( SOLDIERTYPE * pGiver )
 void HandleNPCItemGiven( ProfileID ubNPC, OBJECTTYPE *pObject, INT8 bInvPos )
 {
 	DebugQuestInfo(String("HandleNPCItemGiven: <%d> item %d inv %d", ubNPC, pObject->usItem, bInvPos));
-	if ( VRHandsOverItem( ubNPC, pObject ) ) return;	// VR: Rajeev's sample goes straight into a merc's pocket
+	if ( VRHandsOverItem( ubNPC, pObject ) ) return;	// VR: Rajeev's sample goes into a pocket
 	// Give it to the NPC soldier
 //	AutoPlaceObject( gpDestSoldier, pObject, FALSE );
 
@@ -1725,7 +1725,7 @@ void HandleNPCClosePanel(	)
 
 void HandleStuffForNPCEscorted( ProfileID ubNPC )
 {
-	VRNPCNowEscorted( ubNPC );	// VR: escorts of V:R's quests
+	VRNPCNowEscorted( ubNPC );	// VR: quest escorts
 
 #ifdef LUA_INTERFACE_DIALOGUE
 
@@ -2057,7 +2057,7 @@ void HandleNPCDoAction( ProfileID ubTargetNPC, UINT16 usActionCode, UINT8 ubQuot
 
 			// case NPC_ACTION_PENALIZE_TOWN_LOYALTY:
 			// break;
-			case NPC_ACTION_PENALIZE_TOWN_LOYALTY:	// VR: switched off in 1.13 (above); scripts of V:R's characters use it
+			case NPC_ACTION_PENALIZE_TOWN_LOYALTY:	// VR: off in 1.13 (above)
 				VRPenalizeTownLoyalty( ubTargetNPC );	// VR
 				break;	// VR
 
@@ -2963,7 +2963,7 @@ void HandleNPCDoAction( ProfileID ubTargetNPC, UINT16 usActionCode, UINT8 ubQuot
 					// determine how many more terrorists - 2 to 4 more
 
 					ubLoop = 0;
-					while ( !VRAddWantedMenFiles() && gubTerrorists[ ubLoop ] != 0 )	// VR: the files of V:R's own wanted men, in place of all six
+					while ( !VRAddWantedMenFiles() && gubTerrorists[ ubLoop ] != 0 )	// VR: V:R's wanted men instead
 					{
 						AddFileAboutTerrorist( gubTerrorists[ ubLoop ] );
 						ubLoop++;
@@ -3689,13 +3689,13 @@ void HandleNPCDoAction( ProfileID ubTargetNPC, UINT16 usActionCode, UINT8 ubQuot
 							// it's steve willis
 
 							// in discount mode?
-							if ( CheckFact( VRDoctorFact( FACT_WILLIS_GIVES_DISCOUNT, ubTargetNPC ), ubTargetNPC ) )	// VR: V:R's doctor has facts of his own for this
+							if ( CheckFact( VRDoctorFact( FACT_WILLIS_GIVES_DISCOUNT, ubTargetNPC ), ubTargetNPC ) )	// VR: V:R's doctor has his own facts
 							{
 								// yep inform player
 								gbHospitalPriceModifier = HOSPITAL_COST;
 								TriggerNPCRecord( ubTargetNPC, 21 );
 							}
-							else if ( CheckFact( VRDoctorFact( FACT_WILLIS_HEARD_ABOUT_JOEY_RESCUE, ubTargetNPC ), ubTargetNPC ) )	// VR: as above
+							else if ( CheckFact( VRDoctorFact( FACT_WILLIS_HEARD_ABOUT_JOEY_RESCUE, ubTargetNPC ), ubTargetNPC ) )	// VR: V:R's doctor has his own facts
 							{
 								// joey rescued.... note this will set FACT_WILLIS_GIVES_DISCOUNT so this will only ever be handled once
 								gbHospitalPriceModifier = HOSPITAL_FREEBIE;
@@ -4409,7 +4409,7 @@ void HandleNPCDoAction( ProfileID ubTargetNPC, UINT16 usActionCode, UINT8 ubQuot
 						pSoldier = pSoldier2;
 					}
 				}
-				if ( !pSoldier ) pSoldier = VRVehicleToRefuel();	// VR: the Pickup or Cobra's Jeep
+				if ( !pSoldier ) pSoldier = VRVehicleToRefuel();	// VR: Pickup or Cobra's Jeep
 				if ( pSoldier )
 				{
 					pSoldier->sBreathRed = 10000;
@@ -4496,7 +4496,7 @@ void HandleNPCDoAction( ProfileID ubTargetNPC, UINT16 usActionCode, UINT8 ubQuot
 				break;
 
 			default:
-				if ( VRHandleNPCDoAction( ubTargetNPC, usActionCode, ubQuoteNum ) )	// VR: actions of V:R's quests
+				if ( VRHandleNPCDoAction( ubTargetNPC, usActionCode, ubQuoteNum ) )	// VR: quest actions
 					break;
 				ScreenMsg( FONT_MCOLOR_RED, MSG_TESTVERSION, L"No code support for NPC action %d", usActionCode );
 				break;
@@ -4733,7 +4733,7 @@ void DialogueMessageBoxCallBack( UINT8 ubExitValue )
 						}
 					}
 
-					VRBeforeEscortStarts( ubProfile );	// VR: escorts of V:R's quests
+					VRBeforeEscortStarts( ubProfile );	// VR: quest escorts
 					RecruitEPC( ubProfile );
 
 					// Get soldier pointer
@@ -4789,7 +4789,7 @@ void DialogueMessageBoxCallBack( UINT8 ubExitValue )
 			{
 				TriggerNPCRecord( ubProfile, 1 );
 			}
-			else if ( !VRDeclinedHireWaits( ubProfile ) )	// VR: one who takes "no" without the answer his script has for it
+			else if ( !VRDeclinedHireWaits( ubProfile ) )	// VR: takes "no" with no scripted answer
 			{
 				TriggerNPCRecord( ubProfile, 0 );
 			}

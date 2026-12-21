@@ -12,25 +12,24 @@
 #include <math.h>
 #include <stdlib.h>
 
-// See VRViewDrag.h.
 
-static BOOLEAN	gfVRDragPressed		= FALSE;	// a middle press began over the map and has not been let go
-static BOOLEAN	gfVRDragging		= FALSE;	// that press has moved far enough to be a drag
-static BOOLEAN	gfVRDragSwallow		= FALSE;	// a drag has ended, but the viewport region has not yet seen the button up
-static INT16	gsVRDragPressX, gsVRDragPressY;		// where the hand was when the drag (re)started, on the screen
-static INT16	gsVRDragHoldX, gsVRDragHoldY;		// where the press began, on the grabbed spot of the map
-static INT16	gsVRDragStartX, gsVRDragStartY;		// the view's centre at the press
-static INT16	gsVRDragStartShiftX, gsVRDragStartShiftY;	// and the zoomed picture's shift then
-static INT16	gsVRDragSeenX, gsVRDragSeenY;		// where the pointer was after the last frame
-static INT16	gsVRDragHandX, gsVRDragHandY;		// the hand: the pointer's moves added up
-static INT32	giVRDragTile		= -1;		// the tile under the pointer at the press: the highlighted one during the drag
-static INT16	gsVRDragSettledX	= 0;		// how far the view settled when the last drag ended (world pixels),
-static INT16	gsVRDragSettledY	= 0;		// for the pointer to follow
+static BOOLEAN	gfVRDragPressed		= FALSE;	// middle button pressed over the map and still held
+static BOOLEAN	gfVRDragging		= FALSE;
+static BOOLEAN	gfVRDragSwallow		= FALSE;	// drag over, but the viewport region has not seen the button up yet
+static INT16	gsVRDragPressX, gsVRDragPressY;		// hand at the drag's (re)start, on screen
+static INT16	gsVRDragHoldX, gsVRDragHoldY;		// screen position of the press
+static INT16	gsVRDragStartX, gsVRDragStartY;		// view centre at the press
+static INT16	gsVRDragStartShiftX, gsVRDragStartShiftY;	// zoom shift at the press
+static INT16	gsVRDragSeenX, gsVRDragSeenY;
+static INT16	gsVRDragHandX, gsVRDragHandY;		// pointer moves added up
+static INT32	giVRDragTile		= -1;		// tile grabbed at the press
+static INT16	gsVRDragSettledX	= 0;		// how far the view settled, world pixels
+static INT16	gsVRDragSettledY	= 0;
 static BOOLEAN	gfVRDragJustEnded	= FALSE;
-static INT16	gsVRDragAnchorX, gsVRDragAnchorY;	// the view's centre that belongs to the press point
-static INT16	gsVRDragShiftX, gsVRDragShiftY;		// and the zoomed picture's shift then (VRZoom.h)
+static INT16	gsVRDragAnchorX, gsVRDragAnchorY;	// view centre for the press point
+static INT16	gsVRDragShiftX, gsVRDragShiftY;		// zoom shift for it (VRZoom.h)
 
-// The game moves the view itself, or will not have it moved: the enemy's turn, a slide to a target.
+// Enemy turn, or the view is sliding to a target.
 static BOOLEAN VRViewHeldByGame( )
 {
 	return( gfIgnoreScrolling == 1 || gCurrentUIMode == LOCKUI_MODE || !TileIsOutOfBounds( gTacticalStatus.sSlideTarget ) );
@@ -38,17 +37,13 @@ static BOOLEAN VRViewHeldByGame( )
 
 static void VRViewDragMove( INT16 sMouseX, INT16 sMouseY )
 {
-	// The map follows the hand: the view's middle moves against the mouse, by the mouse's way through
-	// the enlarged picture when zoomed. Always measured from the press, so nothing adds up; the view
-	// takes the nearest place it can stand (VRZoomMoveView: any pixel while zoomed, the nearest tile
-	// middle at 1x).
+	// Always measured from the press, so rounding does not add up.
 	const FLOAT dZoom = (FLOAT)VRZoomFactor( );
 	const FLOAT dPX = (FLOAT)gsVRDragShiftX + (FLOAT)( gsVRDragPressX - sMouseX ) / dZoom;
 	const FLOAT dPY = (FLOAT)gsVRDragShiftY + (FLOAT)( gsVRDragPressY - sMouseY ) / dZoom;
 	if ( !VRZoomMoveView( gsVRDragAnchorX, gsVRDragAnchorY, dPX, dPY ) )
 	{
-		// Held at a map edge: the drag starts again from here, so that the map stays still while the
-		// hand pushes on and follows it again as soon as the mouse turns.
+		// At a map edge: restart here, so the map follows once the mouse turns.
 		gsVRDragPressX = sMouseX;
 		gsVRDragPressY = sMouseY;
 		gsVRDragAnchorX = gsRenderCenterX;
@@ -59,8 +54,7 @@ static void VRViewDragMove( INT16 sMouseX, INT16 sMouseY )
 
 BOOLEAN VRViewDragFrame( INT16 sPointerX, INT16 sPointerY, BOOLEAN fHeld, BOOLEAN fPressOnView, BOOLEAN fViewReleased )
 {
-	// The hand's way is the pointer's moves added up: while a drag holds the pointer at the press
-	// (VRViewDragOwnsMiddleButton puts it back each frame), the hand goes on.
+	// Sum the moves: the pointer is put back each frame.
 	if ( gfVRDragPressed )
 	{
 		gsVRDragHandX = (INT16)( gsVRDragHandX + sPointerX - gsVRDragSeenX );
@@ -77,11 +71,11 @@ BOOLEAN VRViewDragFrame( INT16 sPointerX, INT16 sPointerY, BOOLEAN fHeld, BOOLEA
 		{
 			gfVRDragPressed = FALSE;
 			if ( !gfVRDragging )
-				return( FALSE );	// a click: 1.13's middle-button action follows
+				return( FALSE );	// a click: 1.13's action follows
 
 			gfVRDragging = FALSE;
 			gfVRDragSwallow = !fViewReleased;
-			// the view settles on the nearest tile middle, where what is drawn and what is picked agree
+			// only on tile middles do drawing and picking agree
 			VRZoomSettle( &gsVRDragSettledX, &gsVRDragSettledY );
 			gfVRDragJustEnded = TRUE;
 			return( TRUE );
@@ -103,8 +97,7 @@ BOOLEAN VRViewDragFrame( INT16 sPointerX, INT16 sPointerY, BOOLEAN fHeld, BOOLEA
 
 	if ( gfVRDragSwallow )
 	{
-		// the release happened where the viewport region did not see it; its old "down" must not
-		// become a click once the mouse is back over the map
+		// released outside the region: its old "down" must not click later
 		if ( !fViewReleased )
 			return( TRUE );
 		gfVRDragSwallow = FALSE;
@@ -132,16 +125,12 @@ BOOLEAN VRViewDragOwnsMiddleButton( )
 	const BOOLEAN fInView = ( gViewportRegion.uiFlags & MSYS_MOUSE_IN_AREA ) ? TRUE : FALSE;
 	const BOOLEAN fViewDown = ( gViewportRegion.ButtonState & MSYS_MIDDLE_BUTTON ) ? TRUE : FALSE;
 
-	// the pointer as Windows has it now (gusMouseXPos follows only when the move is reported, so a
-	// pointer put back would be counted twice)
+	// ask Windows: gusMouseXPos lags, so a pointer put back would count twice
 	SGPPoint pt;
 	GetMousePos( &pt );
 	const BOOLEAN fOwned = VRViewDragFrame( (INT16)pt.iX, (INT16)pt.iY, gfMiddleButtonState, fInView && fViewDown, fInView && !fViewDown );
 
-	// Andrzej, 17 December 2026: "Hold the cursor", then "Cursor should be held in place, but in relation
-	// to the map, not the view." The pointer stays on the grabbed spot of the map: where the view's move
-	// since the press puts that spot. Mostly that is where the hand put the pointer anyway; at a map edge
-	// the view stops, and the pointer is put back on the spot while the hand's moves still count.
+	// Keep the pointer on the grabbed spot; at a map edge it is put back.
 	if ( gfVRDragging )
 	{
 		const INT32 n = VRZoomFactor( );
@@ -150,12 +139,10 @@ BOOLEAN VRViewDragOwnsMiddleButton( )
 		const INT32 iDX = gsRenderCenterX - gsVRDragStartX, iDY = gsRenderCenterY - gsVRDragStartY;
 		const INT32 iMovedX = 2 * ( iDX - iDY ) + ( ( n > 1 ) ? sShiftX - gsVRDragStartShiftX : 0 );
 		const INT32 iMovedY = iDX + iDY + ( ( n > 1 ) ? sShiftY - gsVRDragStartShiftY : 0 );
-		// When the spot leaves the screen the pointer waits at its edge, VR_VIEW_DRAG_EDGE pixels in, and
-		// is put back there each frame, so the hand can go on (Andrzej, 17 December 2026: "we should be
-		// able to move the cursor outside the screen (and keep dragging)").
+		// Spot off screen: wait at the screen edge.
 		const INT32 iSpotX = max( VR_VIEW_DRAG_EDGE, min( (INT32)SCREEN_WIDTH - 1 - VR_VIEW_DRAG_EDGE, gsVRDragHoldX - n * iMovedX ) );
 		const INT32 iSpotY = max( VR_VIEW_DRAG_EDGE, min( (INT32)SCREEN_HEIGHT - 1 - VR_VIEW_DRAG_EDGE, gsVRDragHoldY - n * iMovedY ) );
-		const INT32 iTolerance = max( 3, n + 1 );	// the view stands only on whole steps: no twitching for that
+		const INT32 iTolerance = max( 3, n + 1 );	// the view moves in whole steps
 		if ( abs( iSpotX - pt.iX ) > iTolerance || abs( iSpotY - pt.iY ) > iTolerance )
 		{
 			const INT32 iX = iSpotX;
@@ -165,7 +152,6 @@ BOOLEAN VRViewDragOwnsMiddleButton( )
 			gsVRDragSeenY = (INT16)iY;
 		}
 	}
-	// the drag has ended and the view settled a little: the pointer goes along, staying on its spot
 	if ( gfVRDragJustEnded )
 	{
 		gfVRDragJustEnded = FALSE;
@@ -226,13 +212,13 @@ void VRViewDragTest( const char* szArgs, VRViewDragLog Log )
 			fOwned |= VRViewDragFrame( (INT16)( sX0 + dx + ( dx2 - dx ) * i / 10 ), (INT16)( sY0 + dy + ( dy2 - dy ) * i / 10 ), TRUE, TRUE, FALSE );
 	const BOOLEAN fDrag = VRViewDragFrame( (INT16)( sX0 + dx2 ), (INT16)( sY0 + dy2 ), FALSE, FALSE, TRUE );
 
-	// where the view would stand without the map's edges: the same rule as the drag, from the start
+	// where the view would stand without map edges
 	const FLOAT dZoom = (FLOAT)VRZoomFactor( );
 	INT16 sFreeX, sFreeY, sFreeShiftX, sFreeShiftY;
 	VRZoomViewFor( sBeforeX, sBeforeY, (FLOAT)sBeforeShiftX - (FLOAT)dx2 / dZoom, (FLOAT)sBeforeShiftY - (FLOAT)dy2 / dZoom,
 		( dZoom > 1.0f ) ? TRUE : FALSE, ( dZoom > 1.0f ) ? FALSE : TRUE, &sFreeX, &sFreeY, &sFreeShiftX, &sFreeShiftY );
 	if ( fDrag )
-		VRZoomNearestTileMiddle( sFreeX, sFreeY, &sFreeX, &sFreeY );	// where the view settles at the release
+		VRZoomNearestTileMiddle( sFreeX, sFreeY, &sFreeX, &sFreeY );
 	INT16 sShiftX, sShiftY;
 	VRZoomShift( &sShiftX, &sShiftY );
 

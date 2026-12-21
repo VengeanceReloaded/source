@@ -189,7 +189,7 @@ BOOLEAN VRHistoryText( UINT8 ubCode, STR16 pString )
 
 void VRQuestIsStarting( UINT8 ubQuest )
 {
-	// a quest that is under way or over can be "started" again; only the first time counts
+	// a quest can be "started" again; only the first time counts
 	if ( gubQuest[ ubQuest ] != QUESTNOTSTARTED )
 		return;
 
@@ -200,23 +200,21 @@ void VRQuestIsStarting( UINT8 ubQuest )
 
 void VRHourlyUpdate( void )
 {
-	// one email an hour, as in the old executable: Weekly Leaks waits when Rajeev has just written
+	// one email an hour: Weekly Leaks waits when Rajeev has just written
 	if ( !VRConmanHourlyUpdate() )
 		VRMendaxHourlyUpdate();
 
-	// a sector can become the player's without the game saying so in the one place that is hooked
+	// catches sectors that became the player's past the hook
 	VRTakeOverHelicopter();
 
-	// militia orders and refusals that no longer hold
+	// drops orders and refusals that no longer hold
 	VRMilitiaCommandHourly();
 
-	// the militia commanders whose hour has come look at the map
 	VRMilitiaCommandersHourly();
 
-	// The Agency explains workers and volunteers once; it never holds back the story's emails, which have their hour of the day
+	// never holds back the story's emails
 	VRNewRulesHourly();
 
-	// the War Office on the laptop, for who has switched it on
 	VRCommandOfficeHourly();
 }
 
@@ -227,7 +225,6 @@ BOOLEAN VRIsVictoryPalaceSector( void )
 
 BOOLEAN VRIsImpActivationCode( const CHAR16* pCode )
 {
-	// The page turns nothing to capitals, so both spellings are asked for, as 1.13 does
-	// with its own code.
+	// the page does not turn input to capitals
 	return ( wcscmp( pCode, L"NO0815" ) == 0 || wcscmp( pCode, L"no0815" ) == 0 );
 }

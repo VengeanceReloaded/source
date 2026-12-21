@@ -1,6 +1,6 @@
 #include "connect.h"
-#include "VRZoom.h"	// VR: zoom of the tactical view
-#include "VRPilot.h"	// VR: Skyrider beside his helicopter
+#include "VRZoom.h"	// VR: zoom
+#include "VRPilot.h"	// VR: Skyrider at his helicopter
 #include <wchar.h>
 #include <cmath>
 #include <cstdio>
@@ -1443,7 +1443,7 @@ UINT32 UIHandleEndTurn( UI_EVENT *pUIEvent )
 	}
 
 	// anv: automatically return to team panel on turn end (better situation overview during enemy turn)
-	if( gGameExternalOptions.fAutoCollapseInventoryOnTurnEnd == TRUE && gsCurInterfacePanel != TEAM_PANEL )	// VR: not when the team panel is already up: setting it again with the squad list open froze the game
+	if( gGameExternalOptions.fAutoCollapseInventoryOnTurnEnd == TRUE && gsCurInterfacePanel != TEAM_PANEL )	// VR: setting it again with the squad list open froze the game
 		SetCurrentInterfacePanel( TEAM_PANEL );
 
 	return( GAME_SCREEN );
@@ -6510,7 +6510,7 @@ BOOLEAN HandleTalkInit(	)
 			// ATE: if our own guy...
 			if ( pTSoldier->bTeam == gbPlayerNum && !AM_AN_EPC( pTSoldier ) )
 			{
-				if ( VRTeammateTalkedTo( pTSoldier ) )	// VR: Skyrider beside his helicopter
+				if ( VRTeammateTalkedTo( pTSoldier ) )	// VR: Skyrider at his helicopter
 					return( FALSE );
 
 				if ( pTSoldier->ubProfile == DIMITRI )

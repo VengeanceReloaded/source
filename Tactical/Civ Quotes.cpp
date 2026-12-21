@@ -1,7 +1,7 @@
 #include <stdio.h>
-#include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
-#include "VRCivVoices.h"	// VR: the voices of V:R's generated people
-#include "VRStory.h"	// VR: V:R's quests and scenes
+#include "VRRoles.h"	// VR: character roles
+#include "VRCivVoices.h"	// VR: civilian voices
+#include "VRStory.h"	// VR: quests and scenes
 #include "types.h"
 #include "Civ Quotes.h"
 #include "mousesystem.h"
@@ -710,7 +710,7 @@ UINT16 DetermineCivQuoteEntry( SOLDIERTYPE *pCiv, UINT16 *pubCivHintToUse, BOOLE
 		}
 	}
 
-	if ( VRCivQuoteFile( pCiv, &FileEDTQUoteID ) ) return( FileEDTQUoteID );	// VR: quote files V:R has for a group 1.13 has none for
+	if ( VRCivQuoteFile( pCiv, &FileEDTQUoteID ) ) return( FileEDTQUoteID );	// VR: quote files for more groups
 
 	// ATE: Cowering people take precedence....
 	if ( ( pCiv->flags.uiStatusFlags & SOLDIER_COWERING ) || ( pCiv->bTeam == CIV_TEAM && ( gTacticalStatus.uiFlags & INCOMBAT ) ) )
@@ -729,7 +729,7 @@ UINT16 DetermineCivQuoteEntry( SOLDIERTYPE *pCiv, UINT16 *pubCivHintToUse, BOOLE
 	if ( pCiv->ubCivilianGroup == FACTORY_KIDS_GROUP )
 	{
 		// Check fact.....
-		if ( CheckFact( FACT_DOREEN_HAD_CHANGE_OF_HEART, 0 ) || !CheckFact( FACT_DOREEN_ALIVE, 0 ) || VRSweatshopChildrenAreFree() )	// VR: or V:R's boss is dead or has given in
+		if ( CheckFact( FACT_DOREEN_HAD_CHANGE_OF_HEART, 0 ) || !CheckFact( FACT_DOREEN_ALIVE, 0 ) || VRSweatshopChildrenAreFree() )	// VR: or V:R's boss is dead or gave in
 		{
 			return( CIV_QUOTE_KID_SLAVES_FREE );
 		}
@@ -845,11 +845,11 @@ UINT16 DetermineCivQuoteEntry( SOLDIERTYPE *pCiv, UINT16 *pubCivHintToUse, BOOLE
 
 			if ( PlayerControlsMine( bMineId ) )
 			{
-				return( VRMinersQuoteFile( CIV_QUOTE_MINERS_FOR_PLAYER ) );	// VR: the workers of an oil rig have files of their own
+				return( VRMinersQuoteFile( CIV_QUOTE_MINERS_FOR_PLAYER ) );	// VR: oil rig workers have their own
 			}
 			else
 			{
-				return( VRMinersQuoteFile( CIV_QUOTE_MINERS_NOT_FOR_PLAYER ) );	// VR: the same
+				return( VRMinersQuoteFile( CIV_QUOTE_MINERS_NOT_FOR_PLAYER ) );	// VR: oil rig workers have their own
 			}
 		}
 	}
@@ -1093,7 +1093,7 @@ BOOLEAN LoadCivQuotesFromSavedGame(CHAR8** ppBuffer)
 // anv: start enemy taunt with probabilty depending on taunt settings
 void PossiblyStartEnemyTaunt( SOLDIERTYPE *pCiv, TAUNTTYPE iTauntType, SoldierID uiTargetID )
 {
-	if ( VRCharacterTaunts( pCiv, iTauntType, uiTargetID ) ) return;	// VR: a character with lines of his own for the moment
+	if ( VRCharacterTaunts( pCiv, iTauntType, uiTargetID ) ) return;	// VR: characters' own lines
 	SOLDIERTYPE *pTarget = NULL;
 	if( uiTargetID != NOBODY )
 	{
@@ -1126,7 +1126,7 @@ void PossiblyStartEnemyTaunt( SOLDIERTYPE *pCiv, TAUNTTYPE iTauntType, SoldierID
 	// sevenfm: allow voice taunts for hostile civilians with group
 	if (pCiv->bTeam != ENEMY_TEAM &&
 		pCiv->bTeam != MILITIA_TEAM &&
-		!(pCiv->bTeam == CIV_TEAM && pCiv->ubCivilianGroup != NON_CIV_GROUP && !pCiv->aiData.bNeutral && gTauntsSettings.fTauntVoice) && !VRFriendlyMemberTaunts( pCiv, iTauntType, pTarget ))	// VR: friendly members of the groups the old executable listed shout too, at their own enemies only
+		!(pCiv->bTeam == CIV_TEAM && pCiv->ubCivilianGroup != NON_CIV_GROUP && !pCiv->aiData.bNeutral && gTauntsSettings.fTauntVoice) && !VRFriendlyMemberTaunts( pCiv, iTauntType, pTarget ))	// VR: friendly groups shout too, at their own enemies only
 	{
 		return;
 	}
@@ -1318,7 +1318,7 @@ void StartEnemyTaunt( SOLDIERTYPE *pCiv, TAUNTTYPE iTauntType, SOLDIERTYPE *pTar
 		return;
 
 	// sevenfm: play audio taunt if possible
-	if (gTauntsSettings.fTauntVoice && !VRSpeaksWrittenTaunts( pCiv ))	// VR: a soldier with one of V:R's new voices says written taunts aloud
+	if (gTauntsSettings.fTauntVoice && !VRSpeaksWrittenTaunts( pCiv ))	// VR: new voices say written taunts
 	{
 		// try to play voice taunt, use noise if gTauntsSettings.fTauntMakeNoise is TRUE
 		PlayVoiceTaunt(pCiv, iTauntType, pTarget);
@@ -1330,7 +1330,7 @@ void StartEnemyTaunt( SOLDIERTYPE *pCiv, TAUNTTYPE iTauntType, SOLDIERTYPE *pTar
 	// anv: check all taunts, and remember those applicable
 	for(UINT16 i=0; i<num_found_taunt; ++i)
 	{
-		// VR: the army's lines go by personality, not by attitude (Vengeance/VRCivVoices.h)
+		// VR: army lines go by personality, not attitude
 		const INT8 bVRFits = VRTauntFitsSpeaker( pCiv, zTaunt[ i ].szText );
 		if ( bVRFits == 0 )
 			continue;
@@ -1349,7 +1349,7 @@ void StartEnemyTaunt( SOLDIERTYPE *pCiv, TAUNTTYPE iTauntType, SOLDIERTYPE *pTar
 			case BRAVEAID:
 				if( !(zTaunt[ i ].uiFlags & TAUNT_A_BRAVE_AID) )
 					continue;
-				break;	// VR: was missing, so a Brave Aid soldier needed the Brave Solo flag as well
+				break;	// VR: was missing: Brave Aid needed the Brave Solo flag too
 			case BRAVESOLO:
 				if( !(zTaunt[ i ].uiFlags & TAUNT_A_BRAVE_SOLO) )
 					continue;
@@ -1968,7 +1968,7 @@ void StartEnemyTaunt( SOLDIERTYPE *pCiv, TAUNTTYPE iTauntType, SOLDIERTYPE *pTar
 		// block this enemy from taunting for a time being
 		uiTauntFinishTimes[pCiv->ubID] = GetJA2Clock() + min( gTauntsSettings.sMaxDelay , max( gTauntsSettings.sMinDelay, FindDelayForString( gzTauntQuote ) + gTauntsSettings.sModDelay ) ); 
 
-		if ( VRSayWrittenTaunt( pCiv, zApplicableTaunts[ iChosenTaunt ].szText ) ) return;	// VR: said aloud in his new voice if it is recorded
+		if ( VRSayWrittenTaunt( pCiv, zApplicableTaunts[ iChosenTaunt ].szText ) ) return;	// VR: aloud if recorded
 		if( gTauntsSettings.fTauntMakeNoise == TRUE )
 			MakeNoise( pCiv->ubID, pCiv->sGridNo, pCiv->pathing.bLevel, pCiv->bOverTerrainType, (UINT8)gTauntsSettings.sVolume, NOISE_VOICE, gzTauntQuote );
 		else
@@ -2152,7 +2152,7 @@ STR VoiceTauntFileName[] =
 	// miss_xxx
 	"MISS",
 	"MISS_GUNFIRE",
-	"MISS_BLADE",	// VR: was "TAUNT_MISS_BLADE", a name no recording has (V:R's are MISS_BLADE), so a missed blade attack was never heard
+	"MISS_BLADE",	// VR: was "TAUNT_MISS_BLADE", which no recording has
 	"MISS_HTH",
 	"MISS_THROWING_KNIFE",
 
@@ -2200,7 +2200,7 @@ BOOLEAN PlayVoiceTaunt(SOLDIERTYPE *pCiv, TAUNTTYPE iTauntType, SOLDIERTYPE *pTa
 
 	strcpy(filename, "VoiceTaunts");
 
-	if ( !VRVoiceTauntFolder( pCiv, filename ) ) {	// VR: V:R's recordings have a layout of their own; 1.13's, down to the closing bracket, is for a soldier V:R has none for
+	if ( !VRVoiceTauntFolder( pCiv, filename ) ) {	// VR: own layout; 1.13's is the fallback
 	// prepare team
 	if (pCiv->bTeam == ENEMY_TEAM)
 	{
@@ -2240,7 +2240,7 @@ BOOLEAN PlayVoiceTaunt(SOLDIERTYPE *pCiv, TAUNTTYPE iTauntType, SOLDIERTYPE *pTa
 		return FALSE;
 	}
 
-	}	// VR: end of 1.13's own layout
+	}	// VR: end of 1.13's layout
 
 	// count possible voices
 	UINT8 ubVoiceCount;
@@ -2281,7 +2281,7 @@ BOOLEAN PlayVoiceTaunt(SOLDIERTYPE *pCiv, TAUNTTYPE iTauntType, SOLDIERTYPE *pTa
 	strcat(filename, "\\");
 
 	// prepare base taunt filename
-	strcat(filename, VRVoiceTauntName( filename, iTauntType, pTarget, VoiceTauntFileName[iTauntType] ));	// VR: a kill by an explosion has a shout of its own where one is recorded
+	strcat(filename, VRVoiceTauntName( filename, iTauntType, pTarget, VoiceTauntFileName[iTauntType] ));	// VR: explosion kills have their own shout
 
 	// count possible extra filenames
 	ubExtraTaunts = 0;
@@ -2303,7 +2303,7 @@ BOOLEAN PlayVoiceTaunt(SOLDIERTYPE *pCiv, TAUNTTYPE iTauntType, SOLDIERTYPE *pTa
 	iRandomTaunt = Random(ubExtraTaunts + 1);
 	if (iRandomTaunt > 0)
 	{
-		sprintf(buf, " %d", iRandomTaunt - 1);	// VR: the extra recordings are numbered from 0, as the count above expects; without the "- 1" the first is never played and the last one asked for does not exist
+		sprintf(buf, " %d", iRandomTaunt - 1);	// VR: extra recordings count from 0
 		strcat(filename, buf);
 	}
 
@@ -2357,7 +2357,7 @@ BOOLEAN PlayVoiceTaunt(SOLDIERTYPE *pCiv, TAUNTTYPE iTauntType, SOLDIERTYPE *pTa
 
 			return FALSE;
 		}
-		VRShowVoiceTauntWords( NULL, pCiv, filename );	// VR: the words of the recording, if it has any
+		VRShowVoiceTauntWords( NULL, pCiv, filename );	// VR: the recording's words, if any
 	}
 
 	return TRUE;

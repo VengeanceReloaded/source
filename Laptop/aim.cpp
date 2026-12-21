@@ -19,7 +19,7 @@
 
 UINT8 MAX_NUMBER_MERCS = 0;
 
-ProfileID			AimMercArray[ NUM_PROFILES ];	// VR: was one byte per merc //MAX_NUMBER_MERCS ];
+ProfileID			AimMercArray[ NUM_PROFILES ];	// VR: was UINT8 //MAX_NUMBER_MERCS ];
 
 AIM_AVAILABLE_TEMP gAimAvailabilityTemp[ NUM_PROFILES ];
 AIM_AVAILABLE gAimAvailability[ NUM_PROFILES ];

@@ -1,6 +1,6 @@
 	#include "laptop.h"
-#include "VRForemen.h"	// VR: mine foremen and oil rig managers
-#include "VRTraits.h"	// VR: the help texts of V:R's traits
+#include "VRForemen.h"	// VR: foremen
+#include "VRTraits.h"	// VR: trait help texts
 	#include "personnel.h"
 	#include "Utilities.h"
 	#include "WCheck.h"
@@ -1297,7 +1297,7 @@ void DisplayCharName( SoldierID Id, INT32 iSlot )
 	if ( gGameExternalOptions.fUseXMLSquadNames && pSoldier->bAssignment < min(ON_DUTY, gSquadNameVector.size() ) )
 		swprintf( sString, L"%s", gSquadNameVector[pSoldier->bAssignment].c_str() );
 	else
-		swprintf( sString, L"%s", VRAssignmentName( pSoldier, pPersonnelAssignmentStrings[pSoldier->bAssignment], TRUE ));	// VR: a mine's or rig's manager is a foreman
+		swprintf( sString, L"%s", VRAssignmentName( pSoldier, pPersonnelAssignmentStrings[pSoldier->bAssignment], TRUE ));	// VR: foreman
 
 	// nick name - assignment
 	FindFontCenterCoordinates(IMAGE_BOX_X-5,0,IMAGE_BOX_WIDTH + 90 , 0,sString,CHAR_NAME_FONT, &sX, &sY );
@@ -7722,7 +7722,7 @@ void AssignPersonnelSkillTraitHelpText( UINT8 ubTraitNumber, BOOLEAN fExpertLeve
 
 				break;
 			}
-			case DRIVER_NT: case PILOT_NT: VRSkillTraitHelpText( ubTraitNumber, fExpertLevel, apStr ); break;	// VR: V:R's traits
+			case DRIVER_NT: case PILOT_NT: VRSkillTraitHelpText( ubTraitNumber, fExpertLevel, apStr ); break;	// VR: own traits
 			case NO_SKILLTRAIT_NT:
 			{
 				swprintf( apStr, L"" );

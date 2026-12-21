@@ -9,7 +9,7 @@
 
 #include "Overhead Types.h"
 #include <Game Clock.h>
-#include "VRMusic.h"	// VR: music modes of V:R's own
+#include "VRMusic.h"	// VR: music modes
 
 static UINT32 uiMusicHandle = NO_SAMPLE;
 static BOOLEAN fMusicPlaying = FALSE;
@@ -179,7 +179,7 @@ void InitializeMusicLists()
 		}
 	}
 
-	VRInitializeMusicLists();	// VR: the credits' own tracks
+	VRInitializeMusicLists();	// VR: credits tracks
 }
 
 static STR PickRandomSongFromList(NewMusicList mode)
@@ -596,7 +596,7 @@ static BOOLEAN StartMusicBasedOnMode(void)
 			break;
 
 		default:
-			if ( STR zVRSong = VRSongForMusicMode( gubMusicMode ) ) { gbFadeSpeed = (INT8)uiMusicVolume; MusicPlay( zVRSong ); break; }	// VR: a mode of V:R's own (the credits)
+			if ( STR zVRSong = VRSongForMusicMode( gubMusicMode ) ) { gbFadeSpeed = (INT8)uiMusicVolume; MusicPlay( zVRSong ); break; }	// VR: own mode (credits)
 			MusicFadeOut();
 			break;
 	}

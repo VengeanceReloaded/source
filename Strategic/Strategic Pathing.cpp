@@ -1,5 +1,5 @@
 	#include "types.h"
-#include "VRMilitiaCommand.h"	// VR: the militia commander's orders go round known enemies
+#include "VRMilitiaCommand.h"	// VR: militia commander
 	#include "worlddef.h"
 	#include <DEBUG.H>
 	#include "strategic.h"
@@ -297,7 +297,7 @@ INT32 FindStratPath(INT16 sStart, INT16 sDestination, INT16 sMvtGroupNumber, BOO
 				continue;
 			}
 
-			if ( VRMilitiaPathAvoids( newLoc, sDestination ) ) continue;	// VR: a militia commander's orders go round sectors where the map shows enemies
+			if ( VRMilitiaPathAvoids( newLoc, sDestination ) ) continue;	// VR: militia orders avoid known enemies
 
 			if( gfPlotToAvoidPlayerInfuencedSectors && newLoc != sDestination )
 			{

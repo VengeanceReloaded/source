@@ -29,7 +29,7 @@
 #ifdef JA2UB
 #include "ub_config.h"
 #endif
-#include "VRMusic.h"	// VR: the credits' music
+#include "VRMusic.h"	// VR: credits music
 
 #define	MAINMENU_TEXT_FILE						"LoadScreens\\MainMenu.edt"
 #define MAINMENU_RECORD_SIZE					80 * 2
@@ -221,7 +221,7 @@ void HandleMainMenuScreen()
 				guiMainMenuExitScreen = CREDIT_SCREEN;
 				gbHandledMainMenu = 0;
 				gfMainMenuScreenExit = TRUE;
-				VRStartCreditsMusic();	// VR: the credits have music of their own, as in old V:R
+				VRStartCreditsMusic();	// VR: credits music
 				break;
 		}
 	}

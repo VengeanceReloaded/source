@@ -12,7 +12,7 @@
 #include "Soldier Control.h"
 
 #include "connect.h"
-#include "VRArrival.h"	// VR: the parachute of hired arrivals
+#include "VRArrival.h"	// VR: parachute arrival
 
 // Defines for Anim inst reading, taken from orig Jagged
 #define	ANIMFILENAME					"BINARYDATA\\ja2bin.dat"
@@ -4197,7 +4197,7 @@ UINT16	DetermineSoldierAnimationSurface( SOLDIERTYPE *pSoldier, UINT16 usAnimSta
 		return( INVALID_ANIMATION_SURFACE );
 	}
 
-	usAnimSurface = VRArrivalSurface( pSoldier, usAnimState, usAnimSurface );	// VR: a hired merc comes down by parachute, not by the rope
+	usAnimSurface = VRArrivalSurface( pSoldier, usAnimState, usAnimSurface );	// VR: parachute, not rope
 
 	// OK - DO SOME MAGIC HERE TO SWITCH BODY TYPES IF WE WANT!
 

@@ -1407,7 +1407,7 @@ INT32 FindSpotMaxDistFromOpponents(SOLDIERTYPE *pSoldier)
 	else if(!TileIsOutOfBounds(pSoldier->sLastTwoLocations[1]))
 		gpWorldLevelData[pSoldier->sLastTwoLocations[1]].uiFlags &= ~(MAPELEMENT_REACHABLE);
 
-	// VR: a neutral civilian does not flee into water: civilians have no animation for cowering there
+	// VR: civilians have no animation for cowering in water
 	const BOOLEAN fVRNeutralCivilian = ( pSoldier->bTeam == CIV_TEAM && ( pSoldier->ubCivilianGroup == NON_CIV_GROUP ||
 		( pSoldier->aiData.bNeutral && gTacticalStatus.fCivGroupHostile[ pSoldier->ubCivilianGroup ] == CIV_GROUP_NEUTRAL ) ||
 		( pSoldier->ubBodyType >= FATCIV && pSoldier->ubBodyType <= CRIPPLECIV ) ) );

@@ -485,14 +485,14 @@ void DisplayLoadScreenWithID( UINT8 ubLoadScreenID )
 
 		if (LOADINGSCREEN_NOTHING <= ubLoadScreenID && ubLoadScreenID <= LOADINGSCREEN_NIGHTBALIME)
 		{
-			strImage.append(LoadScreenNames[ubLoadScreenID]);	// VR: was BuildLoadscreenFilename(..., "sti")
+			strImage.append(LoadScreenNames[ubLoadScreenID]);	// VR: extension added below
 		}
 		else
 		{
 			// for some reason the heli screen is the default
-			strImage.append(LoadScreenNames[0]);	// VR: was BuildLoadscreenFilename(..., "sti")
+			strImage.append(LoadScreenNames[0]);	// VR: extension added below
 		}
-		strImage = FindBestFittingLoadscreenFilename(strImage, (SCREEN_RESOLUTION)iResolution);	// VR: the built-in screens by resolution and as PNG too, as the sectors' own screens are found
+		strImage = FindBestFittingLoadscreenFilename(strImage, (SCREEN_RESOLUTION)iResolution);	// VR: by resolution, PNG too
 		strImage.copy(vs_desc.ImageFile, sizeof(vs_desc.ImageFile)-1);
 	}
 

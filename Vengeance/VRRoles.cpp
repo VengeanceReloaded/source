@@ -37,24 +37,22 @@
 #include "opplist.h"
 #include <wchar.h>
 
-// Tactical/Interface Dialogue.cpp: who is talking to whom
+// Tactical/Interface Dialogue.cpp
 extern SOLDIERTYPE* gpSrcSoldier;
 extern SOLDIERTYPE* gpDestSoldier;
 
-// TacticalAI/NPC.cpp; not in a header there
+// TacticalAI/NPC.cpp, in no header
 BOOLEAN EnsureQuoteFileLoaded( ProfileID ubNPC );
 extern NPCQuoteInfo* gpNPCQuoteInfoArray[NUM_PROFILES];
 
-// ---------------------------------------------------------------------------
-// Wanderer with a vehicle: Cobra and the Jeep
-// ---------------------------------------------------------------------------
+// --- Cobra and the Jeep
 
 BOOLEAN VRMayUseVehicle( ProfileID ubVehicleProfile )
 {
 	if ( ubVehicleProfile == VR_JEEP )
 		return( CheckFact( VR_FACT_OK_USE_COBRAS_JEEP, NO_PROFILE ) );
 
-	// the Pickup is the car Dave sells; Dave and his script are 1.13's, and so is the fact
+	// Dave's car for sale; the fact is 1.13's
 	if ( ubVehicleProfile == VR_PICKUP )
 		return( CheckFact( FACT_OK_USE_HUMMER, NO_PROFILE ) );
 
@@ -63,7 +61,7 @@ BOOLEAN VRMayUseVehicle( ProfileID ubVehicleProfile )
 
 SOLDIERTYPE* VRVehicleToRefuel( void )
 {
-	// as 1.13 chooses between its Hummer and its ice cream truck
+	// as 1.13 chooses between Hummer and ice cream truck
 	SOLDIERTYPE* pPickup = FindSoldierByProfileID( VR_PICKUP, TRUE );
 	SOLDIERTYPE* pJeep = FindSoldierByProfileID( VR_JEEP, TRUE );
 
@@ -75,22 +73,19 @@ SOLDIERTYPE* VRVehicleToRefuel( void )
 	return( pPickup );
 }
 
-// ---------------------------------------------------------------------------
-// Dealer who depends on his neighbours: Hank; the neighbours are Babyface and Dick
-// ---------------------------------------------------------------------------
+// --- Hank, whose neighbours are Babyface and Dick
 
-#define HANK_MORNINGS_UNTIL_CLOSING		6	// 1.13: an event six days to the minute after the action
+#define HANK_MORNINGS_UNTIL_CLOSING		6	// 1.13: an event exactly six days after
 #define HANK_RECORD_OUT_OF_BUSINESS		11
 #define HANK_RECORD_LOYALTY_LOW			7
 
-// the neighbours' sector: F10, as in 1.13
+// F10, as in 1.13
 #define HANK_NEIGHBOURS_SECTOR_X		10
 #define HANK_NEIGHBOURS_SECTOR_Y		MAP_ROW_F
 
 static void HankEarlyMorning( void )
 {
-	// the countdown runs in his profile's counter, which nothing else uses for him;
-	// 0 means none is running
+	// countdown in an otherwise unused counter of his profile; 0: not running
 	MERCPROFILESTRUCT& hank = gMercProfiles[ VR_HANK ];
 
 	if ( hank.bNPCData <= 0 )
@@ -106,7 +101,7 @@ static void HankVictoryInSector( INT16 sSectorX, INT16 sSectorY, INT16 sSectorZ 
 	if ( sSectorZ != 0 || sSectorX != HANK_NEIGHBOURS_SECTOR_X || sSectorY != HANK_NEIGHBOURS_SECTOR_Y )
 		return;
 
-	// only if it was them the player fought, and both are dead
+	// only if both are dead
 	if ( gMercProfiles[ VR_BABYFACE ].bMercStatus != MERC_IS_DEAD || gMercProfiles[ VR_DICK ].bMercStatus != MERC_IS_DEAD )
 		return;
 
@@ -155,19 +150,16 @@ BOOLEAN VRDealerWontBuy( UINT8 ubArmsDealer, UINT16 usItemIndex )
 	if ( ubArmsDealer >= NUM_ARMS_DEALERS )
 		return( FALSE );
 
-	// Hank won't buy guns until his neighbours are dealt with
+	// no guns until his neighbours are dealt with
 	if ( armsDealerInfo[ ubArmsDealer ].ubShopKeeperID == VR_HANK && ( Item[ usItemIndex ].usItemClass & ( IC_GUN | IC_LAUNCHER ) ) )
 		return( !CheckFact( VR_FACT_HANK_NEIGHBOURS_KILLED, VR_HANK ) );
 
 	return( FALSE );
 }
 
-// ---------------------------------------------------------------------------
-// Bribable door guard: Calu
-// ---------------------------------------------------------------------------
+// --- door guard Calu
 
 #define CALU_BRIBE_AMOUNT				WALTER_BRIBE_AMOUNT
-// records of his script
 #define CALU_RECORD_FIRST_MONEY			12
 #define CALU_RECORD_MORE_MONEY			13
 #define CALU_RECORD_WANTS_MORE_FIRST	14
@@ -182,16 +174,14 @@ static void CaluGivenMoney( UINT32 uiMoneyAmount, UINT8* pQuoteValue )
 
 ProfileID VRGrumpyListProfile( ProfileID profile )
 {
-	// Walter is on 1.13's list; so were the slots of Calu and of Natsuko
+	// in old V:R Calu and Natsuko sat in slots on 1.13's list
 	if ( profile == VR_CALU || profile == VR_NATSUKO )
 		return( WALTER );
 
 	return( profile );
 }
 
-// ---------------------------------------------------------------------------
-// Sweatshop boss: Cockeye
-// ---------------------------------------------------------------------------
+// --- sweatshop boss Cockeye
 
 BOOLEAN VRIsSweatshopBoss( ProfileID profile )
 {
@@ -218,38 +208,32 @@ static void CockeyeDied( void )
 	{
 		if ( CheckFact( VR_FACT_COCKEYE_HAD_CHANGE_OF_HEART, 0 ) )
 		{
-			// the player killed him after talking him round: the bonus for sparing him is lost
-			// again, worked out as 1.13 does it for the town's feeling towards the rebels
+			// killed after being talked round: takes back the bonus for sparing him, as 1.13 computes it
 			UINT32 uiLoyaltyChange = LOYALTY_BONUS_CHILDREN_FREED_DOREEN_SPARED;
 			uiLoyaltyChange *= ( 5 * gubTownRebelSentiment[ bTown ] ) * ( 5 * gubTownRebelSentiment[ bTown ] );
 			uiLoyaltyChange /= 100 * 100;
 			DecrementTownLoyalty( bTown, uiLoyaltyChange );
 		}
 
-		// the points for freeing the children by killing him
 		IncrementTownLoyalty( bTown, LOYALTY_BONUS_CHILDREN_FREED_DOREEN_KILLED );
 	}
 
-	// one check for "the children may go", whichever way it came about
+	// the one check for "children may go", however it came about
 	SetFactTrue( VR_FACT_COCKEYE_HAD_CHANGE_OF_HEART );
 	EndQuest( VR_QUEST_FREE_CHILDREN, gWorldSectorX, gWorldSectorY );
 	if ( !CheckFact( FACT_KIDS_ARE_FREE, 0 ) )
 		HandleNPCDoAction( VR_COCKEYE, NPC_ACTION_FREE_KIDS, 0 );
 }
 
-// ---------------------------------------------------------------------------
-// Shotgun wedding: Dick asks, Babyface fetches
-// ---------------------------------------------------------------------------
+// --- shotgun wedding: Dick asks, Babyface fetches
 
 #define DICK_RECORD_MERC_SAID_YES		11
 #define DICK_RECORD_MERC_SAID_NO		12
-#define DICK_KEY_ID						38	// the key Dick hands over, as 1.13's Daryl
+#define DICK_KEY_ID						38	// as 1.13's Daryl
 #define BABYFACE_RECORD_FETCH			10
 #define BABYFACE_RECORD_ARRIVED			11
 
-// The merc who said yes is kept in Dick's profile between the question and the
-// wedding. 1.13 keeps it in one signed byte, which fails for a profile above 127;
-// here it takes both of the profile's spare bytes.
+// Who said yes, kept in both spare bytes of Dick's profile (1.13's one signed byte fails above 127).
 static void RememberSpouse( ProfileID profile )
 {
 	gMercProfiles[ VR_DICK ].bNPCData = (INT8)(UINT8)( profile & 0xFF );
@@ -272,7 +256,6 @@ static void MarryDickAnswered( UINT8 ubExitValue )
 	{
 		RememberSpouse( gpSrcSoldier->ubProfile );
 
-		// the key Dick gives to the player
 		SOLDIERTYPE* pDick = FindSoldierByProfileID( VR_DICK, FALSE );
 		if ( pDick )
 		{
@@ -287,8 +270,7 @@ static void MarryDickAnswered( UINT8 ubExitValue )
 	}
 }
 
-// Babyface's records 10 and 11 send him to the merc: the tile he walks to is set
-// here, next to where the merc stands (1.13: UpdateDarrelScriptToGoTo).
+// Sets the tile next to the merc for Babyface's records 10 and 11 (1.13: UpdateDarrelScriptToGoTo).
 static void SendBabyfaceTo( SOLDIERTYPE* pMerc )
 {
 	UINT8 ubDummyDirection;
@@ -318,12 +300,11 @@ static void MarryOffTheMerc( void )
 	if ( !pMerc || !gpDestSoldier )
 		return;
 
-	// shown on the personnel screen
 	gMercProfiles[ pMerc->ubProfile ].ubMiscFlags2 |= PROFILE_MISC_FLAG2_MARRIED_TO_HICKS;
 
 	AddHistoryToPlayersLog( HISTORY_MERC_MARRIED_OFF, pMerc->ubProfile, GetWorldTotalMin(), gWorldSectorX, gWorldSectorY );
 
-	// Flo marrying into the family is something Speck has an opinion on
+	// Speck has an opinion on Flo marrying
 	if ( pMerc->ubProfile == FLO )
 	{
 		SetFactTrue( FACT_PC_MARRYING_DARYL_IS_FLO );
@@ -341,7 +322,6 @@ static void MarryOffTheMerc( void )
 	SendBabyfaceTo( pMerc );
 	TriggerNPCRecord( VR_BABYFACE, BABYFACE_RECORD_FETCH );
 
-	// the merc leaves the team: on the personnel screen's list of the departed
 	AddCharacterToOtherList( pMerc );
 }
 
@@ -350,11 +330,8 @@ BOOLEAN VRIsHeadOfTheFamily( ProfileID profile )
 	return( profile == VR_BABYFACE );
 }
 
-// ---------------------------------------------------------------------------
-// Hospital doctor: Doc
-// ---------------------------------------------------------------------------
+// --- hospital doctor Doc
 
-// records of his script
 #define DOC_RECORD_TAKES_CASH			7
 #define DOC_RECORD_TREATS_ONE			25
 #define DOC_RECORD_TREATS_SEVERAL		26
@@ -378,8 +355,7 @@ UINT16 VRDoctorFact( UINT16 usFact, ProfileID ubDoctor )
 	return( usFact );
 }
 
-// He has named his price and is handed money. What the hospital holds, and what it
-// owes back, are 1.13's: there is one hospital till.
+// He has named his price and is handed money. The hospital's till and refund are 1.13's.
 static void DocGivenMoney( UINT32 uiMoneyAmount, UINT8* pQuoteValue )
 {
 	INT32 iCost = (INT32)CalcMedicalCost( VR_DOC );
@@ -387,20 +363,20 @@ static void DocGivenMoney( UINT32 uiMoneyAmount, UINT8* pQuoteValue )
 
 	if ( iMoney + giHospitalTempBalance + giHospitalRefund >= iCost )
 	{
-		// enough: his answer depends on how many there are to treat
+		// enough: the answer depends on how many need treatment
 		if ( CheckFact( FACT_WOUNDED_MERCS_NEARBY, VR_DOC ) )
 			*pQuoteValue = DOC_RECORD_TREATS_SEVERAL;
 		else if ( CheckFact( FACT_ONE_WOUNDED_MERC_NEARBY, VR_DOC ) )
 			*pQuoteValue = DOC_RECORD_TREATS_ONE;
 
-		// 1.13 means to stop at nothing owed here but, mixing signed and unsigned, never does
+		// 1.13 means to stop at 0 too, but mixes signed and unsigned
 		if ( giHospitalRefund > 0 )
 			giHospitalRefund = __max( 0, giHospitalRefund - iCost + iMoney );
 		giHospitalTempBalance = 0;
 	}
 	else
 	{
-		// not enough: he keeps it towards the bill and says what is missing
+		// not enough: kept towards the bill
 		ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, Message[ STR_NEED_TO_GIVE_MONEY ], gMercProfiles[ VR_DOC ].zNickname,
 			FormatMoney( iCost - iMoney - giHospitalTempBalance ).data() );
 		*pQuoteValue = DOC_RECORD_NOT_ENOUGH;
@@ -408,19 +384,18 @@ static void DocGivenMoney( UINT32 uiMoneyAmount, UINT8* pQuoteValue )
 	}
 }
 
-// A merc hands him money, and a record of his script takes money.
+// A merc hands him money, and a script record takes it.
 static void DocConsidersMoney( UINT32 uiMoneyAmount, INT16 sRecordAction, UINT8 ubRecordFound, UINT8* pubQuoteNum )
 {
 	MERCPROFILESTRUCT& doc = gMercProfiles[ VR_DOC ];
 
 	if ( CheckFact( FACT_VINCE_EXPECTING_MONEY, VR_DOC ) || sRecordAction == NPC_ACTION_DONT_ACCEPT_ITEM )
 	{
-		// he has named his price: it counts towards the bill
 		DocGivenMoney( uiMoneyAmount, pubQuoteNum );
 	}
 	else if ( doc.iBalance < 0 )
 	{
-		// the player owes him: it goes towards the debt, and the record that was found answers
+		// towards the player's debt; the record found answers
 		doc.iBalance += (INT32)uiMoneyAmount;
 		doc.uiTotalCostToDate += uiMoneyAmount;
 		if ( doc.iBalance > 0 )
@@ -430,21 +405,18 @@ static void DocConsidersMoney( UINT32 uiMoneyAmount, INT16 sRecordAction, UINT8 
 	}
 	else
 	{
-		// he has asked for nothing and is owed nothing: he just takes it
+		// asked for nothing, owed nothing: just takes it
 		*pubQuoteNum = DOC_RECORD_TAKES_CASH;
 	}
 }
 
-// ---------------------------------------------------------------------------
-// Runaway boy: Pacos, and Manuel who wants him back
-// ---------------------------------------------------------------------------
+// --- runaway boy Pacos, and Manuel
 
 #define PACOS_DAYS_IN_HIDING			3
 #define MANUEL_RECORD_SEES_PACOS_DIE	17
 #define MANUEL_SEES_WITHIN				10	// tiles
 
-// Where the boy hides first and where he moves on to are the settings 1.13 has for
-// its runaway boy ([San Mona] JOEY_... in Mod_Settings.ini): V:R has one such boy.
+// Hiding places are 1.13's [San Mona] JOEY_... settings in Mod_Settings.ini.
 static void PutPacosIn( UINT8 ubSectorX, UINT8 ubSectorY, UINT8 ubSectorZ )
 {
 	gMercProfiles[ VR_PACOS ].sSectorX = ubSectorX;
@@ -470,7 +442,7 @@ BOOLEAN VRPlaysAnotherPart( ProfileID ub113Profile )
 	return( ub113Profile == JOEY || ub113Profile == DARREL || ub113Profile == PACOS || ub113Profile == IGGY );
 }
 
-// Only while he is a civilian, as in 1.13: an escorted boy is on the player's team.
+// Only while a civilian: an escorted boy is on the player's team.
 static void PacosDied( SOLDIERTYPE* pPacos )
 {
 	INT8 bTown = gMercProfiles[ VR_MANUEL ].bTown;
@@ -479,35 +451,30 @@ static void PacosDied( SOLDIERTYPE* pPacos )
 	if ( pManuel && ( PythSpacesAway( pManuel->sGridNo, pPacos->sGridNo ) < MANUEL_SEES_WITHIN ||
 					  SoldierToSoldierLineOfSightTest( pManuel, pPacos, TRUE ) != 0 ) )
 	{
-		// Manuel sees it: his record has him die of it (action 828)
+		// seeing it kills Manuel (action 828)
 		TriggerNPCRecord( VR_MANUEL, MANUEL_RECORD_SEES_PACOS_DIE );
 		if ( bTown != BLANK_SECTOR )
 			DecrementTownLoyalty( bTown, LOYALTY_PENALTY_MARTHA_HEART_ATTACK );
 	}
 	else if ( bTown != BLANK_SECTOR )
 	{
-		// he does not see it, but the town hears of it
 		DecrementTownLoyalty( bTown, LOYALTY_PENALTY_JOEY_KILLED );
 	}
 }
 
-// ---------------------------------------------------------------------------
-// Hired local who changes sides: Ilya
-// ---------------------------------------------------------------------------
+// --- Ilya, who may change sides
 
 #define ILYA_RECORD_SEES_SQUAD			9
 
-// the fact's values, as 1.13's for its Iggy
+// the fact's values, as 1.13's for Iggy
 #define ILYA_ARMY_MAY_TAKE_HIM			1
 #define ILYA_ARMY_HAS_TAKEN_HIM			2
 
-// 1.13 also moves its Iggy to the sector of the settings when progress reaches 70%.
-// Ilya had a copy of that until 28 November 2026 (Andrzej, asked whether it stays now
-// that Iggy's own is gone: "Remove."): he is at home in H10 from the start.
+// Unlike 1.13's Iggy he is not moved at 70% progress: he is at home in H10 from the start.
 
 void VRRolesPlayerLeavesTeam( SOLDIERTYPE* pSoldier )
 {
-	// he was not paid: the army may have him
+	// unpaid: the army may have him
 	if ( pSoldier->ubProfile == VR_ILYA && gMercProfiles[ VR_ILYA ].iBalance < 0 )
 		gubFact[ VR_FACT_ILYA_AVAILABLE_TO_ARMY ] = ILYA_ARMY_MAY_TAKE_HIM;
 }
@@ -532,7 +499,7 @@ ProfileID VRArmyListProfile( ProfileID profile )
 
 void VRRolesSeesPlayer( SOLDIERTYPE* pViewer )
 {
-	// in the army's ranks, the first time he sees the squad
+	// in the army, first sight of the squad
 	if ( pViewer->ubProfile != VR_ILYA || pViewer->bTeam == CIV_TEAM || pViewer->bTeam == gbPlayerNum )
 		return;
 	if ( gMercProfiles[ VR_ILYA ].ubMiscFlags2 & PROFILE_MISC_FLAG2_SAID_FIRSTSEEN_QUOTE )
@@ -540,23 +507,20 @@ void VRRolesSeesPlayer( SOLDIERTYPE* pViewer )
 
 	TriggerNPCRecord( VR_ILYA, ILYA_RECORD_SEES_SQUAD );
 	gMercProfiles[ VR_ILYA ].ubMiscFlags2 |= PROFILE_MISC_FLAG2_SAID_FIRSTSEEN_QUOTE;
-	// the squad knows where the voice came from
 	gbPublicOpplist[ gbPlayerNum ][ pViewer->ubID ] = HEARD_THIS_TURN;
 }
 
-// ---------------------------------------------------------------------------
-// Hired locals
-// ---------------------------------------------------------------------------
+// --- hired locals
 
 BOOLEAN VRRecruitIsCovertCivilian( ProfileID profile )
 {
-	// the characters that sat in the slots of Devin, Hamous, Vince and Maddog
+	// old slots of Devin, Hamous, Vince and Maddog
 	return( profile == VR_TNT || profile == VR_COBRA || profile == VR_FISH || profile == VR_GORDON );
 }
 
 BOOLEAN VRRecruitIsCovertSoldier( ProfileID profile )
 {
-	// ... of 1.13's Iggy
+	// old slot of 1.13's Iggy
 	return( profile == VR_ILYA );
 }
 
@@ -577,7 +541,7 @@ BOOLEAN VRMercEntryUnlockedByLeaving( UINT32 uiEntry )
 	if ( IsMercDead( gConditionsForMercAvailability[ uiEntry ].ProfilId ) )
 		return( FALSE );
 
-	// the personnel lists of those who left: fired, and gone for another reason
+	// personnel lists: fired, left for another reason
 	for ( UINT32 i = 0; i < 256; ++i )
 	{
 		if ( LaptopSaveInfo.ubLeftCharactersList[ i ] == sProfile || LaptopSaveInfo.ubOtherCharactersList[ i ] == sProfile )
@@ -588,13 +552,11 @@ BOOLEAN VRMercEntryUnlockedByLeaving( UINT32 uiEntry )
 
 BOOLEAN VRRecruitQuitsOverHate( ProfileID profile )
 {
-	// ... of Devin and of 1.13's Iggy
+	// old slots of Devin and 1.13's Iggy
 	return( profile == VR_TNT || profile == VR_ILYA );
 }
 
-// ---------------------------------------------------------------------------
-// The hooks
-// ---------------------------------------------------------------------------
+// --- hooks
 
 void VRRolesEarlyMorning( void )
 {
@@ -619,7 +581,6 @@ void VRRolesUpdateComputedFact( UINT16 usFact )
 			break;
 
 		case VR_FACT_PACOS_IN_C5:
-			// the sector he moves on to; C5 by V:R's settings, where 1.13 has the number in code
 			gubFact[ usFact ] = CheckNPCSector( VR_PACOS, gModSettings.ubJoeyAlternateSectorX, gModSettings.ubJoeyAlternateSectorY,
 												(INT8)gModSettings.ubJoeyAlternateSectorZ );
 			break;
@@ -691,12 +652,10 @@ BOOLEAN VRRolesNPCSystemEvent( UINT32 uiEvent )
 
 	if ( uiEvent == NPC_SYSTEM_EVENT_ACTION_PARAM_BONUS + VR_NPC_ACTION_ADD_PACOS_TO_WORLD )
 	{
-		// the boy moves on, unless he is dead, escorted or no longer in hiding
 		if ( gMercProfiles[ VR_PACOS ].bMercStatus != MERC_IS_DEAD && !CheckFact( VR_FACT_PACOS_ESCORTED, 0 ) && PacosIsInHiding() )
 		{
 			if ( FindSoldierByProfileID( VR_PACOS, FALSE ) )
 			{
-				// the player is looking at him: try again in an hour
 				AddSameDayStrategicEvent( EVENT_SET_BY_NPC_SYSTEM, GetWorldMinutesInDay() + 60, uiEvent );
 			}
 			else
@@ -723,7 +682,7 @@ BOOLEAN VRRolesDoAction( ProfileID ubTargetNPC, UINT16 usActionCode )
 			return( TRUE );
 
 		case VR_NPC_ACTION_HANK_GOING_BACK_IN_BUSINESS:
-			// nothing to do, as in 1.13: the fact was cleared when the fight was won
+			// nothing to do: the fact was cleared when the fight was won
 			return( TRUE );
 
 		case VR_NPC_ACTION_HISTORY_HANK_OUT_OF_BUSINESS:
@@ -748,7 +707,7 @@ BOOLEAN VRRolesDoAction( ProfileID ubTargetNPC, UINT16 usActionCode )
 
 		case VR_NPC_ACTION_TRIGGER_MARRY_DICK_PROMPT:
 		{
-			// as 1.13 asks for its Daryl, in V:R's words: "Agree to assist <name>?"
+			// "Agree to assist <name>?"
 			CHAR16 zPrompt[ 256 ];
 			swprintf( zPrompt, 256, VRText( VR_TEXT_ASSIST_PROMPT ), gMercProfiles[ ubTargetNPC ].zNickname );
 			DeleteTalkingMenu();
@@ -761,7 +720,7 @@ BOOLEAN VRRolesDoAction( ProfileID ubTargetNPC, UINT16 usActionCode )
 			return( TRUE );
 
 		case VR_NPC_ACTION_ADD_PACOS_TO_WORLD:
-			// the boy goes into hiding; three days later he moves on (VRRolesNPCSystemEvent)
+			// moves on three days later (VRRolesNPCSystemEvent)
 			PutPacosIn( gModSettings.ubJoeyPrimarySectorX, gModSettings.ubJoeyPrimarySectorY, gModSettings.ubJoeyPrimarySectorZ );
 			AddFutureDayStrategicEvent( EVENT_SET_BY_NPC_SYSTEM, GetWorldMinutesInDay(),
 				NPC_SYSTEM_EVENT_ACTION_PARAM_BONUS + VR_NPC_ACTION_ADD_PACOS_TO_WORLD, PACOS_DAYS_IN_HIDING );

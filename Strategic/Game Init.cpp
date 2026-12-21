@@ -1,5 +1,5 @@
 	#include "sgp.h"
-#include "VRMilitiaCommander.h"	// VR: nobody commands the militia in a new game
+#include "VRMilitiaCommander.h"	// VR: militia command
 	#include "jascreens.h"
 	#include "laptop.h"
 	#include "worlddef.h"
@@ -542,7 +542,7 @@ BOOLEAN InitNewGame( BOOLEAN fReset )
 		IniLuaGlobal();//Lua
 	}
 	
-	VRMilitiaNewGame();	// VR: nobody commands the militia yet
+	VRMilitiaNewGame();	// VR: no commander yet
 
 	//reset autosave
 	AutoSaveToSlot[0] = FALSE;
@@ -625,7 +625,7 @@ fFirstTimeInMapScreen = TRUE;
 	// Do not hide any person names
 	if ( gGameExternalOptions.fIndividualHiddenPersonNames == FALSE )
 	{
-		for (int i=0;i<NUM_PROFILES;i++)	// VR: 500 in 1.13; one hidden name per profile
+		for (int i=0;i<NUM_PROFILES;i++)	// VR: was 500
 		{
 			zHiddenNames[i].Hidden = FALSE;
 		}	
@@ -1130,7 +1130,7 @@ void ReStartingGame()
 	//Legion by Jazz
 	if ( gGameExternalOptions.fIndividualHiddenPersonNames == FALSE )
 	{
-		for (int i=0;i<NUM_PROFILES;i++)	// VR: 500 in 1.13; one hidden name per profile
+		for (int i=0;i<NUM_PROFILES;i++)	// VR: was 500
 		{
 			zHiddenNames[i].Hidden = FALSE;
 		}

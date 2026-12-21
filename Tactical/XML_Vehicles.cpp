@@ -120,7 +120,7 @@ newCarEndElementHandle(void *userData, const XML_Char *name)
 		{
 			pData->curElement = ELEMENT_LIST;	
 			
-			if ( pData->curNewCar.uiIndex >= NUM_PROFILES ) { }	// VR: the index is two bytes now and has to be checked
+			if ( pData->curNewCar.uiIndex >= NUM_PROFILES ) { }	// VR: two bytes now, so checked
 			else if (!NewCar_TextOnly)
 			{	
 				gNewVehicle[pData->curNewCar.uiIndex].uiIndex = pData->curNewCar.uiIndex;
@@ -154,7 +154,7 @@ newCarEndElementHandle(void *userData, const XML_Char *name)
 		else if(strcmp(name, "uiIndex") == 0)
 		{
 			pData->curElement = ELEMENT;
-			pData->curNewCar.uiIndex	= (UINT16) atol(pData->szCharData);	// VR: was cut to a byte
+			pData->curNewCar.uiIndex	= (UINT16) atol(pData->szCharData);	// VR: was UINT8
 		}
 		else if(strcmp(name, "MvtTypes") == 0)
 		{

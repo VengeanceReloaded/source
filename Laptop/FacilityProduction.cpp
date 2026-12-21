@@ -17,7 +17,7 @@
 #include "Strategic Town Loyalty.h"
 #include "strategic.h"
 #include "BaseTable.h"
-#include "VRFacilities.h"	// VR: which sector a production line is in
+#include "VRFacilities.h"	// VR: production by sector
 
 // Every member below is specialised for each table, and nothing else defines them.
 // The specialisations have to be visible before the first use instantiates one.
@@ -208,7 +208,7 @@ void FilterProductionData()
 					for ( std::vector<PRODUCTION_LINE>::iterator prodit = gFacilityTypes[cnt].ProductionData.begin(), proditend = gFacilityTypes[cnt].ProductionData.end(); prodit != proditend;
 						++prodit, ++productioncnt )
 					{
-						if ( !VRProductionLineIsHere( *prodit, sector ) ) continue;	// VR: some lines belong to one sector only (VRFacilities.h)
+						if ( !VRProductionLineIsHere( *prodit, sector ) ) continue;	// VR: some lines belong to one sector
 						PRODUCTIONLINE_DATA data;
 						data.sector = sector;
 						data.facilitytype = cnt;

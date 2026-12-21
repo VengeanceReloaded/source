@@ -9,15 +9,14 @@
 #include "BufferMan.h"
 #include <string.h>
 
-// the highest list number must fit the UINT8 that names a list
 static_assert( VR_SIGHTING_LISTS <= 256, "a sighting list is named by one byte" );
 
-// who radioed last, per side of its own; the teams keep theirs in gTacticalStatus
+// the teams keep theirs in gTacticalStatus
 static SoldierID gVRLastMercToRadio[ VR_OWN_SIDE_LISTS ];
 
 UINT8 VRSightingList( const SOLDIERTYPE* pSoldier )
 {
-	// only civilian groups get a side of their own
+	// only civilian groups get their own side
 	if ( pSoldier->bTeam == CIV_TEAM && VRIsOwnSide( pSoldier->bSide ) )
 		return( (UINT8)( MAXTEAMS + ( pSoldier->bSide - VR_FIRST_OWN_SIDE ) ) );
 
@@ -64,15 +63,12 @@ void VRResetOwnSideLists( void )
 		ResetList( (UINT8)uiList );
 }
 
-// What DecayPublicOpplist does for a team's list, for the list of one side: a copy of
-// that function without the parts that belong to the team as a whole (the team's own
-// "last to radio", and the watched locations of its members, which DecayPublicOpplist
-// has just aged for the whole team).
+// Copy of DecayPublicOpplist without what belongs to the whole team (its last to radio, watched locations).
 static void DecayOwnSideList( UINT8 ubList )
 {
 	BOOLEAN fNobodyKnown = TRUE;
 
-	// the loudest noise fades; it is forgotten once it is gone
+	// fades, then is forgotten
 	if ( gubPublicNoiseVolume[ ubList ] > 0 )
 	{
 		if ( gTacticalStatus.uiFlags & INCOMBAT )
@@ -88,7 +84,6 @@ static void DecayOwnSideList( UINT8 ubList )
 	{
 		SOLDIERTYPE* pSoldier = MercSlots[ uiLoop ];
 
-		// every living soldier who is not one of the list's own
 		if ( !pSoldier || !pSoldier->stats.bLife || VRUsesSightingList( pSoldier, ubList ) )
 			continue;
 
@@ -98,18 +93,16 @@ static void DecayOwnSideList( UINT8 ubList )
 
 		fNobodyKnown = FALSE;
 
-		// seen or heard a while ago: one step older
 		if ( *pbPublOL >= SEEN_THIS_TURN )
 			( *pbPublOL )++;
 		else if ( *pbPublOL <= HEARD_THIS_TURN )
 			( *pbPublOL )--;
 
-		// too long ago to remember: forget him, and where he was
+		// too long ago: forget him and where he was
 		if ( *pbPublOL > OLDEST_SEEN_VALUE || *pbPublOL < OLDEST_HEARD_VALUE )
 			UpdatePublic( ubList, pSoldier->ubID, NOT_HEARD_OR_SEEN, NOWHERE, 0 );
 	}
 
-	// nobody left that the side knows about: forget who made the last radio call
 	if ( fNobodyKnown )
 		gVRLastMercToRadio[ ubList - MAXTEAMS ] = NOBODY;
 }
@@ -119,7 +112,6 @@ void VRDecayOwnSideLists( INT8 bTeam )
 	if ( bTeam != CIV_TEAM )
 		return;
 
-	// the sides that have someone here
 	BOOLEAN fInUse[ VR_OWN_SIDE_LISTS ] = { FALSE };
 	BOOLEAN fAny = FALSE;
 
@@ -147,11 +139,9 @@ void VRDecayOwnSideLists( INT8 bTeam )
 	}
 }
 
-// ---------------------------------------------------------------------------
-// Saved games
-// ---------------------------------------------------------------------------
+// --- saved games
 
-// What is written for one list, after the byte that says which side it belongs to.
+// What follows the byte naming the side.
 struct VR_SAVED_SIGHTING_LIST
 {
 	INT8	bOpplist[ TOTAL_SOLDIERS ];
@@ -232,7 +222,7 @@ BOOLEAN VRLoadSightingLists( CHAR8** ppBuffer )
 {
 	VRResetOwnSideLists();
 
-	// saves from before the sides had lists of their own hold nothing for them
+	// older saves hold nothing for them
 	if ( gubVRLoadingSaveGameVersion < VR_SAVE_OWN_SIDE_SIGHTING_LISTS )
 		return( TRUE );
 

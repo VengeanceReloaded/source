@@ -1,4 +1,4 @@
-# Vengeance: Reloaded code that sits on top of 1.13. See README.md in this folder.
+# Vengeance: Reloaded code that sits on top of 1.13. See docs/overview.md.
 set(VengeanceSrc
 "${CMAKE_CURRENT_SOURCE_DIR}/VRArrival.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRArtillery.cpp"

@@ -1,6 +1,6 @@
 
 #include "WorldDat.h"
-#include "VRTilePool.h"	// VR: the tile pool
+#include "VRTilePool.h"	// VR: tile pool
 #include "sysutil.h"
 	#include "Utilities.h"
 	#include "renderworld.h"
@@ -173,10 +173,10 @@ void InitNewOverheadDB( UINT8 ubTilesetID )
 		// Create video object
 
 		// Adjust for BPP
-		FilenameForBPP( (STR)VRTilePoolFileName( uiLoop, ubTilesetID ), cFileBPP);	// VR: was gTilesets[ ubTilesetID ].TileSurfaceFilenames[ uiLoop ]; a pool type has its name on every map
+		FilenameForBPP( (STR)VRTilePoolFileName( uiLoop, ubTilesetID ), cFileBPP);	// VR: pool types keep their name on every map
 
 		// Adjust for tileset position
-		sprintf( cAdjustedFile, "TILESETS\\%d\\T\\%s", VRTilePoolFolder( uiLoop, ubTilesetID ), cFileBPP );	// VR: was ubTilesetID; a pool type's small tiles are in its own tileset's folder
+		sprintf( cAdjustedFile, "TILESETS\\%d\\T\\%s", VRTilePoolFolder( uiLoop, ubTilesetID ), cFileBPP );	// VR: pool types have their own tileset's folder
 
 		VObjectDesc.fCreateFlags = VOBJECT_CREATE_FROMFILE;
 		strcpy( VObjectDesc.ImageFile, cAdjustedFile);
@@ -203,7 +203,7 @@ void InitNewOverheadDB( UINT8 ubTilesetID )
 				// TRY loading from default directory
 				FilenameForBPP( gTilesets[ TLS_GENERIC_1 ].TileSurfaceFilenames[ uiLoop ], cFileBPP);
 				// Adjust for tileset position
-				sprintf( cAdjustedFile, "TILESETS\\%d\\T\\%s", VRTilePoolFolder( uiLoop, 0 ), cFileBPP );	// VR: was the base tileset's folder; a pool type's small tiles are in its own tileset's
+				sprintf( cAdjustedFile, "TILESETS\\%d\\T\\%s", VRTilePoolFolder( uiLoop, 0 ), cFileBPP );	// VR: pool types have their own tileset's folder
 			#endif
 
 			// LOAD ONE WE KNOW ABOUT!
@@ -281,7 +281,7 @@ void InitNewOverheadDB( UINT8 ubTilesetID )
 }
 
 
-static void VRFreeSmTileVariantShades( void );	// VR: below, with the colour variants
+static void VRFreeSmTileVariantShades( void );	// VR: defined below
 
 void DeleteOverheadDB( )
 {
@@ -292,7 +292,7 @@ void DeleteOverheadDB( )
 		DeleteVideoObject( gSmTileSurf[ cnt ].vo );
 	}
 
-	VRFreeSmTileVariantShades();	// VR: the colour variants' shade tables go with the small tiles
+	VRFreeSmTileVariantShades();	// VR: colour variants' shade tables
 }
 
 
@@ -2457,12 +2457,9 @@ void CalculateRestrictedMapCoords(INT8 bDirection, INT16 *psX1, INT16 *psY1, INT
 	}
 }
 
-// VR: the overview's colour variants (OVERHEAD_MAP_MODE_DAY and _NIGHT) made 48 shade tables for every small tile
-// picture, all 48 alike, and none was ever freed: the picture is marked as sharing its tables with the tileset
-// (VOBJECT_FLAG_SHADETABLE_SHARED), so DeleteVideoObject leaves them alone. Every time the small tiles were loaded,
-// about 7400 tables of 512 bytes stayed behind (3.7 MB): in the game whenever the overview is opened in a newly
-// loaded sector, in the map editor for every radar map it makes. Now one table per picture, kept here, serves all 48
-// places and is freed with the small tiles (DeleteOverheadDB).
+// VR: one shade table per small tile picture, for all 48 places of the colour variants; freed in
+// DeleteOverheadDB. 1.13 made 48 alike and leaked them: the pictures are marked
+// VOBJECT_FLAG_SHADETABLE_SHARED, so DeleteVideoObject leaves them.
 static UINT16*	gpVRSmTileVariantShade[ NUMBEROFTILETYPES ];
 
 static UINT16* VRSmTileVariantShade( UINT32 uiType, UINT32 uiShade, UINT32 uiRed, UINT32 uiGreen, UINT32 uiBlue, BOOLEAN fMono )
@@ -2519,7 +2516,7 @@ void CopyOverheadDBShadetablesFromTileset( )
 				{
 					for (uiLoop2 = 0; uiLoop2 < HVOBJECT_SHADE_TABLES; uiLoop2++)
 					{
-						gSmTileSurf[uiLoop].vo->pShades[uiLoop2] = VRSmTileVariantShade(uiLoop, uiLoop2, 352, 352, 352, TRUE);	// VR: one table per picture, freed with it
+						gSmTileSurf[uiLoop].vo->pShades[uiLoop2] = VRSmTileVariantShade(uiLoop, uiLoop2, 352, 352, 352, TRUE);	// VR: one table per picture
 					}
 				}
 				break;
@@ -2528,7 +2525,7 @@ void CopyOverheadDBShadetablesFromTileset( )
 				{
 					for (uiLoop2 = 0; uiLoop2 < HVOBJECT_SHADE_TABLES; uiLoop2++)
 					{
-						gSmTileSurf[uiLoop].vo->pShades[uiLoop2] = VRSmTileVariantShade(uiLoop, uiLoop2, 160, 255, 160, TRUE);	// VR: one table per picture, freed with it
+						gSmTileSurf[uiLoop].vo->pShades[uiLoop2] = VRSmTileVariantShade(uiLoop, uiLoop2, 160, 255, 160, TRUE);	// VR: one table per picture
 					}
 				}
 				break;
@@ -2537,7 +2534,7 @@ void CopyOverheadDBShadetablesFromTileset( )
 				{
 					for (uiLoop2 = 0; uiLoop2 < HVOBJECT_SHADE_TABLES; uiLoop2++)
 					{
-						gSmTileSurf[uiLoop].vo->pShades[uiLoop2] = VRSmTileVariantShade(uiLoop, uiLoop2, 100, 100, 100, FALSE);	// VR: one table per picture, freed with it
+						gSmTileSurf[uiLoop].vo->pShades[uiLoop2] = VRSmTileVariantShade(uiLoop, uiLoop2, 100, 100, 100, FALSE);	// VR: one table per picture
 					}
 				}
 				break;
@@ -2554,7 +2551,7 @@ void CopyOverheadDBShadetablesFromTileset( )
 				{
 					for (uiLoop2 = 0; uiLoop2 < HVOBJECT_SHADE_TABLES; uiLoop2++)
 					{
-						gSmTileSurf[uiLoop].vo->pShades[uiLoop2] = VRSmTileVariantShade(uiLoop, uiLoop2, 352, 352, 352, TRUE);	// VR: one table per picture, freed with it
+						gSmTileSurf[uiLoop].vo->pShades[uiLoop2] = VRSmTileVariantShade(uiLoop, uiLoop2, 352, 352, 352, TRUE);	// VR: one table per picture
 					}
 				}
 				break;
@@ -2563,7 +2560,7 @@ void CopyOverheadDBShadetablesFromTileset( )
 				{
 					for (uiLoop2 = 0; uiLoop2 < HVOBJECT_SHADE_TABLES; uiLoop2++)
 					{
-						gSmTileSurf[uiLoop].vo->pShades[uiLoop2] = VRSmTileVariantShade(uiLoop, uiLoop2, 160, 255, 160, TRUE);	// VR: one table per picture, freed with it
+						gSmTileSurf[uiLoop].vo->pShades[uiLoop2] = VRSmTileVariantShade(uiLoop, uiLoop2, 160, 255, 160, TRUE);	// VR: one table per picture
 					}
 				}
 				break;

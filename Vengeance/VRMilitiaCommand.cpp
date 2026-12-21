@@ -38,30 +38,26 @@
 #include <stdlib.h>
 #include <vector>
 
-// In GROUP::uiFlags (1.13 uses the low ten bits): the group is under an order that gOrders holds. Groups are
-// numbered again and again, and a new group never has the bit, so an order left behind by a group that has
-// been dissolved is known to be stale.
+// In GROUP::uiFlags (1.13 uses the low ten bits). Group numbers are reused; a new group lacks the bit,
+// so an order left from a dissolved one is known to be stale.
 #define VR_GROUPFLAG_UNDER_ORDERS	0x40000000
 
-// kept with the reach of an order (MilitiaOrder::ubReach): the militia commander gave it on his own
 #define VR_MILITIA_ORDER_COMMANDERS	0x80
 
-// After a refusal the militia of the sector take no order against enemies from the same leader for this long.
+// How long a sector's militia take no order against enemies from a leader they refused.
 #define VR_MILITIA_REFUSAL_MINUTES	( 6 * 60 )
 
-// The order a militia group is under.
 struct MilitiaOrder
 {
 	UINT8		ubGroupID;
-	UINT8		ubReach;		// how the order reached the group, a VRMilitiaReach, with VR_MILITIA_ORDER_COMMANDERS
-	ProfileID	usLeader;		// who gave it
-	UINT32		uiSetsOffAt;	// the minute the group's wait in its sector ends
+	UINT8		ubReach;		// a VRMilitiaReach, with VR_MILITIA_ORDER_COMMANDERS
+	ProfileID	usLeader;
+	UINT32		uiSetsOffAt;	// minute the wait ends
 };
 
-// A refusal that still holds.
 struct MilitiaRefusal
 {
-	UINT8		ubSector;		// SECTOR( x, y ) of the militia
+	UINT8		ubSector;		// SECTOR( x, y )
 	UINT8		ubFiller;
 	ProfileID	usLeader;
 	UINT32		uiUntil;
@@ -73,9 +69,8 @@ static_assert( sizeof( MilitiaRefusal ) == 8, "the saved militia refusal changed
 static std::vector<MilitiaOrder>	gOrders;
 static std::vector<MilitiaRefusal>	gRefusals;
 static INT32						giTestRoll = -1;
-static BOOLEAN						gfPathAvoidsKnownEnemies = FALSE;	// while a commander's order is plotted
+static BOOLEAN						gfPathAvoidsKnownEnemies = FALSE;
 
-// ---------------------------------------------------------------------------------------------------------
 // Who is in control
 
 static BOOLEAN IsOnTheSpot( SOLDIERTYPE* pSoldier, BOOLEAN fSleepersToo )
@@ -86,7 +81,7 @@ static BOOLEAN IsOnTheSpot( SOLDIERTYPE* pSoldier, BOOLEAN fSleepersToo )
 	if ( pSoldier->flags.fMercAsleep && !fSleepersToo )
 		return( FALSE );
 
-	// held by the enemy, not arrived yet, or away on a job of 1.13's that takes him off the map
+	// captive, not arrived yet, or on a job off the map
 	switch ( pSoldier->bAssignment )
 	{
 		case ASSIGNMENT_POW:
@@ -116,7 +111,7 @@ static BOOLEAN CanRelay( SOLDIERTYPE* pSoldier, BOOLEAN fSleepersToo )
 	return( IsOnTheSpot( pSoldier, fSleepersToo ) && pSoldier->CanUseRadio( FALSE ) );
 }
 
-// Do the two travel together: the same squad or the same vehicle, in the same place?
+// Same squad or vehicle, same place.
 static BOOLEAN SameSquad( SOLDIERTYPE* pOne, SOLDIERTYPE* pOther )
 {
 	if ( pOne == pOther )
@@ -134,8 +129,7 @@ static BOOLEAN SameSquad( SOLDIERTYPE* pOne, SOLDIERTYPE* pOther )
 	return( pOne->bAssignment == VEHICLE && pOne->iVehicleId == pOther->iVehicleId );
 }
 
-// 1.13's radio reach (cases 3 to 5 of CanGiveStrategicMilitiaMoveOrder): the next sector, the town next to
-// the operator, or the operator in the town next to the militia.
+// As 1.13: the next sector, the town next to the operator, or the operator in the town next to it.
 static BOOLEAN RadioReaches( INT16 sMapX, INT16 sMapY, INT16 sOperatorX, INT16 sOperatorY )
 {
 	if ( abs( sMapX - sOperatorX ) + abs( sMapY - sOperatorY ) <= 1 )
@@ -163,8 +157,7 @@ static BOOLEAN RadioReaches( INT16 sMapX, INT16 sMapY, INT16 sOperatorX, INT16 s
 	return( FALSE );
 }
 
-// 1.13's effective leadership as a number from 0 to 100. It is handed back in one signed byte, which a
-// tipsy merc with a leader's background can overflow; such a value can only mean "more than 100".
+// 1.13 returns a signed byte that can overflow: negative means more than 100.
 static INT32 Leadership( SOLDIERTYPE* pSoldier )
 {
 	const INT32 iLeadership = EffectiveLeadership( pSoldier );
@@ -175,13 +168,12 @@ static INT32 Leadership( SOLDIERTYPE* pSoldier )
 	return( iLeadership );
 }
 
-// The closest way a merc reaches the militia of a sector, and the sector his order comes from.
 static UINT8 HowHeReaches( SOLDIERTYPE* pSoldier, INT16 sMapX, INT16 sMapY, BOOLEAN fSleepersToo, INT16* psFromX, INT16* psFromY )
 {
 	*psFromX = pSoldier->sSectorX;
 	*psFromY = pSoldier->sSectorY;
 
-	// in person: in their sector, or anywhere in their town
+	// in person: their sector or town
 	if ( pSoldier->sSectorX == sMapX && pSoldier->sSectorY == sMapY )
 		return( VR_MILITIA_REACH_IN_PERSON );
 
@@ -189,7 +181,7 @@ static UINT8 HowHeReaches( SOLDIERTYPE* pSoldier, INT16 sMapX, INT16 sMapY, BOOL
 	if ( ubTown != BLANK_SECTOR && ubTown == GetTownIdForSector( pSoldier->sSectorX, pSoldier->sSectorY ) )
 		return( VR_MILITIA_REACH_IN_PERSON );
 
-	// by radio: an operator of his squad relays
+	// by radio, through an operator of his squad
 	SoldierID id = gTacticalStatus.Team[ OUR_TEAM ].bFirstID;
 	const SoldierID lastid = gTacticalStatus.Team[ OUR_TEAM ].bLastID;
 	for ( ; id <= lastid; ++id )
@@ -237,7 +229,6 @@ static BOOLEAN FindLeader( INT16 sMapX, INT16 sMapY, BOOLEAN fSleepersToo, VR_MI
 		if ( ubReach == VR_MILITIA_REACH_NONE )
 			continue;
 
-		// the better leader; of equals the closer one
 		const INT32 iLeadership = Leadership( pSoldier );
 		if ( !best.pSoldier || iLeadership > best.iLeadership || ( iLeadership == best.iLeadership && ubReach < best.ubReach ) )
 		{
@@ -288,7 +279,6 @@ BOOLEAN VRMilitiaReachOf( SOLDIERTYPE* pSoldier, INT16 sMapX, INT16 sMapY, VR_MI
 	return( TRUE );
 }
 
-// ---------------------------------------------------------------------------------------------------------
 // The three rules
 
 INT32 VRMilitiaGroupCap( INT32 iLeadership )
@@ -298,7 +288,7 @@ INT32 VRMilitiaGroupCap( INT32 iLeadership )
 
 INT32 VRMilitiaOrderDelayHours( INT32 iLeadership, UINT8 ubReach )
 {
-	// ( 100 - leadership ) / 25, rounded to the nearest hour
+	// ( 100 - leadership ) / 25, rounded
 	INT32 iHours = ( ( 100 - iLeadership ) * 2 + 25 ) / 50;
 
 	if ( ubReach == VR_MILITIA_REACH_RADIO )
@@ -320,8 +310,7 @@ INT32 VRMilitiaRefusalChance( INT32 iEnemies, INT32 iMilitia, INT32 iLeadership 
 	return( max( 0, min( 90, iChance ) ) );
 }
 
-// ---------------------------------------------------------------------------------------------------------
-// What V:R remembers: the orders groups are under, and refusals
+// Orders and refusals
 
 static INT32 Members( GROUP* pGroup )
 {
@@ -365,7 +354,6 @@ static void RememberOrder( GROUP* pGroup, ProfileID usLeader, UINT8 ubReach, UIN
 	pGroup->uiFlags |= VR_GROUPFLAG_UNDER_ORDERS;
 }
 
-// Drops what no longer holds: orders of groups that are gone, refusals that are over.
 static void Purge( void )
 {
 	const UINT32 uiNow = GetWorldTotalMin();
@@ -379,7 +367,7 @@ static void Purge( void )
 			++uiOrder;
 	}
 
-	// a refusal that ends later than one made this minute would end is left from another game
+	// left from another game
 	for ( UINT32 uiRefusal = 0; uiRefusal < gRefusals.size(); )
 	{
 		if ( gRefusals[ uiRefusal ].uiUntil <= uiNow || gRefusals[ uiRefusal ].uiUntil > uiNow + VR_MILITIA_REFUSAL_MINUTES )
@@ -418,7 +406,7 @@ INT32 VRMilitiaHeadingFor( INT16 sMapX, INT16 sMapY )
 		if ( pGroup->usGroupTeam != MILITIA_TEAM || !pGroup->pEnemyGroup )
 			continue;
 
-		// a militia group keeps the waypoints it has passed: the last one is where its way ends
+		// passed waypoints are kept: the last is the destination
 		INT32 iFinalX = pGroup->ubSectorX, iFinalY = pGroup->ubSectorY;
 		for ( WAYPOINT* pWaypoint = pGroup->pWaypoints; pWaypoint; pWaypoint = pWaypoint->next )
 		{
@@ -475,7 +463,6 @@ void VRMilitiaCommandHourly( void )
 	Purge();
 }
 
-// ---------------------------------------------------------------------------------------------------------
 // An order
 
 static void Say( const CHAR16* szText )
@@ -483,8 +470,7 @@ static void Say( const CHAR16* szText )
 	ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, L"%s", szText );
 }
 
-// The part of a path that lies ahead of the group. 1.13 does not shorten the path of a militia group as it
-// marches, so the sectors it has left are still at the front of it.
+// 1.13 leaves the sectors already passed at the front of a militia group's path.
 static PathStPtr PathAhead( GROUP* pGroup, PathStPtr pPath )
 {
 	const UINT32 uiHere = (UINT32)CALCULATE_STRATEGIC_INDEX( pGroup->ubSectorX, pGroup->ubSectorY );
@@ -499,7 +485,6 @@ static PathStPtr PathAhead( GROUP* pGroup, PathStPtr pPath )
 	return( pAhead );
 }
 
-// Does the path lead out of the sector the group is in?
 static BOOLEAN PathLeadsAway( GROUP* pGroup, PathStPtr pPath )
 {
 	return( PathAhead( pGroup, pPath ) != NULL );
@@ -517,7 +502,7 @@ static void LastSectorOfPath( GROUP* pGroup, PathStPtr pPath, INT16* psX, INT16*
 	}
 }
 
-// The first sector on the path where the player's map shows enemies, and how many are really there.
+// The first sector where the player's map shows enemies, and how many are really there.
 static INT32 FirstKnownEnemies( GROUP* pGroup, PathStPtr pPath )
 {
 	for ( PathStPtr pNode = PathAhead( pGroup, pPath ); pNode; pNode = pNode->pNext )
@@ -547,9 +532,7 @@ static PathStPtr NewPathNode( INT32 iX, INT32 iY, PathStPtr pTail )
 	return( pNode );
 }
 
-// The way the group is going by its waypoints, as a path for the map: from the sector it is in, sector by
-// sector to each waypoint it has not reached. A militia group keeps the waypoints it has passed and counts
-// them off (GROUP::ubNextWaypointID).
+// The remaining way as a map path. Passed waypoints are kept, counted off by ubNextWaypointID.
 static PathStPtr PathFromWaypoints( GROUP* pGroup )
 {
 	INT32 iX = pGroup->ubSectorX, iY = pGroup->ubSectorY;
@@ -576,7 +559,6 @@ static PathStPtr PathFromWaypoints( GROUP* pGroup )
 	return( pHead );
 }
 
-// Is the path the way the group is going already?
 static BOOLEAN SameWayAsNow( GROUP* pGroup, PathStPtr pPath )
 {
 	if ( !pGroup->pWaypoints )
@@ -597,9 +579,7 @@ static BOOLEAN SameWayAsNow( GROUP* pGroup, PathStPtr pPath )
 	return( fSame );
 }
 
-// Will the militia do it? Says why not in the message log.
-// iJudgeAs: 0, or the militia who go together when the group is one of several; -1 if the refusal was decided
-// with the first of them.
+// iJudgeAs: 0, or the militia who go together when the group is one of several; -1 if already refused.
 static INT32 JudgeOrder( GROUP* pGroup, PathStPtr pPath, const VR_MILITIA_LEADER& leader, INT32 iJudgeAs, INT32* piChance )
 {
 	CHAR16 szText[ 320 ];
@@ -648,19 +628,16 @@ static INT32 JudgeOrder( GROUP* pGroup, PathStPtr pPath, const VR_MILITIA_LEADER
 	return( VR_MILITIA_ORDER_OBEYED );
 }
 
-// Gives the group its path as 1.13 does, which sends it on its way at once, and then makes the first sector
-// of the march longer by the wait: until that is over the group has not left its sector, as with the wait
-// for the morning that 1.13 gives militia ordered out at night (InitiateGroupMovementToNextSector).
-// fAtHome: the group has not set off yet, whatever 1.13 has noted of an earlier order.
+// 1.13 sends the group off at once; the wait is added to the first sector's march, as 1.13 does at
+// night. fAtHome: not set off yet, whatever 1.13 has noted of an earlier order.
 static void StartOnPath( GROUP* pGroup, PathStPtr* ppPath, BOOLEAN fAtHome, UINT32 uiWaitMinutes )
 {
-	// the sectors the group has left are no part of its way: 1.13 would make waypoints of them. (It drops
-	// them itself for a group that stands, mapscreen.cpp, but leaves them for one on the march.)
+	// 1.13 would make waypoints of the sectors already left
 	*ppPath = ClearStrategicPathListBeforeThisSector( *ppPath, pGroup->ubSectorX, pGroup->ubSectorY, pGroup->ubGroupID );
 
 	if ( fAtHome )
 	{
-		// forget the march an earlier order began on paper, or 1.13 would keep that one's arrival time
+		// or 1.13 would keep the earlier order's arrival time
 		DeleteStrategicEvent( EVENT_GROUP_ARRIVAL, pGroup->ubGroupID );
 		pGroup->fBetweenSectors = FALSE;
 	}
@@ -672,7 +649,7 @@ static void StartOnPath( GROUP* pGroup, PathStPtr* ppPath, BOOLEAN fAtHome, UINT
 
 	if ( !pGroup->pWaypoints || !pGroup->fBetweenSectors )
 	{
-		// no way to go: the group stays. 1.13 gives its militia back to the sector when plotting ends.
+		// no way to go: 1.13 gives the militia back to the sector
 		pGroup->fBetweenSectors = FALSE;
 		pGroup->ubNextX = pGroup->ubSectorX;
 		pGroup->ubNextY = pGroup->ubSectorY;
@@ -690,8 +667,7 @@ static void StartOnPath( GROUP* pGroup, PathStPtr* ppPath, BOOLEAN fAtHome, UINT
 	}
 }
 
-// The order is obeyed: the group goes, after its leader's delay if it has not set off yet.
-// fCommanders: the militia commander's own order, which he speaks of himself (VRMilitiaCommander.cpp).
+// fCommanders: the militia commander's order, which he speaks of himself (VRMilitiaCommander.cpp).
 static void CarryOutOrder( GROUP* pGroup, PathStPtr* ppPath, const VR_MILITIA_LEADER& leader, BOOLEAN fAtHome, UINT32 uiOldSetsOffAt, BOOLEAN fCommanders )
 {
 	CHAR16 szText[ 320 ];
@@ -735,19 +711,18 @@ void VRMilitiaOrderConfirmed( UINT8 ubGroupID, PathStPtr* ppPath )
 		return;
 	}
 
-	// has the group set off? 1.13 has it between two sectors from the moment of an order; V:R knows of the wait
+	// 1.13 has it between sectors from the moment of an order
 	const UINT32 uiNow = GetWorldTotalMin();
 	const INT32 iOrder = FindOrder( pGroup );
 	const UINT32 uiOldSetsOffAt = ( iOrder >= 0 ) ? gOrders[ iOrder ].uiSetsOffAt : uiNow;
 	const BOOLEAN fWaiting = ( iOrder >= 0 && uiOldSetsOffAt > uiNow );
 	const BOOLEAN fAtHome = ( !pGroup->fBetweenSectors || fWaiting );
 
-	// the player looked at the group's way and left it as it was: no new order
+	// way unchanged: no new order
 	if ( SameWayAsNow( pGroup, *ppPath ) )
 		return;
 
-	// nothing for the militia to judge: the order is taken back, the group is empty, or the game is set to
-	// need no merc for orders
+	// order taken back, group empty, or no merc needed for orders
 	if ( !PathLeadsAway( pGroup, *ppPath ) || Members( pGroup ) == 0 || !gGameExternalOptions.fMilitiaStrategicCommand_MercRequired )
 	{
 		StartOnPath( pGroup, ppPath, fAtHome, 0 );
@@ -755,7 +730,7 @@ void VRMilitiaOrderConfirmed( UINT8 ubGroupID, PathStPtr* ppPath )
 		return;
 	}
 
-	// the leader was there when plotting began; he may have gone to sleep or left since
+	// he may have left or fallen asleep since plotting began
 	VR_MILITIA_LEADER leader;
 	const BOOLEAN fLeader = VRMilitiaLeaderForSector( pGroup->ubSectorX, pGroup->ubSectorY, &leader );
 	if ( !fLeader )
@@ -763,22 +738,19 @@ void VRMilitiaOrderConfirmed( UINT8 ubGroupID, PathStPtr* ppPath )
 
 	if ( !fLeader || JudgeOrder( pGroup, *ppPath, leader, 0, NULL ) != VR_MILITIA_ORDER_OBEYED )
 	{
-		// nothing changes for the group: it keeps its waypoints, its wait and the order it was under, and the
-		// map shows that way again. A new group has none of these: it stays, and 1.13 gives its militia back
-		// to the sector when plotting ends (MilitiaplotFinish).
+		// refused: the group keeps its waypoints, wait and earlier order
 		*ppPath = ClearStrategicPathList( *ppPath, -1 );
 		*ppPath = PathFromWaypoints( pGroup );
 		return;
 	}
 
-	// the player's order, also for a group the commander had sent: it is the player's from here on
+	// the player's now, also if the commander had sent it
 	CarryOutOrder( pGroup, ppPath, leader, fAtHome, uiOldSetsOffAt, FALSE );
 }
 
-// ---------------------------------------------------------------------------------------------------------
 // The order table on the map screen
 
-// One at a time from whichever rank has most left, so that the group keeps the mix it was given.
+// from the largest rank, to keep the mix
 static void TrimToCap( INT32 iCap, UINT16& usGreens, UINT16& usRegulars, UINT16& usElites )
 {
 	while ( usGreens + usRegulars + usElites > iCap )
@@ -828,13 +800,13 @@ const CHAR16* VRMilitiaNoOrderText( INT16 sMapX, INT16 sMapY, const CHAR16* szUs
 	if ( sMapX < 1 || sMapX > 16 || sMapY < 1 || sMapY > 16 )
 		return( szUsual );
 
-	// someone could, if he or his radio operator were awake?
+	// could someone, if awake?
 	GetShortSectorString( sMapX, sMapY, szSector );
 	swprintf( szText, 320, VRText( FindLeader( sMapX, sMapY, TRUE, NULL ) ? VR_TEXT_MILITIA_NO_REACH_ASLEEP : VR_TEXT_MILITIA_NO_REACH ), szSector );
 	return( szText );
 }
 
-// the leader, what his orders allow, and two groups that wait: more would run off the map when the table is long
+// more could run off the map
 #define VR_MILITIA_LINES_MAX		4
 #define VR_MILITIA_LINE_HEIGHT	12
 
@@ -849,7 +821,6 @@ void VRDrawMilitiaOrderLines( INT32 iX, INT32 iY, INT32 iWidth, INT16 sMapX, INT
 	INT32 iLines = 0;
 	const UINT32 uiNow = GetWorldTotalMin();
 
-	// who is in control, and how his order travels
 	if ( leader.ubReach == VR_MILITIA_REACH_RADIO )
 	{
 		GetShortSectorString( leader.sFromX, leader.sFromY, szSector );
@@ -861,14 +832,12 @@ void VRDrawMilitiaOrderLines( INT32 iX, INT32 iY, INT32 iWidth, INT16 sMapX, INT
 			leader.pSoldier->GetName(), leader.iLeadership );
 	}
 
-	// what an order of his allows
 	const INT32 iDelayHours = VRMilitiaOrderDelayHours( leader.iLeadership, leader.ubReach );
 	if ( iDelayHours > 0 )
 		swprintf( szLines[ iLines++ ], 128, VRText( VR_TEXT_MILITIA_LINE_LIMITS ), VRMilitiaGroupCap( leader.iLeadership ), iDelayHours );
 	else
 		swprintf( szLines[ iLines++ ], 128, VRText( VR_TEXT_MILITIA_LINE_LIMITS_AT_ONCE ), VRMilitiaGroupCap( leader.iLeadership ) );
 
-	// the groups of this sector that have their order and have not set off
 	for ( GROUP* pGroup = gpGroupList; pGroup && iLines < VR_MILITIA_LINES_MAX; pGroup = pGroup->next )
 	{
 		if ( pGroup->usGroupTeam != MILITIA_TEAM || pGroup->ubSectorX != sMapX || pGroup->ubSectorY != sMapY )
@@ -894,10 +863,9 @@ void VRDrawMilitiaOrderLines( INT32 iX, INT32 iY, INT32 iWidth, INT16 sMapX, INT
 	RestoreFontSettings();
 }
 
-// ---------------------------------------------------------------------------------------------------------
 // An order given without the map screen
 
-// A free place in 1.13's list of militia paths (the cleaning-up MilitiaPlotStart does first is left to it).
+// MilitiaPlotStart's clean-up of the list is left to it.
 static INT32 FreePathSlot( void )
 {
 	for ( INT32 iSlot = 0; iSlot < MILITIA_PATROLS_MAX; ++iSlot )
@@ -924,8 +892,7 @@ BOOLEAN VRMilitiaPathAvoids( INT32 iStrategicIndex, INT32 iDestination )
 	return( NumNonPlayerTeamMembersInSector( sX, sY, ENEMY_TEAM ) > 0 && WhatPlayerKnowsAboutEnemiesInSector( sX, sY ) != KNOWS_NOTHING );
 }
 
-// The minute the group gets to the end of its path: the first sector as the game has it down, with every
-// wait, and the game's march time for each sector after it.
+// The first sector with every wait, then the march time per sector.
 static UINT32 MarchEndsAt( GROUP* pGroup, PathStPtr pPath )
 {
 	UINT32 uiTime = pGroup->uiArrivalTime;
@@ -1000,7 +967,6 @@ UINT8 VRMilitiaIssueOrderBy( const VR_MILITIA_LEADER& leader, VR_MILITIA_ORDER* 
 		return( 0 );
 	}
 
-	// no more than stand there, and no more than the leader can send
 	usGreens = min( usGreens, MilitiaInSectorOfRankStationary( sFromX, sFromY, GREEN_MILITIA ) );
 	usRegulars = min( usRegulars, MilitiaInSectorOfRankStationary( sFromX, sFromY, REGULAR_MILITIA ) );
 	usElites = min( usElites, MilitiaInSectorOfRankStationary( sFromX, sFromY, ELITE_MILITIA ) );
@@ -1015,7 +981,6 @@ UINT8 VRMilitiaIssueOrderBy( const VR_MILITIA_LEADER& leader, VR_MILITIA_ORDER* 
 	if ( iSlot < 0 )
 		return( 0 );
 
-	// the group and the start of its path, as MilitiaPlotStart sets them up (Strategic/mapscreen.cpp)
 	GROUP* pGroup = CreateNewMilitiaGroupDepartingFromSector( SECTOR( sFromX, sFromY ), usGreens, usRegulars, usElites );
 	if ( !pGroup )
 		return( 0 );
@@ -1030,8 +995,7 @@ UINT8 VRMilitiaIssueOrderBy( const VR_MILITIA_LEADER& leader, VR_MILITIA_ORDER* 
 
 	gMilitiaPath[ iSlot ].sGroupid = ubGroupID;
 
-	// the way there, as a click on the map plots it (PlotPathForMilitia, Strategic/Map Screen Interface Map.cpp);
-	// the game's shortest way may lead through enemies, which a click of the player's can see and a commander must
+	// as PlotPathForMilitia; the shortest way may lead through enemies, which a commander must avoid
 	gfPathAvoidsKnownEnemies = pOrder->fCommanders;
 	pPath = AppendStrategicPath( MoveToBeginningOfPathList( BuildAStrategicPath( NULL, (INT16)CALCULATE_STRATEGIC_INDEX( sFromX, sFromY ),
 		(INT16)CALCULATE_STRATEGIC_INDEX( sToX, sToY ), ubGroupID, TRUE ) ), pPath );
@@ -1049,15 +1013,14 @@ UINT8 VRMilitiaIssueOrderBy( const VR_MILITIA_LEADER& leader, VR_MILITIA_ORDER* 
 
 	if ( iResult != VR_MILITIA_ORDER_OBEYED )
 	{
-		// they stay: the militia go back to the sector and the group is gone
+		// refused: the militia go back to the sector
 		gMilitiaPath[ iSlot ].path = ClearStrategicPathList( gMilitiaPath[ iSlot ].path, ubGroupID );
 		DissolveMilitiaGroup( ubGroupID );
 		gMilitiaPath[ iSlot ].sGroupid = -1;
 		return( 0 );
 	}
 
-	// an order that has to be there by a certain minute is the commander's, who speaks of it himself: the
-	// line of a plain order would be out before it is known whether they go
+	// with an arrival time it is the commander's, who speaks of it himself once it is known whether they go
 	CarryOutOrder( pGroup, &gMilitiaPath[ iSlot ].path, leader, TRUE, GetWorldTotalMin(), pOrder->fCommanders || pOrder->uiArriveBy != 0 );
 	if ( pGroup->fBetweenSectors )
 	{
@@ -1067,7 +1030,6 @@ UINT8 VRMilitiaIssueOrderBy( const VR_MILITIA_LEADER& leader, VR_MILITIA_ORDER* 
 	}
 	else
 	{
-		// the game found no way for them to start on
 		*piResult = VR_MILITIA_ORDER_NO_PATH;
 	}
 
@@ -1085,8 +1047,7 @@ UINT8 VRMilitiaIssueOrderBy( const VR_MILITIA_LEADER& leader, VR_MILITIA_ORDER* 
 	return( ubGroupID );
 }
 
-// ---------------------------------------------------------------------------------------------------------
-// The save game: a count and the orders, a count and the refusals
+// Save game: count and orders, count and refusals
 
 static BOOLEAN WriteBlock( HWFILE hFile, void* pData, UINT32 uiSize )
 {
@@ -1124,7 +1085,6 @@ BOOLEAN VRLoadMilitiaCommand( CHAR8** ppBuffer )
 	gOrders.clear();
 	gRefusals.clear();
 
-	// saves from before militia command hold nothing for it
 	if ( gubVRLoadingSaveGameVersion < VR_SAVE_MILITIA_COMMAND )
 		return( TRUE );
 
@@ -1155,10 +1115,9 @@ BOOLEAN VRLoadMilitiaCommand( CHAR8** ppBuffer )
 	return( TRUE );
 }
 
-// ---------------------------------------------------------------------------------------------------------
-// The test step (VRTest.h)
+// Test step
 
-// 1.13's own, with no header that declares it (Strategic/Strategic AI.cpp; Auto Resolve.cpp declares it the same way)
+// Strategic/Strategic AI.cpp; no header declares it
 extern void ClearPreviousAIGroupAssignment( GROUP *pGroup );
 
 static const char* ReachName( UINT8 ubReach )
@@ -1283,8 +1242,7 @@ void VRMilitiaTest( const char* szLine, VRMilitiaLog Log )
 	}
 	else if ( !strcmp( szWhat, "enemies" ) )
 	{
-		// for a test only: a garrison of plain troops that the player's map shows, and no enemy group in the
-		// sector (taken away the way 1.13's own cheat does it, EliminateAllEnemies in Strategic/Auto Resolve.cpp)
+		// plain troops the player's map shows, no enemy group
 		if ( sscanf( szRest, "%d %d %d", &iA, &iB, &iC ) != 3 || !GoodSector( iA, iB ) || iC < 0 || iC > 255 )
 			Log( "MILITIA enemies: needs a column, a row and a count" );
 		else
@@ -1323,7 +1281,7 @@ void VRMilitiaTest( const char* szLine, VRMilitiaLog Log )
 			Log( "MILITIA order: needs the sector they stand in, the sector to go to and a count" );
 		else
 		{
-			// the count from the lowest rank up
+			// from the lowest rank up
 			const UINT16 usGreens = (UINT16)min( iE, (INT32)MilitiaInSectorOfRankStationary( (INT16)iA, (INT16)iB, GREEN_MILITIA ) );
 			const UINT16 usRegulars = (UINT16)min( iE - usGreens, (INT32)MilitiaInSectorOfRankStationary( (INT16)iA, (INT16)iB, REGULAR_MILITIA ) );
 			const UINT16 usElites = (UINT16)min( iE - usGreens - usRegulars, (INT32)MilitiaInSectorOfRankStationary( (INT16)iA, (INT16)iB, ELITE_MILITIA ) );
@@ -1345,7 +1303,7 @@ void VRMilitiaTest( const char* szLine, VRMilitiaLog Log )
 			Log( "MILITIA %s: profile %d is not on the team", szWhat, iA );
 		else if ( !strcmp( szWhat, "lead" ) )
 		{
-			// for a test only: his leadership, on the soldier and in his profile
+			// on the soldier and in his profile
 			if ( iRead < 2 || iB < 0 || iB > 100 )
 				Log( "MILITIA lead: needs a profile and a leadership" );
 			else
@@ -1357,7 +1315,6 @@ void VRMilitiaTest( const char* szLine, VRMilitiaLog Log )
 		}
 		else if ( !strcmp( szWhat, "radio" ) )
 		{
-			// for a test only: the first radio set in the item list, where 1.13 looks for it
 			UINT16 usRadio = 0;
 			for ( UINT32 uiItem = 1; uiItem < gMAXITEMS_READ && !usRadio; ++uiItem )
 			{
@@ -1380,7 +1337,7 @@ void VRMilitiaTest( const char* szLine, VRMilitiaLog Log )
 		}
 		else
 		{
-			// for a test only: the job is set without the facility's entry rule or its sector
+			// without the facility's entry rule or its sector
 			static INT8 bOldAssignment = 0;
 			if ( iRead >= 2 && iB )
 			{
@@ -1405,7 +1362,7 @@ void VRMilitiaTest( const char* szLine, VRMilitiaLog Log )
 	}
 	else if ( !strcmp( szWhat, "numbers" ) )
 	{
-		// the three rules as numbers: leadership, enemies, militia
+		// leadership, enemies, militia
 		if ( sscanf( szRest, "%d %d %d", &iA, &iB, &iC ) != 3 )
 			Log( "MILITIA numbers: needs a leadership, enemies and militia" );
 		else

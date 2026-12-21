@@ -1,6 +1,6 @@
 #include "Map Screen Helicopter.h"
-#include "VRTilePool.h"	// VR: the tile pool
-#include "VRPilot.h"	// VR: the helicopter needs a pilot
+#include "VRTilePool.h"	// VR: tile pool
+#include "VRPilot.h"	// VR: helicopter pilot
 #include "LaptopSave.h"
 #include "Vehicles.h"
 #include "finances.h"
@@ -638,7 +638,7 @@ BOOLEAN RemoveSoldierFromHelicopter( SOLDIERTYPE *pSoldier )
 		return( FALSE );
 	}
 
-	if ( VRPilotCannotGetOut( pSoldier ) ) return( FALSE );	// VR: the pilot stays at the controls while it is in the air
+	if ( VRPilotCannotGetOut( pSoldier ) ) return( FALSE );	// VR: not the pilot in the air
 
 	pSoldier->sSectorX = pVehicleList[ iHelicopterVehicleId ].sSectorX;
 	pSoldier->sSectorY = pVehicleList[ iHelicopterVehicleId ].sSectorY;
@@ -663,7 +663,7 @@ BOOLEAN HandleHeliEnteringSector( INT16 sX, INT16 sY )
 		return( TRUE );
 	}
 
-	if ( VRHelicopterCrashesOnTheWay( sX, sY ) ) return( TRUE );	// VR: what the pilot, or the lack of one, does to it
+	if ( VRHelicopterCrashesOnTheWay( sX, sY ) ) return( TRUE );	// VR: pilot skill, or no pilot
 
 	// count how many enemies are camped there or passing through
 	UINT8 ubNumEnemies = NumNonPlayerTeamMembersInSector( sX, sY, ENEMY_TEAM );
@@ -1063,7 +1063,7 @@ UINT16 CalculateHelicopterRepairCost( BOOLEAN fSeriousRepair )
 
 void StartHelicopterRepair( BOOLEAN fInStrategic, BOOLEAN fCalledByGivingMoney )
 {
-	VRMoveAllOutOfHelicopter();	// VR: was MoveAllInHelicopterToFootMovementGroup( ); here the pilot gets out too
+	VRMoveAllOutOfHelicopter();	// VR: the pilot gets out too
 	if( CheckFact( FACT_HELI_DAMAGED_CAN_START_REPAIR, 0 ) == TRUE )
 	{
 		gubHelicopterHoursToRepair = min( max( 1, ( gHelicopterSettings.ubHelicopterBasicRepairTime - gHelicopterSettings.ubHelicopterBasicRepairTimeVariation + 2*Random(gHelicopterSettings.ubHelicopterBasicRepairTimeVariation) ) ), 255 );
@@ -1152,7 +1152,7 @@ void SkyriderDestroyed( void )
 	// kill skyrider
 	fSkyRiderAvailable = FALSE;
 	SoldierSkyRider.stats.bLife = 0;
-	if ( !VRHelicopterNeedsNoSkyrider() ) gMercProfiles[ SKYRIDER ].bLife = 0;	// VR: whoever flew it has died with the others aboard
+	if ( !VRHelicopterNeedsNoSkyrider() ) gMercProfiles[ SKYRIDER ].bLife = 0;	// VR: Skyrider was not aboard
 
 	// heli no longer available
 	fHelicopterAvailable = FALSE;
@@ -1233,13 +1233,13 @@ BOOLEAN IsHelicopterPilotAvailable( void )
 	}
 
 	// owe any money to skyrider?
-	if( gMercProfiles[ SKYRIDER ].iBalance < 0 && !VRHelicopterNeedsNoSkyrider() )	// VR: what a pilot is owed is asked about when he is given a destination
+	if( gMercProfiles[ SKYRIDER ].iBalance < 0 && !VRHelicopterNeedsNoSkyrider() )	// VR: a pilot's debt is raised when he gets a destination
 	{
 		return( FALSE );
 	}
 
 	// Drassen too disloyal to wanna help player?
-	if ( !VRHelicopterNeedsNoSkyrider() && CheckFact( FACT_LOYALTY_LOW, SKYRIDER ) )	// VR: the helicopter is the player's own
+	if ( !VRHelicopterNeedsNoSkyrider() && CheckFact( FACT_LOYALTY_LOW, SKYRIDER ) )	// VR: the player's own helicopter
 	{
 		return ( FALSE );
 	}
@@ -1272,7 +1272,7 @@ void LandHelicopter( void )
 	if ( CanHelicopterFly() == FALSE )
 	{
 		// kick everyone out!
-		VRMoveAllOutOfHelicopter();	// VR: was MoveAllInHelicopterToFootMovementGroup( ); here the pilot gets out too
+		VRMoveAllOutOfHelicopter();	// VR: the pilot gets out too
 	}
 	else
 	{
@@ -1431,7 +1431,7 @@ BOOLEAN DoesSkyriderNoticeEnemiesInSector( UINT8 ubNumEnemies )
 
 	// figure out what the chance is of seeing them
 	// make this relatively accurate most of the time, to encourage helicopter scouting by making it useful
-	ubChance = VRPilotNoticeChance( ubNumEnemies, 60 + ubNumEnemies );	// VR: by the pilot's level
+	ubChance = VRPilotNoticeChance( ubNumEnemies, 60 + ubNumEnemies );	// VR: by pilot level
 
 	if( PreRandom( 100 ) < ubChance )
 	{
@@ -1531,7 +1531,7 @@ void SetUpHelicopterForMovement( void )
 BOOLEAN HeliCharacterDialogue( SOLDIERTYPE *pSoldier, UINT16 usQuoteNum )
 {
 	// ARM: we could just return, but since various flags are often being set it's safer to honk so it gets fixed right!
-	BOOLEAN fSaid = FALSE; if ( VRPilotSpeaks( usQuoteNum, &fSaid ) ) return( fSaid );	// VR: whoever flies says it, in his own voice
+	BOOLEAN fSaid = FALSE; if ( VRPilotSpeaks( usQuoteNum, &fSaid ) ) return( fSaid );	// VR: the pilot's own voice
 
 	Assert( fSkyRiderAvailable );
 
@@ -2268,7 +2268,7 @@ void HandleHelicopterOnGroundGraphic( void )
 				AddHelicopterToMaps( TRUE, ubSite );
 				// ATE: Add skyridder too
 				// ATE: only if hired......
-				if ( fHelicopterAvailable && !VRHelicopterNeedsNoSkyrider() )	// VR: Skyrider does not come and go with the helicopter
+				if ( fHelicopterAvailable && !VRHelicopterNeedsNoSkyrider() )	// VR: Skyrider is not tied to it
 				{
 					gMercProfiles[ SKYRIDER ].sSectorX = gWorldSectorX;
 					gMercProfiles[ SKYRIDER ].sSectorY = gWorldSectorY;
@@ -2281,7 +2281,7 @@ void HandleHelicopterOnGroundGraphic( void )
 			{
 				AddHelicopterToMaps( FALSE, ubSite );
 				// ATE: Remove skyridder....
-				if ( fHelicopterAvailable && !VRHelicopterNeedsNoSkyrider() )	// VR: Skyrider does not come and go with the helicopter
+				if ( fHelicopterAvailable && !VRHelicopterNeedsNoSkyrider() )	// VR: Skyrider is not tied to it
 				{
 					gMercProfiles[ SKYRIDER ].sSectorX = 0;
 					gMercProfiles[ SKYRIDER ].sSectorY = 0;
@@ -2328,7 +2328,7 @@ void HandleHelicopterOnGroundSkyriderProfile( void )
 			{
 				// ATE: Add skyridder too
 				// ATE: only if hired......
-				if ( fHelicopterAvailable && !VRHelicopterNeedsNoSkyrider() )	// VR: Skyrider does not come and go with the helicopter
+				if ( fHelicopterAvailable && !VRHelicopterNeedsNoSkyrider() )	// VR: Skyrider is not tied to it
 				{
 					gMercProfiles[ SKYRIDER ].sSectorX = gWorldSectorX;
 					gMercProfiles[ SKYRIDER ].sSectorY = gWorldSectorY;
@@ -2337,7 +2337,7 @@ void HandleHelicopterOnGroundSkyriderProfile( void )
 			else
 			{
 				// ATE: Remove skyridder....
-				if ( fHelicopterAvailable && !VRHelicopterNeedsNoSkyrider() )	// VR: Skyrider does not come and go with the helicopter
+				if ( fHelicopterAvailable && !VRHelicopterNeedsNoSkyrider() )	// VR: Skyrider is not tied to it
 				{
 					gMercProfiles[ SKYRIDER ].sSectorX = 0;
 					gMercProfiles[ SKYRIDER ].sSectorY = 0;
@@ -2491,7 +2491,7 @@ BOOLEAN HandleSAMSiteAttackOfHelicopterInSector( INT16 sSectorX, INT16 sSectorY 
 				ubChance = gHelicopterSettings.ubHelicopterSAMSiteAccuracy;
 			}
 
-			if ( PreRandom( 100 ) < ubChance && !VRPilotDodgesMissile() )	// VR: a pilot may dodge it
+			if ( PreRandom( 100 ) < ubChance && !VRPilotDodgesMissile() )	// VR: a pilot may dodge
 			{
 				// another hit!
 				++gubHelicopterHitsTaken;
@@ -2606,7 +2606,7 @@ static void AddHeliPiece( INT32 iGridNo, UINT16 sOStruct )
 void AddHelicopterToMaps( BOOLEAN fAdd, UINT8 ubSite )
 {
  	INT32 iGridNo = iRefuelHeliGridNo[ ubSite ];
-	INT32 iTileIndexNo = VRTileFrom113( iRefuelHeliTileIndex[ ubSite ] );	// VR: HeliSites.xml holds 1.13's tile number; the pool's tiles stand between 1.13's
+	INT32 iTileIndexNo = VRTileFrom113( iRefuelHeliTileIndex[ ubSite ] );	// VR: HeliSites.xml has 1.13's tile numbers
 	//INT16 sOStruct = 0;
 	INT16	sGridX, sGridY;
 	INT16	sCentreGridX, sCentreGridY;
@@ -2920,7 +2920,7 @@ INT16 GetNumUnSafeSectorsInPath( void )
 
 void PaySkyriderBill( void)
 {
-	if ( VRPayPilotBill() ) return;	// VR: whoever flew is paid; what follows is 1.13's own
+	if ( VRPayPilotBill() ) return;	// VR: pays the pilot; the rest is 1.13's
 
 	// if we owe anything for the trip
 	if ( iTotalAccumulatedCostByPlayer > 0 )
@@ -2968,7 +2968,7 @@ void PayOffSkyriderDebtIfAny( )
 	INT32 iAmountOwed;
 	INT32 iPayAmount;
 
-	if ( VRPayOffPilotDebts() ) return;	// VR: every pilot who is owed money; what follows is 1.13's own
+	if ( VRPayOffPilotDebts() ) return;	// VR: pays every pilot owed; the rest is 1.13's
 
 
 	iAmountOwed = - gMercProfiles[ SKYRIDER ].iBalance;

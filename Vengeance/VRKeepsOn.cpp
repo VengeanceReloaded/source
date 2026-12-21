@@ -21,10 +21,10 @@ struct VRKeepsOnRow
 	VRKeepsOnRow() { memset( this, 0, sizeof( *this ) ); }
 };
 
-// The rows MercProfiles.xml states, by profile.
+// From MercProfiles.xml, by profile.
 static std::map<UINT32, VRKeepsOnRow> gVRKeepsOn;
 
-// The profile whose tags are being read.
+// The profile being read.
 static VRKeepsOnRow gPending;
 static BOOLEAN gfPending = FALSE;
 
@@ -67,7 +67,7 @@ BOOLEAN VRReadKeepsOnTag( const char* szName, const char* szText )
 
 void VRKeepsOnEndOfProfile( UINT32 uiProfile, BOOLEAN fTextOnly )
 {
-	// a pass that only reads a language's names leaves the table alone
+	// translation files leave the table alone
 	if ( !fTextOnly && uiProfile < NUM_PROFILES )
 	{
 		if ( gfPending )

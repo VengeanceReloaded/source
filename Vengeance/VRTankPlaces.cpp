@@ -23,14 +23,14 @@
 #include "Campaign Types.h"
 #include "Strategic Movement.h"
 
-// the rules (VRTankPlaces.h says why)
+// distances in tiles; why: VRTankPlaces.h
 static const INT16 VR_TANK_NEAR_GARRISON		= 12;	// an enemy placement this near
 static const INT16 VR_TANK_APART			= 8;	// from any other tank place
 static const INT16 VR_TANK_FROM_ENTRY		= 10;	// from the player's entry points
-static const INT16 VR_TANK_FROM_PLACEMENT	= 2;	// no placement of anyone this near
+static const INT16 VR_TANK_FROM_PLACEMENT	= 2;	// no placement this near
 static const INT32 VR_TANK_FROM_DOOR		= 3;	// no door or exit grid this near
 static const INT32 VR_TANK_FROM_EDGE		= 6;	// the visible map goes on this far
-static const INT32 VR_TANK_ROAD_BONUS		= 3;	// a road tile counts as this many enemy placements more
+static const INT32 VR_TANK_ROAD_BONUS		= 3;	// worth this many enemy placements
 
 BOOLEAN VRIsTankPlace( const SOLDIERINITNODE* curr )
 {
@@ -45,7 +45,7 @@ BOOLEAN VRIsVehicleOnlyPlace( const SOLDIERINITNODE* curr )
 	return( VRIsTankPlace( curr ) && ( curr->pBasicPlacement->ubSoldierClass == SOLDIER_CLASS_TANK || curr->pBasicPlacement->ubSoldierClass == SOLDIER_CLASS_JEEP ) );
 }
 
-// the tiles a walker reaches from the map's entry points; the game's own MAPELEMENT_REACHABLE marks are put back
+// puts the game's MAPELEMENT_REACHABLE marks back
 static void VRReachableFromEntries( std::vector<UINT8>& reach )
 {
 	reach.assign( WORLD_MAX, 0 );
@@ -87,7 +87,6 @@ static void VRReachableFromEntries( std::vector<UINT8>& reach )
 	}
 }
 
-// the tile dx, dy away; NOWHERE off the grid
 static INT32 VRTileAt( INT32 sGridNo, INT32 dx, INT32 dy )
 {
 	const INT32 x = sGridNo % WORLD_COLS + dx;
@@ -99,7 +98,7 @@ static INT32 VRTileAt( INT32 sGridNo, INT32 dx, INT32 dy )
 
 static BOOLEAN VROpenGround( INT32 sGridNo )
 {
-	// GridNoOnVisibleWorldTile also asks for the ground's height to be the map centre's
+	// GridNoOnVisibleWorldTile also wants the ground at the map centre's height
 	if ( TileIsOutOfBounds( sGridNo ) || GridNoIndoors( sGridNo ) || !GridNoOnVisibleWorldTile( sGridNo ) )
 		return( FALSE );
 	switch ( GetTerrainType( sGridNo ) )
@@ -153,7 +152,6 @@ UINT8 VRFindTankPlaces( UINT8 ubWanted, INT32* psPlaces, UINT8* pubDirections, c
 	if ( !ubWanted || !gpWorldLevelData )
 		return( 0 );
 
-	// the placements: the garrison's own (enemies not drawn as tanks), the tank places, everyone
 	std::vector<INT32> garrison, apart, everyone;
 	for ( SOLDIERINITNODE* curr = gSoldierInitHead; curr; curr = curr->next )
 	{
@@ -192,7 +190,6 @@ UINT8 VRFindTankPlaces( UINT8 ubWanted, INT32* psPlaces, UINT8* pubDirections, c
 		if ( !reach[ sGridNo ] )
 			continue;
 
-		// outdoors on open ground, and the tiles around it too
 		BOOLEAN fOpen = TRUE;
 		for ( INT32 dy = -1; dy <= 1 && fOpen; ++dy )
 			for ( INT32 dx = -1; dx <= 1 && fOpen; ++dx )
@@ -200,7 +197,6 @@ UINT8 VRFindTankPlaces( UINT8 ubWanted, INT32* psPlaces, UINT8* pubDirections, c
 		if ( !fOpen )
 			continue;
 
-		// near the garrison's placements
 		INT32 iNear = 0;
 		INT16 sNearest = 32767;
 		for ( size_t i = 0; i < garrison.size(); ++i )
@@ -257,7 +253,7 @@ UINT8 VRFindTankPlaces( UINT8 ubWanted, INT32* psPlaces, UINT8* pubDirections, c
 
 		psPlaces[ ubFound ] = found[ i ].sGridNo;
 
-		// facing the nearest entry point, where the player's people come from; the map's centre if it has none
+		// facing the nearest entry point, else the map's centre
 		INT32 sFace = gMapInformation.sCenterGridNo;
 		INT16 sBest = 32767;
 		for ( size_t e = 0; e < entries.size(); ++e )
@@ -299,7 +295,7 @@ UINT8 VRAddTankPlacesToMap( UINT8 ubTotal, INT32* psAdded, UINT8* pubDirections 
 		bp.ubBodyType = TANK_NW;
 		bp.bOrders = STATIONARY;
 		bp.bAttitude = DEFENSIVE;
-		bp.bRelativeAttributeLevel = 2;		// the editor's own defaults
+		bp.bRelativeAttributeLevel = 2;		// the editor's defaults
 		bp.bRelativeEquipmentLevel = 2;
 		bp.ubDirection = pubDirections[ i ];
 		SOLDIERINITNODE* pNode = AddBasicPlacementToSoldierInitList( &bp );
@@ -309,7 +305,6 @@ UINT8 VRAddTankPlacesToMap( UINT8 ubTotal, INT32* psAdded, UINT8* pubDirections 
 	return( ubFound );
 }
 
-// ------------------------------------------------------------------------------------------------------------------
 // The game
 
 static std::string gsVRTankPlacesReport;
@@ -345,7 +340,7 @@ UINT32 VRMostEnemiesOnMap( UINT32 uiPlacements, INT16 sSectorX, INT16 sSectorY )
 	if ( !uiVehicleOnly )
 		return( uiPlacements );
 
-	// the tanks and jeeps the sector has: its garrison's and those of enemy groups standing in it
+	// garrison's and enemy groups'
 	const SECTORINFO* pSector = &SectorInfo[ SECTOR( sSectorX, sSectorY ) ];
 	UINT32 uiVehicles = ( pSector->ubNumTanks - pSector->ubTanksInBattle ) + ( pSector->ubNumJeeps - pSector->ubJeepsInBattle );
 	for ( GROUP* pGroup = gpGroupList; pGroup; pGroup = pGroup->next )
@@ -364,8 +359,8 @@ UINT32 VRMostEnemiesOnMap( UINT32 uiPlacements, INT16 sSectorX, INT16 sSectorY )
 
 BOOLEAN AddPlacementToWorld( SOLDIERINITNODE* curr, GROUP* pGroup );	// Tactical/Soldier Init List.cpp
 
-// the free enemy placement a vehicle is moved from: one 1.13 would fill last (no priority, no detailed information),
-// never a tank place or a character's own
+// the free placement 1.13 would fill last (no priority, no detailed information), never a tank place
+// or a character's own
 static SOLDIERINITNODE* VRPlacementToMove( void )
 {
 	SOLDIERINITNODE* pBest = NULL;
@@ -377,7 +372,7 @@ static SOLDIERINITNODE* VRPlacementToMove( void )
 		if ( curr->pDetailedPlacement && curr->pDetailedPlacement->ubProfile != NO_PROFILE )
 			continue;
 		const INT32 iRank = ( curr->pBasicPlacement->fPriorityExistance ? 0 : 2 ) + ( curr->pDetailedPlacement ? 0 : 1 );
-		if ( iRank >= iBestRank )	// the later of equals: 1.13 fills the list from its head
+		if ( iRank >= iBestRank )	// the later of equals: 1.13 fills from the head
 		{
 			iBestRank = iRank;
 			pBest = curr;
@@ -443,7 +438,7 @@ void VRVehicleOnlyPlacesToSoldierPlaces( void )
 		if ( curr->pSoldier || !VRIsVehicleOnlyPlace( curr ) )
 			continue;
 		curr->pBasicPlacement->ubSoldierClass = SOLDIER_CLASS_ARMY;
-		curr->pBasicPlacement->ubBodyType = -1;		// a soldier's body, chosen when he is made
+		curr->pBasicPlacement->ubBodyType = -1;
 		if ( curr->pDetailedPlacement )
 		{
 			curr->pDetailedPlacement->ubSoldierClass = SOLDIER_CLASS_ARMY;

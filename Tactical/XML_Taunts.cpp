@@ -53,7 +53,7 @@ tauntStartElementHandle(void *userData, const XML_Char *name, const XML_Char **a
 			   (strcmp(name, "uiIndex") == 0 ||
 				strcmp(name, "szText") == 0 ||
 				strcmp(name, "szCensoredText") == 0 ||
-				strcmp(name, "szTextCensored") == 0 ||	// VR: the taunt files spell it this way (1.13's own too), so the censored texts were never read
+				strcmp(name, "szTextCensored") == 0 ||	// VR: the spelling of the taunt files
 
 				strcmp(name, "aggressive") == 0 ||
 				strcmp(name, "defensive") == 0 ||
@@ -226,9 +226,8 @@ tauntEndElementHandle(void *userData, const XML_Char *name)
 			pData->curElement = ELEMENT_LIST;	
 			
 			//if(pData->curTaunt.uiIndex < pData->maxArraySize)
-			// VR: maxArraySize is the room left when this file began (NUM_TAUNT less the taunts before it), so it bounds
-			// the taunt's place in this file, not the running total: compared with the total, a file starting after S
-			// taunts could only raise it to NUM_TAUNT - S, and past NUM_TAUNT / 2 a file loaded nothing (a 1.13 upstream fix)
+			// VR: maxArraySize is the room left for this file, so it bounds the taunt's place in the file,
+			// not the running total
 			if(pData->curTaunt.uiIndex < pData->maxArraySize && num_found_taunt < NUM_TAUNT)
 			{
 				if ( localizedTextOnly_Taunts )
@@ -310,7 +309,7 @@ tauntEndElementHandle(void *userData, const XML_Char *name)
 			MultiByteToWideChar( CP_UTF8, 0, pData->szCharData, -1, pData->curTaunt.szText, sizeof(pData->curTaunt.szText)/sizeof(pData->curTaunt.szText[0]) );
 			pData->curTaunt.szText[sizeof(pData->curTaunt.szText)/sizeof(pData->curTaunt.szText[0]) - 1] = '\0';
 		}
-		else if(strcmp(name, "szCensoredText") == 0 || strcmp(name, "szTextCensored") == 0 )	// VR: both spellings, see above
+		else if(strcmp(name, "szCensoredText") == 0 || strcmp(name, "szTextCensored") == 0 )	// VR: both spellings
 		{
 			pData->curElement = ELEMENT;
 			
@@ -699,8 +698,7 @@ tauntEndElementHandle(void *userData, const XML_Char *name)
 		else if(strcmp(name, "militia") == 0)
 		{
 			pData->curElement = ELEMENT;
-			// VR: the class flags are in uiFlags2, as every other class tag sets them and StartEnemyTaunt reads them;
-			// in uiFlags they made the line an army line with stray attitude flags (a 1.13 upstream fix)
+			// VR: was uiFlags; class flags are in uiFlags2
 			pData->curTaunt.uiFlags2	|= (UINT16) atol(pData->szCharData) ? TAUNT_C_GREEN: 0;
 			pData->curTaunt.uiFlags2	|= (UINT16) atol(pData->szCharData) ? TAUNT_C_REGULAR: 0;
 			pData->curTaunt.uiFlags2	|= (UINT16) atol(pData->szCharData) ? TAUNT_C_VETERAN: 0;
@@ -708,7 +706,7 @@ tauntEndElementHandle(void *userData, const XML_Char *name)
 		else if(strcmp(name, "green") == 0)
 		{
 			pData->curElement = ELEMENT;
-			pData->curTaunt.uiFlags2	|= (UINT16) atol(pData->szCharData) ? TAUNT_C_GREEN: 0;	// VR: was uiFlags, as for <militia>
+			pData->curTaunt.uiFlags2	|= (UINT16) atol(pData->szCharData) ? TAUNT_C_GREEN: 0;	// VR: was uiFlags
 		}
 		else if(strcmp(name, "regular") == 0)
 		{

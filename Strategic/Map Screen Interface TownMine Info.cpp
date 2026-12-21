@@ -21,7 +21,7 @@
 	#include "GameSettings.h"
 	#include "DEBUG.H"
 	#include "Overhead.h"	// added by Flugente
-#include "VRCommandOffice.h"	// VR: the limit of loyalty
+#include "VRCommandOffice.h"	// VR: loyalty limit
 #include "VRText.h"	// VR
 		
 
@@ -431,7 +431,7 @@ void AddTextToTownBox( void )
 		swprintf( wString, L"%d%%%%", gTownLoyalty[ ubTownId ].ubRating );
 		AddSecondColumnMonoString( &hStringHandle, wString );
 
-		// VR: the limit the War Office's rules put on it (VRCommandOffice.h)
+		// VR: loyalty limit from the War Office
 		if ( VRLoyaltyLimit( ubTownId ) )
 		{
 			swprintf( wString, L"%s:", VRText( VR_TEXT_LOYALTY_LIMIT ) );

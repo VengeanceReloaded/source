@@ -1,6 +1,6 @@
 	#include "sgp.h"
-#include "VRGameOptions.h"	// VR: Die Hard has no A.I.M. bookmark
-#include "VRInterface.h"	// VR: V:R's laptop frame
+#include "VRGameOptions.h"	// VR: Die Hard bookmark
+#include "VRInterface.h"	// VR: laptop frame
 	#include "Utilities.h"
 	#include "WCheck.h"
 	#include "Render Dirty.h"
@@ -56,7 +56,7 @@
 	#include "Music Control.h"
 	#include "SaveLoadGame.h"
 	#include "LaptopSave.h"
-#include "VROldSave.h"	// VR: campaigns saved in old V:R
+#include "VROldSave.h"	// VR: old V:R saves
 	#include "renderworld.h"
 	#include "gameloop.h"
 	#include "english.h"
@@ -96,7 +96,7 @@
 #include "BriefingRoom.h"
 #include "BriefingRoomM.h"
 #include "BufferMan.h"
-#include "VRCommandOffice.h"	// VR: when the War Office opens
+#include "VRCommandOffice.h"	// VR: War Office
 
 
 #ifdef JA2UB
@@ -956,7 +956,7 @@ INT32 EnterLaptop()
 
 	// load the laptop graphic and add it
 	VObjectDesc.fCreateFlags=VOBJECT_CREATE_FROMFILE;
-	FilenameForBPP( VRLaptopFrameFile(), VObjectDesc.ImageFile );	// VR: V:R's own frame, LAPTOP\\laptop3.png, if there is one
+	FilenameForBPP( VRLaptopFrameFile(), VObjectDesc.ImageFile );	// VR: own frame if present
 	CHECKF(AddVideoObject(&VObjectDesc, &guiLAPTOP));
 
 	// background for panel
@@ -1043,7 +1043,7 @@ INT32 EnterLaptop()
 
 	if ( !is_networked )
 	{
-		if ( VRBookmarkAIMAtStart() )	// VR: not in Die Hard mode
+		if ( VRBookmarkAIMAtStart() )	// VR: not in Die Hard
 			SetBookMark( AIM_BOOKMARK );
 
 #ifdef ENCYCLOPEDIA_WORKS
@@ -1077,7 +1077,7 @@ INT32 EnterLaptop()
 		else
 			RemoveBookmark( PRODUCTION_BOOKMARK );
 
-		if (gGameExternalOptions.fRebelCommandEnabled && VRCommandOfficeOpen())	// VR: V:R has no food delivery; was gubQuest[QUEST_FOOD_ROUTE] == QUESTDONE (VRCommandOffice.h)
+		if (gGameExternalOptions.fRebelCommandEnabled && VRCommandOfficeOpen())	// VR: was QUEST_FOOD_ROUTE done; V:R has no food delivery
 			SetBookMark( REBELCOMMAND_BOOKMARK );
 		else
 			RemoveBookmark( REBELCOMMAND_BOOKMARK );
@@ -1242,7 +1242,7 @@ RenderLapTopImage()
 	}
 
 	GetVideoObject(&hLapTopHandle, guiLAPTOP);
-	if ( !VRDrawLaptopFrame( guiLAPTOP ) )	// VR: V:R's frame of any size, in the middle of the screen
+	if ( !VRDrawLaptopFrame( guiLAPTOP ) )	// VR: frame of any size, centred
 	BltVideoObject(FRAME_BUFFER, hLapTopHandle, 0,LAPTOP_X, LAPTOP_Y, VO_BLT_SRCTRANSPARENCY,NULL);
 
 
@@ -7226,7 +7226,7 @@ BOOLEAN LoadLaptopInfoFromSavedGame(CHAR8** ppBuffer)
 
 	// Load The laptop information
 	LoadDataFromBuffer(&LaptopSaveInfo, *ppBuffer, sizeof(LaptopSaveInfoStruct), "LaptopSaveInfo");
-	if ( VRLoadingOldSave() ) VRFixOldLaptopInfo();	// VR: an old V:R save, see Vengeance/VROldSave.h
+	if ( VRLoadingOldSave() ) VRFixOldLaptopInfo();	// VR: old V:R save
 
 	//If there is anything in the Bobby Ray Orders on Delivery
 	if ( LaptopSaveInfo.usNumberOfBobbyRayOrderUsed )
@@ -7256,7 +7256,7 @@ BOOLEAN LoadLaptopInfoFromSavedGame(CHAR8** ppBuffer)
 		Assert(LaptopSaveInfo.pLifeInsurancePayouts);
 
 		// Load The laptop information
-		VRLoadingOldSave() ? VRLoadOldLifeInsurancePayouts( ppBuffer, LaptopSaveInfo.pLifeInsurancePayouts, LaptopSaveInfo.ubNumberLifeInsurancePayouts ) : LoadDataFromBuffer(LaptopSaveInfo.pLifeInsurancePayouts, *ppBuffer, uiSize, "LifeInsurancePayouts");	// VR: 8 bytes each in an old V:R save
+		VRLoadingOldSave() ? VRLoadOldLifeInsurancePayouts( ppBuffer, LaptopSaveInfo.pLifeInsurancePayouts, LaptopSaveInfo.ubNumberLifeInsurancePayouts ) : LoadDataFromBuffer(LaptopSaveInfo.pLifeInsurancePayouts, *ppBuffer, uiSize, "LifeInsurancePayouts");	// VR: 8 bytes each in old V:R saves
 	}
 	else
 	{

@@ -27,13 +27,13 @@
 #include <vector>
 #include <utility>
 
-// 1.13's, in Assignments.cpp, Intelmarket.cpp and Quests.cpp
+// Assignments.cpp, Intelmarket.cpp, Quests.cpp
 extern int intelarray[ INTEL_MAXINFO ];
 extern std::vector<std::pair<INT16, STR16> > gPhotoFactsTakenVector;
 extern std::vector<std::pair<INT16, STR16> > gPhotoFactsVerifiedVector;
 extern INT32 gubModderLuaData[ MODDER_LUA_DATA_MAX ];
 
-#define VR_PHOTO_FACTS_FIRST	60	// PHOTO_FLAGS_BEGIN and _END in Overhead.lua
+#define VR_PHOTO_FACTS_FIRST	60	// as in Overhead.lua
 #define VR_PHOTO_FACTS_LAST		120
 
 ProfileID VRWantedManForIntel( INT32 iPlace, ProfileID usProfile113 )
@@ -41,7 +41,7 @@ ProfileID VRWantedManForIntel( INT32 iPlace, ProfileID usProfile113 )
 	if ( iPlace == 0 )
 		return( SLAY );
 
-	// the other wanted men of V:R's list, Slay left out, in the list's order
+	// V:R's wanted men without Slay, in the list's order
 	INT32 iOthers = 0;
 	ProfileID usProfile;
 	for ( INT32 i = 0; VRBossListEntry( 0, i, &usProfile ); ++i )
@@ -67,7 +67,7 @@ void VRIntelTestWrite( const char* pLabel, VRIntelLog pLog )
 			pLog( "  photo fact %d: %d", i, gubModderLuaData[ i ] );
 	}
 
-	// as the R.I.S. page fills its two lists
+	// as the R.I.S. page fills its lists
 	gPhotoFactsTakenVector.clear();
 	gPhotoFactsVerifiedVector.clear();
 	LuaGetPhotoData( PHOTOFACT_TAKEN );
@@ -118,7 +118,7 @@ void VRIntelTestBuy( INT32 iOffer, VRIntelLog pLog )
 	BuildIntelInfoArray();
 	if ( iOffer == -1 )
 	{
-		// everything on the list, each bought as a click on it would
+		// each bought as by a click
 		std::vector<INT32> offers;
 		for ( INT32 i = 0; i < INTEL_MAXINFO; ++i )
 		{
@@ -150,7 +150,7 @@ void VRIntelTestBuy( INT32 iOffer, VRIntelLog pLog )
 	pLog( "BUYINTEL %d: bought for %d: %ls; pool now %.2f", iOffer, iCost, text, GetIntel() );
 }
 
-// 1.13's, in email.cpp, laptop.cpp, Intelmarket.cpp and ShopKeeper Interface.cpp
+// email.cpp, laptop.cpp, Intelmarket.cpp, ShopKeeper Interface.cpp
 extern INT32 giMessageId;
 extern INT32 giPrevMessageId;
 extern INT32 gLaptopButton[ 7 ];
@@ -181,7 +181,7 @@ static void PressButton( INT32 iButton, void ( *pCallback )( GUI_BUTTON*, INT32 
 	pCallback( ButtonList[ iButton ], MSYS_CALLBACK_REASON_LBUTTON_UP );
 }
 
-// A click on a region whose callback only reads the number the region carries.
+// For callbacks that only read the region's number.
 static void ClickRegionNumber( INT32 iNumber, void ( *pCallback )( MOUSE_REGION*, INT32 ) )
 {
 	MOUSE_REGION region;
@@ -192,7 +192,7 @@ static void ClickRegionNumber( INT32 iNumber, void ( *pCallback )( MOUSE_REGION*
 
 static void RisEmail( VRIntelLog pLog )
 {
-	// an email is only drawn, and only then does what it brings, on the e-mail page
+	// an email takes effect only when drawn, on the e-mail page
 	if ( guiCurrentLaptopMode != LAPTOP_MODE_EMAIL )
 	{
 		pLog( "RIS email: the laptop does not show the e-mail page (page %d)", (INT32)guiCurrentLaptopMode );
@@ -201,11 +201,11 @@ static void RisEmail( VRIntelLog pLog )
 
 	for ( EmailPtr pEmail = pEmailList; pEmail; pEmail = pEmail->Next )
 	{
-		// an email from Emails.xml keeps its old number in the third data (AddEmailFromXML), and the game goes by that too
+		// an email from Emails.xml keeps its old number in the third data
 		if ( pEmail->usOffset != INTEL_ENRICO_INTRO && !( pEmail->EmailVersion == TYPE_EMAIL_XML && pEmail->iThirdData == INTEL_ENRICO_INTRO ) )
 			continue;
 
-		// the "new mail" box is answered first; then as EmailBtnCallBack does for a click on the line
+		// the "new mail" box first, then as EmailBtnCallBack
 		fNewMailFlag = FALSE;
 		CreateDestroyNewMailButton();
 		fDisplayMessageFlag = TRUE;
@@ -265,7 +265,7 @@ static void RisDealer( INT32 iDealer, VRIntelLog pLog )
 		SOLDIERTYPE* pSoldier = MercPtrs[ i ];
 		if ( iDealer > 0 && pSoldier && pSoldier->bActive && pSoldier->bInSector && pSoldier->stats.bLife >= OKLIFE && pSoldier->sNonNPCTraderID == iDealer )
 		{
-			// the trade is with the selected merc, who has to stand near him: the squad's nearest one
+			// the selected merc must stand near him: take the nearest
 			SOLDIERTYPE* pNearest = NULL;
 			for ( UINT32 j = gTacticalStatus.Team[ gbPlayerNum ].bFirstID; j <= gTacticalStatus.Team[ gbPlayerNum ].bLastID; ++j )
 			{
@@ -318,7 +318,7 @@ void VRIntelTestScreen( const char* szLine, VRIntelLog pLog )
 
 	if ( what == "mail" )
 	{
-		// the "new mail" box is answered first
+		// the "new mail" box first
 		fNewMailFlag = FALSE;
 		CreateDestroyNewMailButton();
 		PressButton( gLaptopButton[ 0 ], EmailRegionButtonCallback );

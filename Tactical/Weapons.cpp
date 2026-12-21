@@ -1,6 +1,6 @@
 	#include "sgp.h"
-#include "VRSpecialEnemies.h"	// VR: V:R's bosses
-#include "VRItems.h"	// VR: a gun's last round
+#include "VRSpecialEnemies.h"	// VR: bosses
+#include "VRItems.h"	// VR: last round sound
 	#include "Overhead Types.h"
 	#include "Sound Control.h"
 	#include "Overhead.h"
@@ -2411,12 +2411,12 @@ void PlayWeaponSound(SOLDIERTYPE *pSoldier, OBJECTTYPE *pObjHand, OBJECTTYPE *pO
 			{
 				if (fSilenced)
 				{
-					if ( !VRPlayLastShotSound( pSoldier, Weapon[usUBItem].silencedSound, HIGHVOLUME, usShotsLeft ) )	// VR: the last round's own sound, where the data has one
+					if ( !VRPlayLastShotSound( pSoldier, Weapon[usUBItem].silencedSound, HIGHVOLUME, usShotsLeft ) )	// VR: last round's own sound
 					PlayJA2Sample(Weapon[usUBItem].silencedSound, RATE_11025, SoundVolume(HIGHVOLUME, pSoldier->sGridNo), 1, SoundDir(pSoldier->sGridNo));
 				}
 				else
 				{
-					if ( !VRPlayLastShotSound( pSoldier, Weapon[usUBItem].sSound, bVolume, usShotsLeft ) )	// VR: the last round's own sound, where the data has one
+					if ( !VRPlayLastShotSound( pSoldier, Weapon[usUBItem].sSound, bVolume, usShotsLeft ) )	// VR: last round's own sound
 					PlayJA2Sample(Weapon[usUBItem].sSound, RATE_11025, SoundVolume(bVolume, pSoldier->sGridNo), 1, SoundDir(pSoldier->sGridNo));
 				}
 			}
@@ -7415,7 +7415,7 @@ UINT32 CalcChanceToHitGun(SOLDIERTYPE *pSoldier, INT32 sGridNo, INT16 ubAimTime,
 	// SANDRO - option to make special NPCs stronger - chance to hit
 	if (gGameExternalOptions.usSpecialNPCStronger > 0)
 	{
-		switch( VRCombatRulesProfile( pSoldier->ubProfile ) )	// VR: V:R's special enemies count as one of these
+		switch( VRCombatRulesProfile( pSoldier->ubProfile ) )	// VR: special enemies' rules
 		{
 			case CARMEN:
 			case QUEEN:
@@ -9320,7 +9320,7 @@ UINT32 CalcChanceHTH( SOLDIERTYPE * pAttacker,SOLDIERTYPE *pDefender, INT16 ubAi
 	if ((iAttRating > 0) && (pAttacker->stats.bLife < pAttacker->stats.bLifeMax))
 	{
 		// if bandaged, give 1/2 of the bandaged life points back into equation
-		ubBandaged = max( 0, pAttacker->stats.bLifeMax - pAttacker->stats.bLife - pAttacker->bBleeding );	// VR: not below 0 (it is unsigned)
+		ubBandaged = max( 0, pAttacker->stats.bLifeMax - pAttacker->stats.bLife - pAttacker->bBleeding );	// VR: unsigned, must not go below 0
 
 		iAttRating -= (2 * iAttRating * (pAttacker->stats.bLifeMax - pAttacker->stats.bLife + (ubBandaged / 2))) / (3 * pAttacker->stats.bLifeMax);
 	}
@@ -9500,7 +9500,7 @@ UINT32 CalcChanceHTH( SOLDIERTYPE * pAttacker,SOLDIERTYPE *pDefender, INT16 ubAi
 	if ((iDefRating > 0) && (pDefender->stats.bLife < pDefender->stats.bLifeMax))
 	{
 		// if bandaged, give 1/2 of the bandaged life points back into equation
-		ubBandaged = max( 0, pDefender->stats.bLifeMax - pDefender->stats.bLife - pDefender->bBleeding );	// VR: not below 0 (it is unsigned)
+		ubBandaged = max( 0, pDefender->stats.bLifeMax - pDefender->stats.bLife - pDefender->bBleeding );	// VR: unsigned, must not go below 0
 
 		iDefRating -= (2 * iDefRating * (pDefender->stats.bLifeMax - pDefender->stats.bLife + (ubBandaged / 2))) / (3 * pDefender->stats.bLifeMax);
 	}
@@ -11625,7 +11625,7 @@ FLOAT CalcNewChanceToHitBaseSpecialBonus(SOLDIERTYPE *pSoldier)
 	// SANDRO - option to make special NPCs stronger - chance to hit
 	if (gGameExternalOptions.usSpecialNPCStronger > 0)
 	{
-		switch( VRCombatRulesProfile( pSoldier->ubProfile ) )	// VR: V:R's special enemies count as one of these
+		switch( VRCombatRulesProfile( pSoldier->ubProfile ) )	// VR: special enemies' rules
 		{
 			case CARMEN:
 			case QUEEN:

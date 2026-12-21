@@ -1,5 +1,5 @@
 	#include <wchar.h>
-#include "VRKingpinFort.h"	// VR: the rooms of Kingpin's fort
+#include "VRKingpinFort.h"	// VR: Kingpin's fort
 	#include "sgp.h"
 	#include "worlddef.h"
 	#include "worldman.h"
@@ -446,7 +446,7 @@ void ProcessImplicationsOfPCMessingWithDoor( SOLDIERTYPE * pSoldier )
 		}
 	}
 
-	VRFortDoorForced( pSoldier );	// VR: the rooms of Kingpin's fort are watched as the brothel is
+	VRFortDoorForced( pSoldier );	// VR: fort rooms are watched like the brothel
 
 	if ( gWorldSectorX == TIXA_SECTOR_X && gWorldSectorY == TIXA_SECTOR_Y )
 	{

@@ -56,7 +56,7 @@
 #include "IMP MainPage.h"
 #include "IMP Confirm.h"
 
-// two of the flags of an enemy helicopter, which Strategic/ASD.cpp keeps to itself (copied from there)
+// copied from Strategic/ASD.cpp, which does not export them
 #define VR_TEST_ENEMYHELI_DESTROYED		0x00000001
 #define VR_TEST_ENEMYHELI_KNOWNTOPLAYER	0x00000008
 #include "VRExtendedPanels.h"
@@ -163,27 +163,27 @@ void GetQuestEndedString( ProfileID ubQuestValue, STR16 sQuestString );
 extern BOOLEAN gfInMsgBox;	// Ja2/MessageBoxScreen.cpp
 void ProcessHistoryTransactionString( STR16 pString, HistoryUnitPtr pHistory );	// Laptop/history.cpp
 void HourlyLarryUpdate();	// Strategic/Hourly Update.cpp
-extern SOLDIERTYPE* gpSrcSoldier;	// Tactical/Interface Dialogue.cpp: who is talking to whom
+extern SOLDIERTYPE* gpSrcSoldier;	// Tactical/Interface Dialogue.cpp: who is talking
 extern SOLDIERTYPE* gpDestSoldier;
 UINT16 DetermineCivQuoteEntry( SOLDIERTYPE *pCiv, UINT16 *pubCivHintToUse, BOOLEAN fCanUseHints );	// Tactical/Civ Quotes.cpp
 void ProcessImplicationsOfPCMessingWithDoor( SOLDIERTYPE * pSoldier );	// Tactical/Handle Doors.cpp
 void PaySkyriderBill( void );	// Strategic/Map Screen Helicopter.cpp
-extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the helicopter that brings the squad is on screen
-extern INT32 gASDResource[ ASD_RESOURCE_MAX ];			// Strategic/ASD.cpp: what the enemy's deployment has
-extern INT32 gASDResource_Ordered[ ASD_RESOURCE_MAX ];	// and what it has ordered
+extern BOOLEAN gfHandleHeli;	// Tactical/Merc Entering.cpp: the arrival helicopter is on screen
+extern INT32 gASDResource[ ASD_RESOURCE_MAX ];			// Strategic/ASD.cpp: the enemy's stock
+extern INT32 gASDResource_Ordered[ ASD_RESOURCE_MAX ];	// and its orders
 extern UINT32 gASD_Flags;
 void DoneButtonCallback( GUI_BUTTON* btn, INT32 reason );	// Strategic/Auto Resolve.cpp: its Done button
-static UINT8 gubVRTestASDGroup = 0;	// the group the last "asdgroup" step made
-extern BOOLEAN gfQueenAIAwake;	// Strategic/Strategic AI.cpp: the strategic AI makes decisions
+static UINT8 gubVRTestASDGroup = 0;	// made by the last "asdgroup" step
+extern BOOLEAN gfQueenAIAwake;	// Strategic/Strategic AI.cpp
 
 #define VR_TEST_ARGUMENT			"-VRTEST:"
-#define VR_TEST_STABLE_FRAMES		5		// a state must hold this many frames in a row to count
+#define VR_TEST_STABLE_FRAMES		5		// a state must hold this many frames to count
 #define VR_TEST_DEFAULT_TIMEOUT_MS	60000
 #define VR_TEST_DEFAULT_EVERY_MS	500
-#define VR_TEST_FAIL_HOLD_MS		4000	// how long the game stays open after a failed step
-#define VR_TEST_SHOT_HOLD_MS		1500	// how long a shot step waits for the outside script to take the picture
-#define VR_TEST_NO_VALUE			0xFFFF	// a step's optional number was left out
-#define VR_TEST_NO_RECORD			255		// givemoney: the game named no record
+#define VR_TEST_FAIL_HOLD_MS		4000	// game stays open after a failed step
+#define VR_TEST_SHOT_HOLD_MS		1500	// time for the outside script to take the picture
+#define VR_TEST_NO_VALUE			0xFFFF	// optional number left out
+#define VR_TEST_NO_RECORD			255		// givemoney: no record
 
 enum VRTestStepKind { VRSTEP_WAIT, VRSTEP_TRY, VRSTEP_UNTIL, VRSTEP_IF, VRSTEP_KEY, VRSTEP_SLEEP, VRSTEP_REPORT, VRSTEP_SHOT, VRSTEP_CIVS, VRSTEP_PROFILES, VRSTEP_CIVHOSTILE, VRSTEP_CIVFRIENDLY, VRSTEP_CIVMOVE, VRSTEP_NPCQUESTS, VRSTEP_QUEST, VRSTEP_QUESTTEXT, VRSTEP_QUESTMAP, VRSTEP_DEALERS, VRSTEP_NPCRECORD, VRSTEP_NPCACTION, VRSTEP_ESCORT, VRSTEP_FACT, VRSTEP_MOVE, VRSTEP_CHECKHOUR, VRSTEP_HOURLY, VRSTEP_EMAILS, VRSTEP_NPCSAID, VRSTEP_KILL, VRSTEP_SIGHTINGS, VRSTEP_STARTBUTTON, VRSTEP_QUICKSAVE, VRSTEP_SAVESLOT, VRSTEP_SPECIAL, VRSTEP_ATTACK, VRSTEP_LEAKS, VRSTEP_CIVLIST, VRSTEP_MORNING, VRSTEP_WHEREIS, VRSTEP_VICTORY, VRSTEP_DEALERVALUE, VRSTEP_SHOP, VRSTEP_PROFILEDEAD, VRSTEP_SETFACT, VRSTEP_MAYUSE, VRSTEP_WARP, VRSTEP_GIVEMONEY, VRSTEP_CONVERSE, VRSTEP_TOWNLOYALTY, VRSTEP_PLACE, VRSTEP_NPCEVENTS, VRSTEP_NPCEVENT, VRSTEP_PATIENT, VRSTEP_HANDOVER, VRSTEP_OWNERS, VRSTEP_ARMYELITE, VRSTEP_TALKFACTS, VRSTEP_BUDDY, VRSTEP_TALKNEAR, VRSTEP_PLACEMENTS, VRSTEP_HISTORYTEXT, VRSTEP_MERGE, VRSTEP_TEAMTURN, VRSTEP_DRINK, VRSTEP_DRINKHOURS, VRSTEP_SWAPSTATE, VRSTEP_CONSUME, VRSTEP_VOICES, VRSTEP_TAUNT, VRSTEP_INTOROOM, VRSTEP_COVERT, VRSTEP_DOORMESS, VRSTEP_BLOWWALL, VRSTEP_MINES, VRSTEP_BACKGROUND, VRSTEP_BACKGROUNDUSE, VRSTEP_STAFF, VRSTEP_TAKEMINE, VRSTEP_VEHICLES, VRSTEP_BOARD, VRSTEP_UNBOARD, VRSTEP_TRAIT, VRSTEP_ASLEEP, VRSTEP_HELI, VRSTEP_HELISETUP, VRSTEP_HELIAIR, VRSTEP_HELIENTER, VRSTEP_HELIBILL, VRSTEP_PILOTLINE, VRSTEP_PILOTRULES, VRSTEP_HELIHOME, VRSTEP_SECTOROWNER, VRSTEP_FILES, VRSTEP_CLEARENEMIES, VRSTEP_PHOSPHORUS, VRSTEP_BLASTAT, VRSTEP_PANELS, VRSTEP_BOSSLISTS, VRSTEP_BOSSDIED, VRSTEP_WALK, VRSTEP_TEAMLINES, VRSTEP_TEAMTALK, VRSTEP_SPOKEN, VRSTEP_DOOR, VRSTEP_PATH, VRSTEP_DRUGSTATE, VRSTEP_DRUGTURNS, VRSTEP_DRUGLATER, VRSTEP_DRUGDATA, VRSTEP_DRUGSENSES, VRSTEP_LUA, VRSTEP_HAND, VRSTEP_PHOTO, VRSTEP_ENEMYHELI, VRSTEP_ENEMYHELIS, VRSTEP_MANPADS, VRSTEP_ITEMFEATURES, VRSTEP_MOVESEE, VRSTEP_RECRUIT, VRSTEP_ADDRESS, VRSTEP_MORRIS, VRSTEP_HITAT, VRSTEP_INTEL, VRSTEP_UPLOAD, VRSTEP_BUYINTEL, VRSTEP_RIS, VRSTEP_ARRIVAL, VRSTEP_SANDBAG, VRSTEP_SANDBAGS, VRSTEP_MILITIA, VRSTEP_OVERVIEW, VRSTEP_GROWTH, VRSTEP_TRAITVALUES, VRSTEP_ASD, VRSTEP_ASDGROUP, VRSTEP_ASDARRIVE, VRSTEP_ENEMYUNITS, VRSTEP_AUTORESOLVEDONE, VRSTEP_GARRISON, VRSTEP_COMMONTILES, VRSTEP_SAMTERMINAL, VRSTEP_SNITCH, VRSTEP_MISSING, VRSTEP_BUBBA, VRSTEP_PORTED, VRSTEP_SWEEP, VRSTEP_CONVOY, VRSTEP_VEHICLELIST, VRSTEP_VIEWDRAG, VRSTEP_VIEWZOOM, VRSTEP_ARMYHELIS, VRSTEP_SECTORVAL, VRSTEP_OFFICE, VRSTEP_MINIEVENT, VRSTEP_COMPUTER, VRSTEP_UNSEEN, VRSTEP_GUNPICTURE, VRSTEP_OLDSAVE, VRSTEP_QUIT };
 enum VRTestStateKind { VRSTATE_SCREEN, VRSTATE_MSGBOX, VRSTATE_NOMSGBOX, VRSTATE_FLYING, VRSTATE_LANDED, VRSTATE_SAVEABLE, VRSTATE_COMPRESSING, VRSTATE_COMBAT, VRSTATE_OURTURN, VRSTATE_THEIRTURN, VRSTATE_NOTALK, VRSTATE_NOSPEECH };
@@ -195,10 +195,10 @@ struct VRTestStep
 	VRTestStateKind			state;
 	std::vector<UINT32>		screens;		// for VRSTATE_SCREEN
 	UINT32					uiKey;			// Windows virtual key code
-	UINT32					uiModifier;		// 0, SHIFT, CTRL or ALT
-	UINT32					uiMilliseconds;	// sleep: how long; until: time between key presses
+	UINT32					uiModifier;
+	UINT32					uiMilliseconds;
 	UINT32					uiTimeoutMs;
-	std::string				text;			// the script line; for report: the label
+	std::string				text;			// the script line; report: the label
 	INT32					iLine;
 };
 
@@ -214,17 +214,17 @@ struct VRTestDriver
 	UINT32					uiFailTime;
 	FILE*					pLog;
 
-	// key press in progress: 0 none, 1 modifier down, 2 key down, 3 hold, 4 key up, 5 modifier up
+	// 0 none, 1 modifier down, 2 key down, 3 hold, 4 key up, 5 modifier up
 	INT32					iKeyPhase;
 	UINT32					uiKey;
 	UINT32					uiModifier;
 
-	// what the driver saw last frame, to log every change
+	// last frame, to log changes
 	UINT32					uiSeenScreen;
 	BOOLEAN					fSeenMsgBox;
 	BOOLEAN					fSeenHeli;
 	INT32					iSeenTimeCompress;
-	UINT32	uiSeenLoads;				// loads finished so far (VRLoadNotes.h)
+	UINT32	uiSeenLoads;				// VRLoadNotes.h
 	BOOLEAN					fHeliHappened;
 };
 
@@ -287,8 +287,7 @@ static BOOLEAN ScreenFromName( const std::string& name, UINT32* puiScreen )
 	return( FALSE );
 }
 
-// ---------------------------------------------------------------------------------------
-// reading the script
+// Reading the script
 
 static std::vector<std::string> SplitWords( const std::string& line, const char* separators )
 {
@@ -364,7 +363,7 @@ static BOOLEAN ParseKey( const std::string& word, VRTestStep* pStep )
 	return( FALSE );
 }
 
-// Reads the state that starts at words[*pIndex] and moves *pIndex past it.
+// From words[*pIndex]; moves *pIndex past the state.
 static BOOLEAN ParseState( const std::vector<std::string>& words, size_t* pIndex, VRTestStep* pStep )
 {
 	if ( *pIndex >= words.size() )
@@ -401,7 +400,7 @@ static BOOLEAN ParseState( const std::vector<std::string>& words, size_t* pIndex
 	return( FALSE );
 }
 
-// Reads the optional "key <key>", "every <ms>" and "timeout <seconds>" parts at the end of a line.
+// "key <key>", "every <ms>", "timeout <seconds>" at the end of a line
 static BOOLEAN ParseOptions( const std::vector<std::string>& words, size_t index, VRTestStep* pStep, BOOLEAN* pfHasKey )
 {
 	*pfHasKey = FALSE;
@@ -468,7 +467,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "warp" ) )
 	{
-		// one number, in uiMilliseconds: game minutes
 		pStep->kind = VRSTEP_WARP;
 		if ( words.size() != 2 )
 			return( FALSE );
@@ -513,12 +511,11 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 		pStep->kind = Same( words[0], "civhostile" ) ? VRSTEP_CIVHOSTILE : VRSTEP_CIVFRIENDLY;
 		if ( words.size() != 2 )
 			return( FALSE );
-		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );	// the group number
+		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
 		return( pStep->uiMilliseconds > 0 && pStep->uiMilliseconds < NUM_CIV_GROUPS );
 	}
 	if ( Same( words[0], "civmove" ) )
 	{
-		// civmove <group> <tile>: the group number goes into uiMilliseconds, the tile into uiKey
 		pStep->kind = VRSTEP_CIVMOVE;
 		if ( words.size() != 3 )
 			return( FALSE );
@@ -534,12 +531,11 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "board" ) || Same( words[0], "asleep" ) )
 	{
-		// board <profile> <vehicle> / asleep <profile> <0|1>: the profile goes into uiMilliseconds, the second number into uiKey
 		pStep->kind = Same( words[0], "board" ) ? VRSTEP_BOARD : VRSTEP_ASLEEP;
 		if ( words.size() != 3 )
 			return( FALSE );
 		pStep->uiMilliseconds = (UINT32)atoi( words[1].c_str() );
-		pStep->uiKey = Same( words[2], "heli" ) ? VR_TEST_NO_VALUE : (UINT32)atoi( words[2].c_str() );	// "board <profile> heli": the helicopter
+		pStep->uiKey = Same( words[2], "heli" ) ? VR_TEST_NO_VALUE : (UINT32)atoi( words[2].c_str() );	// the helicopter
 		return( pStep->uiMilliseconds < NUM_PROFILES );
 	}
 	if ( Same( words[0], "heli" ) )
@@ -567,8 +563,8 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "sectorowner" ) )
 	{
-		// sectorowner <column> <row> <how> / sectorowner helihome <how>: column and row go into the two low bytes
-		// of uiModifier (0 for the helicopter's first sector), how into uiKey: 0 player, 1 enemy, 2 flag
+		// sectorowner <column> <row> <how> / sectorowner helihome <how>; how: 0 player, 1 enemy, 2 flag.
+		// uiModifier holds column and row in its two low bytes, 0 for the helicopter's first sector.
 		pStep->kind = VRSTEP_SECTOROWNER;
 		const BOOLEAN fHome = ( words.size() == 3 && Same( words[1], "helihome" ) );
 		if ( !fHome && words.size() != 4 )
@@ -594,7 +590,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "heliair" ) || Same( words[0], "helibill" ) || Same( words[0], "pilotline" ) || Same( words[0], "pilotrules" ) )
 	{
-		// one number, in uiMilliseconds
 		pStep->kind = Same( words[0], "heliair" ) ? VRSTEP_HELIAIR : ( Same( words[0], "helibill" ) ? VRSTEP_HELIBILL :
 					  ( Same( words[0], "pilotline" ) ? VRSTEP_PILOTLINE : VRSTEP_PILOTRULES ) );
 		if ( words.size() != 2 )
@@ -604,7 +599,7 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "helienter" ) )
 	{
-		// helienter <column> <row> <times>: column and row go into the two low bytes of uiModifier, the count into uiKey
+		// helienter <column> <row> <times>; column and row in the two low bytes of uiModifier
 		pStep->kind = VRSTEP_HELIENTER;
 		if ( words.size() != 4 )
 			return( FALSE );
@@ -624,7 +619,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "trait" ) )
 	{
-		// trait <profile> <trait> <level>: the profile goes into uiMilliseconds, the trait into uiKey, the level into uiModifier
 		pStep->kind = VRSTEP_TRAIT;
 		if ( words.size() != 4 )
 			return( FALSE );
@@ -641,7 +635,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "door" ) )
 	{
-		// door <tile>: the tile goes into uiKey
 		pStep->kind = VRSTEP_DOOR;
 		if ( words.size() != 2 )
 			return( FALSE );
@@ -650,7 +643,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "walk" ) || Same( words[0], "path" ) )
 	{
-		// walk <profile> <tile>, path <profile> <tile>: the profile goes into uiMilliseconds, the tile into uiKey
 		pStep->kind = Same( words[0], "walk" ) ? VRSTEP_WALK : VRSTEP_PATH;
 		if ( words.size() != 3 )
 			return( FALSE );
@@ -666,7 +658,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "bossdied" ) )
 	{
-		// bossdied <profile>: the profile goes into uiMilliseconds
 		pStep->kind = VRSTEP_BOSSDIED;
 		if ( words.size() != 2 )
 			return( FALSE );
@@ -675,7 +666,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "panels" ) )
 	{
-		// panels <profile>: the profile goes into uiMilliseconds
 		pStep->kind = VRSTEP_PANELS;
 		if ( words.size() != 2 )
 			return( FALSE );
@@ -684,7 +674,7 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "phosphorus" ) )
 	{
-		// phosphorus <item> [mark|unmark]: the item goes into uiMilliseconds; uiKey 1 to mark, 2 to unmark
+		// phosphorus <item> [mark|unmark]; uiKey 1 marks, 2 unmarks
 		pStep->kind = VRSTEP_PHOSPHORUS;
 		if ( words.size() != 2 && words.size() != 3 )
 			return( FALSE );
@@ -703,7 +693,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "blastat" ) )
 	{
-		// blastat <profile> <item>: the profile goes into uiMilliseconds, the item into uiKey
 		pStep->kind = VRSTEP_BLASTAT;
 		if ( words.size() != 3 )
 			return( FALSE );
@@ -741,7 +730,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "background" ) )
 	{
-		// background <profile> [<background>]: the profile goes into uiMilliseconds, the background into uiKey
 		pStep->kind = VRSTEP_BACKGROUND;
 		if ( words.size() != 2 && words.size() != 3 )
 			return( FALSE );
@@ -751,7 +739,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "backgrounduse" ) )
 	{
-		// backgrounduse <profile> [<other profile>]: the profiles go into uiMilliseconds and uiKey
 		pStep->kind = VRSTEP_BACKGROUNDUSE;
 		if ( words.size() != 2 && words.size() != 3 )
 			return( FALSE );
@@ -761,7 +748,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "staff" ) )
 	{
-		// staff <profile> <facility type>: the profile goes into uiMilliseconds, the facility type into uiKey
 		pStep->kind = VRSTEP_STAFF;
 		if ( words.size() != 3 )
 			return( FALSE );
@@ -777,7 +763,7 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "taunt" ) )
 	{
-		// taunt army | militia | <group>: 1000, 1001 or the group number goes into uiMilliseconds
+		// taunt army | militia | <group>: 1000, 1001 or the group
 		pStep->kind = VRSTEP_TAUNT;
 		if ( words.size() != 2 && words.size() != 3 )
 			return( FALSE );
@@ -796,7 +782,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "intoroom" ) )
 	{
-		// intoroom <profile> <group>: the profile goes into uiMilliseconds, the group into uiKey
 		pStep->kind = VRSTEP_INTOROOM;
 		if ( words.size() != 3 )
 			return( FALSE );
@@ -828,7 +813,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "npcquests" ) || Same( words[0], "questtext" ) )
 	{
-		// the profile or quest number goes into uiMilliseconds
 		pStep->kind = Same( words[0], "npcquests" ) ? VRSTEP_NPCQUESTS : VRSTEP_QUESTTEXT;
 		if ( words.size() != 2 )
 			return( FALSE );
@@ -837,7 +821,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "quest" ) )
 	{
-		// quest <number> start|end: the number goes into uiMilliseconds, 1 for start or 0 for end into uiKey
 		pStep->kind = VRSTEP_QUEST;
 		if ( words.size() != 3 || ( !Same( words[2], "start" ) && !Same( words[2], "end" ) ) )
 			return( FALSE );
@@ -847,7 +830,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "npcrecord" ) || Same( words[0], "npcaction" ) || Same( words[0], "move" ) )
 	{
-		// two numbers: the profile goes into uiMilliseconds; the record, action code or tile into uiKey
 		pStep->kind = Same( words[0], "npcrecord" ) ? VRSTEP_NPCRECORD : ( Same( words[0], "npcaction" ) ? VRSTEP_NPCACTION : VRSTEP_MOVE );
 		if ( words.size() != 3 )
 			return( FALSE );
@@ -857,7 +839,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "address" ) )
 	{
-		// two profiles: the character goes into uiMilliseconds, the merc into uiKey
 		pStep->kind = VRSTEP_ADDRESS;
 		if ( words.size() != 3 )
 			return( FALSE );
@@ -867,7 +848,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "recruit" ) )
 	{
-		// one number, in uiMilliseconds: the profile
 		pStep->kind = VRSTEP_RECRUIT;
 		if ( words.size() != 2 )
 			return( FALSE );
@@ -876,7 +856,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "escort" ) || Same( words[0], "fact" ) || Same( words[0], "npcsaid" ) || Same( words[0], "kill" ) )
 	{
-		// one number, in uiMilliseconds: the profile, or the fact
 		pStep->kind = Same( words[0], "escort" ) ? VRSTEP_ESCORT : ( Same( words[0], "fact" ) ? VRSTEP_FACT : ( Same( words[0], "npcsaid" ) ? VRSTEP_NPCSAID : VRSTEP_KILL ) );
 		if ( words.size() != 2 )
 			return( FALSE );
@@ -895,9 +874,8 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "givemoney" ) || Same( words[0], "converse" ) )
 	{
-		// two numbers: the profile goes into uiMilliseconds; the sum or the approach into uiKey
 		pStep->kind = Same( words[0], "givemoney" ) ? VRSTEP_GIVEMONEY : VRSTEP_CONVERSE;
-		// converse may name the merc who talks as a third number, which goes into uiModifier
+		// an optional third number names the merc who talks
 		const BOOLEAN fNamesTalker = ( pStep->kind == VRSTEP_CONVERSE && words.size() == 4 );
 		if ( words.size() != 3 && !fNamesTalker )
 			return( FALSE );
@@ -908,7 +886,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "victory" ) || Same( words[0], "dealervalue" ) || Same( words[0], "setfact" ) )
 	{
-		// two numbers: sector column and row / dealer and item / fact and value
 		pStep->kind = Same( words[0], "victory" ) ? VRSTEP_VICTORY : ( Same( words[0], "dealervalue" ) ? VRSTEP_DEALERVALUE : VRSTEP_SETFACT );
 		if ( words.size() != 3 )
 			return( FALSE );
@@ -922,7 +899,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "shop" ) || Same( words[0], "profiledead" ) || Same( words[0], "mayuse" ) )
 	{
-		// one number, in uiMilliseconds: the profile
 		pStep->kind = Same( words[0], "shop" ) ? VRSTEP_SHOP : ( Same( words[0], "profiledead" ) ? VRSTEP_PROFILEDEAD : VRSTEP_MAYUSE );
 		if ( words.size() != 2 )
 			return( FALSE );
@@ -936,7 +912,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "hitat" ) )
 	{
-		// the tile in uiMilliseconds, the life the wound takes in uiKey
 		pStep->kind = VRSTEP_HITAT;
 		if ( words.size() != 3 )
 			return( FALSE );
@@ -946,7 +921,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "whereis" ) )
 	{
-		// one number, in uiMilliseconds: the profile
 		pStep->kind = VRSTEP_WHEREIS;
 		if ( words.size() != 2 )
 			return( FALSE );
@@ -955,7 +929,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "leaks" ) )
 	{
-		// two numbers: the frequency goes into uiMilliseconds, the maximum progress into uiKey
 		pStep->kind = VRSTEP_LEAKS;
 		if ( words.size() != 3 )
 			return( FALSE );
@@ -965,7 +938,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "special" ) || Same( words[0], "attack" ) )
 	{
-		// one number, in uiMilliseconds: the profile
 		pStep->kind = Same( words[0], "special" ) ? VRSTEP_SPECIAL : VRSTEP_ATTACK;
 		if ( words.size() != 2 )
 			return( FALSE );
@@ -974,7 +946,7 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "saveslot" ) )
 	{
-		// saveslot <slot> <description...>: the slot number (SaveGame<slot>.sav), then the words shown on the load screen
+		// saveslot <slot> <description...>: into SaveGame<slot>.sav
 		pStep->kind = VRSTEP_SAVESLOT;
 		pStep->uiMilliseconds = ( words.size() >= 2 ) ? (UINT32)atoi( words[1].c_str() ) : 0;
 		pStep->text.clear();
@@ -1005,7 +977,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "townloyalty" ) )
 	{
-		// townloyalty <profile> [<percent>]: the profile goes into uiMilliseconds, the rating into uiKey
 		pStep->kind = VRSTEP_TOWNLOYALTY;
 		if ( words.size() != 2 && words.size() != 3 )
 			return( FALSE );
@@ -1015,8 +986,7 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "place" ) )
 	{
-		// place <profile> <column> <row> <tile>: the profile goes into uiMilliseconds, the tile into uiKey,
-		// column and row into the two low bytes of uiModifier
+		// place <profile> <column> <row> <tile>; column and row in the two low bytes of uiModifier
 		pStep->kind = VRSTEP_PLACE;
 		if ( words.size() != 5 )
 			return( FALSE );
@@ -1044,7 +1014,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "talkfacts" ) || Same( words[0], "talknear" ) )
 	{
-		// talkfacts <character> <talker> / talknear <who> <talker>: the first goes into uiMilliseconds, the one talking into uiKey
 		pStep->kind = Same( words[0], "talkfacts" ) ? VRSTEP_TALKFACTS : VRSTEP_TALKNEAR;
 		if ( words.size() != 3 )
 			return( FALSE );
@@ -1054,7 +1023,7 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "buddy" ) )
 	{
-		// buddy <profile> <place> <buddy>: the profile goes into uiMilliseconds, the place into uiModifier, the buddy into uiKey
+		// place in uiModifier
 		pStep->kind = VRSTEP_BUDDY;
 		if ( words.size() != 4 )
 			return( FALSE );
@@ -1065,7 +1034,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "historytext" ) || Same( words[0], "teamturn" ) )
 	{
-		// one number, in uiMilliseconds: the history code, or the team
 		pStep->kind = Same( words[0], "historytext" ) ? VRSTEP_HISTORYTEXT : VRSTEP_TEAMTURN;
 		if ( words.size() != 2 )
 			return( FALSE );
@@ -1074,8 +1042,7 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "hand" ) )
 	{
-		// the profile goes into uiMilliseconds, the item into uiKey, the number of attached items into uiModifier and
-		// the attached items themselves, in their order, into text
+		// profile, item, attached items; uiModifier counts these, text holds them in order
 		pStep->kind = VRSTEP_HAND;
 		if ( words.size() < 3 )
 			return( FALSE );
@@ -1094,7 +1061,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "photo" ) )
 	{
-		// the profile goes into uiMilliseconds, the tile into uiKey
 		pStep->kind = VRSTEP_PHOTO;
 		if ( words.size() != 3 )
 			return( FALSE );
@@ -1104,7 +1070,7 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "sandbag" ) )
 	{
-		// the profile goes into uiMilliseconds, shovel or not into uiKey, the pile into uiModifier
+		// profile, shovel or not, pile (uiModifier)
 		pStep->kind = VRSTEP_SANDBAG;
 		if ( words.size() != 4 )
 			return( FALSE );
@@ -1115,7 +1081,7 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "sweep" ) )
 	{
-		// what follows the word is read when the step runs (VRSweepTest)
+		// here and below: the rest of the line is read when the step runs
 		pStep->kind = VRSTEP_SWEEP;
 		pStep->text.clear();
 		for ( size_t uiWord = 1; uiWord < words.size(); ++uiWord )
@@ -1124,7 +1090,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "armyhelis" ) )
 	{
-		// what follows the word is read when the step runs (VREnemyHeliTest)
 		pStep->kind = VRSTEP_ARMYHELIS;
 		pStep->text.clear();
 		for ( size_t uiWord = 1; uiWord < words.size(); ++uiWord )
@@ -1133,7 +1098,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "office" ) )
 	{
-		// what follows the word is read when the step runs (VRCommandOfficeTest)
 		pStep->kind = VRSTEP_OFFICE;
 		pStep->text.clear();
 		for ( size_t uiWord = 1; uiWord < words.size(); ++uiWord )
@@ -1142,7 +1106,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "computer" ) )
 	{
-		// what follows the word is read when the step runs (VRComputerTest)
 		pStep->kind = VRSTEP_COMPUTER;
 		pStep->text.clear();
 		for ( size_t uiWord = 1; uiWord < words.size(); ++uiWord )
@@ -1151,7 +1114,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "sectorval" ) )
 	{
-		// what follows the word is read when the step runs (VRSectorTest)
 		pStep->kind = VRSTEP_SECTORVAL;
 		pStep->text.clear();
 		for ( size_t uiWord = 1; uiWord < words.size(); ++uiWord )
@@ -1160,7 +1122,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "minievent" ) )
 	{
-		// what follows the word is read when the step runs (VRMiniEventTest)
 		pStep->kind = VRSTEP_MINIEVENT;
 		pStep->text.clear();
 		for ( size_t uiWord = 1; uiWord < words.size(); ++uiWord )
@@ -1169,7 +1130,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "oldsave" ) )
 	{
-		// what follows the word is read when the step runs (VROldSaveTest.h)
 		pStep->kind = VRSTEP_OLDSAVE;
 		pStep->text.clear();
 		for ( size_t uiWord = 1; uiWord < words.size(); ++uiWord )
@@ -1178,7 +1138,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "gunpicture" ) )
 	{
-		// what follows the word is read when the step runs (VRGunPictures)
 		pStep->kind = VRSTEP_GUNPICTURE;
 		pStep->text.clear();
 		for ( size_t uiWord = 1; uiWord < words.size(); ++uiWord )
@@ -1187,7 +1146,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "unseen" ) )
 	{
-		// what follows the word is read when the step runs (VRUnseenTest)
 		pStep->kind = VRSTEP_UNSEEN;
 		pStep->text.clear();
 		for ( size_t uiWord = 1; uiWord < words.size(); ++uiWord )
@@ -1196,7 +1154,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "ported" ) )
 	{
-		// what follows the word is read when the step runs (VRPortedTest)
 		pStep->kind = VRSTEP_PORTED;
 		pStep->text.clear();
 		for ( size_t uiWord = 1; uiWord < words.size(); ++uiWord )
@@ -1205,7 +1162,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "bubba" ) )
 	{
-		// what follows the word is read when the step runs (VRBubbaTest)
 		pStep->kind = VRSTEP_BUBBA;
 		pStep->text.clear();
 		for ( size_t uiWord = 1; uiWord < words.size(); ++uiWord )
@@ -1214,7 +1170,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "missing" ) )
 	{
-		// what follows the word is read when the step runs (VRMissingTest)
 		pStep->kind = VRSTEP_MISSING;
 		pStep->text.clear();
 		for ( size_t uiWord = 1; uiWord < words.size(); ++uiWord )
@@ -1223,7 +1178,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "vehiclelist" ) )
 	{
-		// what follows the word is read when the step runs (VRVehicleListTest)
 		pStep->kind = VRSTEP_VEHICLELIST;
 		pStep->text.clear();
 		for ( size_t uiWord = 1; uiWord < words.size(); ++uiWord )
@@ -1232,7 +1186,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "militia" ) )
 	{
-		// what follows the word is read when the step runs (VRMilitiaTest)
 		pStep->kind = VRSTEP_MILITIA;
 		pStep->text.clear();
 		for ( size_t uiWord = 1; uiWord < words.size(); ++uiWord )
@@ -1241,7 +1194,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "commontiles" ) )
 	{
-		// the profile goes into uiMilliseconds, "keep" into uiKey
 		pStep->kind = VRSTEP_COMMONTILES;
 		if ( words.size() != 2 && !( words.size() == 3 && Same( words[2], "keep" ) ) )
 			return( FALSE );
@@ -1251,8 +1203,7 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "samterminal" ) )
 	{
-		// samterminal | samterminal look | samterminal repair | samterminal blast <item> | samterminal hack <skill>:
-		// the word goes into text, the item or the skill into uiKey
+		// samterminal [look | repair | blast <item> | hack <skill>]
 		pStep->kind = VRSTEP_SAMTERMINAL;
 		pStep->text = ( words.size() > 1 ) ? words[1] : "";
 		pStep->uiKey = ( words.size() > 2 ) ? (UINT32)atoi( words[2].c_str() ) : 0;
@@ -1264,8 +1215,7 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "snitch" ) )
 	{
-		// snitch table | snitch pick <voice> <line> <times> | snitch say <merc> <voice> <line> <target> [<target2>]:
-		// the words after "snitch" go into text, VRSnitchTest reads them
+		// snitch table | pick <voice> <line> <times> | say <merc> <voice> <line> <target> [<target2>]
 		pStep->kind = VRSTEP_SNITCH;
 		pStep->text.clear();
 		for ( size_t i = 1; i < words.size(); ++i )
@@ -1287,7 +1237,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "overview" ) )
 	{
-		// on or off, in uiKey
 		pStep->kind = VRSTEP_OVERVIEW;
 		if ( words.size() != 2 || ( !Same( words[1], "on" ) && !Same( words[1], "off" ) ) )
 			return( FALSE );
@@ -1308,7 +1257,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "upload" ) || Same( words[0], "buyintel" ) )
 	{
-		// the photo fact or the offer goes into uiMilliseconds
 		pStep->kind = Same( words[0], "upload" ) ? VRSTEP_UPLOAD : VRSTEP_BUYINTEL;
 		if ( words.size() != 2 )
 			return( FALSE );
@@ -1317,7 +1265,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "ris" ) )
 	{
-		// what follows the word is read when the step runs (VRIntel)
 		pStep->kind = VRSTEP_RIS;
 		pStep->text.clear();
 		for ( size_t uiWord = 1; uiWord < words.size(); ++uiWord )
@@ -1326,7 +1273,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "enemyheli" ) )
 	{
-		// the column goes into uiMilliseconds, the row into uiKey
 		pStep->kind = VRSTEP_ENEMYHELI;
 		if ( words.size() != 3 )
 			return( FALSE );
@@ -1336,8 +1282,7 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "movesee" ) )
 	{
-		// two profiles: who is moved goes into uiMilliseconds, whom he is to see into uiKey; the nearest and farthest
-		// distance (2 and 5 unless given) into uiModifier as nearest * 100 + farthest
+		// uiModifier: nearest * 100 + farthest distance
 		pStep->kind = VRSTEP_MOVESEE;
 		if ( words.size() != 3 && words.size() != 5 )
 			return( FALSE );
@@ -1356,7 +1301,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "growth" ) )
 	{
-		// growth <profile> [<rolls>]: the profile goes into uiMilliseconds, the rolls into uiKey
 		pStep->kind = VRSTEP_GROWTH;
 		if ( words.size() != 2 && words.size() != 3 )
 			return( FALSE );
@@ -1392,7 +1336,7 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "lua" ) )
 	{
-		// the chunk is the rest of the line, read from the text when the step runs
+		// the chunk is read when the step runs
 		pStep->kind = VRSTEP_LUA;
 		return( words.size() >= 2 );
 	}
@@ -1414,7 +1358,7 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "druglater" ) )
 	{
-		// the profile goes into uiMilliseconds; the rest is read again from the text when the step runs
+		// the rest is read when the step runs
 		pStep->kind = VRSTEP_DRUGLATER;
 		if ( words.size() != 7 || ( !Same( words[2], "effect" ) && !Same( words[2], "disability" ) ) )
 			return( FALSE );
@@ -1431,7 +1375,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "drugturns" ) )
 	{
-		// two numbers: the profile goes into uiMilliseconds, the turns into uiKey
 		pStep->kind = VRSTEP_DRUGTURNS;
 		if ( words.size() != 3 )
 			return( FALSE );
@@ -1441,7 +1384,7 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "consume" ) )
 	{
-		// two numbers: the profile goes into uiMilliseconds, the item into uiKey; "asks" (kept in text): he may refuse
+		// "asks": he may refuse
 		pStep->kind = VRSTEP_CONSUME;
 		if ( words.size() != 3 && !( words.size() == 4 && Same( words[3], "asks" ) ) )
 			return( FALSE );
@@ -1452,7 +1395,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "merge" ) )
 	{
-		// two numbers: the first item goes into uiMilliseconds, the second into uiKey
 		pStep->kind = VRSTEP_MERGE;
 		if ( words.size() != 3 )
 			return( FALSE );
@@ -1462,7 +1404,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "drink" ) || Same( words[0], "drinkhours" ) || Same( words[0], "swapstate" ) )
 	{
-		// one number, in uiMilliseconds: the profile, or how many hours
 		pStep->kind = Same( words[0], "drink" ) ? VRSTEP_DRINK : ( Same( words[0], "drinkhours" ) ? VRSTEP_DRINKHOURS : VRSTEP_SWAPSTATE );
 		if ( words.size() != 2 )
 			return( FALSE );
@@ -1471,7 +1412,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "npcevent" ) )
 	{
-		// one number, in uiMilliseconds: the event
 		pStep->kind = VRSTEP_NPCEVENT;
 		if ( words.size() != 2 )
 			return( FALSE );
@@ -1480,7 +1420,7 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "patient" ) || Same( words[0], "handover" ) )
 	{
-		// two numbers: the profile goes into uiMilliseconds; the merc's life or the sum into uiKey
+		// profile; then life or sum
 		pStep->kind = Same( words[0], "patient" ) ? VRSTEP_PATIENT : VRSTEP_HANDOVER;
 		if ( words.size() != 3 )
 			return( FALSE );
@@ -1492,9 +1432,8 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "asd" ) )
 	{
-		// the enemy's strategic deployment (Strategic/ASD.cpp): in uiKey what to do (0 report, 1 unlock, 2 stock,
-		// 3 buy, 4 drive); for "stock" the jeeps, tanks and robots go into uiMilliseconds as jeeps * 10000 +
-		// tanks * 100 + robots, for "drive" on or off as 1 or 0
+		// uiKey: 0 report, 1 unlock, 2 stock, 3 buy, 4 drive. uiMilliseconds: for stock jeeps * 10000 +
+		// tanks * 100 + robots, for drive 1 or 0.
 		pStep->kind = VRSTEP_ASD;
 		if ( words.size() == 1 || ( words.size() == 2 && Same( words[1], "report" ) ) )
 			pStep->uiKey = 0;
@@ -1521,7 +1460,7 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "asdgroup" ) )
 	{
-		// the sector the group leaves from: column in uiMilliseconds; its row * 100 + the group's size in uiKey
+		// start sector: column in uiMilliseconds; row * 100 + group size in uiKey
 		pStep->kind = VRSTEP_ASDGROUP;
 		if ( words.size() != 4 )
 			return( FALSE );
@@ -1534,7 +1473,6 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "asdarrive" ) )
 	{
-		// one number, in uiMilliseconds: the most game minutes to wait
 		pStep->kind = VRSTEP_ASDARRIVE;
 		if ( words.size() != 2 )
 			return( FALSE );
@@ -1566,7 +1504,7 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "convoy" ) )
 	{
-		// what to do in uiKey (0 report, 1 send, 2 watch, 3 loot, 4 kill, 5 floor, 6 progress); its number in uiMilliseconds
+		// uiKey: 0 report, 1 send, 2 watch, 3 loot, 4 kill, 5 floor, 6 progress
 		pStep->kind = VRSTEP_CONVOY;
 		pStep->uiMilliseconds = VR_TEST_NO_VALUE;
 		if ( words.size() == 1 || ( words.size() == 2 && Same( words[1], "report" ) ) )
@@ -1612,14 +1550,12 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "viewzoom" ) )
 	{
-		// what follows the word is read when the step runs (VRZoomTest)
 		pStep->kind = VRSTEP_VIEWZOOM;
 		pStep->text = ( words.size() > 1 ) ? words[1] : "";
 		return( words.size() == 2 );
 	}
 	if ( Same( words[0], "viewdrag" ) )
 	{
-		// the numbers are read when the step runs (VRViewDragTest)
 		pStep->kind = VRSTEP_VIEWDRAG;
 		pStep->text.clear();
 		for ( size_t uiWord = 1; uiWord < words.size(); ++uiWord )
@@ -1635,7 +1571,7 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	return( FALSE );
 }
 
-// Returns FALSE if the script cannot be read or holds a line the driver does not understand.
+// FALSE if the script cannot be read or has a line the driver does not know.
 static BOOLEAN LoadScript( const char* pFileName )
 {
 	FILE* pFile = fopen( pFileName, "r" );
@@ -1673,8 +1609,7 @@ static BOOLEAN LoadScript( const char* pFileName )
 	return( fOk );
 }
 
-// ---------------------------------------------------------------------------------------
-// looking at the game
+// Looking at the game
 
 static BOOLEAN StateHolds( const VRTestStep& step )
 {
@@ -1753,8 +1688,7 @@ static void WriteReport( const char* pLabel )
 		(INT32)fAimBookmark, (INT32)fMercIntro, iEmails, (INT32)CanGameBeSaved(), giTimeCompressMode, (INT32)gfInMsgBox,
 		(INT32)gfPlayerTeamSawJoey, giHospitalTempBalance, giHospitalRefund );
 
-	// The game's cap on I.M.P. characters (VRGameOptions.h): the free slots as the I.M.P. site counts them, now and
-	// with one more character, who is given a name for the count only.
+	// I.M.P. slots free now and with one more, who is named for the count only
 	{
 		const INT32 iFilled = CountFilledIMPSlots();
 		const INT32 iFree = CountEmptyIMPSlots();
@@ -1785,8 +1719,7 @@ static void WriteReport( const char* pLabel )
 static std::string Describe( const SOLDIERTYPE* pSoldier );
 static const char* TeamName( INT8 bTeam );
 
-// Puts every member of a civilian group on a free tile near the given one. For tests that need two
-// groups within sight of each other; the game itself never does this.
+// To bring two groups within sight of each other.
 static void MoveCivGroup( UINT8 ubCivilianGroup, INT32 sGridNo )
 {
 	INT32 iMoved = 0;
@@ -1810,9 +1743,8 @@ static void MoveCivGroup( UINT8 ubCivilianGroup, INT32 sGridNo )
 	Log( "  %d of group %d moved", iMoved, (INT32)ubCivilianGroup );
 }
 
-// Every record of a profile's NPC script that names a quest: the quest condition as the game reads it
-// (1.13's packed byte, or V:R's plain number with a state), whether it holds now, and the quests the
-// record starts and ends.
+// Records that name a quest: condition (1.13's packed byte or V:R's plain number with a state),
+// whether it holds, quests started and ended.
 static void WriteNPCQuestReport( ProfileID profile )
 {
 	static const char* states[] = { "?", "in progress", "not started", "done" };
@@ -1834,7 +1766,7 @@ static void WriteNPCQuestReport( ProfileID profile )
 		if ( !fMarked && record.ubQuest == 255 && record.ubStartQuest == 255 && record.ubEndQuest == 255 )
 			continue;
 
-		// an unused record of a V:R script is all zeros, which would read as "quest 0"
+		// an unused record is all zeros, which would read as "quest 0"
 		if ( !fMarked && record.ubQuest == 0 && record.ubStartQuest == 0 && record.ubEndQuest == 0 && record.ubQuoteNum == 0 && record.ubNumQuotes == 0 )
 			continue;
 
@@ -1864,7 +1796,6 @@ static void WriteQuestText( UINT8 ubQuest )
 	Log( "  ended:   %ls", zEnded );
 }
 
-// Which records of a character's NPC script have been played so far.
 static void WriteSaidRecords( ProfileID profile )
 {
 	std::string line;
@@ -1886,8 +1817,7 @@ static void WriteSaidRecords( ProfileID profile )
 	Log( "NPCSAID %d \"%ls\": records played:%s", (INT32)profile, gMercProfiles[ profile ].zNickname, line.empty() ? " none" : line.c_str() );
 }
 
-// Every email in the inbox: where its text is, who it is from, its subject.
-// What the special-enemy list says about a profile, and what it comes to for the soldier in the sector.
+// The special-enemy list's entry, and its effect on the soldier in the sector.
 static void WriteSpecialEnemy( ProfileID profile )
 {
 	SOLDIERTYPE* pSoldier = FindSoldierByProfileID( profile, FALSE );
@@ -1908,7 +1838,7 @@ static void WriteSpecialEnemy( ProfileID profile )
 		(INT32)pSoldier->GetDamageResistance( FALSE, FALSE ), (INT32)pSoldier->sGridNo );
 }
 
-// The sighting lists the civilians use: the team's own list and one per side of its own.
+// the team's own list and one per side
 static void WriteSightings( const std::string& label )
 {
 	Log( "SIGHTINGS %s:", label.c_str() );
@@ -1918,7 +1848,6 @@ static void WriteSightings( const std::string& label )
 		if ( uiList < MAXTEAMS && uiList != CIV_TEAM )
 			continue;
 
-		// who uses the list
 		INT32 iMembers = 0;
 		SOLDIERTYPE* pAnyMember = NULL;
 		for ( SoldierID id = gTacticalStatus.Team[ CIV_TEAM ].bFirstID; id <= gTacticalStatus.Team[ CIV_TEAM ].bLastID; ++id )
@@ -1931,7 +1860,6 @@ static void WriteSightings( const std::string& label )
 			}
 		}
 
-		// whom the list knows
 		std::string known;
 		INT32 iKnown = 0;
 		for ( UINT32 uiSlot = 0; uiSlot < guiNumMercSlots; ++uiSlot )
@@ -1959,7 +1887,6 @@ static void WriteSightings( const std::string& label )
 	}
 }
 
-// from Ja2/GameInitOptionsScreen.cpp
 extern UINT32	guiGIODoneButton;
 extern void		BtnGIODoneCallback( GUI_BUTTON *btn, INT32 reason );
 
@@ -1976,7 +1903,7 @@ static void WriteEmails( void )
 	Log( "EMAILS %d in the inbox", iCount );
 }
 
-// What the game does when the player answers "yes" to escorting a character.
+// as after a "yes" to the escort question
 static void StartEscort( ProfileID profile )
 {
 	VRBeforeEscortStarts( profile );
@@ -1989,7 +1916,6 @@ static void StartEscort( ProfileID profile )
 	Log( "  profile %d is now escorted", (INT32)profile );
 }
 
-// Puts a character on a free tile near the given one.
 static void MoveProfile( ProfileID profile, INT32 sGridNo )
 {
 	SOLDIERTYPE* pSoldier = FindSoldierByProfileID( profile, FALSE );
@@ -2008,8 +1934,7 @@ static void MoveProfile( ProfileID profile, INT32 sGridNo )
 		Log( "  could not move profile %d near tile %d", (INT32)profile, sGridNo );
 }
 
-// Puts one character where he and another can see each other: `move` only looks for a free tile near a tile,
-// and a wall between the two went unnoticed (the photo of Iggy and the hitmen's rule, 28 November).
+// MoveProfile does not see a wall between the two.
 static void MoveProfileInSightOf( ProfileID profile, ProfileID other, INT16 sNearest, INT16 sFarthest )
 {
 	SOLDIERTYPE* pSoldier = FindSoldierByProfileID( profile, FALSE );
@@ -2066,7 +1991,6 @@ static void MoveProfileInSightOf( ProfileID profile, ProfileID other, INT16 sNea
 		(INT32)pSoldier->aiData.bOppList[ pOther->ubID ], (INT32)pOther->aiData.bOppList[ pSoldier->ubID ] );
 }
 
-// The first merc in the sector who is on his feet.
 static SOLDIERTYPE* FirstMerc( void )
 {
 	for ( SoldierID id = gTacticalStatus.Team[ OUR_TEAM ].bFirstID; id <= gTacticalStatus.Team[ OUR_TEAM ].bLastID; ++id )
@@ -2079,10 +2003,10 @@ static SOLDIERTYPE* FirstMerc( void )
 	return( NULL );
 }
 
-// the money of a handover step: the game keeps the pointer while the character answers
+// static: the game keeps the pointer while the character answers
 static OBJECTTYPE gVRTestMoney;
 
-// The profile of every arms dealer's shopkeeper, as the merchant table gave it.
+// as the merchant table gave them
 static void WriteDealers( void )
 {
 	std::string line;
@@ -2091,7 +2015,7 @@ static void WriteDealers( void )
 	for ( size_t i = 0; i < armsDealerInfo.size(); ++i )
 	{
 		ProfileID keeper = armsDealerInfo[ i ].ubShopKeeperID;
-		if ( keeper == NO_PROFILE || keeper >= NUM_PROFILES || keeper == 0 || keeper == 255 )	// unused dealer entries
+		if ( keeper == NO_PROFILE || keeper >= NUM_PROFILES || keeper == 0 || keeper == 255 )	// unused entries
 			continue;
 		sprintf( part, " %d:%d(%ls)", (INT32)i, (INT32)keeper, gMercProfiles[ keeper ].zNickname );
 		line += part;
@@ -2105,7 +2029,7 @@ extern UINT16 usProfileIdsForTerroristFiles[];
 void OpenAndReadFilesFile( void );
 void ClearFilesList( void );
 
-// A game text as plain letters for the log: its layout marks and anything else outside ASCII become spaces.
+// For the log: layout marks and non-ASCII become spaces.
 static std::string PlainText( const CHAR16* pText, size_t uiMax )
 {
 	std::string plain;
@@ -2114,9 +2038,7 @@ static std::string PlainText( const CHAR16* pText, size_t uiMax )
 	return( plain );
 }
 
-// The laptop's files: which are in the list; then, for every file with a picture (the six about wanted men
-// and V:R's seven MIA files, in the laptop or not), what the list calls it, where its text starts and what
-// its name line says, whose picture it shows and whether that picture is there.
+// The files in the list, then every file with a picture, listed or not.
 static void WriteFiles( const char* pLabel )
 {
 	const BOOLEAN fLoadedHere = !fInFilesMode;
@@ -2158,9 +2080,7 @@ static void WriteFiles( const char* pLabel )
 	}
 }
 
-// V:R's two lists of bosses and their slot-mates: who is on them, alive or dead, where, whether he counts as a
-// hitman and is disguised (if he is in the sector), and how many of the four things the survivors are given
-// each has in his profile.
+// V:R's wanted men and Kingpin's hitmen (VRBossListEntry), with their gear
 static void WriteBossLists( const char* pLabel )
 {
 	static const UINT16 gear[ 4 ] = { MINI_GRENADE, HAND_GRENADE, MUSTARD_GRENADE, ROCKET_LAUNCHER };
@@ -2200,8 +2120,6 @@ static void WriteBossLists( const char* pLabel )
 	}
 }
 
-// The helicopter: whether it exists and may fly, where it is, how damaged, who is aboard and who of them
-// flies it, what its pilot is owed and what the flight has cost so far.
 static void WriteHelicopter( const char* pLabel )
 {
 	if ( iHelicopterVehicleId < 0 || iHelicopterVehicleId >= ubNumberOfVehicles || !pVehicleList[ iHelicopterVehicleId ].fValid )
@@ -2236,9 +2154,7 @@ static void WriteHelicopter( const char* pLabel )
 		iTotalAccumulatedCostByPlayer, (INT32)VRPilotNoticeChance( 5, 65 ), (INT32)VRSkyriderCanTalk(), LaptopSaveInfo.iCurrentBalance );
 }
 
-// Every vehicle the game knows: where it is, who sits where (the driver's seat is marked), who is the
-// driver, how well each passenger drives and flies, the time its group needs to each neighbouring
-// sector, and the fuel it burns per minute of travel (1.13: 6).
+// travel times to the neighbouring sectors; fuel per minute (1.13: 6)
 static void WriteVehicles( const char* pLabel )
 {
 	Log( "VEHICLES %s: %d in the list, the helicopter is number %d; screen %s; driver settings: time -%d%%, fuel -%d of 6, at most %d and %d drivers, stacking %d",
@@ -2281,7 +2197,7 @@ static void WriteVehicles( const char* pLabel )
 				sprintf( part, " %s=%d", directions[ ubDirection ], GetSectorMvtTimeForGroup( (UINT8)SECTOR( vehicle.sSectorX, vehicle.sSectorY ), ubDirection, pGroup ) );
 				times += part;
 			}
-			// inside a town every exit takes five minutes whatever travels; show the first road outside one as well
+			// inside a town every exit takes five minutes; show the first road outside one too
 			for ( INT32 iSector = 0, iFound = 0; iSector < 256 && !iFound; ++iSector )
 			{
 				for ( UINT8 ubDirection = 0; ubDirection < 4 && !iFound; ++ubDirection )
@@ -2296,7 +2212,7 @@ static void WriteVehicles( const char* pLabel )
 			}
 			sprintf( part, "; fuel per minute %d", VRFuelPerMinute( pGroup, 6 ) );
 			times += part;
-			// who the group holds, with the survivalists counted for its travel time
+			// with the survivalists counted for travel time
 			times += "; group members:";
 			for ( PLAYERGROUP* pPlayer = pGroup->pPlayerList; pPlayer; pPlayer = pPlayer->next )
 			{
@@ -2316,9 +2232,7 @@ static void WriteVehicles( const char* pLabel )
 	}
 }
 
-// One line per mine: where it is, whether the player has it, its head miner and how he is, what V:R's
-// manager rule gives (VRForemen.h), the whole percentage 1.13 then applies, and the day's income
-// with and without it.
+// V:R's manager bonus is in VRForemen.h
 static void WriteMines( const char* pLabel )
 {
 	Log( "MINES %s: penalty without a manager %d, %d mines, %d head miners", pLabel, (INT32)gVRExternalOptions.ubMineNoForemanPenalty,
@@ -2351,9 +2265,6 @@ static void WriteMines( const char* pLabel )
 	}
 }
 
-// A merc takes the staff job of a facility in his sector, as choosing it in the facility menu does.
-// The log says what the facility's staff job is called, whether the game lets him, and what his
-// assignment is called afterwards.
 static void TakeStaffJob( ProfileID profile, UINT8 ubFacilityType )
 {
 	SOLDIERTYPE* pSoldier = FindSoldierByProfileID( profile, TRUE );
@@ -2388,7 +2299,7 @@ static void TakeStaffJob( ProfileID profile, UINT8 ubFacilityType )
 		VRAssignmentName( pSoldier, pPersonnelAssignmentStrings[ pSoldier->bAssignment ], TRUE ), pAssignmentStrings[ pSoldier->bAssignment ] );
 }
 
-// TRUE if a sound file of this name is there, with either of the two endings the game looks for.
+// with either ending the game looks for
 static BOOLEAN SoundFileIsThere( const char* pNameWithoutEnding )
 {
 	static const char* endings[] = { ".ogg", ".wav" };
@@ -2403,8 +2314,7 @@ static BOOLEAN SoundFileIsThere( const char* pNameWithoutEnding )
 	return( FALSE );
 }
 
-// How many recordings of one kind a battle sound set for generated people has, counted as the game
-// counts them: the first has no number or a 1, the rest are numbered on from 2 without a gap.
+// Counted as the game does: the first has no number or a 1, the rest go on from 2 without a gap.
 static INT32 CountBattleSounds( INT32 iSet, const char* pKind )
 {
 	char name[ 200 ];
@@ -2430,7 +2340,7 @@ static INT32 CountBattleSounds( INT32 iSet, const char* pKind )
 	return( iCount );
 }
 
-// M for a man's body, W for a woman's, K for a child's, X for a body without a human voice.
+// M man, W woman, K child, X no human voice
 static char VoiceLetter( UINT8 ubBodyType )
 {
 	switch ( ubBodyType )
@@ -2456,10 +2366,7 @@ struct VRTestVoiceKind
 	SOLDIERTYPE*		pFirst;
 };
 
-// The voices of the generated people in the sector (VRCivVoices.h). One line per kind of person (team,
-// civilian group, rank, voice): how many, the battle sound sets they were given, the folder their voice
-// taunts come from and how many voices it has, and for civilians the quote file one of them would
-// speak from now. Then one line per battle sound set in use: how many recordings of each kind exist.
+// One line per kind of person (VRCivVoices.h), then one per battle sound set in use.
 static void WriteVoices( const char* pLabel )
 {
 	static const UINT8 teams[] = { ENEMY_TEAM, MILITIA_TEAM, CIV_TEAM };
@@ -2559,7 +2466,6 @@ static void WriteVoices( const char* pLabel )
 	}
 }
 
-// The living merc of the player's team nearest to a soldier, and how far.
 static SOLDIERTYPE* NearestMerc( SOLDIERTYPE* pSoldier, INT32* piDistance )
 {
 	SOLDIERTYPE* pNearest = NULL;
@@ -2579,10 +2485,8 @@ static SOLDIERTYPE* NearestMerc( SOLDIERTYPE* pSoldier, INT32* piDistance )
 	return( pNearest );
 }
 
-// "questmap": the strategic map's intel and quest markers of the surface, worked out anew as the map does each time it
-// draws that view, one line per sector that has a symbol or a text. Letters outside ASCII are written as "?", since
-// the log cannot hold them.
-extern void DetermineMapIntelData( INT32 asSectorZ );	// Strategic/Map Screen Interface Map.cpp; its header does not name it
+// "questmap": the strategic map's intel and quest markers, worked out anew, a line per marked sector.
+extern void DetermineMapIntelData( INT32 asSectorZ );	// Strategic/Map Screen Interface Map.cpp, not in its header
 
 static std::string MapText( const CHAR16* szText )
 {
@@ -2620,7 +2524,7 @@ static void WriteQuestMap( const std::string& label )
 	Log( "QUESTMAP %s: %d sectors", label.c_str(), iSectors );
 }
 
-// The names of 1.13's background properties, in the order of its list (BG_POLAR and on, Tactical/Interface.h).
+// In the order of 1.13's list (BG_POLAR and on, Tactical/Interface.h).
 static const char* const gszBackgroundValues[] =
 {
 	"BG_POLAR", "BG_DESERT", "BG_SWAMP", "BG_URBAN", "BG_FOREST", "BG_PLAINS",
@@ -2644,8 +2548,7 @@ static const CHAR16* NationalityName( INT32 iNationality )
 	return( ( iNationality >= 0 && iNationality < NUM_NATIONALITIES ) ? szNationalityText[ iNationality ] : L"none" );
 }
 
-// "background": every property of the character's background that is not 0, by name, and the values of his own that
-// 1.13 weighs with them. Reads the tables only, so it works for anybody.
+// reads tables only, so works for anybody
 static void WriteBackgroundValues( UINT32 uiProfile )
 {
 	const MERCPROFILESTRUCT& profile = gMercProfiles[ uiProfile ];
@@ -2679,9 +2582,8 @@ static SOLDIERTYPE* MercOnTeam( UINT32 uiProfile )
 	return( ( pSoldier && pSoldier->bActive && pSoldier->bTeam == OUR_TEAM ) ? pSoldier : NULL );
 }
 
-// "backgrounduse": what 1.13's own functions make of a merc's background. GetAdministrationModifier is the help the
-// merc gets from others' administration of his sector; the background's own worth is in GetAdministrationPoints,
-// which answers for a merc on that assignment only, so he is put on it for the question and back at once.
+// "backgrounduse": GetAdministrationModifier is the help he gets from others. GetAdministrationPoints
+// answers only for a merc on that assignment, so he is put on it for the question.
 static void WriteBackgroundUse( UINT32 uiProfile, UINT32 uiOther )
 {
 	SOLDIERTYPE* pSoldier = MercOnTeam( uiProfile );
@@ -2711,23 +2613,16 @@ static void WriteBackgroundUse( UINT32 uiProfile, UINT32 uiOther )
 		gMercProfiles[ uiOther ].zNickname, (INT32)pOther->GetBackgroundValue( BG_SMOKERTYPE ), (INT32)SoldierRelation( pOther, pSoldier ) );
 }
 
-// Lets one generated soldier shout "alert" as a voice taunt: of a civilian group, of the army (1000) or of the
-// militia (1001); the one nearest to a merc of the player's team, so that the shout can be heard. Shows whether the
-// game finds a recording for him and, where a taunt travels as a noise, whether the team heard a recording played.
-// "woman": a man of that kind is made a woman for the moment (body REGFEMALE) and given a battle sound set again,
-// to see what a woman of the kind gets. "friendly": no shout; the log says which taunts a friendly member may
-// shout (VRFriendlyMemberTaunts): at the nearest merc, at the nearest soldier of the army, and with nobody aimed at.
-// "personalities": no shout; for every generated man and woman of that kind in the sector, the log gives his
-// attitude, the personality it makes (VRTauntPersonality), whether he speaks in a new voice and its folder, and how
-// many of the loaded written taunts the personalities table gives him, takes from him, or leaves to 1.13's choice
-// by attitude (VRTauntFitsSpeaker).
+// The soldier of the kind (group, 1000 army, 1001 militia) nearest to a merc shouts "alert".
+// "woman": first made REGFEMALE and given a battle sound set again. "friendly" and
+// "personalities" only log, no shout.
 static void ListTauntPersonalities( UINT32 uiWho )
 {
 	const UINT8 ubTeam = ( uiWho == 1000 ) ? ENEMY_TEAM : ( ( uiWho == 1001 ) ? MILITIA_TEAM : CIV_TEAM );
 	static const char* szAttitude[] = { "defensive", "brave solo", "brave aid", "cunning solo", "cunning aid", "aggressive", "max", "attack slay only" };
 	const BOOLEAN fMilitia = ( ubTeam == MILITIA_TEAM );
 	INT32 iCount[ VR_NUM_PERSONALITIES + 1 ] = { 0 };	// the army's, or the militia's (fewer)
-	INT32 iCensored = 0;	// taunts that came with a censored text (1.13 never read them: Tactical/XML_Taunts.cpp)
+	INT32 iCensored = 0;	// with a censored text, which 1.13 never read
 	for ( UINT16 i = 0; i < num_found_taunt; ++i )
 		if ( zTaunt[ i ].szCensoredText[ 0 ] != 0 )
 			++iCensored;
@@ -2764,10 +2659,7 @@ static void ListTauntPersonalities( UINT32 uiWho )
 			iCount[ VR_PROFESSIONAL ], iCount[ VR_SMARTMOUTH ], iCount[ VR_BRUTE ], iCount[ VR_HOTSHOT ], iCount[ VR_NUM_PERSONALITIES ] );
 }
 
-// "written": for each new voice heard among the generated people of that kind in the sector (one soldier per voice
-// folder), the soldier says the first loaded written taunt that is his (VRTauntFitsSpeaker) and recorded in his voice,
-// played straight to the speakers rather than as a noise a merc must hear (VRSayWrittenTaunt); the log gives the
-// line, the recording and the words shown with it.
+// "written": one soldier per new voice folder says the first recorded taunt that fits him.
 static void SayWrittenTaunts( UINT32 uiWho )
 {
 	const UINT8 ubTeam = ( uiWho == 1000 ) ? ENEMY_TEAM : ( ( uiWho == 1001 ) ? MILITIA_TEAM : CIV_TEAM );
@@ -2823,8 +2715,7 @@ static void SayWrittenTaunts( UINT32 uiWho )
 	Log( "WRITTEN in all: %d voices heard", iSpeakers );
 }
 
-// "taunt militia place": eight militia of each rank join the sector the squad is in, through 1.13's own way of
-// bringing the sector's militia into the battle (StrategicAddMilitiaToSector, then ResetMilitia).
+// "taunt militia place": eight of each rank join the squad's sector
 static void PlaceTestMilitia()
 {
 	StrategicAddMilitiaToSector( gWorldSectorX, gWorldSectorY, GREEN_MILITIA, 8 );
@@ -2850,9 +2741,7 @@ static void PlaceTestMilitia()
 	Log( "MILITIA placed in the sector: %d green, %d regular, %d veteran in tactical, %d of them women", iCount[ 0 ], iCount[ 1 ], iCount[ 2 ], iWomen );
 }
 
-// "taunt <kind> killexplosion": the shout for a kill by an explosion (VRVoiceTauntName). Per voice of that kind the
-// name asked for after such a kill; then a soldier whose voice has the recording, and one whose voice has not,
-// shout over the nearest merc as if an explosion had just killed him.
+// "killexplosion": one whose voice has the recording and one whose voice has not shout as after such a kill
 static void TryKillByExplosionTaunt( UINT8 ubTeam, UINT32 uiWho )
 {
 	SOLDIERTYPE* pWith = NULL;
@@ -2871,7 +2760,7 @@ static void TryKillByExplosionTaunt( UINT8 ubTeam, UINT32 uiWho )
 		if ( !VRVoiceTauntFolder( pSoldier, szFolder ) )
 			continue;
 
-		// his voice as PlayVoiceTaunt chooses it: the numbered folders with an "alert" shout are counted
+		// as PlayVoiceTaunt chooses it: counts the numbered folders with an "alert" shout
 		CHAR8 szFile[ 400 ];
 		INT32 iVoices = 0;
 		for ( INT32 i = 1; i < 100; ++i )
@@ -2905,7 +2794,7 @@ static void TryKillByExplosionTaunt( UINT8 ubTeam, UINT32 uiWho )
 		}
 
 		sprintf( szFile, "%s%02d\\KILL_EXPLOSION.ogg", szFolder, 1 + pSoldier->ubID % iVoices );
-		// one who plays recordings in the game is wanted, not one of those who say written lines in a new voice
+		// not one who says written lines in a new voice
 		SOLDIERTYPE** ppKind = FileExists( szFile ) ? &pWith : &pWithout;
 		if ( *ppKind == NULL || ( VRSpeaksWrittenTaunts( *ppKind ) && !VRSpeaksWrittenTaunts( pSoldier ) ) )
 			*ppKind = pSoldier;
@@ -2914,8 +2803,7 @@ static void TryKillByExplosionTaunt( UINT8 ubTeam, UINT32 uiWho )
 	if ( pWith == NULL )
 		Log( "KILLEXPLOSION nobody of that kind (%u) in the sector has a voice with the recording", uiWho );
 
-	// played straight to the speakers for the step, so that the words shown tell which recording it was; as a noise
-	// (TAUNT_MAKE_NOISE) it would have to be heard by a merc first
+	// straight to the speakers: as a noise (TAUNT_MAKE_NOISE) a merc would have to hear it first
 	const BOOLEAN fOldMakeNoise = gTauntsSettings.fTauntMakeNoise;
 	gTauntsSettings.fTauntMakeNoise = FALSE;
 
@@ -3031,7 +2919,7 @@ static void TryVoiceTaunt( UINT32 uiWho, const std::string& mode )
 	if ( fWoman )
 	{
 		pChosen->ubBodyType = REGFEMALE;
-		pChosen->ubBattleSoundID = 6;	// one of 1.13's women's sets, as the game gives a woman before V:R's choice
+		pChosen->ubBattleSoundID = 6;	// one of 1.13's women's sets, as before V:R's choice
 		VRChooseBattleSoundSet( pChosen );
 	}
 
@@ -3049,13 +2937,12 @@ static void TryVoiceTaunt( UINT32 uiWho, const std::string& mode )
 		Describe( pChosen ).c_str(), (INT32)pChosen->ubSoldierClass, (INT32)pChosen->ubBodyType, fWoman ? " (a man made a woman for this step)" : "",
 		iChosenDistance, gTauntsSettings.fTauntVoice ? "on" : "off", (INT32)pChosen->ubBattleSoundID, fOwnFolder ? szFolder : "none",
 		fPlayed ? "played" : "NOT played" );
-	// With TAUNT_MAKE_NOISE the shout is a noise; the merc who hears it plays the recording, or, if the name is not
-	// taken for one, shows the name as the words in a speech bubble and the message log
+	// As a noise it is played by the merc who hears it; a name not taken for a recording shows as text.
 	if ( gTauntsSettings.fTauntMakeNoise )
 		Log( "TAUNT   heard by the team as a noise: %s%s", ( iHeardAfter > iHeardBefore ) ? "recording played, " :
 			"no recording played (nobody heard it, or its name is shown as text)", ( iHeardAfter > iHeardBefore ) ? heard.c_str() : "" );
 
-	// the words of the recording (VRShowVoiceTauntWords): shown with it, or none (a groan, or not written down)
+	// none for a groan or a recording not written down
 	const std::wstring words = VRLastShownVoiceTauntWords( &iWordsAfter );
 	Log( "TAUNT   words shown: %s", ( iWordsAfter > iWordsBefore ) ? std::string( words.begin(), words.end() ).c_str() : "none" );
 
@@ -3066,8 +2953,7 @@ static void TryVoiceTaunt( UINT32 uiWho, const std::string& mode )
 	}
 }
 
-// Puts a merc on a tile that lies inside a room, two to seven tiles from a member of a civilian group
-// who has a clear line of sight to it, and turns that member to face it. For the rooms of Kingpin's fort.
+// Onto a room tile in clear sight of a group member, who is turned to it.
 static void PutIntoRoom( ProfileID profile, UINT8 ubCivilianGroup )
 {
 	SOLDIERTYPE* pMerc = FindSoldierByProfileID( profile, FALSE );
@@ -3101,7 +2987,7 @@ static void PutIntoRoom( ProfileID profile, UINT8 ubCivilianGroup )
 				if ( sTile < 0 || sTile >= WORLD_MAX )
 					continue;
 
-				// a tile that wrapped round the edge of the map is far away by this measure, and dropped
+				// drops tiles that wrapped round the map edge
 				const INT32 iDistance = PythSpacesAway( pGoon->sGridNo, sTile );
 				if ( iDistance < 2 || iDistance > 7 || iDistance >= iBestDistance )
 					continue;
@@ -3136,7 +3022,7 @@ static void PutIntoRoom( ProfileID profile, UINT8 ubCivilianGroup )
 		(INT32)( ( pMerc->usSoldierFlagMask & ( SOLDIER_COVERT_CIV | SOLDIER_COVERT_SOLDIER ) ) != 0 ), iMembers, iMembersInRooms );
 }
 
-// Sets off an explosive on a wall of a room: the wall tile that is farthest from every living soldier.
+// The wall tile farthest from every living soldier.
 static void BlowUpRoomWall( UINT16 usItem )
 {
 	INT32 sBest = NOWHERE;
@@ -3178,8 +3064,7 @@ static void BlowUpRoomWall( UINT16 usItem )
 	IgniteExplosion( NOBODY, sX, sY, 0, sBest, usItem, 0 );
 }
 
-// One line per civilian group that has members in the sector: how many live, how many of them are
-// hostile, and the side they are on. Then the same count for the army and the player's squad.
+// per civilian group, then the army and the squad
 static void WriteCivReport( const char* pLabel )
 {
 	std::string line;
@@ -3237,7 +3122,7 @@ static const char* TeamName( INT8 bTeam )
 	return( "other" );
 }
 
-// "civ group131 side10 profile704" for the log
+// "civ group131 side10 profile704"
 static std::string Describe( const SOLDIERTYPE* pSoldier )
 {
 	char text[96];
@@ -3251,8 +3136,6 @@ static std::string Describe( const SOLDIERTYPE* pSoldier )
 	return( result );
 }
 
-// Every soldier in the sector who has a profile: number, nickname from the profile table, team, group,
-// side, life, the face number of the profile.
 static void WriteProfileReport( const char* pLabel )
 {
 	INT32 iCount = 0;
@@ -3273,8 +3156,7 @@ static void WriteProfileReport( const char* pLabel )
 	Log( "PROFILES %s: %d with a profile", pLabel, iCount );
 }
 
-// Logs every hit and every death in which a civilian, or an enemy tank, jeep or robot, is the victim or the
-// attacker, so the log shows who fights whom (for a vehicle or robot also the attacker's weapon).
+// Hits and deaths with a civilian, enemy tank, jeep or robot on either side.
 static void WatchFights( void )
 {
 	static std::vector<INT16> lastLife;
@@ -3313,14 +3195,11 @@ static void WatchFights( void )
 	}
 }
 
-// A line of the notes about a saved game's load (VRLoadNotes.h, VROldSave.h).
 static void LogLoadStep( const CHAR8* szStep, INT32 iStart )
 {
 	Log( "    %-40s %10d", szStep, iStart );
 }
 
-// Logs every change of screen, message box, helicopter run and time compression, so that the log
-// shows what the game did between the steps.
 static void WatchGame( void )
 {
 	WatchFights();
@@ -3362,8 +3241,7 @@ static void WatchGame( void )
 	}
 }
 
-// ---------------------------------------------------------------------------------------
-// pressing keys
+// Pressing keys
 
 static void PressKey( const VRTestStep& step )
 {
@@ -3373,8 +3251,8 @@ static void PressKey( const VRTestStep& step )
 	gVRTest.uiLastKeyPress = Now();
 }
 
-// One part of a key press per frame, through the same functions the window procedure calls.
-// The modifier goes down a frame before the key and up a frame after it, so the game sees it held.
+// One part per frame. The modifier goes down a frame before the key and up a frame after, so the game
+// sees it held.
 static void ContinueKeyPress( void )
 {
 	switch ( gVRTest.iKeyPhase )
@@ -3387,8 +3265,7 @@ static void ContinueKeyPress( void )
 	}
 }
 
-// ---------------------------------------------------------------------------------------
-// running the script
+// Running the script
 
 static void Finish( BOOLEAN fOk )
 {
@@ -3432,7 +3309,7 @@ static void Start( void )
 		Finish( FALSE );
 }
 
-// --- enemy supply convoys (VRConvoys.h): the steps "convoy ..." ---
+// Enemy supply convoys (VRConvoys.h): the steps "convoy ..."
 
 static std::string VRTestSectorText( UINT8 ubSector )
 {
@@ -3448,7 +3325,6 @@ static BOOLEAN VRTestIsConvoy( GROUP* pGroup )
 	return( pGroup && pGroup->usGroupTeam == ENEMY_TEAM && pGroup->pEnemyGroup && pGroup->pEnemyGroup->ubIntention == TRANSPORT );
 }
 
-// where the convoy is: its sector, or the two it is between
 static std::string VRTestConvoyWhere( GROUP* pGroup )
 {
 	std::string where = VRTestSectorText( (UINT8)SECTOR( pGroup->ubSectorX, pGroup->ubSectorY ) );
@@ -3500,7 +3376,7 @@ static void VRTestConvoyReport( void )
 		(INT32)gGameExternalOptions.usJeepMinimumProgress, (INT32)gGameExternalOptions.usTankMinimumProgress, (INT32)gGameExternalOptions.usRobotMinimumProgress );
 	VRTestLogEnemyPurse( "CONVOY" );
 
-	// the mines, and whether each is a destination now (1.13's rule in DeployTransportGroup)
+	// whether each mine is a destination now (as in DeployTransportGroup)
 	const BOOLEAN fWholeTown = ( gGameOptions.ubDifficultyLevel == DIF_LEVEL_HARD || gGameOptions.ubDifficultyLevel == DIF_LEVEL_INSANE );
 	for ( INT32 i = 0; i < MAX_NUMBER_OF_MINES && i < (INT32)gMineStatus.size(); ++i )
 	{
@@ -3534,10 +3410,8 @@ static void VRTestConvoyReport( void )
 
 struct VRTestConvoyState { std::string where; UINT8 ubGoal; BOOLEAN fOutbound; };
 
-// the clock runs on five minutes at a time, at most this long; every change of a convoy is written down: a new one,
-// one reaching or leaving a sector, one called home, one gone (with what the enemy has then). Ends early when the
-// convoys there were at the start are all gone, or when a convoy or any enemy stands in the loaded sector (the game
-// then opens its pre-battle panel), so that the clock never runs through a fight.
+// Five minutes at a time. Ends early when a convoy or enemy is in the loaded sector, so it never runs
+// through a fight.
 static void VRTestConvoyWatch( UINT32 uiMinutes )
 {
 	std::map<UINT8, VRTestConvoyState> seen;
@@ -3558,7 +3432,7 @@ static void VRTestConvoyWatch( UINT32 uiMinutes )
 	const char* pEnd = "time is up";
 	while ( uiWaited < uiMinutes )
 	{
-		// what the enemy had before this step, to set against what it has after a convoy got home
+		// to compare after a convoy got home
 		const INT32 iMoneyBefore = gASDResource[ ASD_MONEY ], iFuelBefore = gASDResource[ ASD_FUEL ], iPoolBefore = giReinforcementPool;
 		WarpGameTime( 5 * 60, WARPTIME_PROCESS_EVENTS_NORMALLY );
 		uiWaited += 5;
@@ -3579,7 +3453,7 @@ static void VRTestConvoyWatch( UINT32 uiMinutes )
 			}
 			else if ( !it->second.fOutbound && state.fOutbound )
 			{
-				// group numbers are reused: the one going home got in and ended, and a new convoy left with its number
+				// group numbers are reused: a new convoy may have taken this one
 				Log( "CONVOYWATCH gone group %d, last at %s; five minutes before: enemy money %d, fuel %d, reinforcement pool %d (its number taken by a new convoy)",
 					(INT32)pGroup->ubGroupID, it->second.where.c_str(), iMoneyBefore, iFuelBefore, iPoolBefore );
 				VRTestLogConvoy( "CONVOYWATCH new", pGroup );
@@ -3640,7 +3514,7 @@ static void VRTestConvoyWatch( UINT32 uiMinutes )
 	VRTestLogEnemyPurse( "CONVOYWATCH end:" );
 }
 
-// what the enemies on the loaded map carry, and whether each thing would drop
+// what the enemies on the map carry, and whether it would drop
 static void VRTestConvoyLoot( void )
 {
 	for ( SoldierID id = gTacticalStatus.Team[ ENEMY_TEAM ].bFirstID; id <= gTacticalStatus.Team[ ENEMY_TEAM ].bLastID; ++id )
@@ -3670,7 +3544,7 @@ static void VRTestConvoyLoot( void )
 	}
 }
 
-// a deadly wound for every enemy on the loaded map (as "kill" deals one)
+// a deadly wound for every enemy on the map
 static void VRTestConvoyKill( void )
 {
 	INT32 iKilled = 0;
@@ -3686,7 +3560,6 @@ static void VRTestConvoyKill( void )
 	Log( "CONVOYKILL %d enemies dealt a deadly wound", iKilled );
 }
 
-// what lies on the loaded map's floor, item by item
 static void VRTestConvoyFloor( void )
 {
 	std::map<UINT16, INT32> counts;
@@ -3708,13 +3581,12 @@ static void VRTestConvoyFloor( void )
 	Log( "CONVOYFLOOR %d things on the floor, %d different: %s", iPiles, (INT32)counts.size(), items.c_str() );
 }
 
-// the strategic AI is woken (a convoy that reaches its town is seen to only while it is awake), then a convoy is sent
-// as the strategic AI sends one, or to the given sector as Rebel Command's forged orders send one
+// As the strategic AI or Rebel Command's forged orders do. A sleeping AI does not see to a convoy that arrives.
 static void VRTestConvoySend( UINT32 uiSector )
 {
 	if ( !gfQueenAIAwake )
 	{
-		gfQueenAIAwake = TRUE;	// as WakeUpQueen, without its mass fortification of the towns
+		gfQueenAIAwake = TRUE;	// as WakeUpQueen, without fortifying the towns
 		Log( "CONVOYSEND the strategic AI is woken" );
 	}
 	std::set<UINT8> before;
@@ -3918,7 +3790,7 @@ void VRTestTick( void )
 			break;
 
 		case VRSTEP_CHECKHOUR:
-			// the daily checks of V:R's quests run at one hour of the day; make that hour "now"
+			// V:R's daily quest checks run at one hour; make it "now"
 			gVRExternalOptions.ubWeeklyLeaksCheckHour = (UINT8)GetWorldHour();
 			fDone = TRUE;
 			break;
@@ -3945,7 +3817,7 @@ void VRTestTick( void )
 
 		case VRSTEP_ATTACK:
 		{
-			// what the game works out when a merc attacks this character; no shot is fired
+			// no shot is fired
 			SOLDIERTYPE* pTarget = FindSoldierByProfileID( (ProfileID)step.uiMilliseconds, FALSE );
 			SOLDIERTYPE* pAttacker = NULL;
 			for ( SoldierID id = gTacticalStatus.Team[ OUR_TEAM ].bFirstID; id <= gTacticalStatus.Team[ OUR_TEAM ].bLastID && !pAttacker; ++id )
@@ -3967,7 +3839,6 @@ void VRTestTick( void )
 
 		case VRSTEP_CIVLIST:
 		{
-			// every living civilian in the sector, one line each
 			INT32 iCount = 0;
 			for ( SoldierID id = gTacticalStatus.Team[ CIV_TEAM ].bFirstID; id <= gTacticalStatus.Team[ CIV_TEAM ].bLastID; ++id )
 			{
@@ -3985,13 +3856,12 @@ void VRTestTick( void )
 		}
 
 		case VRSTEP_MORNING:
-			// everything the game does early in the morning, 1.13's script included
+			// 1.13's script included
 			HandleEarlyMorningEvents();
 			fDone = TRUE;
 			break;
 
 		case VRSTEP_VICTORY:
-			// what the game works out for the characters of a surface sector when a fight in it is won
 			HandleVictoryInNPCSector( (INT16)step.uiMilliseconds, (INT16)step.uiKey, 0 );
 			fDone = TRUE;
 			break;
@@ -4004,14 +3874,13 @@ void VRTestTick( void )
 			break;
 
 		case VRSTEP_SHOP:
-			// what the game checks when the player asks a dealer to trade
 			Log( "SHOP %d: %s", (INT32)step.uiMilliseconds,
 				HandleShopKeepHasBeenShutDown( (ProfileID)step.uiMilliseconds ) ? "closed, he says why" : "open" );
 			fDone = TRUE;
 			break;
 
 		case VRSTEP_PROFILEDEAD:
-			// for a character who is not in the sector: only the mark in his profile, nothing else of a death
+			// only the mark in the profile, for one who is not in the sector
 			gMercProfiles[ step.uiMilliseconds ].bMercStatus = MERC_IS_DEAD;
 			gMercProfiles[ step.uiMilliseconds ].bLife = 0;
 			Log( "  profile %d marked dead", (INT32)step.uiMilliseconds );
@@ -4029,7 +3898,6 @@ void VRTestTick( void )
 
 		case VRSTEP_GIVEMONEY:
 		{
-			// what the game works out when a merc hands this character money, and the record that answers
 			UINT8 ubRecord = VR_TEST_NO_RECORD;
 			INT32 iBefore = gMercProfiles[ step.uiMilliseconds ].iBalance;
 			HandleNPCBeingGivenMoneyByPlayer( (ProfileID)step.uiMilliseconds, step.uiKey, &ubRecord );
@@ -4043,8 +3911,7 @@ void VRTestTick( void )
 
 		case VRSTEP_CONVERSE:
 		{
-			// the first merc in the sector talks to the character with this approach (1 friendly, 2 direct,
-			// 3 threaten, 4 recruit), as choosing it in the talk panel does
+			// by the first merc; 1 friendly, 2 direct, 3 threaten, 4 recruit
 			SOLDIERTYPE* pNPC = FindSoldierByProfileID( (ProfileID)step.uiMilliseconds, FALSE );
 			SOLDIERTYPE* pMerc = NULL;
 			for ( SoldierID id = gTacticalStatus.Team[ OUR_TEAM ].bFirstID; id <= gTacticalStatus.Team[ OUR_TEAM ].bLastID && !pMerc; ++id )
@@ -4064,7 +3931,7 @@ void VRTestTick( void )
 		}
 
 		case VRSTEP_WARP:
-			// the game clock jumps ahead and everything due in between happens (schedules, hourly and daily events)
+			// everything due in between happens
 			WarpGameTime( step.uiMilliseconds * 60, WARPTIME_PROCESS_EVENTS_NORMALLY );
 			Log( "  clock moved on %d minutes: day %d %02d:%02d", (INT32)step.uiMilliseconds, (INT32)GetWorldDay(), (INT32)GetWorldHour(), (INT32)guiMin );
 			fDone = TRUE;
@@ -4086,13 +3953,13 @@ void VRTestTick( void )
 				(INT32)VRRecruitIsCovertCivilian( (ProfileID)step.uiMilliseconds ), (INT32)VRRecruitIsCovertSoldier( (ProfileID)step.uiMilliseconds ),
 				(INT32)VRRecruitQuitsOverHate( (ProfileID)step.uiMilliseconds ) );
 
-			// the profile's life is what he had when he was last filed away; the man on the map has his own
+			// the profile's life is from when he was last filed away; the man on the map has his own
 			SOLDIERTYPE* pThere = FindSoldierByProfileID( (ProfileID)step.uiMilliseconds, FALSE );
 			if ( pThere )
 			{
 				Log( "  his soldier: team %d, tile %d, life %d of %d, bleeding %d, breath %d, animation state %d", (INT32)pThere->bTeam, (INT32)pThere->sGridNo,
 					(INT32)pThere->stats.bLife, (INT32)pThere->stats.bLifeMax, (INT32)pThere->bBleeding, (INT32)pThere->bBreath, (INT32)pThere->usAnimState );
-				// what the AI has him doing: a character with a schedule stands still for a reason
+				// why one with a schedule stands still
 				if ( pThere->bTeam != gbPlayerNum )
 					Log( "  his AI: schedule %d at step %d, action %d on %d (in progress %d), next action %d, pending %d, final destination %d", (INT32)pThere->ubScheduleID,
 						(INT32)pThere->bAIScheduleProgress, (INT32)pThere->aiData.bAction, (INT32)pThere->aiData.usActionData, (INT32)pThere->aiData.bActionInProgress,
@@ -4116,7 +3983,7 @@ void VRTestTick( void )
 			break;
 
 		case VRSTEP_QUICKSAVE:
-			// what alt+s does; the key itself is swallowed while a message lies over the tactical screen
+			// as alt+s, which is swallowed while a message lies over the tactical screen
 			if ( ( guiCurrentScreen == GAME_SCREEN || guiCurrentScreen == MAP_SCREEN ) && CanGameBeSaved() )
 			{
 				SetOptionsPreviousScreen( guiCurrentScreen );
@@ -4129,14 +3996,13 @@ void VRTestTick( void )
 			break;
 
 		case VRSTEP_SAVESLOT:
-			// a save into a numbered slot, as the save screen makes it, with the given description
 			if ( ( guiCurrentScreen == GAME_SCREEN || guiCurrentScreen == MAP_SCREEN ) && CanGameBeSaved() )
 			{
 				std::wstring desc( step.text.begin(), step.text.end() );
 				CHAR16 szDesc[ 128 ];
 				wcsncpy( szDesc, desc.c_str(), 127 );
 				szDesc[ 127 ] = 0;
-				const BOOLEAN fSaved = SaveGame( (int)step.uiMilliseconds + SAVE__END_TURN_NUM_2, szDesc );	// slot N is SaveGameNN.sav: 1.13 numbers the quick save, the timed and the end-of-turn saves first
+				const BOOLEAN fSaved = SaveGame( (int)step.uiMilliseconds + SAVE__END_TURN_NUM_2, szDesc );	// slot N is SaveGameNN.sav: quick, timed and end-of-turn saves are numbered first
 				Log( "SAVESLOT %u \"%s\": %s", step.uiMilliseconds, step.text.c_str(), fSaved ? "saved" : "NOT saved" );
 			}
 			else
@@ -4146,8 +4012,7 @@ void VRTestTick( void )
 
 		case VRSTEP_OVERVIEW:
 		{
-			// what the Insert key does in the tactical view, and what leaving the overview does; the free address
-			// space is what its colour variants used to eat, 3.7 megabytes at each opening in a newly loaded sector
+			// as the Insert key and leaving the overview do; the free address space shows a leak
 			MEMORYSTATUSEX memory;
 			memory.dwLength = sizeof( memory );
 			GlobalMemoryStatusEx( &memory );
@@ -4185,7 +4050,7 @@ void VRTestTick( void )
 
 		case VRSTEP_RECRUIT:
 		{
-			// as 1.13's "recruit" action, without the talk that leads to it
+			// 1.13's "recruit" action, without the talk
 			const ProfileID profile = (ProfileID)step.uiMilliseconds;
 			if ( !FindSoldierByProfileID( profile, FALSE ) )
 				Log( "RECRUIT profile %d is not in the sector", (INT32)profile );
@@ -4215,7 +4080,7 @@ void VRTestTick( void )
 
 		case VRSTEP_HITAT:
 		{
-			// a gunshot wound from the first merc, without a shot: no noise, and no fight starts over it
+			// from the first merc, but without noise, so no fight starts
 			SoldierID idVictim = WhoIsThere2( (INT32)step.uiMilliseconds, 0 );
 			SoldierID idFirst = gTacticalStatus.Team[ gbPlayerNum ].bFirstID;
 			if ( idVictim == NOBODY )
@@ -4234,9 +4099,9 @@ void VRTestTick( void )
 
 		case VRSTEP_KILL:
 		{
-			// a wound nobody inflicted, large enough to kill
+			// by nobody
 			SOLDIERTYPE* pVictim = FindSoldierByProfileID( (ProfileID)step.uiMilliseconds, FALSE );
-			// a vehicle takes no damage from a bleeding wound (Tactical/Vehicles.cpp VehicleTakeDamage), so it is dealt as a blast
+			// vehicles take no damage from bleeding (VehicleTakeDamage), so as a blast
 			if ( pVictim )
 				pVictim->SoldierTakeDamage( ANIM_STAND, 500, 0, ( pVictim->flags.uiStatusFlags & SOLDIER_VEHICLE ) ? TAKE_DAMAGE_EXPLOSION : TAKE_DAMAGE_BLOODLOSS,
 					NOBODY, NOWHERE, 0, TRUE );
@@ -4267,8 +4132,7 @@ void VRTestTick( void )
 
 		case VRSTEP_PLACE:
 		{
-			// for a sector that is not loaded yet: the character stands there when it is entered, as a
-			// character who has walked over from another sector does
+			// he will stand there when the sector is entered
 			MERCPROFILESTRUCT& profile = gMercProfiles[ step.uiMilliseconds ];
 			profile.sSectorX = (INT16)( step.uiModifier & 0xFF );
 			profile.sSectorY = (INT16)( ( step.uiModifier >> 8 ) & 0xFF );
@@ -4284,7 +4148,7 @@ void VRTestTick( void )
 
 		case VRSTEP_NPCEVENTS:
 		{
-			// what the NPC system has asked to happen later: facts to set (below 10000), actions (10000 + the action)
+			// facts below 10000, actions as 10000 + the action
 			INT32 iFound = 0;
 			for ( STRATEGICEVENT* pEvent = gpEventList; pEvent; pEvent = pEvent->next )
 			{
@@ -4300,7 +4164,7 @@ void VRTestTick( void )
 
 		case VRSTEP_PLACEMENTS:
 		{
-			// the placements of the loaded map that name a character, and whether each has a soldier standing for it
+			// placements that name a character, and whether each has a soldier
 			INT32 iFound = 0;
 			for ( SOLDIERINITNODE* pNode = gSoldierInitHead; pNode; pNode = pNode->next )
 			{
@@ -4336,7 +4200,6 @@ void VRTestTick( void )
 
 		case VRSTEP_OWNERS:
 		{
-			// the ownership markers of the sector: who owns what lies at that tile
 			INT32 iFound = 0;
 			for ( UINT32 uiItem = 0; uiItem < guiNumWorldItems; ++uiItem )
 			{
@@ -4353,7 +4216,7 @@ void VRTestTick( void )
 
 		case VRSTEP_ARMYELITE:
 		{
-			// what the game does when it creates an elite soldier for a fight: a named character may take his place
+			// a named character may take an elite's place
 			SOLDIERCREATE_STRUCT create;
 			create.initialize();
 			create.ubProfile = NO_PROFILE;
@@ -4367,8 +4230,7 @@ void VRTestTick( void )
 
 		case VRSTEP_TALKFACTS:
 		{
-			// V:R's facts about who is talking and who stands near, as a script of the character's would get them
-			// if the other one had just started talking to him
+			// as his script would get them if the other had just started talking to him
 			SOLDIERTYPE* pCharacter = FindSoldierByProfileID( (ProfileID)step.uiMilliseconds, FALSE );
 			SOLDIERTYPE* pTalker = FindSoldierByProfileID( (ProfileID)step.uiKey, FALSE );
 			if ( pCharacter && pTalker )
@@ -4393,7 +4255,7 @@ void VRTestTick( void )
 
 		case VRSTEP_TALKNEAR:
 		{
-			// the rule behind facts 510 and 515, asked of any character: is he the one talking, or near him and in sight?
+			// facts 510 and 515 for anyone: is he talking, or near and in sight?
 			SOLDIERTYPE* pWho = FindSoldierByProfileID( (ProfileID)step.uiMilliseconds, FALSE );
 			SOLDIERTYPE* pTalker = FindSoldierByProfileID( (ProfileID)step.uiKey, FALSE );
 			if ( pWho && pTalker )
@@ -4412,7 +4274,7 @@ void VRTestTick( void )
 		}
 
 		case VRSTEP_BUDDY:
-			// for this run only: put someone on a character's list of buddies
+			// this run only
 			gMercProfiles[ step.uiMilliseconds ].bBuddy[ step.uiModifier ] = (ProfileID)step.uiKey;
 			Log( "  profile %d now has %d at place %d of his buddies", (INT32)step.uiMilliseconds, (INT32)step.uiKey, (INT32)step.uiModifier );
 			fDone = TRUE;
@@ -4420,7 +4282,6 @@ void VRTestTick( void )
 
 		case VRSTEP_HISTORYTEXT:
 		{
-			// what the laptop's history page shows for a line with this code
 			HistoryUnit line;
 			CHAR16 zText[ 512 ];
 			memset( &line, 0, sizeof( line ) );
@@ -4434,7 +4295,7 @@ void VRTestTick( void )
 
 		case VRSTEP_MERGE:
 		{
-			// the first merc merges two items, as dropping the second on the first in his inventory does
+			// as dropping the second on the first
 			SOLDIERTYPE* pMerc = FirstMerc();
 			OBJECTTYPE first, second;
 			if ( pMerc && CreateItem( (UINT16)step.uiMilliseconds, 100, &first ) && CreateItem( (UINT16)step.uiKey, 100, &second ) )
@@ -4456,7 +4317,6 @@ void VRTestTick( void )
 
 		case VRSTEP_HELISETUP:
 		{
-			// the helicopter service starts, in the sector of the first merc, as Skyrider's deal starts it
 			SOLDIERTYPE* pMerc = FirstMerc();
 			if ( pMerc )
 			{
@@ -4477,7 +4337,7 @@ void VRTestTick( void )
 
 		case VRSTEP_HELIHOME:
 		{
-			// the sector the helicopter stands in before it is the player's, and whether it has been taken over
+			// where the helicopter stands before it is the player's
 			INT16 sX = 0, sY = 0;
 			VRHelicopterHomeSector( &sX, &sY );
 			const BOOLEAN fValid = ( sX >= 1 && sX <= 16 && sY >= 1 && sY <= 16 );
@@ -4506,7 +4366,7 @@ void VRTestTick( void )
 			INT32 iAnswer = -1;
 			if ( step.uiKey == 0 )
 			{
-				// what the game does when the player has won the sector; it refuses while enemies are in it
+				// as after a won fight; refuses while enemies are there
 				iAnswer = (INT32)SetThisSectorAsPlayerControlled( sX, sY, 0, TRUE );
 			}
 			else if ( step.uiKey == 1 )
@@ -4515,7 +4375,7 @@ void VRTestTick( void )
 			}
 			else
 			{
-				// for a test only: the sector counts as the player's although nothing else has happened in it
+				// only the mark, nothing else happens
 				StrategicMap[ usIndex ].fEnemyControlled = FALSE;
 				SectorInfo[ SECTOR( sX, sY ) ].fPlayer[ 0 ] = TRUE;
 			}
@@ -4527,7 +4387,7 @@ void VRTestTick( void )
 		}
 
 		case VRSTEP_HELIAIR:
-			// for a test only: the helicopter counts as flying, or as landed, without going anywhere
+			// it goes nowhere
 			fHelicopterIsAirBorne = ( step.uiMilliseconds != 0 );
 			Log( "  the helicopter now counts as %s", fHelicopterIsAirBorne ? "in the air" : "on the ground" );
 			fDone = TRUE;
@@ -4535,8 +4395,7 @@ void VRTestTick( void )
 
 		case VRSTEP_HELIENTER:
 		{
-			// what happens to the helicopter on flying into a sector, that many times over: enemy missiles, and V:R's
-			// rules for its pilot. Stops when it is destroyed.
+			// Flying into a sector, that many times: enemy missiles and V:R's pilot rules. Stops when destroyed.
 			const INT16 sX = (INT16)( step.uiModifier & 0xFF );
 			const INT16 sY = (INT16)( ( step.uiModifier >> 8 ) & 0xFF );
 			UINT32 uiDone = 0;
@@ -4552,7 +4411,7 @@ void VRTestTick( void )
 
 		case VRSTEP_HELIBILL:
 		{
-			// a flight that has cost this much is paid for
+			// pays for a flight of this cost
 			const ProfileID usPaid = VRPilotProfile();
 			const INT32 iMoneyBefore = LaptopSaveInfo.iCurrentBalance;
 			iTotalAccumulatedCostByPlayer = (INT32)step.uiMilliseconds;
@@ -4565,7 +4424,6 @@ void VRTestTick( void )
 
 		case VRSTEP_PILOTLINE:
 		{
-			// a helicopter line is asked for, as the game asks for it; the log says whether anyone spoke it
 			BOOLEAN fSaid = FALSE;
 			SOLDIERTYPE* pPilot = VRHelicopterPilot();
 			VRPilotSpeaks( (UINT16)step.uiMilliseconds, &fSaid );
@@ -4656,7 +4514,7 @@ void VRTestTick( void )
 
 		case VRSTEP_PILOTRULES:
 		{
-			// what a merc may not do while he flies
+			// what he may not do while he flies
 			SOLDIERTYPE* pMerc = FindSoldierByProfileID( (ProfileID)step.uiMilliseconds, TRUE );
 			if ( pMerc )
 				Log( "PILOTRULES profile %d: is flying %d, cannot be reassigned %d, may sleep %d, may get out %d, a destination is taken %d",
@@ -4682,7 +4540,7 @@ void VRTestTick( void )
 				Log( "  profile %d is not on the team", (INT32)step.uiMilliseconds );
 			else if ( step.kind == VRSTEP_BOARD )
 			{
-				// as assigning him to the vehicle on the map screen does: the first free seat
+				// the first free seat, as on the map screen
 				const INT32 iVehicle = ( step.uiKey == VR_TEST_NO_VALUE ) ? iHelicopterVehicleId : (INT32)step.uiKey;
 				const BOOLEAN fIn = ( iVehicle >= 0 && iVehicle < ubNumberOfVehicles ) ? AddSoldierToVehicle( pMerc, iVehicle ) : FALSE;
 				Log( "BOARD profile %d into vehicle %d: %s; he sits on seat %d", (INT32)step.uiMilliseconds, iVehicle, fIn ? "in" : "REFUSED",
@@ -4690,15 +4548,15 @@ void VRTestTick( void )
 			}
 			else if ( step.kind == VRSTEP_UNBOARD )
 			{
-				// as the map screen does it: he is put onto a squad, and that takes him out of the vehicle. (Taking him
-				// out alone leaves him assigned to the vehicle, and the game then throws him out again when he boards.)
+				// Through a squad, as the map screen does: taken out directly he stays assigned, and is thrown out again
+				// when he next boards.
 				const BOOLEAN fWasIn = ( pMerc->bAssignment == VEHICLE );
 				const BOOLEAN fOut = fWasIn ? AddCharacterToAnySquad( pMerc ) : FALSE;
 				Log( "UNBOARD profile %d: %s; his assignment is now %d", (INT32)step.uiMilliseconds, fOut ? "out" : "REFUSED", (INT32)pMerc->bAssignment );
 			}
 			else
 			{
-				// the game lets nobody sleep who is fully rested: for the test he is tired
+				// nobody sleeps fully rested, so tire him
 				if ( step.uiKey && pMerc->bBreathMax > 60 )
 					pMerc->bBreathMax = 60;
 				const BOOLEAN fDone2 = step.uiKey ? SetMercAsleep( pMerc, FALSE ) : SetMercAwake( pMerc, FALSE, TRUE );
@@ -4711,8 +4569,7 @@ void VRTestTick( void )
 
 		case VRSTEP_TRAIT:
 		{
-			// for this run: a character has a new-system trait at this level (0 takes it away); the profile and, if he is
-			// on the team, his soldier. Written into the first slots that are free.
+			// This run only: profile and soldier, in the first free slots; level 0 takes it away.
 			MERCPROFILESTRUCT& profile = gMercProfiles[ step.uiMilliseconds ];
 			SOLDIERTYPE* pMerc = FindSoldierByProfileID( (ProfileID)step.uiMilliseconds, TRUE );
 			INT32 iLeft = (INT32)step.uiModifier;
@@ -4748,8 +4605,7 @@ void VRTestTick( void )
 
 		case VRSTEP_WALK:
 		{
-			// a character is told to walk to a tile, as a click sends a merc there; what the game does for someone
-			// who arrives at each new tile on the way then happens ("move" puts him down without that)
+			// as a click does, so each new tile on the way counts ("move" skips that)
 			SOLDIERTYPE* pWalker = FindSoldierByProfileID( (ProfileID)step.uiMilliseconds, FALSE );
 			if ( !pWalker || !pWalker->bInSector )
 				Log( "  profile %d is not in the sector", (INT32)step.uiMilliseconds );
@@ -4771,8 +4627,7 @@ void VRTestTick( void )
 
 		case VRSTEP_BOSSDIED:
 		{
-			// as the game does when a character of one of the two lists dies: his profile is dead, and the others of
-			// his list get tougher. For one of 1.13's own on a list, 1.13's own function is called, as its code does.
+			// His profile is marked dead and the others of his list get tougher; 1.13's own function for its own.
 			const ProfileID dead = (ProfileID)step.uiMilliseconds;
 			ProfileID listed = NO_PROFILE;
 			INT32 iOnList = -1;
@@ -4800,7 +4655,6 @@ void VRTestTick( void )
 
 		case VRSTEP_PANELS:
 		{
-			// the extended panels: the layout as read, how many fit, and every row for one merc
 			SOLDIERTYPE* pMerc = FindSoldierByProfileID( (ProfileID)step.uiMilliseconds, TRUE );
 			Log( "PANELS for profile %d%s, selected soldier %d", (INT32)step.uiMilliseconds, pMerc ? "" : " (not on the team: settings only)",
 				(INT32)(UINT16)gusSelectedSoldier );
@@ -4811,7 +4665,6 @@ void VRTestTick( void )
 
 		case VRSTEP_PHOSPHORUS:
 		{
-			// whether an item burns through armour, and what that makes of a blast of 40 for the first merc
 			const UINT16 usItem = (UINT16)step.uiMilliseconds;
 			if ( step.uiKey )
 				VRSetPhosphorus( usItem, step.uiKey == 1 );
@@ -4844,12 +4697,11 @@ void VRTestTick( void )
 
 		case VRSTEP_BLASTAT:
 		{
-			// the item goes off on the tile a character stands on
 			SOLDIERTYPE* pTarget = FindSoldierByProfileID( (ProfileID)step.uiMilliseconds, FALSE );
 			if ( !pTarget || !pTarget->bInSector )
 				Log( "  profile %d is not in the sector", (INT32)step.uiMilliseconds );
 			else if ( TileIsOutOfBounds( pTarget->sGridNo ) )
-				// a dead man is taken off the map (tile -1); a blast there reads outside the map and the game crashes
+				// a dead man is on tile -1; a blast there crashes the game
 				Log( "BLASTAT FAULT: profile %d is on no tile (%d, life %d), nothing goes off", (INT32)step.uiMilliseconds, (INT32)pTarget->sGridNo,
 					(INT32)pTarget->stats.bLife );
 			else
@@ -4866,8 +4718,7 @@ void VRTestTick( void )
 
 		case VRSTEP_CLEARENEMIES:
 		{
-			// for a test only: the army's garrison of the loaded sector is gone, its soldiers on the map and its numbers
-			// on the strategic map, so that the sector can become the player's without a fight
+			// Garrison gone from map and strategic map, so the sector can be taken without a fight.
 			INT32 iRemoved = 0;
 			for ( SoldierID id = gTacticalStatus.Team[ ENEMY_TEAM ].bFirstID; id <= gTacticalStatus.Team[ ENEMY_TEAM ].bLastID; ++id )
 			{
@@ -4890,7 +4741,7 @@ void VRTestTick( void )
 			if ( gTacticalStatus.uiFlags & INCOMBAT )
 				ExitCombatMode();
 
-			// civilians who took cover from them stand up again (a cowering civilian has only his cowering lines)
+			// cowering civilians have only their cowering lines
 			for ( SoldierID id = gTacticalStatus.Team[ CIV_TEAM ].bFirstID; id <= gTacticalStatus.Team[ CIV_TEAM ].bLastID; ++id )
 			{
 				SOLDIERTYPE* pCiv = id;
@@ -4898,7 +4749,6 @@ void VRTestTick( void )
 					pCiv->flags.uiStatusFlags &= ~SOLDIER_COWERING;
 			}
 
-			// the soldiers may belong to a group that stands in the sector rather than to its garrison
 			INT32 iGroups = 0;
 			for ( GROUP* pGroup = gpGroupList; pGroup; )
 			{
@@ -4920,7 +4770,7 @@ void VRTestTick( void )
 
 		case VRSTEP_TAKEMINE:
 		{
-			// the loaded sector becomes the player's, and its mine counts as arranged with the head miner
+			// and its mine counts as arranged with the head miner
 			const INT8 bMine = GetMineIndexForSector( gWorldSectorX, gWorldSectorY );
 			SetThisSectorAsPlayerControlled( gWorldSectorX, gWorldSectorY, 0, TRUE );
 			if ( bMine >= 0 && bMine < (INT8)gMineStatus.size() )
@@ -4933,7 +4783,7 @@ void VRTestTick( void )
 
 		case VRSTEP_BACKGROUND:
 		{
-			// a character's background and what V:R's two values make of it; with a number, give him that background for this run
+			// with a number: give him that background for this run
 			INT16 sMine = 0, sRig = 0;
 			if ( step.uiKey != VR_TEST_NO_VALUE )
 				gMercProfiles[ step.uiMilliseconds ].usBackground = (UINT16)step.uiKey;
@@ -4981,13 +4831,13 @@ void VRTestTick( void )
 				Log( "  profile %d is not in the sector", (INT32)step.uiMilliseconds );
 			else if ( step.kind == VRSTEP_COVERT )
 			{
-				// the flag only: the game may take it away again when someone sees through the disguise
+				// only the flag: seen through, he may lose it
 				pMerc->usSoldierFlagMask |= SOLDIER_COVERT_CIV;
 				Log( "COVERT profile %d now counts as disguised as a civilian", (INT32)step.uiMilliseconds );
 			}
 			else
 			{
-				// what the game works out when a merc forces, picks or blows a lock where he stands
+				// a lock forced, picked or blown where he stands
 				const BOOLEAN fInRoom = InARoom( pMerc->sGridNo, &usRoom );
 				Log( "DOORMESS profile %d at tile %d, in a room %d (room %d), disguised %d", (INT32)step.uiMilliseconds, (INT32)pMerc->sGridNo, (INT32)fInRoom,
 					(INT32)usRoom, (INT32)( ( pMerc->usSoldierFlagMask & ( SOLDIER_COVERT_CIV | SOLDIER_COVERT_SOLDIER ) ) != 0 ) );
@@ -5003,7 +4853,6 @@ void VRTestTick( void )
 			break;
 
 		case VRSTEP_TEAMTURN:
-			// V:R's part of the beginning of a team's turn (1.13's own part is not run)
 			VRTeamTurnBegins( (UINT8)step.uiMilliseconds );
 			VRTeamTurnStarts( (UINT8)step.uiMilliseconds );
 			Log( "  V:R's rules for the beginning of team %d's turn have run", (INT32)step.uiMilliseconds );
@@ -5013,7 +4862,7 @@ void VRTestTick( void )
 		case VRSTEP_DRINK:
 		case VRSTEP_CONSUME:
 		{
-			// the merc with this profile drinks a bottle of alcohol, or takes the item named
+			// alcohol, or the item named
 			SOLDIERTYPE* pDrinker = FindSoldierByProfileID( (ProfileID)step.uiMilliseconds, FALSE );
 			UINT16 usTaken = ( step.kind == VRSTEP_DRINK ) ? (UINT16)ALCOHOL : (UINT16)step.uiKey;
 			OBJECTTYPE bottle;
@@ -5099,7 +4948,7 @@ void VRTestTick( void )
 			OBJECTTYPE held;
 			if ( pMerc && CreateItem( (UINT16)step.uiKey, 100, &held ) )
 			{
-				// the attached items go on in the order given (a launcher first, then its grenade)
+				// in order: a launcher before its grenade
 				std::string attached;
 				{
 					std::istringstream items( step.text );
@@ -5114,8 +4963,7 @@ void VRTestTick( void )
 					}
 				}
 
-				// what he held goes elsewhere on him, or to the ground at his feet; the new item takes the hand first, or
-				// the old one could be put right back into it
+				// The new item takes the hand first, or the old one could go right back into it.
 				OBJECTTYPE old;
 				const UINT16 usOldItem = pMerc->inv[ HANDPOS ].exists() ? pMerc->inv[ HANDPOS ].usItem : (UINT16)NOTHING;
 				if ( usOldItem != NOTHING )
@@ -5126,7 +4974,7 @@ void VRTestTick( void )
 				pMerc->inv[ HANDPOS ] = held;
 				if ( usOldItem != NOTHING && !AutoPlaceObject( pMerc, &old, FALSE ) )
 					AutoPlaceObjectToWorld( pMerc, &old );
-				// his figure and his weapon's mode follow, as when the player changes what he holds
+				// his figure and weapon mode follow
 				if ( pMerc->bInSector )
 					pMerc->ReLoadSoldierAnimationDueToHandItemChange( usOldItem, held.usItem );
 				Log( "HAND profile %d holds item %d \"%ls\" (camera %d, shoulder-launched missile %d)%s", (INT32)step.uiMilliseconds, (INT32)step.uiKey,
@@ -5312,9 +5160,8 @@ void VRTestTick( void )
 
 		case VRSTEP_GROWTH:
 		{
-			// what the profile needs for a point of each stat and for its next level; then, for one attribute, one
-			// skill and the level, many single rolls with the gain put back after each, so that every roll has the
-			// same chance: how often one succeeds, and what that makes a point cost in rolls, now and in the old game
+			// Points needed for each stat and the level; then many rolls, the gain put back after each so the chance
+			// stays the same: the cost of a point in rolls, now and in old V:R.
 			MERCPROFILESTRUCT& profile = gMercProfiles[ step.uiMilliseconds ];
 			const UINT8 ubLevelPercent = VRLevelGrowthPercent( step.uiMilliseconds );
 			struct GrowthStat { UINT8 ubStat; const char* name; INT32 iRating; INT32 iModifier; INT16* psGain; UINT16 usUsual; };
@@ -5345,7 +5192,7 @@ void VRTestTick( void )
 			Log( "GROWTH profile %u \"%ls\": growth modifiers %s, level growth %d%%; subpoints for a point:%s", step.uiMilliseconds,
 				profile.zNickname, gGameExternalOptions.fMercGrowthModifiersEnabled ? "on" : "off", (INT32)ubLevelPercent, needs.c_str() );
 
-			// the counters the rolls change, to be put back
+			// to be put back
 			const INT16 sExpLevelGain = profile.sExpLevelGain;
 			UINT16 usChances[ 12 ], usSuccesses[ 12 ];
 			memcpy( usChances, profile.usStatChangeChances, sizeof( usChances ) );
@@ -5376,7 +5223,6 @@ void VRTestTick( void )
 
 				const UINT16 usNeeded = SubpointsPerPoint( pStat->ubStat, &profile );
 				const DOUBLE dRate = (DOUBLE)uiSucceeded / (DOUBLE)step.uiKey;
-				// the old game: the subpoints of the INI, each roll's chance times the slow learner's share
 				const DOUBLE dOldRate = dRate * ubLevelPercent / 100.0;
 				Log( "  %s %d: %u rolls, %u succeeded (%.2f%%); %d subpoints a %s, so about %.0f rolls a %s; the old game: %d subpoints at %.2f%% a roll, about %.0f",
 					pStat->name, pStat->iRating, step.uiKey, uiSucceeded, dRate * 100.0, (INT32)usNeeded, pStat->ubStat == EXPERAMT ? "level" : "point",
@@ -5456,8 +5302,8 @@ void VRTestTick( void )
 			Log( "  item %d: disarm modifier %d, lock-pick modifier %d, enemy use by time of day %d (0 always), first default attachment %d", (INT32)usItem,
 				(INT32)item.DisarmModifier, (INT32)item.LockPickModifier, (INT32)item.usItemChoiceTimeSetting, (INT32)item.defaultattachments[ 0 ] );
 			{
-				// the built-in parts (28 November): every default attachment, and whether the attachment table lets it on this
-				// item at all: without that row the game leaves it off without a word
+				// default attachments, and whether the attachment table allows each: without that row the game
+				// silently leaves it off
 				std::string defaults;
 				for ( UINT8 cnt = 0; cnt < MAX_DEFAULT_ATTACHMENTS && item.defaultattachments[ cnt ] != 0; ++cnt )
 				{
@@ -5466,7 +5312,7 @@ void VRTestTick( void )
 						ValidAttachment( item.defaultattachments[ cnt ], usItem ) ? "fits" : "NO ROW IN THE ATTACHMENT TABLE" );
 					defaults += szOne;
 				}
-				// what the item turns into on the gun (a folded stock)
+				// e.g. a folded stock
 				std::string turnsInto;
 				for ( INT32 x = 0; x < MAXITEMS && Transform[ x ].usItem != (UINT16)-1; ++x )
 				{
@@ -5528,7 +5374,6 @@ void VRTestTick( void )
 
 		case VRSTEP_LUA:
 		{
-			// everything after the word "lua"
 			size_t uiStart = 0;
 			while ( uiStart < step.text.size() && ( step.text[ uiStart ] == ' ' || step.text[ uiStart ] == '	' ) )
 				++uiStart;
@@ -5658,7 +5503,7 @@ void VRTestTick( void )
 
 		case VRSTEP_DRINKHOURS:
 		{
-			// 1.13's hourly look for drink and drugs, that many times; on the tactical screen nobody takes any
+			// 1.13's hourly look for drink and drugs; nobody takes any on the tactical screen
 			for ( UINT32 uiHour = 0; uiHour < step.uiMilliseconds; ++uiHour )
 				HourlyLarryUpdate();
 			Log( "  the hourly look for drink and drugs has run %u times", step.uiMilliseconds );
@@ -5668,7 +5513,7 @@ void VRTestTick( void )
 
 		case VRSTEP_SWAPSTATE:
 		{
-			// a merc with two profiles: which one the soldier has, the pair as 1.13 sees it, and the counter
+			// a merc with two profiles: which one he has, the pair, the counter
 			ProfileID profile = (ProfileID)step.uiMilliseconds;
 			ProfileID partner = GetMercSwapPartner( profile );
 			SOLDIERTYPE* pOne = FindSoldierByProfileID( profile, TRUE );
@@ -5690,7 +5535,7 @@ void VRTestTick( void )
 
 		case VRSTEP_PATIENT:
 		{
-			// the first merc stands next to the character and is hurt, so that a doctor has someone to treat
+			// next to him and hurt, so a doctor has a patient
 			SOLDIERTYPE* pDoctor = FindSoldierByProfileID( (ProfileID)step.uiMilliseconds, FALSE );
 			SOLDIERTYPE* pMerc = FirstMerc();
 			if ( pDoctor && pMerc )
@@ -5710,8 +5555,7 @@ void VRTestTick( void )
 
 		case VRSTEP_HANDOVER:
 		{
-			// the first merc hands the character money, as giving it by hand does once the merc stands next to him:
-			// the game looks for a record of his script that takes it
+			// as by hand once he stands next to him: looks for a record that takes it
 			SOLDIERTYPE* pNPC = FindSoldierByProfileID( (ProfileID)step.uiMilliseconds, FALSE );
 			SOLDIERTYPE* pMerc = FirstMerc();
 			if ( pNPC && pMerc && CreateMoney( step.uiKey, &gVRTestMoney ) )
@@ -5735,7 +5579,7 @@ void VRTestTick( void )
 			switch ( step.uiKey )
 			{
 				case 1:
-					// for a test: as if the player's progress had reached the minimum of all three
+					// as if progress had reached the minimum of all three
 					SetASDFlag( uiAll );
 					Log( "ASD jeeps, tanks and robots unlocked" );
 					break;
@@ -5747,7 +5591,7 @@ void VRTestTick( void )
 					break;
 				case 3:
 				{
-					// what the deployment orders now, as its 90-minute update would
+					// as its 90-minute update would
 					const INT32 iJeeps = gASDResource_Ordered[ ASD_JEEP ], iTanks = gASDResource_Ordered[ ASD_TANK ], iRobots = gASDResource_Ordered[ ASD_ROBOT ];
 					ASDDecideOnPurchases();
 					Log( "ASD buy: newly ordered %d jeeps, %d tanks, %d robots", gASDResource_Ordered[ ASD_JEEP ] - iJeeps,
@@ -5755,7 +5599,7 @@ void VRTestTick( void )
 					break;
 				}
 				case 4:
-					// 1.13's setting for the whole game (FF_ENEMY_VEHICLES_CAN_MOVE, ENEMY_TANKS_CAN_MOVE_IN_TACTICAL)
+					// ENEMY_TANKS_CAN_MOVE_IN_TACTICAL
 					gGameExternalOptions.fEnemyTanksCanMoveInTactical = step.uiMilliseconds ? TRUE : FALSE;
 					Log( "ASD enemy tanks and jeeps %s drive in tactical", step.uiMilliseconds ? "may" : "may not" );
 					break;
@@ -5777,8 +5621,8 @@ void VRTestTick( void )
 
 		case VRSTEP_ASDGROUP:
 		{
-			// an attack group made up as the strategic AI makes one, its vehicles taken from the deployment's stock
-			// (InitializeGroup with the upgrade), sent from a sector to the one that is loaded
+			// An attack group as the strategic AI makes one, vehicles from the stock (InitializeGroup with the
+			// upgrade), sent to the loaded sector.
 			const UINT8 ubFromX = (UINT8)step.uiMilliseconds, ubFromY = (UINT8)( step.uiKey / 100 );
 			const UINT16 usSize = (UINT16)( step.uiKey % 100 );
 			UINT16 usTroops = 0, usElites = 0, usRobots = 0, usJeeps = 0, usTanks = 0;
@@ -5805,20 +5649,18 @@ void VRTestTick( void )
 
 		case VRSTEP_ASDARRIVE:
 		{
-			// the clock runs on five minutes at a time until enemies stand on the loaded map or the group of the last
-			// "asdgroup" has reached the loaded sector (the game then opens its pre-battle panel on the strategic map,
-			// where "e" enters the sector), so that it never jumps through the fight that follows
+			// Five minutes at a time, so it never jumps through the fight. The pre-battle panel then opens; "e"
+			// enters the sector.
 			UINT32 uiWaited = 0;
 			INT32 iOnMap = 0;
 			BOOLEAN fGroupHere = FALSE;
-			// the player's groups as the battle check sees them (Strategic Movement.cpp CheckConditionsForBattle: a
-			// battle needs one of them in the arriving group's sector, not between sectors, nobody of it in transit)
+			// CheckConditionsForBattle needs one of them in the sector, with nobody in transit
 			for ( GROUP* pOurs = gpGroupList; pOurs; pOurs = pOurs->next )
 				if ( pOurs->usGroupTeam == OUR_TEAM && pOurs->ubGroupSize )
 					Log( "ASDARRIVE the player's group %d: sector %c%d level %d, between sectors %d, size %d, vehicle %d, someone in transit, dead or captured %d",
 						(INT32)pOurs->ubGroupID, (char)( 'A' + pOurs->ubSectorY - 1 ), (INT32)pOurs->ubSectorX, (INT32)pOurs->ubSectorZ, (INT32)pOurs->fBetweenSectors,
 						(INT32)pOurs->ubGroupSize, (INT32)pOurs->fVehicle, (INT32)GroupHasInTransitDeadOrPOWMercs( pOurs ) );
-			INT32 iLastPlace = -1, iTraced = 0;	// the group's place as one number, to write only its changes
+			INT32 iLastPlace = -1, iTraced = 0;
 			while ( uiWaited < step.uiMilliseconds )
 			{
 				WarpGameTime( 5 * 60, WARPTIME_PROCESS_EVENTS_NORMALLY );
@@ -5859,7 +5701,7 @@ void VRTestTick( void )
 		}
 
 		case VRSTEP_AUTORESOLVEDONE:
-			// what the Done button of the auto-resolve screen does once the battle is over (the driver has no mouse)
+			// what the Done button of auto-resolve does
 			if ( IsAutoResolveActive() )
 			{
 				DoneButtonCallback( NULL, MSYS_CALLBACK_REASON_LBUTTON_UP );
@@ -5905,8 +5747,7 @@ void VRTestTick( void )
 
 		case VRSTEP_ENEMYUNITS:
 		{
-			// every enemy tank, jeep and robot on the map: where, facing, life, weapon, what it last aimed at, and the
-			// game's path cost to the nearest merc (0: none); then the squad's life, which shows what the shots did
+			// path cost to the nearest merc, 0 for none
 			INT32 iUnits = 0;
 			for ( SoldierID id = gTacticalStatus.Team[ ENEMY_TEAM ].bFirstID; id <= gTacticalStatus.Team[ ENEMY_TEAM ].bLastID; ++id )
 			{
@@ -5929,13 +5770,13 @@ void VRTestTick( void )
 						iNearest = iRange;
 					}
 				}
-				// the merc stands on the tile, so the path finder is told to ignore him there (without it the cost came back 0)
+				// ignore the merc on the target tile, or the cost is 0
 				const INT32 iPath = pNearest ? FindBestPath( pUnit, pNearest->sGridNo, pUnit->pathing.bLevel, WALKING, NO_COPYROUTE, PATH_IGNORE_PERSON_AT_DEST ) : 0;
 				const OBJECTTYPE& hand = pUnit->inv[ HANDPOS ];
 				std::string fits;
 				if ( ARMED_VEHICLE( pUnit ) )
 				{
-					// the directions its shape fits in where it stands (it must fit to turn there)
+					// the directions its shape fits here; it must fit to turn
 					for ( UINT8 ubDir = 0; ubDir < NUM_WORLD_DIRECTIONS; ++ubDir )
 					{
 						if ( VRVehicleFitsFacing( pUnit, pUnit->sGridNo, ubDir ) )
@@ -5945,7 +5786,7 @@ void VRTestTick( void )
 							fits += szDir;
 						}
 					}
-					// the tank's shells: the cannon fires them from the pack (TANK_SHELL), so a shot shows as one fewer
+					// TANK_SHELL in the pack: a shot shows as one fewer
 					INT32 iShells = 0;
 					for ( UINT32 uiPocket = 0; uiPocket < pUnit->inv.size(); ++uiPocket )
 					{
@@ -5957,9 +5798,8 @@ void VRTestTick( void )
 						iShells );
 					if ( TANK( pUnit ) )
 					{
-						// what 1.13's armed-vehicle AI (TacticalAI/DecideAction.cpp ArmedVehicleDecideActionBlack) sees: it attacks at all only
-						// if OKToAttack is TRUE (with the cannon in hand: a shell for it is found, FindLaunchable), and fires the cannon
-						// only when its throw planning (CheckIfTossPossible) finds a target worth it
+						// As ArmedVehicleDecideActionBlack: attacks only if OKToAttack is TRUE (the cannon needs a shell), fires
+						// the cannon only if CheckIfTossPossible finds a target worth it.
 						ATTACKTYPE plan;
 						CheckIfTossPossible( pUnit, &plan );
 						Log( "ENEMYUNITS   tank id %d: in hand %d; shell for the cannon in slot %d; may attack (OKToAttack, 1 yes) %d; action points %d; cannon plan: "
@@ -5990,8 +5830,7 @@ void VRTestTick( void )
 			Log( "ENEMYUNITS %d on the map; the sector counts tanks %d (in battle %d), jeeps %d (%d), robots %d (%d); squad life:%s", iUnits,
 				(INT32)here.ubNumTanks, (INT32)here.ubTanksInBattle, (INT32)here.ubNumJeeps, (INT32)here.ubJeepsInBattle, (INT32)here.ubNumRobots,
 				(INT32)here.ubRobotsInBattle, squad.c_str() );
-			// who the game counts as hostile on the map (Overhead.cpp NumEnemyInSector: alive, not neutral, not on side 0);
-			// going to the loaded sector from the pre-battle panel places the arriving enemies only when it counts none
+			// as NumEnemyInSector counts: arriving enemies are placed from the pre-battle panel only when it finds none
 			std::string hostile;
 			for ( INT32 i = 0; i < TOTAL_SOLDIERS; ++i )
 			{
@@ -6003,7 +5842,7 @@ void VRTestTick( void )
 				hostile += szOne;
 			}
 			Log( "ENEMYUNITS the game counts %d hostile on the map:%s", (INT32)NumEnemyInSector(), hostile.empty() ? " none" : hostile.c_str() );
-			// why enemies of the sector might not be on the map yet: the clock, the waiting queue, the battle group
+			// why enemies may not be on the map yet: clock, waiting queue, battle group
 			GROUP* pAsd = gubVRTestASDGroup ? GetGroup( gubVRTestASDGroup ) : NULL;
 			Log( "ENEMYUNITS state: game paused %d, enemies waiting to enter %d, enemy in sector %d, enemies the sector counts %d, battle group %d, "
 				"pre-battle panel %d; the asdgroup group %d: %s sector %c%d between sectors %d size %d, in battle troops %d elites %d robots %d jeeps %d tanks %d",
@@ -6014,9 +5853,7 @@ void VRTestTick( void )
 				pAsd ? (INT32)pAsd->ubGroupSize : 0, pAsd ? (INT32)pAsd->pEnemyGroup->ubTroopsInBattle : 0, pAsd ? (INT32)pAsd->pEnemyGroup->ubElitesInBattle : 0,
 				pAsd ? (INT32)pAsd->pEnemyGroup->ubRobotsInBattle : 0, pAsd ? (INT32)pAsd->pEnemyGroup->ubJeepsInBattle : 0,
 				pAsd ? (INT32)pAsd->pEnemyGroup->ubTanksInBattle : 0 );
-			// where the enemies on the map stand against the map's saved edge points: an arriving group is put on the
-			// points of the side it comes from (Queen Command.cpp, ChooseMapEdgepoints), so right after it has come in
-			// its soldiers stand on that side's points (A7's west and east points lay above its cliff until 14 Dec 2026)
+			// Enemies against the map's edge points: an arriving group is put on those of its side (ChooseMapEdgepoints).
 			{
 				INT32* const pPoints[ 4 ] = { gps1stNorthEdgepointArray, gps1stEastEdgepointArray, gps1stSouthEdgepointArray, gps1stWestEdgepointArray };
 				const UINT16 usPoints[ 4 ] = { gus1stNorthEdgepointArraySize, gus1stEastEdgepointArraySize, gus1stSouthEdgepointArraySize, gus1stWestEdgepointArraySize };
@@ -6060,12 +5897,12 @@ void VRTestTick( void )
 				case 4: VRTestConvoyKill(); break;
 				case 5: VRTestConvoyFloor(); break;
 				case 6:
-					// for a test: the highest progress, which sets a convoy's size and its vehicles (its loot goes by the current progress)
+					// sets a convoy's size and vehicles; its loot goes by the current progress
 					gStrategicStatus.ubHighestProgress = (UINT8)step.uiMilliseconds;
 					Log( "CONVOY highest progress set to %d", (INT32)step.uiMilliseconds );
 					break;
 				case 7:
-					// for a test: the progress a convoy's loot is chosen by (VRConvoyLootProgress), in place of the current one
+					// replaces the current progress for a convoy's loot
 					VRConvoySetTestLootProgress( (UINT8)step.uiMilliseconds );
 					Log( "CONVOY loot progress set to %d", (INT32)step.uiMilliseconds );
 					break;

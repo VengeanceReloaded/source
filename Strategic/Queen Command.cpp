@@ -1,8 +1,8 @@
 //Queen Command.c
 
 	#include "Queen Command.h"
-#include "VROldSave.h"	// VR: campaigns saved in old V:R
-#include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
+#include "VROldSave.h"	// VR: old V:R saves
+#include "VRRoles.h"	// VR: roles
 	#include "Overhead Types.h"
 	#include "strategicmap.h"
 	#include "Soldier Init List.h"
@@ -66,8 +66,8 @@
 #include "BufferMan.h"
 
 #include <vector>
-#include "VRTankPlaces.h"	// VR: the most enemies a map holds
-#include "VRVehicleList.h"	// VR: more than ten vehicles at once
+#include "VRTankPlaces.h"	// VR: enemies per map
+#include "VRVehicleList.h"	// VR: more than ten vehicles
 
 //The sector information required for the strategic AI.  Contains the number of enemy troops,
 //as well as intentions, etc.
@@ -710,7 +710,7 @@ BOOLEAN PrepareEnemyForSectorBattle()
 		curr = curr->next;
 	}
 
-	mapMaximumNumberOfEnemies = VRMostEnemiesOnMap( mapMaximumNumberOfEnemies, gWorldSectorX, gWorldSectorY );	// VR: a vehicle-only place counts only while a tank or jeep needs it
+	mapMaximumNumberOfEnemies = VRMostEnemiesOnMap( mapMaximumNumberOfEnemies, gWorldSectorX, gWorldSectorY );	// VR: vehicle-only places count only when needed
 	AssertGE (mapMaximumNumberOfEnemies, 0);
 	
 	if (mapMaximumNumberOfEnemies > gGameExternalOptions.ubGameMaximumNumberOfEnemies)
@@ -1022,7 +1022,7 @@ BOOLEAN PrepareEnemyForSectorBattle()
 		if ( pGroup->usGroupTeam != OUR_TEAM && !pGroup->fVehicle &&
 				 pGroup->ubSectorX == gWorldSectorX && pGroup->ubSectorY == gWorldSectorY && !gbWorldSectorZ )
 		{
-			firstSlot = gTacticalStatus.Team[ ENEMY_TEAM ].bFirstID;	// VR: every group looks at all slots: one group's soldiers need not stand after the previous group's
+			firstSlot = gTacticalStatus.Team[ ENEMY_TEAM ].bFirstID;	// VR: groups need not stand in slot order
 
 			ubNumAdmins = pGroup->pEnemyGroup->ubAdminsInBattle;
 			ubNumTroops = pGroup->pEnemyGroup->ubTroopsInBattle;
@@ -1039,8 +1039,7 @@ BOOLEAN PrepareEnemyForSectorBattle()
 				pSoldier = &Menptr[ slot ];
 
 				// Skip inactive and already grouped soldiers
-				// VR: without counting them against this group: an inactive slot or a soldier of an earlier
-				// group is none of this group's, and counting them left this group's own soldiers without one
+				// VR: not counted, or this group's own soldiers miss out
 				if (!pSoldier->bActive || pSoldier->ubGroupID)
 				{
 					
@@ -1088,7 +1087,7 @@ BOOLEAN PrepareEnemyForSectorBattle()
 					case SOLDIER_CLASS_NONE:
 						if( ubNumElites )
 						{
-							if ( pSoldier->ubProfile == MIKE || pSoldier->ubProfile == IGGY || VRArmyListProfile( pSoldier->ubProfile ) == MIKE )	// VR: and V:R's
+							if ( pSoldier->ubProfile == MIKE || pSoldier->ubProfile == IGGY || VRArmyListProfile( pSoldier->ubProfile ) == MIKE )	// VR: own characters too
 							{
 								num--;
 								sNumSlots--;
@@ -1204,7 +1203,7 @@ void ProcessQueenCmdImplicationsOfDeath( SOLDIERTYPE *pSoldier )
 
 	EvaluateDeathEffectsToSoldierInitList( pSoldier );
 
-	switch( VRArmyListProfile( pSoldier->ubProfile ) )	// VR: a V:R character in the army's ranks counts as Mike does
+	switch( VRArmyListProfile( pSoldier->ubProfile ) )	// VR: own characters count as Mike
 	{
 #ifdef JA2UB	
 		case 75://MORRIS:
@@ -2048,8 +2047,7 @@ void AddPossiblePendingEnemiesToBattle()
 		else
 		{
 			// The group has no movement orders.  Where did it come from?
-			// VR: no longer Assert(0): such a group is passed over like an empty one (with an invalid
-			// insertion code its soldiers had no edge to enter from)
+			// VR: was Assert(0); skip it, an invalid insertion code gives no edge to enter from
 			pGroupInSectorList[ ubGroupIndex ] = pGroupInSectorList[ --ubNumGroupsInSector ];
 			continue;
 		}
@@ -2291,7 +2289,7 @@ void AddEnemiesToBattle( GROUP *pGroup, UINT8 ubStrategicInsertionCode, UINT16 u
 	ubCurrSlot = 0;
 	while( ubTotalSoldiers )
 	{
-		if ( VRArrivingVehiclesHaveNoRoom( ubNumTanks, ubNumJeeps, ubTotalSoldiers ) ) break;	// VR: only tanks and jeeps are left and the vehicle list is full; 1.13 looped for ever here
+		if ( VRArrivingVehiclesHaveNoRoom( ubNumTanks, ubNumJeeps, ubTotalSoldiers ) ) break;	// VR: only vehicles left and no room; 1.13 looped for ever
 		if( ubNumElites && Random( ubTotalSoldiers ) < ubNumElites )
 		{
 			ubNumElites--;
@@ -2683,7 +2681,7 @@ BOOLEAN LoadUnderGroundSectorInfoFromSavedGame(CHAR8** ppBuffer)
 
 
 		//read in the new node
-		if ( !( VRLoadingOldSave() ? VRLoadOldUndergroundSector( ppBuffer, TempNode ) : LoadDataFromBuffer(TempNode, *ppBuffer, sizeof(UNDERGROUND_SECTORINFO), "UNDERGROUND_SECTORINFO") ) )	// VR: 72 bytes then, see Vengeance/VROldSave.h
+		if ( !( VRLoadingOldSave() ? VRLoadOldUndergroundSector( ppBuffer, TempNode ) : LoadDataFromBuffer(TempNode, *ppBuffer, sizeof(UNDERGROUND_SECTORINFO), "UNDERGROUND_SECTORINFO") ) )	// VR: 72 bytes in old V:R saves
 		{
 			MemFree(TempNode);
 			return false;

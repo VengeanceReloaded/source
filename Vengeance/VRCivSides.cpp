@@ -17,14 +17,12 @@ BOOLEAN VRAreTeamMates( const SOLDIERTYPE* pMe, const SOLDIERTYPE* pThem )
 	if ( pMe->bSide == pThem->bSide )
 		return( TRUE );
 
-	// same team, different sides: comrades all the same, unless one of them is in a
-	// group with a side of its own
+	// same team, different sides: comrades unless one has a group's own side
 	return( !VRIsOwnSide( pMe->bSide ) && !VRIsOwnSide( pThem->bSide ) );
 }
 
 BOOLEAN VRTeamHasOwnSides( INT8 bTeam )
 {
-	// only civilian groups get a side of their own
 	if ( bTeam != CIV_TEAM )
 		return( FALSE );
 
