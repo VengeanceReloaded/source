@@ -1,3 +1,35 @@
+# Vengeance: Reloaded on 1.13
+
+# 🚧 WORK IN PROGRESS 🚧
+
+Vengeance: Reloaded (V:R) is a total conversion of Jagged Alliance 2: new story, characters, maps and weapons.
+This branch brings it from its 2014 build to current [JA2 1.13](https://github.com/1dot13/source).
+Expect bugs, unfinished parts and changes that break saved games. Playable packages will come as releases.
+
+- **Code**: this repository, a fork of 1.13. V:R's own code is in [`Vengeance/`](Vengeance); 1.13's files only carry
+  hooks marked `// VR:`.
+- **Data**: maps, scripts, texts, pictures and sounds are in the `vengeance` branch of
+  [vr_gamedir](https://github.com/VengeanceReloaded/vr_gamedir/tree/vengeance).
+
+Read more: [overview](Vengeance/docs/overview.md), [what was dropped](Vengeance/docs/dropped.md),
+[fixes for 1.13](Vengeance/docs/upstream.md).
+
+### Building
+
+Visual Studio 2022 with the C++ tools and CMake. In an "x64_x86 Cross Tools" command prompt:
+
+```
+cmake --preset msvc-relwithdebinfo "-DApplications=JA2;JA2MAPEDITOR" -DJA2_TESTS=OFF
+cmake --build --preset msvc-relwithdebinfo
+```
+
+`JA2.exe` and `JA2MAPEDITOR.exe` land in `gamedir/`. The Unfinished Business versions have not been built with V:R's code.
+
+Crash reports are switched off in this fork. Please report V:R's bugs here, not to the 1.13 team.
+
+The rest of this page is 1.13's own.
+
+---
 
 # JA2 v1.13
 
