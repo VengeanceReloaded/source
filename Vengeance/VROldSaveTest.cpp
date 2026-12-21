@@ -202,6 +202,18 @@ static void VROldSaveReport( VROldSaveLog Log )
 			(UINT32)id.i, szNick, pSoldier->ubProfile, pSoldier->stats.bLife, pSoldier->stats.bLifeMax, pSoldier->bAssignment,
 			pSoldier->sSectorX, pSoldier->sSectorY, pSoldier->bSectorZ, pSoldier->flags.fBetweenSectors ? " (travelling)" : "",
 			pSoldier->ubStrategicInsertionCode, pSoldier->usStrategicInsertionData, SquadCharacterIsIn( pSoldier ), uiItems, pSoldier->iEndofContractTime, pSoldier->ubCivilianGroup );
+		if ( pSoldier->ubProfile < NUM_PROFILES && pSoldier->ubProfile != NO_PROFILE )
+		{
+			const MERCPROFILESTRUCT& profile = gMercProfiles[ pSoldier->ubProfile ];
+			char szName[ 31 ];
+			for ( int i = 0; i < 30; ++i )
+				szName[ i ] = ( profile.zName[ i ] < 128 ) ? (char)profile.zName[ i ] : '?';
+			szName[ 30 ] = 0;
+			Log( "    profile \"%s\", type %u, face %u, voice %u, background %u, pay %d a day %u a week, traits %u %u %u %u, animation %u",
+				szName, profile.Type, profile.ubFaceIndex, profile.usVoiceIndex, profile.usBackground, profile.sSalary, profile.uiWeeklySalary,
+				pSoldier->stats.ubSkillTraits[ 0 ], pSoldier->stats.ubSkillTraits[ 1 ], pSoldier->stats.ubSkillTraits[ 2 ], pSoldier->stats.ubSkillTraits[ 3 ],
+				pSoldier->usAnimState );
+		}
 	}
 	Log( "  %u of the player's team", uiMercs );
 	if ( gfWorldLoaded )

@@ -32,6 +32,9 @@ BOOLEAN VRLoadOldSectorInfo( CHAR8** ppBuffer, SECTORINFO* pSector )
 	for ( size_t i = 1; i < VR_OLD_COUNT( pSector->uiInterrogationHundredsLeft ); ++i )
 		pSector->uiInterrogationHundredsLeft[ i ] = 0;
 
+	// nobody of the garrison is on a loaded map: the sector is placed anew when it is entered
+	pSector->ubTroopsInBattle = pSector->ubElitesInBattle = pSector->ubAdminsInBattle = pSector->ubCreaturesInBattle = 0;
+
 	// flag 0x8000 meant that noticed enemies' direction was known; today it is another flag
 	pSector->uiFlags &= ~0x8000;
 
@@ -50,6 +53,7 @@ BOOLEAN VRLoadOldUndergroundSector( CHAR8** ppBuffer, UNDERGROUND_SECTORINFO* pS
 
 	memset( pSector, 0, sizeof( *pSector ) );
 	VRCopyOldUNDERGROUND_SECTORINFO( old, *pSector );
+	pSector->ubTroopsInBattle = pSector->ubElitesInBattle = pSector->ubAdminsInBattle = pSector->ubCreaturesInBattle = 0;	// as for a sector above
 	return( TRUE );
 }
 
@@ -135,6 +139,7 @@ BOOLEAN VRLoadOldEnemyGroup( CHAR8** ppBuffer, ENEMYGROUP* pEnemyGroup )
 	memset( pEnemyGroup, 0, sizeof( *pEnemyGroup ) );
 	VRCopyOldENEMYGROUP( old, *pEnemyGroup );
 	pEnemyGroup->ubNumTanks = old.numTanks;
+	pEnemyGroup->ubTroopsInBattle = pEnemyGroup->ubElitesInBattle = pEnemyGroup->ubAdminsInBattle = 0;	// as for a sector
 	return( TRUE );
 }
 

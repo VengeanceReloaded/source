@@ -133,6 +133,9 @@ void VRDropOldDoorStates( void );
 // block that is not kept.
 #define VR_OLD_PLAYER_SLOTS	38		// 32 mercs and 6 vehicles, the most an old save has
 BOOLEAN VRSkipOldBlock( CHAR8** ppBuffer, UINT32 uiBytes, const CHAR8* szLabel );
+// TRUE when 1.13's reader may read the next block: always, except for an old save with bullets,
+// thrown things or explosions under way, whose load fails (the count stands uiCountAt bytes on).
+BOOLEAN VRNothingInFlight( CHAR8** ppBuffer, UINT32 uiCountAt );
 BOOLEAN VRLoadOldTeamTurns( CHAR8** ppBuffer );
 BOOLEAN VRLoadOldWatchedLocs( CHAR8** ppBuffer );
 BOOLEAN VRLoadOldItemCursor( CHAR8** ppBuffer, class ITEM_CURSOR_SAVE_INFO* pInfo );

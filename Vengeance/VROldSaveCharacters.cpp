@@ -4,6 +4,12 @@
 #include "VROldSave.h"
 #include "VROldSaveStructs.h"
 #include "VRMapItems.h"
+#include "VRProfileLists.h"
+#include "VRCivGroups.h"
+#include "VRProfiles.h"
+#include "Isometric Utils.h"
+#include "worlddef.h"
+#include "Animation Control.h"
 #include "Item Types.h"
 #include "Items.h"
 #include "Soldier Profile.h"
@@ -72,6 +78,11 @@ BOOLEAN VRLoadOldObject( CHAR8** ppBuffer, OBJECTTYPE* pObj, BOOLEAN fKeep )
 		iter->data.ubImprintID = VROldProfileNumber( old.ubImprintID );
 		if ( pObj->usItem < MAXITEMS && ( ( Item[ pObj->usItem ].usItemClass & IC_BOMB ) || pObj->usItem == ACTION_ITEM || pObj->usItem == SWITCH ) )
 			iter->data.misc.ubBombOwner = VROldBombOwner( old.misc.ubBombOwner );
+		if ( pObj->usItem == OWNERSHIP )	// whose things lie here: a character, or a civilian group
+		{
+			iter->data.owner.ubOwnerProfile = VROldProfileNumber( old.owner.ubOwnerProfile );
+			iter->data.owner.ubOwnerCivGroup = VROldCivGroup( old.owner.ubOwnerCivGroup );
+		}
 
 		int attachments = 0;
 		if ( !LoadDataFromBuffer( &attachments, *ppBuffer, sizeof( int ), "old attachments" ) || attachments < 0 || attachments > 64 )
@@ -123,9 +134,26 @@ BOOLEAN VRLoadOldObject( CHAR8** ppBuffer, OBJECTTYPE* pObj, BOOLEAN fKeep )
 	return( TRUE );
 }
 
+// V:R's two traits moved up by one when 1.13 added a trait before them (NewTraits, Tactical/soldier
+// profile type.h). In the old trait system nothing has these numbers.
+static UINT8 VROldSkillTrait( UINT8 ubOld )
+{
+	if ( ubOld == 23 )
+		return( DRIVER_NT );
+	if ( ubOld == 24 )
+		return( PILOT_NT );
+	return( ubOld );
+}
+
 // ---------------------------------------------------------------------------------------------
 // Merc profiles (layout-1, section 7): 255 records then, each the 840 bytes of the profile's
 // fixed part, its inventory, its records, its background and its snitch cooldown.
+
+// An entry of a buddy or hated list: 255 was an unused place then, NO_PROFILE is today.
+static ProfileID VROldListedProfile( UINT8 ubOld )
+{
+	return( ubOld == 255 ? NO_PROFILE : VROldProfileNumber( ubOld ) );
+}
 
 BOOLEAN VRLoadOldMercProfiles( CHAR8** ppBuffer )
 {
@@ -180,6 +208,46 @@ BOOLEAN VRLoadOldMercProfiles( CHAR8** ppBuffer )
 			continue;
 		MERCPROFILESTRUCT& profile = gMercProfiles[ target ];
 		VRCopyOldMERCPROFILESTRUCT( old, profile );
+
+		if ( profile.Type == PROFILETYPE_IMP )
+		{
+			// An I.M.P. character the player made: who he is stands only in the save. A slot nobody
+			// was made in has no name, and stays today's empty one.
+			if ( old.zName[ 0 ] )
+			{
+				VRCopyOldMERCPROFILESTRUCTIdentity( old, profile );
+				for ( size_t i = 0; i < VR_OLD_COUNT( old.bSkillTraits ); ++i )
+					profile.bSkillTraits[ i ] = VROldSkillTrait( (UINT8)old.bSkillTraits[ i ] );
+				for ( size_t i = 0; i < VR_OLD_COUNT( old.bBuddy ); ++i )
+				{
+					profile.bBuddy[ i ] = VROldListedProfile( old.bBuddy[ i ] );
+					profile.bHated[ i ] = VROldListedProfile( old.bHated[ i ] );
+				}
+				profile.bLearnToLike = VROldListedProfile( old.bLearnToLike );
+				profile.bLearnToHate = VROldListedProfile( old.bLearnToHate );
+				profile.usBackground = usBackground;
+			}
+		}
+
+		// Pay rises with experience, and drops to nothing for one who came along for free: the
+		// save's, for A.I.M.'s and M.E.R.C.'s mercs and everybody who has joined. The others have
+		// not named a price yet and ask today's. (Old Bubba, 101, was not M.E.R.C.'s merc.)
+		if ( ( ( profile.Type == PROFILETYPE_AIM || profile.Type == PROFILETYPE_MERC ) && cnt != 101 ) || ( old.ubMiscFlags & PROFILE_MISC_FLAG_RECRUITED ) )
+		{
+			profile.sSalary = old.sSalary;
+			profile.uiWeeklySalary = old.uiWeeklySalary;
+			profile.uiBiWeeklySalary = old.uiBiWeeklySalary;
+			profile.sMedicalDepositAmount = old.sMedicalDepositAmount;
+			profile.bMedicalDeposit = old.bMedicalDeposit;
+		}
+
+		// Dick remembers whom he is to marry: one byte then, both his spare bytes today (VRRoles.cpp)
+		if ( target == VR_DICK )
+		{
+			const ProfileID spouse = VROldProfileNumber( (UINT8)old.bNPCData );
+			profile.bNPCData = (INT8)(UINT8)( spouse & 0xFF );
+			profile.bNPCData2 = (INT8)(UINT8)( spouse >> 8 );
+		}
 
 		// what he thinks of the others: by today's number of each
 		for ( UINT32 j = 0; j < 255; ++j )
@@ -236,6 +304,44 @@ static INT8 VROldAssignment( INT8 bOld )
 	return( bOld );
 }
 
+// Animation states: 1.13 put new ones before the last two groups of the list.
+static_assert( WALKING_WEAPON_RDY == 331 && WALKING_DUAL_RDY == 332 && START_AID_PRN == 336 && LONG_JUMP == 365,
+			   "1.13's animation states moved again: see VROldAnimState" );
+static UINT16 VROldAnimState( UINT16 usOld )
+{
+	if ( usOld == NO_PENDING_ANIMATION || usOld < 328 )
+		return( usOld );
+	if ( usOld < 330 )
+		return( usOld + 3 );
+	if ( usOld < 360 )
+		return( usOld + 6 );
+	return( STANDING );
+}
+
+// What of a soldier changed its meaning while its place stayed: some of his flags, his counters,
+// his animation states, and the new fields for which "nothing" is not 0.
+static void VRTranslateOldSoldierState( SOLDIERTYPE& soldier )
+{
+	// 0x80 was "has spent action points", today it is new trousers
+	soldier.usSoldierFlagMask &= ~0x80;
+	// only the snitch's two switches mean the same; the rest were notes about the turn being played
+	soldier.usSoldierFlagMask2 &= ( SOLDIER_SNITCHING_OFF | SOLDIER_PREVENT_MISBEHAVIOUR_OFF );
+	// old V:R's own counters (watching, suspicion, cover, focus) from place 2 on
+	for ( INT32 i = SOLDIER_COUNTER_SPOTTER + 1; i < SOLDIER_COUNTER_MAX; ++i )
+		soldier.usSkillCounter[ i ] = 0;
+
+	soldier.usAnimState = VROldAnimState( soldier.usAnimState );
+	soldier.usOldAniState = VROldAnimState( soldier.usOldAniState );
+	soldier.usPendingAnimation = VROldAnimState( soldier.usPendingAnimation );
+	soldier.usPendingAnimation2 = VROldAnimState( soldier.usPendingAnimation2 );
+
+	soldier.usDragPersonID = NOBODY;
+	soldier.usChatPartnerID = NOBODY;
+	soldier.sDragCorpseID = -1;
+	soldier.sDragGridNo = NOWHERE;
+	soldier.sFocusGridNo = NOWHERE;
+}
+
 BOOLEAN VRLoadOldSoldiers( CHAR8** ppBuffer )
 {
 	VRNoteOldBlock( "Soldiers", ppBuffer );
@@ -267,6 +373,7 @@ BOOLEAN VRLoadOldSoldiers( CHAR8** ppBuffer )
 			soldier.bAssignment = VROldAssignment( old.bAssignment );
 			soldier.bOldAssignment = VROldAssignment( old.bOldAssignment );
 			soldier.ubCivilianGroup = VROldCivGroup( old.ubCivilianGroup );
+			VRTranslateOldSoldierState( soldier );
 		}
 
 		// inventory
@@ -315,7 +422,11 @@ BOOLEAN VRLoadOldSoldiers( CHAR8** ppBuffer )
 		LoadDataFromBuffer( stats, *ppBuffer, sizeof( stats ), "old STRUCT_Statistics" );
 		static_assert( sizeof( STRUCT_Statistics ) >= VR_OLD_SOLDIER_STATISTICS, "a soldier's statistics" );
 		if ( fKeep )
+		{
 			memcpy( &soldier.stats, stats, sizeof( stats ) );
+			for ( size_t i = 0; i < VR_OLD_COUNT( soldier.stats.ubSkillTraits ); ++i )
+				soldier.stats.ubSkillTraits[ i ] = VROldSkillTrait( soldier.stats.ubSkillTraits[ i ] );
+		}
 
 		LoadDataFromBuffer( &soldier.pathing, *ppBuffer, sizeof( STRUCT_Pathing ), "old STRUCT_Pathing" );
 		if ( gfBufferLoadFailed )

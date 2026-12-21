@@ -7129,7 +7129,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 
 	if( guiCurrentSaveGameVersion	>= 24 )
 	{
-		LoadBulletStructureFromSavedGame(&fileBuffer);
+		if ( VRNothingInFlight( &fileBuffer, 0 ) ) LoadBulletStructureFromSavedGame(&fileBuffer);	// VR: an old V:R save, see Vengeance/VROldSave.h
 		if ( gfBufferLoadFailed )
 		{
 			DebugMsg(TOPIC_JA2, DBG_LEVEL_3, String("LoadBulletStructureFromSavedGameFile failed"));
@@ -7151,7 +7151,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 
 	if( guiCurrentSaveGameVersion	>= 24 )
 	{
-		LoadPhysicsTableFromSavedGame(&fileBuffer);
+		if ( VRNothingInFlight( &fileBuffer, 0 ) ) LoadPhysicsTableFromSavedGame(&fileBuffer);	// VR: an old V:R save, see Vengeance/VROldSave.h
 		if ( gfBufferLoadFailed )
 		{
 			DebugMsg(TOPIC_JA2, DBG_LEVEL_3, String("LoadPhysicsTableFromSavedGameFile failed"));
@@ -7213,7 +7213,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 
 	if( guiCurrentSaveGameVersion	>= 25 )
 	{
-		LoadExplosionTableFromSavedGame(&fileBuffer);
+		if ( VRNothingInFlight( &fileBuffer, 4 + 40 * 12 ) ) LoadExplosionTableFromSavedGame(&fileBuffer);	// VR: an old V:R save, see Vengeance/VROldSave.h
 		if ( gfBufferLoadFailed )
 		{
 			DebugMsg(TOPIC_JA2, DBG_LEVEL_3, String("LoadExplosionTableFromSavedGameFile failed"));
@@ -7768,7 +7768,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 		#endif
 	}
 
-	if ( guiCurrentSaveGameVersion >= DYNAMIC_DIALOGUE )
+	if ( guiCurrentSaveGameVersion >= DYNAMIC_DIALOGUE || VRLoadingOldSave() )	// VR: for an old V:R save it only clears what a game played before left
 	{
 		ReportLoadProgress( L"Load Dynamic Dialogue...", 1 );
 

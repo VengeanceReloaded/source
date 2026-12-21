@@ -1869,31 +1869,19 @@ static_assert( offsetof( VROldMERCPROFILESTRUCT, bMercOpinion ) == 516, "old MER
 static_assert( offsetof( VROldMERCPROFILESTRUCT, usStrategicInsertionData ) == 790, "old MERCPROFILESTRUCT: offset measured in the old saves" );
 static_assert( offsetof( VROldMERCPROFILESTRUCT, uiProfileChecksum ) == 816, "old MERCPROFILESTRUCT: offset measured in the old saves" );
 
-// Copies the 130 fields old and new MERCPROFILESTRUCT share. Not copied: pointers, fillers, and
+// Copies the 91 fields old and new MERCPROFILESTRUCT share. Not copied: pointers, fillers, and
 //   translated: soldier slots and profile numbers (none)
 //   one byte then, two now, copied as they are (none may hold a soldier slot or profile): none
 //   dropped (only the old structure has them): bEvolution
 //   left alone (not plain values): none
-//   kept from today's data (who the character is, or copied by hand): zName, zNickname, ubFaceIndex, PANTS, VEST, SKIN, HAIR, bSex, bLearnToHate, ubBodyType, uiBodyTypeSubFlags, sSalary, bBuddy, bHated, uiWeeklySalary, uiBiWeeklySalary, bMedicalDeposit, sMedicalDepositAmount, bLearnToLike, usOptionalGearCost, bMercOpinion, ubCivilianGroup
+//   kept from today's data (who the character is, or copied by hand): zName, zNickname, uiAttnSound, uiCurseSound, uiDieSound, uiGoodSound, uiGruntSound, uiGrunt2Sound, uiOkSound, ubFaceIndex, PANTS, VEST, SKIN, HAIR, bSex, bArmourAttractiveness, bSexist, bLearnToHate, bVocalVolume, bDeathRate, bScientific, ubBodyType, usEyesX, usEyesY, usMouthX, usMouthY, uiEyeDelay, uiMouthDelay, uiBlinkFrequency, uiExpressionFrequency, uiBodyTypeSubFlags, sSalary, bDisability, bSkillTraits, bReputationTolerance, bBuddy, bHated, usApproachFactor, bMainGunAttractiveness, bRace, bNationality, bAppearance, bAppearanceCareLevel, bRefinement, bRefinementCareLevel, bHatedNationality, bHatedNationalityCareLevel, bRacist, uiWeeklySalary, uiBiWeeklySalary, bMedicalDeposit, bAttitude, bCharacterTrait, sMedicalDepositAmount, bLearnToLike, ubApproachVal, ubApproachMod, usOptionalGearCost, bMercOpinion, ubCivilianGroup, ubNeedForSleep
 //   only today's structure has: fRegresses
 inline void VRCopyOldMERCPROFILESTRUCT( const VROldMERCPROFILESTRUCT& o, MERCPROFILESTRUCT& n )
 {
-	n.uiAttnSound = static_cast<decltype( n.uiAttnSound )>( o.uiAttnSound );
-	n.uiCurseSound = static_cast<decltype( n.uiCurseSound )>( o.uiCurseSound );
-	n.uiDieSound = static_cast<decltype( n.uiDieSound )>( o.uiDieSound );
-	n.uiGoodSound = static_cast<decltype( n.uiGoodSound )>( o.uiGoodSound );
-	n.uiGruntSound = static_cast<decltype( n.uiGruntSound )>( o.uiGruntSound );
-	n.uiGrunt2Sound = static_cast<decltype( n.uiGrunt2Sound )>( o.uiGrunt2Sound );
-	n.uiOkSound = static_cast<decltype( n.uiOkSound )>( o.uiOkSound );
-	n.bArmourAttractiveness = static_cast<decltype( n.bArmourAttractiveness )>( o.bArmourAttractiveness );
 	n.ubMiscFlags2 = static_cast<decltype( n.ubMiscFlags2 )>( o.ubMiscFlags2 );
 	n.ubMiscFlags = static_cast<decltype( n.ubMiscFlags )>( o.ubMiscFlags );
-	n.bSexist = static_cast<decltype( n.bSexist )>( o.bSexist );
 	n.bStealRate = static_cast<decltype( n.bStealRate )>( o.bStealRate );
-	n.bVocalVolume = static_cast<decltype( n.bVocalVolume )>( o.bVocalVolume );
 	n.ubQuoteRecord = static_cast<decltype( n.ubQuoteRecord )>( o.ubQuoteRecord );
-	n.bDeathRate = static_cast<decltype( n.bDeathRate )>( o.bDeathRate );
-	n.bScientific = static_cast<decltype( n.bScientific )>( o.bScientific );
 	n.sExpLevelGain = static_cast<decltype( n.sExpLevelGain )>( o.sExpLevelGain );
 	n.sLifeGain = static_cast<decltype( n.sLifeGain )>( o.sLifeGain );
 	n.sAgilityGain = static_cast<decltype( n.sAgilityGain )>( o.sAgilityGain );
@@ -1904,14 +1892,6 @@ inline void VRCopyOldMERCPROFILESTRUCT( const VROldMERCPROFILESTRUCT& o, MERCPRO
 	n.sMechanicGain = static_cast<decltype( n.sMechanicGain )>( o.sMechanicGain );
 	n.sExplosivesGain = static_cast<decltype( n.sExplosivesGain )>( o.sExplosivesGain );
 	n.bMedical = static_cast<decltype( n.bMedical )>( o.bMedical );
-	n.usEyesX = static_cast<decltype( n.usEyesX )>( o.usEyesX );
-	n.usEyesY = static_cast<decltype( n.usEyesY )>( o.usEyesY );
-	n.usMouthX = static_cast<decltype( n.usMouthX )>( o.usMouthX );
-	n.usMouthY = static_cast<decltype( n.usMouthY )>( o.usMouthY );
-	n.uiEyeDelay = static_cast<decltype( n.uiEyeDelay )>( o.uiEyeDelay );
-	n.uiMouthDelay = static_cast<decltype( n.uiMouthDelay )>( o.uiMouthDelay );
-	n.uiBlinkFrequency = static_cast<decltype( n.uiBlinkFrequency )>( o.uiBlinkFrequency );
-	n.uiExpressionFrequency = static_cast<decltype( n.uiExpressionFrequency )>( o.uiExpressionFrequency );
 	n.sSectorX = static_cast<decltype( n.sSectorX )>( o.sSectorX );
 	n.sSectorY = static_cast<decltype( n.sSectorY )>( o.sSectorY );
 	n.uiDayBecomesAvailable = static_cast<decltype( n.uiDayBecomesAvailable )>( o.uiDayBecomesAvailable );
@@ -1933,9 +1913,6 @@ inline void VRCopyOldMERCPROFILESTRUCT( const VROldMERCPROFILESTRUCT& o, MERCPRO
 	n.sStrengthGain = static_cast<decltype( n.sStrengthGain )>( o.sStrengthGain );
 	n.bLife = static_cast<decltype( n.bLife )>( o.bLife );
 	n.bDexterity = static_cast<decltype( n.bDexterity )>( o.bDexterity );
-	n.bDisability = static_cast<decltype( n.bDisability )>( o.bDisability );
-	for ( size_t i = 0; i < VR_OLD_MIN( VR_OLD_COUNT( n.bSkillTraits ), VR_OLD_COUNT( o.bSkillTraits ) ); ++i ) n.bSkillTraits[i] = static_cast<std::remove_reference<decltype( n.bSkillTraits[0] )>::type>( o.bSkillTraits[i] );
-	n.bReputationTolerance = static_cast<decltype( n.bReputationTolerance )>( o.bReputationTolerance );
 	n.bExplosive = static_cast<decltype( n.bExplosive )>( o.bExplosive );
 	n.bLeadership = static_cast<decltype( n.bLeadership )>( o.bLeadership );
 	n.bExpLevel = static_cast<decltype( n.bExpLevel )>( o.bExpLevel );
@@ -1944,8 +1921,6 @@ inline void VRCopyOldMERCPROFILESTRUCT( const VROldMERCPROFILESTRUCT& o, MERCPRO
 	n.bWisdom = static_cast<decltype( n.bWisdom )>( o.bWisdom );
 	n.bResigned = static_cast<decltype( n.bResigned )>( o.bResigned );
 	n.bActive = static_cast<decltype( n.bActive )>( o.bActive );
-	for ( size_t i = 0; i < VR_OLD_MIN( VR_OLD_COUNT( n.usApproachFactor ), VR_OLD_COUNT( o.usApproachFactor ) ); ++i ) n.usApproachFactor[i] = static_cast<std::remove_reference<decltype( n.usApproachFactor[0] )>::type>( o.usApproachFactor[i] );
-	n.bMainGunAttractiveness = static_cast<decltype( n.bMainGunAttractiveness )>( o.bMainGunAttractiveness );
 	n.bAgility = static_cast<decltype( n.bAgility )>( o.bAgility );
 	n.fUseProfileInsertionInfo = static_cast<decltype( n.fUseProfileInsertionInfo )>( o.fUseProfileInsertionInfo );
 	n._old_sGridNo = static_cast<decltype( n._old_sGridNo )>( o._old_sGridNo );
@@ -1959,20 +1934,7 @@ inline void VRCopyOldMERCPROFILESTRUCT( const VROldMERCPROFILESTRUCT& o, MERCPRO
 	n.ubStrategicInsertionCode = static_cast<decltype( n.ubStrategicInsertionCode )>( o.ubStrategicInsertionCode );
 	for ( size_t i = 0; i < VR_OLD_MIN( VR_OLD_COUNT( n.usRoomRangeEnd ), VR_OLD_COUNT( o.usRoomRangeEnd ) ); ++i ) n.usRoomRangeEnd[i] = static_cast<std::remove_reference<decltype( n.usRoomRangeEnd[0] )>::type>( o.usRoomRangeEnd[i] );
 	n.ubLastQuoteSaid = static_cast<decltype( n.ubLastQuoteSaid )>( o.ubLastQuoteSaid );
-	n.bRace = static_cast<decltype( n.bRace )>( o.bRace );
-	n.bNationality = static_cast<decltype( n.bNationality )>( o.bNationality );
-	n.bAppearance = static_cast<decltype( n.bAppearance )>( o.bAppearance );
-	n.bAppearanceCareLevel = static_cast<decltype( n.bAppearanceCareLevel )>( o.bAppearanceCareLevel );
-	n.bRefinement = static_cast<decltype( n.bRefinement )>( o.bRefinement );
-	n.bRefinementCareLevel = static_cast<decltype( n.bRefinementCareLevel )>( o.bRefinementCareLevel );
-	n.bHatedNationality = static_cast<decltype( n.bHatedNationality )>( o.bHatedNationality );
-	n.bHatedNationalityCareLevel = static_cast<decltype( n.bHatedNationalityCareLevel )>( o.bHatedNationalityCareLevel );
-	n.bRacist = static_cast<decltype( n.bRacist )>( o.bRacist );
-	n.bAttitude = static_cast<decltype( n.bAttitude )>( o.bAttitude );
-	n.bCharacterTrait = static_cast<decltype( n.bCharacterTrait )>( o.bCharacterTrait );
 	n.bBaseMorale = static_cast<decltype( n.bBaseMorale )>( o.bBaseMorale );
-	for ( size_t i = 0; i < VR_OLD_MIN( VR_OLD_COUNT( n.ubApproachVal ), VR_OLD_COUNT( o.ubApproachVal ) ); ++i ) n.ubApproachVal[i] = static_cast<std::remove_reference<decltype( n.ubApproachVal[0] )>::type>( o.ubApproachVal[i] );
-	for ( size_t i = 0; i < VR_OLD_MIN( VR_OLD_COUNT( n.ubApproachMod ), VR_OLD_COUNT( o.ubApproachMod ) ); ++i ) for ( size_t j = 0; j < VR_OLD_MIN( VR_OLD_COUNT( n.ubApproachMod[0] ), VR_OLD_COUNT( o.ubApproachMod[0] ) ); ++j ) n.ubApproachMod[i][j] = static_cast<std::remove_reference<decltype( n.ubApproachMod[0][0] )>::type>( o.ubApproachMod[i][j] );
 	n.bTown = static_cast<decltype( n.bTown )>( o.bTown );
 	n.bTownAttachment = static_cast<decltype( n.bTownAttachment )>( o.bTownAttachment );
 	n.bApproached = static_cast<decltype( n.bApproached )>( o.bApproached );
@@ -1993,7 +1955,6 @@ inline void VRCopyOldMERCPROFILESTRUCT( const VROldMERCPROFILESTRUCT& o, MERCPRO
 	n.bNPCData = static_cast<decltype( n.bNPCData )>( o.bNPCData );
 	n.iBalance = static_cast<decltype( n.iBalance )>( o.iBalance );
 	n.sTrueSalary = static_cast<decltype( n.sTrueSalary )>( o.sTrueSalary );
-	n.ubNeedForSleep = static_cast<decltype( n.ubNeedForSleep )>( o.ubNeedForSleep );
 	n.uiMoney = static_cast<decltype( n.uiMoney )>( o.uiMoney );
 	n.bNPCData2 = static_cast<decltype( n.bNPCData2 )>( o.bNPCData2 );
 	n.ubMiscFlags3 = static_cast<decltype( n.ubMiscFlags3 )>( o.ubMiscFlags3 );
@@ -2008,6 +1969,61 @@ inline void VRCopyOldMERCPROFILESTRUCT( const VROldMERCPROFILESTRUCT& o, MERCPRO
 	n.uiTotalCostToDate = static_cast<decltype( n.uiTotalCostToDate )>( o.uiTotalCostToDate );
 	n.sGridNo = static_cast<decltype( n.sGridNo )>( o.sGridNo );
 	n.sPreCombatGridNo = static_cast<decltype( n.sPreCombatGridNo )>( o.sPreCombatGridNo );
+}
+
+// The fields above that say who the character is, for one whose only record is the save.
+inline void VRCopyOldMERCPROFILESTRUCTIdentity( const VROldMERCPROFILESTRUCT& o, MERCPROFILESTRUCT& n )
+{
+	for ( size_t i = 0; i < VR_OLD_MIN( VR_OLD_COUNT( n.zName ), VR_OLD_COUNT( o.zName ) ); ++i ) n.zName[i] = static_cast<std::remove_reference<decltype( n.zName[0] )>::type>( o.zName[i] );
+	for ( size_t i = 0; i < VR_OLD_MIN( VR_OLD_COUNT( n.zNickname ), VR_OLD_COUNT( o.zNickname ) ); ++i ) n.zNickname[i] = static_cast<std::remove_reference<decltype( n.zNickname[0] )>::type>( o.zNickname[i] );
+	n.ubFaceIndex = static_cast<decltype( n.ubFaceIndex )>( o.ubFaceIndex );
+	static_assert( sizeof( n.PANTS ) == sizeof( o.PANTS ), "PANTS changed size" ); memcpy( &n.PANTS, &o.PANTS, sizeof( n.PANTS ) );
+	static_assert( sizeof( n.VEST ) == sizeof( o.VEST ), "VEST changed size" ); memcpy( &n.VEST, &o.VEST, sizeof( n.VEST ) );
+	static_assert( sizeof( n.SKIN ) == sizeof( o.SKIN ), "SKIN changed size" ); memcpy( &n.SKIN, &o.SKIN, sizeof( n.SKIN ) );
+	static_assert( sizeof( n.HAIR ) == sizeof( o.HAIR ), "HAIR changed size" ); memcpy( &n.HAIR, &o.HAIR, sizeof( n.HAIR ) );
+	n.bSex = static_cast<decltype( n.bSex )>( o.bSex );
+	n.ubBodyType = static_cast<decltype( n.ubBodyType )>( o.ubBodyType );
+	n.uiBodyTypeSubFlags = static_cast<decltype( n.uiBodyTypeSubFlags )>( o.uiBodyTypeSubFlags );
+	n.ubCivilianGroup = static_cast<decltype( n.ubCivilianGroup )>( o.ubCivilianGroup );
+	n.usEyesX = static_cast<decltype( n.usEyesX )>( o.usEyesX );
+	n.usEyesY = static_cast<decltype( n.usEyesY )>( o.usEyesY );
+	n.usMouthX = static_cast<decltype( n.usMouthX )>( o.usMouthX );
+	n.usMouthY = static_cast<decltype( n.usMouthY )>( o.usMouthY );
+	n.uiEyeDelay = static_cast<decltype( n.uiEyeDelay )>( o.uiEyeDelay );
+	n.uiMouthDelay = static_cast<decltype( n.uiMouthDelay )>( o.uiMouthDelay );
+	n.uiBlinkFrequency = static_cast<decltype( n.uiBlinkFrequency )>( o.uiBlinkFrequency );
+	n.uiExpressionFrequency = static_cast<decltype( n.uiExpressionFrequency )>( o.uiExpressionFrequency );
+	n.uiAttnSound = static_cast<decltype( n.uiAttnSound )>( o.uiAttnSound );
+	n.uiCurseSound = static_cast<decltype( n.uiCurseSound )>( o.uiCurseSound );
+	n.uiDieSound = static_cast<decltype( n.uiDieSound )>( o.uiDieSound );
+	n.uiGoodSound = static_cast<decltype( n.uiGoodSound )>( o.uiGoodSound );
+	n.uiGruntSound = static_cast<decltype( n.uiGruntSound )>( o.uiGruntSound );
+	n.uiGrunt2Sound = static_cast<decltype( n.uiGrunt2Sound )>( o.uiGrunt2Sound );
+	n.uiOkSound = static_cast<decltype( n.uiOkSound )>( o.uiOkSound );
+	n.bNationality = static_cast<decltype( n.bNationality )>( o.bNationality );
+	n.bHatedNationality = static_cast<decltype( n.bHatedNationality )>( o.bHatedNationality );
+	n.bHatedNationalityCareLevel = static_cast<decltype( n.bHatedNationalityCareLevel )>( o.bHatedNationalityCareLevel );
+	n.bRace = static_cast<decltype( n.bRace )>( o.bRace );
+	n.bRacist = static_cast<decltype( n.bRacist )>( o.bRacist );
+	n.bSexist = static_cast<decltype( n.bSexist )>( o.bSexist );
+	n.bAppearance = static_cast<decltype( n.bAppearance )>( o.bAppearance );
+	n.bAppearanceCareLevel = static_cast<decltype( n.bAppearanceCareLevel )>( o.bAppearanceCareLevel );
+	n.bRefinement = static_cast<decltype( n.bRefinement )>( o.bRefinement );
+	n.bRefinementCareLevel = static_cast<decltype( n.bRefinementCareLevel )>( o.bRefinementCareLevel );
+	n.bCharacterTrait = static_cast<decltype( n.bCharacterTrait )>( o.bCharacterTrait );
+	n.bDisability = static_cast<decltype( n.bDisability )>( o.bDisability );
+	for ( size_t i = 0; i < VR_OLD_MIN( VR_OLD_COUNT( n.bSkillTraits ), VR_OLD_COUNT( o.bSkillTraits ) ); ++i ) n.bSkillTraits[i] = static_cast<std::remove_reference<decltype( n.bSkillTraits[0] )>::type>( o.bSkillTraits[i] );
+	n.bAttitude = static_cast<decltype( n.bAttitude )>( o.bAttitude );
+	n.bReputationTolerance = static_cast<decltype( n.bReputationTolerance )>( o.bReputationTolerance );
+	n.bDeathRate = static_cast<decltype( n.bDeathRate )>( o.bDeathRate );
+	n.bArmourAttractiveness = static_cast<decltype( n.bArmourAttractiveness )>( o.bArmourAttractiveness );
+	n.bMainGunAttractiveness = static_cast<decltype( n.bMainGunAttractiveness )>( o.bMainGunAttractiveness );
+	n.bScientific = static_cast<decltype( n.bScientific )>( o.bScientific );
+	n.bVocalVolume = static_cast<decltype( n.bVocalVolume )>( o.bVocalVolume );
+	n.ubNeedForSleep = static_cast<decltype( n.ubNeedForSleep )>( o.ubNeedForSleep );
+	for ( size_t i = 0; i < VR_OLD_MIN( VR_OLD_COUNT( n.ubApproachMod ), VR_OLD_COUNT( o.ubApproachMod ) ); ++i ) for ( size_t j = 0; j < VR_OLD_MIN( VR_OLD_COUNT( n.ubApproachMod[0] ), VR_OLD_COUNT( o.ubApproachMod[0] ) ); ++j ) n.ubApproachMod[i][j] = static_cast<std::remove_reference<decltype( n.ubApproachMod[0][0] )>::type>( o.ubApproachMod[i][j] );
+	for ( size_t i = 0; i < VR_OLD_MIN( VR_OLD_COUNT( n.ubApproachVal ), VR_OLD_COUNT( o.ubApproachVal ) ); ++i ) n.ubApproachVal[i] = static_cast<std::remove_reference<decltype( n.ubApproachVal[0] )>::type>( o.ubApproachVal[i] );
+	for ( size_t i = 0; i < VR_OLD_MIN( VR_OLD_COUNT( n.usApproachFactor ), VR_OLD_COUNT( o.usApproachFactor ) ); ++i ) n.usApproachFactor[i] = static_cast<std::remove_reference<decltype( n.usApproachFactor[0] )>::type>( o.usApproachFactor[i] );
 }
 
 #endif

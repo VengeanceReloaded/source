@@ -16,6 +16,7 @@
 #include "Soldier Profile.h"
 #include "Game Event Hook.h"
 #include "Game Events.h"
+#include "Game Clock.h"
 #include "VRCivGroups.h"
 #include "strategic.h"
 #include "Strategic Status.h"
@@ -232,6 +233,9 @@ void VRBeginOldSaveLoad( SAVED_GAME_HEADER* pHeader )
 	// An old save opens on the strategic map, whatever screen it was saved in (docs/old-saves.md,
 	// question 1): the sector it was made in is loaded from today's map when it is next entered.
 	pHeader->fWorldLoaded = FALSE;
+	// ...and whether it has its other map stands in the sector's own flags; the header's note would
+	// go to whichever sector is loaded first
+	pHeader->fAlternateSector = FALSE;
 }
 
 void VREndOldSaveLoad( void )
@@ -323,9 +327,10 @@ BOOLEAN VRLoadOldTacticalStatus( CHAR8** ppBuffer )
 		}
 		team.RadarColor = oldTeam.RadarColor;
 		team.bSide = oldTeam.bSide;
-		team.bMenInSector = oldTeam.bMenInSector;
+		// only the player's team is kept (VRLoadOldSoldiers): nobody else is on a map now
+		team.bMenInSector = ( t == OUR_TEAM ) ? oldTeam.bMenInSector : 0;
 		team.ubLastMercToRadio = VROldSoldierSlot( oldTeam.ubLastMercToRadio );
-		team.bTeamActive = oldTeam.bTeamActive;
+		team.bTeamActive = ( t == OUR_TEAM ) ? oldTeam.bTeamActive : FALSE;
 		team.bAwareOfOpposition = oldTeam.bAwareOfOpposition;
 		team.bHuman = oldTeam.bHuman;
 	}
@@ -343,6 +348,7 @@ BOOLEAN VRLoadOldTacticalStatus( CHAR8** ppBuffer )
 	gsVROldWorldSectorX = gWorldSectorX;
 	gsVROldWorldSectorY = gWorldSectorY;
 	gbVROldWorldSectorZ = gbWorldSectorZ;
+	gbWorldSectorZ = -1;	// no sector is loaded (the loader clears the other two)
 
 	return( !gfBufferLoadFailed );
 }
@@ -363,6 +369,8 @@ static void VRResolveOldEvents( void )
 {
 	DeleteAllStrategicEventsOfType( 80 );	// old EVENT_PARATROOPERS_FLIGHT, before the ids below move
 	DeleteAllStrategicEventsOfType( 81 );	// old EVENT_PARATROOPERS_ATTACK
+
+	UINT32 uiHankClosesAt = 0;	// in seconds, as events keep their time
 
 	for ( STRATEGICEVENT* pEvent = gpEventList; pEvent; pEvent = pEvent->next )
 	{
@@ -387,6 +395,11 @@ static void VRResolveOldEvents( void )
 				pEvent->uiParam = VROldProfileNumber( pEvent->uiParam );
 				break;
 
+			case EVENT_KEITH_GOING_OUT_OF_BUSINESS:
+				// Hank's, who sat in Keith's slot. Today he counts mornings himself (VRRoles.cpp).
+				uiHankClosesAt = pEvent->uiTimeStamp;
+				break;
+
 			case EVENT_SET_BY_NPC_SYSTEM:
 				if ( pEvent->uiParam < NPC_SYSTEM_EVENT_ACTION_PARAM_BONUS )
 					pEvent->uiParam = VROldFactNumber( (UINT16)pEvent->uiParam );
@@ -399,6 +412,15 @@ static void VRResolveOldEvents( void )
 					pEvent->uiParam = VROldCivGroup( (UINT8)pEvent->uiParam );
 				break;
 		}
+	}
+
+	if ( uiHankClosesAt )
+	{
+		DeleteAllStrategicEventsOfType( EVENT_KEITH_GOING_OUT_OF_BUSINESS );
+		const UINT32 uiNow = GetWorldTotalSeconds();
+		const UINT32 uiDay = 24 * 60 * 60;
+		INT32 iMornings = ( uiHankClosesAt > uiNow ) ? (INT32)( ( uiHankClosesAt - uiNow + uiDay - 1 ) / uiDay ) : 1;
+		gMercProfiles[ VR_HANK ].bNPCData = (INT8)( iMornings < 1 ? 1 : iMornings > 6 ? 6 : iMornings );
 	}
 }
 

@@ -78,6 +78,16 @@ POINTER_TYPES = {'PathStPtr'}
 
 SKIP_NAMES = re.compile(r'^(ubFiller\d*|bFiller\d*|ubFiller.*|bReserved\d*|endOfPOD|ef\d|filler.*|ubPadding.*|bPadding.*)$')
 
+# Who a character is: taken from today's data, except for an I.M.P. character's.
+PROFILE_IDENTITY = (
+    'zName', 'zNickname', 'ubFaceIndex', 'PANTS', 'VEST', 'SKIN', 'HAIR', 'bSex', 'ubBodyType', 'uiBodyTypeSubFlags', 'ubCivilianGroup',
+    'usEyesX', 'usEyesY', 'usMouthX', 'usMouthY', 'uiEyeDelay', 'uiMouthDelay', 'uiBlinkFrequency', 'uiExpressionFrequency',
+    'uiAttnSound', 'uiCurseSound', 'uiDieSound', 'uiGoodSound', 'uiGruntSound', 'uiGrunt2Sound', 'uiOkSound',
+    'bNationality', 'bHatedNationality', 'bHatedNationalityCareLevel', 'bRace', 'bRacist', 'bSexist', 'bAppearance', 'bAppearanceCareLevel',
+    'bRefinement', 'bRefinementCareLevel', 'bCharacterTrait', 'bDisability', 'bSkillTraits', 'bAttitude', 'bReputationTolerance', 'bDeathRate',
+    'bArmourAttractiveness', 'bMainGunAttractiveness', 'bScientific', 'bVocalVolume', 'ubNeedForSleep', 'ubApproachMod', 'ubApproachVal',
+    'usApproachFactor')
+
 # name, old file, where the old declarations start and end, new file, where today's start and end,
 # the old size, offsets (field: old offset) to check, extra C++ after the structure
 SPECS = [
@@ -151,10 +161,10 @@ SPECS = [
          size=840, offsets={'ubFaceIndex': 108, 'bEvolution': 232, 'bLearnToHate': 235, 'bBuddy': 358, 'bHated': 363,
                             'bLearnToLike': 494, 'bMercOpinion': 516, 'usStrategicInsertionData': 790, 'uiProfileChecksum': 816},
          # who the character is comes from today's data, what happened to him from the save (docs/old-saves.md)
-         keep_new=('zName', 'zNickname', 'ubFaceIndex', 'PANTS', 'VEST', 'SKIN', 'HAIR', 'bSex', 'ubBodyType', 'uiBodyTypeSubFlags',
-                   'bBuddy', 'bHated', 'bLearnToLike', 'bLearnToHate', 'sSalary', 'uiWeeklySalary', 'uiBiWeeklySalary',
-                   'bMedicalDeposit', 'sMedicalDepositAmount', 'usOptionalGearCost', 'ubCivilianGroup', 'ubMiscFlags3_unused',
-                   'bMercOpinion'),
+         keep_new=PROFILE_IDENTITY + ('bMercOpinion', 'bBuddy', 'bHated', 'bLearnToLike', 'bLearnToHate', 'sSalary', 'uiWeeklySalary',
+                                      'uiBiWeeklySalary', 'sMedicalDepositAmount', 'bMedicalDeposit', 'usOptionalGearCost'),
+         # an I.M.P. character is the player's own: who he is stands only in the save
+         identity=PROFILE_IDENTITY,
          target='MERCPROFILESTRUCT'),
 ]
 
@@ -395,6 +405,7 @@ def generate():
         # the copy
         copied, dropped, skipped, translated, widened, kept = [], [], [], [], [], []
         body = []
+        passes = [spec.get('identity')] if spec.get('identity') else []
         for t, n, d, p in old:
             if t == 'union':
                 skipped.append('%s (an unnamed union: %s)' % (n, ', '.join(m[1] for m in p)))
@@ -466,6 +477,25 @@ def generate():
         out.extend(body)
         out.append('}')
         out.append('')
+        for fields in passes:
+            out.append('// The fields above that say who the character is, for one whose only record is the save.')
+            out.append('inline void VRCopyOld%sIdentity( const %s& o, %s& n )' % (spec['name'], sname, spec['target']))
+            out.append('{')
+            old_by_name = {n: (t, d) for t, n, d, p in old if t != 'union'}
+            for n in fields:
+                t, d = old_by_name[n]
+                if t in BYTEWISE:
+                    out.append('\tstatic_assert( sizeof( n.%s ) == sizeof( o.%s ), "%s changed size" ); memcpy( &n.%s, &o.%s, sizeof( n.%s ) );' % (n, n, n, n, n, n))
+                elif not d:
+                    out.append('\tn.%s = static_cast<decltype( n.%s )>( o.%s );' % (n, n, n))
+                elif len(d) == 1:
+                    out.append('\tfor ( size_t i = 0; i < VR_OLD_MIN( VR_OLD_COUNT( n.%s ), VR_OLD_COUNT( o.%s ) ); ++i ) n.%s[i] = static_cast<std::remove_reference<decltype( n.%s[0] )>::type>( o.%s[i] );' % (n, n, n, n, n))
+                elif len(d) == 2:
+                    out.append('\tfor ( size_t i = 0; i < VR_OLD_MIN( VR_OLD_COUNT( n.%s ), VR_OLD_COUNT( o.%s ) ); ++i ) for ( size_t j = 0; j < VR_OLD_MIN( VR_OLD_COUNT( n.%s[0] ), VR_OLD_COUNT( o.%s[0] ) ); ++j ) n.%s[i][j] = static_cast<std::remove_reference<decltype( n.%s[0][0] )>::type>( o.%s[i][j] );' % (n, n, n, n, n, n, n))
+                else:
+                    raise SystemExit('identity field %s: more than two dimensions' % n)
+            out.append('}')
+            out.append('')
     out.append('#endif')
     return '\n'.join(out) + '\n'
 

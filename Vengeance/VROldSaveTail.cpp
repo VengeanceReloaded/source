@@ -23,6 +23,23 @@ BOOLEAN VRSkipOldBlock( CHAR8** ppBuffer, UINT32 uiBytes, const CHAR8* szLabel )
 	return( TRUE );
 }
 
+// Bullets, thrown things and explosions (sections 1, 2 and 5) are read by 1.13's readers as long
+// as there are none: a count of 0, at uiCountAt from where the block begins. Their records named
+// soldiers in one byte. None of the saves at hand has any, and no way was found to save a game with
+// something in the air; a save that has it is not read, and the load fails saying so.
+BOOLEAN VRNothingInFlight( CHAR8** ppBuffer, UINT32 uiCountAt )
+{
+	if ( !VRLoadingOldSave() )
+		return( TRUE );
+
+	UINT32 uiCount = 1;
+	CHAR8* pCount = *ppBuffer + uiCountAt;
+	if ( LoadDataFromBuffer( &uiCount, pCount, sizeof( uiCount ), "old count of things in flight" ) && uiCount == 0 )
+		return( TRUE );
+	gfBufferLoadFailed = TRUE;
+	return( FALSE );
+}
+
 // ---------------------------------------------------------------------------------------------
 // Team turns (section 4): who interrupts whom, by old soldier slot. Nobody is in the middle of an
 // interrupt in a game saved at a safe moment; the state starts afresh.

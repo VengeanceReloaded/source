@@ -10,6 +10,7 @@
 #include "Interface.h"
 #include "BufferMan.h"
 #include "screenids.h"
+#include "PreBattle Interface.h"
 
 template <class T>
 BOOLEAN VRReadOldGeneralInfo( CHAR8** ppBuffer, T& n )
@@ -53,6 +54,11 @@ BOOLEAN VRReadOldGeneralInfo( CHAR8** ppBuffer, T& n )
 	// an old save opens on the strategic map, whatever screen it was saved in (VRBeginOldSaveLoad)
 	if ( n.uiCurrentScreen == GAME_SCREEN )
 		n.uiCurrentScreen = MAP_SCREEN;
+
+	// no battle is under way on a map that is not loaded, and none is marked on the strategic map
+	n.ubEnemyEncounterCode = NO_ENCOUNTER_CODE;
+	n.ubExplicitEnemyEncounterCode = NO_ENCOUNTER_CODE;
+	n.fBlitBattleSectorLocator = FALSE;
 
 	// the old layout's map flags of aircraft and mobile militia were where today's colour mode is
 	n.usMapDisplayColourMode = 0;

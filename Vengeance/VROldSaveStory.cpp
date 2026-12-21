@@ -201,12 +201,12 @@ static UINT16 VROldEmailRecord( UINT16 usOld )
 
 void VRResolveOldEmails( void )
 {
-	if ( !pEmailList )
-		return;
-
-	for ( EmailPtr pEmail = pEmailList->Next; pEmail; pEmail = pEmail->Next )
+	for ( EmailPtr pEmail = pEmailList; pEmail; pEmail = pEmail->Next )
 	{
-		const UINT32 uiKind = ( pEmail->iId >= 0 && pEmail->iId < EMAIL_VAL ) ? gEmailT[ pEmail->iId ].EmailVersion : TYPE_EMAIL_EMAIL_EDT;
+		const UINT32 uiKind = pEmail->EmailVersion;
+
+		if ( pEmail->iCurrentIMPPosition >= 0 )		// whose I.M.P. results it brings
+			pEmail->iCurrentIMPPosition = VROldProfileNumber( pEmail->iCurrentIMPPosition );
 
 		if ( uiKind == TYPE_EMAIL_AIM_AVAILABLE || uiKind == TYPE_EMAIL_MERC_LEVEL_UP )
 		{
