@@ -95,6 +95,7 @@ elseif(MSVC)
     /wd4505  #   160 unreferenced function with internal linkage removed
     /wd4996  #   116 deprecated CRT function
     /wd4703  #    97 potentially uninitialised local pointer used
+    /wd4127  # VR: conditional expression is constant; Visual Studio 2022 (19.44) stops on it
     /wd4211  #    66 nonstandard extension: redefined extern to static
     /wd4706  #    64 assignment used as a condition
     /wd4476  #    56 unknown type field character in format specifier
