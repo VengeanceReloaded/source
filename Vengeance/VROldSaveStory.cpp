@@ -250,14 +250,52 @@ extern NPCQuoteInfo* LoadCivQuoteFile( UINT8 ubIndex );
 
 static_assert( sizeof( NPCQuoteInfo ) == 40, "a script record was 40 bytes" );
 
-static void VRCopySaidMarks( NPCQuoteInfo* pNew, const NPCQuoteInfo* pOld )
+// Where an old script record of a character is in his script today, -1 when it has no place there.
+// All but five characters kept every record's number (the data session's comparison of the 139 old
+// scripts with today's, 21 December 2026). uiOldProfile is his old number; VR_NOT_A_CHARACTER for
+// the townspeople's scripts.
+#define VR_NOT_A_CHARACTER	0xFFFF
+
+static INT32 VROldScriptRecord( UINT32 uiOldProfile, UINT32 uiRecord )
+{
+	switch ( uiOldProfile )
+	{
+		case 101:	// Bubba, Iggy and Morris have new scripts: nothing in them has been said
+		case 140:
+		case 141:
+			return( -1 );
+
+		case 202:	// Dwight: rearranged with the Conman affair; his old record 20 was empty
+			switch ( uiRecord )
+			{
+				case 0:		return( 17 );
+				case 17:	return( 0 );
+				case 14:	return( 16 );
+				case 15:	return( 14 );
+				case 16:	return( 15 );
+				case 20:	return( -1 );
+			}
+			break;
+
+		case 97:	// Skyrider: 14 is a new line today; his old 19 was garbage
+			if ( uiRecord == 14 )
+				return( 19 );
+			if ( uiRecord == 19 )
+				return( -1 );
+			break;
+	}
+	return( (INT32)uiRecord );
+}
+
+static void VRCopySaidMarks( NPCQuoteInfo* pNew, const NPCQuoteInfo* pOld, UINT32 uiOldProfile )
 {
 	if ( !pNew )
 		return;
 	for ( UINT32 i = 0; i < NUM_NPC_QUOTE_RECORDS; ++i )
 	{
-		if ( pOld[ i ].fFlags & QUOTE_FLAG_SAID )
-			pNew[ i ].fFlags |= QUOTE_FLAG_SAID;
+		const INT32 iNew = VROldScriptRecord( uiOldProfile, i );
+		if ( iNew >= 0 && ( pOld[ i ].fFlags & QUOTE_FLAG_SAID ) )
+			pNew[ iNew ].fFlags |= QUOTE_FLAG_SAID;
 	}
 }
 
@@ -289,7 +327,7 @@ BOOLEAN VRLoadOldNPCInfo( CHAR8** ppBuffer )
 		if ( target >= NUM_PROFILES || gpNPCQuoteInfoArray[ target ] )
 			continue;
 		gpNPCQuoteInfoArray[ target ] = LoadQuoteFile( target );
-		VRCopySaidMarks( gpNPCQuoteInfoArray[ target ], old );
+		VRCopySaidMarks( gpNPCQuoteInfoArray[ target ], old, cnt );
 	}
 
 	for ( UINT32 cnt = 0; cnt < VR_OLD_CIVQUOTE_SECTORS; ++cnt )
@@ -307,7 +345,7 @@ BOOLEAN VRLoadOldNPCInfo( CHAR8** ppBuffer )
 		if ( !LoadDataFromBuffer( old, *ppBuffer, sizeof( old ), "old civ quotes" ) )
 			return( FALSE );
 		gpCivQuoteInfoArray[ cnt ] = LoadCivQuoteFile( (UINT8)cnt );
-		VRCopySaidMarks( gpCivQuoteInfoArray[ cnt ], old );
+		VRCopySaidMarks( gpCivQuoteInfoArray[ cnt ], old, VR_NOT_A_CHARACTER );
 	}
 
 	return( !gfBufferLoadFailed );
@@ -420,11 +458,15 @@ BOOLEAN VRRebuildOldNpcTempQuoteFile( void )
 					records[ r ].sRequiredItem = pScript[ r ].sRequiredItem;
 					records[ r ].sRequiredGridNo = pScript[ r ].sRequiredGridNo;
 					records[ r ].usGoToGridNo = pScript[ r ].usGoToGridNo;
-					if ( uiOldChunk < uiOldChunks )
+				}
+				if ( uiOldChunk < uiOldChunks )
+				{
+					const VRTempNPCQuote* pOld = (const VRTempNPCQuote*)&old[ uiOldChunk * uiChunk ];
+					for ( UINT32 r = 0; r < NUM_NPC_QUOTE_RECORDS; ++r )
 					{
-						const VRTempNPCQuote* pOld = (const VRTempNPCQuote*)&old[ uiOldChunk * uiChunk ];
-						if ( pOld[ r ].usFlags & QUOTE_FLAG_SAID )
-							records[ r ].usFlags |= QUOTE_FLAG_SAID;
+						const INT32 iNew = VROldScriptRecord( (UINT32)q, r );
+						if ( iNew >= 0 && ( pOld[ r ].usFlags & QUOTE_FLAG_SAID ) )
+							records[ iNew ].usFlags |= QUOTE_FLAG_SAID;
 					}
 				}
 			}
