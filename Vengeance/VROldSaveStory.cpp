@@ -10,6 +10,8 @@
 #include "FileMan.h"
 #include "BufferMan.h"
 #include "email.h"
+#include "NPC.h"
+#include "opplist.h"
 #include <vector>
 
 // ---------------------------------------------------------------------------------------------
@@ -217,4 +219,209 @@ void VRResolveOldEmails( void )
 		if ( ( pEmail->ubSender == AIM_SITE || pEmail->ubSender == INSURANCE_COMPANY ) && pEmail->uiSecondData < 256 )
 			pEmail->uiSecondData = VROldProfileNumber( pEmail->uiSecondData );
 	}
+}
+
+// ---------------------------------------------------------------------------------------------
+// The characters' script records (layout-2, section 12, and layout-3, section 13). The old
+// save holds the old executable's records, with its numbers of profiles, facts, quests, items
+// and actions. Today's scripts are the converted ones, so each character's script is loaded
+// under his number today and only the marks of what he has already said are carried over, by
+// record number.
+
+extern NPCQuoteInfo* gpNPCQuoteInfoArray[ NUM_PROFILES ];		// TacticalAI/NPC.cpp
+extern NPCQuoteInfo* gpBackupNPCQuoteInfoArray[ NUM_PROFILES ];
+#define VR_OLD_CIVQUOTE_SECTORS	20
+extern NPCQuoteInfo* gpCivQuoteInfoArray[ VR_OLD_CIVQUOTE_SECTORS ];
+extern NPCQuoteInfo* LoadQuoteFile( ProfileID ubNPC );
+extern NPCQuoteInfo* LoadCivQuoteFile( UINT8 ubIndex );
+
+static_assert( sizeof( NPCQuoteInfo ) == 40, "a script record was 40 bytes" );
+
+static void VRCopySaidMarks( NPCQuoteInfo* pNew, const NPCQuoteInfo* pOld )
+{
+	if ( !pNew )
+		return;
+	for ( UINT32 i = 0; i < NUM_NPC_QUOTE_RECORDS; ++i )
+	{
+		if ( pOld[ i ].fFlags & QUOTE_FLAG_SAID )
+			pNew[ i ].fFlags |= QUOTE_FLAG_SAID;
+	}
+}
+
+BOOLEAN VRLoadOldNPCInfo( CHAR8** ppBuffer )
+{
+	static NPCQuoteInfo old[ NUM_NPC_QUOTE_RECORDS ];
+
+	for ( UINT32 p = 0; p < NUM_PROFILES; ++p )
+	{
+		if ( gpNPCQuoteInfoArray[ p ] )
+		{
+			MemFree( gpNPCQuoteInfoArray[ p ] );
+			gpNPCQuoteInfoArray[ p ] = NULL;
+		}
+	}
+
+	for ( UINT32 cnt = 0; cnt < 255; ++cnt )
+	{
+		UINT8 ubLoadQuote = 0;
+		if ( !LoadDataFromBuffer( &ubLoadQuote, *ppBuffer, sizeof( ubLoadQuote ), "old NPC quote flag" ) )
+			return( FALSE );
+		if ( !ubLoadQuote )
+			continue;
+		if ( !LoadDataFromBuffer( old, *ppBuffer, sizeof( old ), "old NPC quotes" ) )
+			return( FALSE );
+
+		const ProfileID target = VROldProfileNumber( cnt );
+		if ( target >= NUM_PROFILES || gpNPCQuoteInfoArray[ target ] )
+			continue;
+		gpNPCQuoteInfoArray[ target ] = LoadQuoteFile( target );
+		VRCopySaidMarks( gpNPCQuoteInfoArray[ target ], old );
+	}
+
+	for ( UINT32 cnt = 0; cnt < VR_OLD_CIVQUOTE_SECTORS; ++cnt )
+	{
+		UINT8 ubLoadQuote = 0;
+		if ( !LoadDataFromBuffer( &ubLoadQuote, *ppBuffer, sizeof( ubLoadQuote ), "old civ quote flag" ) )
+			return( FALSE );
+		if ( gpCivQuoteInfoArray[ cnt ] )
+		{
+			MemFree( gpCivQuoteInfoArray[ cnt ] );
+			gpCivQuoteInfoArray[ cnt ] = NULL;
+		}
+		if ( !ubLoadQuote )
+			continue;
+		if ( !LoadDataFromBuffer( old, *ppBuffer, sizeof( old ), "old civ quotes" ) )
+			return( FALSE );
+		gpCivQuoteInfoArray[ cnt ] = LoadCivQuoteFile( (UINT8)cnt );
+		VRCopySaidMarks( gpCivQuoteInfoArray[ cnt ], old );
+	}
+
+	return( !gfBufferLoadFailed );
+}
+
+// The backups of the scripts of characters who joined the team: read past; 1.13 makes a new
+// backup from today's script the next time it needs one (EnsureQuoteFileLoaded).
+BOOLEAN VRLoadOldBackedUpNPCInfo( CHAR8** ppBuffer )
+{
+	static NPCQuoteInfo old[ NUM_NPC_QUOTE_RECORDS ];
+	for ( UINT32 p = 0; p < NUM_PROFILES; ++p )
+	{
+		if ( gpBackupNPCQuoteInfoArray[ p ] )
+		{
+			MemFree( gpBackupNPCQuoteInfoArray[ p ] );
+			gpBackupNPCQuoteInfoArray[ p ] = NULL;
+		}
+	}
+	for ( UINT32 cnt = 0; cnt < 255; ++cnt )
+	{
+		UINT8 ubLoadQuote = 0;
+		if ( !LoadDataFromBuffer( &ubLoadQuote, *ppBuffer, sizeof( ubLoadQuote ), "old NPC backup flag" ) )
+			return( FALSE );
+		if ( ubLoadQuote && !LoadDataFromBuffer( old, *ppBuffer, sizeof( old ), "old NPC backup" ) )
+			return( FALSE );
+	}
+	return( TRUE );
+}
+
+// ---------------------------------------------------------------------------------------------
+// Who saw whom (layout-2, section 10): sized by the old 254 soldier slots. Started empty, as in
+// a sector nobody has looked at yet; it is worked out again when a sector is loaded.
+
+#define VR_OLD_OPPLIST_BYTES	201952
+
+BOOLEAN VRLoadOldOppList( CHAR8** ppBuffer )
+{
+	InitOpponentKnowledgeSystem();
+	if ( ( *ppBuffer - gpLoadBufferStart ) + VR_OLD_OPPLIST_BYTES > giLoadBufferSize )
+	{
+		gfBufferLoadFailed = TRUE;
+		return( FALSE );
+	}
+	*ppBuffer += VR_OLD_OPPLIST_BYTES;
+	return( TRUE );
+}
+
+// ---------------------------------------------------------------------------------------------
+// The file of the script records' changing parts (layout-2, section 14): 50 records of 12 bytes
+// per character, the character's place in the file being his profile number less FIRST_RPC;
+// 255 characters then, NUM_PROFILES today. Written again in full: today's script of each
+// character with the "said" marks of his old records.
+
+#define VR_NPC_TEMP_QUOTE_FILE	"Temp\\NpcQuote.tmp"
+
+struct VRTempNPCQuote { UINT16 usFlags; INT16 sRequiredItem; INT32 sRequiredGridNo; INT32 usGoToGridNo; };
+static_assert( sizeof( VRTempNPCQuote ) == 12, "a record of the NPC quote file" );
+
+BOOLEAN VRRebuildOldNpcTempQuoteFile( void )
+{
+	std::vector<UINT8> old;
+	HWFILE hFile = FileOpen( VR_NPC_TEMP_QUOTE_FILE, FILE_ACCESS_READ | FILE_OPEN_EXISTING, FALSE );
+	if ( hFile )
+	{
+		const UINT32 uiSize = FileGetSize( hFile );
+		old.resize( uiSize );
+		UINT32 uiRead = 0;
+		if ( uiSize && ( !FileRead( hFile, &old[0], uiSize, &uiRead ) || uiRead != uiSize ) )
+			old.clear();
+		FileClose( hFile );
+	}
+	const UINT32 uiChunk = sizeof( VRTempNPCQuote ) * NUM_NPC_QUOTE_RECORDS;
+	const UINT32 uiOldChunks = (UINT32)old.size() / uiChunk;
+
+	// which old character each of today's numbers was
+	std::vector<INT32> oldOf( NUM_PROFILES + FIRST_RPC, -1 );
+	for ( UINT32 q = 0; q < 255; ++q )
+	{
+		const ProfileID p = VROldProfileNumber( q );
+		if ( p < oldOf.size() && oldOf[ p ] < 0 )
+			oldOf[ p ] = (INT32)q;
+	}
+
+	hFile = FileOpen( VR_NPC_TEMP_QUOTE_FILE, FILE_ACCESS_WRITE | FILE_CREATE_ALWAYS, FALSE );
+	if ( !hFile )
+		return( FALSE );
+
+	BOOLEAN fOK = TRUE;
+	for ( UINT32 c = 0; c < NUM_PROFILES && fOK; ++c )
+	{
+		VRTempNPCQuote records[ NUM_NPC_QUOTE_RECORDS ];
+		memset( records, 0, sizeof( records ) );
+
+		const UINT32 p = c + FIRST_RPC;
+		if ( p < NUM_PROFILES )
+		{
+			NPCQuoteInfo* pScript = gpNPCQuoteInfoArray[ p ];
+			NPCQuoteInfo* pLoaded = NULL;
+			if ( !pScript )
+				pScript = pLoaded = LoadQuoteFile( (ProfileID)p );
+			if ( pScript )
+			{
+				const INT32 q = oldOf[ p ];
+				const UINT32 uiOldChunk = ( q >= FIRST_RPC ) ? (UINT32)( q - FIRST_RPC ) : uiOldChunks;
+				for ( UINT32 r = 0; r < NUM_NPC_QUOTE_RECORDS; ++r )
+				{
+					records[ r ].usFlags = pScript[ r ].fFlags;
+					records[ r ].sRequiredItem = pScript[ r ].sRequiredItem;
+					records[ r ].sRequiredGridNo = pScript[ r ].sRequiredGridNo;
+					records[ r ].usGoToGridNo = pScript[ r ].usGoToGridNo;
+					if ( uiOldChunk < uiOldChunks )
+					{
+						const VRTempNPCQuote* pOld = (const VRTempNPCQuote*)&old[ uiOldChunk * uiChunk ];
+						if ( pOld[ r ].usFlags & QUOTE_FLAG_SAID )
+							records[ r ].usFlags |= QUOTE_FLAG_SAID;
+					}
+				}
+			}
+			if ( pLoaded )
+				MemFree( pLoaded );
+		}
+
+		UINT32 uiWritten = 0;
+		fOK = FileWrite( hFile, records, sizeof( records ), &uiWritten ) && uiWritten == sizeof( records );
+	}
+	FileClose( hFile );
+
+	if ( !fOK )
+		gfBufferLoadFailed = TRUE;
+	return( fOK );
 }

@@ -36,6 +36,11 @@ BOOLEAN VRIsOldVRSaveHeader( const SAVED_GAME_HEADER* pHeader );
 // is left alone. Call it once per read.
 void VRReadOldSaveHeader( SAVED_GAME_HEADER* pHeader );
 
+// The game options of an old save (read twice: right after the header, and in the general
+// information): corrected in place, and V:R's own options that the old layout kept there (Die
+// Hard, the I.M.P. limit) taken into gVRGameOptions, which an old save has no block for.
+void VRTakeOldGameOptions( GAME_OPTIONS* pOptions );
+
 // The load of an old save: LoadSavedGame calls VRBeginOldSaveLoad right after the header
 // (it starts nothing for any other save) and VREndOldSaveLoad when the load is over, whether it
 // worked or not. In between, VRLoadingOldSave() is TRUE and the blocks whose layout differs are
@@ -104,6 +109,17 @@ void VRMoveOldQuestsAndFacts( void );
 // After the finance and history logs are written out of the save: their records rewritten in
 // today's layout, with today's numbers.
 BOOLEAN VRRewriteOldFinancesAndHistory( void );
+// In place of LoadNPCInfoFromSavedGameFile and LoadBackupNPCInfoFromSavedGame: today's
+// converted script of each character, with the "already said" marks of the old records copied
+// over by record number; the backups are read past (1.13 makes new ones when it needs them).
+BOOLEAN VRLoadOldNPCInfo( CHAR8** ppBuffer );
+BOOLEAN VRLoadOldBackedUpNPCInfo( CHAR8** ppBuffer );
+// After the NPC quote file is written out of the save: written again for today's profiles, from
+// today's scripts with the old "said" marks.
+BOOLEAN VRRebuildOldNpcTempQuoteFile( void );
+// In place of LoadOppListInfoFromSavedGame: read past, everybody's knowledge of the others
+// started afresh.
+BOOLEAN VRLoadOldOppList( CHAR8** ppBuffer );
 // At the end of the load: email records, senders and the profiles emails name.
 void VRResolveOldEmails( void );
 

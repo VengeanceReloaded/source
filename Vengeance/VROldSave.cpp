@@ -1,5 +1,6 @@
 #include "VROldSave.h"
 #include "VRSaveGame.h"
+#include "VRGameOptions.h"
 #include "VROldSaveStructs.h"
 #include "VRProfiles.h"
 #include "Overhead.h"
@@ -63,6 +64,14 @@ static BOOLEAN VRFixOldGameOptions( GAME_OPTIONS* pOptions )
 	pOptions->ubFiller7 = 0;
 
 	return( fDieHard );
+}
+
+void VRTakeOldGameOptions( GAME_OPTIONS* pOptions )
+{
+	// bytes the old layout used for V:R's own options, read before they are cleared
+	gVRGameOptions.ubMaxIMPCharacters = pOptions->ubFiller1;
+	gVRGameOptions.fDieHardMode = VRFixOldGameOptions( pOptions );
+	gVRGameOptions.fIncrementalIMPPrice = FALSE;	// as a game saved before that option (VRGameOptions.h)
 }
 
 BOOLEAN VRIsOldVRSaveHeader( const SAVED_GAME_HEADER* pHeader )

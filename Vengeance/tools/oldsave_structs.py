@@ -48,6 +48,11 @@ OLD_CONSTANTS = {
     'MAXPATROLGRIDS': 10,             # OLD_MAXPATROLGRIDS
     'MAX_MILITIA_LEVELS': 3,
     'PRISONER_MAX': 4,
+    'NUM_BOXERS': 3,
+    'MAX_NUMBER_OF_SAMS': 50,
+    'MAX_NUMBER_OF_REFUEL_SITES': 2,
+    'NUMBER_OF_SQUADS': 20,
+    'NUMBER_OF_SOLDIERS_PER_SQUAD': 10,
 }
 
 # Types whose values are copied as they are. Anything else is not copied (named in a comment).
@@ -118,6 +123,18 @@ SPECS = [
          new=r'Strategic\Strategic Movement.h', new_typedef='GROUP',
          size=84, offsets={'ubGroupID': 4, 'ubGroupSize': 5},
          target='GROUP'),
+    dict(name='MEANWHILE_DEFINITION',
+         old=r'Strategic\Meanwhile.h', old_typedef='MEANWHILE_DEFINITION',
+         new=r'Strategic\Meanwhile.h', new_typedef='MEANWHILE_DEFINITION',
+         size=8, offsets={}, target='MEANWHILE_DEFINITION'),
+    dict(name='GENERAL_SAVE_INFO',
+         old=r'SaveLoadGame.cpp', old_typedef='GENERAL_SAVE_INFO',
+         new=r'Ja2\SaveLoadGame.cpp', new_typedef='GENERAL_SAVE_INFO',
+         size=2252, offsets={'ubSMCurrentMercID': 602},
+         # by profile, or holding profiles: done by hand (VROldSaveGeneral.h)
+         keep_new=('HiddenNames', 'sDeadMercs', 'gCurrentMeanwhileDef'),
+         soldier_fields=('usSelectedSoldier', 'sContractRehireSoldierID'),
+         target='GENERAL_SAVE_INFO', template=True),
     dict(name='MERCPROFILESTRUCT',
          old=r'Tactical\soldier profile type.h', old_start=r'^class MERCPROFILESTRUCT\b', old_first=r'\bzName\s*\[', old_end=r'\bendOfPOD\s*;',
          new=r'Tactical\soldier profile type.h', new_start=r'^class MERCPROFILESTRUCT\b', new_first=r'\bzName\s*\[', new_end=r'\bendOfPOD\s*;',
@@ -132,10 +149,10 @@ SPECS = [
 ]
 
 # Today's headers of the target structures.
-INCLUDES = ['Soldier Control.h', 'Overhead.h', 'soldier profile type.h', 'Campaign Types.h', 'Strategic Movement.h']
+INCLUDES = ['Soldier Control.h', 'Overhead.h', 'soldier profile type.h', 'Campaign Types.h', 'Strategic Movement.h', 'Meanwhile.h']
 
 # Old types inside old structures that are themselves old structures above.
-OLD_SUBTYPES = {'TacticalTeamType': 'VROldTacticalTeamType'}
+OLD_SUBTYPES = {'TacticalTeamType': 'VROldTacticalTeamType', 'MEANWHILE_DEFINITION': 'VROldMEANWHILE_DEFINITION'}
 
 
 def strip_comments(text):
@@ -429,7 +446,12 @@ def generate():
         out.append('//   left alone (not plain values): %s' % (', '.join(skipped) or 'none'))
         out.append('//   kept from today\'s data (who the character is, or copied by hand): %s' % (', '.join(kept) or 'none'))
         out.append('//   only today\'s structure has: %s' % (', '.join(only_new) or 'none'))
-        out.append('inline void VRCopyOld%s( const %s& o, %s& n )' % (spec['name'], sname, spec['target']))
+        if spec.get('template'):
+            # today's structure is local to a source file: the copy is a template, made there
+            out.append('template <class T>')
+            out.append('inline void VRCopyOld%s( const %s& o, T& n )' % (spec['name'], sname))
+        else:
+            out.append('inline void VRCopyOld%s( const %s& o, %s& n )' % (spec['name'], sname, spec['target']))
         out.append('{')
         out.extend(body)
         out.append('}')

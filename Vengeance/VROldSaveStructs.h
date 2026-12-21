@@ -14,6 +14,7 @@
 #include "soldier profile type.h"
 #include "Campaign Types.h"
 #include "Strategic Movement.h"
+#include "Meanwhile.h"
 #include <cstddef>
 #include <cstring>
 #include <type_traits>
@@ -1341,6 +1342,295 @@ inline void VRCopyOldGROUP( const VROldGROUP& o, GROUP& n )
 	n.uiFlags = static_cast<decltype( n.uiFlags )>( o.uiFlags );
 	n.ubCreatedSectorID = static_cast<decltype( n.ubCreatedSectorID )>( o.ubCreatedSectorID );
 	n.ubSectorIDOfLastReassignment = static_cast<decltype( n.ubSectorIDOfLastReassignment )>( o.ubSectorIDOfLastReassignment );
+}
+
+// MEANWHILE_DEFINITION as old V:R wrote it (source\Strategic\Meanwhile.h), 8 bytes
+#pragma pack( push, 4 )
+struct VROldMEANWHILE_DEFINITION
+{
+	INT16 sSectorX;
+	INT16 sSectorY;
+	UINT16 usTriggerEvent;
+	UINT8 ubMeanwhileID;
+	UINT8 ubNPCNumber;
+};
+#pragma pack( pop )
+static_assert( sizeof( VROldMEANWHILE_DEFINITION ) == 8, "old MEANWHILE_DEFINITION: size measured in the old saves" );
+
+// Copies the 4 fields old and new MEANWHILE_DEFINITION share. Not copied: pointers, fillers, and
+//   translated: soldier slots and profile numbers (ubNPCNumber)
+//   one byte then, two now, copied as they are (none may hold a soldier slot or profile): none
+//   dropped (only the old structure has them): none
+//   left alone (not plain values): none
+//   kept from today's data (who the character is, or copied by hand): none
+//   only today's structure has: none
+inline void VRCopyOldMEANWHILE_DEFINITION( const VROldMEANWHILE_DEFINITION& o, MEANWHILE_DEFINITION& n )
+{
+	n.sSectorX = static_cast<decltype( n.sSectorX )>( o.sSectorX );
+	n.sSectorY = static_cast<decltype( n.sSectorY )>( o.sSectorY );
+	n.usTriggerEvent = static_cast<decltype( n.usTriggerEvent )>( o.usTriggerEvent );
+	n.ubMeanwhileID = static_cast<decltype( n.ubMeanwhileID )>( o.ubMeanwhileID );
+	n.ubNPCNumber = VROldProfileNumber( o.ubNPCNumber );
+}
+
+// GENERAL_SAVE_INFO as old V:R wrote it (source\SaveLoadGame.cpp), 2252 bytes
+#pragma pack( push, 4 )
+struct VROldGENERAL_SAVE_INFO
+{
+	UINT32 uiCurrentScreen;
+	UINT32 uiCurrentUniqueSoldierId;
+	UINT8 ubMusicMode;
+	BOOLEAN fHavePurchasedItemsFromTony;
+	UINT16 usSelectedSoldier;
+	INT16 sRenderCenterX;
+	INT16 sRenderCenterY;
+	BOOLEAN fAtLeastOneMercWasHired;
+	BOOLEAN fShowItemsFlag;
+	BOOLEAN fShowTownFlag;
+	BOOLEAN fShowTeamFlag;
+	BOOLEAN fShowMineFlag;
+	BOOLEAN fShowAircraftFlag;
+	BOOLEAN fShowMobileRestrictionsFlag;
+	BOOLEAN fHelicopterAvailable;
+	INT32 iHelicopterVehicleId;
+	INT32 iTotalHeliDistanceSinceRefuel;
+	INT32 iTotalAccumulatedCostByPlayer;
+	BOOLEAN fSkyRiderAvailable;
+	BOOLEAN UNUSEDfSkyriderMonologue;
+	INT16 UNUSED[2][2];
+	BOOLEAN fHelicopterIsAirBorne;
+	BOOLEAN fHeliReturnStraightToBase;
+	BOOLEAN fHoveringHelicopter;
+	UINT32 uiStartHoverTime;
+	UINT32 uiHelicopterSkyriderTalkState;
+	BOOLEAN fShowEstoniRefuelHighLight;
+	BOOLEAN fShowOtherSAMHighLight;
+	BOOLEAN fShowDrassenSAMHighLight;
+	UINT32 uiEnvWeather;
+	UINT8 ubDefaultButton;
+	BOOLEAN fSkyriderEmptyHelpGiven;
+	BOOLEAN fEnterMapDueToContract;
+	UINT8 ubHelicopterHitsTaken;
+	UINT8 ubQuitType;
+	BOOLEAN fSkyriderSaidCongratsOnTakingSAM;
+	INT16 sContractRehireSoldierID;
+	GAME_OPTIONS GameOptions;
+	UINT32 uiSeedNumber;
+	UINT32 uiBaseJA2Clock;
+	INT16 sCurInterfacePanel;
+	UINT8 ubSMCurrentMercID;
+	BOOLEAN fFirstTimeInMapScreen;
+	BOOLEAN fDisableDueToBattleRoster;
+	BOOLEAN fDisableMapInterfaceDueToBattle;
+	INT32 sBoxerGridNo[3];
+	UINT8 ubBoxerID[3];
+	BOOLEAN fBoxerFought[3];
+	BOOLEAN fHelicopterDestroyed;
+	BOOLEAN fShowMapScreenHelpText;
+	INT32 iSortStateForMapScreenList;
+	BOOLEAN fFoundTixa;
+	UINT32 uiTimeOfLastSkyriderMonologue;
+	BOOLEAN fShowCambriaHospitalHighLight;
+	BOOLEAN fSkyRiderSetUp;
+	BOOLEAN fRefuelingSiteAvailable[2];
+	VROldMEANWHILE_DEFINITION gCurrentMeanwhileDef;
+	BOOLEAN ubPlayerProgressSkyriderLastCommentedOn;
+	BOOLEAN gfMeanwhileTryingToStart;
+	BOOLEAN gfInMeanwhile;
+	INT16 sDeadMercs[20][10];
+	INT8 gbPublicNoiseLevel[11];
+	UINT8 gubScreenCount;
+	UINT16 usOldMeanWhileFlags;
+	INT32 iPortraitNumber;
+	INT16 sWorldSectorLocationOfFirstBattle;
+	BOOLEAN fUnReadMailFlag;
+	BOOLEAN fNewMailFlag;
+	BOOLEAN fOldUnReadFlag;
+	BOOLEAN fOldNewMailFlag;
+	BOOLEAN fShowMilitia;
+	BOOLEAN fNewFilesInFileViewer;
+	BOOLEAN fLastBoxingMatchWonByPlayer;
+	UINT32 uiUNUSED;
+	BOOLEAN fSamSiteFound[50];
+	UINT8 ubNumTerrorists;
+	UINT8 ubCambriaMedicalObjects;
+	BOOLEAN fDisableTacticalPanelButtons;
+	INT16 sSelMapX;
+	INT16 sSelMapY;
+	INT32 iCurrentMapSectorZ;
+	UINT16 usHasPlayerSeenHelpScreenInCurrentScreen;
+	BOOLEAN fHideHelpInAllScreens;
+	UINT8 ubBoxingMatchesWon;
+	UINT8 ubBoxersRests;
+	BOOLEAN fBoxersResting;
+	UINT8 ubDesertTemperature;
+	UINT8 ubGlobalTemperature;
+	INT16 sMercArriveSectorX;
+	INT16 sMercArriveSectorY;
+	BOOLEAN fCreatureMeanwhileScenePlayed;
+	UINT8 ubPlayerNum;
+	BOOLEAN fPersistantPBI;
+	UINT8 ubEnemyEncounterCode;
+	BOOLEAN ubExplicitEnemyEncounterCode;
+	BOOLEAN fBlitBattleSectorLocator;
+	UINT8 ubPBSectorX;
+	UINT8 ubPBSectorY;
+	UINT8 ubPBSectorZ;
+	BOOLEAN fCantRetreatInPBI;
+	BOOLEAN fExplosionQueueActive;
+	UINT8 ubUnused[1];
+	UINT32 uiMeanWhileFlags;
+	INT8 bSelectedInfoChar;
+	INT8 bHospitalPriceModifier;
+	INT8 bUnused2[2];
+	INT32 iHospitalTempBalance;
+	INT32 iHospitalRefund;
+	INT8 fPlayerTeamSawJoey;
+	INT8 fMikeShouldSayHi;
+	INT32 iTotalOwedForFacilityOperationsToday;
+	INT16 sSkyriderCostModifier;
+	BOOLEAN fOutstandingFacilityDebt;
+	UINT32 uiTotalUpkeepForMilitia;
+	UINT32 sMercArrivalGridNo;
+	UINT8 ubManualRestrictMilitia[256];
+	BOOLEAN HiddenNames[500];
+	UINT8 ubHelicopterHoursToRepair;
+	UINT8 ubHelicopterBasicRepairsSoFar;
+	UINT8 ubHelicopterSeriousRepairsSoFar;
+	UINT8 ubHelicopterHoverTime;
+	UINT8 ubHelicopterTimeToFullRefuel;
+	INT32 iTotalEarnedForFacilityOperationsToday;
+	UINT8 ubFiller[266];
+};
+#pragma pack( pop )
+static_assert( sizeof( VROldGENERAL_SAVE_INFO ) == 2252, "old GENERAL_SAVE_INFO: size measured in the old saves" );
+static_assert( offsetof( VROldGENERAL_SAVE_INFO, ubSMCurrentMercID ) == 602, "old GENERAL_SAVE_INFO: offset measured in the old saves" );
+
+// Copies the 112 fields old and new GENERAL_SAVE_INFO share. Not copied: pointers, fillers, and
+//   translated: soldier slots and profile numbers (usSelectedSoldier, sContractRehireSoldierID, ubSMCurrentMercID)
+//   one byte then, two now, copied as they are (none may hold a soldier slot or profile): bSelectedInfoChar
+//   dropped (only the old structure has them): fShowAircraftFlag, fShowMobileRestrictionsFlag, ubManualRestrictMilitia
+//   left alone (not plain values): GameOptions (GAME_OPTIONS), ubBoxerID (an array of SoldierID: translate by hand)
+//   kept from today's data (who the character is, or copied by hand): gCurrentMeanwhileDef, sDeadMercs, HiddenNames
+//   only today's structure has: usMapDisplayColourMode
+template <class T>
+inline void VRCopyOldGENERAL_SAVE_INFO( const VROldGENERAL_SAVE_INFO& o, T& n )
+{
+	n.uiCurrentScreen = static_cast<decltype( n.uiCurrentScreen )>( o.uiCurrentScreen );
+	n.uiCurrentUniqueSoldierId = static_cast<decltype( n.uiCurrentUniqueSoldierId )>( o.uiCurrentUniqueSoldierId );
+	n.ubMusicMode = static_cast<decltype( n.ubMusicMode )>( o.ubMusicMode );
+	n.fHavePurchasedItemsFromTony = static_cast<decltype( n.fHavePurchasedItemsFromTony )>( o.fHavePurchasedItemsFromTony );
+	n.usSelectedSoldier = static_cast<decltype( n.usSelectedSoldier )>( (UINT16)VROldSoldierSlot( o.usSelectedSoldier ) );
+	n.sRenderCenterX = static_cast<decltype( n.sRenderCenterX )>( o.sRenderCenterX );
+	n.sRenderCenterY = static_cast<decltype( n.sRenderCenterY )>( o.sRenderCenterY );
+	n.fAtLeastOneMercWasHired = static_cast<decltype( n.fAtLeastOneMercWasHired )>( o.fAtLeastOneMercWasHired );
+	n.fShowItemsFlag = static_cast<decltype( n.fShowItemsFlag )>( o.fShowItemsFlag );
+	n.fShowTownFlag = static_cast<decltype( n.fShowTownFlag )>( o.fShowTownFlag );
+	n.fShowTeamFlag = static_cast<decltype( n.fShowTeamFlag )>( o.fShowTeamFlag );
+	n.fShowMineFlag = static_cast<decltype( n.fShowMineFlag )>( o.fShowMineFlag );
+	n.fHelicopterAvailable = static_cast<decltype( n.fHelicopterAvailable )>( o.fHelicopterAvailable );
+	n.iHelicopterVehicleId = static_cast<decltype( n.iHelicopterVehicleId )>( o.iHelicopterVehicleId );
+	n.iTotalHeliDistanceSinceRefuel = static_cast<decltype( n.iTotalHeliDistanceSinceRefuel )>( o.iTotalHeliDistanceSinceRefuel );
+	n.iTotalAccumulatedCostByPlayer = static_cast<decltype( n.iTotalAccumulatedCostByPlayer )>( o.iTotalAccumulatedCostByPlayer );
+	n.fSkyRiderAvailable = static_cast<decltype( n.fSkyRiderAvailable )>( o.fSkyRiderAvailable );
+	n.UNUSEDfSkyriderMonologue = static_cast<decltype( n.UNUSEDfSkyriderMonologue )>( o.UNUSEDfSkyriderMonologue );
+	for ( size_t i = 0; i < VR_OLD_MIN( VR_OLD_COUNT( n.UNUSED ), VR_OLD_COUNT( o.UNUSED ) ); ++i ) for ( size_t j = 0; j < VR_OLD_MIN( VR_OLD_COUNT( n.UNUSED[0] ), VR_OLD_COUNT( o.UNUSED[0] ) ); ++j ) n.UNUSED[i][j] = static_cast<std::remove_reference<decltype( n.UNUSED[0][0] )>::type>( o.UNUSED[i][j] );
+	n.fHelicopterIsAirBorne = static_cast<decltype( n.fHelicopterIsAirBorne )>( o.fHelicopterIsAirBorne );
+	n.fHeliReturnStraightToBase = static_cast<decltype( n.fHeliReturnStraightToBase )>( o.fHeliReturnStraightToBase );
+	n.fHoveringHelicopter = static_cast<decltype( n.fHoveringHelicopter )>( o.fHoveringHelicopter );
+	n.uiStartHoverTime = static_cast<decltype( n.uiStartHoverTime )>( o.uiStartHoverTime );
+	n.uiHelicopterSkyriderTalkState = static_cast<decltype( n.uiHelicopterSkyriderTalkState )>( o.uiHelicopterSkyriderTalkState );
+	n.fShowEstoniRefuelHighLight = static_cast<decltype( n.fShowEstoniRefuelHighLight )>( o.fShowEstoniRefuelHighLight );
+	n.fShowOtherSAMHighLight = static_cast<decltype( n.fShowOtherSAMHighLight )>( o.fShowOtherSAMHighLight );
+	n.fShowDrassenSAMHighLight = static_cast<decltype( n.fShowDrassenSAMHighLight )>( o.fShowDrassenSAMHighLight );
+	n.uiEnvWeather = static_cast<decltype( n.uiEnvWeather )>( o.uiEnvWeather );
+	n.ubDefaultButton = static_cast<decltype( n.ubDefaultButton )>( o.ubDefaultButton );
+	n.fSkyriderEmptyHelpGiven = static_cast<decltype( n.fSkyriderEmptyHelpGiven )>( o.fSkyriderEmptyHelpGiven );
+	n.fEnterMapDueToContract = static_cast<decltype( n.fEnterMapDueToContract )>( o.fEnterMapDueToContract );
+	n.ubHelicopterHitsTaken = static_cast<decltype( n.ubHelicopterHitsTaken )>( o.ubHelicopterHitsTaken );
+	n.ubQuitType = static_cast<decltype( n.ubQuitType )>( o.ubQuitType );
+	n.fSkyriderSaidCongratsOnTakingSAM = static_cast<decltype( n.fSkyriderSaidCongratsOnTakingSAM )>( o.fSkyriderSaidCongratsOnTakingSAM );
+	n.sContractRehireSoldierID = static_cast<decltype( n.sContractRehireSoldierID )>( (UINT16)VROldSoldierSlot( o.sContractRehireSoldierID ) );
+	n.uiSeedNumber = static_cast<decltype( n.uiSeedNumber )>( o.uiSeedNumber );
+	n.uiBaseJA2Clock = static_cast<decltype( n.uiBaseJA2Clock )>( o.uiBaseJA2Clock );
+	n.sCurInterfacePanel = static_cast<decltype( n.sCurInterfacePanel )>( o.sCurInterfacePanel );
+	n.ubSMCurrentMercID = VROldSoldierSlot( o.ubSMCurrentMercID );
+	n.fFirstTimeInMapScreen = static_cast<decltype( n.fFirstTimeInMapScreen )>( o.fFirstTimeInMapScreen );
+	n.fDisableDueToBattleRoster = static_cast<decltype( n.fDisableDueToBattleRoster )>( o.fDisableDueToBattleRoster );
+	n.fDisableMapInterfaceDueToBattle = static_cast<decltype( n.fDisableMapInterfaceDueToBattle )>( o.fDisableMapInterfaceDueToBattle );
+	for ( size_t i = 0; i < VR_OLD_MIN( VR_OLD_COUNT( n.sBoxerGridNo ), VR_OLD_COUNT( o.sBoxerGridNo ) ); ++i ) n.sBoxerGridNo[i] = static_cast<std::remove_reference<decltype( n.sBoxerGridNo[0] )>::type>( o.sBoxerGridNo[i] );
+	for ( size_t i = 0; i < VR_OLD_MIN( VR_OLD_COUNT( n.fBoxerFought ), VR_OLD_COUNT( o.fBoxerFought ) ); ++i ) n.fBoxerFought[i] = static_cast<std::remove_reference<decltype( n.fBoxerFought[0] )>::type>( o.fBoxerFought[i] );
+	n.fHelicopterDestroyed = static_cast<decltype( n.fHelicopterDestroyed )>( o.fHelicopterDestroyed );
+	n.fShowMapScreenHelpText = static_cast<decltype( n.fShowMapScreenHelpText )>( o.fShowMapScreenHelpText );
+	n.iSortStateForMapScreenList = static_cast<decltype( n.iSortStateForMapScreenList )>( o.iSortStateForMapScreenList );
+	n.fFoundTixa = static_cast<decltype( n.fFoundTixa )>( o.fFoundTixa );
+	n.uiTimeOfLastSkyriderMonologue = static_cast<decltype( n.uiTimeOfLastSkyriderMonologue )>( o.uiTimeOfLastSkyriderMonologue );
+	n.fShowCambriaHospitalHighLight = static_cast<decltype( n.fShowCambriaHospitalHighLight )>( o.fShowCambriaHospitalHighLight );
+	n.fSkyRiderSetUp = static_cast<decltype( n.fSkyRiderSetUp )>( o.fSkyRiderSetUp );
+	for ( size_t i = 0; i < VR_OLD_MIN( VR_OLD_COUNT( n.fRefuelingSiteAvailable ), VR_OLD_COUNT( o.fRefuelingSiteAvailable ) ); ++i ) n.fRefuelingSiteAvailable[i] = static_cast<std::remove_reference<decltype( n.fRefuelingSiteAvailable[0] )>::type>( o.fRefuelingSiteAvailable[i] );
+	n.ubPlayerProgressSkyriderLastCommentedOn = static_cast<decltype( n.ubPlayerProgressSkyriderLastCommentedOn )>( o.ubPlayerProgressSkyriderLastCommentedOn );
+	n.gfMeanwhileTryingToStart = static_cast<decltype( n.gfMeanwhileTryingToStart )>( o.gfMeanwhileTryingToStart );
+	n.gfInMeanwhile = static_cast<decltype( n.gfInMeanwhile )>( o.gfInMeanwhile );
+	for ( size_t i = 0; i < VR_OLD_MIN( VR_OLD_COUNT( n.gbPublicNoiseLevel ), VR_OLD_COUNT( o.gbPublicNoiseLevel ) ); ++i ) n.gbPublicNoiseLevel[i] = static_cast<std::remove_reference<decltype( n.gbPublicNoiseLevel[0] )>::type>( o.gbPublicNoiseLevel[i] );
+	n.gubScreenCount = static_cast<decltype( n.gubScreenCount )>( o.gubScreenCount );
+	n.usOldMeanWhileFlags = static_cast<decltype( n.usOldMeanWhileFlags )>( o.usOldMeanWhileFlags );
+	n.iPortraitNumber = static_cast<decltype( n.iPortraitNumber )>( o.iPortraitNumber );
+	n.sWorldSectorLocationOfFirstBattle = static_cast<decltype( n.sWorldSectorLocationOfFirstBattle )>( o.sWorldSectorLocationOfFirstBattle );
+	n.fUnReadMailFlag = static_cast<decltype( n.fUnReadMailFlag )>( o.fUnReadMailFlag );
+	n.fNewMailFlag = static_cast<decltype( n.fNewMailFlag )>( o.fNewMailFlag );
+	n.fOldUnReadFlag = static_cast<decltype( n.fOldUnReadFlag )>( o.fOldUnReadFlag );
+	n.fOldNewMailFlag = static_cast<decltype( n.fOldNewMailFlag )>( o.fOldNewMailFlag );
+	n.fShowMilitia = static_cast<decltype( n.fShowMilitia )>( o.fShowMilitia );
+	n.fNewFilesInFileViewer = static_cast<decltype( n.fNewFilesInFileViewer )>( o.fNewFilesInFileViewer );
+	n.fLastBoxingMatchWonByPlayer = static_cast<decltype( n.fLastBoxingMatchWonByPlayer )>( o.fLastBoxingMatchWonByPlayer );
+	n.uiUNUSED = static_cast<decltype( n.uiUNUSED )>( o.uiUNUSED );
+	for ( size_t i = 0; i < VR_OLD_MIN( VR_OLD_COUNT( n.fSamSiteFound ), VR_OLD_COUNT( o.fSamSiteFound ) ); ++i ) n.fSamSiteFound[i] = static_cast<std::remove_reference<decltype( n.fSamSiteFound[0] )>::type>( o.fSamSiteFound[i] );
+	n.ubNumTerrorists = static_cast<decltype( n.ubNumTerrorists )>( o.ubNumTerrorists );
+	n.ubCambriaMedicalObjects = static_cast<decltype( n.ubCambriaMedicalObjects )>( o.ubCambriaMedicalObjects );
+	n.fDisableTacticalPanelButtons = static_cast<decltype( n.fDisableTacticalPanelButtons )>( o.fDisableTacticalPanelButtons );
+	n.sSelMapX = static_cast<decltype( n.sSelMapX )>( o.sSelMapX );
+	n.sSelMapY = static_cast<decltype( n.sSelMapY )>( o.sSelMapY );
+	n.iCurrentMapSectorZ = static_cast<decltype( n.iCurrentMapSectorZ )>( o.iCurrentMapSectorZ );
+	n.usHasPlayerSeenHelpScreenInCurrentScreen = static_cast<decltype( n.usHasPlayerSeenHelpScreenInCurrentScreen )>( o.usHasPlayerSeenHelpScreenInCurrentScreen );
+	n.fHideHelpInAllScreens = static_cast<decltype( n.fHideHelpInAllScreens )>( o.fHideHelpInAllScreens );
+	n.ubBoxingMatchesWon = static_cast<decltype( n.ubBoxingMatchesWon )>( o.ubBoxingMatchesWon );
+	n.ubBoxersRests = static_cast<decltype( n.ubBoxersRests )>( o.ubBoxersRests );
+	n.fBoxersResting = static_cast<decltype( n.fBoxersResting )>( o.fBoxersResting );
+	n.ubDesertTemperature = static_cast<decltype( n.ubDesertTemperature )>( o.ubDesertTemperature );
+	n.ubGlobalTemperature = static_cast<decltype( n.ubGlobalTemperature )>( o.ubGlobalTemperature );
+	n.sMercArriveSectorX = static_cast<decltype( n.sMercArriveSectorX )>( o.sMercArriveSectorX );
+	n.sMercArriveSectorY = static_cast<decltype( n.sMercArriveSectorY )>( o.sMercArriveSectorY );
+	n.fCreatureMeanwhileScenePlayed = static_cast<decltype( n.fCreatureMeanwhileScenePlayed )>( o.fCreatureMeanwhileScenePlayed );
+	n.ubPlayerNum = static_cast<decltype( n.ubPlayerNum )>( o.ubPlayerNum );
+	n.fPersistantPBI = static_cast<decltype( n.fPersistantPBI )>( o.fPersistantPBI );
+	n.ubEnemyEncounterCode = static_cast<decltype( n.ubEnemyEncounterCode )>( o.ubEnemyEncounterCode );
+	n.ubExplicitEnemyEncounterCode = static_cast<decltype( n.ubExplicitEnemyEncounterCode )>( o.ubExplicitEnemyEncounterCode );
+	n.fBlitBattleSectorLocator = static_cast<decltype( n.fBlitBattleSectorLocator )>( o.fBlitBattleSectorLocator );
+	n.ubPBSectorX = static_cast<decltype( n.ubPBSectorX )>( o.ubPBSectorX );
+	n.ubPBSectorY = static_cast<decltype( n.ubPBSectorY )>( o.ubPBSectorY );
+	n.ubPBSectorZ = static_cast<decltype( n.ubPBSectorZ )>( o.ubPBSectorZ );
+	n.fCantRetreatInPBI = static_cast<decltype( n.fCantRetreatInPBI )>( o.fCantRetreatInPBI );
+	n.fExplosionQueueActive = static_cast<decltype( n.fExplosionQueueActive )>( o.fExplosionQueueActive );
+	for ( size_t i = 0; i < VR_OLD_MIN( VR_OLD_COUNT( n.ubUnused ), VR_OLD_COUNT( o.ubUnused ) ); ++i ) n.ubUnused[i] = static_cast<std::remove_reference<decltype( n.ubUnused[0] )>::type>( o.ubUnused[i] );
+	n.uiMeanWhileFlags = static_cast<decltype( n.uiMeanWhileFlags )>( o.uiMeanWhileFlags );
+	n.bSelectedInfoChar = static_cast<decltype( n.bSelectedInfoChar )>( o.bSelectedInfoChar );
+	n.bHospitalPriceModifier = static_cast<decltype( n.bHospitalPriceModifier )>( o.bHospitalPriceModifier );
+	for ( size_t i = 0; i < VR_OLD_MIN( VR_OLD_COUNT( n.bUnused2 ), VR_OLD_COUNT( o.bUnused2 ) ); ++i ) n.bUnused2[i] = static_cast<std::remove_reference<decltype( n.bUnused2[0] )>::type>( o.bUnused2[i] );
+	n.iHospitalTempBalance = static_cast<decltype( n.iHospitalTempBalance )>( o.iHospitalTempBalance );
+	n.iHospitalRefund = static_cast<decltype( n.iHospitalRefund )>( o.iHospitalRefund );
+	n.fPlayerTeamSawJoey = static_cast<decltype( n.fPlayerTeamSawJoey )>( o.fPlayerTeamSawJoey );
+	n.fMikeShouldSayHi = static_cast<decltype( n.fMikeShouldSayHi )>( o.fMikeShouldSayHi );
+	n.iTotalOwedForFacilityOperationsToday = static_cast<decltype( n.iTotalOwedForFacilityOperationsToday )>( o.iTotalOwedForFacilityOperationsToday );
+	n.sSkyriderCostModifier = static_cast<decltype( n.sSkyriderCostModifier )>( o.sSkyriderCostModifier );
+	n.fOutstandingFacilityDebt = static_cast<decltype( n.fOutstandingFacilityDebt )>( o.fOutstandingFacilityDebt );
+	n.uiTotalUpkeepForMilitia = static_cast<decltype( n.uiTotalUpkeepForMilitia )>( o.uiTotalUpkeepForMilitia );
+	n.sMercArrivalGridNo = static_cast<decltype( n.sMercArrivalGridNo )>( o.sMercArrivalGridNo );
+	n.ubHelicopterHoursToRepair = static_cast<decltype( n.ubHelicopterHoursToRepair )>( o.ubHelicopterHoursToRepair );
+	n.ubHelicopterBasicRepairsSoFar = static_cast<decltype( n.ubHelicopterBasicRepairsSoFar )>( o.ubHelicopterBasicRepairsSoFar );
+	n.ubHelicopterSeriousRepairsSoFar = static_cast<decltype( n.ubHelicopterSeriousRepairsSoFar )>( o.ubHelicopterSeriousRepairsSoFar );
+	n.ubHelicopterHoverTime = static_cast<decltype( n.ubHelicopterHoverTime )>( o.ubHelicopterHoverTime );
+	n.ubHelicopterTimeToFullRefuel = static_cast<decltype( n.ubHelicopterTimeToFullRefuel )>( o.ubHelicopterTimeToFullRefuel );
+	n.iTotalEarnedForFacilityOperationsToday = static_cast<decltype( n.iTotalEarnedForFacilityOperationsToday )>( o.iTotalEarnedForFacilityOperationsToday );
 }
 
 // MERCPROFILESTRUCT as old V:R wrote it (source\Tactical\soldier profile type.h), 840 bytes
