@@ -68,6 +68,10 @@ static void VROldSaveCopy( const std::string& file, int iSlot, VROldSaveLog Log 
 
 	CHAR8 zName[ 512 ];
 	CreateSavedGameFileNameFromNumber( VROldSaveSlotNumber( iSlot ), zName );
+	// FileOpen does not shorten a file that is there, whatever its flags say: the end of a longer one
+	// would stay behind the copy (SaveGame deletes first as well)
+	if ( FileExists( zName ) )
+		FileDelete( zName );
 	HWFILE hFile = FileOpen( zName, FILE_ACCESS_WRITE | FILE_CREATE_ALWAYS, FALSE );
 	if ( !hFile )
 	{
@@ -211,6 +215,15 @@ static void VROldSaveReport( VROldSaveLog Log )
 			for ( int i = 0; i < 30; ++i )
 				szName[ i ] = ( profile.zName[ i ] < 128 ) ? (char)profile.zName[ i ] : '?';
 			szName[ 30 ] = 0;
+			// the soldier has the name of the old game, the profile that of today's number
+			if ( wcsncmp( pSoldier->name, profile.zNickname, 10 ) )
+			{
+				char szProfileNick[ 11 ];
+				for ( int i = 0; i < 10; ++i )
+					szProfileNick[ i ] = ( profile.zNickname[ i ] < 128 ) ? (char)profile.zNickname[ i ] : '?';
+				szProfileNick[ 10 ] = 0;
+				Log( "    FAULT? the soldier %s has the profile of \"%s\"", szNick, szProfileNick );
+			}
 			Log( "    profile \"%s\", type %u, face %u, voice %u, background %u, pay %d a day %u a week, traits %u %u %u %u, animation %u",
 				szName, profile.Type, profile.ubFaceIndex, profile.usVoiceIndex, profile.usBackground, profile.sSalary, profile.uiWeeklySalary,
 				pSoldier->stats.ubSkillTraits[ 0 ], pSoldier->stats.ubSkillTraits[ 1 ], pSoldier->stats.ubSkillTraits[ 2 ], pSoldier->stats.ubSkillTraits[ 3 ],

@@ -227,12 +227,10 @@ void VRBeginOldSaveLoad( SAVED_GAME_HEADER* pHeader )
 		gusVROldProfileMap[ i ] = (ProfileID)i;
 	for ( UINT32 p = 0; p < NUM_PROFILES; ++p )
 	{
-		if ( VRIsVRProfile( (ProfileID)p ) )
-		{
-			const ProfileID old = VROldSlot( (ProfileID)p );
-			if ( old < 256 )
-				gusVROldProfileMap[ old ] = (ProfileID)p;
-		}
+		// ...and the six merged with 1.13's characters have 1.13's numbers today, below the shift
+		const ProfileID old = VROldSlot( (ProfileID)p );
+		if ( ( VRIsVRProfile( (ProfileID)p ) || ( p < VR_PROFILE_SHIFT && old != p ) ) && old < 256 )
+			gusVROldProfileMap[ old ] = (ProfileID)p;
 	}
 
 	// An old save opens on the strategic map, whatever screen it was saved in (docs/old-saves.md,
