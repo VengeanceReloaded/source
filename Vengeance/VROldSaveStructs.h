@@ -15,6 +15,7 @@
 #include "Campaign Types.h"
 #include "Strategic Movement.h"
 #include "Meanwhile.h"
+#include "Vehicles.h"
 #include <cstddef>
 #include <cstring>
 #include <type_traits>
@@ -1631,6 +1632,71 @@ inline void VRCopyOldGENERAL_SAVE_INFO( const VROldGENERAL_SAVE_INFO& o, T& n )
 	n.ubHelicopterHoverTime = static_cast<decltype( n.ubHelicopterHoverTime )>( o.ubHelicopterHoverTime );
 	n.ubHelicopterTimeToFullRefuel = static_cast<decltype( n.ubHelicopterTimeToFullRefuel )>( o.ubHelicopterTimeToFullRefuel );
 	n.iTotalEarnedForFacilityOperationsToday = static_cast<decltype( n.iTotalEarnedForFacilityOperationsToday )>( o.iTotalEarnedForFacilityOperationsToday );
+}
+
+// VEHICLETYPE as old V:R wrote it (source\Tactical\Vehicles.h), 132 bytes
+#pragma pack( push, 4 )
+struct VROldVEHICLETYPE
+{
+	PathStPtr pMercPath;
+	UINT8 ubMovementGroup;
+	UINT8 ubVehicleType;
+	INT16 sSectorX;
+	INT16 sSectorY;
+	INT16 sSectorZ;
+	BOOLEAN fBetweenSectors;
+	INT32 sGridNo;
+	void* pPassengers[10];
+	UINT8 ubDriver;
+	INT16 sInternalHitLocations[6];
+	INT16 sArmourType;
+	INT16 sExternalArmorLocationsStatus[6];
+	INT16 sCriticalHits[7];
+	INT32 iOnSound;
+	INT32 iOffSound;
+	INT32 iMoveSound;
+	INT32 iOutOfSound;
+	BOOLEAN fFunctional;
+	BOOLEAN fDestroyed;
+	INT32 iMovementSoundID;
+	UINT8 ubProfileID;
+	BOOLEAN fValid;
+};
+#pragma pack( pop )
+static_assert( sizeof( VROldVEHICLETYPE ) == 132, "old VEHICLETYPE: size measured in the old saves" );
+static_assert( offsetof( VROldVEHICLETYPE, ubVehicleType ) == 5, "old VEHICLETYPE: offset measured in the old saves" );
+static_assert( offsetof( VROldVEHICLETYPE, sSectorX ) == 6, "old VEHICLETYPE: offset measured in the old saves" );
+static_assert( offsetof( VROldVEHICLETYPE, ubDriver ) == 60, "old VEHICLETYPE: offset measured in the old saves" );
+static_assert( offsetof( VROldVEHICLETYPE, ubProfileID ) == 128, "old VEHICLETYPE: offset measured in the old saves" );
+
+// Copies the 18 fields old and new VEHICLETYPE share. Not copied: pointers, fillers, and
+//   translated: soldier slots and profile numbers (ubDriver)
+//   one byte then, two now, copied as they are (none may hold a soldier slot or profile): none
+//   dropped (only the old structure has them): none
+//   left alone (not plain values): none
+//   kept from today's data (who the character is, or copied by hand): ubVehicleType, ubProfileID
+//   only today's structure has: none
+inline void VRCopyOldVEHICLETYPE( const VROldVEHICLETYPE& o, VEHICLETYPE& n )
+{
+	n.ubMovementGroup = static_cast<decltype( n.ubMovementGroup )>( o.ubMovementGroup );
+	n.sSectorX = static_cast<decltype( n.sSectorX )>( o.sSectorX );
+	n.sSectorY = static_cast<decltype( n.sSectorY )>( o.sSectorY );
+	n.sSectorZ = static_cast<decltype( n.sSectorZ )>( o.sSectorZ );
+	n.fBetweenSectors = static_cast<decltype( n.fBetweenSectors )>( o.fBetweenSectors );
+	n.sGridNo = static_cast<decltype( n.sGridNo )>( o.sGridNo );
+	n.ubDriver = VROldSoldierSlot( o.ubDriver );
+	for ( size_t i = 0; i < VR_OLD_MIN( VR_OLD_COUNT( n.sInternalHitLocations ), VR_OLD_COUNT( o.sInternalHitLocations ) ); ++i ) n.sInternalHitLocations[i] = static_cast<std::remove_reference<decltype( n.sInternalHitLocations[0] )>::type>( o.sInternalHitLocations[i] );
+	n.sArmourType = static_cast<decltype( n.sArmourType )>( o.sArmourType );
+	for ( size_t i = 0; i < VR_OLD_MIN( VR_OLD_COUNT( n.sExternalArmorLocationsStatus ), VR_OLD_COUNT( o.sExternalArmorLocationsStatus ) ); ++i ) n.sExternalArmorLocationsStatus[i] = static_cast<std::remove_reference<decltype( n.sExternalArmorLocationsStatus[0] )>::type>( o.sExternalArmorLocationsStatus[i] );
+	for ( size_t i = 0; i < VR_OLD_MIN( VR_OLD_COUNT( n.sCriticalHits ), VR_OLD_COUNT( o.sCriticalHits ) ); ++i ) n.sCriticalHits[i] = static_cast<std::remove_reference<decltype( n.sCriticalHits[0] )>::type>( o.sCriticalHits[i] );
+	n.iOnSound = static_cast<decltype( n.iOnSound )>( o.iOnSound );
+	n.iOffSound = static_cast<decltype( n.iOffSound )>( o.iOffSound );
+	n.iMoveSound = static_cast<decltype( n.iMoveSound )>( o.iMoveSound );
+	n.iOutOfSound = static_cast<decltype( n.iOutOfSound )>( o.iOutOfSound );
+	n.fFunctional = static_cast<decltype( n.fFunctional )>( o.fFunctional );
+	n.fDestroyed = static_cast<decltype( n.fDestroyed )>( o.fDestroyed );
+	n.iMovementSoundID = static_cast<decltype( n.iMovementSoundID )>( o.iMovementSoundID );
+	n.fValid = static_cast<decltype( n.fValid )>( o.fValid );
 }
 
 // MERCPROFILESTRUCT as old V:R wrote it (source\Tactical\soldier profile type.h), 840 bytes

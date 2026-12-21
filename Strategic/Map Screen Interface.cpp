@@ -1,4 +1,5 @@
 #include "Map Screen Interface.h"
+#include "VROldSave.h"	// VR: campaigns saved in old V:R
 #include "VRStory.h"	// VR: V:R's quests
 	#include "Map Screen Interface Map.h"
 	#include "Render Dirty.h"
@@ -6966,7 +6967,7 @@ BOOLEAN LoadLeaveItemList(CHAR8** ppBuffer)
 	InitLeaveList();
 
 	//loop through all the lists
-	for ( iCounter = 0; iCounter < NUM_LEAVE_LIST_SLOTS; iCounter++ )
+	for ( iCounter = 0; iCounter < (INT32)VRLeaveListSlotsInSave( NUM_LEAVE_LIST_SLOTS ); iCounter++ )	// VR: 38 slots in an old V:R save, see Vengeance/VROldSave.h
 	{
 		// load the flag that specifis that a node DOES exist
 		if ( !LoadDataFromBuffer(&fNodeExists, *ppBuffer, sizeof(BOOLEAN), "Leave List Node Exists") )
@@ -7031,7 +7032,7 @@ BOOLEAN LoadLeaveItemList(CHAR8** ppBuffer)
 	}
 
 	//Load the leave list profile id's
-	for ( iCounter = 0; iCounter < NUM_LEAVE_LIST_SLOTS; iCounter++ )
+	for ( iCounter = 0; iCounter < (INT32)VRLeaveListSlotsInSave( NUM_LEAVE_LIST_SLOTS ); iCounter++ )	// VR: 38 slots in an old V:R save, see Vengeance/VROldSave.h
 	{
 		if ( !LoadDataFromBuffer(&guiLeaveListOwnerProfileId[iCounter], *ppBuffer, sizeof(UINT32), "Leave List Owner Profile Id") )
 		{
@@ -7039,6 +7040,7 @@ BOOLEAN LoadLeaveItemList(CHAR8** ppBuffer)
 		}
 	}
 
+	if ( VRLoadingOldSave() ) VRFixOldLeaveListOwners();	// VR: old profile numbers
 	return(TRUE);
 }
 

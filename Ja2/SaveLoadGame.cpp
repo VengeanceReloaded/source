@@ -1105,7 +1105,7 @@ BOOLEAN MERC_LEAVE_ITEM::Load(CHAR8** ppBuffer)
 	//if we are at the most current version, then fine
 	if ( guiCurrentSaveGameVersion >= NIV_SAVEGAME_DATATYPE_CHANGE )
 	{
-		if ( !this->object.Load(ppBuffer) )
+		if ( !( VRLoadingOldSave() ? VRLoadOldObject( ppBuffer, &this->object ) : this->object.Load(ppBuffer) ) )	// VR: an old item, see Vengeance/VROldSave.h
 		{
 			return FALSE;
 		}
@@ -1163,6 +1163,7 @@ BOOLEAN ITEM_CURSOR_SAVE_INFO::Load(CHAR8** ppBuffer)
 	if ( guiCurrentSaveGameVersion >= NIV_SAVEGAME_DATATYPE_CHANGE )
 	{
 		//3 bytes of info, screw being neat
+		if ( VRLoadingOldSave() ) return( VRLoadOldItemCursor( ppBuffer, this ) );	// VR: an old V:R save, see Vengeance/VROldSave.h
 		if ( !LoadDataFromBuffer(this, *ppBuffer, SIZEOF_ITEM_CURSOR_SAVE_INFO_POD, "ITEM_CURSOR_SAVE_INFO") )
 		{
 			return FALSE;
@@ -7057,6 +7058,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 
 
 	LoadMineStatusFromSavedGame(&fileBuffer);
+	if ( VRLoadingOldSave() ) VRFixOldMines();	// VR: head miners by old profile numbers, see Vengeance/VROldSave.h
 	if ( gfBufferLoadFailed )
 	{
 		DebugMsg(TOPIC_JA2, DBG_LEVEL_3, String("LoadMineStatusFromSavedGame failed"));
@@ -7315,7 +7317,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 
 	if( guiCurrentSaveGameVersion	>= 38 )
 	{
-		LoadWatchedLocsFromSavedGame(&fileBuffer);
+		VRLoadingOldSave() ? VRLoadOldWatchedLocs( &fileBuffer ) : LoadWatchedLocsFromSavedGame(&fileBuffer);	// VR: an old V:R save, see Vengeance/VROldSave.h
 		if ( gfBufferLoadFailed )
 		{
 			DebugMsg(TOPIC_JA2, DBG_LEVEL_3, String("LoadWatchedLocsFromSavedGame failed"));
@@ -7396,7 +7398,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 
 	if( guiCurrentSaveGameVersion >= 58 )
 	{
-		LoadMeanwhileDefsFromSaveGame(&fileBuffer);
+		VRLoadingOldSave() ? VRLoadOldMeanwhileDefs( &fileBuffer ) : LoadMeanwhileDefsFromSaveGame(&fileBuffer);	// VR: an old V:R save, see Vengeance/VROldSave.h
 		if ( gfBufferLoadFailed )
 		{
 			DebugMsg(TOPIC_JA2, DBG_LEVEL_3, String("LoadMeanwhileDefsFromSaveGame failed"));
@@ -7423,7 +7425,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 	{
 		// trash schedules loaded from map
 		DestroyAllSchedulesWithoutDestroyingEvents();
-		LoadSchedulesFromSave(&fileBuffer);
+		VRLoadingOldSave() ? VRLoadOldSchedules( &fileBuffer ) : LoadSchedulesFromSave(&fileBuffer);	// VR: an old V:R save, see Vengeance/VROldSave.h
 		if ( gfBufferLoadFailed )
 		{
 			DebugMsg(TOPIC_JA2, DBG_LEVEL_3, String("LoadSchedulesFromSave failed"));
@@ -7608,7 +7610,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 	{
 		ReportLoadProgress( L"Load New System Mercs Profiles...", 1 );
 
-		LoadNewSystemMercsFromSaveGame(&fileBuffer);
+		VRLoadingOldSave() ? VRSkipOldBlock( &fileBuffer, 6 * 255, "old profile types" ) : LoadNewSystemMercsFromSaveGame(&fileBuffer);	// VR: an old V:R save; which profile is what comes from today's data
 		if ( gfBufferLoadFailed )
 		{
 			DebugMsg(TOPIC_JA2, DBG_LEVEL_3, String("LoadNewSystemMercsFromSaveGame failed"));

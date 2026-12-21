@@ -12,6 +12,7 @@
 	#include "message.h"
 	#include "Text.h"
 	#include "TeamTurns.h"
+#include "VROldSave.h"	// VR: campaigns saved in old V:R
 	#include "Smell.h"
 	#include "Game Clock.h"
 	#include "Queen Command.h"
@@ -2619,6 +2620,7 @@ BOOLEAN	SaveTeamTurnsToTheSaveGameFile( HWFILE hFile )
 BOOLEAN	LoadTeamTurnsFromTheSavedGame(CHAR8** ppBuffer)
 {
 	DebugMsg(TOPIC_JA2INTERRUPT, DBG_LEVEL_3, "LoadTeamTurnsFromTheSavedGameFile");
+	if ( VRLoadingOldSave() ) return( VRLoadOldTeamTurns( ppBuffer ) );	// VR: an old V:R save, see Vengeance/VROldSave.h
 	UINT32	uiNumBytesRead;
 	TEAM_TURN_SAVE_STRUCT TeamTurnStruct;
 

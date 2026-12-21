@@ -1,4 +1,5 @@
 	#include "Vehicles.h"
+#include "VROldSave.h"	// VR: campaigns saved in old V:R
 #include "VRDriving.h"	// VR: who drives
 #include "VRPilot.h"	// VR: the helicopter needs a pilot
 #include "VRRoles.h"	// VR: roles rebuilt for V:R's characters
@@ -2400,7 +2401,7 @@ BOOLEAN LoadVehicleInformationFromSavedGame(CHAR8** ppBuffer, UINT32 uiSavedGame
 			if ( pVehicleList[cnt].fValid )
 			{
 				//load the vehicle info
-				LoadDataFromBuffer(&pVehicleList[cnt], *ppBuffer, sizeof(VEHICLETYPE), "VEHICLETYPE");
+				VRLoadingOldSave() ? VRLoadOldVehicle( ppBuffer, &pVehicleList[cnt] ) : LoadDataFromBuffer(&pVehicleList[cnt], *ppBuffer, sizeof(VEHICLETYPE), "VEHICLETYPE");	// VR: another layout then, see Vengeance/VROldSave.h
 
 				//
 				// Build the passenger list

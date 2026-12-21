@@ -51,6 +51,9 @@ OLD_CONSTANTS = {
     'NUM_BOXERS': 3,
     'MAX_NUMBER_OF_SAMS': 50,
     'MAX_NUMBER_OF_REFUEL_SITES': 2,
+    'MAXPASSENGERS': 10,
+    'NUMBER_OF_EXTERNAL_HIT_LOCATIONS_ON_VEHICLE': 6,
+    'NUMBER_OF_INTERNAL_HIT_LOCATIONS_IN_VEHICLE': 7,
     'NUMBER_OF_SQUADS': 20,
     'NUMBER_OF_SOLDIERS_PER_SQUAD': 10,
 }
@@ -135,6 +138,13 @@ SPECS = [
          keep_new=('HiddenNames', 'sDeadMercs', 'gCurrentMeanwhileDef'),
          soldier_fields=('usSelectedSoldier', 'sContractRehireSoldierID'),
          target='GENERAL_SAVE_INFO', template=True),
+    dict(name='VEHICLETYPE',
+         old=r'Tactical\Vehicles.h', old_typedef='VEHICLETYPE',
+         new=r'Tactical\Vehicles.h', new_typedef='VEHICLETYPE',
+         size=132, offsets={'ubVehicleType': 5, 'sSectorX': 6, 'ubDriver': 60, 'ubProfileID': 128},
+         # a vehicle type is a profile number with its own meaning: done by hand (VROldSaveStrategic.cpp)
+         keep_new=('ubVehicleType', 'ubProfileID'),
+         target='VEHICLETYPE'),
     dict(name='MERCPROFILESTRUCT',
          old=r'Tactical\soldier profile type.h', old_start=r'^class MERCPROFILESTRUCT\b', old_first=r'\bzName\s*\[', old_end=r'\bendOfPOD\s*;',
          new=r'Tactical\soldier profile type.h', new_start=r'^class MERCPROFILESTRUCT\b', new_first=r'\bzName\s*\[', new_end=r'\bendOfPOD\s*;',
@@ -149,7 +159,7 @@ SPECS = [
 ]
 
 # Today's headers of the target structures.
-INCLUDES = ['Soldier Control.h', 'Overhead.h', 'soldier profile type.h', 'Campaign Types.h', 'Strategic Movement.h', 'Meanwhile.h']
+INCLUDES = ['Soldier Control.h', 'Overhead.h', 'soldier profile type.h', 'Campaign Types.h', 'Strategic Movement.h', 'Meanwhile.h', 'Vehicles.h']
 
 # Old types inside old structures that are themselves old structures above.
 OLD_SUBTYPES = {'TacticalTeamType': 'VROldTacticalTeamType', 'MEANWHILE_DEFINITION': 'VROldMEANWHILE_DEFINITION'}

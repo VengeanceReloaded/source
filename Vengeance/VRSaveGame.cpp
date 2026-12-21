@@ -84,7 +84,9 @@ BOOLEAN VRSaveOwnBlocks( HWFILE hFile )
 
 BOOLEAN VRLoadOwnBlocks( CHAR8** ppBuffer )
 {
-	return( VRLoadGameOptions( ppBuffer ) && VRLoadSightingLists( ppBuffer ) && VRLoadDrugLists( ppBuffer ) && VRLoadWaitingDrugEffects( ppBuffer )
+	// an old V:R save has none of these blocks: its game options came with the old ones
+	// (VRTakeOldGameOptions); the rest start empty, as for any save from before their version
+	return( ( VRLoadingOldSave() || VRLoadGameOptions( ppBuffer ) ) && VRLoadSightingLists( ppBuffer ) && VRLoadDrugLists( ppBuffer ) && VRLoadWaitingDrugEffects( ppBuffer )
 		&& VRLoadMilitiaCommand( ppBuffer ) && VRLoadMilitiaCommanders( ppBuffer ) );
 }
 

@@ -1,4 +1,5 @@
 #include "VRVehicleList.h"
+#include "VROldSave.h"	// VR: campaigns saved in old V:R
 #include "VRSaveGame.h"
 #include "VRText.h"
 #include "Vehicles.h"
@@ -196,7 +197,13 @@ BOOLEAN VRSaveVehicleGroupCount( HWFILE hFile )
 BOOLEAN VRLoadVehicleGroupCount( CHAR8** ppBuffer )
 {
 	// saves from before VR_SAVE_VEHICLE_GROUPS, which held ten entries without a length, are not loaded at all
-	// (VR_SAVE_OLDEST_LOADABLE)
+	// (VR_SAVE_OLDEST_LOADABLE), except old V:R's, which held the ten of 1.13 (VROldSave.h)
+	if ( VRLoadingOldSave() )
+	{
+		gubVehicleMovementGroups.assign( MAX_VEHICLES, 0 );
+		return( TRUE );
+	}
+
 	UINT8 ubCount = 0;
 	if ( !LoadDataFromBuffer( &ubCount, *ppBuffer, sizeof( ubCount ), "V:R vehicle travel group count" ) )
 		return( FALSE );

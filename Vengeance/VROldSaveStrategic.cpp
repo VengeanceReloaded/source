@@ -5,6 +5,9 @@
 #include "Campaign Types.h"
 #include "Strategic Movement.h"
 #include "Squads.h"
+#include "Vehicles.h"
+#include "Strategic Mines.h"
+#include "VRProfiles.h"
 #include "BufferMan.h"
 #include <cstring>
 
@@ -127,4 +130,42 @@ BOOLEAN VRLoadOldEnemyGroup( CHAR8** ppBuffer, ENEMYGROUP* pEnemyGroup )
 	VRCopyOldENEMYGROUP( old, *pEnemyGroup );
 	pEnemyGroup->ubNumTanks = old.numTanks;
 	return( TRUE );
+}
+
+// ---------------------------------------------------------------------------------------------
+// Vehicles (section 21): 132 bytes then and now, the fields in other places. A vehicle's type is
+// a profile number with a meaning of its own: V:R's pickup and jeep have new numbers, and 163
+// and 164 are the helicopter and the tank here, not the I.M.P. slots the profile table had
+// there. The passengers are saved as profile numbers, which the loader looks up at once.
+
+static UINT16 VROldVehicleType( UINT32 uiOld )
+{
+	if ( uiOld == 160 )		return( VR_PICKUP );
+	if ( uiOld == 162 )		return( VR_JEEP );
+	return( (UINT16)uiOld );
+}
+
+BOOLEAN VRLoadOldVehicle( CHAR8** ppBuffer, VEHICLETYPE* pVehicle )
+{
+	VROldVEHICLETYPE old;
+	if ( !LoadDataFromBuffer( &old, *ppBuffer, sizeof( old ), "old VEHICLETYPE" ) )
+		return( FALSE );
+
+	VRCopyOldVEHICLETYPE( old, *pVehicle );
+	pVehicle->ubVehicleType = VROldVehicleType( old.ubVehicleType );
+	pVehicle->ubProfileID = VROldVehicleType( old.ubProfileID );
+	pVehicle->pMercPath = NULL;
+	for ( UINT32 i = 0; i < MAXPASSENGERS; ++i )
+	{
+		const UINT32 uiOld = (UINT32)(uintptr_t)old.pPassengers[ i ];
+		pVehicle->pPassengers[ i ] = (SOLDIERTYPE*)(uintptr_t)( ( uiOld == NO_PROFILE ) ? NO_PROFILE : VROldProfileNumber( uiOld ) );
+	}
+	return( TRUE );
+}
+
+// Mines (section 19): read as they are; the head miners are named by profile.
+void VRFixOldMines( void )
+{
+	for ( size_t i = 0; i < gHeadMinerData.size(); ++i )
+		gHeadMinerData[ i ].usProfileId = VROldProfileNumber( gHeadMinerData[ i ].usProfileId );
 }

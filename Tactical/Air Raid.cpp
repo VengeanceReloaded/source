@@ -1,5 +1,6 @@
 	#include "sgp.h"
 	#include "Air Raid.h"
+#include "VROldSave.h"	// VR: campaigns saved in old V:R
 	#include "Game Event Hook.h"
 	#include "Game Clock.h"
 	#include "strategicmap.h"
@@ -1373,6 +1374,7 @@ BOOLEAN LoadAirRaidInfoFromSaveGame(CHAR8** ppBuffer)
 	//Load the number of REAL_OBJECTs in the array
 	if ( !LoadDataFromBuffer(&sAirRaidSaveStruct, *ppBuffer, sizeof(AIR_RAID_SAVE_STRUCT), "AIR_RAID_SAVE_STRUCT") )
 		return false;
+	if ( VRLoadingOldSave() ) { sAirRaidSaveStruct.sRaidSoldierID = NOBODY; sAirRaidSaveStruct.ubAttackerID = NOBODY; }	// VR: an old V:R save keeps -1 for nobody, see Vengeance/VROldSave.h
 
 
 	// Put all the globals into the save struct

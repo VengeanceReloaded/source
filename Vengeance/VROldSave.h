@@ -20,6 +20,9 @@
 #include "laptopsave.h"
 #include "Campaign Types.h"
 #include "Strategic Movement.h"
+#include "Vehicles.h"
+#include "Merc Contract.h"
+#include "mercs.h"
 
 // 1.13's save version of every old V:R save.
 #define VR_OLD_VR_SAVE_GAME_VERSION	151
@@ -89,6 +92,10 @@ BOOLEAN VRLoadOldUndergroundSector( CHAR8** ppBuffer, UNDERGROUND_SECTORINFO* pS
 BOOLEAN VRLoadOldGroup( CHAR8** ppBuffer, GROUP* pGroup );
 BOOLEAN VRLoadOldEnemyGroup( CHAR8** ppBuffer, ENEMYGROUP* pEnemyGroup );
 BOOLEAN VRLoadOldSquads( CHAR8** ppBuffer );
+// A vehicle of the vehicle list (132 bytes then too, the fields elsewhere), in place of 1.13's
+// read of one; and after the mines are read, their head miners' profile numbers.
+BOOLEAN VRLoadOldVehicle( CHAR8** ppBuffer, VEHICLETYPE* pVehicle );
+void VRFixOldMines( void );
 void VRResolveOldSquads( void );
 
 // The sector files (VROldSaveSectors.cpp): an item file is read in its old layout in place of
@@ -97,6 +104,23 @@ void VRResolveOldSquads( void );
 // (docs/old-saves.md, "Sector files").
 void VRLoadOldWorldItemsFromTempFile( INT16 sMapX, INT16 sMapY, INT8 bMapZ );
 void VRFinishOldSectorFiles( void );
+
+// The blocks after the vehicles (VROldSaveTail.cpp), in place of 1.13's readers of the same block:
+// team turns, watched places, the item cursor, meanwhile scenes, the loaded sector's schedules,
+// contract renewals (38 player slots then), M.E.R.C.'s availability of mercs (255 profiles), and
+// the leave list (38 slots; its owners' profiles after it is read). VRSkipOldBlock reads past a
+// block that is not kept.
+#define VR_OLD_PLAYER_SLOTS	38		// 32 mercs and 6 vehicles, the most an old save has
+BOOLEAN VRSkipOldBlock( CHAR8** ppBuffer, UINT32 uiBytes, const CHAR8* szLabel );
+BOOLEAN VRLoadOldTeamTurns( CHAR8** ppBuffer );
+BOOLEAN VRLoadOldWatchedLocs( CHAR8** ppBuffer );
+BOOLEAN VRLoadOldItemCursor( CHAR8** ppBuffer, class ITEM_CURSOR_SAVE_INFO* pInfo );
+BOOLEAN VRLoadOldMeanwhileDefs( CHAR8** ppBuffer );
+BOOLEAN VRLoadOldSchedules( CHAR8** ppBuffer );
+BOOLEAN VRLoadOldContractRenewals( CHAR8** ppBuffer, CONTRACT_NEWAL_LIST_NODE* pList, UINT32 uiSlots, UINT8* pubCount );
+BOOLEAN VRLoadOldMercAvailability( CHAR8** ppBuffer, CONTITION_FOR_MERC_AVAILABLE* pList, UINT32 uiEntries );
+UINT32 VRLeaveListSlotsInSave( UINT32 uiSlots );
+void VRFixOldLeaveListOwners( void );
 
 // The story's numbers (VROldSaveStory.cpp, VRStoryNumbers.h): V:R's own quests, facts and
 // history lines moved, and those V:R's characters borrowed from 1.13's for the slot they sat in

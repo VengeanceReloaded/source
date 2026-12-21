@@ -1,5 +1,6 @@
 	#include "laptop.h"
 	#include "mercs.h"
+#include "VROldSave.h"	// VR: campaigns saved in old V:R
 	#include "VRRoles.h"	// VR: M.E.R.C. entries unlocked when a character leaves the team
 	#include "VRBubba.h"	// VR: Bubba, the jailer of Tixa, and what Speck says of him
 	#include "Utilities.h"
@@ -351,7 +352,7 @@ BOOLEAN LoadNewMercsFromSavedGame(CHAR8** ppBuffer)
 {
 	CONTITION_FOR_MERC_AVAILABLE ConditionsForMercAvailabilityLoad[NUM_PROFILES];
 
-	if ( !LoadDataFromBuffer(&ConditionsForMercAvailabilityLoad, *ppBuffer, sizeof(ConditionsForMercAvailabilityLoad), "ConditionsForMercAvailabilityLoad") )
+	if ( !( VRLoadingOldSave() ? VRLoadOldMercAvailability( ppBuffer, ConditionsForMercAvailabilityLoad, NUM_PROFILES ) : LoadDataFromBuffer(&ConditionsForMercAvailabilityLoad, *ppBuffer, sizeof(ConditionsForMercAvailabilityLoad), "ConditionsForMercAvailabilityLoad") ) )	// VR: 255 one-byte profiles then, see Vengeance/VROldSave.h
 	{
 		return(FALSE);
 	}
