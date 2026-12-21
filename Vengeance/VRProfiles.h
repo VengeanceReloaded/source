@@ -14,7 +14,7 @@
 
 enum VRProfile
 {
-	// old slot, and whose it is in 1.13
+	// old slot (data tools read it: keep), and whose it is in 1.13
 	VR_SANDMAN		= 558,	//  58 Carlos
 	VR_SPARKY		= 559,	//  59 Ira
 	VR_FRAZZLER		= 560,	//  60 Dimitri

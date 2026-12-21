@@ -12,7 +12,7 @@
 //   email records    0 to 269       1233 up                65535 (BINARYDATA\Email.edt)
 //   email senders    0 to 52        400 to 402             499 (EmailSenderNameList.xml)
 //
-// "was N" is the number in old V:R, "copy of N" the 1.13 behaviour rebuilt for a V:R character.
+// "was N" is the number in old V:R, "copy of N" the 1.13 behaviour rebuilt for a V:R character. Data tools read both: keep them.
 
 #include "Quests.h"
 #include "history.h"
