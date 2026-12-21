@@ -6,6 +6,9 @@
 #include "World Items.h"
 #include "Campaign Types.h"
 #include "Queen Command.h"
+#include "Keys.h"
+#include "structure.h"
+#include "Isometric Utils.h"
 #include "FileMan.h"
 #include "BufferMan.h"
 #include "GameVersion.h"
@@ -99,11 +102,64 @@ void VRLoadOldWorldItemsFromTempFile( INT16 sMapX, INT16 sMapY, INT8 bMapZ )
 
 // The kinds of sector file that are not carried over (docs/old-saves.md, "Sector files" and
 // question 2): corpses, map changes, the door table, kept enemies and townspeople, smoke and
-// light, and for now the doors' states. The items are written again in today's layout; the map
-// seen stays as it is (its layout did not change).
+// light. The items are written again in today's layout; the map seen stays as it is (its layout
+// did not change), and so do the doors' states, marked as the old map's (VRMarkOldDoorStates).
 static const UINT32 VR_OLD_SECTOR_FILES_DROPPED = SF_ROTTING_CORPSE_TEMP_FILE_EXISTS | SF_MAP_MODIFICATIONS_TEMP_FILE_EXISTS |
-	SF_DOOR_TABLE_TEMP_FILES_EXISTS | SF_DOOR_STATUS_TEMP_FILE_EXISTS | SF_ENEMY_PRESERVED_TEMP_FILE_EXISTS |
+	SF_DOOR_TABLE_TEMP_FILES_EXISTS | SF_ENEMY_PRESERVED_TEMP_FILE_EXISTS |
 	SF_CIV_PRESERVED_TEMP_FILE_EXISTS | SF_SMOKE_EFFECTS_TEMP_FILE_EXISTS | SF_LIGHTING_EFFECTS_TEMP_FILE_EXISTS;
+
+// A door's state (open, or how the player saw it) names a tile of the old map. Every state of an
+// old save gets this mark, a bit 1.13 leaves unused; when the sector is loaded, a marked state
+// whose tile has no door on today's map is dropped, and the marks go (VRDropOldDoorStates). The
+// mark stays in the sector's file, so it also works for a sector entered long after the load.
+#define VR_DOOR_STATE_OF_OLD_MAP	0x80
+extern DOOR_STATUS* gpDoorStatus;	// Tactical/Keys.cpp
+extern UINT8 gubNumDoorStatus;
+
+static void VRMarkOldDoorStates( INT16 sMapX, INT16 sMapY, INT8 bMapZ )
+{
+	CHAR8 zName[ 128 ];
+	GetMapTempFileName( SF_DOOR_STATUS_TEMP_FILE_EXISTS, zName, sMapX, sMapY, bMapZ );
+	HWFILE hFile = FileOpen( zName, FILE_ACCESS_READ | FILE_OPEN_EXISTING, FALSE );
+	if ( !hFile )
+		return;
+	std::vector<UINT8> data( FileGetSize( hFile ) );
+	UINT32 uiRead = 0;
+	const BOOLEAN fRead = !data.empty() && FileRead( hFile, &data[0], (UINT32)data.size(), &uiRead ) && uiRead == data.size();
+	FileClose( hFile );
+	if ( !fRead )
+		return;
+
+	const UINT32 uiCount = data[ 0 ];
+	for ( UINT32 i = 0; i < uiCount && 1 + ( i + 1 ) * sizeof( DOOR_STATUS ) <= data.size(); ++i )
+		( (DOOR_STATUS*)&data[ 1 + i * sizeof( DOOR_STATUS ) ] )->ubFlags |= VR_DOOR_STATE_OF_OLD_MAP;
+
+	hFile = FileOpen( zName, FILE_ACCESS_WRITE | FILE_CREATE_ALWAYS, FALSE );
+	if ( !hFile )
+		return;
+	UINT32 uiWritten = 0;
+	FileWrite( hFile, &data[0], (UINT32)data.size(), &uiWritten );
+	FileClose( hFile );
+}
+
+void VRDropOldDoorStates( void )
+{
+	UINT8 ubKept = 0;
+	for ( UINT8 ub = 0; ub < gubNumDoorStatus; ++ub )
+	{
+		DOOR_STATUS& state = gpDoorStatus[ ub ];
+		if ( state.ubFlags & VR_DOOR_STATE_OF_OLD_MAP )
+		{
+			state.ubFlags &= ~VR_DOOR_STATE_OF_OLD_MAP;
+			if ( TileIsOutOfBounds( state.sGridNo ) || !FindStructure( state.sGridNo, STRUCTURE_ANYDOOR ) )
+				continue;
+		}
+		if ( ubKept != ub )
+			gpDoorStatus[ ubKept ] = state;
+		++ubKept;
+	}
+	gubNumDoorStatus = ubKept;
+}
 
 static void VRDropOldSectorFiles( UINT32* puiFlags, INT16 sMapX, INT16 sMapY, INT8 bMapZ )
 {
@@ -117,6 +173,9 @@ static void VRDropOldSectorFiles( UINT32* puiFlags, INT16 sMapX, INT16 sMapY, IN
 			*puiFlags &= ~uiBit;
 		}
 	}
+
+	if ( *puiFlags & SF_DOOR_STATUS_TEMP_FILE_EXISTS )
+		VRMarkOldDoorStates( sMapX, sMapY, bMapZ );
 
 	// the item files: written again below from what was read, or none if nothing could be
 	if ( *puiFlags & SF_ITEM_TEMP_FILE_EXISTS )

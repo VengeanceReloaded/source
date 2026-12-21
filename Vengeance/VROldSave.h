@@ -122,6 +122,9 @@ void VRResolveOldSquads( void );
 // (docs/old-saves.md, "Sector files").
 void VRLoadOldWorldItemsFromTempFile( INT16 sMapX, INT16 sMapY, INT8 bMapZ );
 void VRFinishOldSectorFiles( void );
+// When a sector is loaded, right after its doors' states are read (LoadDoorStatusArrayFromDoorStatusTempFile,
+// Tactical/Keys.cpp): drops those of an old save whose tile has no door on today's map.
+void VRDropOldDoorStates( void );
 
 // The blocks after the vehicles (VROldSaveTail.cpp), in place of 1.13's readers of the same block:
 // team turns, watched places, the item cursor, meanwhile scenes, the loaded sector's schedules,

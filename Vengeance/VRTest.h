@@ -600,6 +600,8 @@
 //   oldsave version <slot> <1.13 version> <V:R version>
 //                                                rewrite the versions in the header of a save in the slot (to see the
 //                                                refusals)
+//   oldsave enter <column> <row> <level>         on the strategic map: load that sector as "enter sector" does; SPACE
+//                                                then goes to the tactical screen
 //   oldsave report                               after an old V:R save is loaded: where its blocks began and what
 //                                                came across (team, quests, facts, groups, militia, options)
 //   gunpicture <gun> [<part> ...] [expect <file> ...|expect plain]

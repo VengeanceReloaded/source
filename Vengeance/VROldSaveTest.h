@@ -15,12 +15,16 @@
 //   oldsave version <slot> <1.13 version> <V:R version>
 //                                  rewrite the versions in the header of a save copied into the slot,
 //                                  to see how the game refuses saves it cannot load
+//   oldsave enter <column> <row> <level>
+//                                  on the strategic map: load that sector, as its "enter sector"
+//                                  button does; then SPACE goes to the tactical screen
 //   oldsave report                 after a loaded old save: where each block that V:R's readers read
 //                                  began, and what came across: the day and money, every member of
 //                                  the player's team (slot, profile, life, assignment, sector,
 //                                  insertion, squad, items), the quests begun and facts set, the
 //                                  number of emails, the travel groups, the militia, the enemies
-//                                  stationed, and the game options
+//                                  stationed, and the game options; in a loaded sector also where
+//                                  the team stands and what lies there
 
 typedef void ( *VROldSaveLog )( const char* format, ... );
 void VROldSaveTest( const char* szLine, VROldSaveLog Log );

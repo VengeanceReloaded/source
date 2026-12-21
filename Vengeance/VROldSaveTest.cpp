@@ -16,6 +16,12 @@
 #include "strategicmap.h"
 #include "strategic.h"
 #include "Map Information.h"
+#include "mapscreen.h"
+#include "World Items.h"
+#include "Keys.h"
+
+extern DOOR_STATUS* gpDoorStatus;	// Tactical/Keys.cpp
+extern UINT8 gubNumDoorStatus;
 #include "Strategic Movement.h"
 #include "Queen Command.h"
 #include <cstdio>
@@ -151,6 +157,20 @@ static void ReportBlock( const CHAR8* szBlock, INT32 iStart )
 	gReportLog( "  %-24s %10d", szBlock, iStart );
 }
 
+extern BOOLEAN gfLoadPending;	// Strategic/mapscreen.cpp: 2 loads the selected sector at the next pass
+
+static void VROldSaveEnter( INT16 sX, INT16 sY, INT8 bZ, VROldSaveLog Log )
+{
+	if ( guiCurrentScreen != MAP_SCREEN )
+	{
+		Log( "OLDSAVE enter: FAULT, not on the strategic map" );
+		return;
+	}
+	ChangeSelectedMapSector( sX, sY, bZ );
+	gfLoadPending = 2;
+	Log( "OLDSAVE enter %d,%d,%d: the strategic map loads the sector", sX, sY, bZ );
+}
+
 static void VROldSaveReport( VROldSaveLog Log )
 {
 	Log( "OLDSAVE report: where the blocks of the last old save began (compare with tools/oldsave_reader.py; the" );
@@ -184,6 +204,30 @@ static void VROldSaveReport( VROldSaveLog Log )
 			pSoldier->ubStrategicInsertionCode, pSoldier->usStrategicInsertionData, SquadCharacterIsIn( pSoldier ), uiItems, pSoldier->iEndofContractTime, pSoldier->ubCivilianGroup );
 	}
 	Log( "  %u of the player's team", uiMercs );
+	if ( gfWorldLoaded )
+	{
+		for ( SoldierID id = gTacticalStatus.Team[ OUR_TEAM ].bFirstID; id <= gTacticalStatus.Team[ OUR_TEAM ].bLastID; ++id )
+		{
+			SOLDIERTYPE* pSoldier = MercPtrs[ id ];
+			if ( pSoldier && pSoldier->bActive && pSoldier->bInSector )
+				Log( "  in the sector: slot %u profile %u stands on tile %d (it was to stand on %d), level %d", (UINT32)id.i, pSoldier->ubProfile,
+					pSoldier->sGridNo, pSoldier->usStrategicInsertionData, pSoldier->pathing.bLevel );
+		}
+		UINT32 uiItems = 0;
+		for ( UINT32 i = 0; i < guiNumWorldItems; ++i )
+		{
+			if ( gWorldItems[ i ].fExists )
+				++uiItems;
+		}
+		UINT32 uiDoors = 0, uiOpen = 0;
+		for ( UINT8 ub = 0; ub < gubNumDoorStatus; ++ub )
+		{
+			++uiDoors;
+			if ( gpDoorStatus[ ub ].ubFlags & DOOR_OPEN )
+				++uiOpen;
+		}
+		Log( "  the sector: %u items on the ground, %u doors with a state (%u open)", uiItems, uiDoors, uiOpen );
+	}
 
 	std::string quests, facts;
 	char buf[ 32 ];
@@ -289,6 +333,11 @@ void VROldSaveTest( const char* szLine, VROldSaveLog Log )
 			VROldSaveVersion( iSlot, (UINT32)atoi( words[2].c_str() ), (UINT8)atoi( words[3].c_str() ), Log );
 			return;
 		}
+	}
+	else if ( words.size() == 4 && words[0] == "enter" )
+	{
+		VROldSaveEnter( (INT16)atoi( words[1].c_str() ), (INT16)atoi( words[2].c_str() ), (INT8)atoi( words[3].c_str() ), Log );
+		return;
 	}
 	else if ( words.size() == 1 && words[0] == "report" )
 	{
