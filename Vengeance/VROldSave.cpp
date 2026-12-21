@@ -3,6 +3,8 @@
 #include "VRGameOptions.h"
 #include "VRText.h"
 #include "message.h"
+#include "Rebel Command.h"
+#include "Strategic Town Loyalty.h"
 #include "Font Control.h"
 #include <string>
 #include "VROldSaveStructs.h"
@@ -433,6 +435,22 @@ static void VREndOldTacticalState( void )
 	gTacticalStatus.ubAttackBusyCount = 0;
 }
 
+// The War Office's rules (1.13's Rebel Command) cap the loyalty of every town, and start with a cap
+// of 50 to 80 by difficulty. In a campaign that begins with them no town is above it; an old
+// campaign's towns may be, and the next gain would pull such a town down to the cap. So a town's
+// cap starts no lower than the loyalty the player has already won there.
+static void VRKeepWonLoyalty( void )
+{
+	for ( INT32 iTown = FIRST_TOWN; iTown < NUM_TOWNS; ++iTown )
+	{
+		if ( !gfTownUsesLoyalty[ iTown ] || !gTownLoyalty[ iTown ].fStarted )
+			continue;
+		RebelCommand::RegionSaveInfo& region = RebelCommand::rebelCommandSaveInfo.regions[ iTown ];
+		if ( region.ubMaxLoyalty < gTownLoyalty[ iTown ].ubRating )
+			region.ubMaxLoyalty = gTownLoyalty[ iTown ].ubRating;
+	}
+}
+
 // Once, in the message log: which of the campaign's old settings the settings file decides
 // differently now. The whole list, so that the player can set them again if he wants.
 static void VRTellAboutOldSettings( void )
@@ -466,6 +484,7 @@ void VRResolveOldSave( void )
 	VRResolveOldEvents();
 	VRResolveOldSquads();
 	VRResolveOldPositions();
+	VRKeepWonLoyalty();
 	VRTellAboutOldSettings();
 	UpdateAirspaceControl();	// the old save kept only who controls the air, today's flags say more
 }
