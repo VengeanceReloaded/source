@@ -194,6 +194,11 @@ BOOLEAN VROldSaveReadToItsEnd( CHAR8** ppBuffer )
 	{
 		DebugMsg( TOPIC_JA2, DBG_LEVEL_3, String( "Old V:R save read to %d of %d bytes", (INT32)( *ppBuffer - gpLoadBufferStart ), giLoadBufferSize ) );
 		gfVROldSaveUnreadable = TRUE;
+		if ( !gfBufferLoadFailed )	// for the note why the load failed (VRLoadNotes.h): how far it was read
+		{
+			gszBufferLoadFailedAt = "the end of an old V:R save, which the last block should have reached";
+			giBufferLoadFailedOffset = (INT32)( *ppBuffer - gpLoadBufferStart );
+		}
 	}
 	return( fEnd );
 }

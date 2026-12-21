@@ -19,4 +19,8 @@ BOOLEAN VRLoadIsUnfinished( void );	// a load has begun and not come to its end:
 UINT32 VRLoadsFinished( void );		// how many have come to their end
 std::string VRDescribeLoad( void );	// its last step, and the last read that failed, if one did
 
+// Every step of the last load with the place in the file where its first read began (-1: it read
+// nothing by itself). For an old V:R save compare with tools/oldsave_reader.py.
+void VRReportLoadSteps( void ( *Line )( const CHAR8* szStep, INT32 iStart ) );
+
 #endif

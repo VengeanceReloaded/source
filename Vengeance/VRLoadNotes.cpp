@@ -3,10 +3,21 @@
 #include "VRLoadNotes.h"
 #include "BufferMan.h"
 #include <cstdio>
+#include <vector>
 
 static BOOLEAN gfUnfinished = FALSE;
 static UINT32 guiFinished = 0;
 static std::string gStep;
+
+struct VRLoadStep { std::string name; INT32 iStart; };
+static std::vector<VRLoadStep> gSteps;
+
+// The step before a new one: where its first read began is known now.
+static void CloseStep( void )
+{
+	if ( !gSteps.empty() && gSteps.back().iStart < 0 )
+		gSteps.back().iStart = giBufferNextReadAt;
+}
 
 void VRNoteLoadBegins( void )
 {
@@ -14,6 +25,8 @@ void VRNoteLoadBegins( void )
 	gStep = "the header and the game options";
 	gszBufferLoadFailedAt = NULL;
 	giBufferLoadFailedOffset = 0;
+	gSteps.clear();
+	giBufferNextReadAt = 0;
 }
 
 void VRNoteLoadStep( const CHAR16* szStep )
@@ -21,6 +34,18 @@ void VRNoteLoadStep( const CHAR16* szStep )
 	gStep.clear();
 	for ( ; szStep && *szStep; ++szStep )
 		gStep += ( *szStep < 128 ) ? (char)*szStep : '?';
+
+	CloseStep();
+	const VRLoadStep step = { gStep, -1 };
+	gSteps.push_back( step );
+	giBufferNextReadAt = -1;
+}
+
+void VRReportLoadSteps( void ( *Line )( const CHAR8* szStep, INT32 iStart ) )
+{
+	CloseStep();
+	for ( size_t i = 0; i < gSteps.size(); ++i )
+		Line( gSteps[ i ].name.c_str(), gSteps[ i ].iStart );
 }
 
 void VRNoteLoadIsOver( void )

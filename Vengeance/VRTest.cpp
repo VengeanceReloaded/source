@@ -49,6 +49,7 @@
 #include "VRMiniEventTest.h"
 #include "VRUnseenTest.h"
 #include "VRGunPictures.h"
+#include "VROldSave.h"
 #include "VROldSaveTest.h"
 #include "VRLoadNotes.h"
 #include "overhead map.h"
@@ -3312,6 +3313,12 @@ static void WatchFights( void )
 	}
 }
 
+// A line of the notes about a saved game's load (VRLoadNotes.h, VROldSave.h).
+static void LogLoadStep( const CHAR8* szStep, INT32 iStart )
+{
+	Log( "    %-40s %10d", szStep, iStart );
+}
+
 // Logs every change of screen, message box, helicopter run and time compression, so that the log
 // shows what the game did between the steps.
 static void WatchGame( void )
@@ -3332,7 +3339,13 @@ static void WatchGame( void )
 	{
 		Log( "  message box %s", gfInMsgBox ? "opened" : "closed" );
 		if ( gfInMsgBox && VRLoadIsUnfinished() )
+		{
 			Log( "  LOAD NOT FINISHED: %s", VRDescribeLoad().c_str() );
+			Log( "  where each step of the load began to read:" );
+			VRReportLoadSteps( LogLoadStep );
+			Log( "  where V:R's readers of old blocks began:" );
+			VRReportOldBlocks( LogLoadStep );
+		}
 		gVRTest.fSeenMsgBox = gfInMsgBox;
 	}
 	if ( gfHandleHeli != gVRTest.fSeenHeli )
