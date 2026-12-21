@@ -1,6 +1,10 @@
 #include "VROldSave.h"
 #include "VRSaveGame.h"
 #include "VRGameOptions.h"
+#include "VRText.h"
+#include "message.h"
+#include "Font Control.h"
+#include <string>
 #include "VROldSaveStructs.h"
 #include "VRProfiles.h"
 #include "Overhead.h"
@@ -71,8 +75,22 @@ static BOOLEAN VRFixOldGameOptions( GAME_OPTIONS* pOptions )
 	return( fDieHard );
 }
 
+// Six settings the old game kept with each campaign, which 1.13 has since moved to its settings
+// files (docs/old-saves.md, question 3): as the campaign was begun, for VRTellAboutOldSettings.
+struct VROldSetting { VRTextId text; BOOLEAN fOld; BOOLEAN fNow; };
+static VROldSetting gVROldSettings[ 6 ];
+
 void VRTakeOldGameOptions( GAME_OPTIONS* pOptions )
 {
+	const VROldSetting settings[ 6 ] = {
+		{ VR_TEXT_SETTING_NCTH, pOptions->ubFiller7 != 0, UsingNewCTHSystem() },
+		{ VR_TEXT_SETTING_INTERRUPTS, pOptions->ubFiller4 != 0, gGameExternalOptions.fImprovedInterruptSystem },
+		{ VR_TEXT_SETTING_BACKGROUNDS, pOptions->ubFiller5 != 0, gGameExternalOptions.fBackGround },
+		{ VR_TEXT_SETTING_FOOD, pOptions->ubFiller6 != 0, gGameExternalOptions.fFoodSystem },
+		{ VR_TEXT_SETTING_INVENTORY_AP, pOptions->ubFiller3 != 0, gGameExternalOptions.fInventoryCostsAP },
+		{ VR_TEXT_SETTING_ENEMIES_DROP_ALL, pOptions->ubFiller2 != 0, gGameExternalOptions.fEnemiesDropAllItems != 0 } };
+	memcpy( gVROldSettings, settings, sizeof( gVROldSettings ) );
+
 	// bytes the old layout used for V:R's own options, read before they are cleared
 	gVRGameOptions.ubMaxIMPCharacters = pOptions->ubFiller1;
 	gVRGameOptions.fDieHardMode = VRFixOldGameOptions( pOptions );
@@ -415,6 +433,31 @@ static void VREndOldTacticalState( void )
 	gTacticalStatus.ubAttackBusyCount = 0;
 }
 
+// Once, in the message log: which of the campaign's old settings the settings file decides
+// differently now. The whole list, so that the player can set them again if he wants.
+static void VRTellAboutOldSettings( void )
+{
+	std::wstring list;
+	for ( UINT32 i = 0; i < 6; ++i )
+	{
+		const VROldSetting& setting = gVROldSettings[ i ];
+		if ( setting.fOld == setting.fNow )
+			continue;
+		if ( !list.empty() )
+			list += L", ";
+		list += VRText( setting.text );
+		list += L" ";
+		list += VRText( setting.fOld ? VR_TEXT_SETTING_ON : VR_TEXT_SETTING_OFF );
+	}
+	if ( list.empty() )
+		return;
+
+	CHAR16 text[ 512 ];
+	_snwprintf( text, 511, VRText( VR_TEXT_OLD_SETTINGS_DIFFER ), list.c_str() );
+	text[ 511 ] = 0;
+	MapScreenMessage( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, L"%s", text );
+}
+
 void VRResolveOldSave( void )
 {
 	VREndOldTacticalState();
@@ -423,6 +466,7 @@ void VRResolveOldSave( void )
 	VRResolveOldEvents();
 	VRResolveOldSquads();
 	VRResolveOldPositions();
+	VRTellAboutOldSettings();
 	UpdateAirspaceControl();	// the old save kept only who controls the air, today's flags say more
 }
 

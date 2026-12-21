@@ -137,6 +137,18 @@ enum VRTextId
 	VR_TEXT_SAVE_PORT_VERSION,			// saved by an unreleased test build of the new V:R
 	VR_TEXT_SAVE_NEWER,					// saved by a newer V:R than this one
 
+	// message log, after an old V:R campaign is loaded: settings it was begun with that the settings
+	// file decides today (VROldSave.cpp)
+	VR_TEXT_OLD_SETTINGS_DIFFER,		// %s is the list, e.g. "food off, backgrounds on"
+	VR_TEXT_SETTING_NCTH,				// the names in that list
+	VR_TEXT_SETTING_INTERRUPTS,
+	VR_TEXT_SETTING_BACKGROUNDS,
+	VR_TEXT_SETTING_FOOD,
+	VR_TEXT_SETTING_INVENTORY_AP,
+	VR_TEXT_SETTING_ENEMIES_DROP_ALL,
+	VR_TEXT_SETTING_ON,
+	VR_TEXT_SETTING_OFF,
+
 	VR_TEXT_COUNT
 };
 

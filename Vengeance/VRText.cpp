@@ -247,6 +247,26 @@ static const VRTextRow gVRText[ VR_TEXT_COUNT ] =
 	// VR_TEXT_SAVE_NEWER
 	{ L"This game was saved by a newer version of Vengeance: Reloaded. Update the game to load it.", NULL, NULL, NULL,
 	  L"Ta gra została zapisana w nowszej wersji Vengeance: Reloaded. Zaktualizuj grę, aby ją wczytać.", NULL, NULL, NULL },
+
+	// VR_TEXT_OLD_SETTINGS_DIFFER (new in this version; the Polish is new too)
+	{ L"This campaign was begun in the old Vengeance: Reloaded with %s. These settings are now made in the settings file, for every game, and that is what counts here too.", NULL, NULL, NULL,
+	  L"Ta kampania zaczęła się w starej wersji Vengeance: Reloaded z ustawieniami: %s. Te ustawienia są teraz w pliku ustawień, wspólne dla wszystkich gier, i to one tu obowiązują.", NULL, NULL, NULL },
+	// VR_TEXT_SETTING_NCTH
+	{ L"the new chance-to-hit system", NULL, NULL, NULL, L"nowy system szansy trafienia", NULL, NULL, NULL },
+	// VR_TEXT_SETTING_INTERRUPTS
+	{ L"the improved interrupt system", NULL, NULL, NULL, L"ulepszony system przerwań", NULL, NULL, NULL },
+	// VR_TEXT_SETTING_BACKGROUNDS
+	{ L"backgrounds", NULL, NULL, NULL, L"pochodzenie postaci", NULL, NULL, NULL },
+	// VR_TEXT_SETTING_FOOD
+	{ L"food and water", NULL, NULL, NULL, L"jedzenie i woda", NULL, NULL, NULL },
+	// VR_TEXT_SETTING_INVENTORY_AP
+	{ L"action points for handling the inventory", NULL, NULL, NULL, L"punkty akcji za ekwipunek", NULL, NULL, NULL },
+	// VR_TEXT_SETTING_ENEMIES_DROP_ALL
+	{ L"enemies dropping all their items", NULL, NULL, NULL, L"wrogowie upuszczający cały ekwipunek", NULL, NULL, NULL },
+	// VR_TEXT_SETTING_ON
+	{ L"on", NULL, NULL, NULL, L"włączone", NULL, NULL, NULL },
+	// VR_TEXT_SETTING_OFF
+	{ L"off", NULL, NULL, NULL, L"wyłączone", NULL, NULL, NULL },
 };
 
 const CHAR16* VRText( VRTextId id )
