@@ -10,5 +10,9 @@
 /CMakeSettings.json
 /lib/
 
+# Build output outside /build/, logs
+/vr-build*/
+/*.log
+
 # AddressSanitizer reports (see SANITIZERS.md)
 /gamedir/asan.report.*
