@@ -5,6 +5,7 @@
 	#include "Handle Items.h"
 	#include "strategicmap.h"
 	#include "Tactical Save.h"
+#include "VROldSave.h"	// VR: campaigns saved in old V:R
 	#include <stdio.h>
 	#include "Campaign Types.h"
 	#include "SaveLoadGame.h"
@@ -376,7 +377,7 @@ BOOLEAN	LoadMapTempFilesFromSavedGameFile(CHAR8** ppBuffer)
 				if ( !RetrieveTempFileFromSavedGameBuffer(ppBuffer, SF_ITEM_TEMP_FILE_EXISTS, sMapX, sMapY, 0) )
 					return FALSE;
 				// Load world items from map temp files into global struct
-				LoadWorldItemsFromTempFiles(sMapX, sMapY, 0);
+				VRLoadingOldSave() ? VRLoadOldWorldItemsFromTempFile( sMapX, sMapY, 0 ) : LoadWorldItemsFromTempFiles(sMapX, sMapY, 0);	// VR: old items, see Vengeance/VROldSave.h
 			}
 
 			if ( SectorInfo[SECTOR(sMapX, sMapY)].uiFlags & SF_ROTTING_CORPSE_TEMP_FILE_EXISTS )
@@ -470,7 +471,7 @@ BOOLEAN	LoadMapTempFilesFromSavedGameFile(CHAR8** ppBuffer)
 				return FALSE;
 
 			//sync up the temp file data to the sector structure data
-			LoadWorldItemsFromTempFiles(TempNode->ubSectorX, TempNode->ubSectorY, TempNode->ubSectorZ);
+			VRLoadingOldSave() ? VRLoadOldWorldItemsFromTempFile( TempNode->ubSectorX, TempNode->ubSectorY, TempNode->ubSectorZ ) : LoadWorldItemsFromTempFiles(TempNode->ubSectorX, TempNode->ubSectorY, TempNode->ubSectorZ);	// VR: old items
 		}
 
 		if ( TempNode->uiFlags & SF_ROTTING_CORPSE_TEMP_FILE_EXISTS )
@@ -543,6 +544,7 @@ BOOLEAN	LoadMapTempFilesFromSavedGameFile(CHAR8** ppBuffer)
 
 		TempNode = TempNode->next;
 	}
+	if ( VRLoadingOldSave() ) VRFinishOldSectorFiles();	// VR: an old V:R save's sector files, see Vengeance/VROldSave.h
 	//ttt
 	return(TRUE);
 }

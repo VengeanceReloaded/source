@@ -86,6 +86,13 @@ BOOLEAN VRLoadOldEnemyGroup( CHAR8** ppBuffer, ENEMYGROUP* pEnemyGroup );
 BOOLEAN VRLoadOldSquads( CHAR8** ppBuffer );
 void VRResolveOldSquads( void );
 
+// The sector files (VROldSaveSectors.cpp): an item file is read in its old layout in place of
+// LoadWorldItemsFromTempFiles; at the end of the sector files, VRFinishOldSectorFiles writes
+// the items back in today's layout and deletes the files not carried over, clearing their flags
+// (docs/old-saves.md, "Sector files").
+void VRLoadOldWorldItemsFromTempFile( INT16 sMapX, INT16 sMapY, INT8 bMapZ );
+void VRFinishOldSectorFiles( void );
+
 // The story's numbers (VROldSaveStory.cpp, VRStoryNumbers.h): V:R's own quests, facts and
 // history lines moved, and those V:R's characters borrowed from 1.13's for the slot they sat in
 // have copies of their own today.
