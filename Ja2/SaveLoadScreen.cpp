@@ -1094,6 +1094,17 @@ void GetSaveLoadScreenUserInput()
 
 	while (DequeueSpecificEvent(&Event, KEY_DOWN|KEY_UP|KEY_REPEAT))
 	{
+		// VR: a message box closes when ENTER goes down, and this screen acts when it comes up: the
+		// ENTER that closed a box here loaded the same save again. Only one pressed here counts.
+		static BOOLEAN fEnterPressedHere = FALSE;
+		if ( Event.usParam == ENTER && Event.usEvent == KEY_DOWN ) fEnterPressedHere = TRUE;
+		if ( Event.usParam == ENTER && Event.usEvent == KEY_UP )
+		{
+			const BOOLEAN fPressedHere = fEnterPressedHere;
+			fEnterPressedHere = FALSE;
+			if ( !fPressedHere || gfStartedFadingOut ) continue;
+		}
+
 		if( !HandleTextInput( &Event ) && Event.usEvent == KEY_DOWN )
 		{
 			switch( Event.usParam )

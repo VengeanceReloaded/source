@@ -68,6 +68,8 @@ static BOOLEAN VRReadOldWorldItems( std::vector<CHAR8>& data, std::vector<WORLDI
 	gpLoadBufferStart = pSaveStart;
 	giLoadBufferSize = iSaveSize;
 	gfBufferLoadFailed = fSaveFailed;
+	if ( !fSaveFailed )
+		gszBufferLoadFailedAt = NULL;	// a sector's file that cannot be read does not end the load
 	return( fOK );
 }
 

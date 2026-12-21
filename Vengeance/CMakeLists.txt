@@ -59,6 +59,7 @@ set(VengeanceSrc
 "${CMAKE_CURRENT_SOURCE_DIR}/VRQuests.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRRoles.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRSandbags.cpp"
+"${CMAKE_CURRENT_SOURCE_DIR}/VRLoadNotes.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VROldSave.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VROldSaveCharacters.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VROldSaveStory.cpp"

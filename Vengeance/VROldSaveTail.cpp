@@ -2,6 +2,7 @@
 // docs/old-saves/layout-3-bullets-to-end-and-sector-files.md, sections 3 to 32.
 
 #include "VROldSave.h"
+#include "VRLoadNotes.h"
 #include "VROldSaveStructs.h"
 #include "BufferMan.h"
 #include "TeamTurns.h"
@@ -15,7 +16,7 @@ BOOLEAN VRSkipOldBlock( CHAR8** ppBuffer, UINT32 uiBytes, const CHAR8* szLabel )
 {
 	if ( ( *ppBuffer - gpLoadBufferStart ) + (INT32)uiBytes > giLoadBufferSize )
 	{
-		gfBufferLoadFailed = TRUE;
+		VRLoadFails( szLabel );
 		DebugMsg( TOPIC_JA2, DBG_LEVEL_3, String( "Old save corrupted: not enough data to skip %s", szLabel ) );
 		return( FALSE );
 	}
@@ -36,7 +37,7 @@ BOOLEAN VRNothingInFlight( CHAR8** ppBuffer, UINT32 uiCountAt )
 	CHAR8* pCount = *ppBuffer + uiCountAt;
 	if ( LoadDataFromBuffer( &uiCount, pCount, sizeof( uiCount ), "old count of things in flight" ) && uiCount == 0 )
 		return( TRUE );
-	gfBufferLoadFailed = TRUE;
+	VRLoadFails( "something was in the air when the game was saved" );
 	return( FALSE );
 }
 

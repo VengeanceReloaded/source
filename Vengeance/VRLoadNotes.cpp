@@ -1,0 +1,69 @@
+// Where the load of a saved game stands, and why it failed (VRLoadNotes.h).
+
+#include "VRLoadNotes.h"
+#include "BufferMan.h"
+#include <cstdio>
+
+static BOOLEAN gfUnfinished = FALSE;
+static UINT32 guiFinished = 0;
+static std::string gStep;
+
+void VRNoteLoadBegins( void )
+{
+	gfUnfinished = TRUE;
+	gStep = "the header and the game options";
+	gszBufferLoadFailedAt = NULL;
+	giBufferLoadFailedOffset = 0;
+}
+
+void VRNoteLoadStep( const CHAR16* szStep )
+{
+	gStep.clear();
+	for ( ; szStep && *szStep; ++szStep )
+		gStep += ( *szStep < 128 ) ? (char)*szStep : '?';
+}
+
+void VRNoteLoadIsOver( void )
+{
+	gfUnfinished = FALSE;
+	++guiFinished;
+}
+
+void VRLoadFails( const CHAR8* szWhy )
+{
+	// a read that ran past the end has noted itself, with its place in the file
+	if ( !gfBufferLoadFailed )
+	{
+		gszBufferLoadFailedAt = szWhy;
+		giBufferLoadFailedOffset = -1;
+	}
+	gfBufferLoadFailed = TRUE;
+}
+
+BOOLEAN VRLoadIsUnfinished( void )
+{
+	return( gfUnfinished );
+}
+
+UINT32 VRLoadsFinished( void )
+{
+	return( guiFinished );
+}
+
+std::string VRDescribeLoad( void )
+{
+	std::string text = "last step \"" + gStep + "\"";
+	if ( gszBufferLoadFailedAt )
+	{
+		text += ", failed at \"";
+		text += gszBufferLoadFailedAt;
+		text += "\"";
+		if ( giBufferLoadFailedOffset >= 0 )
+		{
+			char szPlace[ 64 ];
+			sprintf( szPlace, ", byte %d of %d", giBufferLoadFailedOffset, giLoadBufferSize );
+			text += szPlace;
+		}
+	}
+	return( text );
+}

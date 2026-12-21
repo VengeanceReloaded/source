@@ -1,5 +1,6 @@
 #include "VROldSaveTest.h"
 #include "VROldSave.h"
+#include "VRLoadNotes.h"
 #include "VRSaveGame.h"
 #include "VRGameOptions.h"
 #include "SaveLoadGame.h"
@@ -177,6 +178,7 @@ static void VROldSaveReport( VROldSaveLog Log )
 	Log( "  sector records follow the 13284 bytes of the strategic map, a vehicle its count and valid byte)" );
 	gReportLog = Log;
 	VRReportOldBlocks( ReportBlock );
+	Log( "  the last load of any save: %s", VRDescribeLoad().c_str() );
 
 	Log( "  day %u %02u:%02u, balance %d, screen %u, sector loaded %d,%d,%d (%s)", GetWorldDay(), GetWorldHour(), GetWorldMinutesInDay() % 60,
 		LaptopSaveInfo.iCurrentBalance, guiCurrentScreen, gWorldSectorX, gWorldSectorY, gbWorldSectorZ, gfWorldLoaded ? "loaded" : "not loaded" );

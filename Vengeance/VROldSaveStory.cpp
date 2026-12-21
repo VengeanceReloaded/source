@@ -3,6 +3,7 @@
 // each was in the old executable.
 
 #include "VROldSave.h"
+#include "VRLoadNotes.h"
 #include "VRStoryNumbers.h"
 #include "Quests.h"
 #include "history.h"
@@ -175,7 +176,7 @@ BOOLEAN VRRewriteOldFinancesAndHistory( void )
 	// history: code, second number, date, x, y, z, colour
 	if ( !VRRewriteOldLog( FINANCES_DATA_FILE, 4, 14, FALSE ) || !VRRewriteOldLog( HISTORY_DATA_FILE, 0, 12, TRUE ) )
 	{
-		gfBufferLoadFailed = TRUE;
+		VRLoadFails( "the finance or history log could not be written again" );
 		return( FALSE );
 	}
 	return( TRUE );
@@ -388,7 +389,7 @@ BOOLEAN VRLoadOldOppList( CHAR8** ppBuffer )
 	InitOpponentKnowledgeSystem();
 	if ( ( *ppBuffer - gpLoadBufferStart ) + VR_OLD_OPPLIST_BYTES > giLoadBufferSize )
 	{
-		gfBufferLoadFailed = TRUE;
+		VRLoadFails( "the sight lists are cut short" );
 		return( FALSE );
 	}
 	*ppBuffer += VR_OLD_OPPLIST_BYTES;
@@ -480,6 +481,6 @@ BOOLEAN VRRebuildOldNpcTempQuoteFile( void )
 	FileClose( hFile );
 
 	if ( !fOK )
-		gfBufferLoadFailed = TRUE;
+		VRLoadFails( "the file of the script records could not be written" );
 	return( fOK );
 }

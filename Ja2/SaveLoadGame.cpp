@@ -152,6 +152,7 @@ CHAR			gzNameOfMapTempFile[128];
 
 #include "VRSaveGame.h"	// VR: V:R's own save version
 #include "VROldSave.h"	// VR: campaigns saved in old V:R
+#include "VRLoadNotes.h"	// VR
 #include "VROldSaveGeneral.h"	// VR: its general information
 #include "VRProfileOpinions.h"	// VR: opinion tables are saved without their empty rows
 #include "VRCivGroups.h"	// VR: civilian group numbers of old maps
@@ -6242,6 +6243,7 @@ static void ReportLoadProgress( STR16 strLabel, UINT32 uiPercentage, BOOLEAN bSe
 	SetRelativeStartAndEndPercentage( 0, uiRelStartPerc, uiRelEndPerc, strLabel );
 	RenderProgressBar( 0, 100 );
 	uiRelStartPerc = uiRelEndPerc;
+	VRNoteLoadStep( strLabel );	// VR: which step a failed load stopped in, see Vengeance/VRLoadNotes.h
 }
 
 BOOLEAN LoadSavedGame( int ubSavedGameID )
@@ -6380,6 +6382,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 	gpLoadBufferStart = fileBuffer;
 	giLoadBufferSize = fileSize;
 	gfBufferLoadFailed = FALSE;
+	VRNoteLoadBegins();	// VR: see Vengeance/VRLoadNotes.h
 
 
 	//Load the Save Game header file
@@ -8277,6 +8280,7 @@ BOOLEAN LoadSavedGame( int ubSavedGameID )
 	guiCurrentSaveGameVersion = SAVE_GAME_VERSION;
 	gubVRLoadingSaveGameVersion = VR_SAVE_GAME_VERSION;	// VR: the same for V:R's save version
 	VREndOldSaveLoad();	// VR: the load of an old V:R save is over
+	VRNoteLoadIsOver();	// VR: see Vengeance/VRLoadNotes.h
 
 	// player team character fixes
 	SOLDIERTYPE	*pTeamSoldier;

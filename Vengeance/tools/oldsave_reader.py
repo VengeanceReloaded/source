@@ -330,7 +330,7 @@ def walk(data):
                 read_object(r)
     r.skip(OLD_PLAYER_SLOTS * 4)
     block('Leave list', s, '%d lists' % lists)
-    s = r.o; n = r.i32(); r.skip(820 * n); block('Bobby Ray orders', s, '%d orders' % n)
+    s = r.o; n = r.i32(); r.skip(824 * n); block('Bobby Ray orders', s, '%d orders' % n)
     s = r.o; n = r.u32(); r.skip(8)
     for _ in range(n):
         packages = r.peek_u32(r.o + 8)

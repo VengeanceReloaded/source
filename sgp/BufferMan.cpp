@@ -1,5 +1,8 @@
 #include "BufferMan.h"
 
+const CHAR8* gszBufferLoadFailedAt = NULL;	// VR: the last read that failed, and where in the file
+INT32 giBufferLoadFailedOffset = 0;
+
 // Bounds-checked data loading from a buffer for save/load operations.
 //
 // Usage:
@@ -18,6 +21,8 @@ BOOLEAN LoadDataFromBuffer(PTR dst, CHAR8*& src, INT32 size, CHAR8* bufStart, IN
     INT32 offset = (INT32)(src - bufStart);
     if ( offset < 0 || offset + size > bufSize ) {
         gfBufferLoadFailed = TRUE;
+        gszBufferLoadFailedAt = label;	// VR: for the note why a load failed, see Vengeance/VRLoadNotes.h
+        giBufferLoadFailedOffset = offset;
         DebugMsg(TOPIC_JA2, DBG_LEVEL_3, String("Save file corrupted: not enough data to load %s at offset %d", label, offset));
         return FALSE;
     }

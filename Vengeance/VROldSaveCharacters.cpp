@@ -2,6 +2,7 @@
 // Layouts: docs/old-saves/layout-1-header-to-soldiers.md, sections 7 and 8.
 
 #include "VROldSave.h"
+#include "VRLoadNotes.h"
 #include "VROldSaveStructs.h"
 #include "VRMapItems.h"
 #include "VRProfileLists.h"
@@ -62,7 +63,7 @@ BOOLEAN VRLoadOldObject( CHAR8** ppBuffer, OBJECTTYPE* pObj, BOOLEAN fKeep )
 	int size = 0;
 	if ( !LoadDataFromBuffer( &size, *ppBuffer, sizeof( int ), "old OBJECTTYPE size" ) || size < 0 || size >= 512 )
 	{
-		gfBufferLoadFailed = TRUE;
+		VRLoadFails( "an item with an impossible stack size" );
 		return( FALSE );
 	}
 
@@ -87,7 +88,7 @@ BOOLEAN VRLoadOldObject( CHAR8** ppBuffer, OBJECTTYPE* pObj, BOOLEAN fKeep )
 		int attachments = 0;
 		if ( !LoadDataFromBuffer( &attachments, *ppBuffer, sizeof( int ), "old attachments" ) || attachments < 0 || attachments > 64 )
 		{
-			gfBufferLoadFailed = TRUE;
+			VRLoadFails( "an item with an impossible number of attachments" );
 			return( FALSE );
 		}
 		iter->attachments.resize( attachments );
@@ -118,7 +119,7 @@ BOOLEAN VRLoadOldObject( CHAR8** ppBuffer, OBJECTTYPE* pObj, BOOLEAN fKeep )
 			int pockets = 0;
 			if ( !LoadDataFromBuffer( &pockets, *ppBuffer, sizeof( int ), "old LBENODE size" ) || pockets < 0 || pockets > 64 )
 			{
-				gfBufferLoadFailed = TRUE;
+				VRLoadFails( "load-bearing gear with an impossible number of pockets" );
 				return( FALSE );
 			}
 			node.inv.resize( pockets );
@@ -162,7 +163,7 @@ BOOLEAN VRLoadOldMercProfiles( CHAR8** ppBuffer )
 	// characters the old game did not have start as in a new game, whatever was played before
 	if ( !LoadMercProfiles() )
 	{
-		gfBufferLoadFailed = TRUE;
+		VRLoadFails( "the merc data of today (LoadMercProfiles)" );
 		return( FALSE );
 	}
 	static_assert( sizeof( STRUCT_Records ) == 104, "a profile's records were 104 bytes" );
@@ -177,7 +178,7 @@ BOOLEAN VRLoadOldMercProfiles( CHAR8** ppBuffer )
 		int size = 0;
 		if ( !LoadDataFromBuffer( &size, *ppBuffer, sizeof( int ), "old profile inventory size" ) || size < 0 || size > 1000 )
 		{
-			gfBufferLoadFailed = TRUE;
+			VRLoadFails( "a profile with an impossible inventory size" );
 			return( FALSE );
 		}
 		std::vector<int> inv( size ), status( size ), number( size );
@@ -380,7 +381,7 @@ BOOLEAN VRLoadOldSoldiers( CHAR8** ppBuffer )
 		int sizeInventory = 0;
 		if ( !LoadDataFromBuffer( &sizeInventory, *ppBuffer, sizeof( int ), "old soldier inventory size" ) || sizeInventory < 0 || sizeInventory > 64 )
 		{
-			gfBufferLoadFailed = TRUE;
+			VRLoadFails( "a soldier with an impossible inventory size" );
 			return( FALSE );
 		}
 		for ( int x = 0; x < sizeInventory; ++x )
@@ -444,7 +445,7 @@ BOOLEAN VRLoadOldSoldiers( CHAR8** ppBuffer )
 			CreateStruct.pExistingSoldier = &soldier;
 			if ( !TacticalCreateSoldier( &CreateStruct, &ubId ) )
 			{
-				gfBufferLoadFailed = TRUE;
+				VRLoadFails( "a soldier could not be created (TacticalCreateSoldier)" );
 				return( FALSE );
 			}
 			if ( !LoadMercPathToSoldierStructBuffer( ppBuffer, ubId ) )
@@ -455,7 +456,7 @@ BOOLEAN VRLoadOldSoldiers( CHAR8** ppBuffer )
 			UINT32 uiNodes = 0;
 			if ( !LoadDataFromBuffer( &uiNodes, *ppBuffer, sizeof( uiNodes ), "old path nodes" ) || uiNodes > 10000 )
 			{
-				gfBufferLoadFailed = TRUE;
+				VRLoadFails( "a soldier with an impossible path" );
 				return( FALSE );
 			}
 			*ppBuffer += 20 * uiNodes;

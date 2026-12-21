@@ -50,6 +50,7 @@
 #include "VRUnseenTest.h"
 #include "VRGunPictures.h"
 #include "VROldSaveTest.h"
+#include "VRLoadNotes.h"
 #include "overhead map.h"
 #include "IMP MainPage.h"
 #include "IMP Confirm.h"
@@ -222,6 +223,7 @@ struct VRTestDriver
 	BOOLEAN					fSeenMsgBox;
 	BOOLEAN					fSeenHeli;
 	INT32					iSeenTimeCompress;
+	UINT32	uiSeenLoads;				// loads finished so far (VRLoadNotes.h)
 	BOOLEAN					fHeliHappened;
 };
 
@@ -3316,6 +3318,11 @@ static void WatchGame( void )
 {
 	WatchFights();
 
+	if ( VRLoadsFinished() != gVRTest.uiSeenLoads )
+	{
+		Log( "  a saved game was loaded to the end: %s", VRDescribeLoad().c_str() );
+		gVRTest.uiSeenLoads = VRLoadsFinished();
+	}
 	if ( guiCurrentScreen != gVRTest.uiSeenScreen )
 	{
 		Log( "  screen %s -> %s", ScreenName( gVRTest.uiSeenScreen ).c_str(), ScreenName( guiCurrentScreen ).c_str() );
@@ -3324,6 +3331,8 @@ static void WatchGame( void )
 	if ( gfInMsgBox != gVRTest.fSeenMsgBox )
 	{
 		Log( "  message box %s", gfInMsgBox ? "opened" : "closed" );
+		if ( gfInMsgBox && VRLoadIsUnfinished() )
+			Log( "  LOAD NOT FINISHED: %s", VRDescribeLoad().c_str() );
 		gVRTest.fSeenMsgBox = gfInMsgBox;
 	}
 	if ( gfHandleHeli != gVRTest.fSeenHeli )
