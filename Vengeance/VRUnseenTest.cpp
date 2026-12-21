@@ -858,7 +858,18 @@ static void TurncoatReport( const std::string& label, VRUnseenLog Log )
 			(INT32)p->stats.bExpLevel, (INT32)p->ubSoldierClass, (INT32)fSecret, (INT32)p->aiData.bAlertStatus );
 	}
 	for ( size_t i = 0; i < militia.size(); ++i )
-		iMilitia += ( militia[ i ]->bInSector && militia[ i ]->stats.bLife > 0 ) ? 1 : 0;
+	{
+		const SOLDIERTYPE* p = militia[ i ];
+		iMilitia += ( p->bInSector && p->stats.bLife > 0 ) ? 1 : 0;
+		Log( "UNSEEN   militia id %d on tile %d: in the sector %d, life %d, class %d, side %d", (INT32)p->ubID, (INT32)p->sGridNo, (INT32)p->bInSector,
+			(INT32)p->stats.bLife, (INT32)p->ubSoldierClass, (INT32)p->bSide );
+	}
+	if ( gWorldSectorX > 0 && gWorldSectorY > 0 )
+	{
+		const SECTORINFO& sector = SectorInfo[ SECTOR( gWorldSectorX, gWorldSectorY ) ];
+		Log( "UNSEEN   militia of %s on the strategic map: green %d, regular %d, elite %d", SectorText( SECTOR( gWorldSectorX, gWorldSectorY ) ).c_str(),
+			(INT32)sector.ubNumberOfCivsAtLevel[ GREEN_MILITIA ], (INT32)sector.ubNumberOfCivsAtLevel[ REGULAR_MILITIA ], (INT32)sector.ubNumberOfCivsAtLevel[ ELITE_MILITIA ] );
+	}
 	Log( "UNSEEN turncoat report %s: turncoats %d among the enemies here, militia %d; the setting is on %d; the army knows of an enemy here %d, in combat %d; money %d, intel %.0f",
 		label.c_str(), iSecret, iMilitia, (INT32)gSkillTraitValues.fCOTurncoats, (INT32)gTacticalStatus.Team[ ENEMY_TEAM ].bAwareOfOpposition,
 		(INT32)( ( gTacticalStatus.uiFlags & INCOMBAT ) != 0 ), (INT32)LaptopSaveInfo.iCurrentBalance, GetIntel() );
