@@ -190,7 +190,6 @@ typedef enum
 
 INT16 AdvanceToFiringRange( SOLDIERTYPE * pSoldier, INT16 sClosestOpponent );
 
-BOOLEAN AimingGun(SOLDIERTYPE *pSoldier);
 void CalcBestShot(SOLDIERTYPE *pSoldier, ATTACKTYPE *pBestShot);
 void CalcBestStab(SOLDIERTYPE *pSoldier, ATTACKTYPE *pBestStab, BOOLEAN fBladeAttack);
 void CalcBestThrow(SOLDIERTYPE *pSoldier, ATTACKTYPE *pBestThrow);
@@ -223,7 +222,6 @@ INT8 ArmedVehicleDecideAction( SOLDIERTYPE* pSoldier );
 // a variant of ClosestSeenOpponent(...), that allows to find enemies on a roof 
 INT32 ClosestSeenOpponentWithRoof(SOLDIERTYPE *pSoldier, INT32 * psGridNo, INT8 * pbLevel);
 
-INT8 CrowDecideAction( SOLDIERTYPE * pSoldier );
 void DecideAlertStatus( SOLDIERTYPE *pSoldier );
 INT8 DecideAutoBandage( SOLDIERTYPE * pSoldier );
 UINT16 DetermineMovementMode( SOLDIERTYPE * pSoldier, INT8 bAction );
@@ -295,12 +293,18 @@ INT32 CalcStraightThreatValue( SOLDIERTYPE *pEnemy );
 BOOLEAN DoctorIsPresent( SOLDIERTYPE * pPatient, BOOLEAN fOnDoctorAssignmentCheck );
 BOOLEAN AIDetermineStealingWeaponAttempt( SOLDIERTYPE * pSoldier, SOLDIERTYPE * ubOpponent );
 
-// HEADROCK HAM 4: Calculate average recoil offset for a shot.
-FLOAT AICalcRecoilForShot( SOLDIERTYPE *pSoldier, OBJECTTYPE *pWeapon, UINT8 ubShotNum);
+// Recoil control is constant while the AI evaluates one autofire volley.
+class AIRecoilEstimate
+{
+public:
+	AIRecoilEstimate( SOLDIERTYPE *soldier, OBJECTTYPE *weapon );
+	FLOAT ForShot( UINT8 ubShotNum ) const;
 
-
-// HEADROCK HAM 4: Calculate average recoil offset for a shot.
-FLOAT AICalcRecoilForShot( SOLDIERTYPE *pSoldier, OBJECTTYPE *pWeapon, UINT8 ubShotNum);
+private:
+	SOLDIERTYPE *pSoldier;
+	OBJECTTYPE *pWeapon;
+	FLOAT counterForce;
+};
 
 // Flugente AI functions
 typedef BOOLEAN (*SOLDIER_CONDITION)( SOLDIERTYPE *pSoldier );

@@ -1333,8 +1333,6 @@ void InitInventoryVehicle(INV_REGION_DESC *pRegionDesc, MOUSE_CALLBACK INVMoveCa
 			InitInvData(gSMInvData[cnt], TRUE, INV_BAR_DX, INV_BAR_DY, BIG_INV_SLOT_WIDTH, BIG_INV_SLOT_HEIGHT, 0, 0);
 		MSYS_DefineRegion( &gSMInvRegion[ cnt ], gSMInvData[ cnt ].sX, gSMInvData[ cnt ].sY, (INT16)(gSMInvData[ cnt ].sX + gSMInvData[ cnt ].sWidth), (INT16)(gSMInvData[ cnt ].sY + gSMInvData[ cnt ].sHeight), ( INT8 )( fSetHighestPrioity ? MSYS_PRIORITY_HIGHEST : MSYS_PRIORITY_HIGH ),
 							 MSYS_NO_CURSOR, INVMoveCallback, INVClickCallback ); 
-		// Add region
-		MSYS_AddRegion( &gSMInvRegion[ cnt ] );
 		MSYS_SetRegionUserData( &gSMInvRegion[ cnt ], 0, cnt );
 	}
 }
@@ -1349,8 +1347,6 @@ void InitInventoryRobot(INV_REGION_DESC *pRegionDesc, MOUSE_CALLBACK INVMoveCall
 			InitInvData(gSMInvData[cnt], FALSE, 0, 0, 0, 0, 0, 0);
 		MSYS_DefineRegion( &gSMInvRegion[ cnt ], gSMInvData[ cnt ].sX, gSMInvData[ cnt ].sY, (INT16)(gSMInvData[ cnt ].sX + gSMInvData[ cnt ].sWidth), (INT16)(gSMInvData[ cnt ].sY + gSMInvData[ cnt ].sHeight), ( INT8 )( fSetHighestPrioity ? MSYS_PRIORITY_HIGHEST : MSYS_PRIORITY_HIGH ),
 							 MSYS_NO_CURSOR, INVMoveCallback, INVClickCallback ); 
-		// Add region
-		MSYS_AddRegion( &gSMInvRegion[ cnt ] );
 		MSYS_SetRegionUserData( &gSMInvRegion[ cnt ], 0, cnt );
 	}
 }
@@ -1373,8 +1369,6 @@ void InitInventorySoldier(INV_REGION_DESC *pRegionDesc, MOUSE_CALLBACK INVMoveCa
 		MSYS_RemoveRegion( &gSMInvRegion[ cnt ]);
 		MSYS_DefineRegion( &gSMInvRegion[ cnt ], gSMInvData[ cnt ].sX, gSMInvData[ cnt ].sY, (INT16)(gSMInvData[ cnt ].sX + gSMInvData[ cnt ].sWidth), (INT16)(gSMInvData[ cnt ].sY + gSMInvData[ cnt ].sHeight), ( INT8 )( fSetHighestPrioity ? MSYS_PRIORITY_HIGHEST : MSYS_PRIORITY_HIGH ),
 							 MSYS_NO_CURSOR, INVMoveCallback, INVClickCallback ); 
-		// Add region
-		MSYS_AddRegion( &gSMInvRegion[ cnt ] );
 		MSYS_SetRegionUserData( &gSMInvRegion[ cnt ], 0, cnt );
 	}
 }
@@ -1503,8 +1497,6 @@ BOOLEAN InitInvSlotInterface( INV_REGION_DESC *pRegionDesc , INV_REGION_DESC *pC
 	// Add cammo region
 	MSYS_DefineRegion( &gSMInvCamoRegion, pCamoRegion->sX, pCamoRegion->sY, (INT16)(pCamoRegion->sX + CAMO_REGION_WIDTH ), (INT16)(pCamoRegion->sY + CAMO_REGION_HEIGHT ), MSYS_PRIORITY_HIGH,
 						 MSYS_NO_CURSOR, INVMoveCammoCallback, INVClickCammoCallback );
-	// Add region
-	MSYS_AddRegion( &gSMInvCamoRegion );
 
 	UpdateMercBodyRegionHelpText();
 
@@ -1517,8 +1509,6 @@ BOOLEAN InitInvSlotInterface( INV_REGION_DESC *pRegionDesc , INV_REGION_DESC *pC
 
 		MSYS_DefineRegion( &gSMInvRegion[ cnt ], gSMInvData[ cnt ].sX, gSMInvData[ cnt ].sY, (INT16)(gSMInvData[ cnt ].sX + gSMInvData[ cnt ].sWidth), (INT16)(gSMInvData[ cnt ].sY + gSMInvData[ cnt ].sHeight), ( INT8 )( fSetHighestPrioity ? MSYS_PRIORITY_HIGHEST : MSYS_PRIORITY_HIGH ),
 							 MSYS_NO_CURSOR, INVMoveCallback, INVClickCallback );
-		// Add region
-		MSYS_AddRegion( &gSMInvRegion[ cnt ] );
 		MSYS_SetRegionUserData( &gSMInvRegion[ cnt ], 0, cnt );
 	}
 
@@ -5196,7 +5186,6 @@ BOOLEAN InternalInitItemDescriptionBox( OBJECTTYPE *pObject, INT16 sX, INT16 sY,
 
 			MSYS_DefineRegion( &gInvDesc, (UINT16)gsInvDescX, (UINT16)gsInvDescY ,(UINT16)(gsInvDescX + ITEMDESC_WIDTH), (UINT16)(gsInvDescY + ITEMDESC_HEIGHT), MSYS_PRIORITY_HIGHEST - 2,
 				CURSOR_NORMAL, MSYS_NO_CALLBACK, ItemDescCallback );
-		 	MSYS_AddRegion( &gInvDesc);
 
 			giMapInvDescButtonImage=  LoadButtonImage( "INTERFACE\\itemdescdonebutton.sti" ,-1,0,-1,1,-1 );
 
@@ -5219,13 +5208,11 @@ BOOLEAN InternalInitItemDescriptionBox( OBJECTTYPE *pObject, INT16 sX, INT16 sY,
 //			MSYS_NO_CURSOR, MSYS_NO_CALLBACK, ItemDescCallback );
 		MSYS_DefineRegion( &gInvDesc, (UINT16)gsInvDescX, (UINT16)gsInvDescY ,(UINT16)(gsInvDescX + ITEMDESC_WIDTH), (UINT16)(gsInvDescY + ITEMDESC_HEIGHT), MSYS_PRIORITY_HIGHEST,
 			MSYS_NO_CURSOR, MSYS_NO_CALLBACK, ItemDescCallback );
-		MSYS_AddRegion( &gInvDesc);
 	}
 	else
 	{
 		MSYS_DefineRegion( &gInvDesc, (UINT16)SM_ITEMDESC_START_X, (UINT16)SM_ITEMDESC_START_Y ,(UINT16)(SM_ITEMDESC_START_X + ITEMDESC_WIDTH), (UINT16)(SM_ITEMDESC_START_Y + ITEMDESC_HEIGHT), MSYS_PRIORITY_HIGHEST,
 			MSYS_NO_CURSOR, MSYS_NO_CALLBACK, ItemDescCallback );
-		MSYS_AddRegion( &gInvDesc);
 	}
 
 	// HEADROCK HAM 5: Adjust Item Region
@@ -5235,7 +5222,6 @@ BOOLEAN InternalInitItemDescriptionBox( OBJECTTYPE *pObject, INT16 sX, INT16 sY,
 	{
 		MSYS_DefineRegion( &gInvDescTransformRegion, (UINT16)ITEMDESC_ITEM_X, (UINT16)ITEMDESC_ITEM_Y ,(UINT16)(ITEMDESC_ITEM_X + ITEMDESC_ITEM_WIDTH), (UINT16)(ITEMDESC_ITEM_Y + ITEMDESC_ITEM_HEIGHT), MSYS_PRIORITY_HIGHEST,
 			MSYS_NO_CURSOR, MSYS_NO_CALLBACK, ItemDescTransformRegionCallback );
-		MSYS_AddRegion( &gInvDescTransformRegion);
 	}
 
 	// Add ammo eject button for GUN type objects.
@@ -5343,8 +5329,6 @@ BOOLEAN InternalInitItemDescriptionBox( OBJECTTYPE *pObject, INT16 sX, INT16 sY,
 				gItemDescTextRegions[3+(cnt*2)].sRight,
 				gItemDescTextRegions[3+(cnt*2)].sBottom,
 				MSYS_PRIORITY_HIGHEST, MSYS_NO_CURSOR, MSYS_NO_CALLBACK, ItemDescCallback );
-
-			MSYS_AddRegion( &gProsAndConsRegions[cnt]);
 
 			if (cnt == 0)
 			{
@@ -5724,8 +5708,6 @@ void UpdateAttachmentTooltips(OBJECTTYPE *pObject, UINT8 ubStatusIndex)
 			else
 				 MSYS_DefineRegion( &gItemDescAttachmentRegions[slotCount], (INT16)(gsInvDescX + gItemDescAttachmentsXY[slotCount].sX), (INT16)(gsInvDescY + gItemDescAttachmentsXY[slotCount].sY), (INT16)(gsInvDescX + gItemDescAttachmentsXY[slotCount].sX + gItemDescAttachmentsXY[slotCount].sBarDx + gItemDescAttachmentsXY[slotCount].sWidth), (INT16)(gsInvDescY + gItemDescAttachmentsXY[slotCount].sY + gItemDescAttachmentsXY[slotCount].sHeight), MSYS_PRIORITY_HIGHEST,
 								 MSYS_NO_CURSOR, MSYS_NO_CALLBACK, ItemDescAttachmentsCallback );
-			// Add region
-			MSYS_AddRegion( &gItemDescAttachmentRegions[slotCount]);
 			MSYS_SetRegionUserData( &gItemDescAttachmentRegions[slotCount], 0, slotCount );
 
 			//CHRISL: Include the ubStatusIndex in the region information so we know which object in a stack we're looking at
@@ -9661,8 +9643,6 @@ BOOLEAN InitSectorStackPopup( SOLDIERTYPE *pSoldier, WORLDITEM *pInventoryPoolLi
 				(INT16)( sInvY + ( (cnt / sItemWidth + 1) * usPopupHeight ) + sOffSetY ), // bottom right
 				MSYS_PRIORITY_HIGHEST,
 				MSYS_NO_CURSOR, MSYS_NO_CALLBACK, ItemPopupRegionCallback );
-		// Add region
-		MSYS_AddRegion( &gItemPopupRegions[cnt]);
 		MSYS_SetRegionUserData( &gItemPopupRegions[cnt], 0, cnt );
 		//CHRISL: Include the pockets capacity as UserData 1
 		MSYS_SetRegionUserData( &gItemPopupRegions[cnt], 1, gubNumItemPopups );
@@ -9688,8 +9668,6 @@ BOOLEAN InitSectorStackPopup( SOLDIERTYPE *pSoldier, WORLDITEM *pInventoryPoolLi
 	// Build a mouse region here that is over any others.....
 	MSYS_DefineRegion( &gItemPopupRegion, sInvX, sInvY ,(INT16)(sInvX + sInvWidth), (INT16)(sInvY + sInvHeight), MSYS_PRIORITY_HIGH,
 						 MSYS_NO_CURSOR, MSYS_NO_CALLBACK, ItemPopupFullRegionCallback );
-	// Add region
-	MSYS_AddRegion( &gItemPopupRegion);
 
 	//Disable all faces
 	SetAllAutoFacesInactive( );
@@ -9823,8 +9801,6 @@ BOOLEAN InitItemStackPopup( SOLDIERTYPE *pSoldier, UINT8 ubPosition, INT16 sInvX
 				(INT16)( sInvY + ( (cnt / sItemWidth + 1) * usPopupHeight ) + sOffSetY ), // bottom right
 				MSYS_PRIORITY_HIGHEST,
 				MSYS_NO_CURSOR, MSYS_NO_CALLBACK, ItemPopupRegionCallback );
-		// Add region
-		MSYS_AddRegion( &gItemPopupRegions[cnt]);
 		MSYS_SetRegionUserData( &gItemPopupRegions[cnt], 0, cnt );
 		//CHRISL: Include the pockets capacity as UserData 1
 		int cap = ItemSlotLimit( &pSoldier->inv[ubPosition], ubPosition, pSoldier );
@@ -9851,8 +9827,6 @@ BOOLEAN InitItemStackPopup( SOLDIERTYPE *pSoldier, UINT8 ubPosition, INT16 sInvX
 	// Build a mouse region here that is over any others.....
 	MSYS_DefineRegion( &gItemPopupRegion, sInvX, sInvY ,(INT16)(sInvX + sInvWidth), (INT16)(sInvY + sInvHeight), MSYS_PRIORITY_HIGH,
 						 MSYS_NO_CURSOR, MSYS_NO_CALLBACK, ItemPopupFullRegionCallback );
-	// Add region
-	MSYS_AddRegion( &gItemPopupRegion);
 
 
 	//Disable all faces
@@ -10147,8 +10121,6 @@ BOOLEAN InitKeyRingPopup( SOLDIERTYPE *pSoldier, INT16 sInvX, INT16 sInvY, INT16
 				(INT16)( sInvY + ( (cnt / sKeyRingItemWidth + 1) * usPopupHeight ) + sOffSetY ), // bottom right
 				MSYS_PRIORITY_HIGHEST,
 				MSYS_NO_CURSOR, MSYS_NO_CALLBACK, KeyRingSlotInvClickCallback );
-		// Add region
-		MSYS_AddRegion( &gKeyRingRegions[cnt]);
 		MSYS_SetRegionUserData( &gKeyRingRegions[cnt], 0, cnt );
 		//gfItemPopupRegionCallbackEndFix = FALSE;
 	}
@@ -10157,9 +10129,6 @@ BOOLEAN InitKeyRingPopup( SOLDIERTYPE *pSoldier, INT16 sInvX, INT16 sInvY, INT16
 	// Build a mouse region here that is over any others.....
 	MSYS_DefineRegion( &gItemPopupRegion, sInvX, sInvY ,(INT16)(sInvX + sInvWidth), (INT16)(sInvY + sInvHeight), MSYS_PRIORITY_HIGH,
 						 MSYS_NO_CURSOR, MSYS_NO_CALLBACK, ItemPopupFullRegionCallback );
-
-	// Add region
-	MSYS_AddRegion( &gItemPopupRegion);
 
 
 	//Disable all faces
@@ -11018,15 +10987,11 @@ BOOLEAN InitializeItemPickupMenu( SOLDIERTYPE *pSoldier, INT32 sGridNo, ITEM_POO
 	// Build a mouse region here that is over any others.....
 	MSYS_DefineRegion( &(gItemPickupMenu.BackRegion ), (INT16)( SCREEN_WIDTH - 108 ), (INT16)( SCREEN_HEIGHT - 133 ), (INT16)( SCREEN_WIDTH  ),(INT16)( SCREEN_HEIGHT ), MSYS_PRIORITY_HIGHEST,
 						 CURSOR_NORMAL, MSYS_NO_CALLBACK, MSYS_NO_CALLBACK );
-	// Add region
-	MSYS_AddRegion( &(gItemPickupMenu.BackRegion ) );
 
 
 	// Build a mouse region here that is over any others.....
 	MSYS_DefineRegion( &(gItemPickupMenu.BackRegions ), (INT16)(gItemPickupMenu.sX ), (INT16)(gItemPickupMenu.sY), (INT16)(gItemPickupMenu.sX + gItemPickupMenu.sWidth ),(INT16)( gItemPickupMenu.sY + gItemPickupMenu.sHeight ), MSYS_PRIORITY_HIGHEST,
 						 CURSOR_NORMAL, MSYS_NO_CALLBACK, MSYS_NO_CALLBACK );
-	// Add region
-	MSYS_AddRegion( &(gItemPickupMenu.BackRegions ) );
 
 
 	// Create buttons
@@ -11078,8 +11043,6 @@ BOOLEAN InitializeItemPickupMenu( SOLDIERTYPE *pSoldier, INT32 sGridNo, ITEM_POO
 		// Build a mouse region here that is over any others.....
 		MSYS_DefineRegion( &(gItemPickupMenu.Regions[cnt]), (INT16)(sCenX ), (INT16)(sCenY + 1), (INT16)(sCenX + gItemPickupMenu.sWidth ),(INT16)( sCenY + ITEMPICK_GRAPHIC_YSPACE ), MSYS_PRIORITY_HIGHEST,
 							 CURSOR_NORMAL, ItemPickMenuMouseMoveCallback, ItemPickMenuMouseClickCallback );
-		// Add region
-		MSYS_AddRegion( &(gItemPickupMenu.Regions[cnt]) );
 		MSYS_SetRegionUserData( &(gItemPickupMenu.Regions[cnt]), 0, cnt );
 
 		sCenY += ITEMPICK_GRAPHIC_YSPACE;
@@ -11583,7 +11546,8 @@ void RemoveItemPickupMenu( )
 		// Turn off Ignore scrolling
 		gfIgnoreScrolling = FALSE;
 		DisableTacticalTeamPanelButtons( FALSE );
-		gubSelectSMPanelToMerc = gpSMCurrentMerc->ubID;
+		if ( gpSMCurrentMerc != NULL )
+			gubSelectSMPanelToMerc = gpSMCurrentMerc->ubID;
 
 	}
 }
@@ -13094,15 +13058,10 @@ BOOLEAN InitializeStealItemPickupMenu( SOLDIERTYPE *pSoldier, SOLDIERTYPE *pOppo
 	MSYS_DefineRegion( &(gItemPickupMenu.BackRegion ), (INT16)( iScreenWidthOffset + 532 ), (INT16)( iScreenHeightOffset + 367 ), (INT16)( SCREEN_WIDTH ),(INT16)( SCREEN_HEIGHT ), MSYS_PRIORITY_HIGHEST,
 						 CURSOR_NORMAL, MSYS_NO_CALLBACK, MSYS_NO_CALLBACK );
 
-	// Add region
-	MSYS_AddRegion( &(gItemPickupMenu.BackRegion ) );
-
 
 	// Build a mouse region here that is over any others.....
 	MSYS_DefineRegion( &(gItemPickupMenu.BackRegions ), (INT16)(gItemPickupMenu.sX ), (INT16)(gItemPickupMenu.sY), (INT16)(gItemPickupMenu.sX + gItemPickupMenu.sWidth ),(INT16)( gItemPickupMenu.sY + gItemPickupMenu.sHeight ), MSYS_PRIORITY_HIGHEST,
 						 CURSOR_NORMAL, MSYS_NO_CALLBACK, MSYS_NO_CALLBACK );
-	// Add region
-	MSYS_AddRegion( &(gItemPickupMenu.BackRegions ) );
 
 
 	// Create buttons
@@ -13154,8 +13113,6 @@ BOOLEAN InitializeStealItemPickupMenu( SOLDIERTYPE *pSoldier, SOLDIERTYPE *pOppo
 		// Build a mouse region here that is over any others.....
 		MSYS_DefineRegion( &(gItemPickupMenu.Regions[cnt]), (INT16)(sCenX ), (INT16)(sCenY + 1), (INT16)(sCenX + gItemPickupMenu.sWidth ),(INT16)( sCenY + ITEMPICK_GRAPHIC_YSPACE ), MSYS_PRIORITY_HIGHEST,
 							 CURSOR_NORMAL, ItemPickMenuMouseMoveCallback, ItemPickMenuMouseClickCallback );
-		// Add region
-		MSYS_AddRegion( &(gItemPickupMenu.Regions[cnt]) );
 		MSYS_SetRegionUserData( &(gItemPickupMenu.Regions[cnt]), 0, cnt );
 
 		sCenY += ITEMPICK_GRAPHIC_YSPACE;

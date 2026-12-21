@@ -363,7 +363,6 @@ static void InitializeMouseRegions()
 	{
 	MSYS_DefineRegion(&pEmailRegions[iCounter],MIDDLE_X ,((INT16)(MIDDLE_Y+iCounter*MIDDLE_WIDTH)), MIDDLE_X+LINE_WIDTH ,(INT16)(MIDDLE_Y+iCounter*MIDDLE_WIDTH+MIDDLE_WIDTH),
 			MSYS_PRIORITY_NORMAL+2,MSYS_NO_CURSOR, EmailMvtCallBack, EmailBtnCallBack );
-	MSYS_AddRegion(&pEmailRegions[iCounter]);
 		MSYS_SetRegionUserData(&pEmailRegions[iCounter],0,iCounter);
 	}
 
@@ -700,13 +699,6 @@ void AddEmailWithSpecialData(INT32 iMessageOffset, INT32 iMessageLength, Profile
 
 		// add message to list
 		AddEmailMessage(iMessageOffset, iMessageLength, pSubject, iDate, ubSender, FALSE, iFirstData, uiSecondData, 0, 0, 0, 0, -1, -1, EmailType, EmailAIM);
-
-		// if we are in fact in the laptop, redraw icons, might be change in mail status
-		if ( fCurrentlyInLaptop == TRUE )
-		{
-			// redraw icons, might be new mail
-			DrawLapTopIcons();
-		}
 	}
 	return;
 }
@@ -731,13 +723,6 @@ void AddEmailWithSpecialDataXML(INT32 iMessageOffset, INT32 iDate, INT32 iCurren
 
 		// add message to list
 		AddEmailMessage(iMessageOffset, email.Messages.size(), pSubject, iDate, email.Sender, false, iFirstData, uiSecondData, iThirdData, iFourthData, uiFifthData, uiSixData, iCurrentIMPPosition, iCurrentShipmentDestinationID, TYPE_EMAIL_XML, TYPE_E_NONE);
-
-		// if we are in fact in the laptop, redraw icons, might be change in mail status
-		if( fCurrentlyInLaptop == TRUE )
-		{
-			// redraw icons, might be new mail
-			DrawLapTopIcons();
-		}
 	}
 	else
 	{
@@ -766,14 +751,6 @@ void AddPreReadEmailTypeXML( INT32 iMessageOffset, INT32 iMessageLength, Profile
 
 	// add message to list
 	AddEmailMessage( iMessageOffset,iMessageLength, pSubject, iDate, ubSender, TRUE, 0, 0, 0, 0, 0, 0, -1, -1 , EmailType, TYPE_E_NONE );
-
-	// if we are in fact int he laptop, redraw icons, might be change in mail status
-
-	if( fCurrentlyInLaptop )
-	{
-		// redraw icons, might be new mail
-		DrawLapTopIcons();
-	}
 }
 
 void AddEmailTypeXML( INT32 iMessageOffset, INT32 iMessageLength, ProfileID ubSender, INT32 iDate, INT32 iCurrentIMPPosition, UINT8 EmailType )
@@ -793,13 +770,6 @@ void AddEmailTypeXML( INT32 iMessageOffset, INT32 iMessageLength, ProfileID ubSe
 	}
 
 	AddEmailMessage(iMessageOffset,iMessageLength, pSubject, iDate, ubSender, FALSE, 0, 0, 0, 0, 0, 0, iCurrentIMPPosition, -1, EmailType, TYPE_E_NONE);
-
-	// if we are in fact in the laptop, redraw icons, might be change in mail status
-	if( fCurrentlyInLaptop )
-	{
-		// redraw icons, might be new mail
-		DrawLapTopIcons();
-	}
 }
 
 void AddEmailFromXML(INT32 iMessageOffset, INT32 iDate, INT32 iCurrentIMPPosition, INT16 iCurrentShipmentDestinationID, BOOLEAN alreadyRead, INT32 iFirstData, UINT32 uiSecondData, INT32 iThirdData, INT32 iFourthData, UINT32 uiFifthData, UINT32 uiSixData)
@@ -808,13 +778,6 @@ void AddEmailFromXML(INT32 iMessageOffset, INT32 iDate, INT32 iCurrentIMPPositio
 	{
 		auto& email = gEmails[iMessageOffset];
 		AddEmailMessage(iMessageOffset, email.Messages.size(), email.Subject, iDate, email.Sender, alreadyRead, iFirstData, uiSecondData, iThirdData, iFourthData, uiFifthData, uiSixData, iCurrentIMPPosition, iCurrentShipmentDestinationID, TYPE_EMAIL_XML, TYPE_E_NONE);
-
-		// if we are in fact in the laptop, redraw icons, might be change in mail status
-		if ( fCurrentlyInLaptop == TRUE )
-		{
-			// redraw icons, might be new mail
-			DrawLapTopIcons();
-		}
 	}
 	else
 	{
@@ -833,14 +796,6 @@ void AddBobbyREmailJA2(INT32 iMessageOffset, INT32 iMessageLength, ProfileID ubS
 	
 	// add message to list
     AddEmailMessage(iMessageOffset, iMessageLength, pSubject, iDate, ubSender, FALSE, 0, 0, -1, -1, -1, -1, iCurrentIMPPosition, iCurrentShipmentDestinationID, EmailType, TYPE_EMAIL_BOBBY_R_L1);
-
-	// if we are in fact int he laptop, redraw icons, might be change in mail status
-
-	if( fCurrentlyInLaptop == TRUE )
-	{
-		// redraw icons, might be new mail
-		DrawLapTopIcons();
-	}
 
 	return;
 }
@@ -864,14 +819,6 @@ void AddEmailWFMercAvailable(INT32 iMessageOffset, INT32 iMessageLength, Profile
 		wcscpy( pSubject, New113AIMMercMailTexts[subjectLine] );
 	
 	AddEmailMessage(iMessageOffset,iMessageLength, pSubject, iDate, ubSender, FALSE, 0, 0, 0, 0, 0, 0, iCurrentIMPPosition, -1 , EmailType, TYPE_E_NONE);
-
-	// if we are in fact int he laptop, redraw icons, might be change in mail status
-
-	if( fCurrentlyInLaptop == TRUE )
-	{
-		// redraw icons, might be new mail
-		DrawLapTopIcons();
-	}
 
 	return;
 }
@@ -921,13 +868,6 @@ void AddEmail(INT32 iMessageOffset, INT32 iMessageLength, ProfileID ubSender, IN
         // add message to list
         AddEmailMessage(iMessageOffset, iMessageLength, pSubject, iDate, ubSender, FALSE, 0, 0, 0, 0, 0, 0, iCurrentIMPPosition, iCurrentShipmentDestinationID, EmailType, TYPE_E_NONE);
 #endif
-
-        // if we are in fact in the laptop, redraw icons, might be change in mail status
-        if ( fCurrentlyInLaptop == TRUE )
-        {
-            // redraw icons, might be new mail
-            DrawLapTopIcons();
-        }
     }
     return;
 }
@@ -959,13 +899,6 @@ void AddPreReadEmail(INT32 iMessageOffset, INT32 iMessageLength, ProfileID ubSen
     // add message to list
     AddEmailMessage(iMessageOffset, iMessageLength, pSubject, iDate, ubSender, TRUE, 0, 0, 0, 0, 0, 0, -1, -1, EmailType, TYPE_E_NONE);
 #endif
-
-    // if we are in fact in the laptop, redraw icons, might be change in mail status
-    if ( fCurrentlyInLaptop == TRUE )
-    {
-        // redraw icons, might be new mail
-        DrawLapTopIcons();
-    }
 
     return;
 }
@@ -1962,9 +1895,6 @@ static void BtnMessageXCallback(GUI_BUTTON *btn,INT32 reason)
 			// reset page being displayed
 			giMessagePage = 0;
 
-			// redraw icons
-			DrawLapTopIcons();
-
 			// force update of entire screen
 			fPausedReDrawScreenFlag=TRUE;
 
@@ -2296,7 +2226,6 @@ void AddDeleteRegionsToMessageRegion(INT32 iViewerY)
 		// set up email message region
 		MSYS_DefineRegion( &pMailViewMessageRegion, VIEWER_X + 2, (INT16) ( VIEWER_Y + (INT16)iViewerY + 2), VIEWER_X + 416, (INT16) ( VIEWER_Y + (INT16)iViewerY + 72 + iTotalHeight), MSYS_PRIORITY_HIGH, 
 						CURSOR_LAPTOP_SCREEN, MSYS_NO_CALLBACK, ViewMessageRegionCallBack );
-		MSYS_AddRegion( &pMailViewMessageRegion );
 
 		// force update of screen
 		fReDrawScreenFlag=TRUE;
@@ -2357,7 +2286,6 @@ void CreateDestroyNewMailButton()
 		// set up screen mask region
 		MSYS_DefineRegion(&pScreenMask, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, MSYS_PRIORITY_HIGHEST-3, 
 						CURSOR_LAPTOP_SCREEN, MSYS_NO_CALLBACK, LapTopScreenCallBack);
-		MSYS_AddRegion(&pScreenMask);
 		MarkAButtonDirty(	giNewMailButton[0] );
 		fReDrawScreenFlag = TRUE;
 	}
@@ -2431,7 +2359,6 @@ BOOLEAN DisplayNewMailBox( void )
 
 	// printf warning string
 	mprintf(EMAIL_WARNING_X + 60, EMAIL_WARNING_Y + 63, pNewMailStrings[0] );
-	DrawLapTopIcons( );
 
 	// invalidate region
 	InvalidateRegion( EMAIL_WARNING_X, EMAIL_WARNING_Y, EMAIL_WARNING_X + 270, EMAIL_WARNING_Y + 200 );
@@ -2441,8 +2368,6 @@ BOOLEAN DisplayNewMailBox( void )
 
 	// reset shadow
 	SetFontShadow( DEFAULT_SHADOW );
-
-	// redraw icons
 
 	// set box as displayed
 	fOldNewMailFlag=TRUE;
@@ -2741,9 +2666,6 @@ void CreateDestroyNextPreviousRegions()
 	MSYS_DefineRegion(&pEmailMoveRegions[PREVIOUS_BUTTON],PREVIOUS_PAGE_X,PREVIOUS_PAGE_Y, (INT16)(PREVIOUS_PAGE_X+PREVIOUS_WIDTH),(INT16)(PREVIOUS_PAGE_Y+PREVIOUS_HEIGHT),
 			MSYS_PRIORITY_NORMAL+2,MSYS_NO_CURSOR, MSYS_NO_CALLBACK, PreviousRegionButtonCallback );
 
-		// add regions
-		MSYS_AddRegion(&pEmailMoveRegions[PREVIOUS_BUTTON]);
-	MSYS_AddRegion(&pEmailMoveRegions[NEXT_BUTTON]);
 		*/
 	}
 }
@@ -2789,7 +2711,6 @@ void CreateDestroyDeleteNoticeMailButton()
 	// set up screen mask to prevent other actions while delete mail box is destroyed
 	MSYS_DefineRegion(&pDeleteScreenMask,0, 0,SCREEN_WIDTH, SCREEN_HEIGHT,
 		MSYS_PRIORITY_HIGHEST-3,CURSOR_LAPTOP_SCREEN, MSYS_NO_CALLBACK, LapTopScreenCallBack);
-	MSYS_AddRegion(&pDeleteScreenMask);
 
 	// force update
 	fReDrawScreenFlag = TRUE;
@@ -2892,9 +2813,6 @@ void DeleteEmail()
 
 	// upadte list
 	PlaceMessagesinPages();
-
-	// redraw icons (if deleted message was last unread, remove checkmark)
-	DrawLapTopIcons();
 
 	// if all of a sudden we are beyond last page, move back one
 	if(iCurrentPage > iLastPage)
@@ -3047,9 +2965,6 @@ void ViewMessageRegionCallBack( MOUSE_REGION * pRegion, INT32 iReason )
 		// reset page being displayed
 		giMessagePage = 0;
 
-		// redraw icons
-		DrawLapTopIcons();
-
 		// force update of entire screen
 		fPausedReDrawScreenFlag=TRUE;
 
@@ -3083,11 +2998,6 @@ void SetUpSortRegions()
 	// date region
 	MSYS_DefineRegion(&pSortMailRegions[2],DATE_X ,FROM_BOX_Y, DATE_BOX_X+DATE_WIDTH ,FROM_BOX_Y+TOP_HEIGHT,
 			MSYS_PRIORITY_NORMAL+2,MSYS_NO_CURSOR,MSYS_NO_CALLBACK, DateCallback );
-
-	//add regions
-	MSYS_AddRegion(&pSortMailRegions[0]);
-	MSYS_AddRegion(&pSortMailRegions[1]);
-	MSYS_AddRegion(&pSortMailRegions[2]);
 
 	return;
 	*/

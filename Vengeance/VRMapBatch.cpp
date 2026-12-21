@@ -21,7 +21,8 @@
 #include "tiledef.h"
 #include "worldman.h"
 #include "Structure Internals.h"
-#include "Shade Table Util.h"
+#include "TileDat.h"
+extern CHAR8 TileSurfaceFilenames[NUMBEROFTILETYPES][32];	// TileEngine/worlddef.cpp
 #include "VRTilePool.h"
 #include "Render Fun.h"
 #include "WorldDat.h"

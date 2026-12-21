@@ -7,7 +7,8 @@
 #include "worldman.h"
 #include "Tile Surface.h"
 #include "Tile Cache.h"
-#include "Shade Table Util.h"
+#include "TileDat.h"
+extern CHAR8 TileSurfaceFilenames[NUMBEROFTILETYPES][32];	// TileEngine/worlddef.cpp
 #include "Structure Internals.h"
 #include "FileMan.h"
 #include "Soldier Control.h"
@@ -248,16 +249,6 @@ const char* VRTilePoolFileName( UINT32 uiType, INT32 iTilesetID )
 BOOLEAN VRTilePoolKeepsSurface( UINT32 uiType )
 {
 	return( RecordOf( uiType ) >= 0 && gTileSurfaceArray[ uiType ] != NULL );
-}
-
-const char* VRTilePoolShadeName( UINT32 uiType )
-{
-	static CHAR8 szName[ 24 ];
-	const INT32 r = RecordOf( uiType );
-	if ( r < 0 )
-		return( TileSurfaceFilenames[ uiType ] );
-	sprintf( szName, "%s.sti", sPoolName[ r ] );
-	return( szName );
 }
 
 void SetTilesetOneTerrainValues();	// TileEngine/WorldDat.cpp

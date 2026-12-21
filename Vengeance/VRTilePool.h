@@ -32,9 +32,6 @@ INT32 VRTilePoolFolder( UINT32 uiType, INT32 iTilesetID );
 const char* VRTilePoolFileName( UINT32 uiType, INT32 iTilesetID );
 // TRUE for a loaded pool type: never read again, not even for a map of the base tileset.
 BOOLEAN VRTilePoolKeepsSurface( UINT32 uiType );
-// Key of the saved shade tables. "VRPOOL<number>.sti" for pool types: 1.13 goes by file name alone,
-// and the pool has different graphics of one name.
-const char* VRTilePoolShadeName( UINT32 uiType );
 
 // After a tileset's terrain routine has run (LoadMapTileset).
 void VRTilePoolSetTerrain( void );

@@ -47,6 +47,7 @@ extern UINT16 PickSoldierReadyAnimation( SOLDIERTYPE *pSoldier, BOOLEAN fEndRead
 extern void IncrementWatchedLoc(UINT16 ubID, INT32 sGridNo, INT8 bLevel);
 void LogDecideInfo(SOLDIERTYPE *pSoldier);
 void LogKnowledgeInfo(SOLDIERTYPE *pSoldier);
+INT8 DecideActionWearGasmask(SOLDIERTYPE* pSoldier);
 
 // global status time counters to determine what takes the most time
 
@@ -807,12 +808,6 @@ INT8 DecideActionGreen(SOLDIERTYPE *pSoldier)
 
 	// check if standing in tear gas without a gas mask on, or in smoke
 	bInGas = InGasOrSmoke( pSoldier, pSoldier->sGridNo );
-
-	// Flugente: tanks do not care about gas
-	if ( ARMED_VEHICLE( pSoldier ) || ENEMYROBOT( pSoldier ) )
-	{
-		bInGas = FALSE;
-	}
 
 	// if real-time, and not in the way, do nothing 90% of the time (for GUARDS!)
 	// unless in water (could've started there), then we better swim to shore!
@@ -2456,7 +2451,6 @@ INT8 DecideActionRed(SOLDIERTYPE *pSoldier)
 	INT32	sClosestDisturbance = NOWHERE, sCheckGridNo;
 	INT32	sDistVisible;
 	UINT8	ubCanMove,ubOpponentDir;
-	INT8	bInWater, bInDeepWater, bInGas;
 	INT8	bSeekPts = 0, bHelpPts = 0, bHidePts = 0, bWatchPts = 0;
 	INT8	bHighestWatchLoc;
 	ATTACKTYPE BestThrow, BestShot;
@@ -2586,35 +2580,13 @@ INT8 DecideActionRed(SOLDIERTYPE *pSoldier)
 
 
 	// determine if we happen to be in water (in which case we're in BIG trouble!)
-	bInWater = Water( pSoldier->sGridNo, pSoldier->pathing.bLevel );
-	bInDeepWater = DeepWater( pSoldier->sGridNo, pSoldier->pathing.bLevel );
-
-	// check if standing in tear gas without a gas mask on
-	bInGas = InGasOrSmoke( pSoldier, pSoldier->sGridNo );
-
-	// Flugente: tanks do not care about gas
-	if ( ARMED_VEHICLE( pSoldier ) || ENEMYROBOT( pSoldier ) )
-	{
-		bInGas = FALSE;
-	}
+	INT8 bInWater = Water( pSoldier->sGridNo, pSoldier->pathing.bLevel );
+	INT8 bInDeepWater = DeepWater( pSoldier->sGridNo, pSoldier->pathing.bLevel );
 
 	////////////////////////////////////////////////////////////////////////////
 	// WHEN LEFT IN GAS, WEAR GAS MASK IF AVAILABLE AND NOT WORN
 	////////////////////////////////////////////////////////////////////////////
-
-	if ( !bInGas && (gWorldSectorX == TIXA_SECTOR_X && gWorldSectorY == TIXA_SECTOR_Y) )
-	{
-		// only chance if we happen to be caught with our gas mask off
-		if ( PreRandom( 10 ) == 0 && WearGasMaskIfAvailable( pSoldier ) )
-		{
-			// reevaluate
-			bInGas = InGasOrSmoke( pSoldier, pSoldier->sGridNo );
-		}
-	}
-
-	//Only put mask on in gas
-	if(bInGas && WearGasMaskIfAvailable(pSoldier))//dnl ch40 200909
-		bInGas = InGasOrSmoke(pSoldier, pSoldier->sGridNo);
+	INT8 bInGas = DecideActionWearGasmask(pSoldier);
 
 	////////////////////////////////////////////////////////////////////////////
 	// WHEN IN GAS, GO TO NEAREST REACHABLE SPOT OF UNGASSED LAND
@@ -3110,10 +3082,11 @@ INT8 DecideActionRed(SOLDIERTYPE *pSoldier)
 
 				if (UsingNewCTHSystem() == true)
 				{
+					const AIRecoilEstimate recoil( pSoldier, &pSoldier->inv[BestShot.bWeaponIn] );
 					do
 					{
 						pSoldier->bDoAutofire++;
-						dTotalRecoil += AICalcRecoilForShot(pSoldier, &(pSoldier->inv[BestShot.bWeaponIn]), pSoldier->bDoAutofire);
+						dTotalRecoil += recoil.ForShot( pSoldier->bDoAutofire );
 						ubBurstAPs = CalcAPsToAutofire(pSoldier->CalcActionPoints(), &(pSoldier->inv[BestShot.bWeaponIn]), pSoldier->bDoAutofire, pSoldier);
 					} while (pSoldier->bActionPoints >= BestShot.ubAPCost + sActualAimAP + ubBurstAPs + sReserveAP &&
 						pSoldier->inv[pSoldier->ubAttackingHand][0]->data.gun.ubGunShotsLeft >= pSoldier->bDoAutofire &&
@@ -4895,7 +4868,6 @@ INT8 DecideActionBlack(SOLDIERTYPE *pSoldier)
  INT32	sClosestDisturbance;
 INT16 ubMinAPCost;
 	UINT8	ubCanMove;
-	INT8		bInWater,bInDeepWater,bInGas;
 	INT8		bDirection;
 	UINT8	ubBestAttackAction = AI_ACTION_NONE;
 	INT8		bCanAttack,bActionReturned;
@@ -4920,6 +4892,11 @@ INT16 ubMinAPCost;
 
 	DebugMsg (TOPIC_JA2,DBG_LEVEL_3,"DecideActionBlack");
 
+	INT32	sOpponentGridNo;
+	INT8	bOpponentLevel;
+	sClosestOpponent = ClosestKnownOpponent(pSoldier, &sOpponentGridNo, &bOpponentLevel);
+	DebugAI(AI_MSG_INFO, pSoldier, String("sClosestOpponent %d", sClosestOpponent));
+
 	// sevenfm: disable stealth mode
 	pSoldier->bStealthMode = FALSE;
 	// disable reverse movement mode
@@ -4934,7 +4911,7 @@ INT16 ubMinAPCost;
 	}
 	
 	// if we have absolutely no action points, we can't do a thing under BLACK!
-	if (!pSoldier->bActionPoints)
+	if (pSoldier->bActionPoints <= 0)
 	{
 		pSoldier->aiData.usActionData = NOWHERE;
 		return(AI_ACTION_NONE);
@@ -5010,6 +4987,7 @@ INT16 ubMinAPCost;
 		}
 	}
 
+	INT8 bInWater, bInDeepWater, bInGas;
 	if ( pSoldier->flags.uiStatusFlags & SOLDIER_BOXER )
 	{
 		if ( gTacticalStatus.bBoxingState == PRE_BOXING )
@@ -5039,34 +5017,13 @@ INT16 ubMinAPCost;
 		bInWater = Water( pSoldier->sGridNo, pSoldier->pathing.bLevel );
 		bInDeepWater = WaterTooDeepForAttacks( pSoldier->sGridNo, pSoldier->pathing.bLevel );
 
-		// check if standing in tear gas without a gas mask on
-		bInGas = InGasOrSmoke( pSoldier, pSoldier->sGridNo );
-
-		// Flugente: tanks do not care about gas
-		if ( ARMED_VEHICLE( pSoldier ) || ENEMYROBOT( pSoldier ) )
-		{
-			bInGas = FALSE;
-		}
-
 		// calculate our morale
 		pSoldier->aiData.bAIMorale = CalcMorale(pSoldier);
 
 		////////////////////////////////////////////////////////////////////////////
 		// WHEN LEFT IN GAS, WEAR GAS MASK IF AVAILABLE AND NOT WORN
 		////////////////////////////////////////////////////////////////////////////
-
-		if ( !bInGas && (gWorldSectorX == TIXA_SECTOR_X && gWorldSectorY == TIXA_SECTOR_Y) )
-		{
-			// only chance if we happen to be caught with our gas mask off
-			if ( PreRandom( 10 ) == 0 && WearGasMaskIfAvailable( pSoldier ) )
-			{
-				bInGas = FALSE;
-			}
-		}
-
-	//Only put mask on in gas
-	if(bInGas && WearGasMaskIfAvailable(pSoldier))//dnl ch40 200909
-		bInGas = InGasOrSmoke(pSoldier, pSoldier->sGridNo);
+		bInGas = DecideActionWearGasmask(pSoldier);
 
 		////////////////////////////////////////////////////////////////////////////
 		// IF GASSED, OR REALLY TIRED (ON THE VERGE OF COLLAPSING), TRY TO RUN AWAY
@@ -5185,7 +5142,7 @@ INT16 ubMinAPCost;
 	////////////////////////////////////////////////////////////////////////////
 
 	// NPCs in water/tear gas without masks are not permitted to shoot/stab/throw
-	if ((pSoldier->bActionPoints < 2) || bInDeepWater || bInGas || pSoldier->aiData.bRTPCombat == RTP_COMBAT_REFRAIN)
+	if ((pSoldier->bActionPoints < 2) || bInDeepWater || bInGas)
 	{
 		bCanAttack = FALSE;
 	}
@@ -6300,7 +6257,7 @@ INT16 ubMinAPCost;
 			if (IsGunBurstCapable( &pSoldier->inv[BestAttack.bWeaponIn], FALSE, pSoldier ) &&
 				!(Menptr[BestShot.ubOpponent].stats.bLife < OKLIFE) && // don't burst at downed targets
 				pSoldier->inv[BestAttack.bWeaponIn][0]->data.gun.ubGunShotsLeft > 1 &&
-				(pSoldier->bTeam != gbPlayerNum || pSoldier->aiData.bRTPCombat == RTP_COMBAT_AGGRESSIVE) )
+				pSoldier->bTeam != gbPlayerNum )
 			{
 				DebugAI(AI_MSG_INFO, pSoldier, String("enough APs to burst, random chance of doing so"));
 
@@ -6383,10 +6340,11 @@ L_NEWAIM:
 				pSoldier->bDoAutofire = 0;
 				if(UsingNewCTHSystem() == true)
 				{
+					const AIRecoilEstimate recoil( pSoldier, &pSoldier->inv[BestShot.bWeaponIn] );
 					do
 					{
 						pSoldier->bDoAutofire++;
-						dTotalRecoil += AICalcRecoilForShot( pSoldier, &(pSoldier->inv[BestShot.bWeaponIn]), pSoldier->bDoAutofire );
+						dTotalRecoil += recoil.ForShot( pSoldier->bDoAutofire );
 						ubBurstAPs = CalcAPsToAutofire( pSoldier->CalcActionPoints(), &(pSoldier->inv[BestShot.bWeaponIn]), pSoldier->bDoAutofire, pSoldier );
 					}
 					while(	pSoldier->bActionPoints >= BestShot.ubAPCost + ubBurstAPs + sActualAimAP && pSoldier->inv[ BestAttack.bWeaponIn ][0]->data.gun.ubGunShotsLeft >= pSoldier->bDoAutofire && dTotalRecoil <= 10.0f );//dnl ch64 260813 pSoldier->ubAttackingHand is wrong because decision is to use BestAttack.bWeaponIn
@@ -7085,7 +7043,7 @@ L_NEWAIM:
 					{
 						// we might want to turn before lying down!
 						if ( (!gfTurnBasedAI || GetAPsToLook( pSoldier ) <= pSoldier->bActionPoints - GetAPsToChangeStance( pSoldier, (INT8) pSoldier->aiData.usActionData )) &&
-							(((pSoldier->aiData.bAIMorale > MORALE_HOPELESS) || ubCanMove) && !AimingGun(pSoldier)) )
+							((pSoldier->aiData.bAIMorale > MORALE_HOPELESS) || ubCanMove) )
 						{
 							// if we have a closest seen opponent						
 							if (!TileIsOutOfBounds(sClosestOpponent))
@@ -7139,7 +7097,7 @@ L_NEWAIM:
 		// hopeless guys shouldn't waste their time this way, UNLESS they CAN move
 		// but chose not to to get this far (which probably means they're cornered)
 		// ALSO, don't bother turning if we're already aiming a gun
-		if ( !gfHiddenInterrupt && ((pSoldier->aiData.bAIMorale > MORALE_HOPELESS) || ubCanMove) && !AimingGun(pSoldier))
+		if ( !gfHiddenInterrupt && ((pSoldier->aiData.bAIMorale > MORALE_HOPELESS) || ubCanMove) )
 		{
 			// determine the location of the known closest opponent
 			// (don't care if he's conscious, don't care if he's reachable at all)
@@ -8605,10 +8563,11 @@ INT8 ArmedVehicleDecideActionRed( SOLDIERTYPE *pSoldier)
 
 			if ( UsingNewCTHSystem( ) )
 			{
+				const AIRecoilEstimate recoil( pSoldier, &weapon );
 				do
 				{
 					pSoldier->bDoAutofire++;
-					dTotalRecoil += AICalcRecoilForShot( pSoldier, &weapon, pSoldier->bDoAutofire );
+					dTotalRecoil += recoil.ForShot( pSoldier->bDoAutofire );
 					ubBurstAPs = CalcAPsToAutofire( pSoldier->CalcActionPoints( ), &weapon, pSoldier->bDoAutofire, pSoldier );
 					totalUsedAPs = BestShot.ubAPCost + ubBurstAPs;
 				} while ( pSoldier->bActionPoints >= totalUsedAPs && remainingAmmo >= pSoldier->bDoAutofire && dTotalRecoil <= 10.0f );
@@ -9606,7 +9565,7 @@ INT8 ArmedVehicleDecideActionBlack( SOLDIERTYPE *pSoldier )
 	////////////////////////////////////////////////////////////////////////////
 
 	// NPCs in water/tear gas without masks are not permitted to shoot/stab/throw
-	if ( (pSoldier->bActionPoints < 2) || bInDeepWater || pSoldier->aiData.bRTPCombat == RTP_COMBAT_REFRAIN )
+	if ( (pSoldier->bActionPoints < 2) || bInDeepWater )
 	{
 		bCanAttack = FALSE;
 	}
@@ -10080,10 +10039,11 @@ INT8 ArmedVehicleDecideActionBlack( SOLDIERTYPE *pSoldier )
 				FLOAT dTotalRecoil = 0.0f;
 				pSoldier->bDoAutofire = 0;
 				if ( UsingNewCTHSystem( ) == true ){
+					const AIRecoilEstimate recoil( pSoldier, &pSoldier->inv[BestShot.bWeaponIn] );
 					do
 					{
 						pSoldier->bDoAutofire++;
-						dTotalRecoil += AICalcRecoilForShot( pSoldier, &(pSoldier->inv[BestShot.bWeaponIn]), pSoldier->bDoAutofire );
+						dTotalRecoil += recoil.ForShot( pSoldier->bDoAutofire );
 						ubBurstAPs = CalcAPsToAutofire( pSoldier->CalcActionPoints( ), &(pSoldier->inv[BestShot.bWeaponIn]), pSoldier->bDoAutofire, pSoldier );
 					} while ( pSoldier->bActionPoints >= BestShot.ubAPCost + ubBurstAPs + sActualAimAP && pSoldier->inv[BestAttack.bWeaponIn][0]->data.gun.ubGunShotsLeft >= pSoldier->bDoAutofire && dTotalRecoil <= 10.0f );//dnl ch64 260813 pSoldier->ubAttackingHand is wrong because decision is to use BestAttack.bWeaponIn
 				}
@@ -10301,7 +10261,7 @@ INT8 ArmedVehicleDecideActionBlack( SOLDIERTYPE *pSoldier )
 		// hopeless guys shouldn't waste their time this way, UNLESS they CAN move
 		// but chose not to to get this far (which probably means they're cornered)
 		// ALSO, don't bother turning if we're already aiming a gun
-		if ( !gfHiddenInterrupt && ((pSoldier->aiData.bAIMorale > MORALE_HOPELESS) || ubCanMove) && !AimingGun( pSoldier ) )
+		if ( !gfHiddenInterrupt && ((pSoldier->aiData.bAIMorale > MORALE_HOPELESS) || ubCanMove) )
 		{
 			// determine the location of the known closest opponent
 			// (don't care if he's conscious, don't care if he's reachable at all)
@@ -10413,4 +10373,25 @@ void LogKnowledgeInfo(SOLDIERTYPE *pSoldier)
 			//swprintf( pStrInfo, L"%s[%d] %s %s\n", pStrInfo, oppID, MercPtrs[oppID]->GetName(), SeenStr(pSoldier->aiData.bOppList[oppID]) );
 		}
 	}
+}
+
+
+INT8 DecideActionWearGasmask(SOLDIERTYPE *pSoldier)
+{
+	// check if standing in tear gas without a gas mask on
+	INT8 bInGas = InGasOrSmoke(pSoldier, pSoldier->sGridNo);
+
+	if (!bInGas && (gWorldSectorX == TIXA_SECTOR_X && gWorldSectorY == TIXA_SECTOR_Y))
+	{
+		// only chance if we happen to be caught with our gas mask off
+		if (PreRandom(10) == 0 && WearGasMaskIfAvailable(pSoldier))
+		{
+			bInGas = FALSE;
+		}
+	}
+
+	//Only put mask on in gas
+	if (bInGas && WearGasMaskIfAvailable(pSoldier))	{ bInGas = InGasOrSmoke(pSoldier, pSoldier->sGridNo); }
+
+	return bInGas;
 }

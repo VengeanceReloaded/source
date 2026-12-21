@@ -26,7 +26,6 @@
 #include "Tile Cache.h"
 #include "strategicmap.h"
 #include "Map Information.h"
-#include "Shade Table Util.h"
 #include "Exit Grids.h"
 #include "Summary Info.h"
 #include "GameSettings.h"
@@ -1390,15 +1389,9 @@ UINT32 InitializeJA2(void)
 	// Load external text
 	LoadAllExternalText();
 
-	// Init JA2 sounds
-	InitJA2Sound( );
-
 	//dnl ch54 111009
 	//gsRenderCenterX = 805;
 	//gsRenderCenterY = 805;
-
-	// Init data
-	InitializeSystemVideoObjects( );
 
 	// Init animation system
 	if ( !InitAnimationSystem( ) )
@@ -1457,8 +1450,6 @@ UINT32 InitializeJA2(void)
 
 	// Set global volume
 	MusicSetVolume( gGameSettings.ubMusicVolumeSetting );
-
-	DetermineRGBDistributionSettings();
 
 	// Snap: Init save game directory
 	if ( !InitSaveDir() )

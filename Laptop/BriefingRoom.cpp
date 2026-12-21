@@ -167,8 +167,6 @@ BOOLEAN EnterBriefingRoom()
 		MSYS_DefineRegion( &gSelectedBriefingRoomTocMenuRegion[i], BRIEFINGROOM_TOC_X, usPosY, (UINT16)(BRIEFINGROOM_TOC_X + BRIEFINGROOM_BUTTON_SIZE_X), (UINT16)(usPosY + BRIEFINGROOM_BUTTON_SIZE_Y), MSYS_PRIORITY_HIGH,
 									CURSOR_WWW, MSYS_NO_CALLBACK, SelectBriefingRoomLocationButton);												
 									
-		MSYS_AddRegion(&gSelectedBriefingRoomTocMenuRegion[i]);
-		
 		usPosY += BRIEFINGROOM_TOC_GAP_Y;
 	}
 */
@@ -226,10 +224,6 @@ void RenderBriefingRoom()
 	// blt to sX, sY relative to upper left corner
 	BltVideoObject(FRAME_BUFFER, hHandle, 0, LAPTOP_SCREEN_UL_X + 200, LAPTOP_SCREEN_WEB_UL_Y + 260 , VO_BLT_SRCTRANSPARENCY,NULL);
 	
-	DisplayBriefingRoomSlogan();
-
-	DisplayBriefingRoomCopyright();
-
 	RenderWWWProgramTitleBar( );	
 	
 	// render the	activation string
@@ -296,20 +290,6 @@ BOOLEAN DrawBriefingRoomDefaults()
 
 	return(TRUE);
 }
-
-BOOLEAN DisplayBriefingRoomSlogan()
-{
-
-	return(TRUE);
-}
-
-BOOLEAN DisplayBriefingRoomCopyright()
-{
-
-
-	return(TRUE);
-}
-
 
 void DisplayPlayerActivationBriefingRoomString( void )
 {

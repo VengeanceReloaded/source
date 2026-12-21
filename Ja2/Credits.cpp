@@ -307,9 +307,6 @@ BOOLEAN		EnterCreditsScreen()
 			CURSOR_WWW, SelectCreditFaceMovementRegionCallBack, SelectCreditFaceRegionCallBack );
 
 
-		// Add region
-		MSYS_AddRegion( &gCrdtMouseRegions[uiCnt] );
-
 		MSYS_SetRegionUserData( &gCrdtMouseRegions[uiCnt], 0, uiCnt );
 		if ( VRCreditsWithoutDeveloperFaces() ) MSYS_DisableRegion( &gCrdtMouseRegions[uiCnt] );	// VR: no developer faces
 	}

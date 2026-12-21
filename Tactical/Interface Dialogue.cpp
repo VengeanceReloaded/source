@@ -513,22 +513,16 @@ BOOLEAN InternalInitTalkingMenu( ProfileID ubCharacterNum, INT16 sX, INT16 sY )
 	//Define main region
 	MSYS_DefineRegion( &(gTalkPanel.ScreenRegion), 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT , MSYS_PRIORITY_HIGHEST,
 						CURSOR_NORMAL, MSYS_NO_CALLBACK, MSYS_NO_CALLBACK );
-	// Add region
-	MSYS_AddRegion(&(gTalkPanel.ScreenRegion) );
 
 
 	//Define main region
 	MSYS_DefineRegion( &(gTalkPanel.BackRegion), (INT16)(gTalkPanel.sX), (INT16)(gTalkPanel.sY), (INT16)(gTalkPanel.sX + gTalkPanel.usWidth ),(INT16)( gTalkPanel.sY + gTalkPanel.usHeight ), MSYS_PRIORITY_HIGHEST,
 						CURSOR_NORMAL, MSYS_NO_CALLBACK, TalkPanelBaseRegionClickCallback );
-	// Add region
-	MSYS_AddRegion(&(gTalkPanel.BackRegion) );
 
 
 	//Define name region
 	MSYS_DefineRegion( &(gTalkPanel.NameRegion), (INT16)(gTalkPanel.sX + TALK_PANEL_NAME_X ), (INT16)(gTalkPanel.sY + TALK_PANEL_NAME_Y), (INT16)(gTalkPanel.sX + TALK_PANEL_NAME_WIDTH + TALK_PANEL_NAME_X ),(INT16)( gTalkPanel.sY + TALK_PANEL_NAME_HEIGHT + TALK_PANEL_NAME_Y ), MSYS_PRIORITY_HIGHEST,
 						CURSOR_NORMAL, TalkPanelNameRegionMoveCallback, TalkPanelNameRegionClickCallback );
-	// Add region
-	MSYS_AddRegion(&(gTalkPanel.NameRegion) );
 
 
 	for ( cnt = 0; cnt < 6; cnt++ )
@@ -536,8 +530,6 @@ BOOLEAN InternalInitTalkingMenu( ProfileID ubCharacterNum, INT16 sX, INT16 sY )
 		// Build a mouse region here that is over any others.....
 		MSYS_DefineRegion( &(gTalkPanel.Regions[cnt]), (INT16)(sX), (INT16)(sY), (INT16)(sX + TALK_PANEL_REGION_WIDTH ),(INT16)( sY + TALK_PANEL_REGION_HEIGHT ), MSYS_PRIORITY_HIGHEST,
 							CURSOR_NORMAL, TalkPanelMoveCallback, TalkPanelClickCallback );
-		// Add region
-		MSYS_AddRegion( &(gTalkPanel.Regions[cnt]));
 		MSYS_SetRegionUserData( &(gTalkPanel.Regions[cnt]), 0, cnt );
 
 		sY += TALK_PANEL_REGION_SPACEY;
@@ -839,8 +831,6 @@ void RenderTalkingMenu( )
 
 			MSYS_DefineRegion( &(gTalkPanel.TextRegion), gTalkPanel.sPopupX, gTalkPanel.sPopupY, (INT16)( gTalkPanel.sPopupX + usTextBoxWidth ), (INT16)( gTalkPanel.sPopupY + usTextBoxHeight ), MSYS_PRIORITY_HIGHEST,
 								CURSOR_NORMAL, MSYS_NO_CALLBACK, TextRegionClickCallback );
-			// Add region
-			MSYS_AddRegion(&(gTalkPanel.TextRegion) );
 
 			// Set to true
 			gTalkPanel.fTextRegionOn = TRUE;
@@ -4521,24 +4511,21 @@ UINT32 CalcPatientMedicalCost( SOLDIERTYPE * pSoldier )
 		return( 0 );
 	}
 
-	uiCost = 10 * ( pSoldier->stats.bLifeMax - pSoldier->stats.bLife );
+	uiCost = gGameExternalOptions.iHospitalCostPerHP * ( pSoldier->stats.bLifeMax - pSoldier->stats.bLife );
 
 	for (UINT8 index = 0; index < NUM_DAMAGABLE_STATS; ++index)
 	{
-		// charge additional $150 for every damaged stat point
-		uiCost += (150 * pSoldier->ubCriticalStatDamage[index]);
+		uiCost += gGameExternalOptions.iHospitalCostPerStatPoint * pSoldier->ubCriticalStatDamage[index];
 	}
 
 	if ( pSoldier->stats.bLife < OKLIFE )
 	{
-		// charge additional $25 for every point below OKLIFE he is
-		uiCost += ( 25 * ( OKLIFE - pSoldier->stats.bLife ) );
+		uiCost += gGameExternalOptions.iHospitalExtraCostPerHPBelowOKLife * ( OKLIFE - pSoldier->stats.bLife );
 	}
 	
-	// also charge $2 for each point of bleeding that must be stopped
 	if ( pSoldier->bBleeding > 0 )
 	{
-		uiCost += ( 2 * pSoldier->bBleeding );
+		uiCost += gGameExternalOptions.iHospitalCostPerBleedingPoint * pSoldier->bBleeding;
 	}
 
 	if ( pSoldier->bHospitalPriceModifier == HOSPITAL_BREAK )

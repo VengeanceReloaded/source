@@ -962,7 +962,10 @@ UINT8 CalcDesireToTalk( ProfileID ubNPC, ProfileID ubMerc, INT8 bApproach )
 	{
 		iWillingness = 0;
 	}
-	if ( iWillingness > 255 ) iWillingness = 255;	// VR: wrapped round for the best talkers
+	else if (iWillingness > 255)
+	{
+		iWillingness = 255;
+	}
 
 	return( (UINT8) iWillingness );
 }
