@@ -47,6 +47,9 @@ INT32 VRGunfireStructureImpact( TAG_STRUCTURE* pStructure, INT32 iImpactLeft )
 
 // soldiers whose locator is a noise locator, the only ones drawn while unseen
 static BOOLEAN gfNoiseLocator[ TOTAL_SOLDIERS ] = { FALSE };
+// one turn of the animation (the count starts at 1); 1.13's own locators use 3 or 5, so a mark
+// left from a noise locator never lets one of those be drawn over an unseen soldier
+#define NOISE_LOCATOR_CYCLES 2
 
 BOOLEAN VRNoiseLocator( SOLDIERTYPE* pListener, SoldierID ubNoiseMaker, INT32 sGridNo, INT8 bLevel, UINT8 ubVolumeIndex )
 {
@@ -59,7 +62,7 @@ BOOLEAN VRNoiseLocator( SOLDIERTYPE* pListener, SoldierID ubNoiseMaker, INT32 sG
 		{
 			SOLDIERTYPE* pMaker = ubNoiseMaker;
 			ShowRadioLocator( ubNoiseMaker, SHOW_LOCATOR_FAST );
-			pMaker->ubNumLocateCycles = 2;	// one turn of the animation; the count starts at 1
+			pMaker->ubNumLocateCycles = NOISE_LOCATOR_CYCLES;
 			gfNoiseLocator[ ubNoiseMaker.i ] = TRUE;
 		}
 		else
@@ -72,7 +75,7 @@ BOOLEAN VRNoiseLocator( SOLDIERTYPE* pListener, SoldierID ubNoiseMaker, INT32 sG
 
 BOOLEAN VRNoiseLocatorOn( SoldierID ubID )
 {
-	return( ubID < TOTAL_SOLDIERS && gfNoiseLocator[ ubID.i ] );
+	return( ubID < TOTAL_SOLDIERS && gfNoiseLocator[ ubID.i ] && ubID->flags.fFlashLocator && ubID->ubNumLocateCycles == NOISE_LOCATOR_CYCLES );
 }
 
 void VRDrawLocatorOverUnseen( SOLDIERTYPE* pSoldier )
@@ -83,7 +86,7 @@ void VRDrawLocatorOverUnseen( SOLDIERTYPE* pSoldier )
 	const UINT16 usID = pSoldier->ubID.i;
 	if ( !gfNoiseLocator[ usID ] )
 		return;
-	if ( !pSoldier->flags.fFlashLocator || TileIsOutOfBounds( pSoldier->sGridNo ) || ( gTacticalStatus.uiFlags & SHOW_ALL_MERCS ) )
+	if ( !pSoldier->flags.fFlashLocator || pSoldier->ubNumLocateCycles != NOISE_LOCATOR_CYCLES || TileIsOutOfBounds( pSoldier->sGridNo ) || ( gTacticalStatus.uiFlags & SHOW_ALL_MERCS ) )
 	{
 		gfNoiseLocator[ usID ] = FALSE;
 		return;
