@@ -922,10 +922,10 @@ FLOAT gdRadiansForAngle[ ] =
 
 };
 
-BOOLEAN ExecuteOverhead( )
+void ExecuteOverhead( )
 {
     if( !COUNTERDONE( TOVERHEAD ) )
-        return TRUE; // FIXME: return value is ignored and should be void
+        return;
     RESETCOUNTER( TOVERHEAD );
 
     UINT32                          cnt;
@@ -1894,7 +1894,7 @@ BOOLEAN ExecuteOverhead( )
                 gubNPCAPBudget = 0;
                 gubNPCDistLimit = 0;
 
-                return( TRUE );
+                return;
             }
         }
     }
@@ -1983,7 +1983,6 @@ BOOLEAN ExecuteOverhead( )
     // reset these AI-related global variables to 0 to ensure they don't interfere with the UI
     gubNPCAPBudget = 0;
     gubNPCDistLimit = 0;
-    return( TRUE );
 }
 
 static void HaltGuyFromNewGridNoBecauseOfNoAPs( SOLDIERTYPE *pSoldier )

@@ -2,7 +2,7 @@
 
 Receives the crash reports `sgp::processCrashTelemetry` uploads and stores each as a
 row in D1. `schema.sql` is the data model, `parse.js` the report grammar, and the
-Worker the little that is left.
+Worker the little that is left. `views.sql` reads the rows, in a local copy only.
 
 Reports arrive with their frames named. `sgp/crash_telemetry.cpp` resolves them
 against the PDB shipped beside the exe before uploading, and holds back a fault it
@@ -34,28 +34,25 @@ CRASH_TELEMETRY_URL = https://ja2-crash-reports.<subdomain>.workers.dev
 
 Empty or missing key = telemetry off, reports just accumulate locally.
 
-Re-running the schema is safe — every statement in it is `IF NOT EXISTS`. Changing
-a view means dropping it first (`DROP VIEW report_frames;`), then re-running the
-file; the view then re-derives every report ever received.
+Re-running the schema is safe — every statement in it is `IF NOT EXISTS`. Never run
+`views.sql` against D1: a query on its views reads thousands of rows per report,
+and D1 counts every one against the daily quota.
 
 ## Reading it
 
 Get a local copy and open it in any SQLite tool (DB Browser for SQLite,
-DBeaver, DataGrip, `sqlite3`); re-run to refresh it:
+DBeaver, DataGrip, `sqlite3`). Re-run to refresh it: only reports the copy lacks
+are read from D1, and `--full` rebuilds it from scratch. It takes Node 22.13 or
+newer (or Deno) and a read-only token: ask the maintainer who runs the Worker's
+Cloudflare account.
 
 ```sh
 export CLOUDFLARE_API_TOKEN=<token> CLOUDFLARE_ACCOUNT_ID=<account id>
 node pull.mjs crashes.sqlite        # or: deno run -A pull.mjs crashes.sqlite
 ```
 
-Open `crashes` first: one row per distinct crash, those still happening on the
-latest release on top. `site` is the first function of ours on the stack,
-`fault` what went wrong and where, `example` a report id. Then `crash_reports`
-for one row per report with its stack written out, one call per line.
-
-The schema has three layers: the `reports` and `releases` tables hold what was
-received; the `report_*` views are building blocks over them; `crashes` and
-`crash_reports` are the ones written for people.
+What is in it, and queries to start from, as SQL and as shell functions:
+[QUERIES.md](QUERIES.md).
 
 Shipping a release tags every report from its commit, past ones included, once
 its row is added by hand in the D1 console:
@@ -63,37 +60,6 @@ its row is added by hand in the D1 console:
 ```sql
 INSERT INTO releases VALUES ('v6', '3394695a387a14c78e92b158cfdcf50e4068c96b', '2026-11-11');
 ```
-
-The same queries run against D1 directly:
-
-```sh
-d1() { wrangler d1 execute ja2-crashes --remote --command "$1"; }
-
-d1 "SELECT site, fault, reports, releases, last_seen, example FROM crashes LIMIT 20"
-
-# reports per day
-d1 "SELECT date(received_at, 'unixepoch') d, count(*) n FROM reports GROUP BY d ORDER BY d DESC LIMIT 30"
-
-# what else was loaded — cnc-ddraw, an overlay, Wine
-d1 "SELECT name, count(*) n FROM report_modules GROUP BY name ORDER BY n DESC"
-
-# one report's backtrace
-d1 "SELECT idx, func, source, name FROM report_frames WHERE id = '<id>' ORDER BY idx"
-
-# reports the grammar did not fully understand — should be none
-d1 "SELECT id, received_at, build FROM reports WHERE raw IS NOT NULL"
-```
-
-To read a row as the report the player's machine sent:
-
-```sh
-wrangler d1 execute ja2-crashes --remote --json \
-  --command "SELECT text FROM report_text WHERE id = '<id>'" \
-  | jq -j '.[0].results[0].text' > /tmp/report.txt
-```
-
-The names in it are the only ones there will be: nothing here has the PDB to
-name a frame again.
 
 ### Read access
 
@@ -164,19 +130,6 @@ ceiling.
 
 Adding the binding from the Cloudflare dashboard instead would leave `wrangler.toml`
 out of sync, and the next `wrangler deploy` would drop it. Edit the file.
-
-## Free tier
-
-100k Worker requests/day; for D1, 5 GB stored, 5M rows read/day and 100k rows
-written/day, index entries counted as rows written — which is why the schema has no
-secondary index. A report is one row of 2-8 KB.
-
-Nothing deletes anything. When that has to change:
-
-```sh
-wrangler d1 execute ja2-crashes --remote \
-  --command "DELETE FROM reports WHERE received_at < unixepoch('now', '-1 year')"
-```
 
 ## Not done
 

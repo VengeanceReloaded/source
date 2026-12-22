@@ -1217,6 +1217,11 @@ void UpdateAdminActionChangeList(INT16 regionId)
 	}
 }
 
+BOOLEAN IsWebsiteAvailable()
+{
+	return gGameExternalOptions.fRebelCommandEnabled && VRCommandOfficeOpen();	// VR: was QUEST_FOOD_ROUTE done; V:R has no food delivery
+}
+
 BOOLEAN EnterWebsite()
 {
 	UpdateAdminActionChangeList(iCurrentRegionId);
@@ -3949,7 +3954,7 @@ void DailyUpdate()
 			}
 		}
 
-		if (VRCommandOfficeOpen())	// VR: not before the office opens
+		if (IsWebsiteAvailable())
 			ScreenMsg(FONT_MCOLOR_LTGREEN, MSG_INTERFACE, szRebelCommandText[RCT_NEW_MISSIONS_AVAILABLE_NOTIFICATION]);
 	}
 }

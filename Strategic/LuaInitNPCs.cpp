@@ -8672,34 +8672,26 @@ static int l_CheckMercPtrsInCivilianGroup(lua_State* L)
 
 static int l_TileIsOutOfBounds(lua_State* L)
 {
-	// VR: 1.13 pushed nothing, so a script got nil
-	BOOLEAN fOutOfBounds = TRUE;
-	if (lua_gettop(L))
-	{
-		INT32 sGridNo = lua_tointeger(L, 1);
-		fOutOfBounds = TileIsOutOfBounds(sGridNo);
-	}
+	if (!lua_gettop(L))
+		return 0;
 
-	lua_pushboolean(L, fOutOfBounds);
+	INT32 sGridNo = lua_tointeger(L, 1);
+	lua_pushboolean(L, TileIsOutOfBounds(sGridNo));
 	return 1;
 }
 
 static int l_ClosestPC(lua_State* L)
 {
-	// VR: returns the nearest merc's tile (NOWHERE if none) and the distance. 1.13 pushed nothing, and Lua
-	// cannot get the distance through an argument.
-	INT32 sGridNo = NOWHERE;
-	INT32 sDistance = 0;
-	if (lua_gettop(L) >= 1)
-	{
-		ProfileID ubTargetNPC = lua_tointeger(L, 1);
+	if (!lua_gettop(L))
+		return 0;
 
-		SOLDIERTYPE* pSoldier = FindSoldierByProfileID(ubTargetNPC, FALSE);
-		if (pSoldier)
-		{
-			sGridNo = ClosestPC(pSoldier, &sDistance);
-		}
-	}
+	ProfileID ubTargetNPC = lua_tointeger(L, 1);	// VR: was UINT8
+	SOLDIERTYPE* pSoldier = FindSoldierByProfileID(ubTargetNPC, FALSE);
+	if (!pSoldier)
+		return 0;
+
+	INT32 sDistance;
+	INT32 sGridNo = ClosestPC(pSoldier, &sDistance);
 
 	lua_pushinteger(L, sGridNo);
 	lua_pushinteger(L, sDistance);

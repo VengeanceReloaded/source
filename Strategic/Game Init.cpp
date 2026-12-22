@@ -51,6 +51,8 @@
 	#include "Map Screen Interface Map Inventory.h"//dnl ch51 081009
 	#include "CampaignStats.h"						// added by Flugente
 	#include "PMC.h"								// added by Flugente
+	#include "MilitiaIndividual.h"
+	#include "Town Militia.h"
 	#include "MiniEvents.h"
 	#include "Rebel Command.h"
 	#include "World Items.h"
@@ -704,6 +706,10 @@ fFirstTimeInMapScreen = TRUE;
 
 		// Flugente: PMC
 		GameInitPMC();
+
+		// Reset the roster and yesterday's upkeep before the new campaign can add militia.
+		InitIndividualMilitiaData();
+		guiTotalUpkeepForMilitia = 0;
 
 		InitStrategicLayer();
 

@@ -7,10 +7,11 @@
 
 #include "types.h"
 #include "FileMan.h"
+#include <vector>
 
 class MERCPROFILESTRUCT;
 
-BOOLEAN VRSaveProfileOpinions( HWFILE hFile, const MERCPROFILESTRUCT* pProfile );
+void VRAppendProfileOpinions( std::vector<UINT8>& buffer, const MERCPROFILESTRUCT* pProfile );
 BOOLEAN VRLoadProfileOpinions( HWFILE hFile, MERCPROFILESTRUCT* pProfile );
 BOOLEAN VRLoadProfileOpinions( CHAR8** ppBuffer, MERCPROFILESTRUCT* pProfile );
 

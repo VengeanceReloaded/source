@@ -1070,7 +1070,7 @@ INT32 EnterLaptop()
 		else
 			RemoveBookmark( PRODUCTION_BOOKMARK );
 
-		if (gGameExternalOptions.fRebelCommandEnabled && VRCommandOfficeOpen())	// VR: was QUEST_FOOD_ROUTE done; V:R has no food delivery
+		if (RebelCommand::IsWebsiteAvailable())
 			SetBookMark( REBELCOMMAND_BOOKMARK );
 		else
 			RemoveBookmark( REBELCOMMAND_BOOKMARK );

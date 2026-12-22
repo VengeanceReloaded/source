@@ -17,36 +17,32 @@ static BOOLEAN RowHoldsSomething( const MERCPROFILESTRUCT* pProfile, UINT32 uiOt
 	return( FALSE );
 }
 
-BOOLEAN VRSaveProfileOpinions( HWFILE hFile, const MERCPROFILESTRUCT* pProfile )
+void VRAppendProfileOpinions( std::vector<UINT8>& buffer, const MERCPROFILESTRUCT* pProfile )
 {
-	UINT32 uiNumBytesWritten = 0;
-	UINT16 usRows = 0;
+	const auto append = [&buffer]( const void* src, size_t bytes )
+	{
+		const UINT8* first = static_cast<const UINT8*>( src );
+		buffer.insert( buffer.end(), first, first + bytes );
+	};
 
+	UINT16 usRows = 0;
 	for ( UINT32 uiOther = 0; uiOther < NUM_PROFILES; ++uiOther )
 	{
 		if ( RowHoldsSomething( pProfile, uiOther ) )
 			++usRows;
 	}
-
-	if ( !FileWrite( hFile, &usRows, sizeof(usRows), &uiNumBytesWritten ) )
-		return( FALSE );
+	append( &usRows, sizeof(usRows) );
 
 	for ( UINT32 uiOther = 0; uiOther < NUM_PROFILES; ++uiOther )
 	{
 		if ( !RowHoldsSomething( pProfile, uiOther ) )
 			continue;
 
-		ProfileID usOther = (ProfileID)uiOther;
-
-		if ( !FileWrite( hFile, &usOther, sizeof(usOther), &uiNumBytesWritten ) )
-			return( FALSE );
-		if ( !FileWrite( hFile, (PTR)pProfile->usDynamicOpinionFlagmask[uiOther], sizeof(pProfile->usDynamicOpinionFlagmask[uiOther]), &uiNumBytesWritten ) )
-			return( FALSE );
-		if ( !FileWrite( hFile, (PTR)&pProfile->sDynamicOpinionLongTerm[uiOther], sizeof(INT8), &uiNumBytesWritten ) )
-			return( FALSE );
+		const ProfileID usOther = (ProfileID)uiOther;
+		append( &usOther, sizeof(usOther) );
+		append( pProfile->usDynamicOpinionFlagmask[uiOther], sizeof(pProfile->usDynamicOpinionFlagmask[uiOther]) );
+		append( &pProfile->sDynamicOpinionLongTerm[uiOther], sizeof(INT8) );
 	}
-
-	return( TRUE );
 }
 
 static void ClearOpinions( MERCPROFILESTRUCT* pProfile )
