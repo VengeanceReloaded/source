@@ -1,0 +1,152 @@
+name: vr-release
+
+# One archive: V:R's data from vr_gamedir with the game and editor built from
+# this repository. No 1.13 data; players install 1.13 first.
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: publish a pre-release (otherwise only a workflow artifact)
+        required: false
+        default: false
+        type: boolean
+      tag:
+        description: release tag to create, when not run from a tag
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: write
+
+env:
+  DATA_REPO: VengeanceReloaded/vr_gamedir
+  DATA_BRANCH: vengeance
+
+jobs:
+  build:
+    if: github.repository == 'VengeanceReloaded/source'
+    uses: ./.github/workflows/build.yml
+    with:
+      applications: '["ja2", "ja2mapeditor"]'
+
+  package:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download versions.env
+        uses: actions/download-artifact@v8
+        with:
+          name: versions.env
+          path: artifacts
+      - name: Restore versions.env
+        run: cat artifacts/versions.env >> $GITHUB_ENV
+
+      - name: Choose version and data ref
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_PUBLISH: ${{ inputs.publish }}
+        run: |
+          set -eux
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            VERSION="$GITHUB_REF_NAME"; PUBLISH=true
+          elif [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            VERSION="${INPUT_TAG:-$GITHUB_REF_NAME}"; PUBLISH="$INPUT_PUBLISH"
+          else
+            VERSION="${INPUT_TAG:-$GAME_VERSION}"; PUBLISH="$INPUT_PUBLISH"
+            if [[ "$PUBLISH" == true && -z "$INPUT_TAG" ]]; then
+              echo "::error::Publishing from a branch needs a tag name"; exit 1
+            fi
+          fi
+          # the data tag of the same name, if there is one
+          if git ls-remote --exit-code --tags "https://github.com/$DATA_REPO" "refs/tags/$VERSION"; then
+            DATA_REF="refs/tags/$VERSION"
+          else
+            DATA_REF="$DATA_BRANCH"
+          fi
+          echo "VERSION=$VERSION" >> $GITHUB_ENV
+          echo "PUBLISH=$PUBLISH" >> $GITHUB_ENV
+          echo "DATA_REF=$DATA_REF" >> $GITHUB_ENV
+          echo "DIST_NAME=Vengeance_Reloaded-${VERSION//\//-}" >> $GITHUB_ENV
+
+      - name: Checkout data
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ env.DATA_REPO }}
+          ref: ${{ env.DATA_REF }}
+          path: gamedir
+
+      - name: Checkout license and release notes
+        uses: actions/checkout@v7
+        with:
+          path: source
+          sparse-checkout: |
+            LICENSE.txt
+            .github/vr-release-notes.md
+          sparse-checkout-cone-mode: false
+
+      - name: Download applications
+        uses: actions/download-artifact@v8
+        with:
+          pattern: ja2*
+          path: artifacts
+
+      - name: Assemble
+        run: |
+          set -eux
+          for APP in ja2 ja2mapeditor
+          do
+            mv artifacts/${APP}/${APP^^}.exe gamedir/${APP}.exe
+            mv artifacts/${APP}/${APP^^}.pdb gamedir/${APP}.pdb
+          done
+          cp source/LICENSE.txt "gamedir/SFI Source Code license agreement.txt"
+
+          DATA_SHA=$(git -C gamedir rev-parse HEAD)
+          DATA_DATE=$(TZ=UTC0 git -C gamedir log -1 --date=iso-strict-local --format=%cd)
+          echo "Vengeance: Reloaded $VERSION
+          Built: $(date -u +%Y-%m-%dT%H:%M:%SZ)
+          Code: $GITHUB_REPOSITORY $GITHUB_SHA ($SOURCE_COMMIT_DATETIME)
+          Data: $DATA_REPO $DATA_SHA ($DATA_DATE, $DATA_REF)
+          In game: $GAME_BUILD_INFORMATION" | sed 's/^ *//' > gamedir/VR-Version.txt
+          cat gamedir/VR-Version.txt
+
+          { cat source/.github/vr-release-notes.md; echo; echo '```'; cat gamedir/VR-Version.txt; echo '```'; } > notes.md
+
+      - name: Pack
+        run: |
+          set -eux
+          mkdir dist
+          (cd gamedir && 7z a -bd -xr'!.*' "../dist/${DIST_NAME}.7z" .)
+          # a release file may not exceed 2 GiB; parts in 7-Zip's volume naming
+          LIMIT=$((1900 * 1024 * 1024))
+          if (( $(stat -c %s "dist/${DIST_NAME}.7z") > LIMIT )); then
+            split -b $LIMIT -d -a 3 --numeric-suffixes=1 "dist/${DIST_NAME}.7z" "dist/${DIST_NAME}.7z."
+            rm "dist/${DIST_NAME}.7z"
+          fi
+          ls -l dist
+
+      - name: Upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.DIST_NAME }}
+          path: |
+            dist/
+            notes.md
+          compression-level: 0
+
+      - name: Publish pre-release
+        if: env.PUBLISH == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eux
+          if gh release view "$VERSION" > /dev/null 2>&1; then
+            gh release upload "$VERSION" dist/* --clobber
+          else
+            gh release create "$VERSION" dist/* --prerelease --target "$GITHUB_SHA" \
+              --title "Vengeance: Reloaded $VERSION" --notes-file notes.md
+          fi

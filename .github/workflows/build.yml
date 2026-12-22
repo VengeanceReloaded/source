@@ -6,6 +6,12 @@ on:
   # build. Keeping the release jobs out of here keeps them off the pull request
   # check list, where they would only ever show up as skipped.
   workflow_call:
+    inputs:
+      # VR: vr-release.yml builds only the game and its editor
+      applications:
+        required: false
+        type: string
+        default: '["ja2", "ja2mapeditor", "ja2ub", "ja2ubmapeditor"]'
 
 jobs:
   workflow_setup:
@@ -91,7 +97,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        application: [ja2, ja2mapeditor, ja2ub, ja2ubmapeditor]
+        application: ${{ fromJSON(inputs.applications || '["ja2", "ja2mapeditor", "ja2ub", "ja2ubmapeditor"]') }} # VR
     env:
       # store the compiler cache in the GitHub Actions cache
       SCCACHE_GHA_ENABLED: 'true'

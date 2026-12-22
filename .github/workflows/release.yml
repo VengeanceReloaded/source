@@ -20,6 +20,7 @@ permissions:
 
 jobs:
   build:
+    if: github.repository != 'VengeanceReloaded/source' # VR: vr-release.yml releases there
     uses: ./.github/workflows/build.yml
 
   # only the game data differs per language, every package gets the same executables

@@ -16,6 +16,10 @@ List the hooks:
 
     git grep -n "// VR:" -- ':!Vengeance'
 
+## Releases
+
+`.github/workflows/vr-release.yml` builds `ja2.exe` and `ja2mapeditor.exe`, packs them with the `vengeance` branch of V:R's data (or its tag of the same name) and publishes one archive as a pre-release; a `v*` tag pushed here starts it, or a manual run. 1.13's own `release.yml` stays off in this repository. The release text is `.github/vr-release-notes.md`.
+
 ## Modules
 
 Names are without the `VR` prefix.
