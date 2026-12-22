@@ -141,6 +141,8 @@ jobs:
             if (( $(stat -c %s "dist/$2.7z") > LIMIT )); then
               split -b $LIMIT -d -a 3 --numeric-suffixes=1 "dist/$2.7z" "dist/$2.7z."
               rm "dist/$2.7z"
+              # the release text no longer explains parts
+              echo "::warning title=Archive split::$2.7z is over 1900 MiB and was split into parts; add a line on .7z.001 to the release text"
             fi
           }
           pack gamedir "$DIST_NAME"

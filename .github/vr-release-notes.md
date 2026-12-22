@@ -10,8 +10,5 @@ To install:
      1.13 commit; if your game folder already holds the one with that name from an earlier release, you can skip it.
 3. Unpack both into the game folder, in either order, and let them overwrite files. Start `JA2_Vengeance.exe`.
 
-If a file comes in parts (`.7z.001`, `.7z.002`, ...), download all of them into one folder and open
-the `.001` file with 7-Zip.
-
 `VR-Version.txt` in the game folder names the code, the 1.13 commit and the data this release was built
 from; quote it when reporting a problem.
