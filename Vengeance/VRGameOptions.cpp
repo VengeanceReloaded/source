@@ -172,6 +172,8 @@ void VRLoadExternalOptions( void )
 	gVRExternalOptions.fHeatIntolerantColdTropicalNights = iniReader.ReadBoolean( "Strategic Gameplay Settings", "HEAT_INTOLERANT_COLD_TROPICAL_NIGHTS", FALSE );
 	// old V:R's key and default
 	gVRExternalOptions.fExtendedItemImages = iniReader.ReadBoolean( "Extended Options", "EXTENDED_ITEM_IMAGES", TRUE );
+	gVRExternalOptions.fTotalDestruction = iniReader.ReadBoolean( "Extended Options", "TOTAL_DESTRUCTION", TRUE );
+	gVRExternalOptions.fShowNoiseLocator = iniReader.ReadBoolean( "Extended Options", "SHOW_NOISE_LOCATOR", TRUE );
 
 	VRLoadConvoyBases();
 

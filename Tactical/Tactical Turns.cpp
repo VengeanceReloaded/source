@@ -14,6 +14,7 @@
 	#include "Soldier macros.h"
 	#include "Explosion Control.h"
 #include "Reinforcement.h"
+#include "VROldCombat.h"	// VR: tank wreck lights
 
 #ifdef JA2UB
 #else
@@ -169,6 +170,8 @@ void HandleTacticalEndTurn( )
 
 	uiTimeSinceLastStrategicUpdate = uiTime;
 	}
+
+	VRTankWreckLights( );	// VR
 
 	DecayBombTimers( );
 	

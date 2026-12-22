@@ -55,6 +55,9 @@ struct VR_EXTERNAL_OPTIONS
 	BOOLEAN	fHeatIntolerantColdDesertNights;	// default TRUE
 	BOOLEAN	fHeatIntolerantColdTropicalNights;	// default FALSE
 	BOOLEAN	fExtendedItemImages;	// guns drawn with their parts on (VRGunPictures.h); default TRUE
+	// [Extended Options], old V:R's keys and defaults (VROldCombat.h)
+	BOOLEAN	fTotalDestruction;		// TOTAL_DESTRUCTION: any bullet may chip weak structures
+	BOOLEAN	fShowNoiseLocator;		// SHOW_NOISE_LOCATOR
 };
 extern VR_EXTERNAL_OPTIONS gVRExternalOptions;
 

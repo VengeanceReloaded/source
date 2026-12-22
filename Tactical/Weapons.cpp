@@ -2,6 +2,7 @@
 	#include "Overhead Types.h"
 #include "VRSpecialEnemies.h"	// VR: bosses
 #include "VRItems.h"	// VR: last round sound
+#include "VROldCombat.h"	// VR: bullets chip structures
 	#include "Sound Control.h"
 	#include "Overhead.h"
 	#include "Event Pump.h"
@@ -5764,7 +5765,7 @@ void StructureHit( INT32 iBullet, UINT16 usWeaponIndex, INT16 bWeaponStatus, Sol
 		// Flugente: if possible, take the gridno of the bullet. Otherwise we often get the issue that the calculated gridno is not the one where the structure is, leading to the structure being undamaged
 		pStructure = FindStructureByID( pBullet ? pBullet->sGridNo : sGridNo, usStructureID );
 
-		DamageStructure( pStructure, (UINT8)iImpact, STRUCTURE_DAMAGE_GUNFIRE, sGridNo, sXPos, sYPos, ubAttackerID, pBullet->usFlags & BULLET_FLAG_ANTIMATERIEL ? pBullet->iImpact - pBullet->iImpactReduction : 0 );
+		DamageStructure( pStructure, (UINT8)iImpact, STRUCTURE_DAMAGE_GUNFIRE, sGridNo, sXPos, sYPos, ubAttackerID, pBullet->usFlags & BULLET_FLAG_ANTIMATERIEL ? pBullet->iImpact - pBullet->iImpactReduction : VRGunfireStructureImpact( pStructure, pBullet->iImpact - pBullet->iImpactReduction ) );	// VR: any bullet
 	}
 
 	// HEADROCK HAM 5: Fragments are not fired from guns, so they need a special case.

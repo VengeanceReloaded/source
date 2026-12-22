@@ -3,6 +3,7 @@
 	#include <stdarg.h>
 	#include "sgp.h"
 #include "VRForemen.h"	// VR: mine and rig managers
+#include "VROldCombat.h"	// VR: noise locator
 	#include "himage.h"
 	#include "vobject.h"
 	#include "sysutil.h"
@@ -1666,6 +1667,7 @@ void DrawSelectedUIAboveGuy( SoldierID usSoldierID )
 
 	if ( !pSoldier || (pSoldier->bVisible == -1 && !(gTacticalStatus.uiFlags&SHOW_ALL_MERCS) ) )
 	{
+		VRDrawLocatorOverUnseen( pSoldier );	// VR: noise locator
 		return;
 	}
 	

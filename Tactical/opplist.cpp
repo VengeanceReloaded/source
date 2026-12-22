@@ -47,6 +47,7 @@
 #include "connect.h"
 #include "VRCivSides.h"	// VR: rival civilian groups
 #include "VRCivVoices.h"	// VR: civilian voices
+#include "VROldCombat.h"	// VR: noise locator
 #include "../ModularizedTacticalAI/include/Plan.h"
 #include "../ModularizedTacticalAI/include/PlanFactoryLibrary.h"
 #include "../ModularizedTacticalAI/include/AbstractPlanFactory.h"
@@ -6864,7 +6865,7 @@ void TellPlayerAboutNoise( SOLDIERTYPE *pSoldier, SoldierID ubNoiseMaker, INT32 
 
 	//DIGICRAB: Loud Sound Locator
 	//show a locator for very loud noises if we have an extended ear
-	if(ubVolumeIndex >= 2)
+	if ( !VRNoiseLocator( pSoldier, ubNoiseMaker, sGridNo, bLevel, ubVolumeIndex ) && ubVolumeIndex >= 2 )	// VR: noise locator
 	{
 		if ( FindHearingAid(pSoldier) )
 			BeginMultiPurposeLocator(sGridNo, bLevel, (INT8)((gTacticalStatus.uiFlags & TURNBASED) && ( gTacticalStatus.uiFlags & INCOMBAT )));
