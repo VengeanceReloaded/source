@@ -2,7 +2,8 @@
 #define VR_PROFILES_H
 
 // Profile numbers of V:R's characters: old V:R's slot plus 500, so 1.13's characters get their slots back.
-// Six are merged with 1.13's and use its number: Iggy, Bubba, Joey, Gordon, Darrel, Pacos. Where
+// Nine are merged with 1.13's and use its number: Iggy, Bubba, Joey, Gordon, Darrel, Pacos, Sparky, Doc,
+// Manuel. Where
 // 1.13's code gives that number another part, VRPlaysAnotherPart (VRRoles.h) switches it off.
 // New characters go from VR_FIRST_FREE_PROFILE up.
 // Maps older than format 8.0 use the old slots and are converted on reading; other files are already converted.
@@ -16,7 +17,7 @@ enum VRProfile
 {
 	// old slot (data tools read it: keep), and whose it is in 1.13
 	VR_SANDMAN		= 558,	//  58 Carlos
-	VR_SPARKY		= 559,	//  59 Ira
+	VR_SPARKY		= 224,	//  59 Ira; merged with 1.13's Sparky
 	VR_FRAZZLER		= 560,	//  60 Dimitri
 	VR_TNT			= 561,	//  61 Devin
 	VR_COBRA		= 563,	//  63 Hamous
@@ -26,13 +27,13 @@ enum VRProfile
 	VR_JOEY			= 90,	// 71 a vehicle slot; merged with 1.13's Joey
 	VR_GORDON		= 103,	//  72 Maddog; merged with 1.13's Gordon
 	VR_BABYFACE		= 573,	//  73 Darrel
-	VR_DOC			= 580,	//  80 Dr. Steven Willis
+	VR_DOC			= 228,	//  80 Dr. Steven Willis; merged with 1.13's Doc
 	VR_DARREL		= 73,	//  84 Bob; merged with 1.13's Darrel
 	VR_PACOS		= 114,	//  90 Joey; merged with 1.13's Pacos
 	VR_NATSUKO		= 600,	// 100 Father Walker
 	VR_BUBBA		= 50,	// 101 Fatima; merged with 1.13's Bubba
 	VR_BULLET		= 603,	// 103 Gordon
-	VR_MANUEL		= 609,	// 109 Martha
+	VR_MANUEL		= 229,	// 109 Martha; merged with 1.13's Manuel
 	VR_DENTIST		= 611,	// 111 T-Rex
 	VR_MENDAX		= 612,	// 112 Druggist
 	VR_AGATHA		= 614,	// 114 Pacos

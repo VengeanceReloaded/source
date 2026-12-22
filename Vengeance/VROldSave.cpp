@@ -216,7 +216,7 @@ void VRBeginOldSaveLoad( SAVED_GAME_HEADER* pHeader )
 		gusVROldProfileMap[ i ] = (ProfileID)i;
 	for ( UINT32 p = 0; p < NUM_PROFILES; ++p )
 	{
-		// the six merged with 1.13's characters have 1.13's numbers, below the shift
+		// those merged with 1.13's characters have 1.13's numbers, below the shift
 		const ProfileID old = VROldSlot( (ProfileID)p );
 		if ( ( VRIsVRProfile( (ProfileID)p ) || ( p < VR_PROFILE_SHIFT && old != p ) ) && old < 256 )
 			gusVROldProfileMap[ old ] = (ProfileID)p;
