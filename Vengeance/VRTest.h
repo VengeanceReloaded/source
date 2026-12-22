@@ -286,6 +286,24 @@
 //   plan supply <merc> <item> <count>      [forced] items at his feet
 //   plan take <item>                       [forced] all of these lying in the sector are gone
 //   plan clear|demolish|report [<label>]   empty it; take all down; list its tiles
+// oldcombat <what> ...                     old V:R's combat and interface rules (VROldCombatTest.h):
+//   options                                their settings as read
+//   chip find <merc>                       the nearest structure he sees whose armour is under 75; he faces it
+//   chip roll <impact> <times>             how often a bullet of that impact may damage it
+//   chip fire <merc> / chip look [<label>] an aimed shot at its tile / is it still there, its hit points
+//   noise <merc> <volume>                  [forced] the nearest enemy, out of the squad's sight, makes a noise
+//   locator                                soldiers with a noise locator now
+//   cover <merc> [hover] [spot <tiles>]    his view of the tiles around him, counted by stance; "hover": [forced]
+//                                          the mouse over the nearest seen enemy; "spot": [forced] Shift with the
+//                                          cursor on a tile that far away; also how many opponents enemy view counts
+//   coverview merc|enemy|off               the cover display on the screen
+//   tank place <merc> [<minutes ago>]      [forced] a destroyed tank near him
+//   tank state [<label>] / tank tick       every tank wreck and the light on its tile / the end-of-turn rule once
+//   senses <profile> [<label>] / clearsenses <profile>  blinded and deafened / [forced] neither
+//   blastfront <profile> <item> <tiles>    [forced] the explosive goes off that far in front of him
+//   hurt <profile> <damage> <times>        [forced] wounded by gunfire, life given back each time; does the hand item stay
+//   attach <item> <attachment>             does it go on: by the rule, and on a new item under the game's system
+//   bundle <profile> <tiles>               [forced] what he holds goes off that far away, with what is bound to it
 // office <what> ...                        the Arulco War Office (VRCommandOfficeTest.h):
 //   report                                 supplies, directive, regions with policies and missions, mercs away
 //   page                                   laptop: go to the site by bookmark

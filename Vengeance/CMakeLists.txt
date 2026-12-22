@@ -30,6 +30,7 @@ set(VengeanceSrc
 "${CMAKE_CURRENT_SOURCE_DIR}/VRGameOptions.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VROldCombat.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRCoverDisplay.cpp"
+"${CMAKE_CURRENT_SOURCE_DIR}/VROldCombatTest.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRGordon.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRGrowth.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRGunPictures.cpp"

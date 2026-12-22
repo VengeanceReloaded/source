@@ -11,6 +11,13 @@
 #include "english.h"
 #include "input.h"
 
+static INT32 gsTestSpot = NOWHERE;
+
+void VRCoverTestSpot( INT32 sGridNo )
+{
+	gsTestSpot = sGridNo;
+}
+
 static const UINT8 sStances[ 3 ] = { ANIM_PRONE, ANIM_CROUCH, ANIM_STAND };
 
 static SOLDIERTYPE* HoveredOpponent( SOLDIERTYPE* pSoldier )
@@ -41,7 +48,15 @@ BOOLEAN VRCoverFromSoldier( SOLDIERTYPE* pFromSoldier, INT32 sTargetGridNo, BOOL
 	const INT8 bRealLevel = pFromSoldier->pathing.bLevel;
 	BOOLEAN fMoved = FALSE;
 	INT32 sMouseGridNo = NOWHERE;
-	if ( pFromSoldier->bTeam == gbPlayerNum && _KeyDown( SHIFT ) && GetMouseMapPos( &sMouseGridNo ) && !TileIsOutOfBounds( sMouseGridNo )
+	BOOLEAN fSpot = FALSE;
+	if ( gsTestSpot != NOWHERE )
+	{
+		sMouseGridNo = gsTestSpot;
+		fSpot = TRUE;
+	}
+	else
+		fSpot = _KeyDown( SHIFT ) && GetMouseMapPos( &sMouseGridNo );
+	if ( pFromSoldier->bTeam == gbPlayerNum && fSpot && !TileIsOutOfBounds( sMouseGridNo )
 		&& ( gsInterfaceLevel == 0 || FlatRoofAboveGridNo( sMouseGridNo ) ) && IsLocationSittableExcludingPeople( sMouseGridNo, gsInterfaceLevel > 0 ) )
 	{
 		// put back below; nothing runs in between

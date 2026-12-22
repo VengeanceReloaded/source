@@ -19,4 +19,7 @@ BOOLEAN VRCoverSkipOpponent( SOLDIERTYPE* pSoldier, SOLDIERTYPE* pOpponent );
 // CalculateCoverFromSoldier (merc view). TRUE if done here.
 BOOLEAN VRCoverFromSoldier( SOLDIERTYPE* pFromSoldier, INT32 sTargetGridNo, BOOLEAN fRoof, INT8& bOverlayType, SOLDIERTYPE* pToSoldier );
 
+// For the test steps: a tile that counts as the cursor tile with Shift held; NOWHERE: off.
+void VRCoverTestSpot( INT32 sGridNo );
+
 #endif
