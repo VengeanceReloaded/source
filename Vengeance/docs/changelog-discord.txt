@@ -1,44 +1,44 @@
 ===== Message 1 =====
 
-# Vengeance: Reloaded on current JA2 1.13
-**Work in progress.** V:R has been moved from its 2014 base onto current 1.13. Here is what is new for players of the old V:R. Expect bugs and changes that break saves.
+Vengeance: Reloaded on current JA2 1.13
+Work in progress. V:R has been moved from its 2014 base onto current 1.13. Here is what is new for players of the old V:R. Expect bugs and changes that break saves.
 
-## From newer 1.13
-**Enemy helicopters** raid from Burton Airport (N3). Take N3 and they fly from the airfield at N16. Shoot them down with SAM sites or missiles. They replace the old paratroopers.
-**Enemy jeeps, tanks and robots** join attack groups and drive on the battle map.
-**Enemy supply convoys** leave Burton for the garrisons. Catch one for its cargo.
-**Arulco War Office** (1.13's Rebel Command, rewritten: you are the real government here). A laptop site for nationwide directives, town policies and agent missions. It opens once you are searching for Miguel and hold a sector of a second town.
-**Kerberus**: hire trained militia on the laptop; they land a day later at an airport you hold (Drassen B13 or Burton N3).
-**Mines need workers, militia need volunteers, workshops can produce.** The Agency emails you about each rule when you first meet it. Factories: C13, H2, N7, G2, K4, E9 and the oil rigs.
-**Intel**, a second currency from spies, photos and prisoners. Spend it at the R.I.S. laptop site (among other things the hideouts of wanted men) or with the black-market dealer in San Mona (C6).
-**Camera and intel photos**: buy a Camera at Bobby Ray's, photograph targets, upload for intel.
-**Quest markers**: press **Q** on the strategic map. "!" means go here, "?" means someone may be here. Click a sector for a hint.
+From newer 1.13
+Enemy helicopters raid from Burton Airport (N3). Take N3 and they fly from the airfield at N16. Shoot them down with SAM sites or missiles. They replace the old paratroopers.
+Enemy jeeps, tanks and robots join attack groups and drive on the battle map.
+Enemy supply convoys leave Burton for the garrisons. Catch one for its cargo.
+Arulco War Office (1.13's Rebel Command, rewritten: you are the real government here). A laptop site for nationwide directives, town policies and agent missions. It opens once you are searching for Miguel and hold a sector of a second town.
+Kerberus: hire trained militia on the laptop; they land a day later at an airport you hold (Drassen B13 or Burton N3).
+Mines need workers, militia need volunteers, workshops can produce. The Agency emails you about each rule when you first meet it. Factories: C13, H2, N7, G2, K4, E9 and the oil rigs.
+Intel, a second currency from spies, photos and prisoners. Spend it at the R.I.S. laptop site (among other things the hideouts of wanted men) or with the black-market dealer in San Mona (C6).
+Camera and intel photos: buy a Camera at Bobby Ray's, photograph targets, upload for intel.
+Quest markers: press Q on the strategic map. "!" means go here, "?" means someone may be here. Click a sector for a hint.
 
 ===== Message 2 =====
 
-**Prisoners** stand in the cells of prisons you hold (J9, G9, B2, I13, D5, N7) and can be questioned. Captured mercs end up in Tixa until you free them.
-**Disease**: outbreaks, diagnosis and treatment, and the W.H.O. laptop site. Surgical masks and gloves are sold at Bobby Ray's and the pharmacies; medicines at Howard's and the pharmacies.
-**Dynamic opinions**: mercs judge each other by what happens (MeLoDY laptop site).
-**Richer backgrounds**: smokers, trackers, hackers and more. Smokers want Cigars.
-**Painkillers, blood bags, splints** at Bobby Ray's, Howard's and the Salinas pharmacy.
-**Special computers and books**: right-click with an empty hand to hack or read them, in Alma (H13, H14), Orta's labs (K4), Kingpin's fort (O9), SAM sites, Burton's bunker and elsewhere. Hacking needs a background with hacking skill.
-**Drive vehicles in battle**, **fortify by plan**, **turncoats** (covert mercs talk soldiers into switching sides), **gear templates**, **snakes** in swamps, **light-fingered mercs**, **shields, bear traps and AT mines** (Bobby Ray's), **Strela-2** missiles (Bobby Ray's, late game), grenade fragments, collapsing roofs, smarter enemy with medics and officers, weather by sector (rain, sandstorms in the desert, snow in the mountains), more shopkeepers in towns, and 166 loading-screen hints.
-**Off by default, ready for V:R**: mini events, night raids, food and water, individual militia, enemy generals. Switch them on in Ja2_Options.INI (`MINI_EVENTS_ENABLED`, `RAID_BLOODCATS` / `RAID_ZOMBIES` / `RAID_BANDITS`, `FOOD`, `INDIVIDUAL_MILITIA`, `ENEMY_GENERALS`).
+Prisoners stand in the cells of prisons you hold (J9, G9, B2, I13, D5, N7) and can be questioned. Captured mercs end up in Tixa until you free them.
+Disease: outbreaks, diagnosis and treatment, and the W.H.O. laptop site. Surgical masks and gloves are sold at Bobby Ray's and the pharmacies; medicines at Howard's and the pharmacies.
+Dynamic opinions: mercs judge each other by what happens (MeLoDY laptop site).
+Richer backgrounds: smokers, trackers, hackers and more. Smokers want Cigars.
+Painkillers, blood bags, splints at Bobby Ray's, Howard's and the Salinas pharmacy.
+Special computers and books: right-click with an empty hand to hack or read them, in Alma (H13, H14), Orta's labs (K4), Kingpin's fort (O9), SAM sites, Burton's bunker and elsewhere. Hacking needs a background with hacking skill.
+Drive vehicles in battle, fortify by plan, turncoats (covert mercs talk soldiers into switching sides), gear templates, snakes in swamps, light-fingered mercs, shields, bear traps and AT mines (Bobby Ray's), Strela-2 missiles (Bobby Ray's, late game), grenade fragments, collapsing roofs, smarter enemy with medics and officers, weather by sector (rain, sandstorms in the desert, snow in the mountains), more shopkeepers in towns, and 166 loading-screen hints.
+Off by default, ready for V:R: mini events, night raids, food and water, individual militia, enemy generals. Switch them on in Ja2_Options.INI (MINI_EVENTS_ENABLED, RAID_BLOODCATS / RAID_ZOMBIES / RAID_BANDITS, FOOD, INDIVIDUAL_MILITIA, ENEMY_GENERALS).
 
 ===== Message 3 =====
 
-## New in V:R
-**Zoom the battle map** with the mouse wheel (2x on 1024+ px wide screens, 3x on 1920+). Next/previous merc is now **Ctrl + wheel**.
-**Drag the battle map** with the middle mouse button.
-**Militia command by leadership**: a merc orders militia in person, by radio or from a headquarters job. Leadership decides how many go, how soon, and whether they march at known enemies.
-**Merc commanders**: Assignment > Militia > defensive / balanced / aggressive, and the merc runs the militia alone.
-**Bubba** (Tixa, J9) and **Iggy** (O3) each give your squad one talk. How it goes decides whether they join, leave or fight.
-**Maria** can be hired in Angel's shop in San Mona (C6).
-**SAM terminal at N16**, in the north building.
-**Start screen**: Die Hard mode, Max IMP Characters (up to 32), I.M.P. Price (constant or incremental).
-**Old campaigns load**: saves from the 2014 build open on the strategic map and play on.
+New in V:R
+Zoom the battle map with the mouse wheel (2x on 1024+ px wide screens, 3x on 1920+). Next/previous merc is now Ctrl + wheel.
+Drag the battle map with the middle mouse button.
+Militia command by leadership: a merc orders militia in person, by radio or from a headquarters job. Leadership decides how many go, how soon, and whether they march at known enemies.
+Merc commanders: Assignment > Militia > defensive / balanced / aggressive, and the merc runs the militia alone.
+Bubba (Tixa, J9) and Iggy (O3) each give your squad one talk. How it goes decides whether they join, leave or fight.
+Maria can be hired in Angel's shop in San Mona (C6).
+SAM terminal at N16, in the north building.
+Start screen: Die Hard mode, Max IMP Characters (up to 32), I.M.P. Price (constant or incremental).
+Old campaigns load: saves from the 2014 build open on the strategic map and play on.
 
-**Back from the old V:R**: unjam with the **u** key, gun pictures showing their attachments, mercs missing in action instead of dead, parachute arrival, sandbag filling with a shovel, extended panels, the old inventory, slow learners, mine foremen, snitch reports, the Driver and Pilot traits, phosphorus, V:R's drugs.
+Back from the old V:R: unjam with the u key, gun pictures showing their attachments, mercs missing in action instead of dead, parachute arrival, sandbag filling with a shovel, extended panels, the old inventory, slow learners, mine foremen, snitch reports, the Driver and Pilot traits, phosphorus, V:R's drugs.
 
-## Changed
+Changed
 V:R now follows 1.13's rules except for its own traits, characters and story: gun wear, dirt, optics, stat growth, camouflage, AI. Up to 254 mercs and 32 vehicles, 256 of each side per battle. Armour has 1.13's AP, stealth and aim penalties. 1.13's militia command replaces mobile militia, and diseases replace poison. The old start-of-game choices are settings now.
