@@ -2,7 +2,7 @@
 
 Vengeance: Reloaded (V:R) is a total conversion of Jagged Alliance 2. Its last build was made from a 2014 branch of 1.13. This branch re-applies V:R onto current 1.13: where 1.13 has a feature of its own, 1.13's is normally used, and V:R's code covers only what 1.13 cannot do or V:R's data cannot say.
 
-What the port leaves out: [dropped.md](dropped.md). Fixes that suit plain 1.13 too: [upstream.md](upstream.md).
+What is new against the 2014 build, for players: [changelog.md](changelog.md). What the port leaves out: [dropped.md](dropped.md). Fixes that suit plain 1.13 too: [upstream.md](upstream.md).
 
 ## Layout
 

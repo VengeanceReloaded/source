@@ -11,7 +11,7 @@ Expect bugs, unfinished parts and changes that break saved games. Playable packa
 - **Data**: maps, scripts, texts, pictures and sounds are in the `vengeance` branch of
   [vr_gamedir](https://github.com/VengeanceReloaded/vr_gamedir/tree/vengeance).
 
-Read more: [overview](Vengeance/docs/overview.md), [what was dropped](Vengeance/docs/dropped.md),
+Read more: [what is new](Vengeance/docs/changelog.md), [overview](Vengeance/docs/overview.md), [what was dropped](Vengeance/docs/dropped.md),
 [fixes for 1.13](Vengeance/docs/upstream.md).
 
 ### Building
