@@ -79,6 +79,13 @@ jobs:
           GIT_SHA=$GIT_SHA
           " > ../dist/versions.env
 
+      # VR: V:R's version names; a typed release tag comes from vr-release.yml's inputs
+      - name: Name the V:R build
+        working-directory: source
+        env:
+          VR_INPUT_TAG: ${{ github.event.inputs.tag }}
+        run: bash Vengeance/ci-version.sh ../dist/versions.env
+
       - name: Show version information summary
         run: |
           set -eux

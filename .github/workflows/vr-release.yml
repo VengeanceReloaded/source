@@ -5,7 +5,7 @@ name: vr-release
 on:
   push:
     tags:
-      - 'v*'
+      - 'vr-*'
   workflow_dispatch:
     inputs:
       publish:
@@ -14,7 +14,7 @@ on:
         default: false
         type: boolean
       tag:
-        description: release tag to create, when not run from a tag
+        description: release tag to create (vr-YYYY.MM.DD), when not run from one
         required: false
         default: ''
         type: string
@@ -45,32 +45,25 @@ jobs:
       - name: Restore versions.env
         run: cat artifacts/versions.env >> $GITHUB_ENV
 
-      - name: Choose version and data ref
+      - name: Choose release and data ref
         env:
-          INPUT_TAG: ${{ inputs.tag }}
           INPUT_PUBLISH: ${{ inputs.publish }}
         run: |
           set -eux
-          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
-            VERSION="$GITHUB_REF_NAME"; PUBLISH=true
-          elif [[ "$GITHUB_REF_TYPE" == tag ]]; then
-            VERSION="${INPUT_TAG:-$GITHUB_REF_NAME}"; PUBLISH="$INPUT_PUBLISH"
-          else
-            VERSION="${INPUT_TAG:-$GAME_VERSION}"; PUBLISH="$INPUT_PUBLISH"
-            if [[ "$PUBLISH" == true && -z "$INPUT_TAG" ]]; then
-              echo "::error::Publishing from a branch needs a tag name"; exit 1
-            fi
+          # VR_TAG and GAME_VERSION come from Vengeance/ci-version.sh
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then PUBLISH=true; else PUBLISH="$INPUT_PUBLISH"; fi
+          if [[ "$PUBLISH" == true && -z "$VR_TAG" ]]; then
+            echo "::error::Publishing needs a vr- tag: type one or run from one"; exit 1
           fi
           # the data tag of the same name, if there is one
-          if git ls-remote --exit-code --tags "https://github.com/$DATA_REPO" "refs/tags/$VERSION"; then
-            DATA_REF="refs/tags/$VERSION"
+          if [[ -n "$VR_TAG" ]] && git ls-remote --exit-code --tags "https://github.com/$DATA_REPO" "refs/tags/$VR_TAG"; then
+            DATA_REF="refs/tags/$VR_TAG"
           else
             DATA_REF="$DATA_BRANCH"
           fi
-          echo "VERSION=$VERSION" >> $GITHUB_ENV
           echo "PUBLISH=$PUBLISH" >> $GITHUB_ENV
           echo "DATA_REF=$DATA_REF" >> $GITHUB_ENV
-          echo "DIST_NAME=Vengeance_Reloaded-${VERSION//\//-}" >> $GITHUB_ENV
+          echo "DIST_NAME=Vengeance_Reloaded-$GAME_VERSION" >> $GITHUB_ENV
 
       - name: Checkout data
         uses: actions/checkout@v7
@@ -106,11 +99,12 @@ jobs:
 
           DATA_SHA=$(git -C gamedir rev-parse HEAD)
           DATA_DATE=$(TZ=UTC0 git -C gamedir log -1 --date=iso-strict-local --format=%cd)
-          echo "Vengeance: Reloaded $VERSION
+          echo "Vengeance: Reloaded $GAME_VERSION${VR_TAG:+ (tag $VR_TAG)}
           Built: $(date -u +%Y-%m-%dT%H:%M:%SZ)
           Code: $GITHUB_REPOSITORY $GITHUB_SHA ($SOURCE_COMMIT_DATETIME)
+          Based on 1.13: 1dot13/source $VR_BASE_113
           Data: $DATA_REPO $DATA_SHA ($DATA_DATE, $DATA_REF)
-          In game: $GAME_BUILD_INFORMATION" | sed 's/^ *//' > gamedir/VR-Version.txt
+          In game: JA2 Vengeance: Reloaded $GAME_BUILD_INFORMATION" | sed 's/^ *//' > gamedir/VR-Version.txt
           cat gamedir/VR-Version.txt
 
           { cat source/.github/vr-release-notes.md; echo; echo '```'; cat gamedir/VR-Version.txt; echo '```'; } > notes.md
@@ -144,9 +138,9 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -eux
-          if gh release view "$VERSION" > /dev/null 2>&1; then
-            gh release upload "$VERSION" dist/* --clobber
+          if gh release view "$VR_TAG" > /dev/null 2>&1; then
+            gh release upload "$VR_TAG" dist/* --clobber
           else
-            gh release create "$VERSION" dist/* --prerelease --target "$GITHUB_SHA" \
-              --title "Vengeance: Reloaded $VERSION" --notes-file notes.md
+            gh release create "$VR_TAG" dist/* --prerelease --target "$GITHUB_SHA" \
+              --title "Vengeance: Reloaded $GAME_VERSION" --notes-file notes.md
           fi

@@ -11,5 +11,5 @@ Then unpack this archive into the same folder and let it overwrite files. Start 
 If the release comes in parts (`.7z.001`, `.7z.002`, ...), download all of them into one folder and open
 the `.001` file with 7-Zip.
 
-`VR-Version.txt` in the archive names the code and data this release was built from; quote it when
+`VR-Version.txt` in the archive names the code, the 1.13 code it is based on and the data this release was built from; quote it when
 reporting a problem.

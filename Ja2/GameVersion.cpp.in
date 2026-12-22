@@ -10,7 +10,7 @@
 	#ifdef JA2UB
 		CHAR16 zProductLabel[64]		= { L"JA2 1.13 Unfinished Business - Map Editor" };
 	#else
-		CHAR16 zProductLabel[64]		= { L"JA2 1.13 - Map Editor" };
+		CHAR16 zProductLabel[64]		= { L"JA2 Vengeance: Reloaded - Map Editor" }; // VR: V:R's name
 	#endif
 
 #elif defined JA2BETAVERSION // debug
@@ -20,7 +20,7 @@
 	#elif defined (JA113DEMO)
 		CHAR16 zProductLabel[64]		= { L"Debug: JA2 1.13 Demo" };
 	#else
-		CHAR16 zProductLabel[64]		= { L"Debug: JA2 1.13" };
+		CHAR16 zProductLabel[64]		= { L"Debug: JA2 Vengeance: Reloaded" }; // VR: V:R's name
 	#endif
 
 #elif defined CRIPPLED_VERSION
@@ -34,7 +34,7 @@
 	#elif defined (JA113DEMO)
 		CHAR16		zProductLabel[64]		= { L"JA2 1.13 Demo" };
 	#else
-		CHAR16		zProductLabel[64]		= { L"JA2 1.13" };
+		CHAR16		zProductLabel[64]		= { L"JA2 Vengeance: Reloaded" }; // VR: V:R's name
 	#endif
 
 #endif
