@@ -76,7 +76,7 @@ The limit is 1000 (`NUM_PROFILES`).
 | 660, 662 | the Pickup, the Jeep |
 | 550, 663, 664, 678 | extra I.M.P. slots |
 | 720 up | free for new V:R characters |
-| 50, 68, 73, 90, 103, 114 | Bubba, Iggy, Darrel, Joey, Gordon, Pacos: one character with 1.13's, on 1.13's number |
+| 50, 68, 73, 90, 103, 114, 224, 228, 229 | Bubba, Iggy, Darrel, Joey, Gordon, Pacos, Sparky, Doc, Manuel: one character with 1.13's, on 1.13's number |
 
 ## Story
 
