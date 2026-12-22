@@ -212,6 +212,7 @@ static void ChipFire( const Line& words, VROldCombatLog Log )
 	pShooter->aiData.bAimTime = 4;
 	pShooter->bTargetLevel = 0;
 	pShooter->bActionPoints = 100;
+	pShooter->inv[ HANDPOS ][ 0 ]->data.gun.ubGunState |= GS_CARTRIDGE_IN_CHAMBER;	// [forced] a bolt-action rifle needs it worked
 	const INT32 iResult = HandleItem( pShooter, gsChipTile, 0, usGun, FALSE );
 	Log( "OLDCOMBAT chip fire: profile %d fires item %d (%d rounds) at tile %d: %s (%d)", (INT32)pShooter->ubProfile, (INT32)usGun,
 		(INT32)pShooter->inv[ HANDPOS ][ 0 ]->data.gun.ubGunShotsLeft, gsChipTile, iResult == ITEM_HANDLE_OK ? "under way" : "NOT FIRED", iResult );
@@ -257,6 +258,7 @@ static void Noise( const Line& words, VROldCombatLog Log )
 		Log( "OLDCOMBAT noise: FAULT, no tile where the squad does not see enemy id %d", (INT32)pEnemy->ubID );
 		return;
 	}
+	pMerc->ubMovementNoiseHeard = 0;	// [forced] or a second noise from the same side goes unreported
 	const UINT8 ubVolume = (UINT8)Number( words, 2, 10 );
 	MakeNoise( pEnemy->ubID, pEnemy->sGridNo, pEnemy->pathing.bLevel, gpWorldLevelData[ pEnemy->sGridNo ].ubTerrainID, ubVolume, NOISE_MOVEMENT );
 	Log( "OLDCOMBAT noise: [forced] enemy id %d on tile %d, %d tiles from profile %d (hearing aid %d), unseen (visible %d), makes a noise of volume %d; noise locator %d, flashing %d, cycles %d; SHOW_NOISE_LOCATOR %d",
@@ -380,6 +382,10 @@ static void TankPlace( const Line& words, VROldCombatLog Log )
 	Corpse.ubType = TANK1_DEAD;
 	Corpse.ubBodyType = TANK_NW;
 	Corpse.sGridNo = tiles[ 0 ];
+	INT16 sX = 0, sY = 0;
+	ConvertGridNoToCenterCellXY( tiles[ 0 ], &sX, &sY );
+	Corpse.dXPos = sX;	// 1.13 always draws a corpse at these
+	Corpse.dYPos = sY;
 	Corpse.ubDirection = NORTHWEST;
 	Corpse.uiTimeOfDeath = GetWorldTotalMin() - (UINT32)Number( words, 3, 0 );
 	Corpse.usFlags = ROTTING_CORPSE_VEHICLE;
