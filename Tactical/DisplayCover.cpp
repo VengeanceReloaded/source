@@ -20,6 +20,7 @@
 #include "soldier profile type.h"
 #include "Interface Cursors.h"	// added by Flugente for UICursorDefines
 #include "Rebel Command.h"
+#include "VRCoverDisplay.h"	// VR: cover display additions
 
 
 //*******	Local Defines **************************************************
@@ -599,6 +600,8 @@ static void CalculateCoverFromEnemies()
 			continue;			// next merc
 		}
 
+		if ( VRCoverSkipOpponent( pSoldier, pOpponent ) ) continue;	// VR: only the enemy under the mouse
+
 		pOpponents.push_back(pOpponent);
 		bCowering.push_back(pOpponent->IsCowering());
 		tunnelVision.push_back(GetPercentTunnelVision(pOpponent));
@@ -703,6 +706,7 @@ void CalculateCover()
 
 void CalculateCoverFromSoldier( SOLDIERTYPE* pFromSoldier, const INT32& sTargetGridNo, const BOOLEAN& fRoof, INT8& bOverlayType, SOLDIERTYPE* pToSoldier )
 {
+	if ( VRCoverFromSoldier( pFromSoldier, sTargetGridNo, fRoof, bOverlayType, pToSoldier ) ) return;	// VR: stance, enemy under the mouse, Shift
 	const UINT16 usSightLimit = pFromSoldier->GetMaxDistanceVisible(sTargetGridNo, (INT8)fRoof, CALC_FROM_WANTED_DIR);
 
 	for ( int i = 0; i<sizeof(animArr); ++i )
