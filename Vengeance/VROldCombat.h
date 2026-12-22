@@ -9,7 +9,7 @@
 // what follows (roofs, rubble, items inside) are 1.13's anti-materiel rule.
 //
 // Noise locator (SHOW_NOISE_LOCATOR, default TRUE): a merc who hears an unseen soldier, loudly or with a
-// hearing aid at least moderately, flashes a short locator over him; a noise without a maker shows 1.13's
+// hearing aid at least moderately, flashes a locator over him for one turn of its animation; a noise without a maker shows 1.13's
 // locator at the spot. Replaces 1.13's locator for very loud noises heard with a hearing aid.
 // Unlike old V:R, only these locators are drawn over unseen soldiers.
 //

@@ -59,7 +59,7 @@ BOOLEAN VRNoiseLocator( SOLDIERTYPE* pListener, SoldierID ubNoiseMaker, INT32 sG
 		{
 			SOLDIERTYPE* pMaker = ubNoiseMaker;
 			ShowRadioLocator( ubNoiseMaker, SHOW_LOCATOR_FAST );
-			pMaker->ubNumLocateCycles = 1;	// old V:R's noise locator: one cycle
+			pMaker->ubNumLocateCycles = 2;	// one turn of the animation; the count starts at 1
 			gfNoiseLocator[ ubNoiseMaker.i ] = TRUE;
 		}
 		else
