@@ -56,7 +56,7 @@ BOOLEAN VRNoiseLocator( SOLDIERTYPE* pListener, SoldierID ubNoiseMaker, INT32 sG
 	if ( !gVRExternalOptions.fShowNoiseLocator )
 		return( FALSE );
 
-	if ( ubVolumeIndex >= 2 || ( ubVolumeIndex >= 1 && FindHearingAid( pListener ) ) )
+	if ( ubVolumeIndex >= 2 || ( ubVolumeIndex >= 1 && FindHearingAid( pListener ) != NO_SLOT ) )	// old V:R tested it as TRUE/FALSE
 	{
 		if ( ubNoiseMaker != NOBODY )
 		{
