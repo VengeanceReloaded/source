@@ -1,5 +1,5 @@
 **Work in progress.** Vengeance: Reloaded on current JA2 1.13. Not finished and not balanced; expect bugs.
-Saves from the 2014 Vengeance: Reloaded do not load.
+Campaigns saved in the 2014 Vengeance: Reloaded load and continue; saves from plain 1.13 or vanilla JA2 do not.
 
 The archive holds only V:R: its data, `ja2.exe` and `ja2mapeditor.exe`. You also need:
 
