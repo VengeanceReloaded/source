@@ -3,6 +3,7 @@
 #include "VRDrugs.h"	// VR: drug effects
 #include "VRInventory.h"	// VR: default attachments, old system
 #include "VRSandbags.h"	// VR: sandbag sound
+#include "VROldCombat.h"	// VR: attached explosives
 	#include "Action Items.h"
 	#include "Weapons.h"
 	#include "Soldier Control.h"
@@ -2271,6 +2272,9 @@ BOOLEAN ValidAttachment( UINT16 usAttachment, UINT16 usItem, UINT8 * pubAPCost )
 
 	//Madd: all guns can be attached to tripwires
 	if (ItemIsTripwire(usItem) && Item[usAttachment].usItemClass & IC_GUN )
+		return TRUE;
+
+	if ( VRExplosiveAttachment( usAttachment, usItem ) )	// VR: attached explosives
 		return TRUE;
 
 	//Madd: Common Attachment Framework
@@ -5790,6 +5794,8 @@ UINT64 SetAttachmentSlotsFlag(OBJECTTYPE* pObj)
 		if (IsAttachmentPointAvailable(point, itemId, TRUE))
 			uiSlotFlag |= Item[itemId].nasAttachmentClass;
 	}
+
+	uiSlotFlag |= VRExplosiveAttachmentSlots( pObj->usItem );	// VR: attached explosives
 
 	return uiSlotFlag;
 }

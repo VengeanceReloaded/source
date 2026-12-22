@@ -17,6 +17,13 @@
 #include "Game Clock.h"
 #include "Animation Data.h"
 #include "ai.h"
+#include "Weapons.h"
+#include "Dialogue Control.h"
+#include "Buildings.h"
+#include "opplist.h"
+#include "GameSettings.h"
+#include "strategicmap.h"
+#include "Item Types.h"
 
 extern UINT8 gubMaterialArmour[];
 extern UINT32 guiRADIO2;
@@ -61,6 +68,11 @@ BOOLEAN VRNoiseLocator( SOLDIERTYPE* pListener, SoldierID ubNoiseMaker, INT32 sG
 		}
 	}
 	return( TRUE );
+}
+
+BOOLEAN VRNoiseLocatorOn( SoldierID ubID )
+{
+	return( ubID < TOTAL_SOLDIERS && gfNoiseLocator[ ubID.i ] );
 }
 
 void VRDrawLocatorOverUnseen( SOLDIERTYPE* pSoldier )
@@ -135,4 +147,85 @@ void VRTankWreckLights( void )
 			RemoveLightEffectFromTile( pCorpse->def.sGridNo );
 		}
 	}
+}
+
+// --- Flashbang protection ---
+
+static BOOLEAN FaceItemBonus( SOLDIERTYPE* pSoldier, BOOLEAN fEars )
+{
+	const INT32 iSlots[ 2 ] = { HEAD1POS, HEAD2POS };
+	for ( INT32 i = 0; i < 2; ++i )
+	{
+		if ( !pSoldier->inv[ iSlots[ i ] ].exists() )
+			continue;
+		const INVTYPE& item = Item[ pSoldier->inv[ iSlots[ i ] ].usItem ];
+		if ( ( fEars ? item.hearingrangebonus : item.brightlightvisionrangebonus ) > 0 )
+			return( TRUE );
+	}
+	return( fEars && FindWalkman( pSoldier ) != NO_SLOT );
+}
+
+UINT8 VRFlashbangEffect( SOLDIERTYPE* pSoldier, INT8 bNumTurns, BOOLEAN fInBuilding )
+{
+	const BOOLEAN fEars = FaceItemBonus( pSoldier, TRUE );
+	if ( FaceItemBonus( pSoldier, FALSE ) || bNumTurns > 1 || ( !gbWorldSectorZ && !NightTime() && !fInBuilding ) )
+		return( fEars ? 0 : FIRE_WEAPON_DEAFENED );
+
+	return( fEars ? FIRE_WEAPON_BLINDED : FIRE_WEAPON_BLINDED_AND_DEAFENED );
+}
+
+void VRFlashBlind( SOLDIERTYPE* pSoldier, UINT16 usWeaponIndex, INT32 sLocationGrid )
+{
+	const INT8 bDuration = (INT8)Explosive[ Item[ usWeaponIndex ].ubClassIndex ].ubDuration;
+	if ( InBuilding( sLocationGrid ) || gbWorldSectorZ )
+		pSoldier->bBlindedCounter = bDuration;
+	else if ( NightTime() )
+		pSoldier->bBlindedCounter = max( 1, bDuration / 2 );
+	else
+		return;
+
+	if ( pSoldier->flags.uiStatusFlags & SOLDIER_PC )
+		TacticalCharacterDialogue( pSoldier, QUOTE_BLINDED );
+	DecayIndividualOpplist( pSoldier );
+}
+
+// --- Attached explosives ---
+
+static BOOLEAN IsBinder( UINT16 usItem )
+{
+	return( usItem == ELASTIC || usItem == STRING || usItem == DUCT_TAPE );
+}
+
+// the item, or what it stands for, is of these classes
+static BOOLEAN ExplosiveOf( UINT16 usItem, UINT32 uiClass )
+{
+	if ( Item[ usItem ].usItemClass & uiClass )
+		return( TRUE );
+	const UINT16 usBuddy = Item[ usItem ].usBuddyItem;
+	return( usBuddy != 0 && ( Item[ usBuddy ].usItemClass & uiClass ) );
+}
+
+BOOLEAN VRExplosiveAttachment( UINT16 usAttachment, UINT16 usItem )
+{
+	if ( !gGameExternalOptions.bAllowExplosiveAttachments )
+		return( FALSE );
+
+	if ( ( usAttachment == ELASTIC || usAttachment == STRING ) && ( Item[ usItem ].usItemClass & IC_GRENADE ) )
+		return( TRUE );
+	if ( ( usItem == ELASTIC || usItem == STRING ) && ExplosiveOf( usAttachment, IC_GRENADE ) )
+		return( TRUE );
+	if ( usAttachment == DUCT_TAPE && ( Item[ usItem ].usItemClass & IC_BOMB ) )
+		return( TRUE );
+	if ( usItem == DUCT_TAPE && ExplosiveOf( usAttachment, IC_GRENADE | IC_BOMB ) )
+		return( TRUE );
+	return( ItemIsTripwire( usItem ) && ItemHasTripwireActivation( usAttachment ) && !ItemIsTripwire( usAttachment ) );
+}
+
+UINT64 VRExplosiveAttachmentSlots( UINT16 usItem )
+{
+	if ( !gGameExternalOptions.bAllowExplosiveAttachments )
+		return( 0 );
+	if ( !( Item[ usItem ].usItemClass & ( IC_GRENADE | IC_BOMB ) ) && !IsBinder( usItem ) && !ItemIsTripwire( usItem ) )
+		return( 0 );
+	return( Item[ ELASTIC ].nasAttachmentClass | Item[ STRING ].nasAttachmentClass | Item[ DUCT_TAPE ].nasAttachmentClass );
 }

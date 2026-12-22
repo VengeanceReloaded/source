@@ -4,6 +4,7 @@
 #include "WorldDat.h"
 #include "VRArtillery.h"	// VR: allied artillery
 #include "VRKingpinFort.h"	// VR: Kingpin's fort
+#include "VROldCombat.h"	// VR: flashbang protection
 #include "DEBUG.H"
 #include "Weapons.h"
 #include "worldman.h"
@@ -5404,6 +5405,7 @@ UINT8 DetermineFlashbangEffect( SOLDIERTYPE *pSoldier, INT8 ubExplosionDir, BOOL
 	bNumTurns	= FindNumTurnsBetweenDirs(pSoldier->ubDirection, ubExplosionDir);
 	usHeadItem1 = pSoldier->inv[ HEAD1POS ].usItem;
 	usHeadItem2 = pSoldier->inv[ HEAD2POS ].usItem;
+	return( VRFlashbangEffect( pSoldier, bNumTurns, fInBuilding ) );	// VR: flashbang protection
 
 	// if soldier got in explosion area check if he is affected by flash
 	// if soldier wears sun goggles OR grenade behind him OR
@@ -6031,7 +6033,7 @@ BOOLEAN FindBinderAttachment (OBJECTTYPE * pObj)
 	{
 		if ( iter->exists() && Item[iter->usItem].usItemClass == IC_MISC )
 		{
-			if(Item[iter->usItem].uiIndex == ELASTIC || Item[iter->usItem].uiIndex == DUCT_TAPE )
+			if(Item[iter->usItem].uiIndex == ELASTIC || Item[iter->usItem].uiIndex == DUCT_TAPE || Item[iter->usItem].uiIndex == STRING )	// VR: string
 			{
 				return TRUE;
 			}
@@ -6043,7 +6045,7 @@ BOOLEAN FindBinderAttachment (OBJECTTYPE * pObj)
 BOOLEAN CheckExplosiveTypeAsDetonator(UINT16 ubType)
 {
 	// attached explosives are allowed only for EXPLOSV_NORMAL, EXPLOSV_STUN and EXPLOSV_FLASHBANG types
-	return ( ubType == EXPLOSV_NORMAL || ubType == EXPLOSV_STUN || ubType == EXPLOSV_FLASHBANG );
+	return ( ubType == EXPLOSV_NORMAL );	// VR: as old V:R; 1.13 also stun and flashbang
 }
 
 typedef std::pair<INT32, UINT8> gridnoarmourpair;

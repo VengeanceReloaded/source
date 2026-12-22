@@ -141,6 +141,7 @@ extern BOOLEAN gfShiftBombPlant;
 #include "connect.h"
 #include "VRTraits.h"	// VR: major traits
 #include "VRProfileLists.h"	// VR: buddy and hated lists
+#include "VROldCombat.h"	// VR: flashbang protection
 
 extern void TeleportSelectedSoldier( void );
 extern BOOLEAN AddSoldierToSectorNoCalculateDirectionUseAnimation( UINT16 ubID, UINT16 usAnimState, UINT16 usAnimCode );
@@ -6000,6 +6001,7 @@ void SOLDIERTYPE::EVENT_SoldierGotHit( UINT16 usWeaponIndex, INT16 sDamage, INT1
 			break;
 
 		case FIRE_WEAPON_BLINDED:
+			VRFlashBlind( this, usWeaponIndex, sLocationGrid );	// VR: ears protected, eyes not
 			PossiblyStartEnemyTaunt( this, TAUNT_GOT_BLINDED, ubAttackerID );
 			break;
 

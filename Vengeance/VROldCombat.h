@@ -16,6 +16,19 @@
 // Tank wreck lights (always on, as in old V:R): at night a destroyed tank on the ground lights its tile,
 // radius 2, after 60 minutes radius 1; gone at daybreak. A light effect, set at each end of turn, so it
 // keeps across saves and sector changes without a save of its own.
+//
+// Flashbang protection (always on, as in old V:R): a face item with a bright-light bonus keeps a flashbang
+// from blinding, in place of 1.13's single SUNGOGGLES item (212, Combat Goggles in V:R's data); ear gear,
+// a face item with a hearing bonus or a walkman, keeps it from deafening. Unlike old V:R only face items
+// count for the ears (old V:R also counted a talisman in the hand), and one whose ears are protected is
+// still blinded when he faces the flash (old V:R let him off altogether).
+//
+// Attached explosives (with 1.13's ALLOW_EXPLOSIVE_ATTACHMENTS): a rubber band or string on any grenade,
+// and on the band a second grenade, or anything that stands for one (alcohol, gas, marbles); duct tape on
+// any bomb, and any grenade or bomb on duct tape; any tripwire-activated item on a tripwire, but not a
+// tripwire. String now binds like a rubber band and tape. Only a normal blast sets off what is bound to
+// it (1.13 also counts stun grenades and flashbangs). Under the new attachment system these items get
+// the default attachment slots for it. What goes off and how is 1.13's.
 
 #include "types.h"
 
@@ -34,5 +47,18 @@ void VRDrawLocatorOverUnseen( SOLDIERTYPE* pSoldier );
 
 // HandleTacticalEndTurn
 void VRTankWreckLights( void );
+
+// DetermineFlashbangEffect: FIRE_WEAPON_* or 0.
+UINT8 VRFlashbangEffect( SOLDIERTYPE* pSoldier, INT8 bNumTurns, BOOLEAN fInBuilding );
+// SoldierTakeDamage, FIRE_WEAPON_BLINDED: blinds as 1.13's blinded-and-deafened case does.
+void VRFlashBlind( SOLDIERTYPE* pSoldier, UINT16 usWeaponIndex, INT32 sLocationGrid );
+
+// ValidAttachment: TRUE if the rule above lets it on.
+BOOLEAN VRExplosiveAttachment( UINT16 usAttachment, UINT16 usItem );
+// SetAttachmentSlotsFlag: slot classes the rule above adds to an item.
+UINT64 VRExplosiveAttachmentSlots( UINT16 usItem );
+
+// For the test steps.
+BOOLEAN VRNoiseLocatorOn( SoldierID ubID );
 
 #endif
