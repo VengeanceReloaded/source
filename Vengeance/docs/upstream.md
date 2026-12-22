@@ -102,6 +102,7 @@ Some fixes call V:R code; a pull request needs a plain version. See [overview.md
 | `HandleDynamicOpinionsDailyRefresh` | one of five event groups never remembered alone | **open** |
 | `SaveSectorFortificationPlan` | an emptied plan returns; plans shared by campaigns | **open** |
 | `ForecastDayEvents` | snow chance rolled twice | **open** |
+| `AddRottingCorpse` | `usFlags \|= ROTTING_CORPSE_USE_XY_PROVIDED` in the test sets the flag, so a corpse is always drawn at the given position, at the map's corner if none is given | `&` **open** |
 | `x + 0.5` roundings in many formulas; diagonal steps in `PATHAI.cpp` | integer division before the 0.5, so nothing rounds; diagonal path costs cut off | divide as floats first; round diagonal costs (old V:R had it) **open** |
 | Corpses, blood, locators; an unseen shooter | an unseen soldier is given away by his blood, his corpse or a locator, and by where the view goes when he fires | blood and corpse take his visibility, a hidden corpse shows once a merc or militia sees it, the view goes to the spot fired at (old V:R had it) **open** |
 
