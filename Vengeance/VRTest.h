@@ -291,7 +291,8 @@
 //   chip find <merc>                       the nearest structure he sees whose armour is under 75; he faces it
 //   chip roll <impact> <times>             how often a bullet of that impact may damage it
 //   chip fire <merc> / chip look [<label>] an aimed shot at its tile / is it still there, its hit points
-//   noise <merc> <volume>                  [forced] the nearest enemy, out of the squad's sight, makes a noise
+//   noise <merc> <volume> [reach]          [forced] the nearest enemy, out of the squad's sight and not known to it
+//                                          this turn, makes a noise; "reach": that loud where the merc stands
 //   locator                                soldiers with a noise locator now
 //   cover <merc> [hover] [spot <tiles>]    his view of the tiles around him, counted by stance; "hover": [forced]
 //                                          the mouse over the nearest seen enemy; "spot": [forced] Shift with the

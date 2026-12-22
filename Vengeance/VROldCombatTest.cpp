@@ -40,6 +40,7 @@
 extern UINT8 gubMaterialArmour[];
 extern LIGHTEFFECT gLightEffectData[];
 extern UINT32 guiNumLightEffects;
+UINT8 CalcEffVolume( SOLDIERTYPE* pSoldier, INT32 sGridNo, INT8 bLevel, UINT8 ubNoiseType, UINT8 ubBaseVolume, UINT8 ubTerrType1, UINT8 ubTerrType2 );
 
 typedef std::vector<std::string> Line;
 
@@ -258,12 +259,28 @@ static void Noise( const Line& words, VROldCombatLog Log )
 		Log( "OLDCOMBAT noise: FAULT, no tile where the squad does not see enemy id %d", (INT32)pEnemy->ubID );
 		return;
 	}
-	pMerc->ubMovementNoiseHeard = 0;	// [forced] or a second noise from the same side goes unreported
-	const UINT8 ubVolume = (UINT8)Number( words, 2, 10 );
-	MakeNoise( pEnemy->ubID, pEnemy->sGridNo, pEnemy->pathing.bLevel, gpWorldLevelData[ pEnemy->sGridNo ].ubTerrainID, ubVolume, NOISE_MOVEMENT );
-	Log( "OLDCOMBAT noise: [forced] enemy id %d on tile %d, %d tiles from profile %d (hearing aid %d), unseen (visible %d), makes a noise of volume %d; noise locator %d, flashing %d, cycles %d; SHOW_NOISE_LOCATOR %d",
+	// [forced] as if the squad had neither seen nor heard him this turn, or the noise goes unreported
+	pMerc->ubMovementNoiseHeard = 0;
+	gbPublicOpplist[ OUR_TEAM ][ pEnemy->ubID ] = NOT_HEARD_OR_SEEN;
+	for ( SoldierID id = gTacticalStatus.Team[ OUR_TEAM ].bFirstID; id <= gTacticalStatus.Team[ OUR_TEAM ].bLastID; ++id )
+		if ( id->bActive )
+			id->aiData.bOppList[ pEnemy->ubID ] = NOT_HEARD_OR_SEEN;
+
+	// "reach": the number is how loud it should be where the merc stands
+	const UINT8 ubSourceTerrain = gpWorldLevelData[ pEnemy->sGridNo ].ubTerrainID;
+	UINT8 ubVolume = (UINT8)Number( words, 2, 10 );
+	if ( Word( words, 3 ) == "reach" )
+	{
+		const UINT8 ubWanted = ubVolume;
+		for ( ubVolume = 1; ubVolume < 100; ++ubVolume )
+			if ( CalcEffVolume( pMerc, pEnemy->sGridNo, pEnemy->pathing.bLevel, NOISE_MOVEMENT, ubVolume, pMerc->bOverTerrainType, ubSourceTerrain ) >= ubWanted )
+				break;
+	}
+	const INT32 iReaching = CalcEffVolume( pMerc, pEnemy->sGridNo, pEnemy->pathing.bLevel, NOISE_MOVEMENT, ubVolume, pMerc->bOverTerrainType, ubSourceTerrain );
+	MakeNoise( pEnemy->ubID, pEnemy->sGridNo, pEnemy->pathing.bLevel, ubSourceTerrain, ubVolume, NOISE_MOVEMENT );
+	Log( "OLDCOMBAT noise: [forced] enemy id %d on tile %d, %d tiles from profile %d (hearing aid %d), unseen (visible %d), makes a noise of volume %d, %d where he stands (4-7 moderate, 8+ loud); noise locator %d, flashing %d, cycles %d; SHOW_NOISE_LOCATOR %d",
 		(INT32)pEnemy->ubID, (INT32)pEnemy->sGridNo, (INT32)PythSpacesAway( pEnemy->sGridNo, pMerc->sGridNo ), (INT32)pMerc->ubProfile,
-		(INT32)( FindHearingAid( pMerc ) != NO_SLOT ), (INT32)pEnemy->bVisible, (INT32)ubVolume, (INT32)VRNoiseLocatorOn( pEnemy->ubID ),
+		(INT32)( FindHearingAid( pMerc ) != NO_SLOT ), (INT32)pEnemy->bVisible, (INT32)ubVolume, iReaching, (INT32)VRNoiseLocatorOn( pEnemy->ubID ),
 		(INT32)pEnemy->flags.fFlashLocator, (INT32)pEnemy->ubNumLocateCycles, (INT32)gVRExternalOptions.fShowNoiseLocator );
 }
 
