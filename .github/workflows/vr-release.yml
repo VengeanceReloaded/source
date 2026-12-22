@@ -113,7 +113,8 @@ jobs:
         run: |
           set -eux
           mkdir dist
-          (cd gamedir && 7z a -bd -xr'!.*' "../dist/${DIST_NAME}.7z" .)
+          # no dot files anywhere, no repository documents at the top
+          (cd gamedir && 7z a -bd -xr'!.*' -x'!*.md' "../dist/${DIST_NAME}.7z" .)
           # a release file may not exceed 2 GiB; parts in 7-Zip's volume naming
           LIMIT=$((1900 * 1024 * 1024))
           if (( $(stat -c %s "dist/${DIST_NAME}.7z") > LIMIT )); then
