@@ -64,10 +64,10 @@ Features of old V:R that never reached 1.13. None is ported; they may be looked 
 |---|---|
 | Sight | New Vision Mode; binoculars and scopes that work only when raised; smoke cutting sight step by step |
 | Interrupts | none under fire or when cowering; bonus for a raised weapon; only seen opponents interrupt |
-| Weapons | any bullet can chip weak structures; changed fragments, bullet drop and overheating; tape, string and rubber band on explosives |
+| Weapons | changed fragments, bullet drop and overheating |
 | Enemies | more mortars and launcher rounds with difficulty; better camouflage with progress; slower change from administrators to troops |
-| Rules | capped camouflage from kits; flashbang protection from head and ear gear; canteen limits; lighter backpack costs; loyalty lost in a retreat only if the enemy was alerted |
-| Interface | wider cover display; lights on burning tanks; small changes to backpacks, radios and civilians |
+| Rules | capped camouflage from kits; canteen limits; lighter backpack costs |
+| Interface | small changes to backpacks and radios |
 
 ## Not kept from 2014 campaigns
 
