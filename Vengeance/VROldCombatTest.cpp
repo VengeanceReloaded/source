@@ -231,7 +231,36 @@ static void ChipLook( const Line& words, VROldCombatLog Log )
 
 // --- noise locator ---
 
-// noise <merc> <volume>: the nearest enemy, [forced] out of his sight, makes a noise
+// the squad's mercs in the sector, conscious
+static std::vector<SOLDIERTYPE*> Squad( void )
+{
+	std::vector<SOLDIERTYPE*> list;
+	for ( SoldierID id = gTacticalStatus.Team[ OUR_TEAM ].bFirstID; id <= gTacticalStatus.Team[ OUR_TEAM ].bLastID; ++id )
+	{
+		SOLDIERTYPE* p = id;
+		if ( p && p->bActive && p->bInSector && p->stats.bLife >= OKLIFE && !( p->flags.uiStatusFlags & SOLDIER_VEHICLE ) )
+			list.push_back( p );
+	}
+	return( list );
+}
+
+// how loud the noise is for the merc who hears it loudest, and who that is
+static INT32 LoudestHeard( const std::vector<SOLDIERTYPE*>& squad, SOLDIERTYPE* pEnemy, UINT8 ubVolume, UINT8 ubTerrain, SOLDIERTYPE** ppWho )
+{
+	INT32 iMax = -1;
+	for ( size_t m = 0; m < squad.size(); ++m )
+	{
+		const INT32 iHeard = CalcEffVolume( squad[ m ], pEnemy->sGridNo, pEnemy->pathing.bLevel, NOISE_MOVEMENT, ubVolume, squad[ m ]->bOverTerrainType, ubTerrain );
+		if ( iHeard > iMax )
+		{
+			iMax = iHeard;
+			*ppWho = squad[ m ];
+		}
+	}
+	return( max( 0, iMax ) );
+}
+
+// noise <merc> <volume> [reach]: the nearest enemy, [forced] out of the squad's sight, makes a noise
 static void Noise( const Line& words, VROldCombatLog Log )
 {
 	SOLDIERTYPE* pMerc = Merc( words, 1, Log );
@@ -242,46 +271,88 @@ static void Noise( const Line& words, VROldCombatLog Log )
 			Log( "OLDCOMBAT noise: FAULT, no enemy on his feet in the sector" );
 		return;
 	}
-	const std::vector<INT32> tiles = StandTiles( pEnemy, pMerc->sGridNo, 4, 10 );
-	BOOLEAN fHidden = FALSE;
-	for ( size_t i = 0; i < tiles.size() && !fHidden && i < 200; ++i )
+	if ( ( gTacticalStatus.uiFlags & INCOMBAT ) && gTacticalStatus.ubCurrentTeam == OUR_TEAM )
 	{
-		if ( !TeleportSoldier( pEnemy, tiles[ i ], TRUE ) )
-			continue;
-		Face( pMerc, (UINT8)( ( GetDirectionFromGridNo( pEnemy->sGridNo, pMerc ) + NUM_WORLD_DIRECTIONS / 2 ) % NUM_WORLD_DIRECTIONS ) );
-		Face( pEnemy, (UINT8)( ( GetDirectionFromGridNo( pMerc->sGridNo, pEnemy ) + NUM_WORLD_DIRECTIONS / 2 ) % NUM_WORLD_DIRECTIONS ) );
-		HandleSight( pMerc, SIGHT_LOOK | SIGHT_RADIO );
-		HandleSight( pEnemy, SIGHT_LOOK | SIGHT_RADIO );
-		fHidden = pMerc->aiData.bOppList[ pEnemy->ubID ] != SEEN_CURRENTLY && gbPublicOpplist[ gbPlayerNum ][ pEnemy->ubID ] != SEEN_CURRENTLY;
-	}
-	if ( !fHidden )
-	{
-		Log( "OLDCOMBAT noise: FAULT, no tile where the squad does not see enemy id %d", (INT32)pEnemy->ubID );
+		Log( "OLDCOMBAT noise: FAULT, combat on the squad's own turn, when 1.13 lets nobody of the squad hear a movement" );
 		return;
 	}
-	// [forced] as if the squad had neither seen nor heard him this turn, or the noise goes unreported
-	pMerc->ubMovementNoiseHeard = 0;
-	gbPublicOpplist[ OUR_TEAM ][ pEnemy->ubID ] = NOT_HEARD_OR_SEEN;
-	for ( SoldierID id = gTacticalStatus.Team[ OUR_TEAM ].bFirstID; id <= gTacticalStatus.Team[ OUR_TEAM ].bLastID; ++id )
-		if ( id->bActive )
-			id->aiData.bOppList[ pEnemy->ubID ] = NOT_HEARD_OR_SEEN;
 
-	// "reach": the number is how loud it should be where the merc stands
-	const UINT8 ubSourceTerrain = gpWorldLevelData[ pEnemy->sGridNo ].ubTerrainID;
-	UINT8 ubVolume = (UINT8)Number( words, 2, 10 );
-	if ( Word( words, 3 ) == "reach" )
+	// a tile where neither he nor any of the squad sees the other, tested without looking, so nobody is alerted
+	const std::vector<SOLDIERTYPE*> squad = Squad();
+	const std::vector<INT32> tiles = StandTiles( pEnemy, pMerc->sGridNo, 4, 10 );
+	const INT32 sOldTile = pEnemy->sGridNo;
+	INT32 sTile = NOWHERE;
+	for ( size_t i = 0; i < tiles.size() && sTile == NOWHERE && i < 400; ++i )
 	{
-		const UINT8 ubWanted = ubVolume;
-		for ( ubVolume = 1; ubVolume < 100; ++ubVolume )
-			if ( CalcEffVolume( pMerc, pEnemy->sGridNo, pEnemy->pathing.bLevel, NOISE_MOVEMENT, ubVolume, pMerc->bOverTerrainType, ubSourceTerrain ) >= ubWanted )
-				break;
+		BOOLEAN fSeen = FALSE;
+		for ( size_t m = 0; m < squad.size() && !fSeen; ++m )
+			fSeen = LocationToLocationLineOfSightTest( tiles[ i ], 0, squad[ m ]->sGridNo, squad[ m ]->pathing.bLevel, TRUE, CALC_FROM_ALL_DIRS )
+				|| LocationToLocationLineOfSightTest( squad[ m ]->sGridNo, squad[ m ]->pathing.bLevel, tiles[ i ], 0, TRUE, CALC_FROM_ALL_DIRS );
+		if ( !fSeen )
+			sTile = tiles[ i ];
 	}
-	const INT32 iReaching = CalcEffVolume( pMerc, pEnemy->sGridNo, pEnemy->pathing.bLevel, NOISE_MOVEMENT, ubVolume, pMerc->bOverTerrainType, ubSourceTerrain );
+	if ( sTile == NOWHERE || !TeleportSoldier( pEnemy, sTile, TRUE ) )
+	{
+		Log( "OLDCOMBAT noise: FAULT, no tile 4 to 10 tiles from profile %d out of the whole squad's sight (enemy id %d stays on tile %d)", (INT32)pMerc->ubProfile, (INT32)pEnemy->ubID, sOldTile );
+		return;
+	}
+	for ( size_t m = 0; m < squad.size(); ++m )
+		HandleSight( squad[ m ], SIGHT_LOOK );
+
+	// [forced] as if the squad had neither seen nor heard him this turn, or the noise goes unreported
+	gbPublicOpplist[ OUR_TEAM ][ pEnemy->ubID ] = NOT_HEARD_OR_SEEN;
+	for ( size_t m = 0; m < squad.size(); ++m )
+	{
+		squad[ m ]->ubMovementNoiseHeard = 0;
+		squad[ m ]->aiData.bOppList[ pEnemy->ubID ] = NOT_HEARD_OR_SEEN;
+	}
+
+	// the merc who hears it loudest is the one who reports it
+	const UINT8 ubSourceTerrain = gpWorldLevelData[ pEnemy->sGridNo ].ubTerrainID;
+	SOLDIERTYPE* pLoudest = NULL;
+	UINT8 ubVolume = (UINT8)Number( words, 2, 10 );
+	const BOOLEAN fReach = Word( words, 3 ) == "reach";
+	const INT32 iWanted = ubVolume;
+	if ( fReach )
+	{
+		for ( ubVolume = 1; ubVolume < 100; ++ubVolume )
+		{
+			pLoudest = NULL;
+			if ( LoudestHeard( squad, pEnemy, ubVolume, ubSourceTerrain, &pLoudest ) >= iWanted )
+				break;
+		}
+	}
+	pLoudest = NULL;
+	const INT32 iLoudest = LoudestHeard( squad, pEnemy, ubVolume, ubSourceTerrain, &pLoudest );
+	struct Band { static INT32 Of( INT32 i ) { return( i < 4 ? 0 : i < 8 ? 1 : i < 12 ? 2 : 3 ); } };
+	if ( fReach && Band::Of( iLoudest ) != Band::Of( iWanted ) )
+	{
+		Log( "OLDCOMBAT noise: FAULT, no volume reaches the squad as loud as %d (at volume %d the loudest is %d); no noise made", iWanted, (INT32)ubVolume, iLoudest );
+		return;
+	}
+
 	MakeNoise( pEnemy->ubID, pEnemy->sGridNo, pEnemy->pathing.bLevel, ubSourceTerrain, ubVolume, NOISE_MOVEMENT );
-	Log( "OLDCOMBAT noise: [forced] enemy id %d on tile %d, %d tiles from profile %d (hearing aid %d), unseen (visible %d), makes a noise of volume %d, %d where he stands (4-7 moderate, 8+ loud); noise locator %d, flashing %d, cycles %d; SHOW_NOISE_LOCATOR %d",
+	Log( "OLDCOMBAT noise: [forced] enemy id %d on tile %d, %d tiles from profile %d, unseen (visible %d), makes a noise of volume %d; loudest where profile %d stands (hearing aid %d): %d (4-7 moderate, 8+ loud); noise locator %d, flashing %d, cycles %d; in combat %d; SHOW_NOISE_LOCATOR %d",
 		(INT32)pEnemy->ubID, (INT32)pEnemy->sGridNo, (INT32)PythSpacesAway( pEnemy->sGridNo, pMerc->sGridNo ), (INT32)pMerc->ubProfile,
-		(INT32)( FindHearingAid( pMerc ) != NO_SLOT ), (INT32)pEnemy->bVisible, (INT32)ubVolume, iReaching, (INT32)VRNoiseLocatorOn( pEnemy->ubID ),
-		(INT32)pEnemy->flags.fFlashLocator, (INT32)pEnemy->ubNumLocateCycles, (INT32)gVRExternalOptions.fShowNoiseLocator );
+		(INT32)pEnemy->bVisible, (INT32)ubVolume, pLoudest ? (INT32)pLoudest->ubProfile : -1, pLoudest ? (INT32)( FindHearingAid( pLoudest ) != NO_SLOT ) : 0, iLoudest,
+		(INT32)VRNoiseLocatorOn( pEnemy->ubID ), (INT32)pEnemy->flags.fFlashLocator, (INT32)pEnemy->ubNumLocateCycles,
+		(INT32)( ( gTacticalStatus.uiFlags & INCOMBAT ) != 0 ), (INT32)gVRExternalOptions.fShowNoiseLocator );
+}
+
+// aid on|off: [forced] every merc of the squad gets an Extended Ear (210) in his second face slot, or loses it
+static void Aid( const Line& words, VROldCombatLog Log )
+{
+	const BOOLEAN fOn = Word( words, 1 ) == "on";
+	const std::vector<SOLDIERTYPE*> squad = Squad();
+	for ( size_t m = 0; m < squad.size(); ++m )
+	{
+		OBJECTTYPE& slot = squad[ m ]->inv[ HEAD2POS ];
+		if ( fOn )
+			CreateItem( EXTENDEDEAR, 100, &slot );
+		else if ( slot.exists() && slot.usItem == EXTENDEDEAR )
+			DeleteObj( &slot );
+	}
+	Log( "OLDCOMBAT aid: [forced] %d merc(s) %s an Extended Ear", (INT32)squad.size(), fOn ? "wear" : "took off" );
 }
 
 // locator: who has a noise locator now
@@ -580,6 +651,8 @@ void VROldCombatTest( const char* szLine, VROldCombatLog Log )
 		ChipLook( words, Log );
 	else if ( what == "noise" )
 		Noise( words, Log );
+	else if ( what == "aid" )
+		Aid( words, Log );
 	else if ( what == "locator" )
 		Locators( Log );
 	else if ( what == "cover" )
