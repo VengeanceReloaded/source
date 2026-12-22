@@ -100,11 +100,11 @@ jobs:
       - name: Assemble
         run: |
           set -eux
-          for APP in ja2 ja2mapeditor
-          do
-            mv artifacts/${APP}/${APP^^}.exe gamedir/${APP}.exe
-            mv artifacts/${APP}/${APP^^}.pdb gamedir/${APP}.pdb
-          done
+          # V:R's own program names, as Ja2.ini's JA2_START_FILE says. The PDBs keep
+          # the names the linker recorded: debuggers and the crash report look for those.
+          mv artifacts/ja2/JA2.exe gamedir/JA2_Vengeance.exe
+          mv artifacts/ja2mapeditor/JA2MAPEDITOR.exe gamedir/MapEditor_Vengeance.exe
+          mv artifacts/ja2/JA2.pdb artifacts/ja2mapeditor/JA2MAPEDITOR.pdb gamedir/
           cp source/LICENSE.txt "gamedir/SFI Source Code license agreement.txt"
 
           # 1.13's part: what V:R reads of it, without Unfinished Business,
