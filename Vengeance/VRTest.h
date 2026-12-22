@@ -295,6 +295,8 @@
 //                                          known to it this turn, makes a noise; "reach": that loud for the merc
 //                                          who hears it loudest (he reports it); refused on the squad's turn in combat
 //   aid on|off                             [forced] every merc of the squad wears an Extended Ear (210), or not
+//   calm                                   [forced] every enemy goes 12 to 30 tiles away out of the squad's sight,
+//                                          unalerted, both sides forget each other; combat ends
 //   locator                                soldiers with a noise locator now
 //   cover <merc> [hover] [spot <tiles>]    his view of the tiles around him, counted by stance; "hover": [forced]
 //                                          the mouse over the nearest seen enemy; "spot": [forced] Shift with the

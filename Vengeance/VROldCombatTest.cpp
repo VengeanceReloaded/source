@@ -339,6 +339,61 @@ static void Noise( const Line& words, VROldCombatLog Log )
 		(INT32)( ( gTacticalStatus.uiFlags & INCOMBAT ) != 0 ), (INT32)gVRExternalOptions.fShowNoiseLocator );
 }
 
+// calm: [forced] every enemy goes where nobody of the squad and he see each other, unalerted and forgotten; combat ends
+static void Calm( VROldCombatLog Log )
+{
+	const std::vector<SOLDIERTYPE*> squad = Squad();
+	if ( squad.empty() )
+	{
+		Log( "OLDCOMBAT calm: FAULT, no merc in the sector" );
+		return;
+	}
+	const BOOLEAN fWasInCombat = ( gTacticalStatus.uiFlags & INCOMBAT ) != 0;
+	INT32 iMoved = 0, iStuck = 0;
+	for ( SoldierID id = gTacticalStatus.Team[ ENEMY_TEAM ].bFirstID; id <= gTacticalStatus.Team[ ENEMY_TEAM ].bLastID; ++id )
+	{
+		SOLDIERTYPE* pEnemy = id;
+		if ( !pEnemy || !pEnemy->bActive || !pEnemy->bInSector || pEnemy->stats.bLife < OKLIFE )
+			continue;
+		INT32 sTile = NOWHERE;
+		const std::vector<INT32> tiles = StandTiles( pEnemy, squad[ 0 ]->sGridNo, 12, 30 );
+		for ( size_t i = 0; i < tiles.size() && sTile == NOWHERE && i < 2000; ++i )
+		{
+			BOOLEAN fSeen = FALSE;
+			for ( size_t m = 0; m < squad.size() && !fSeen; ++m )
+				fSeen = LocationToLocationLineOfSightTest( tiles[ i ], 0, squad[ m ]->sGridNo, squad[ m ]->pathing.bLevel, TRUE, CALC_FROM_ALL_DIRS )
+					|| LocationToLocationLineOfSightTest( squad[ m ]->sGridNo, squad[ m ]->pathing.bLevel, tiles[ i ], 0, TRUE, CALC_FROM_ALL_DIRS );
+			if ( !fSeen )
+				sTile = tiles[ i ];
+		}
+		if ( sTile == NOWHERE || !TeleportSoldier( pEnemy, sTile, TRUE ) )
+		{
+			++iStuck;
+			continue;
+		}
+		++iMoved;
+		pEnemy->aiData.bAlertStatus = STATUS_GREEN;
+		gbPublicOpplist[ OUR_TEAM ][ pEnemy->ubID ] = NOT_HEARD_OR_SEEN;
+		for ( size_t m = 0; m < squad.size(); ++m )
+		{
+			squad[ m ]->aiData.bOppList[ pEnemy->ubID ] = NOT_HEARD_OR_SEEN;
+			pEnemy->aiData.bOppList[ squad[ m ]->ubID ] = NOT_HEARD_OR_SEEN;
+			gbPublicOpplist[ ENEMY_TEAM ][ squad[ m ]->ubID ] = NOT_HEARD_OR_SEEN;
+		}
+		pEnemy->aiData.bOppCnt = 0;
+	}
+	for ( size_t m = 0; m < squad.size(); ++m )
+	{
+		squad[ m ]->aiData.bOppCnt = 0;
+		HandleSight( squad[ m ], SIGHT_LOOK );
+	}
+	gTacticalStatus.Team[ ENEMY_TEAM ].bAwareOfOpposition = FALSE;
+	if ( gTacticalStatus.uiFlags & INCOMBAT )
+		ExitCombatMode();
+	Log( "OLDCOMBAT calm: [forced] %d enemies moved out of the squad's sight, %d found no such tile; in combat before %d, after %d",
+		iMoved, iStuck, (INT32)fWasInCombat, (INT32)( ( gTacticalStatus.uiFlags & INCOMBAT ) != 0 ) );
+}
+
 // aid on|off: [forced] every merc of the squad gets an Extended Ear (210) in his second face slot, or loses it
 static void Aid( const Line& words, VROldCombatLog Log )
 {
@@ -651,6 +706,8 @@ void VROldCombatTest( const char* szLine, VROldCombatLog Log )
 		ChipLook( words, Log );
 	else if ( what == "noise" )
 		Noise( words, Log );
+	else if ( what == "calm" )
+		Calm( Log );
 	else if ( what == "aid" )
 		Aid( words, Log );
 	else if ( what == "locator" )
