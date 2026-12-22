@@ -7279,7 +7279,7 @@ static int l_CheckSoldierubProfile(lua_State* L)
 {
 	if (lua_gettop(L))
 	{
-		INT8 bGroup;
+		ProfileID bGroup;	// VR: was INT8
 		SOLDIERTYPE* pSoldier = NULL;
 		ProfileID UID = lua_tointeger(L, 1);	// VR: was UINT8
 

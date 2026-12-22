@@ -119,6 +119,7 @@ Some fixes call V:R code; a pull request needs a plain version. See [overview.md
 | `Interface Dialogue.cpp`, Daryl's wedding | merc kept in a signed byte; above 127 there is no wedding | **open**; same |
 | `ClosestPC`, `TileIsOutOfBounds` | return nothing, so the hitmen's rule and Mary's arrival in `Overhead.lua` fail | return values; 1.13's script must use them |
 | 21 script functions such as `CheckSoldierNeutral`; `LuaAddPhotoData` | profile in one byte (**W**) | `ProfileID` |
+| `CheckSoldierubProfile` (script function) | returns the profile through an `INT8`: wrong above 127 (**W**) | `ProfileID` |
 
 ## Laptop
 
