@@ -18,7 +18,7 @@ List the hooks:
 
 ## Releases
 
-`.github/workflows/vr-release.yml` builds `ja2.exe` and `ja2mapeditor.exe`, packs them with the `vengeance` branch of V:R's data (or its tag of the same name) and publishes one archive as a pre-release; a `vr-YYYY.MM.DD` tag pushed here starts it, or a manual run; 1.13's `v*` tags do not. `Vengeance/ci-version.sh` names the build: the version line reads `JA2 Vengeance: Reloaded <date> (<code name>) <commit> on 1.13 <commit>`, the code name coming from `Vengeance/codename.txt`. 1.13's own `release.yml` stays off in this repository. The release text is `.github/vr-release-notes.md`.
+`.github/workflows/vr-release.yml` builds `ja2.exe` and `ja2mapeditor.exe`, packs them with the `vengeance` branch of V:R's data (or its tag of the same name) and publishes it as a pre-release, together with a second archive of the 1.13 data in `gamedir` at the same commit; a `vr-YYYY.MM.DD` tag pushed here starts it, or a manual run; 1.13's `v*` tags do not. `Vengeance/ci-version.sh` names the build: the version line reads `JA2 Vengeance: Reloaded <date> (<code name>) <commit> on 1.13 <commit>`, the code name coming from `Vengeance/codename.txt`. 1.13's own `release.yml` stays off in this repository. The release text is `.github/vr-release-notes.md`.
 
 ## Modules
 

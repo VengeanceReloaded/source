@@ -64,6 +64,11 @@ jobs:
           echo "PUBLISH=$PUBLISH" >> $GITHUB_ENV
           echo "DATA_REF=$DATA_REF" >> $GITHUB_ENV
           echo "DIST_NAME=Vengeance_Reloaded-$GAME_VERSION" >> $GITHUB_ENV
+          # 1.13's part is named by its commit, so a player can tell whether they have it
+          if [[ "$PUBLISH" == true && "$VR_BASE_113" == unknown ]]; then
+            echo "::error::The 1.13 commit is unknown"; exit 1
+          fi
+          echo "DIST_NAME_113=JA2_113-data-$VR_BASE_113" >> $GITHUB_ENV
 
       - name: Checkout data
         uses: actions/checkout@v7
@@ -72,13 +77,18 @@ jobs:
           ref: ${{ env.DATA_REF }}
           path: gamedir
 
-      - name: Checkout license and release notes
+      # 1.13's data at the commit built; outside Ja2.ini it is 1.13's as merged
+      - name: Checkout 1.13 data, license and release notes
         uses: actions/checkout@v7
         with:
           path: source
+          filter: 'blob:none'
           sparse-checkout: |
-            LICENSE.txt
-            .github/vr-release-notes.md
+            /LICENSE.txt
+            /.github/vr-release-notes.md
+            /gamedir/
+            !/gamedir/Data-UB/
+            !/gamedir/Profiles/
           sparse-checkout-cone-mode: false
 
       - name: Download applications
@@ -97,6 +107,15 @@ jobs:
           done
           cp source/LICENSE.txt "gamedir/SFI Source Code license agreement.txt"
 
+          # 1.13's part: what V:R reads of it, without Unfinished Business,
+          # profiles and configurations for plain 1.13, and its Ja2.ini, which is V:R's
+          mv source/gamedir gamedir113
+          rm -f gamedir113/Ja2.ini gamedir113/vfs_config.*.ini "gamedir113/Download latest ja2-1.13 - ReadMe.txt"
+          cp source/LICENSE.txt "gamedir113/SFI Source Code license agreement.txt"
+          echo "JA2 1.13 data for Vengeance: Reloaded $GAME_VERSION
+          1.13: 1dot13/source $VR_BASE_113, as merged into $GITHUB_REPOSITORY $GITHUB_SHA
+          Without Data-UB, Profiles, Ja2.ini and 1.13's programs" | sed 's/^ *//' > gamedir113/JA2_113-Version.txt
+
           DATA_SHA=$(git -C gamedir rev-parse HEAD)
           DATA_DATE=$(TZ=UTC0 git -C gamedir log -1 --date=iso-strict-local --format=%cd)
           echo "Vengeance: Reloaded $GAME_VERSION${VR_TAG:+ (tag $VR_TAG)}
@@ -104,6 +123,7 @@ jobs:
           Code: $GITHUB_REPOSITORY $GITHUB_SHA ($SOURCE_COMMIT_DATETIME)
           Based on 1.13: 1dot13/source $VR_BASE_113
           Data: $DATA_REPO $DATA_SHA ($DATA_DATE, $DATA_REF)
+          Archives: $DIST_NAME.7z, $DIST_NAME_113.7z
           In game: JA2 Vengeance: Reloaded $GAME_BUILD_INFORMATION" | sed 's/^ *//' > gamedir/VR-Version.txt
           cat gamedir/VR-Version.txt
 
@@ -113,14 +133,18 @@ jobs:
         run: |
           set -eux
           mkdir dist
-          # no dot files anywhere, no repository documents at the top
-          (cd gamedir && 7z a -bd -xr'!.*' -x'!*.md' "../dist/${DIST_NAME}.7z" .)
-          # a release file may not exceed 2 GiB; parts in 7-Zip's volume naming
-          LIMIT=$((1900 * 1024 * 1024))
-          if (( $(stat -c %s "dist/${DIST_NAME}.7z") > LIMIT )); then
-            split -b $LIMIT -d -a 3 --numeric-suffixes=1 "dist/${DIST_NAME}.7z" "dist/${DIST_NAME}.7z."
-            rm "dist/${DIST_NAME}.7z"
-          fi
+          pack() {
+            # no dot files anywhere, no repository documents at the top
+            (cd "$1" && 7z a -bd -xr'!.*' -x'!*.md' "../dist/$2.7z" .)
+            # a release file may not exceed 2 GiB; parts in 7-Zip's volume naming
+            LIMIT=$((1900 * 1024 * 1024))
+            if (( $(stat -c %s "dist/$2.7z") > LIMIT )); then
+              split -b $LIMIT -d -a 3 --numeric-suffixes=1 "dist/$2.7z" "dist/$2.7z."
+              rm "dist/$2.7z"
+            fi
+          }
+          pack gamedir "$DIST_NAME"
+          pack gamedir113 "$DIST_NAME_113"
           ls -l dist
 
       - name: Upload
