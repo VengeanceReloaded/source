@@ -1001,7 +1001,7 @@ for( int i = 0; i < NUM_PROFILES; i++ )
 	// Find all AIM merc and add them in the AimMercArray which is used for the AIM webpage
 	for (i = 0; i < maxAIMProfiles; i++)
 	{
-		if (gAimAvailability[i].ProfilId != 255)
+		if (gAimAvailability[i].ProfilId < NUM_PROFILES)	// VR: was != 255, the empty mark of an 8-bit number
 		{
 			AimMercArray[ x ] = gAimAvailability[i].ProfilId;
 			x++;

@@ -1101,6 +1101,7 @@ if( g_lang != i18n::Lang::en ) {
 		for(i=0; i<NUM_PROFILES; i++)
 		{
 			gAimAvailability[i].ProfilId = -1;
+			gAimAvailabilityTemp[i].ProfilId = -1;	// VR: rows are kept by profile, the rest must be empty
 		}
 
 

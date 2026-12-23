@@ -86,29 +86,33 @@ aimAvailabilityEndElementHandle(void *userData, const XML_Char *name)
 		{
 			pData->curElement = ELEMENT_LIST;	
 			
-			if (!AimAvailability_TextOnly)
+			// VR: kept by profile, which may be above the slot's 255; a row without a profile is left out
+			const ProfileID uiRow = pData->curAimAvailability.ProfilId;
+			if ( uiRow >= NUM_PROFILES )
+				;
+			else if (!AimAvailability_TextOnly)
 				{		
-					gAimAvailability[pData->curAimAvailability.uiIndex].uiIndex = pData->curAimAvailability.uiIndex;
-					gAimAvailability[pData->curAimAvailability.uiIndex].ProfilId = pData->curAimAvailability.ProfilId;
-					gAimAvailability[pData->curAimAvailability.uiIndex].ubAimArrayID = pData->curAimAvailability.uiIndex;
-					gAimAvailability[pData->curAimAvailability.uiIndex].AimBio = pData->curAimAvailability.AimBio;
+					gAimAvailability[uiRow].uiIndex = pData->curAimAvailability.uiIndex;
+					gAimAvailability[uiRow].ProfilId = pData->curAimAvailability.ProfilId;
+					gAimAvailability[uiRow].ubAimArrayID = pData->curAimAvailability.uiIndex;
+					gAimAvailability[uiRow].AimBio = pData->curAimAvailability.AimBio;
 					
-					gAimAvailabilityTemp[pData->curAimAvailability.uiIndex].uiIndex = pData->curAimAvailability.uiIndex;
-					gAimAvailabilityTemp[pData->curAimAvailability.uiIndex].ProfilId = pData->curAimAvailability.ProfilId;
-					gAimAvailabilityTemp[pData->curAimAvailability.uiIndex].ubAimArrayID = pData->curAimAvailability.uiIndex;
-					gAimAvailabilityTemp[pData->curAimAvailability.uiIndex].AimBio = pData->curAimAvailability.AimBio;
+					gAimAvailabilityTemp[uiRow].uiIndex = pData->curAimAvailability.uiIndex;
+					gAimAvailabilityTemp[uiRow].ProfilId = pData->curAimAvailability.ProfilId;
+					gAimAvailabilityTemp[uiRow].ubAimArrayID = pData->curAimAvailability.uiIndex;
+					gAimAvailabilityTemp[uiRow].AimBio = pData->curAimAvailability.AimBio;
 				}
 				else
 				{
-					gAimAvailability[pData->curAimAvailability.uiIndex].uiIndex = pData->curAimAvailability.uiIndex;
-					gAimAvailability[pData->curAimAvailability.uiIndex].ProfilId = pData->curAimAvailability.ProfilId;
-					gAimAvailability[pData->curAimAvailability.uiIndex].ubAimArrayID = pData->curAimAvailability.uiIndex;
-					gAimAvailability[pData->curAimAvailability.uiIndex].AimBio = pData->curAimAvailability.AimBio;
+					gAimAvailability[uiRow].uiIndex = pData->curAimAvailability.uiIndex;
+					gAimAvailability[uiRow].ProfilId = pData->curAimAvailability.ProfilId;
+					gAimAvailability[uiRow].ubAimArrayID = pData->curAimAvailability.uiIndex;
+					gAimAvailability[uiRow].AimBio = pData->curAimAvailability.AimBio;
 					
-					gAimAvailabilityTemp[pData->curAimAvailability.uiIndex].uiIndex = pData->curAimAvailability.uiIndex;
-					gAimAvailabilityTemp[pData->curAimAvailability.uiIndex].ProfilId = pData->curAimAvailability.ProfilId;
-					gAimAvailabilityTemp[pData->curAimAvailability.uiIndex].ubAimArrayID = pData->curAimAvailability.uiIndex;
-					gAimAvailabilityTemp[pData->curAimAvailability.uiIndex].AimBio = pData->curAimAvailability.AimBio;
+					gAimAvailabilityTemp[uiRow].uiIndex = pData->curAimAvailability.uiIndex;
+					gAimAvailabilityTemp[uiRow].ProfilId = pData->curAimAvailability.ProfilId;
+					gAimAvailabilityTemp[uiRow].ubAimArrayID = pData->curAimAvailability.uiIndex;
+					gAimAvailabilityTemp[uiRow].AimBio = pData->curAimAvailability.AimBio;
 				}		
 		}
 		else if(strcmp(name, "uiIndex") == 0)
