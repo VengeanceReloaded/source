@@ -21,6 +21,7 @@
 #include "Overhead.h"
 #include "aim.h"
 #include "Assignments.h"
+#include "Tactical Save.h"
 #include "Encrypted File.h"
 #include "FileMan.h"
 #include <string>
@@ -39,6 +40,21 @@ BOOLEAN VRLostMercOnAim( ProfileID ubProfile )
 
 	// A.I.M.'s list is kept by profile (XML_AIMAvailability.cpp)
 	return( gAimAvailability[ ubProfile ].ProfilId == ubProfile );
+}
+
+void VRLostMercLeavesTeam( ProfileID ubProfile )
+{
+	if ( !VRLostMercOnAim( ubProfile ) )
+		return;
+
+	MERCPROFILESTRUCT* pProfile = &gMercProfiles[ ubProfile ];
+	if ( pProfile->bMercStatus == MERC_IS_DEAD || pProfile->bMercStatus == MERC_FIRED_AS_A_POW )
+		return;
+
+	// 1.13's days of returning home stay; his map placement must not bring him back
+	pProfile->Type = PROFILETYPE_AIM;
+	pProfile->ubMiscFlags2 |= PROFILE_MISC_FLAG2_LEFT_COUNTRY | PROFILE_MISC_FLAG2_DONT_ADD_TO_SECTOR;
+	ChangeNpcToDifferentSector( ubProfile, 0, 0, 0 );
 }
 
 // never on the team yet, so never found
@@ -429,11 +445,12 @@ static void WriteAimMerc( ProfileID ubProfile, VRMissingLog Log )
 {
 	MERCPROFILESTRUCT* pProfile = &gMercProfiles[ ubProfile ];
 	const BOOLEAN fLost = VRLostMercOnAim( ubProfile );
-	Log( "  AIM %d %ls: type %d, list slot %d, bio %d, lost merc %d; page: %s, contact %d, fees and kits shown %d; status %s (%d), recruited %d, departed %d, hireable %d",
+	Log( "  AIM %d %ls: type %d, list slot %d, bio %d, lost merc %d; page: %s, contact %d, fees and kits shown %d; status %s (%d), days %u, recruited %d, departed %d, hireable %d; fees %d %u %u; home %d,%d,%d, left the country %d",
 		(INT32)ubProfile, pProfile->zNickname, (INT32)pProfile->Type, (INT32)gAimAvailability[ ubProfile ].ubAimArrayID, (INT32)gAimAvailability[ ubProfile ].AimBio,
 		(INT32)fLost, AimPageShows( ubProfile ), ( !IsMercDead( ubProfile ) && !VRMercIsMissing( ubProfile ) && !fLost ) ? 1 : 0, fLost ? 0 : 1,
-		StatusName( pProfile->bMercStatus ), (INT32)pProfile->bMercStatus, ( pProfile->ubMiscFlags & PROFILE_MISC_FLAG_RECRUITED ) ? 1 : 0,
-		GetTheStateOfDepartedMerc( ubProfile ), IsMercHireable( ubProfile ) ? 1 : 0 );
+		StatusName( pProfile->bMercStatus ), (INT32)pProfile->bMercStatus, pProfile->uiDayBecomesAvailable, ( pProfile->ubMiscFlags & PROFILE_MISC_FLAG_RECRUITED ) ? 1 : 0,
+		GetTheStateOfDepartedMerc( ubProfile ), IsMercHireable( ubProfile ) ? 1 : 0, (INT32)pProfile->sSalary, pProfile->uiWeeklySalary, pProfile->uiBiWeeklySalary,
+		(INT32)pProfile->sSectorX, (INT32)pProfile->sSectorY, (INT32)pProfile->bSectorZ, ( pProfile->ubMiscFlags2 & PROFILE_MISC_FLAG2_LEFT_COUNTRY ) ? 1 : 0 );
 }
 
 static void WriteAimList( const char* szLabel, BOOLEAN fLostOnly, VRMissingLog Log )
@@ -496,6 +513,15 @@ void VRMissingTest( const char* szLine, VRMissingLog Log )
 	{
 		// missing aim|lost <label>: A.I.M.'s whole list, or only its lost mercs
 		WriteAimList( words.size() > 1 ? words[1].c_str() : "", what == "lost", Log );
+	}
+	else if ( what == "member" && words.size() == 2 )
+	{
+		// missing member <profile>: one member of A.I.M.'s list
+		const INT32 iProfile = atoi( words[1].c_str() );
+		if ( iProfile >= 0 && iProfile < NUM_PROFILES && gAimAvailability[ iProfile ].ProfilId == iProfile )
+			WriteAimMerc( (ProfileID)iProfile, Log );
+		else
+			Log( "  missing member: profile %d is not on A.I.M.'s list", iProfile );
 	}
 	else if ( what == "elsewhere" && words.size() == 2 )
 	{

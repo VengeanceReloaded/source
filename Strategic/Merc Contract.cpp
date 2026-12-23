@@ -3,6 +3,7 @@
 #include "VRStory.h"	// VR: quests
 	#include "Merc Contract.h"
 #include "VROldSave.h"	// VR: old V:R saves
+#include "VRMissing.h"	// VR: lost mercs
 	#include "Soldier Profile.h"
 	#include "history.h"
 	#include "finances.h"
@@ -1043,6 +1044,8 @@ BOOLEAN StrategicRemoveMerc( SOLDIERTYPE *pSoldier )
 		//Determine how much of a Medical deposit is going to be refunded to the player
 		CalculateMedicalDepositRefund( pSoldier );
 	}
+
+	VRLostMercLeavesTeam( pSoldier->ubProfile );	// VR: a lost merc goes back to A.I.M.
 
 	//remove the merc from the tactical
 	TacticalRemoveSoldier( pSoldier->ubID );

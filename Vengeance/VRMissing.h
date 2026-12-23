@@ -18,10 +18,14 @@
 // neither is a bMercStatus.
 BOOLEAN VRMercIsMissing( ProfileID ubProfile );
 
-// Lost before the campaign: a merc on A.I.M.'s list whose profile is not A.I.M.'s (Fish), met and
-// hired in Arulco. A.I.M. shows him missing until he first joins the team, never offers him for hire
-// and shows no fee or kit; nothing is saved, nothing is rolled, no email, no count toward the cap.
+// Lost before the campaign: a merc on A.I.M.'s list whose profile is not A.I.M.'s (Fish, Frazzler), met
+// and hired in Arulco. A.I.M. shows him missing until he first joins the team and never offers him for
+// hire meanwhile (no fee, kit or gear shown); not rolled daily, no email, no count toward the cap.
 BOOLEAN VRLostMercOnAim( ProfileID ubProfile );
+
+// StrategicRemoveMerc: a lost merc who leaves the team alive becomes an A.I.M. merc like any other and
+// leaves Arulco's map. The profile's type is saved, so nothing else is.
+void VRLostMercLeavesTeam( ProfileID ubProfile );
 
 // Daily, from MercDailyUpdate. Status (already missing) runs before the death roll, so nobody goes
 // missing and is found on the same day; Roll (going missing) runs after it.
