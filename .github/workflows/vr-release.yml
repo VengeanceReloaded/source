@@ -1,7 +1,7 @@
 name: vr-release
 
-# One archive: V:R's data from vr_gamedir with the game and editor built from
-# this repository. No 1.13 data; players install 1.13 first.
+# V:R's data from vr_gamedir with the game and editor built from this repository,
+# 1.13's data from this repository's gamedir, and the debug symbols, one archive each.
 on:
   push:
     tags:
@@ -100,11 +100,12 @@ jobs:
       - name: Assemble
         run: |
           set -eux
-          # V:R's own program names, as Ja2.ini's JA2_START_FILE says. The PDBs keep
-          # the names the linker recorded: debuggers and the crash report look for those.
+          # V:R's own program names, as Ja2.ini's JA2_START_FILE says. The PDBs go in
+          # their own archive under the names the linker recorded: debuggers look for those.
           mv artifacts/ja2/JA2.exe gamedir/JA2_Vengeance.exe
           mv artifacts/ja2mapeditor/JA2MAPEDITOR.exe gamedir/MapEditor_Vengeance.exe
-          mv artifacts/ja2/JA2.pdb artifacts/ja2mapeditor/JA2MAPEDITOR.pdb gamedir/
+          mkdir symbols
+          mv artifacts/ja2/JA2.pdb artifacts/ja2mapeditor/JA2MAPEDITOR.pdb symbols/
           cp source/LICENSE.txt "gamedir/SFI Source Code license agreement.txt"
 
           # 1.13's part: what V:R reads of it, without Unfinished Business,
@@ -123,9 +124,10 @@ jobs:
           Code: $GITHUB_REPOSITORY $GITHUB_SHA ($SOURCE_COMMIT_DATETIME)
           Based on 1.13: 1dot13/source $VR_BASE_113
           Data: $DATA_REPO $DATA_SHA ($DATA_DATE, $DATA_REF)
-          Archives: $DIST_NAME.7z, $DIST_NAME_113.7z
+          Archives: $DIST_NAME.7z, $DIST_NAME_113.7z, $DIST_NAME-symbols.7z (optional)
           In game: JA2 Vengeance: Reloaded $GAME_BUILD_INFORMATION" | sed 's/^ *//' > gamedir/VR-Version.txt
           cat gamedir/VR-Version.txt
+          cp gamedir/VR-Version.txt symbols/
 
           { cat source/.github/vr-release-notes.md; echo; echo '```'; cat gamedir/VR-Version.txt; echo '```'; } > notes.md
 
@@ -147,6 +149,7 @@ jobs:
           }
           pack gamedir "$DIST_NAME"
           pack gamedir113 "$DIST_NAME_113"
+          pack symbols "$DIST_NAME-symbols"
           ls -l dist
 
       - name: Upload

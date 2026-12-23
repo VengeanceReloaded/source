@@ -10,5 +10,7 @@ To install:
      1.13 commit; if your game folder already holds the one with that name from an earlier release, you can skip it.
 3. Unpack both into the game folder, in either order, and let them overwrite files. Start `JA2_Vengeance.exe`.
 
+`Vengeance_Reloaded-…-symbols.7z` holds debug symbols for developers investigating crashes; players can skip it.
+
 `VR-Version.txt` in the game folder names the code, the 1.13 commit and the data this release was built
 from; quote it when reporting a problem.
