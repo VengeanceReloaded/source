@@ -1145,6 +1145,7 @@ BOOLEAN RenderAIMMembers()
 		DrawTextToScreen(CharacterInfo[AIM_MEMBER_OPTIONAL_GEAR_NSGI], AIM_MEMBER_OPTIONAL_GEAR_X_NSGI, EXPLOSIVE_Y_NSGI, AIM_CONTRACT_WIDTH_NSGI, AIM_M_FONT_STATIC_TEXT, AIM_M_COLOR_STATIC_TEXT, FONT_MCOLOR_BLACK, FALSE, RIGHT_JUSTIFIED	);
 
 		uiPosX = AIM_MEMBER_OPTIONAL_GEAR_X_NSGI + StringPixLength( CharacterInfo[AIM_MEMBER_OPTIONAL_GEAR_NSGI], AIM_M_FONT_STATIC_TEXT) + 5;
+		if ( !VRLostMercOnAim( gbCurrentSoldier ) )	// VR: nor a kit
 		DrawTextToScreen(FormatMoney(gMercProfiles[gbCurrentSoldier].usOptionalGearCost).data(), AIM_MEMBER_OPTIONAL_GEAR_COST_X_NSGI, EXPLOSIVE_Y_NSGI, FEE_WIDTH_NSGI, AIM_M_FONT_STATIC_TEXT, AIM_M_COLOR_DYNAMIC_TEXT, FONT_MCOLOR_BLACK, FALSE, RIGHT_JUSTIFIED);
 #endif // JA2UB
 	}
@@ -1189,6 +1190,7 @@ BOOLEAN RenderAIMMembers()
 		DrawTextToScreen(CharacterInfo[AIM_MEMBER_OPTIONAL_GEAR], AIM_MEMBER_OPTIONAL_GEAR_X, AIM_MEMBER_OPTIONAL_GEAR_Y, 0, AIM_M_FONT_STATIC_TEXT, AIM_M_COLOR_STATIC_TEXT, FONT_MCOLOR_BLACK, FALSE, LEFT_JUSTIFIED	);
 
 		uiPosX = AIM_MEMBER_OPTIONAL_GEAR_X + StringPixLength( CharacterInfo[AIM_MEMBER_OPTIONAL_GEAR], AIM_M_FONT_STATIC_TEXT) + 5;
+		if ( !VRLostMercOnAim( gbCurrentSoldier ) )	// VR: nor a kit
 		DrawTextToScreen(FormatMoney(gMercProfiles[gbCurrentSoldier].usOptionalGearCost).data(), uiPosX, AIM_MEMBER_OPTIONAL_GEAR_Y, 0, AIM_M_FONT_STATIC_TEXT, AIM_M_COLOR_DYNAMIC_TEXT, FONT_MCOLOR_BLACK, FALSE, LEFT_JUSTIFIED	);
 #endif
 	}
@@ -1217,7 +1219,7 @@ BOOLEAN RenderAIMMembers()
 //	InitCreateDeleteAimPopUpBox( AIM_POPUP_DISPLAY, NULL, NULL, 0, 0, 0);
 
 	//check to see if the merc is dead if so disable the contact button
-	if( IsMercDead( gbCurrentSoldier ) || VRMercIsMissing( gbCurrentSoldier ) )	// VR: missing
+	if( IsMercDead( gbCurrentSoldier ) || VRMercIsMissing( gbCurrentSoldier ) || VRLostMercOnAim( gbCurrentSoldier ) )	// VR: missing, lost
 	{
 		DisableButton( giContactButton );
 	}
@@ -1269,7 +1271,7 @@ void SelectFaceRegionCallBack(MOUSE_REGION * pRegion, INT32 iReason )
 	else if (iReason & MSYS_CALLBACK_REASON_LBUTTON_UP)
 	{
 		//if the merc is not dead, video conference with the merc
-		if( !IsMercDead( gbCurrentSoldier ) && !VRMercIsMissing( gbCurrentSoldier ) )	// VR: missing
+		if( !IsMercDead( gbCurrentSoldier ) && !VRMercIsMissing( gbCurrentSoldier ) && !VRLostMercOnAim( gbCurrentSoldier ) )	// VR: missing, lost
 		{
 			gubVideoConferencingMode = AIM_VIDEO_POPUP_MODE;
 			gfFirstTimeInContactScreen = TRUE;
@@ -1321,6 +1323,8 @@ BOOLEAN	UpdateMercInfo(void)
 		DrawTextToScreen(FormatMoney(gMercProfiles[gbCurrentSoldier].uiWeeklySalary).data(), FEE_X_UB, FEE_Y_UB_NSGI, FEE_WIDTH, AIM_M_NUMBER_FONT, AIM_M_COLOR_DYNAMIC_TEXT, FONT_MCOLOR_BLACK, FALSE, RIGHT_JUSTIFIED);
 		DisplayWrappedString(AIM_OFFER_X, AGILITY_Y_NSGI, AIM_OFFER_WIDTH, 2, AIM_M_FONT_DYNAMIC_TEXT, AIM_FONT_MCOLOR_WHITE, zNewTacticalMessages[TACT_MSG__AIMMEMBER_FEE_TEXT], FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED);
 #else
+		if ( !VRLostMercOnAim( gbCurrentSoldier ) )	// VR: a lost merc has no fee
+		{
 		//Display the salaries
 		DrawTextToScreen(FormatMoney(gMercProfiles[gbCurrentSoldier].sSalary).data(), FEE_X_NSGI, HEALTH_Y_NSGI, FEE_WIDTH_NSGI, AIM_M_NUMBER_FONT, AIM_M_COLOR_DYNAMIC_TEXT, FONT_MCOLOR_BLACK, FALSE, RIGHT_JUSTIFIED);
 		DrawTextToScreen(FormatMoney(gMercProfiles[gbCurrentSoldier].uiWeeklySalary).data(), FEE_X_NSGI, AGILITY_Y_NSGI, FEE_WIDTH_NSGI, AIM_M_NUMBER_FONT, AIM_M_COLOR_DYNAMIC_TEXT, FONT_MCOLOR_BLACK, FALSE, RIGHT_JUSTIFIED);
@@ -1343,6 +1347,7 @@ BOOLEAN	UpdateMercInfo(void)
 			}
 			else
 				DisplayWrappedString(AIM_MEDICAL_DEPOSIT_X_NSGI, AIM_MEDICAL_DEPOSIT_Y_NSGI, AIM_MEDICAL_DEPOSIT_WIDTH_NSGI, 2, AIM_FONT12ARIAL, AIM_M_COLOR_DYNAMIC_TEXT,	sMedicalString, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED);
+		}
 		}
 #endif // JA2UB
 
@@ -1378,6 +1383,8 @@ BOOLEAN	UpdateMercInfo(void)
 		DrawTextToScreen(FormatMoney(gMercProfiles[gbCurrentSoldier].uiWeeklySalary).data(), FEE_X_UB, FEE_Y_UB, FEE_WIDTH, AIM_M_NUMBER_FONT, AIM_M_COLOR_DYNAMIC_TEXT, FONT_MCOLOR_BLACK, FALSE, RIGHT_JUSTIFIED);
 		DisplayWrappedString(AIM_OFFER_X, AGILITY_Y, AIM_OFFER_WIDTH, 2, AIM_M_FONT_DYNAMIC_TEXT, AIM_FONT_MCOLOR_WHITE, zNewTacticalMessages[TACT_MSG__AIMMEMBER_FEE_TEXT], FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED);
 #else
+		if ( !VRLostMercOnAim( gbCurrentSoldier ) )	// VR: a lost merc has no fee
+		{
 		//Display the salaries
 		DrawTextToScreen(FormatMoney(gMercProfiles[gbCurrentSoldier].sSalary).data(), FEE_X, HEALTH_Y, FEE_WIDTH, AIM_M_NUMBER_FONT, AIM_M_COLOR_DYNAMIC_TEXT, FONT_MCOLOR_BLACK, FALSE, RIGHT_JUSTIFIED);
 		DrawTextToScreen(FormatMoney(gMercProfiles[gbCurrentSoldier].uiWeeklySalary).data(), FEE_X, AGILITY_Y, FEE_WIDTH, AIM_M_NUMBER_FONT, AIM_M_COLOR_DYNAMIC_TEXT, FONT_MCOLOR_BLACK, FALSE, RIGHT_JUSTIFIED);
@@ -1401,6 +1408,7 @@ BOOLEAN	UpdateMercInfo(void)
 			}
 			else
 				DisplayWrappedString(AIM_MEDICAL_DEPOSIT_X, AIM_MEDICAL_DEPOSIT_Y, AIM_MEDICAL_DEPOSIT_WIDTH, 2, AIM_FONT12ARIAL, AIM_M_COLOR_DYNAMIC_TEXT,	sMedicalString, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED);
+		}
 		}
 #endif
 		if(!g_bUseXML_Strings)
@@ -1514,6 +1522,10 @@ BOOLEAN DisplayMercsInventory(ProfileID ubMercID)
 
 	//if the mercs inventory has already been purchased, dont display the inventory
 	if ( (gMercProfiles[ ubMercID ].ubMiscFlags & PROFILE_MISC_FLAG_ALREADY_USED_ITEMS) && !gGameExternalOptions.fGearKitsAlwaysAvailable )
+		return( TRUE );
+
+	// VR: a lost merc's profile holds what he carries in Arulco
+	if ( VRLostMercOnAim( ubMercID ) )
 		return( TRUE );
 
 	if(gGameExternalOptions.gfUseNewStartingGearInterface)
@@ -5067,7 +5079,7 @@ void HandleAimMemberKeyBoardInput()
 				case ENTER:
 				case 'e':
 					// contact only if merc alive & no popup box
-					if( !IsMercDead( gbCurrentSoldier ) && !VRMercIsMissing( gbCurrentSoldier ) && gubPopUpBoxAction != AIM_POPUP_DISPLAY )	// VR: missing
+					if( !IsMercDead( gbCurrentSoldier ) && !VRMercIsMissing( gbCurrentSoldier ) && !VRLostMercOnAim( gbCurrentSoldier ) && gubPopUpBoxAction != AIM_POPUP_DISPLAY )	// VR: missing, lost
 					{
 						if( !gubVideoConferencingMode)
 						{
@@ -5631,7 +5643,7 @@ void DisableWeaponKitSelectionButtons()
 void EnableWeaponKitSelectionButtons()
 {
 	//tais: weaponbox gear selection buttons
-	if ( VRKitsOffered() )	// VR: old inventory too
+	if ( VRKitsOffered() && !VRLostMercOnAim( gbCurrentSoldier ) )	// VR: old inventory too; a kit would replace a lost merc's own gear
 	{
 		if ( !(gMercProfiles[gbCurrentSoldier].ubMiscFlags & PROFILE_MISC_FLAG_ALREADY_USED_ITEMS) || gGameExternalOptions.fGearKitsAlwaysAvailable )
 		{

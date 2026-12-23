@@ -640,7 +640,7 @@ BOOLEAN IsMercHireable( ProfileID ubMercID )
 			( gMercProfiles[ ubMercID ].bMercStatus > 0 ) ||
 			( gMercProfiles[ ubMercID ].bMercStatus == MERC_HIRED_BUT_NOT_ARRIVED_YET ) ||
 			( gMercProfiles[ ubMercID ].bMercStatus == MERC_IS_DEAD ) ||
-			VRMercIsMissing( ubMercID ) ||	// VR: missing in action
+			VRMercIsMissing( ubMercID ) || VRLostMercOnAim( ubMercID ) ||	// VR: missing in action; lost before the campaign, never hired through a site
 			( gMercProfiles[ ubMercID ].uiDayBecomesAvailable > 0 ) ||
 			( gMercProfiles[ ubMercID ].bMercStatus == MERC_WORKING_ELSEWHERE ) ||
 			( gMercProfiles[ ubMercID ].bMercStatus == MERC_FIRED_AS_A_POW ) ||

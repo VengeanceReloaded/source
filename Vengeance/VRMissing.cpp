@@ -17,11 +17,36 @@
 #include "Font Control.h"
 #include "Font.h"
 #include "Strategic Merc Handler.h"
+#include "Soldier Control.h"
+#include "Overhead.h"
+#include "aim.h"
+#include "Assignments.h"
 #include "Encrypted File.h"
 #include "FileMan.h"
 #include <string>
 #include <vector>
 #include <stdlib.h>
+
+// personnel.cpp: -1 for one who never left the team
+extern INT32 GetTheStateOfDepartedMerc( INT32 iId );
+// AimMembers.cpp
+extern BOOLEAN LoadMercBioInfo( UINT8 ubIndex, STR16 pInfoString, STR16 pAddInfo );
+
+BOOLEAN VRLostMercOnAim( ProfileID ubProfile )
+{
+	if ( ubProfile >= NUM_PROFILES || gMercProfiles[ ubProfile ].Type == PROFILETYPE_AIM || gMercProfiles[ ubProfile ].Type == PROFILETYPE_MERC )
+		return( FALSE );
+
+	// A.I.M.'s list is kept by profile (XML_AIMAvailability.cpp)
+	return( gAimAvailability[ ubProfile ].ProfilId == ubProfile );
+}
+
+// never on the team yet, so never found
+static BOOLEAN LostMercNotFound( ProfileID ubProfile )
+{
+	return( VRLostMercOnAim( ubProfile ) && !IsMercDead( ubProfile ) &&
+		!( gMercProfiles[ ubProfile ].ubMiscFlags & PROFILE_MISC_FLAG_RECRUITED ) && GetTheStateOfDepartedMerc( ubProfile ) == -1 );
+}
 
 BOOLEAN VRMercIsMissing( ProfileID ubProfile )
 {
@@ -29,7 +54,7 @@ BOOLEAN VRMercIsMissing( ProfileID ubProfile )
 		return( FALSE );
 
 	// held by the story, not by the daily rolls (VRBubba.h)
-	if ( VRBubbaHeldMissing( ubProfile ) )
+	if ( VRBubbaHeldMissing( ubProfile ) || LostMercNotFound( ubProfile ) )
 		return( TRUE );
 
 	INT8 bStatus = gMercProfiles[ ubProfile ].bMercStatus;
@@ -383,6 +408,63 @@ static void SetStatus( ProfileID ubProfile, const std::string& what, VRMissingLo
 	WriteMerc( ubProfile, Log );
 }
 
+// as the A.I.M. member page and face index choose
+static const char* AimPageShows( ProfileID ubProfile )
+{
+	SOLDIERTYPE* pSoldier = FindSoldierByProfileID( ubProfile, TRUE );
+	if ( IsMercDead( ubProfile ) )
+		return( "deceased" );
+	if ( VRMercIsMissing( ubProfile ) )
+		return( "missing in action" );
+	if ( gMercProfiles[ ubProfile ].bMercStatus == MERC_FIRED_AS_A_POW || ( pSoldier && pSoldier->bAssignment == ASSIGNMENT_POW ) )
+		return( "prisoner" );
+	if ( pSoldier )
+		return( "already hired" );
+	if ( !IsMercHireable( ubProfile ) )
+		return( "away" );
+	return( "available" );
+}
+
+static void WriteAimMerc( ProfileID ubProfile, VRMissingLog Log )
+{
+	MERCPROFILESTRUCT* pProfile = &gMercProfiles[ ubProfile ];
+	const BOOLEAN fLost = VRLostMercOnAim( ubProfile );
+	Log( "  AIM %d %ls: type %d, list slot %d, bio %d, lost merc %d; page: %s, contact %d, fees and kits shown %d; status %s (%d), recruited %d, departed %d, hireable %d",
+		(INT32)ubProfile, pProfile->zNickname, (INT32)pProfile->Type, (INT32)gAimAvailability[ ubProfile ].ubAimArrayID, (INT32)gAimAvailability[ ubProfile ].AimBio,
+		(INT32)fLost, AimPageShows( ubProfile ), ( !IsMercDead( ubProfile ) && !VRMercIsMissing( ubProfile ) && !fLost ) ? 1 : 0, fLost ? 0 : 1,
+		StatusName( pProfile->bMercStatus ), (INT32)pProfile->bMercStatus, ( pProfile->ubMiscFlags & PROFILE_MISC_FLAG_RECRUITED ) ? 1 : 0,
+		GetTheStateOfDepartedMerc( ubProfile ), IsMercHireable( ubProfile ) ? 1 : 0 );
+}
+
+static void WriteAimList( const char* szLabel, BOOLEAN fLostOnly, VRMissingLog Log )
+{
+	INT32 iBad = 0, iLost = 0;
+	for ( INT32 i = 0; i < MAX_NUMBER_MERCS; ++i )
+	{
+		const ProfileID ubProfile = AimMercArray[ i ];
+		if ( ubProfile >= NUM_PROFILES || gAimAvailability[ ubProfile ].ProfilId != ubProfile )
+		{
+			Log( "  AIM list entry %d: profile %d has no row of its own", i, (INT32)ubProfile );
+			++iBad;
+			continue;
+		}
+		if ( VRLostMercOnAim( ubProfile ) )
+			++iLost;
+		if ( !fLostOnly || VRLostMercOnAim( ubProfile ) )
+			WriteAimMerc( ubProfile, Log );
+		if ( fLostOnly && VRLostMercOnAim( ubProfile ) )
+		{
+			CHAR16 szBio[ 400 ] = { 0 }, szAdd[ 400 ] = { 0 };
+			if ( gAimAvailability[ ubProfile ].AimBio != 255 )
+				LoadMercBioInfo( gAimAvailability[ ubProfile ].AimBio, szBio, szAdd );
+			Log( "    bio: %ls", szBio );
+			Log( "    additional: %ls", szAdd );
+		}
+	}
+	Log( "MISSING AIM %s: %d members, %d lost mercs, %d entries without a row; counted dead or missing: %d",
+		szLabel, (INT32)MAX_NUMBER_MERCS, iLost, iBad, (INT32)gStrategicStatus.ubUnhiredMercDeaths );
+}
+
 void VRMissingTest( const char* szLine, VRMissingLog Log )
 {
 	std::vector<std::string> words;
@@ -409,6 +491,11 @@ void VRMissingTest( const char* szLine, VRMissingLog Log )
 	if ( what == "report" )
 	{
 		WriteReport( words.size() > 1 ? words[1].c_str() : "", Log );
+	}
+	else if ( what == "aim" || what == "lost" )
+	{
+		// missing aim|lost <label>: A.I.M.'s whole list, or only its lost mercs
+		WriteAimList( words.size() > 1 ? words[1].c_str() : "", what == "lost", Log );
 	}
 	else if ( what == "elsewhere" && words.size() == 2 )
 	{

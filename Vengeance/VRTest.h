@@ -149,6 +149,8 @@
 //   cap <count>                            how many count as dead or missing so far
 //   days <n>                               the mercs' daily update n times
 //   mail                                   every missing-in-action email in the inbox
+//   aim [<label>]                          A.I.M.'s member list: each member's row, what his page shows
+//   lost [<label>]                         the same for the lost mercs only (VRLostMercOnAim), with the biography
 // bubba <what> ...                         Bubba, the jailer of Tixa (VRBubba.h):
 //   report [<label>]                       facts, profile, bonuses, M.E.R.C. entry, soldier, town loyalties
 //   answer <n>                             answer his offer: 1 hire, 2 let go, 3 fight, 4 not now, 99 ESC

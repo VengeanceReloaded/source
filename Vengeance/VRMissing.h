@@ -14,8 +14,14 @@
 #define VR_MERC_IS_MIA_AND_DEAD		-10
 #define VR_MERC_IS_MIA_FOREVER		-11
 
-// Also TRUE for Bubba while he is the jailer in Tixa, which is no bMercStatus (VRBubba.h).
+// Also TRUE for Bubba while he is the jailer in Tixa, and for a lost merc not yet found (below);
+// neither is a bMercStatus.
 BOOLEAN VRMercIsMissing( ProfileID ubProfile );
+
+// Lost before the campaign: a merc on A.I.M.'s list whose profile is not A.I.M.'s (Fish), met and
+// hired in Arulco. A.I.M. shows him missing until he first joins the team, never offers him for hire
+// and shows no fee or kit; nothing is saved, nothing is rolled, no email, no count toward the cap.
+BOOLEAN VRLostMercOnAim( ProfileID ubProfile );
 
 // Daily, from MercDailyUpdate. Status (already missing) runs before the death roll, so nobody goes
 // missing and is found on the same day; Roll (going missing) runs after it.
