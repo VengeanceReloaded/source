@@ -46,6 +46,7 @@ extern "C" {
 
 #include <lua_function.h>
 #include <lua_state.h>
+#include "VREnemyRobots.h"
 
 extern CHAR16 gzUserDefinedButton1[ 128 ];
 extern CHAR16 gzUserDefinedButton2[ 128 ];
@@ -268,7 +269,7 @@ namespace MiniEventHelpers
 		const INT8 adminAdjustment = static_cast<INT8>(lua_tointeger(LS, 3));
 		const INT8 troopAdjustment = static_cast<INT8>(lua_tointeger(LS, 4));
 		const INT8 eliteAdjustment = static_cast<INT8>(lua_tointeger(LS, 5));
-		const INT8 robotAdjustment = gGameExternalOptions.fASDActive && gGameExternalOptions.fASDAssignsRobots ? static_cast<INT8>(lua_tointeger(LS, 6)) : 0;
+		const INT8 robotAdjustment = gGameExternalOptions.fASDActive && gGameExternalOptions.fASDAssignsRobots && VREnemyRobotsAllowed() ? static_cast<INT8>(lua_tointeger(LS, 6)) : 0;	// VR: sci-fi only
 		const INT8 jeepAdjustment = gGameExternalOptions.fASDActive && gGameExternalOptions.fASDAssignsJeeps ? static_cast<INT8>(lua_tointeger(LS, 7)) : 0;
 		const INT8 tankAdjustment = gGameExternalOptions.fASDActive && gGameExternalOptions.fASDAssignsTanks ? static_cast<INT8>(lua_tointeger(LS, 8)) : 0;
 

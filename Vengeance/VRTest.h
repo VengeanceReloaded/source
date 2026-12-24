@@ -365,6 +365,7 @@
 // asd stock <jeeps> <tanks> <robots>       [forced] its stock, 0 to 99
 // asd buy                                  it orders what it wants now, as its 90-minute update does
 // asd drive on|off                         FF_ENEMY_VEHICLES_CAN_MOVE, for the whole game
+// asd style scifi|realistic               [forced] the campaign's game style from now on (robots: VREnemyRobots.h)
 // asdgroup <column> <row> <size>           an attack group with vehicles leaves there for the loaded sector
 // asdarrive <minutes>                      the clock in 5-minute steps, at most this long, until enemies arrive
 // autoresolvedone                          auto-resolve's Done button (let the battle end first)

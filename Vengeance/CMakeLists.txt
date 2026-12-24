@@ -19,6 +19,7 @@ set(VengeanceSrc
 "${CMAKE_CURRENT_SOURCE_DIR}/VRDrugs.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VREnemyHeli.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VREnemyHeliTest.cpp"
+"${CMAKE_CURRENT_SOURCE_DIR}/VREnemyRobots.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRSectorTest.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRExec.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/VRExtendedPanels.cpp"

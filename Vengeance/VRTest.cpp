@@ -43,6 +43,7 @@
 #include "VRPortedTest.h"
 #include "VRSweepTest.h"
 #include "VREnemyHeliTest.h"
+#include "VREnemyRobots.h"
 #include "VRCommandOfficeTest.h"
 #include "VRSectorTest.h"
 #include "VRComputerTest.h"
@@ -1443,8 +1444,8 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 	}
 	if ( Same( words[0], "asd" ) )
 	{
-		// uiKey: 0 report, 1 unlock, 2 stock, 3 buy, 4 drive. uiMilliseconds: for stock jeeps * 10000 +
-		// tanks * 100 + robots, for drive 1 or 0.
+		// uiKey: 0 report, 1 unlock, 2 stock, 3 buy, 4 drive, 5 style. uiMilliseconds: for stock jeeps * 10000 +
+		// tanks * 100 + robots, for drive and style 1 or 0.
 		pStep->kind = VRSTEP_ASD;
 		if ( words.size() == 1 || ( words.size() == 2 && Same( words[1], "report" ) ) )
 			pStep->uiKey = 0;
@@ -1464,6 +1465,11 @@ static BOOLEAN ParseLine( const std::string& line, INT32 iLine, VRTestStep* pSte
 		{
 			pStep->uiKey = 4;
 			pStep->uiMilliseconds = Same( words[2], "on" ) ? 1 : 0;
+		}
+		else if ( words.size() == 3 && Same( words[1], "style" ) && ( Same( words[2], "scifi" ) || Same( words[2], "realistic" ) ) )
+		{
+			pStep->uiKey = 5;
+			pStep->uiMilliseconds = Same( words[2], "scifi" ) ? 1 : 0;
 		}
 		else
 			return( FALSE );
@@ -5619,10 +5625,14 @@ void VRTestTick( void )
 					gGameExternalOptions.fEnemyTanksCanMoveInTactical = step.uiMilliseconds ? TRUE : FALSE;
 					Log( "ASD enemy tanks and jeeps %s drive in tactical", step.uiMilliseconds ? "may" : "may not" );
 					break;
+				case 5:
+					gGameOptions.ubGameStyle = step.uiMilliseconds ? STYLE_SCIFI : STYLE_REALISTIC;
+					Log( "ASD the campaign counts as %s from now on", step.uiMilliseconds ? "sci-fi" : "realistic" );
+					break;
 			}
 			Log( "ASD active %d; unlocked jeeps %d tanks %d robots %d; assigned to groups: jeeps %d tanks %d robots %d; jeeps beside tanks %d; "
 				"vehicles drive %d; money %d, fuel %d; stock: jeeps %d tanks %d robots %d; ordered: jeeps %d tanks %d robots %d fuel %d; "
-				"highest progress %d; supply sector %c%d is the enemy's %d",
+				"highest progress %d; supply sector %c%d is the enemy's %d; style %s, robots allowed %d",
 				(INT32)gGameExternalOptions.fASDActive, ( gASD_Flags & ASDFACT_JEEP_UNLOCKED ) ? 1 : 0, ( gASD_Flags & ASDFACT_TANK_UNLOCKED ) ? 1 : 0,
 				( gASD_Flags & ASDFACT_ROBOT_UNLOCKED ) ? 1 : 0, (INT32)gGameExternalOptions.fASDAssignsJeeps, (INT32)gGameExternalOptions.fASDAssignsTanks,
 				(INT32)gGameExternalOptions.fASDAssignsRobots, (INT32)gVRExternalOptions.fASDBuysJeepsBesideTanks,
@@ -5630,7 +5640,8 @@ void VRTestTick( void )
 				gASDResource[ ASD_JEEP ], gASDResource[ ASD_TANK ], gASDResource[ ASD_ROBOT ], gASDResource_Ordered[ ASD_JEEP ],
 				gASDResource_Ordered[ ASD_TANK ], gASDResource_Ordered[ ASD_ROBOT ], gASDResource_Ordered[ ASD_FUEL ],
 				(INT32)HighestPlayerProgressPercentage(), (char)( 'A' + gModSettings.usASDSupplyArrivalSectorY - 1 ), (INT32)gModSettings.usASDSupplyArrivalSectorX,
-				(INT32)IsSectorEnemyControlled( gModSettings.usASDSupplyArrivalSectorX, gModSettings.usASDSupplyArrivalSectorY, 0 ) );
+				(INT32)IsSectorEnemyControlled( gModSettings.usASDSupplyArrivalSectorX, gModSettings.usASDSupplyArrivalSectorY, 0 ),
+				gGameOptions.ubGameStyle == STYLE_SCIFI ? "sci-fi" : "realistic", (INT32)VREnemyRobotsAllowed() );
 			fDone = TRUE;
 			break;
 		}

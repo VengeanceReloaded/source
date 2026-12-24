@@ -35,6 +35,7 @@
 
 #include "GameInitOptionsScreen.h"
 #include "BufferMan.h"
+#include "VREnemyRobots.h"
 
 #define SAI_VERSION		29
 
@@ -1458,20 +1459,20 @@ void InitStrategicAI()
 					break;
 				case TIXA_PRISON:
 					pSector->ubNumAdmins = (UINT8)max( 8, pSector->ubNumAdmins );
-					if (gGameExternalOptions.fASDActive && gGameExternalOptions.fASDAssignsRobots)
+					if (gGameExternalOptions.fASDActive && gGameExternalOptions.fASDAssignsRobots && VREnemyRobotsAllowed())	// VR: sci-fi only
 						pSector->ubNumRobots = (UINT8)max( Random(gGameOptions.ubDifficultyLevel - 1), pSector->ubNumRobots );
 					break;
 				case QUEEN_DEFENCE:
 				case MEDUNA_DEFENCE:
 				case MEDUNA_SAMSITE:
-					if (gGameExternalOptions.fASDActive && gGameExternalOptions.fASDAssignsRobots)
+					if (gGameExternalOptions.fASDActive && gGameExternalOptions.fASDAssignsRobots && VREnemyRobotsAllowed())	// VR: sci-fi only
 						pSector->ubNumRobots = (UINT8)max( 1 + Random(gGameOptions.ubDifficultyLevel), pSector->ubNumRobots );
 					break;
 				case ORTA_DEFENCE:
 				case LEVEL1_DEFENCE:
 				case LEVEL2_DEFENCE:
 				case LEVEL3_DEFENCE:
-					if (gGameExternalOptions.fASDActive && gGameExternalOptions.fASDAssignsRobots)
+					if (gGameExternalOptions.fASDActive && gGameExternalOptions.fASDAssignsRobots && VREnemyRobotsAllowed())	// VR: sci-fi only
 						pSector->ubNumRobots = (UINT8)max( Random(gGameOptions.ubDifficultyLevel), pSector->ubNumRobots );
 					break;
 

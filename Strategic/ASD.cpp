@@ -35,6 +35,7 @@
 #include "renderworld.h"
 #include "Isometric Utils.h"
 #include "Rebel Command.h"
+#include "VREnemyRobots.h"
 #include "BufferMan.h"
 
 
@@ -83,7 +84,7 @@ void InitASD( )
 	gASDResource[ASD_HELI] = 0;
 	gASDResource[ASD_JEEP] = 2;
 	gASDResource[ASD_TANK] = 2;
-	gASDResource[ASD_ROBOT] = 8;
+	gASDResource[ASD_ROBOT] = VREnemyRobotsAllowed( ) ? 8 : 0;	// VR: sci-fi only
 
 	gASDResource_Ordered[ASD_MONEY] = 0;
 	gASDResource_Ordered[ASD_FUEL] = 0;
@@ -186,7 +187,9 @@ void UpdateASD( )
 	if ( !(gASD_Flags & ASDFACT_TANK_UNLOCKED) && HighestPlayerProgressPercentage( ) >= gGameExternalOptions.usTankMinimumProgress )
 		SetASDFlag( ASDFACT_TANK_UNLOCKED );
 
-	if ( !(gASD_Flags & ASDFACT_ROBOT_UNLOCKED) && HighestPlayerProgressPercentage( ) >= gGameExternalOptions.usRobotMinimumProgress )
+	VREnemyRobotsDropStock( );
+
+	if ( !(gASD_Flags & ASDFACT_ROBOT_UNLOCKED) && HighestPlayerProgressPercentage( ) >= gGameExternalOptions.usRobotMinimumProgress && VREnemyRobotsAllowed( ) )	// VR: sci-fi only
 		SetASDFlag( ASDFACT_ROBOT_UNLOCKED );
 	
 	// determine whether we need to buy new toys
@@ -270,7 +273,7 @@ void ASDDecideOnPurchases()
 	}
 
 	// do we need new robots?
-	if ( gASD_Flags & ASDFACT_ROBOT_UNLOCKED )
+	if ( (gASD_Flags & ASDFACT_ROBOT_UNLOCKED) && VREnemyRobotsAllowed( ) )	// VR: sci-fi only
 	{
 		// how many would we like to have? Note that this refers to the ones in our pool, the vehicles awarded to enemy groups are no longer accounted for
 		needed_robot = min( 10, 2 + highestplayerprogress / 10 );
@@ -1717,7 +1720,7 @@ BOOLEAN ASDSoldierUpgradeToJeep( )
 
 BOOLEAN ASDSoldierUpgradeToRobot( )
 {
-	if ( gGameExternalOptions.fASDActive && gGameExternalOptions.fASDAssignsRobots && RebelCommand::GetASDCanDeployUnits() )
+	if ( gGameExternalOptions.fASDActive && gGameExternalOptions.fASDAssignsRobots && RebelCommand::GetASDCanDeployUnits() && VREnemyRobotsAllowed( ) )	// VR: sci-fi only
 	{
 		if ( gASD_Flags & ASDFACT_ROBOT_UNLOCKED )
 		{

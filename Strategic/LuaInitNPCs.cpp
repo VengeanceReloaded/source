@@ -95,6 +95,7 @@ extern "C" {
 #include "message.h"
 #include "Town Militia.h"
 #include <language.hpp>
+#include "VREnemyRobots.h"
 
 extern UINT8	gubWaitingForAllMercsToExitCode;
 
@@ -2254,7 +2255,7 @@ static int l_SetNumberJa25EnemiesInSurfaceSector(lua_State* L)
         }
         if ( lua_gettop(L) >= 8 )
         {
-            ubNumRobots = lua_tointeger(L, 8);
+            ubNumRobots = VREnemyRobotsAllowed() ? lua_tointeger(L, 8) : 0;	// VR: sci-fi only
         }
 
 		SetNumberJa25EnemiesInSurfaceSector(SECTOR(sSectorX, sSectorY), ubNumAdmins, ubNumTroops, ubNumElites, ubNumTanks, ubNumJeeps, ubNumRobots);

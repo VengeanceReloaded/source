@@ -1,5 +1,6 @@
 	#include "types.h"
 #include "VREnemyHeli.h"	// VR: heli bases
+#include "VREnemyRobots.h"
 	#include "Game Events.h"
 	#include "soundman.h"
 	#include "environment.h"
@@ -639,7 +640,7 @@ BOOLEAN ExecuteStrategicEvent( STRATEGICEVENT *pEvent )
 		case EVENT_ASD_PURCHASE_ROBOT:
 			ASDReduceOrderedStrategicResources( ASD_ROBOT, pEvent->uiParam );
 
-			if ( IsSectorEnemyControlled( gModSettings.usASDSupplyArrivalSectorX, gModSettings.usASDSupplyArrivalSectorY, 0 ) )
+			if ( IsSectorEnemyControlled( gModSettings.usASDSupplyArrivalSectorX, gModSettings.usASDSupplyArrivalSectorY, 0 ) && VREnemyRobotsAllowed() )	// VR: sci-fi only
 				AddStrategicAIResources( ASD_ROBOT, pEvent->uiParam );
 			break;
 
