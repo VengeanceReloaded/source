@@ -143,15 +143,18 @@
 //   elsewhere <count>                      the first available A.I.M. mercs work elsewhere for 5 days
 //   set <profile> ok|elsewhere|alive|dead|forever  alive, dead, forever: missing
 //   chances <base> <alive> <found> <dies> <forever> <dead found> <dead forever>
-//                                          for this run, order of Ja2_Options.ini; base out of 1000, others per cent
-//   on 0|1                                 MERCS_CAN_GET_MIA_ON_ASSIGNMENT for this run
-//   die 0|1                                1.13's MERCS_CAN_DIE_ON_ASSIGNMENT for this run
+//                                          until the game next saves (saving reads Ja2_Options.ini again), its order; base out of 1000, others per cent
+//   on 0|1                                 MERCS_CAN_GET_MIA_ON_ASSIGNMENT until the game next saves
+//   die 0|1                                1.13's MERCS_CAN_DIE_ON_ASSIGNMENT until the game next saves
 //   cap <count>                            how many count as dead or missing so far
 //   days <n>                               the mercs' daily update n times
 //   mail                                   every missing-in-action email in the inbox
 //   aim [<label>]                          A.I.M.'s member list: each member's row, what his page shows
 //   lost [<label>]                         the same for the lost mercs only (VRLostMercOnAim), with the biography
 //   member <profile>                       the same for one member of the list
+//   site open                              the laptop goes to A.I.M.'s site (the laptop must be open)
+//   site sort <0-12> up|down               on the sorting page: press a sort box (0 price, 1 experience, 12 name) and ascending or descending
+//   site state [<label>]                   laptop page, still loading, members, sort, and the member list in its present order
 // bubba <what> ...                         Bubba, the jailer of Tixa (VRBubba.h):
 //   report [<label>]                       facts, profile, bonuses, M.E.R.C. entry, soldier, town loyalties
 //   answer <n>                             answer his offer: 1 hire, 2 let go, 3 fight, 4 not now, 99 ESC

@@ -22,6 +22,10 @@
 #include "aim.h"
 #include "Assignments.h"
 #include "Tactical Save.h"
+#include "laptop.h"
+#include "mousesystem.h"
+#include "jascreens.h"
+#include "screenids.h"
 #include "Encrypted File.h"
 #include "FileMan.h"
 #include <string>
@@ -482,6 +486,91 @@ static void WriteAimList( const char* szLabel, BOOLEAN fLostOnly, VRMissingLog L
 		szLabel, (INT32)MAX_NUMBER_MERCS, iLost, iBad, (INT32)gStrategicStatus.ubUnhiredMercDeaths );
 }
 
+// AimSort.cpp: the sorting page's boxes, in the order of its sort modes 0 to 12
+extern void SelectPriceBoxRegionCallBack( MOUSE_REGION* pRegion, INT32 iReason );
+extern void SelectExpBoxRegionCallBack( MOUSE_REGION* pRegion, INT32 iReason );
+extern void SelectMarkBoxRegionCallBack( MOUSE_REGION* pRegion, INT32 iReason );
+extern void SelectMechanicalBoxRegionCallBack( MOUSE_REGION* pRegion, INT32 iReason );
+extern void SelectExplosiveBoxRegionCallBack( MOUSE_REGION* pRegion, INT32 iReason );
+extern void SelectMedicalBoxRegionCallBack( MOUSE_REGION* pRegion, INT32 iReason );
+extern void SelectHealthBoxRegionCallBack( MOUSE_REGION* pRegion, INT32 iReason );
+extern void SelectAgilityBoxRegionCallBack( MOUSE_REGION* pRegion, INT32 iReason );
+extern void SelectDexterityBoxRegionCallBack( MOUSE_REGION* pRegion, INT32 iReason );
+extern void SelectStrengthBoxRegionCallBack( MOUSE_REGION* pRegion, INT32 iReason );
+extern void SelectLeadershipBoxRegionCallBack( MOUSE_REGION* pRegion, INT32 iReason );
+extern void SelectWisdomBoxRegionCallBack( MOUSE_REGION* pRegion, INT32 iReason );
+extern void SelectNameBoxRegionCallBack( MOUSE_REGION* pRegion, INT32 iReason );
+extern void SelectAscendBoxRegionCallBack( MOUSE_REGION* pRegion, INT32 iReason );
+extern void SelectDescendBoxRegionCallBack( MOUSE_REGION* pRegion, INT32 iReason );
+extern UINT8 gubCurrentSortMode;
+extern UINT8 gubCurrentListMode;
+extern void GoToWebPage( INT32 iPageId );
+
+// missing site open | sort <0-12> up|down | state <label>: A.I.M.'s site itself
+static void SiteStep( const std::vector<std::string>& words, VRMissingLog Log )
+{
+	typedef void ( *BoxCallback )( MOUSE_REGION*, INT32 );
+	static const BoxCallback boxes[] = { SelectPriceBoxRegionCallBack, SelectExpBoxRegionCallBack, SelectMarkBoxRegionCallBack,
+		SelectMechanicalBoxRegionCallBack, SelectExplosiveBoxRegionCallBack, SelectMedicalBoxRegionCallBack, SelectHealthBoxRegionCallBack,
+		SelectAgilityBoxRegionCallBack, SelectDexterityBoxRegionCallBack, SelectStrengthBoxRegionCallBack, SelectLeadershipBoxRegionCallBack,
+		SelectWisdomBoxRegionCallBack, SelectNameBoxRegionCallBack };
+
+	const std::string what = words.size() > 1 ? words[1] : "";
+	if ( what == "open" )
+	{
+		if ( guiCurrentScreen != LAPTOP_SCREEN || !IsBookMarkSet( AIM_BOOKMARK ) )
+		{
+			Log( "MISSING site open: FAULT, laptop open %d, A.I.M. bookmark %d", guiCurrentScreen == LAPTOP_SCREEN ? 1 : 0, (INT32)IsBookMarkSet( AIM_BOOKMARK ) );
+			return;
+		}
+		GoToWebPage( AIM_BOOKMARK );
+		Log( "MISSING site open: the laptop goes to page %d", (INT32)guiCurrentLaptopMode );
+	}
+	else if ( what == "sort" && words.size() == 4 )
+	{
+		const INT32 iBox = atoi( words[2].c_str() );
+		if ( guiCurrentScreen != LAPTOP_SCREEN || guiCurrentLaptopMode != LAPTOP_MODE_AIM_MEMBERS_SORTED_FILES || iBox < 0 || iBox > 12 ||
+			( words[3] != "up" && words[3] != "down" ) )
+		{
+			Log( "MISSING site sort %s %s: FAULT, laptop page %d (the sorting page is %d)", words[2].c_str(), words[3].c_str(),
+				(INT32)guiCurrentLaptopMode, (INT32)LAPTOP_MODE_AIM_MEMBERS_SORTED_FILES );
+			return;
+		}
+		MOUSE_REGION region;
+		memset( &region, 0, sizeof( region ) );
+		boxes[ iBox ]( &region, MSYS_CALLBACK_REASON_LBUTTON_UP );
+		( words[3] == "up" ? SelectAscendBoxRegionCallBack : SelectDescendBoxRegionCallBack )( &region, MSYS_CALLBACK_REASON_LBUTTON_UP );
+		Log( "MISSING site sort: mode %d, list mode %d", (INT32)gubCurrentSortMode, (INT32)gubCurrentListMode );
+	}
+	else if ( what == "state" )
+	{
+		Log( "MISSING site %s: screen %d, laptop page %d, loading %d, members %d, sort mode %d, list mode %d",
+			words.size() > 2 ? words[2].c_str() : "", (INT32)guiCurrentScreen, (INT32)guiCurrentLaptopMode, fLoadPendingFlag ? 1 : 0,
+			(INT32)MAX_NUMBER_MERCS, (INT32)gubCurrentSortMode, (INT32)gubCurrentListMode );
+		std::string line;
+		for ( INT32 i = 0; i < MAX_NUMBER_MERCS; ++i )
+		{
+			char sz[ 64 ];
+			const ProfileID ubProfile = AimMercArray[ i ];
+			if ( ubProfile < NUM_PROFILES )
+				_snprintf( sz, sizeof( sz ), "%d %ls; ", (INT32)ubProfile, gMercProfiles[ ubProfile ].zNickname );
+			else
+				_snprintf( sz, sizeof( sz ), "%d ?; ", (INT32)ubProfile );
+			sz[ sizeof( sz ) - 1 ] = 0;
+			line += sz;
+			if ( line.size() > 900 )
+			{
+				Log( "    %s", line.c_str() );
+				line.clear();
+			}
+		}
+		if ( !line.empty() )
+			Log( "    %s", line.c_str() );
+	}
+	else
+		Log( "  missing site: not understood (open, sort <0-12> up|down, state <label>)" );
+}
+
 void VRMissingTest( const char* szLine, VRMissingLog Log )
 {
 	std::vector<std::string> words;
@@ -513,6 +602,10 @@ void VRMissingTest( const char* szLine, VRMissingLog Log )
 	{
 		// missing aim|lost <label>: A.I.M.'s whole list, or only its lost mercs
 		WriteAimList( words.size() > 1 ? words[1].c_str() : "", what == "lost", Log );
+	}
+	else if ( what == "site" )
+	{
+		SiteStep( words, Log );
 	}
 	else if ( what == "member" && words.size() == 2 )
 	{
